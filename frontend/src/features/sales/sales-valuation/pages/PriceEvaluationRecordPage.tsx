@@ -1,97 +1,51 @@
-import { useState, useRef } from 'react';
-import { DataGrid } from '@/components/data-display';
-import PageHeader from '@/components/layout/PageHeader';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { useRef } from 'react';
+import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import ValuationRecordForm, { ValuationRecordFormRef } from '../components/ValuationRecordForm';
-import { TbPlus, TbSearch, TbReceipt, TbClipboardCheck } from 'react-icons/tb';
-
-interface PriceEvaluationRecord {
-  id: number;
-  evaluationNo: string;
-  evaluationDate: string;
-  branch: string;
-  evaluator: string;
-  customer: string;
-  vehicleModel: string;
-  chassisNo: string;
-  evaluatedPrice: string;
-}
-
-const mockRecords: PriceEvaluationRecord[] = [
-  {
-    id: 1,
-    evaluationNo: 'EVT-2026-001',
-    evaluationDate: '2026-06-02',
-    branch: 'สาขากรุงเทพ',
-    evaluator: 'ผู้ประเมิน A',
-    customer: 'นายสมชาย ใจดี',
-    vehicleModel: 'Honda Civic 2026',
-    chassisNo: 'CIV2026001',
-    evaluatedPrice: '850000',
-  },
-  {
-    id: 2,
-    evaluationNo: 'EVT-2026-002',
-    evaluationDate: '2026-06-05',
-    branch: 'สาขาชลบุรี',
-    evaluator: 'ผู้ประเมิน B',
-    customer: 'นางสาวสมหญิง แสนดี',
-    vehicleModel: 'Toyota Yaris 2025',
-    chassisNo: 'YAR2025002',
-    evaluatedPrice: '720000',
-  },
-];
+import { TbPlus, TbClipboardCheck, TbX, TbFileDescription } from 'react-icons/tb';
+import { useValuationRecordForm } from '../hooks/useValuationRecordForm';
+import { Alert } from '@/utils/sweetalert';
+import { BodyText } from '@/components/data-display/Typography';
+import { useNavigate } from 'react-router-dom';
 
 export default function PriceEvaluationRecordPage() {
   const STORAGE_KEY = 'sales:valuation-records';
-  const [items, setItems] = useState<PriceEvaluationRecord[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : mockRecords;
-    } catch {
-      return mockRecords;
-    }
-  });
-
-  const [viewMode, setViewMode] = useState<'list' | 'form'>('form');
-  const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
   const formRef = useRef<ValuationRecordFormRef>(null);
 
-  const columns = [
-    { key: 'evaluationNo', header: 'เลขที่ประเมิน', sortable: true },
-    { key: 'evaluationDate', header: 'วันที่ประเมิน', sortable: true },
-    { key: 'branch', header: 'สาขา' },
-    { key: 'evaluator', header: 'ผู้ประเมิน' },
-    { key: 'customer', header: 'ชื่อลูกค้า' },
-    { key: 'vehicleModel', header: 'รุ่นรถ' },
-    { key: 'chassisNo', header: 'เลขตัวถัง' },
-    { 
-      key: 'evaluatedPrice', 
-      header: 'ราคาประเมิน',
-      render: (row: PriceEvaluationRecord) => {
-        const val = row.evaluatedPrice;
-        return (
-          <span className="font-bold text-primary-600">
-            {Number(val).toLocaleString()} <span className="text-xs font-normal text-gray-400 ml-1 text-[10px]">บาท</span>
-          </span>
-        );
-      }
-    },
-  ];
+  const {
+    formData,
+    setFormData,
+    activeTab,
+    setActiveTab,
+    editingId,
+    isTransactionActive,
+    setIsTransactionActive,
+    resetForm,
+    handleNew
+  } = useValuationRecordForm();
 
-  const filteredItems = items.filter(item => 
-    item.evaluationNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.vehicleModel.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isTransactionActive || Boolean(editingId),
+    onConfirmLeave: () => {
+      setIsTransactionActive(false);
+      resetForm();
+    },
+    backUrl: '/sales/valuation-request/history'
+  });
 
   const handleSave = (payload: any) => {
-    setItems((s) => {
-      const next = [{ id: Date.now(), ...payload }, ...s];
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
-      return next;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const next = [{ id: Date.now(), ...payload }, ...items];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+    
+    Alert.success('บันทึกสำเร็จ', 'บันทึกผลการประเมินราคาเรียบร้อยแล้ว').then(() => {
+        resetForm();
+        navigate('/sales/valuation-request/history');
     });
-    setViewMode('list'); // Show the list after saving to confirm
   };
 
   const handleHeaderSave = () => {
@@ -100,69 +54,86 @@ export default function PriceEvaluationRecordPage() {
     }
   };
 
-  if (viewMode === 'form') {
-    return (
-      <div className="min-h-screen bg-white pb-20 animate-in fade-in slide-in-from-bottom-4 duration-500">
+  const stepItems = [
+    {
+      id: 'document',
+      title: 'ข้อมูลเอกสาร',
+      subtitle: 'วันที่, สาขา, ลูกค้า',
+      isActive: activeTab === 'document',
+      onClick: () => setActiveTab('document')
+    },
+    {
+      id: 'vehicle',
+      title: 'ข้อมูลรถยนต์',
+      subtitle: 'รุ่นรถ, ทะเบียน, เครื่องยนต์',
+      isActive: activeTab === 'vehicle',
+      onClick: () => setActiveTab('vehicle')
+    },
+    {
+      id: 'assessment',
+      title: 'ผลการประเมิน',
+      subtitle: 'สภาพและราคาประเมิน',
+      isActive: activeTab === 'assessment',
+      onClick: () => setActiveTab('assessment')
+    }
+  ];
+
+  return (
+    <StepFormLayout
+      header={
         <StickyFormHeader
-          title="บันทึกประเมินราคารถ"
+          title="บันทึกผลการประเมินราคารถ"
           icon={TbClipboardCheck}
-          onBack={() => globalThis.window.history.back()}
-          onInquiry={() => setViewMode('list')}
+          onBack={handleGoBack}
           onSave={handleHeaderSave}
-          docNo="EVT-NEW"
+          onNew={() => handleNew()}
+          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
+          docNo={formData.evaluationNo || 'รอสร้างอัตโนมัติ'}
           docLabel="EVALUATION NO."
+          saveLabel="บันทึกข้อมูล"
+          leftActions={null}
         />
-        <div className="w-full mx-auto px-6 max-w-[1680px]">
+      }
+      steps={stepItems}
+      tools={null}
+    >
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        {(!isTransactionActive && !editingId) && (
+          <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มบันทึกผลการประเมิน')}
+          />
+        )}
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-zinc-800">
+              {activeTab === 'document' ? (
+                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสาร</PageTitle></>
+              ) : activeTab === 'vehicle' ? (
+                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลรถยนต์</PageTitle></>
+              ) : (
+                <><TbClipboardCheck className="text-primary-500 w-6 h-6" /> <PageTitle>ผลการประเมิน</PageTitle></>
+              )}
+            </div>
+            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                {editingId ? `View Mode / ${formData.evaluationNo}` : 'รายการใหม่'}
+            </BodyText>
+        </div>
+
+        <div className="p-6">
           <ValuationRecordForm
             ref={formRef}
             open={true}
             inline
-            onClose={() => {}} // Header handles this now
+            onClose={handleGoBack}
             onSave={handleSave}
+            formData={formData}
+            setFormData={setFormData}
+            activeTab={activeTab}
           />
         </div>
       </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-gray-50/50 animate-in fade-in duration-500">
-      <StickyFormHeader
-        title="สอบถามบันทึกประเมินราคารถ"
-        icon={TbClipboardCheck}
-        onBack={() => setViewMode('form')}
-        onNew={() => setViewMode('form')}
-        isNew={false}
-      />
-
-      <div className="max-w-7xl mx-auto px-6 mt-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="p-5 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white">
-            <div className="relative w-full md:w-80">
-              <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input
-                type="text"
-                placeholder="ค้นหาเลขที่ประเมิน, ลูกค้า, รุ่นรถ..."
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              รายการทั้งหมด <span className="font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full">{filteredItems.length}</span>
-            </div>
-          </div>
-
-          <DataGrid
-            columns={columns}
-            data={filteredItems}
-            onRowClick={() => {}} // Could implement edit mode here
-            emptyMessage="ยังไม่มีบันทึกประเมินราคารถในระบบ"
-          />
-        </div>
-      </div>
-    </div>
+      <ScrollToTop />
+    </StepFormLayout>
   );
 }
-
-

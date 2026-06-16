@@ -9,8 +9,8 @@ export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
     <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       {/* Primary Contacts */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่องทางติดต่ออื่นๆ</SectionTitle>
+      <div className="space-y-4">
+        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">ช่องทางติดต่ออื่นๆ</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="Line ID" className="col-span-12 md:col-span-6">
             <InputField hideLabel value={formData.lineId || ''} onChange={(e) => setField('lineId', e.target.value)} />
@@ -22,8 +22,8 @@ export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
       </div>
 
       {/* References & Village Headman in one card */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">บุคคลอ้างอิง และผู้ใหญ่บ้าน</SectionTitle>
+      <div className="space-y-6 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">บุคคลอ้างอิง และผู้ใหญ่บ้าน</SectionTitle>
         
         {/* Reference 1 */}
         <div className="space-y-4">

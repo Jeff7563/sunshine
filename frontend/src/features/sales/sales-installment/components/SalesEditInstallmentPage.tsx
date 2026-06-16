@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
-  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
+  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
 } from 'react-icons/tb';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { LookupField, LookupModal } from '@/components/forms';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
 import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
+import { StepFormLayout, StickyFormHeader } from '@/components';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { Alert } from '@/utils/sweetalert';
 import { FeatureCard, SummaryCard } from '@/components/data-display';
 import { MdOutlinePostAdd } from 'react-icons/md';
 
@@ -175,44 +177,70 @@ const SalesEditInstallmentPage: React.FC = () => {
   };
 
 
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
+
   const tabs = [
-    { id: 'info', label: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
-    { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
-    { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
-  ] as const;
+    { id: 'info', title: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
+    { id: 'edit', title: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
+    { id: 'debtors', title: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
+  ].map(t => ({
+    id: t.id,
+    title: t.title,
+    subtitle: '',
+    isActive: activeTab === t.id,
+    onClick: () => setActiveTab(t.id as any)
+  }));
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isTransactionActive,
+    onConfirmLeave: () => {
+      setIsTransactionActive(false);
+      navigate('/sales/installment/dashboard');
+    },
+    backUrl: '/sales/installment/dashboard'
+  });
+
+  const handleStartNew = () => {
+    handleNew();
+    setIsTransactionActive(true);
+  };
 
   const header = (
     <StickyFormHeader 
       title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
       icon={TbEdit}
-      onNew={handleNew}
+      onNew={handleStartNew}
       onInquiry={handleInquiry}
       onSave={handleSave}
       saveLabel="บันทึก"
-      onVoid={() => {}}
-      voidLabel="ยกเลิก"
-      onBack={() => navigate('/sales/installment/dashboard')}
+      isNew={!formData.contract_no}
+      newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+      newIcon={isTransactionActive ? TbX : TbPlus}
+      onBack={handleGoBack}
+      docNo={formData.contract_no || '--'}
     />
   );
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
-      <div className="flex flex-col h-full bg-white">
-        {header}
-        
-        <LineTabs
-          tabs={tabs as any}
-          activeTab={activeTab}
-          onChange={(id) => setActiveTab(id as any)}
-        />
-
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
-          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+    <div className="relative min-h-0">
+      <StepFormLayout
+        header={header}
+        steps={tabs}
+        tools={null}
+      >
+        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+          {!isTransactionActive && (
+            <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
+            />
+          )}
+          <div className="p-6">
           
           {activeTab === 'info' && (
             <div className="space-y-8">
               {/* Lookup Field */}
-              <div className="max-w-xl">
+              <div className="max-w-xl bg-gradient-to-br from-zinc-50/50 to-white border border-zinc-200/50 p-6 rounded-2xl shadow-sm">
                 <LookupField
                   label="ค้นหาสัญญาเช่าซื้อ"
                   value={formData.contract_no}
@@ -221,84 +249,97 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
               
-              <div className="h-px w-full bg-gray-200" />
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Document Info */}
-                <div className="space-y-4">
-                  <SectionTitle className="flex items-center gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Document Info Card */}
+                <div className="bg-white border border-zinc-200/60 rounded-2xl p-6 shadow-sm hover:shadow transition-all duration-300 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                  <h3 className="text-sm font-bold text-zinc-850 flex items-center gap-2 mb-5 pb-3 border-b border-zinc-100">
                     <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbFileText className="w-5 h-5" />
+                      <TbFileText className="w-4 h-4" />
                     </div>
                     ข้อมูลเอกสาร
-                  </SectionTitle>
-                  <div className="space-y-3">
-                    <Field label="สัญญาเลขที่">
-                      <input type="text" className={inputCls} value={formData.contract_no} readOnly />
-                    </Field>
-                    <Field label="สาขา">
-                      <input type="text" className={inputCls} value={formData.branch} readOnly />
-                    </Field>
-                    <Field label="เลขที่ใบจอง">
-                      <input type="text" className={inputCls} value={formData.booking_no} readOnly />
-                    </Field>
-                    <Field label="วันทำสัญญา">
-                      <input type="text" className={inputCls} value={formData.contract_date} readOnly />
-                    </Field>
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">สัญญาเลขที่</span>
+                        <span className="text-sm font-bold text-zinc-700 font-mono">{formData.contract_no || '-'}</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">สาขา</span>
+                        <span className="text-sm font-medium text-zinc-700">{formData.branch || '-'}</span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-50">
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">เลขที่ใบจอง</span>
+                        <span className="text-sm font-bold text-zinc-750 font-mono">{formData.booking_no || '-'}</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">วันทำสัญญา</span>
+                        <span className="text-sm font-medium text-zinc-700">{formData.contract_date || '-'}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Customer Info */}
-                <div className="space-y-4">
-                  <SectionTitle className="flex items-center gap-2">
+                {/* Customer Info Card */}
+                <div className="bg-white border border-zinc-200/60 rounded-2xl p-6 shadow-sm hover:shadow transition-all duration-300 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                  <h3 className="text-sm font-bold text-zinc-850 flex items-center gap-2 mb-5 pb-3 border-b border-zinc-100">
                     <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbUser className="w-5 h-5" />
+                      <TbUser className="w-4 h-4" />
                     </div>
                     ข้อมูลลูกค้า
-                  </SectionTitle>
-                  <div className="space-y-3">
-                    <Field label="รหัสลูกค้า">
-                      <input type="text" className={inputCls} value={formData.customer_code} readOnly />
-                    </Field>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="col-span-1">
-                        <Field label="คำนำหน้า">
-                          <input type="text" className={inputCls} value={formData.prefix} readOnly />
-                        </Field>
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="space-y-0.5">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">รหัสลูกค้า</span>
+                      <span className="text-sm font-bold text-zinc-700 font-mono">{formData.customer_code || '-'}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-50">
+                      <div className="col-span-1 space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">คำนำหน้า</span>
+                        <span className="text-sm font-semibold text-zinc-750">{formData.prefix || '-'}</span>
                       </div>
-                      <div className="col-span-2">
-                        <Field label="ชื่อจริง">
-                          <input type="text" className={inputCls} value={formData.first_name} readOnly />
-                        </Field>
+                      <div className="col-span-2 space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ชื่อจริง - นามสกุล</span>
+                        <span className="text-sm font-bold text-zinc-850">
+                          {formData.first_name ? `${formData.first_name} ${formData.last_name || ''}`.trim() : '-'}
+                        </span>
                       </div>
                     </div>
-                    <Field label="นามสกุล">
-                      <input type="text" className={inputCls} value={formData.last_name} readOnly />
-                    </Field>
                   </div>
                 </div>
 
-                {/* Price Info */}
-                <div className="space-y-4">
-                  <SectionTitle className="flex items-center gap-2">
+                {/* Price Info Card */}
+                <div className="bg-white border border-zinc-200/60 rounded-2xl p-6 shadow-sm hover:shadow transition-all duration-300 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
+                  <h3 className="text-sm font-bold text-zinc-850 flex items-center gap-2 mb-5 pb-3 border-b border-zinc-100">
                     <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbCurrencyBaht className="w-5 h-5" />
+                      <TbCurrencyBaht className="w-4 h-4" />
                     </div>
-                    ข้อมูลราคา
-                  </SectionTitle>
-                  <div className="space-y-3">
-                    <Field label="เลขตัวถัง">
-                      <input type="text" className={inputCls} value={formData.chassis_no} readOnly />
-                    </Field>
-                    <Field label="ชำระเงินแล้ว">
-                      <input type="text" className={inputCls} value={formData.paid_amount} readOnly />
-                    </Field>
-                    <Field label="ราคาขาย">
-                      <input type="text" className={inputCls} value={formData.sale_price} readOnly />
-                    </Field>
-                    <Field label="ราคาขายหน้าร้าน">
-                      <input type="text" className={inputCls} value={formData.shop_price} readOnly />
-                    </Field>
+                    ข้อมูลราคาและตัวรถ
+                  </h3>
+                  <div className="space-y-3.5">
+                    <div className="space-y-0.5">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">เลขตัวถัง</span>
+                      <span className="text-xs font-bold text-zinc-750 font-mono bg-zinc-50 px-2 py-1 rounded border border-zinc-100 inline-block">{formData.chassis_no || '-'}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-zinc-50">
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ชำระเงินแล้ว</span>
+                        <span className="text-sm font-bold text-emerald-600">{formData.paid_amount ? `฿${Number(formData.paid_amount).toLocaleString()}` : '-'}</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ราคาขาย</span>
+                        <span className="text-sm font-bold text-primary-600">{formData.sale_price ? `฿${Number(formData.sale_price).toLocaleString()}` : '-'}</span>
+                      </div>
+                    </div>
+                    <div className="space-y-0.5 pt-1.5 border-t border-zinc-50">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ราคาขายหน้าร้าน</span>
+                      <span className="text-sm font-bold text-zinc-700">{formData.shop_price ? `฿${Number(formData.shop_price).toLocaleString()}` : '-'}</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -451,7 +492,7 @@ const SalesEditInstallmentPage: React.FC = () => {
 
           </div>
         </div>
-      </div>
+      </StepFormLayout>
 
       {/* Contract Lookup Modal */}
       <LookupModal

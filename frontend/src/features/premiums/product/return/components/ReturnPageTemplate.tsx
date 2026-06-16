@@ -7,15 +7,14 @@ import { TbFileInvoice, TbFileText, TbPlus, TbAlertTriangle } from 'react-icons/
 
 // V4 Standard Components
 import { 
-    ScrollToTop, 
-    StickyFormHeader, 
     LookupModal, 
     PageHeader,
     DashboardMainTable,
+    BodyText,
+    PageTitle,
     type LookupColumn 
 } from '@/features/premiums/components';
-import { FormCard } from '@/components/forms/FormLayout';
-import { LineTabs } from '@/components/navigation/LineTabs';
+import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
 
 // Sub-components
 import ReturnHistory from './ReturnHistory';
@@ -153,37 +152,46 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
         );
     }
 
+    const stepItems = [
+        { id: 'info', title: 'รายละเอียดใบกำกับ', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: entryTab === 'info', onClick: () => { setEntryTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+        { id: 'items', title: 'รายการเบ็ดเตล็ด', subtitle: `${items.length} รายการ`, isActive: entryTab === 'items', onClick: () => { setEntryTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    ];
+
     return (
-        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-            <StickyFormHeader
-                title="บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)"
-                icon={TbFileInvoice}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'ใบกำกับภาษีค่าอื่นๆ', onClick: () => setView('list') },
-                    { label: editingId ? 'แก้ไขเอกสาร' : 'สร้างเอกสารใหม่', active: true },
-                ]}
-                onBack={() => setView('list')}
-                onSave={submitRecord}
-                onNew={handleNew}
-                onInquiry={() => setShowInquiryModal(true)}
-                recorderName="แอดมิน"
-                recordDate={`${form.date} ${form.time}`}
-                docNo={form.docNo || 'AUTO'}
-                topOffset="top-[64px]"
-            />
-
-            <LineTabs
-                tabs={[
-                    { id: 'info', label: 'รายละเอียดใบกำกับ', icon: TbFileText },
-                    { id: 'items', label: 'รายการเบ็ดเตล็ด', icon: TbPlus, badge: items.length },
-                ]}
-                activeTab={entryTab}
-                onChange={(id) => { setEntryTab(id as any); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            />
-
-            <main className="flex-1 p-6 md:p-10 overflow-auto">
-                <div className="w-full mx-auto space-y-6">
+        <>
+            <StepFormLayout
+                header={
+                <StickyFormHeader
+                    title="บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)"
+                    icon={TbFileInvoice}
+                    onBack={() => setView('list')}
+                    onSave={submitRecord}
+                    onNew={handleNew}
+                    onInquiry={() => setShowInquiryModal(true)}
+                    recorderName="แอดมิน"
+                    recordDate={`${form.date} ${form.time}`}
+                    docNo={form.docNo || 'AUTO'}
+                    leftActions={null}
+                />
+            }
+            steps={stepItems}
+            tools={<></>}
+        >
+            <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-zinc-800">
+                        {entryTab === 'info' ? (
+                            <><TbFileText className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดใบกำกับ</PageTitle></>
+                        ) : (
+                            <><TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการเบ็ดเตล็ด</PageTitle></>
+                        )}
+                    </div>
+                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                        {editingId ? `View Mode / ${form.docNo}` : 'รายการใหม่'}
+                    </BodyText>
+                </div>
+                <div className="p-6 md:p-10">
+                <div className="max-w-[1600px] mx-auto space-y-6">
                     {/* Warning Banner */}
                     <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                         <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shrink-0">
@@ -210,7 +218,9 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                         />
                     )}
                 </div>
-            </main>
+                </div>
+            </div>
+        </StepFormLayout>
 
             <LookupModal
                 open={lookupState.open}
@@ -230,7 +240,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
             />
 
             <ScrollToTop />
-        </div>
+        </>
     );
 };
 

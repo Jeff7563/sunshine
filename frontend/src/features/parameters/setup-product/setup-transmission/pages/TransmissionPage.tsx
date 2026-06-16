@@ -1,80 +1,31 @@
 import { FaCar } from "react-icons/fa6";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { DashboardMainTable, InlineCreateSelect } from "@/components";
-import SegmentedControl from "@/components/forms/SegmentedControl";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
+import { DashboardMainTable } from "@/components";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "../../../shared/components/FormInput";
 import type { ColumnDefinition } from "@/components";
+import { usePdProductTransmission } from "@/regionAPI/pd/pd_product_setup_transmission/hook";
+import { useState, useMemo, useEffect } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
-import { useMemo, useState } from "react";
-import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
-import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
-import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
-import type { PdProductModelUpsertPayload } from "@/regionAPI/pd/pd_product_model/types";
+import { filterItems } from "../../../shared/utils/filterUtils";
 
 // ─── Types ─────────────────────────────────────────────────────────────
 
-export interface TransmissionItem {
-  id?: number;
-  transmission_id: number;
-  brand_id: number;
-  brand_name?: string;
-  model_id: number;
-  model_name?: string;
-  transmission_type: "manual" | "automatic";
+interface TransmissionFormData {
+  code: string;
+  name: string;
   is_active: boolean;
 }
 
-export interface TransmissionFormData {
-  brand_id: number;
-  model_id: number;
-  transmission_type: "manual" | "automatic";
-  is_active: boolean;
-}
-
-// ─── Initial Form Data ───────────────────────────────────────────────────
-
-const TRANSMISSION_INITIAL_FORM: TransmissionFormData = {
-  brand_id: 0,
-  model_id: 0,
-  transmission_type: "manual",
+const INITIAL_FORM: TransmissionFormData = {
+  code: "",
+  name: "",
   is_active: true,
-};
-
-// ─── Mock Data (Replace with API) ───────────────────────────────────────
-
-const initialData: TransmissionItem[] = [
-  {
-    transmission_id: 1,
-    brand_id: 1,
-    brand_name: "HONDA",
-    model_id: 1,
-    model_name: "Click125i",
-    transmission_type: "automatic",
-    is_active: true,
-  },
-  {
-    transmission_id: 2,
-    brand_id: 2,
-    brand_name: "YAMAHA",
-    model_id: 3,
-    model_name: "NMAX155",
-    transmission_type: "automatic",
-    is_active: true,
-  },
-];
-
-// ─── Helper Functions ───────────────────────────────────────────────────
-
-const getTransmissionTypeDisplay = (type: "manual" | "automatic") => {
-  return type === "manual" ? "เกียร์" : "ออโต้";
 };
 
 // ─── Component ──────────────────────────────────────────────────────────
@@ -108,140 +59,110 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
 
   // 1. First, initialize the CRUD hook
   const {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<TransmissionItem, TransmissionFormData>({
-    initialData,
-    initialForm: TRANSMISSION_INITIAL_FORM,
-    idField: "transmission_id",
-    searchFields: [
-      "brand_id",
-      "brand_name",
-      "model_id",
-      "model_name",
-      "transmission_type",
-    ],
-    toFormData: (item) => ({
-      brand_id: item.brand_id,
-      model_id: item.model_id,
-      transmission_type: item.transmission_type,
-      is_active: item.is_active,
-    }),
-    toItem: (form, id) => {
-      const brand = brandRows.find(b => b.id === form.brand_id);
-      const model = modelRows.find(m => m.id === form.model_id);
-      return {
-        transmission_id: id,
-        brand_id: form.brand_id,
-        brand_name: brand?.name,
-        model_id: form.model_id,
-        model_name: model?.name,
-        transmission_type: form.transmission_type,
-        is_active: form.is_active,
-      };
-    },
-    validate: (form) => {
-      if (!form.brand_id || !form.model_id)
-        return "กรุณาเลือกยี่ห้อรถและรุ่นรถ";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบข้อมูลระบบเกียร์/ออโต้นี้?",
-    entityLabel: "ข้อมูลระบบเกียร์/ออโต้",
-  });
+    data: items,
+    loading,
+    error,
+    createTransmission,
+    updateTransmission,
+    deleteTransmission,
+  } = usePdProductTransmission();
 
-  // 2. Then, define handlers that use updateField
-  const handleBrandSubmit = async () => {
-    if (!brandForm.name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อ");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [formData, setFormData] = useState<TransmissionFormData>(INITIAL_FORM);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  const filteredItems = useMemo(
+    () =>
+      filterItems({
+        items,
+        searchTerm,
+        searchFields: ["code", "name"],
+      }),
+    [items, searchTerm]
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const pagedItems = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredItems.slice(start, start + PAGE_SIZE);
+  }, [filteredItems, currentPage]);
+
+  const resetForm = () => {
+    setFormData(INITIAL_FORM);
+    setEditingId(null);
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.code.trim() || !formData.name.trim()) {
+      await Alert.error("กรุณากรอกข้อมูล", "รหัสและชื่อระบบเกียร์จำเป็นต้องกรอก");
       return;
     }
-    setIsSubmittingModal(true);
     try {
-      const res = await createBrand(brandForm);
-      Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${brandForm.name}" เรียบร้อยแล้ว`);
-      updateField("brand_id", res.id);
-      updateField("model_id", 0);
-      setIsBrandModalOpen(false);
-    } catch {
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลยี่ห้อได้");
+      if (editingId !== null) {
+        await updateTransmission(editingId, {
+          code: formData.code.trim(),
+          name: formData.name.trim(),
+          is_active: formData.is_active,
+        });
+        await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        await createTransmission({
+          code: formData.code.trim(),
+          name: formData.name.trim(),
+          is_active: formData.is_active,
+        });
+        await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (err) {
+      await Alert.error("บันทึกไม่สำเร็จ", err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
     } finally {
-      setIsSubmittingModal(false);
     }
   };
 
-  const handleModelSubmit = async () => {
-    if (!modelForm.model_name || !modelForm.brand_id) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อรุ่นหลักและเลือกยี่ห้อสินค้า");
-      return;
-    }
-    setIsSubmittingModal(true);
+  const handleEdit = (item: any) => {
+    setEditingId(item.id);
+    setFormData({
+      code: item.code,
+      name: item.name,
+      is_active: item.is_active ?? true,
+    });
+    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?");
+    if (!result.isConfirmed) return;
     try {
-      const res = await createModel(modelForm);
-      Alert.success("สำเร็จ", `เพิ่มรุ่นหลัก "${modelForm.model_name}" เรียบร้อยแล้ว`);
-      updateField("model_id", res.id);
-      setIsModelModalOpen(false);
-    } catch {
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลรุ่นหลักได้");
-    } finally {
-      setIsSubmittingModal(false);
+      await deleteTransmission(id);
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+    } catch (err) {
+      await Alert.error("ลบไม่สำเร็จ", err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
     }
   };
 
-  // 3. Define memoized options that use formData
-  const brandOptions = useMemo(() => 
-    brandRows.filter(b => b.is_active !== false).map(b => ({ value: b.id, label: b.name })),
-  [brandRows]);
-
-  const modelOptions = useMemo(() => {
-    let filteredModels = modelRows.filter(m => m.is_active !== false);
-    if (formData.brand_id) {
-      filteredModels = filteredModels.filter(m => m.id === formData.brand_id);
-    }
-    return filteredModels.map(m => ({ value: m.id , label: m.name  }));
-  }, [modelRows, formData.brand_id]);
-
-  const columns: ColumnDefinition<TransmissionItem>[] = [
+  const columns: ColumnDefinition<any>[] = [
     {
-      header: "รหัส",
-      key: "transmission_id",
-      width: "10%",
-    },
-    {
-      header: "ยี่ห้อรถ",
-      key: "brand_name",
-      width: "25%",
-      render: (item) => item.brand_name || "-",
-    },
-    {
-      header: "รุ่นรถ",
-      key: "model_name",
-      width: "30%",
-      render: (item) => item.model_name || "-",
-    },
-    {
-      header: "ประเภทระบบ",
-      key: "transmission_type",
+      header: "รหัสระบบเกียร์",
+      key: "code",
       width: "20%",
-      render: (item) => getTransmissionTypeDisplay(item.transmission_type),
+    },
+    {
+      header: "ชื่อระบบเกียร์",
+      key: "name",
+      width: "50%",
     },
     {
       header: "สถานะ",
       align: "center",
-      width: "10%",
+      width: "15%",
       render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
+        <span className={item.is_active !== false ? "text-green-600" : "text-red-600"}>
           {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
@@ -254,7 +175,7 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.transmission_id)}
+            onDelete={() => handleDelete(item.id)}
           />
         </div>
       ),
@@ -264,80 +185,40 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ตั้งค่าระบบเกียร์/ออโต้"
+        title="ตั้งค่าระบบเกียร์/ออโต้"
+        subtitle="Setup Transmission - จัดการข้อมูลระบบเกียร์"
         icon={FaCar}
       />
 
       {!hideForm && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+          title={editingId !== null ? "แก้ไขข้อมูลระบบเกียร์" : "เพิ่มข้อมูลระบบเกียร์ใหม่"}
         >
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded mb-4">
+              {error}
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <InlineCreateSelect
-              label="ยี่ห้อรถ"
-              placeholder="เลือกยี่ห้อรถ..."
-              options={brandOptions}
-              value={formData.brand_id}
-              onChange={(v) => {
-                updateField("brand_id", Number(v));
-                updateField("model_id", 0);
-              }}
-              onTriggerCreate={(searchTerm) => {
-                setBrandForm({
-                  name: searchTerm,
-                  product_type_id: null,
-                  remark: "",
-                  is_active: true,
-                });
-                setIsBrandModalOpen(true);
-              }}
+            <FormInput
+              label="รหัสระบบเกียร์"
+              placeholder="เช่น MT, AT, CVT"
+              value={formData.code}
+              onChange={(v) => setFormData({ ...formData, code: String(v) })}
               required
             />
-
-            <InlineCreateSelect
-              label="รุ่นรถ"
-              placeholder="เลือกรุ่นรถ..."
-              options={modelOptions}
-              value={formData.model_id}
-              onChange={(v) => updateField("model_id", Number(v))}
-              onTriggerCreate={(searchTerm) => {
-                if (!formData.brand_id) {
-                  Alert.warning("กรุณาเลือกยี่ห้อรถก่อน", "คุณต้องเลือกยี่ห้อรถก่อนที่จะเพิ่มรุ่นรถใหม่");
-                  return;
-                }
-                setModelForm({
-                  model_name: searchTerm,
-                  brand_id: formData.brand_id,
-                  remark: "",
-                  is_active: true,
-                });
-                setIsModelModalOpen(true);
-              }}
+            <FormInput
+              label="ชื่อระบบเกียร์"
+              placeholder="เช่น เกียร์ธรรมดา, ออโต้, CVT"
+              value={formData.name}
+              onChange={(v) => setFormData({ ...formData, name: String(v) })}
               required
             />
-
-            <SegmentedControl
-              label="ประเภทระบบเกียร์"
-              options={[
-                { label: "เกียร์ (Manual)", value: "manual" },
-                { label: "ออโต้ (Automatic)", value: "automatic" },
-              ]}
-              value={formData.transmission_type}
-              onChange={(value) =>
-                updateField(
-                  "transmission_type",
-                  value as "manual" | "automatic",
-                )
-              }
-              required
-            />
-
             <div className="mt-4">
               <IsActive
-                value={formData.is_active ?? true}
-                onChange={(v) => updateField("is_active", v)}
+                value={formData.is_active}
+                onChange={(v) => setFormData({ ...formData, is_active: v })}
               />
             </div>
           </div>
@@ -346,24 +227,26 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
+            formData={formData}
           />
         </FormSection>
       )}
 
       {!hideTable && (
-        <DashboardMainTable<TransmissionItem>
-          title="รายการข้อมูลที่บันทึกแล้ว"
-          subtitle="ตั้งค่าระบบเกียร์/ออโต้"
+        <DashboardMainTable
+          title="รายการระบบเกียร์/ออโต้"
+          subtitle={`${filteredItems.length} รายการ`}
           icon={FaCar}
           columns={columns}
-          data={pagination.pagedItems}
+          data={pagedItems}
+          loading={loading}
           emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
           headerActions={
             <>
               <SearchFilter
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="ค้นหายี่ห้อ, รุ่น..."
+                placeholder="ค้นหารหัส, ชื่อระบบเกียร์..."
               />
               {editingId !== null && (
                 <SetupAddButton onClick={resetForm} label="เพิ่มระบบเกียร์ใหม่" />
@@ -371,10 +254,10 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
             </>
           }
           pagination={{
-            currentPage: pagination.currentPage,
-            totalItems: pagination.totalItems,
-            pageSize: 10,
-            onPageChange: (page) => pagination.setCurrentPage(page),
+            currentPage,
+            totalItems: filteredItems.length,
+            pageSize: PAGE_SIZE,
+            onPageChange: setCurrentPage,
             onPageSizeChange: () => {},
             pageSizeOptions: [10, 20, 50],
           }}

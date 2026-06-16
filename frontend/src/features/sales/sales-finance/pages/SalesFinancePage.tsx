@@ -6,16 +6,17 @@ import {
 } from 'react-icons/fa6';
 import {
 	TbReceipt2, TbUser, TbCurrencyBaht,
-	TbFileText, TbShield, TbReportMoney, TbGift, TbActivity
+	TbFileText, TbShield, TbReportMoney, TbGift, TbActivity, TbPlus, TbX
 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
 import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard } from '@/components/data-display';
 import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
-import { ActionSpeedDial, ActionType } from '@/components';
+import { ActionSpeedDial, ActionType, StepFormLayout, StickyFormHeader } from '@/components';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
 import { useSalesFinanceForm, emptyForm } from '../hooks/useSalesFinanceForm';
@@ -34,7 +35,8 @@ export const SalesFinancePage = () => {
 		editingId, setEditingId,
 		searchTerm, setSearchTerm,
 		newAcc, setNewAcc,
-		modalStates, setModalOpen
+		modalStates, setModalOpen,
+		handleNew, isTransactionActive, setIsTransactionActive
 	} = useSalesFinanceForm();
 
 	useEffect(() => {
@@ -74,20 +76,6 @@ export const SalesFinancePage = () => {
 		setPageSize,
 	} = usePagination(items, 10);
 
-	const handleNew = () => {
-		setFormData(emptyForm());
-		setEditingId(null);
-		setViewMode('finance_form');
-	};
-
-	const handleEdit = (id: number) => {
-		const item = items.find(i => i.id === id);
-		if (item) {
-			setFormData({ ...item });
-			setEditingId(id);
-			setViewMode('finance_form');
-		}
-	};
 
 	const handleDelete = (id: number) => {
 		Swal.fire({
@@ -156,19 +144,79 @@ export const SalesFinancePage = () => {
 		</div>
 	);
 
-	const actionConfig: ActionType[] = [
-		{ label: 'บันทึกจัดไฟแนนซ์ใหม่', icon: MdOutlineBookmarkAdd, onClick: handleNew, color: 'bg-primary-500 hover:bg-primary-600' }
-	];
+	const stepItems = [
+		{ id: 'customer', title: 'ข้อมูลผู้เช่าซื้อ' },
+		{ id: 'accessories', title: 'ของแถมและอุปกรณ์' },
+		{ id: 'pricing', title: 'เงื่อนไขการจัดไฟแนนซ์' },
+		{ id: 'activities', title: 'กิจกรรมการขาย' },
+		{ id: 'payment', title: 'ข้อมูลการชำระเงิน' }
+	].map(t => ({
+		id: t.id,
+		title: t.title,
+		subtitle: '',
+		isActive: activeTab === t.id,
+		onClick: () => setActiveTab(t.id as any)
+	}));
+
+	const handleGoBack = () => {
+		if (isTransactionActive || editingId) {
+			Swal.fire({
+				title: 'ยืนยันการออก?',
+				text: 'ข้อมูลที่คุณกรอกอาจไม่ถูกบันทึก',
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonText: 'ตกลง',
+				cancelButtonText: 'ยกเลิก'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					setIsTransactionActive(false);
+					setEditingId(null);
+					navigate('/sales/order/dashboard');
+				}
+			});
+		} else {
+			navigate('/sales/order/dashboard');
+		}
+	};
 
 	return (
 		<>
 			<ScrollToTop deps={[activeTab]} />
-			<SalesFinanceForm
-				formData={formData} setField={setField} setModalOpen={setModalOpen}
-				activeTab={activeTab} setActiveTab={setActiveTab}
-				newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
-				handleSubmit={handleSubmit} setViewMode={() => navigate('/sales/order/dashboard')}
-			/>
+			<StepFormLayout
+				header={
+					<StickyFormHeader
+						title="บันทึกจัดไฟแนนซ์"
+						icon={TbReportMoney}
+						onBack={handleGoBack}
+						onSave={handleSubmit}
+						onNew={handleNew}
+						isNew={!editingId}
+						newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+						newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
+						saveLabel="บันทึกจัดไฟแนนซ์"
+						docNo={formData.document_no || '--'}
+					/>
+				}
+				steps={stepItems}
+				tools={null}
+			>
+				<div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+					{(!isTransactionActive && !editingId) && (
+						<div 
+							className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+							onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
+						/>
+					)}
+					<div className="p-6">
+						<SalesFinanceForm
+							formData={formData} setField={setField} setModalOpen={setModalOpen}
+							activeTab={activeTab} setActiveTab={setActiveTab}
+							newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
+							handleSubmit={handleSubmit} setViewMode={() => navigate('/sales/order/dashboard')}
+						/>
+					</div>
+				</div>
+			</StepFormLayout>
 
 			<FinanceLookupModals
 				formData={formData}

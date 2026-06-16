@@ -109,6 +109,7 @@ import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-h
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import BookingHistoryPage from '@/features/sales/sales-booking/pages/BookingHistoryPage';
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
@@ -135,6 +136,7 @@ import QuotationDashboardPage from '@/features/sales/quotation/pages/QuotationDa
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import ValuationRequestHistoryPage from '@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage';
 import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
 
 import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
@@ -155,7 +157,7 @@ import OtherEquipmentReport from '@/features/sales/sales-report/pages/ReportOthe
 import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
-import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
+import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
 
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
@@ -167,10 +169,13 @@ import PremiumsReceivePage from '@/features/premiums/product/receive/pages/Premi
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import ReturnExchangePage from '@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage';import PremiumsReturnPage from '@/features/premiums/product/return/pages/PremiumsReturnPage';import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
+import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
+import ServiceReturnPage from '@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
+import PremiumsQuotationPage from '@/features/premiums/quotation/QuotationPage';
 import CreditNotePage from '@/features/premiums/credit-note/pages/CreditNotePage';
 import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
@@ -205,7 +210,7 @@ import VehicleSourcePage from '@/features/parameters/setup-product/product-vehic
 import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
-import AllHistoryPage from '@/features/sales/sales-all-history';
+
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
@@ -427,9 +432,11 @@ const AppRoutes = () => {
           <Route path="quotation" element={<QuotationPage />} />
           <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
+          <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking/dashboard" element={<BookingDashboardPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
+          <Route path="booking/history" element={<BookingHistoryPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
           <Route path="booking-refund" element={<Navigate to="/sales/booking-refund/record" replace />} />
           <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />
@@ -496,7 +503,7 @@ const AppRoutes = () => {
           <Route path="tools/dawnpay" element={<DawnpayPage />} />
           <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
           <Route path="tools/efrate" element={<EfratePage />} />
-          <Route path="all-history" element={<AllHistoryPage />} />
+
 
         </Route>
 
@@ -511,6 +518,7 @@ const AppRoutes = () => {
         >
           <Route index element={<Navigate to="/finance/payment" replace />} />
           <Route path="payment" element={<FinancePaymentPage />} />
+          <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />
         </Route>
 
         {/* Inquiry */}
@@ -561,12 +569,15 @@ const AppRoutes = () => {
           <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+          <Route path="quotation" element={<QuotationPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
+          <Route path="picking-slip" element={<PickingSlipPage />} />
+          <Route path="service-return" element={<ServiceReturnPage />} />
           <Route path="product-management" element={<ProductManagementPage />} />
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
-          <Route path="setup/brands" element={<BrandSetupPage />} />
+          <Route path="quotation" element={<PremiumsQuotationPage />} />
           <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
           <Route path="setup/product-master" element={<ProductMasterPage />} />
           <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />

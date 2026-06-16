@@ -7,12 +7,16 @@ import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
 import { TbDeviceFloppy, TbX } from 'react-icons/tb';
+import { PriceEvaluationRecord } from '../hooks/useValuationRecordForm';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   onSave: (payload: any) => void;
   inline?: boolean;
+  formData: PriceEvaluationRecord;
+  setFormData: React.Dispatch<React.SetStateAction<PriceEvaluationRecord>>;
+  activeTab?: string;
 }
 
 export interface ValuationRecordFormRef {
@@ -41,28 +45,7 @@ const conditionOptions = [
   { value: 'poor', label: 'ต้องปรับปรุง (D)' },
 ];
 
-const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline }, ref) => {
-  const [evaluationDate, setEvaluationDate] = useState<string>(new Date().toISOString().slice(0, 10));
-  const [branch, setBranch] = useState<string>('');
-  const [evaluator, setEvaluator] = useState<string>('');
-  const [customer, setCustomer] = useState<string>('');
-  
-  // Vehicle Details
-  const [vehicleModel, setVehicleModel] = useState<string>('');
-  const [chassisNo, setChassisNo] = useState<string>('');
-  const [engineNo, setEngineNo] = useState<string>('');
-  const [licensePlate, setPlate] = useState<string>('');
-  const [mileage, setMileage] = useState<string>('');
-  
-  // Assessment
-  const [extCondition, setExt] = useState<string>('');
-  const [intCondition, setInt] = useState<string>('');
-  const [engineCondition, setEng] = useState<string>('');
-  
-  // Pricing
-  const [evaluatedPrice, setEvaluatedPrice] = useState<string>('');
-  const [remark, setRemark] = useState<string>('');
-
+const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData, activeTab }, ref) => {
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);
@@ -91,141 +74,135 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
 
   const handleSelect = (row: any) => {
     if (!lookupTarget) return;
-    if (lookupTarget === 'branch') setBranch(row.name || '');
-    if (lookupTarget === 'evaluator') setEvaluator(row.name || '');
-    if (lookupTarget === 'customer') setCustomer(row.name || '');
+    if (lookupTarget === 'branch') setFormData(prev => ({ ...prev, branch: row.name || '' }));
+    if (lookupTarget === 'evaluator') setFormData(prev => ({ ...prev, evaluator: row.name || '' }));
+    if (lookupTarget === 'customer') setFormData(prev => ({ ...prev, customer: row.name || '' }));
     setLookupOpen(false);
   };
 
   const handleSave = () => {
-    const payload = {
-      evaluationNo: `EVT-${Date.now().toString().slice(-6)}`,
-      evaluationDate,
-      branch,
-      evaluator,
-      customer,
-      vehicleModel,
-      chassisNo,
-      engineNo,
-      licensePlate,
-      mileage,
-      evaluatedPrice,
-      remark
-    };
-    onSave(payload);
+    onSave(formData);
   };
 
   if (!open && !inline) return null;
 
   const FormFields = (
     <div className="space-y-8">
-      <FormSection title="ข้อมูลเอกสาร" cols={2}>
-        <DatePicker
-          label="วันที่บันทึกประเมิน"
-          value={evaluationDate}
-          onChange={setEvaluationDate}
-          required
-        />
-        <LookupField
-          label="สาขา"
-          value={branch}
-          onLookup={() => openLookup('branch')}
-          placeholder="เลือกสาขา"
-          required
-        />
-        <LookupField
-          label="ผู้ประเมินราคา"
-          value={evaluator}
-          onLookup={() => openLookup('evaluator')}
-          placeholder="เลือกผู้ประเมิน"
-          required
-        />
-        <LookupField
-          label="ชื่อลูกค้า"
-          value={customer}
-          onLookup={() => openLookup('customer')}
-          placeholder="เลือกลูกค้า"
-          required
-        />
-      </FormSection>
-
-      <FormSection title="ข้อมูลทางเทคนิคของรถ" cols={3}>
-        <InputField
-          label="รุ่นรถ / ยี่ห้อ"
-          value={vehicleModel}
-          onChange={(e) => setVehicleModel(e.target.value)}
-          placeholder="เช่น Honda Civic 2026"
-          required
-        />
-        <InputField
-          label="เลขทะเบียนรถ"
-          value={licensePlate}
-          onChange={(e) => setPlate(e.target.value)}
-          placeholder="กก 1234"
-        />
-        <InputField
-          label="เลขไมล์ (km)"
-          type="number"
-          value={mileage}
-          onChange={(e) => setMileage(e.target.value)}
-          placeholder="0"
-        />
-        <InputField
-          label="เลขตัวถัง (Chassis)"
-          value={chassisNo}
-          onChange={(e) => setChassisNo(e.target.value)}
-          placeholder="ระบุเลขตัวถัง"
-          required
-        />
-        <InputField
-          label="เลขเครื่องยนต์"
-          value={engineNo}
-          onChange={(e) => setEngineNo(e.target.value)}
-          placeholder="ระบุเลขเครื่องยนต์"
-        />
-      </FormSection>
-
-      <FormSection title="ผลการประเมินสภาพ" cols={3}>
-        <SelectField
-          label="สภาพภายนอก"
-          value={extCondition}
-          onChange={(e) => setExt(e.target.value)}
-          options={conditionOptions}
-        />
-        <SelectField
-          label="สภาพภายใน"
-          value={intCondition}
-          onChange={(e) => setInt(e.target.value)}
-          options={conditionOptions}
-        />
-        <SelectField
-          label="สภาพเครื่องยนต์"
-          value={engineCondition}
-          onChange={(e) => setEng(e.target.value)}
-          options={conditionOptions}
-        />
-      </FormSection>
-
-      <FormSection title="สรุปราคาประเมิน" cols={2}>
-        <InputField
-          label="ราคาประเมินที่เสนอ (บาท)"
-          type="number"
-          value={evaluatedPrice}
-          onChange={(e) => setEvaluatedPrice(e.target.value)}
-          placeholder="0.00"
-          className="text-lg font-normal text-primary-600"
-          required
-        />
-        <label className="flex flex-col">
-          <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุการประเมิน</span>
-          <textarea 
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[80px]"
-            value={remark}
-            onChange={(e) => setRemark(e.target.value)}
-            placeholder="สรุปสภาพรถและเหตุผลการให้ราคา..."
+      {(!activeTab || activeTab === 'document') && (
+        <FormSection title="ข้อมูลเอกสาร" cols={2}>
+          <DatePicker
+            label="วันที่บันทึกประเมิน"
+            value={formData.evaluationDate}
+            onChange={(val) => setFormData(prev => ({ ...prev, evaluationDate: val }))}
+            required
           />
-        </label>
-      </FormSection>
+          <LookupField
+            label="สาขา"
+            value={formData.branch}
+            onLookup={() => openLookup('branch')}
+            placeholder="เลือกสาขา"
+            required
+          />
+          <LookupField
+            label="ผู้ประเมินราคา"
+            value={formData.evaluator}
+            onLookup={() => openLookup('evaluator')}
+            placeholder="เลือกผู้ประเมิน"
+            required
+          />
+          <LookupField
+            label="ชื่อลูกค้า"
+            value={formData.customer}
+            onLookup={() => openLookup('customer')}
+            placeholder="เลือกลูกค้า"
+            required
+          />
+        </FormSection>
+      )}
+
+      {(!activeTab || activeTab === 'vehicle') && (
+        <FormSection title="ข้อมูลทางเทคนิคของรถ" cols={3}>
+          <InputField
+            label="รุ่นรถ / ยี่ห้อ"
+            value={formData.vehicleModel}
+            onChange={(e) => setFormData(prev => ({ ...prev, vehicleModel: e.target.value }))}
+            placeholder="เช่น Honda Civic 2026"
+            required
+          />
+          <InputField
+            label="เลขทะเบียนรถ"
+            value={formData.licensePlate}
+            onChange={(e) => setFormData(prev => ({ ...prev, licensePlate: e.target.value }))}
+            placeholder="กก 1234"
+          />
+          <InputField
+            label="เลขไมล์ (km)"
+            type="number"
+            value={formData.mileage}
+            onChange={(e) => setFormData(prev => ({ ...prev, mileage: e.target.value }))}
+            placeholder="0"
+          />
+          <InputField
+            label="เลขตัวถัง (Chassis)"
+            value={formData.chassisNo}
+            onChange={(e) => setFormData(prev => ({ ...prev, chassisNo: e.target.value }))}
+            placeholder="ระบุเลขตัวถัง"
+            required
+          />
+          <InputField
+            label="เลขเครื่องยนต์"
+            value={formData.engineNo}
+            onChange={(e) => setFormData(prev => ({ ...prev, engineNo: e.target.value }))}
+            placeholder="ระบุเลขเครื่องยนต์"
+          />
+        </FormSection>
+      )}
+
+      {(!activeTab || activeTab === 'assessment') && (
+        <>
+          <FormSection title="ผลการประเมินสภาพ" cols={3}>
+            <SelectField
+              label="สภาพภายนอก"
+              value={formData.extCondition}
+              onChange={(e) => setFormData(prev => ({ ...prev, extCondition: e.target.value }))}
+              options={conditionOptions}
+            />
+            <SelectField
+              label="สภาพภายใน"
+              value={formData.intCondition}
+              onChange={(e) => setFormData(prev => ({ ...prev, intCondition: e.target.value }))}
+              options={conditionOptions}
+            />
+            <SelectField
+              label="สภาพเครื่องยนต์"
+              value={formData.engineCondition}
+              onChange={(e) => setFormData(prev => ({ ...prev, engineCondition: e.target.value }))}
+              options={conditionOptions}
+            />
+          </FormSection>
+
+          <FormSection title="สรุปราคาประเมิน" cols={2}>
+            <InputField
+              label="ราคาประเมินที่เสนอ (บาท)"
+              type="number"
+              value={formData.evaluatedPrice}
+              onChange={(e) => setFormData(prev => ({ ...prev, evaluatedPrice: e.target.value }))}
+              placeholder="0.00"
+              className="text-lg font-normal text-primary-600"
+              required
+            />
+            <label className="flex flex-col">
+              <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุการประเมิน</span>
+              <textarea 
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[80px]"
+                value={formData.remark}
+                onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
+                placeholder="สรุปสภาพรถและเหตุผลการให้ราคา..."
+              />
+            </label>
+          </FormSection>
+        </>
+      )}
     </div>
   );
 
@@ -287,6 +264,3 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
 });
 
 export default ValuationRecordForm;
-
-
-

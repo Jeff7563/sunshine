@@ -56,8 +56,8 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
     <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       {/* Finance Price section */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ราคาขายส่งไฟแนนซ์</SectionTitle>
+      <div className="space-y-5 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-indigo-900 border-b border-indigo-100/50 pb-3 mb-2 flex items-center gap-2">ราคาขายส่งไฟแนนซ์</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ราคาก่อนภาษี" className="col-span-12 md:col-span-4" required>
             <InputField hideLabel type="text" value={formData.financePriceBeforeTax || ''} onChange={(e) => setField('financePriceBeforeTax', e.target.value)} />
@@ -91,8 +91,8 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       </div>
 
       {/* Down Payment & Discounts */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่วยดาวน์ / เงินดาวน์ (ขายส่งไฟแนนซ์)</SectionTitle>
+      <div className="space-y-5 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-emerald-900 border-b border-emerald-100/50 pb-3 mb-2 flex items-center gap-2">ช่วยดาวน์ / เงินดาวน์ (ขายส่งไฟแนนซ์)</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4 mb-4">
           <Field label="ส่วนลดช่วยดาวน์" className="col-span-12 md:col-span-4">
@@ -114,8 +114,8 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       </div>
 
       {/* References & Payment */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">การจอง / เทิร์นรถ / ยอดจัด</SectionTitle>
+      <div className="space-y-5 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-blue-900 border-b border-blue-100/50 pb-3 mb-2 flex items-center gap-2">การจอง / เทิร์นรถ / ยอดจัด</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)" className="col-span-12 md:col-span-6">

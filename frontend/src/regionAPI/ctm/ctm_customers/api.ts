@@ -5,7 +5,6 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
-  CtmCustomerHistoryRecord,
   CtmCustomerPhotoUploadPayload,
   CtmCustomerPhotoUploadResult,
   CtmCustomerRecord,
@@ -75,18 +74,6 @@ export const ctmCustomersAPI = {
       { method: 'DELETE' },
       'Failed to delete customer'
     );
-  },
-
-  listCustomerHistory: async (id: number): Promise<CtmCustomerHistoryRecord[]> => {
-    const res = await requestJson<
-      ApiResponse<CtmCustomerHistoryRecord[]> | CtmCustomerHistoryRecord[]
-    >(
-      `${ENDPOINT}/${id}/history`,
-      { method: 'GET' },
-      'Failed to fetch customer history'
-    );
-
-    return unwrapRows(res);
   },
 
   uploadCustomerPhoto: async (

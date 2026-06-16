@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SalesBookingFormData, SalesAccessoryItem } from '../../types';
 import { emptyForm, emptyAccessory, type CustomerDetailMockup, emptyCustomerDetailMockup } from '../mocks/booking.mock';
+import { Alert } from '@/utils/sweetalert';
 import { generateMockBookingCode } from '../hooks/useBookingHelpers';
 
 export function useSalesBookingForm(
@@ -9,12 +10,10 @@ export function useSalesBookingForm(
   updateItem: (id: number, data: any) => void,
   deleteItem: (id: number) => void,
   completeItem: (id: number) => void,
-  fireOnTop: (title: string, text: string, icon: 'warning'|'success') => void,
-  swalFire: any,
-  setViewMode: (mode: 'dashboard'|'booking_form') => void,
   setActiveTab: (tab: 'booker_details'|'accessories'|'vehicle_details') => void
 ) {
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   
@@ -60,6 +59,7 @@ export function useSalesBookingForm(
     setFormData({ ...emptyForm });
     setNewAcc({ ...emptyAccessory });
     setEditingId(null);
+    setIsTransactionActive(false);
   };
 
   const openCustomerDetailPopup = () => {
@@ -72,75 +72,76 @@ export function useSalesBookingForm(
   };
 
   const handleNew = (isQuickAction = false) => {
-    const reset = () => {
+    const startNew = () => {
       const nextBookingCode = generateMockBookingCode(items.map((item) => item.booking_code));
       resetForm();
       setFormData((prev) => ({ ...prev, booking_code: nextBookingCode }));
-      setViewMode('booking_form');
       setActiveTab('booker_details');
+      setIsTransactionActive(true);
     };
-    if (isQuickAction) { reset(); return; }
-    swalFire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก',
-    }).then((r: any) => { if (r.isConfirmed) reset(); });
+
+    if (isTransactionActive || editingId) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((r: any) => { 
+        if (r.isConfirmed) {
+          resetForm();
+          setIsTransactionActive(false);
+          setActiveTab('booker_details');
+        } 
+      });
+      return;
+    }
+
+    if (isQuickAction) {
+      startNew();
+      return;
+    }
+
+    startNew();
   };
 
   const openEdit = (id: number) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
+    setIsTransactionActive(true);
     
     // exclude id, status from formData if needed, or just copy all
     const { id: _id, status, ...rest } = item;
     setFormData(rest);
     
     setActiveTab('booker_details');
-    setViewMode('booking_form');
   };
 
   const handleSubmit = () => {
     if (!formData.booking_code || !formData.booking_date || !formData.branch_id) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลสาขา วันที่ และเลขใบจอง', 'warning'); return;
+      Alert.error('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลสาขา วันที่ และเลขใบจอง'); return;
     }
     if (!formData.first_name || !formData.last_name) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return;
+      Alert.error('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า'); return;
     }
     if (editingId) {
       updateItem(editingId, formData);
-      fireOnTop('สำเร็จ', 'แก้ไขใบจองเรียบร้อย', 'success');
+      Alert.success('สำเร็จ', 'แก้ไขใบจองเรียบร้อย');
     } else {
       addItem(formData);
-      fireOnTop('สำเร็จ', 'บันทึกใบจองเรียบร้อย', 'success');
+      Alert.success('สำเร็จ', 'บันทึกใบจองเรียบร้อย');
     }
-    setViewMode('dashboard');
+    setIsTransactionActive(false);
   };
 
   const handleDelete = async (id: number) => {
-    const r = await swalFire({
-      title: 'ยืนยันการลบ', text: 'ต้องการลบใบจองนี้ใช่หรือไม่?', icon: 'warning',
-      showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบข้อมูล', cancelButtonText: 'ไม่',
-    });
-    if (r.isConfirmed) { deleteItem(id); swalFire('ลบแล้ว', '', 'success'); }
+    const r = await Alert.confirm('ยืนยันการลบ', 'ต้องการลบใบจองนี้ใช่หรือไม่?');
+    if (r.isConfirmed) { deleteItem(id); Alert.success('ลบแล้ว', 'ลบใบจองเรียบร้อย'); }
   };
 
   const handleComplete = async (id: number) => {
-    const r = await swalFire({
-      title: 'ยืนยันการปิดใบจอง', text: 'ต้องการปิดใบจองนี้หรือไม่?', icon: 'question',
-      showCancelButton: true, confirmButtonColor: '#10b981', cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ปิดใบจอง', cancelButtonText: 'ยกเลิก',
-    });
-    if (r.isConfirmed) { completeItem(id); swalFire('สำเร็จ', 'ปิดใบจองเรียบร้อย', 'success'); }
+    const r = await Alert.confirm('ยืนยันการปิดใบจอง', 'ต้องการปิดใบจองนี้หรือไม่?');
+    if (r.isConfirmed) { completeItem(id); Alert.success('สำเร็จ', 'ปิดใบจองเรียบร้อย'); }
   };
 
   const addAccessory = (source: 'internal' | 'external') => {
     if (!newAcc.code || !newAcc.name) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning');
+      Alert.error('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์');
       return false;
     }
     setFormData((p) => ({ ...p, accessories: [...p.accessories, { ...newAcc, id: Date.now(), source }] }));
@@ -152,7 +153,7 @@ export function useSalesBookingForm(
     setFormData((p) => ({ ...p, accessories: p.accessories.filter((a) => a.id !== id) }));
 
   return {
-    editingId, formData, newAcc, modals,
+    editingId, isTransactionActive, setIsTransactionActive, formData, newAcc, modals,
     customerDetailOpen, customerDetail,
     vehicleNet, accessoryTotal, giftTotal, nonGiftTotal, giftVat, paidOnBehalf, totalWithGift, grandTotal,
     set, setModal, setNewAcc, setCustomerDetailOpen, setCustomerDetail,

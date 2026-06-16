@@ -5,21 +5,10 @@
 export interface CtmCustomerRecord {
   id: number;
   customerCode: string;
+  idCardPicture?: string;
   createdAt: string;
   updatedAt: string;
   [key: string]: unknown;
-}
-
-export interface CtmCustomerHistoryRecord {
-  historyId: number;
-  customerId: number;
-  customerCode: string;
-  eventType: string;
-  eventSource: string;
-  changedBy: string;
-  oldData: unknown;
-  newData: unknown;
-  changedAt: string;
 }
 
 export type CtmCustomerUpsertPayload = Record<string, unknown>;

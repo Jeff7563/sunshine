@@ -11,8 +11,8 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
     <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       {/* Primary Occupation */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพหลัก</SectionTitle>
+      <div className="space-y-4">
+        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">อาชีพหลัก</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4" required>
             <LookupField label="" value={formData.primaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('primaryOccName', true)} />
@@ -44,8 +44,8 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
       </div>
 
       {/* Secondary Occupation */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพเสริม</SectionTitle>
+      <div className="space-y-4 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">อาชีพเสริม</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4">
             <LookupField label="" value={formData.secondaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('secondaryOccName', true)} />
@@ -77,9 +77,9 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
       </div>
 
       {/* Income Summary & Assets */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-          <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายได้และค่าใช้จ่ายอื่นๆ</SectionTitle>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-6 border-t border-slate-100">
+        <div className="space-y-4">
+          <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">รายได้และค่าใช้จ่ายอื่นๆ</SectionTitle>
           <div className="space-y-4">
             <Field label="รายได้อื่นๆ (ระบุรายละเอียด)" className="w-full">
               <InputField hideLabel value={formData.otherIncomeDetails || ''} onChange={(e) => setField('otherIncomeDetails', e.target.value)} />
@@ -95,9 +95,9 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-          <div className="flex justify-between items-center border-b pb-2 mb-4">
-            <SectionTitle as="h3" className="text-base font-bold text-gray-800">หลักทรัพย์ / ที่ดิน</SectionTitle>
+        <div className="space-y-4">
+          <div className="flex justify-between items-center mb-4">
+            <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">หลักทรัพย์ / ที่ดิน</SectionTitle>
             <button
               type="button"
               onClick={() => {

@@ -3,6 +3,7 @@
  */
 import React from 'react';
 import type { IconType } from 'react-icons';
+import { TbFolder } from 'react-icons/tb';
 
 export const FormRow = ({
     label,
@@ -39,18 +40,33 @@ export const FormRow = ({
 
 export const InputNew = ({
     hasBtn,
+    onBtnClick,
     ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { hasBtn?: boolean }) => (
-    <input
-        {...props}
-        className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
-            hasBtn
-                ? props.readOnly
-                    ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
-                    : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
-                : props.readOnly
-                  ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
-                  : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
-        }`}
-    />
+}: React.InputHTMLAttributes<HTMLInputElement> & { 
+    hasBtn?: boolean;
+    onBtnClick?: () => void;
+}) => (
+    <div className="flex-1 flex relative">
+        <input
+            {...props}
+            className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
+                hasBtn
+                    ? props.readOnly
+                        ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
+                        : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
+                    : props.readOnly
+                      ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
+                      : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
+            }`}
+        />
+        {hasBtn && (
+            <button
+                type="button"
+                onClick={onBtnClick}
+                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+            >
+                <TbFolder size={18} />
+            </button>
+        )}
+    </div>
 );

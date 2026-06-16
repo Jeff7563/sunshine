@@ -21,6 +21,8 @@ const INITIAL_PRODUCTS: Product[] = [
         color: 'Black',
         size: 'L',
         orderStatus: 'processing'
+            ,warehouse_id: 1,
+            warehouse_name: 'คลังหลัก (Main)'
     },
     {
         id: 2,
@@ -35,16 +37,21 @@ const INITIAL_PRODUCTS: Product[] = [
         color: 'Gray',
         size: 'M',
         orderStatus: 'pending'
+            ,warehouse_id: 2,
+            warehouse_name: 'คลังหน้าร้าน (Showroom)'
     }
 ];
 
-import { TbPlus } from 'react-icons/tb';
+import { 
+    PremiumsPageHeader, 
+    FeatureCard, 
+    ScrollToTop 
+} from '@/features/premiums/components';
+import { TbPackage, TbUserCheck, TbPlus } from 'react-icons/tb';
 
 // Import Modular Components
-import Header from '../components/Header';
 import ProductTable from '../components/ProductTable';
 import ProductModal from '../components/ProductModal';
-import { FeatureCard } from '@/features/premiums/components';
 
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---
@@ -93,47 +100,83 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
         }
     };
 
-    const handleSave = () => {
+    const handleSave = (product: Product) => {
+        if (product.id && products.some(p => p.id === product.id)) {
+            // update
+            setProducts(prev => prev.map(p => p.id === product.id ? product : p));
+        } else {
+            // add new (assign new id)
+            const nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            setProducts(prev => [{ ...product, id: nextId }, ...prev]);
+        }
+
         void Swal.fire('สำเร็จ', 'บันทึกข้อมูลสินค้าเรียบร้อย', 'success');
         setIsModalOpen(false);
     };
 
     return (
-        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Header with Role Selector */}
-            <Header role={role} setRole={setRole} onBack={onBack} />
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                {/* Standardized Header Card */}
+                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <PremiumsPageHeader
+                        icon={TbPackage}
+                        title="จัดการข้อมูลสินค้า"
+                        onBack={onBack}
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'จัดการข้อมูลสินค้า', active: true }
+                        ]}
+                    >
+                        <div className="flex items-center gap-3 bg-gray-50 p-1.5 rounded-2xl border border-gray-100 shadow-inner">
+                            <button 
+                                onClick={() => setRole('Admin')}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${role === 'Admin' ? 'bg-primary-600 text-white shadow-md' : 'text-gray-500 hover:bg-white'}`}
+                            >
+                                <TbUserCheck size={18} /> Admin Mode
+                            </button>
+                            <button 
+                                onClick={() => setRole('Staff')}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${role === 'Staff' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500 hover:bg-white'}`}
+                            >
+                                <TbUserCheck size={18} /> Staff Mode
+                            </button>
+                        </div>
+                    </PremiumsPageHeader>
+                </div>
 
-            {/* NEW: Feature Card for Adding Product - McLaren V4 Style */}
-            <div className="max-w-md">
-                <FeatureCard 
-                    variant="accent"
-                    icon={TbPlus}
-                    title="เพิ่มข้อมูลสินค้าใหม่"
-                    description="ลงทะเบียนสินค้าพรีเมียมหรืออะไหล่ใหม่เข้าสู่ระบบ"
-                    onClick={() => {
+                {/* Feature Card Section */}
+                <div className="max-w-md">
+                    <FeatureCard 
+                        variant="accent"
+                        icon={TbPlus}
+                        title="เพิ่มข้อมูลสินค้าใหม่"
+                        description="ลงทะเบียนสินค้าพรีเมียมหรืออะไหล่ใหม่เข้าสู่ระบบ"
+                        onClick={() => {
+                            setEditingProduct(null);
+                            setIsModalOpen(true);
+                        }}
+                    />
+                </div>
+
+                {/* Product Table */}
+                <ProductTable 
+                    products={filteredProducts}
+                    onEdit={(p) => {
+                        setEditingProduct(p);
+                        setIsModalOpen(true);
+                    }}
+                    onDelete={handleDelete}
+                    search={search}
+                    setSearch={setSearch}
+                    filterCategory={filterCategory}
+                    setFilterCategory={setFilterCategory}
+                    onAddNew={() => {
                         setEditingProduct(null);
                         setIsModalOpen(true);
                     }}
                 />
             </div>
-
-            {/* Product Table (Now uses DashboardMainTable with integrated filters) */}
-            <ProductTable 
-                products={filteredProducts}
-                onEdit={(p) => {
-                    setEditingProduct(p);
-                    setIsModalOpen(true);
-                }}
-                onDelete={handleDelete}
-                search={search}
-                setSearch={setSearch}
-                filterCategory={filterCategory}
-                setFilterCategory={setFilterCategory}
-                onAddNew={() => {
-                    setEditingProduct(null);
-                    setIsModalOpen(true);
-                }}
-            />
 
             {/* Add/Edit Product Modal */}
             <ProductModal 
@@ -142,6 +185,8 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
                 editingProduct={editingProduct}
                 onSave={handleSave}
             />
+
+            <ScrollToTop />
         </div>
     );
 };

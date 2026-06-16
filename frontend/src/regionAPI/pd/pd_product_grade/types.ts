@@ -4,10 +4,6 @@
 
 import type { PdLookupItem, PdNameOnlyUpsertPayload } from '../pd_shared';
 
-export interface PdProductGradeRecord extends PdLookupItem {
-  grade_direction?: 'inbound' | 'outbound';
-}
+export interface PdProductGradeRecord extends PdLookupItem {}
 
-export interface PdProductGradeUpsertPayload extends PdNameOnlyUpsertPayload {
-  grade_direction?: 'inbound' | 'outbound';
-}
+export interface PdProductGradeUpsertPayload extends PdNameOnlyUpsertPayload {}

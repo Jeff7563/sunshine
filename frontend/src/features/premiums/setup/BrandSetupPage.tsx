@@ -88,7 +88,7 @@ const BrandSetupPage = () => {
                 topOffset="top-[64px]"
             />
 
-            <main className="max-w-[1400px] mx-auto p-12">
+            <main className="max-w-[1400px] mx-auto p-10">
                 <BrandForm form={form} setForm={setForm} />
             </main>
             <ScrollToTop />

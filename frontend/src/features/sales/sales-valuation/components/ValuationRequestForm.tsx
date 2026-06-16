@@ -6,12 +6,15 @@ import LookupField from '@/components/forms/LookupField';
 import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import { TbDeviceFloppy, TbX } from 'react-icons/tb';
+import { PriceEvaluationRequest } from '../hooks/useValuationRequestForm';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   onSave: (payload: any) => void;
   inline?: boolean;
+  formData: PriceEvaluationRequest;
+  setFormData: React.Dispatch<React.SetStateAction<PriceEvaluationRequest>>;
 }
 
 export interface ValuationRequestFormRef {
@@ -33,15 +36,7 @@ const customers = [
   { id: 'c2', name: 'นางสาวสมหญิง แสนดี' },
 ];
 
-const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open, onClose, onSave, inline }, ref) => {
-  const [requestDate, setRequestDate] = useState<string>(new Date().toISOString().slice(0, 10));
-  const [branch, setBranch] = useState<string>('');
-  const [requester, setRequester] = useState<string>('');
-  const [customer, setCustomer] = useState<string>('');
-  const [vehicleModel, setVehicleModel] = useState<string>('');
-  const [status, setStatus] = useState<string>('รอการประเมิน');
-  const [remark, setRemark] = useState<string>('');
-
+const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData }, ref) => {
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);
@@ -70,24 +65,14 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
 
   const handleSelect = (row: any) => {
     if (!lookupTarget) return;
-    if (lookupTarget === 'branch') setBranch(row.name || '');
-    if (lookupTarget === 'requester') setRequester(row.name || '');
-    if (lookupTarget === 'customer') setCustomer(row.name || '');
+    if (lookupTarget === 'branch') setFormData(prev => ({ ...prev, branch: row.name || '' }));
+    if (lookupTarget === 'requester') setFormData(prev => ({ ...prev, requester: row.name || '' }));
+    if (lookupTarget === 'customer') setFormData(prev => ({ ...prev, customer: row.name || '' }));
     setLookupOpen(false);
   };
 
   const handleSave = () => {
-    const payload = {
-      requestNo: `REQ-${Date.now().toString().slice(-6)}`,
-      requestDate,
-      branch,
-      requester,
-      customer,
-      vehicleModel,
-      status,
-      remark,
-    };
-    onSave(payload);
+    onSave(formData);
   };
 
   if (!open && !inline) return null;
@@ -97,27 +82,27 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
       <FormSection title="ข้อมูลทั่วไป" cols={2}>
         <DatePicker
           label="วันที่ขอประเมิน"
-          value={requestDate}
-          onChange={setRequestDate}
+          value={formData.requestDate}
+          onChange={(val) => setFormData(prev => ({ ...prev, requestDate: val }))}
           required
         />
         <LookupField
           label="สาขา"
-          value={branch}
+          value={formData.branch}
           onLookup={() => openLookup('branch')}
           placeholder="เลือกสาขา"
           required
         />
         <LookupField
           label="พนักงานผู้ขอ"
-          value={requester}
+          value={formData.requester}
           onLookup={() => openLookup('requester')}
           placeholder="เลือกผู้ขอ"
           required
         />
         <LookupField
           label="ชื่อลูกค้า"
-          value={customer}
+          value={formData.customer}
           onLookup={() => openLookup('customer')}
           placeholder="เลือกลูกค้า"
           required
@@ -127,8 +112,8 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
       <FormSection title="รายละเอียดรถ" cols={1}>
         <InputField
           label="รุ่นรถ / ยี่ห้อ"
-          value={vehicleModel}
-          onChange={(e) => setVehicleModel(e.target.value)}
+          value={formData.vehicleModel}
+          onChange={(e) => setFormData(prev => ({ ...prev, vehicleModel: e.target.value }))}
           placeholder="เช่น Honda Civic 2026"
           required
         />
@@ -136,8 +121,8 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุเพิ่มเติม</span>
           <textarea 
             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[100px]"
-            value={remark}
-            onChange={(e) => setRemark(e.target.value)}
+            value={formData.remark}
+            onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
             placeholder="รายละเอียดที่ต้องการเน้นเป็นพิเศษ..."
           />
         </label>
@@ -203,5 +188,3 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
 });
 
 export default ValuationRequestForm;
-
-

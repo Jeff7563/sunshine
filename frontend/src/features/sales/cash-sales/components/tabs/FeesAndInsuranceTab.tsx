@@ -9,8 +9,8 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
   return (
     <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
       
-      <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-sm font-bold text-gray-800 border-b pb-2 mb-4">ทะเบียน พ.ร.บ. และ ประกันภัย</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-amber-900 border-b border-amber-100/50 pb-3 mb-2 flex items-center gap-2">ทะเบียน พ.ร.บ. และ ประกันภัย</SectionTitle>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Field label="ทะเบียน + พ.ร.บ. (ฟรี/จ่ายเอง)">
@@ -90,8 +90,8 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
         </div>
       </fieldset>
 
-      <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-sm font-bold text-gray-800 border-b pb-2 mb-4">สรุปยอดชำระ</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-rose-900 border-b border-rose-100/50 pb-3 mb-2 flex items-center gap-2">สรุปยอดชำระ</SectionTitle>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Field label="ยอดสุทธิที่ต้องชำระ">

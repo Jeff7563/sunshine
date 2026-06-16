@@ -10,7 +10,7 @@ export const TopSection = ({ formState, readOnly }: any) => {
   const [ocrOpen, setOcrOpen] = useState(false);
 
   return (
-    <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
+    <fieldset disabled={readOnly} className={`flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <SectionTitle as="h3" className="text-sm font-bold text-gray-900 flex items-center gap-2">

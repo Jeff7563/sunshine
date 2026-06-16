@@ -2,7 +2,7 @@
  * รายการประวัติรับคืน — โครงอิง ReceiveList
  */
 import React, { useState } from 'react';
-import { TbArrowBackUp, TbFileText, TbFileInvoice } from 'react-icons/tb';
+import { TbArrowBackUp, TbFileText, TbFileInvoice, TbSearch } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 import { useNavigate } from 'react-router-dom';
@@ -89,10 +89,9 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                         onChange: (val) => setSearch(val),
                         placeholder: "ค้นหาเลขที่เอกสาร, รหัสสินค้า..."
                     }}
-                    onAsk={() => window.alert('สอบถามข้อมูล')}
                     dateFilter={{
                         value: dateFilter,
-                        onChange: (val) => setDateFilter(val),
+                        onChange: setDateFilter,
                         label: 'กรองวันที่'
                     }}
                     columns={[

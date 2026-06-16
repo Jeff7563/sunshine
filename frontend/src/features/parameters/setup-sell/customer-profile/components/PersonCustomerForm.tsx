@@ -6,6 +6,7 @@ import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
 import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
 import { Alert } from "@/utils/sweetalert";
+import { SmartImageUploader } from "../../../../../components/forms/id-scanner/SmartImageUploader";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -348,6 +349,15 @@ const PersonCustomerForm = ({
             onChange={(value) => onFieldChange("idCardAddress", String(value))}
             placeholder="ระบุที่อยู่ตามบัตรประชาชน"
             error={errors?.idCardAddress}
+          />
+        </div>
+
+        {/* ภาพบัตร */}
+        <div className="md:col-span-2 lg:col-span-3">
+          <SmartImageUploader
+            label="ภาพบัตร (ID Card Picture)"
+            value={form.id_card_picture}
+            onChange={(dataUrl) => onFieldChange("id_card_picture", dataUrl)}
           />
         </div>
 

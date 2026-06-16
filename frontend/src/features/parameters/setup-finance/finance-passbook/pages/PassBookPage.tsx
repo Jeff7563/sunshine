@@ -436,7 +436,7 @@ const PassBookPage = () => {
           onCancel={resetForm}
           onSubmit={handleSubmit}
           isSubmitting={isSaving}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable

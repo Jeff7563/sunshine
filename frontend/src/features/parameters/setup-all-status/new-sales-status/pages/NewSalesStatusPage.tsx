@@ -201,7 +201,7 @@ const NewSalesStatusPage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<SalesStatusItem>

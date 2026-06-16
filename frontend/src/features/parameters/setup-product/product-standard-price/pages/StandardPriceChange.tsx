@@ -419,7 +419,7 @@ const StandardPriceChange = ({
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

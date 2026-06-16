@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbFolder } from 'react-icons/tb';
-import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
+import { FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 
 interface CreditNoteFormProps {
@@ -17,20 +17,44 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm }) => {
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-            <FormRow label="สาขาที่รับคืน" btnIcon={TbFolder}>
-                <InputNew hasBtn value={form.branch} onChange={e => patch({ branch: e.target.value })} />
+            <FormRow label="สาขาที่รับคืน" required>
+                <InputNew 
+                    hasBtn 
+                    readOnly 
+                    value={form.branch} 
+                    placeholder="เลือกสาขา..." 
+                    onBtnClick={() => {}} 
+                />
             </FormRow>
-            <FormRow label="เลขที่ใบกำกับ" btnIcon={TbFolder}>
-                <InputNew hasBtn value={form.invoiceNo} onChange={e => patch({ invoiceNo: e.target.value })} />
+            <FormRow label="เลขที่ใบกำกับ">
+                <InputNew 
+                    hasBtn 
+                    value={form.invoiceNo} 
+                    placeholder="ระบุเลขที่ใบกำกับ..." 
+                    onChange={e => patch({ invoiceNo: e.target.value })} 
+                    onBtnClick={() => {}} 
+                />
             </FormRow>
             <FormRow label="วันที่ Invoice">
                 <DatePicker value={form.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
             </FormRow>
-            <FormRow label="รหัสพนักงาน" btnIcon={TbFolder}>
-                <InputNew hasBtn value={form.employeeCode} onChange={e => patch({ employeeCode: e.target.value })} />
+            <FormRow label="รหัสพนักงาน" required>
+                <InputNew 
+                    hasBtn 
+                    readOnly 
+                    value={form.employeeCode} 
+                    placeholder="เลือกพนักงาน..." 
+                    onBtnClick={() => {}} 
+                />
             </FormRow>
-            <FormRow label="เลขที่ JOB" btnIcon={TbFolder}>
-                <InputNew hasBtn value={form.jobNo} onChange={e => patch({ jobNo: e.target.value })} />
+            <FormRow label="เลขที่ JOB">
+                <InputNew 
+                    hasBtn 
+                    value={form.jobNo} 
+                    placeholder="ระบุเลขที่ JOB..." 
+                    onChange={e => patch({ jobNo: e.target.value })} 
+                    onBtnClick={() => {}} 
+                />
             </FormRow>
             <FormRow label="วันที่คืนสินค้า">
                 <DatePicker value={form.returnDate} onChange={val => patch({ returnDate: val })} />
@@ -38,8 +62,14 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm }) => {
             <FormRow label="วันที่ใบกำกับ">
                 <DatePicker value={form.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
             </FormRow>
-            <FormRow label="รหัสลูกค้า" btnIcon={TbFolder}>
-                <InputNew hasBtn value={form.customerCode} onChange={e => patch({ customerCode: e.target.value })} />
+            <FormRow label="รหัสลูกค้า" required>
+                <InputNew 
+                    hasBtn 
+                    readOnly 
+                    value={form.customerCode} 
+                    placeholder="ค้นหาลูกค้า..." 
+                    onBtnClick={() => {}} 
+                />
             </FormRow>
             <FormRow label="เลขที่ใบลดหนี้">
                 <InputNew value={form.creditNoteNo} onChange={e => patch({ creditNoteNo: e.target.value })} />
@@ -60,7 +90,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm }) => {
                 <DatePicker value={form.creditNoteDate} onChange={val => patch({ creditNoteDate: val })} />
             </FormRow>
             <FormRow label="สาเหตุการคืน" className="md:col-span-2">
-                <InputNew value={form.reason} onChange={e => patch({ reason: e.target.value })} />
+                <InputNew value={form.reason} onChange={e => patch({ reason: e.target.value })} placeholder="ระบุเหตุผลการคืนสินค้า..." />
             </FormRow>
         </div>
     );
