@@ -62,4 +62,3 @@ export const MovedSystemDataPage: React.FC = () => {
     </SalesSubDashboardTemplate>
   );
 };
-

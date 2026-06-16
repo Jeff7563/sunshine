@@ -1,16 +1,3 @@
-import React from 'react';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
-import { LineTabs } from '@/components/navigation/LineTabs';
-import { TbFileText, TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
-
-import { CustomerTab } from './tabs/CustomerTab';
-import { AccessoriesTab } from './tabs/AccessoriesTab';
-import { ConditionsTab } from './tabs/ConditionsTab';
-import { VehicleTab } from './tabs/VehicleTab';
-import { GuaranteesTab } from './tabs/GuaranteesTab';
-import { FinanceTab } from './tabs/FinanceTab';
-import { DocumentsTab } from './tabs/DocumentsTab';
-
 export const InstallmentContractForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   updatePaymentItem, paymentItems,
@@ -58,21 +45,17 @@ export const InstallmentContractForm = ({
         <LineTabs
           tabs={tabs.map((t) => ({
             id: t.key,
-            label: t.label,
-            icon: t.icon.type,
-            badge: (() => {
-              if ('count' in t) return (t as any).count;
-              if ('badge' in t) return (t as any).badge;
-              return undefined;
-            })(),
-          })) as any}
+            label: (
+              <div className="flex items-center gap-2">
+                {t.icon}
+                <span>{t.label}</span>
+              </div>
+            ),
+            badge: (t as any).badge,
+            count: (t as any).count,
+          }))}
           activeTab={activeTab}
-          onChange={(id) => setActiveTab(id)}
-          rightContent={
-            <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-              {editingId ? `Edit / ${formData.contract_no}` : 'New Record'}
-            </span>
-          }
+          onChange={setActiveTab}
         />
 
         <div className="flex-1 min-h-0 bg-gray-50/30 p-8">

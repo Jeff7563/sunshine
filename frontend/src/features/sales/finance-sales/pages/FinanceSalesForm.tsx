@@ -93,7 +93,7 @@ export default function FinanceSalesForm({ setViewMode }: { setViewMode?: (mode:
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
-          title="บันทึกขายส่งไฟแนนซ์"
+          title="บันทึกใบคำขอจัดไฟแนนซ์"
           icon={TbClipboardCheck}
           onBack={() => setViewMode ? setViewMode('dashboard') : window.history.back()}
           topOffset="top-0"
