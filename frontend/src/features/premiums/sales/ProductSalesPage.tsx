@@ -1,6 +1,9 @@
 /**
  * หน้า "บันทึกขายสินค้า / บริการหน้าร้าน" (Product Sales / POS Page)
  * ทำหน้าที่จัดการการขายสินค้าพรีเมียม อะไหล่ และงานบริการหน้าเคาน์เตอร์ (Point of Sale)
+ *
+ * UI Pattern: StepFormLayout + StickyFormHeader (@/components/layout)
+ * — ตามแบบหน้า StockReceivePage (stock/pd/stock-receive)
  */
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -8,8 +11,9 @@ import {
     TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, SectionTitle, ScrollToTop } from '@/features/premiums/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
+import { StickyFormHeader, StepFormLayout, ScrollToTop } from '@/components/layout';
+import { PageTitle } from '@/components';
+import { BodyText } from '@/components/data-display/Typography';
 
 // Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from './types';
@@ -55,7 +59,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
 
     // View States
     const [view, setView] = useState<'list' | 'entry'>('list');
-    const [entryTab, setEntryTab] = useState<'form' | 'items' | 'vendor'>('form');
+    const [entryTab, setEntryTab] = useState<'form' | 'items'>('form');
 
     const [cart, setCart] = useState<SaleItem[]>([]);
     const [salesReport] = useState<SalesReportRecord[]>(SALES_REPORT_DATA);
@@ -82,7 +86,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     // API Data Hooks
     const { items: warehouses } = useSetupWarehouse();
     const { data: employees } = useEmployee();
-    const { activeDocumentCodes: setupDocumentCodes } = useNumberSetup(); // Defaults to 'tax' tab
+    const { activeDocumentCodes: setupDocumentCodes } = useNumberSetup();
 
     // Modal States
     const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
@@ -180,7 +184,6 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         }
     };
 
-
     const handleProductSearch = () => {
         const term = productSearchQuery.toLowerCase();
         const filtered = PRODUCTS_UI_ONLY.filter(p => {
@@ -188,6 +191,61 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         });
         setProductSearchResults(filtered);
     };
+
+    const handleNew = () => {
+        setCart([]);
+        setHeaderForm({
+            customerName: '',
+            customerId: '',
+            saleDate: new Date().toISOString().split('T')[0],
+            invoiceNo: `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+            poNo: '',
+            paymentMethod: 'cash',
+            vatType: 'exclude',
+            vatRate: 7,
+            isItemDiscountBaht: true,
+            remark: '',
+            branch: 'RT',
+            salesPerson: 'SP137'
+        });
+        setEntryTab('form');
+    };
+
+    const handleSave = () => {
+        if (cart.length === 0) return void Swal.fire('ตะกร้าว่าง', 'กรุณาเพิ่มสินค้าก่อนบันทึก', 'warning');
+        void Swal.fire({
+            title: 'ยืนยันการบันทึก',
+            text: 'คุณต้องการบันทึกรายการขายนี้ใช่หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#ea580c',
+            confirmButtonText: 'บันทึกรายการ'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                void Swal.fire('สำเร็จ', 'บันทึกรายการขายเรียบร้อยแล้ว', 'success');
+                setCart([]);
+                setView('list');
+            }
+        });
+    };
+
+    // Step items for StepFormLayout sidebar
+    const stepItems = [
+        {
+            id: 'form',
+            title: 'ฟอร์มการขาย',
+            subtitle: 'ข้อมูลหัวเอกสารและสินค้า',
+            isActive: entryTab === 'form',
+            onClick: () => setEntryTab('form'),
+        },
+        {
+            id: 'items',
+            title: 'รายการในตะกร้า',
+            subtitle: `${cart.length} รายการที่เลือกแล้ว`,
+            isActive: entryTab === 'items',
+            onClick: () => setEntryTab('items'),
+        },
+    ];
 
     return (
         <>
@@ -206,97 +264,69 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                     onBack={handleBack}
                 />
             ) : (
-                <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in slide-in-from-bottom-4 duration-700">
-                    <StickyFormHeader
-                        title="บันทึกขายสินค้า / บริการหน้าร้าน"
-                        icon={TbReceipt}
-                        onBack={() => setView('list')}
-                        onSave={() => {
-                            if (cart.length === 0) return void Swal.fire('ตะกร้าว่าง', 'กรุณาเพิ่มสินค้าก่อนบันทึก', 'warning');
-                            void Swal.fire({
-                                title: 'ยืนยันการบันทึก',
-                                text: 'คุณต้องการบันทึกรายการขายนี้ใช่หรือไม่?',
-                                icon: 'question',
-                                showCancelButton: true,
-                                confirmButtonColor: '#ea580c',
-                                confirmButtonText: 'บันทึกรายการ'
-                            }).then((result) => {
-                                if (result.isConfirmed) {
-                                    void Swal.fire('สำเร็จ', 'บันทึกรายการขายเรียบร้อยแล้ว', 'success');
-                                    setCart([]);
-                                    setView('list');
-                                }
-                            });
-                        }}
-
-                        onNew={() => {
-                            setCart([]);
-                            setHeaderForm({
-                                customerName: '',
-                                customerId: '',
-                                saleDate: new Date().toISOString().split('T')[0],
-                                invoiceNo: `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`,
-                                poNo: '',
-                                paymentMethod: 'cash',
-                                vatType: 'exclude',
-                                vatRate: 7,
-                                isItemDiscountBaht: true,
-                                remark: '',
-                                branch: 'RT',
-                                salesPerson: 'SP137'
-                            });
-                        }}
-                        onInquiry={() => setShowInquiryModal(true)}
-                        recorderName={headerForm.salesPerson}
-                        recordDate={headerForm.saleDate}
-                        docNo={headerForm.invoiceNo}
-                        docLabel="เลขที่ใบกำกับ/ใบเสร็จ"
-                        topOffset="top-[64px]"
-                    />
-
-                    {/* Standardized Navigation Tabs */}
-                    <LineTabs
-                        tabs={[
-                            { id: 'form', label: 'ฟอร์มการขาย', icon: TbFileText },
-                            { id: 'items', label: 'รายการในตะกร้า', icon: TbLayoutGrid, badge: cart.length }
-                        ]}
-                        activeTab={entryTab}
-                        onChange={(tabId) => setEntryTab(tabId as 'form' | 'items')}
-                    />
-
-                    {/* Main Content Area */}
-                    <main className="flex-1 p-10 overflow-auto">
-                        <div className="max-w-[1600px] mx-auto">
-                            {/* Content Section */}
-                            <div className="flex flex-col gap-8">
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader
+                            title="บันทึกขายสินค้า / บริการหน้าร้าน"
+                            icon={TbReceipt}
+                            onBack={() => setView('list')}
+                            onSave={handleSave}
+                            onNew={handleNew}
+                            onInquiry={() => setShowInquiryModal(true)}
+                            recorderName={headerForm.salesPerson}
+                            recordDate={headerForm.saleDate}
+                            docNo={headerForm.invoiceNo}
+                            docLabel="เลขที่ใบกำกับ/ใบเสร็จ"
+                        />
+                    }
+                    steps={stepItems}
+                >
+                    {/* Main Content Card */}
+                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                        {/* Card Header */}
+                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-zinc-800">
                                 {entryTab === 'form' ? (
-                                    <SalesForm
-                                        headerForm={headerForm}
-                                        setHeaderForm={setHeaderForm}
-                                        entryForm={entryForm}
-                                        setEntryForm={setEntryForm}
-                                        handleCodeChange={handleCodeChange}
-                                        onProductSearch={() => {
-                                            setProductSearchQuery('');
-                                            setProductSearchResults([]);
-                                            setIsProductSearchOpen(true);
-                                        }}
-                                        onCustomerSearch={() => setIsCustomerSearchOpen(true)}
-                                        onBranchSearch={handleBranchSearch}
-                                        onPOSearch={handlePOSearch}
-                                        onStaffSearch={handleStaffSearch}
-                                    />
+                                    <><TbFileText className="text-primary-500 w-6 h-6" /> <PageTitle>ฟอร์มการขาย</PageTitle></>
                                 ) : (
-                                    <CartTable
-                                        cart={cart}
-                                        onRemove={(id) => setCart(cart.filter(c => c.id !== id))}
-                                    />
+                                    <><TbLayoutGrid className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้าในตะกร้า</PageTitle></>
                                 )}
                             </div>
+                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                {headerForm.invoiceNo || 'รายการใหม่'}
+                            </BodyText>
                         </div>
-                    </main>
+
+                        {/* Card Body */}
+                        <div className="p-6">
+                            {entryTab === 'form' ? (
+                                <SalesForm
+                                    headerForm={headerForm}
+                                    setHeaderForm={setHeaderForm}
+                                    entryForm={entryForm}
+                                    setEntryForm={setEntryForm}
+                                    handleCodeChange={handleCodeChange}
+                                    onProductSearch={() => {
+                                        setProductSearchQuery('');
+                                        setProductSearchResults([]);
+                                        setIsProductSearchOpen(true);
+                                    }}
+                                    onCustomerSearch={() => setIsCustomerSearchOpen(true)}
+                                    onBranchSearch={handleBranchSearch}
+                                    onPOSearch={handlePOSearch}
+                                    onStaffSearch={handleStaffSearch}
+                                />
+                            ) : (
+                                <CartTable
+                                    cart={cart}
+                                    onRemove={(id) => setCart(cart.filter(c => c.id !== id))}
+                                />
+                            )}
+                        </div>
+                    </div>
+
                     <ScrollToTop />
-                </div>
+                </StepFormLayout>
             )}
 
             {/* Modals */}

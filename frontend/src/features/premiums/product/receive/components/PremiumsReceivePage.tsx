@@ -11,10 +11,14 @@
 import { useState, useCallback } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
+import { TbBuildingWarehouse, TbFileSpreadsheet, TbFileExcel, TbX, TbInfoCircle, TbFileDescription, TbTruckDelivery, TbPlus } from 'react-icons/tb';
+import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { BodyText } from '@/components/data-display/Typography';
 
 // Sub-components
 import ReceiveList from './ReceiveList';
 import ReceiveForm from './ReceiveForm';
+import ProductMasterList from '@/features/parameters/setup-gift/product-master-list';
 import {
     ReceiveInquiryModal,
     SupplierModal,
@@ -72,6 +76,7 @@ const PremiumsReceivePage = () => {
     const [showEmployeeModal, setShowEmployeeModal] = useState(false);
     const [showPOModal, setShowPOModal] = useState(false);
     const [showProductTypeModal, setShowProductTypeModal] = useState(false);
+    const [showProductMasterModal, setShowProductMasterModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');
@@ -330,6 +335,52 @@ const PremiumsReceivePage = () => {
     };
 
     // --- Render Component ---
+    const stepItems = [
+        { id: 'receive', title: 'บันทึกข้อมูลเอกสารรับสินค้า', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: receiveTab === 'receive', onClick: () => setReceiveTab('receive') },
+        { id: 'items', title: 'รายการสินค้า', subtitle: `${items.length} รายการ`, isActive: receiveTab === 'items', onClick: () => setReceiveTab('items') }
+    ];
+
+    const tools = (
+        <>
+            <input
+                type="file"
+                id="prem-excel-import-input"
+                className="hidden"
+                accept=".xlsx,.xls"
+                onChange={handleImportExcel}
+                onClick={(e) => { (e.target as HTMLInputElement).value = '' }}
+            />
+
+            <button
+                type="button"
+                onClick={() => document.getElementById('prem-excel-import-input')?.click()}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbFileExcel size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">นำเข้าจาก Excel</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">อัปโหลดไฟล์ (.xlsx)</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button onClick={downloadSampleExcel} className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-zinc-300 mt-2">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-white text-zinc-600 flex items-center justify-center">
+                        <TbFileSpreadsheet size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700">ดาวน์โหลดตัวอย่าง Excel</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">ตัวอย่างเทมเพลตสำหรับนำเข้า</BodyText>
+                    </div>
+                </div>
+            </button>
+        </>
+    );
+
     return (
         <>
             {view === 'list' ? (
@@ -344,39 +395,76 @@ const PremiumsReceivePage = () => {
                     onBack={() => window.history.back()}
                 />
             ) : (
-                <ReceiveForm
-                    form={form}
-                    setForm={setForm}
-                    receiveTab={receiveTab}
-                    setReceiveTab={setReceiveTab}
-                    items={items}
-                    vatConfigs={vatConfigs}
-                    onSave={submitReceive}
-                    onBack={() => setView('list')}
-                    onNew={handleNewTransaction}
-                    onInquiry={() => setShowInquiryModal(true)}
-                    onLookupSupplier={() => { setSupplierSearch(''); setShowSupplierModal(true); }}
-                    onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
-                    onLookupBranch={() => { setBranchSearch(''); setShowBranchModal(true); }}
-                    onLookupEmployee={() => { setEmployeeSearch(''); setShowEmployeeModal(true); }}
-                    onLookupPO={() => { setPOSearch(''); setShowPOModal(true); }}
-                    onImportExcel={handleImportExcel}
-                    onEditItem={(item) => {
-                        setPendingLineProduct(null);
-                        setEditingItem(item);
-                        setShowItemModal(true);
-                    }}
-                    onDeleteItem={(id) => setItems(items.filter(it => it.id !== id))}
-                    onAddNewItem={() => {
-                        setPendingLineProduct(null);
-                        setEditingItem(null);
-                        setShowItemModal(true);
-                    }}
-                    onLoadDemo={loadDemoItems}
-                    onDownloadSample={downloadSampleExcel}
-                    editingId={editingId}
-                    records={records}
-                />
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader
+                            title="บันทึกรับสินค้าพรีเมียม/อะไหล่"
+                            icon={TbTruckDelivery}
+                            onBack={() => setView('list')}
+                            onSave={submitReceive}
+                            onNew={handleNewTransaction}
+                            recorderName={form.recordedBy || '-'}
+                            recordDate={form.recordedAt || '-'}
+                            docNo={form.receiveNo || '--'}
+                            docLabel="Receive No"
+                            saveLabel="บันทึกข้อมูล"
+                            leftActions={null}
+                        />
+                    }
+                    steps={stepItems}
+                    tools={tools}
+                >
+                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-zinc-800">
+                                {receiveTab === 'receive' ? (
+                                    <><TbTruckDelivery className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกข้อมูลเอกสารรับสินค้า</PageTitle></>
+                                ) : (
+                                    <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้า</PageTitle></>
+                                )}
+                            </div>
+                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                {editingId ? `View Mode / ${form.receiveNo}` : 'รายการใหม่'}
+                            </BodyText>
+                        </div>
+
+                        <div className="p-6">
+                            <ReceiveForm
+                                form={form}
+                                setForm={setForm}
+                                receiveTab={receiveTab}
+                                setReceiveTab={setReceiveTab}
+                                items={items}
+                                vatConfigs={vatConfigs}
+                                onSave={submitReceive}
+                                onBack={() => setView('list')}
+                                onNew={handleNewTransaction}
+                                onInquiry={() => setShowInquiryModal(true)}
+                                onLookupSupplier={() => { setSupplierSearch(''); setShowSupplierModal(true); }}
+                                onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
+                                onLookupBranch={() => { setBranchSearch(''); setShowBranchModal(true); }}
+                                onLookupEmployee={() => { setEmployeeSearch(''); setShowEmployeeModal(true); }}
+                                onLookupPO={() => { setPOSearch(''); setShowPOModal(true); }}
+                                onImportExcel={handleImportExcel}
+                                onEditItem={(item) => {
+                                    setPendingLineProduct(null);
+                                    setEditingItem(item);
+                                    setShowItemModal(true);
+                                }}
+                                onDeleteItem={(id) => setItems(items.filter(it => it.id !== id))}
+                                onAddNewItem={() => {
+                                    setPendingLineProduct(null);
+                                    setEditingItem(null);
+                                    setShowProductMasterModal(true);
+                                }}
+                                onLoadDemo={loadDemoItems}
+                                onDownloadSample={downloadSampleExcel}
+                                editingId={editingId}
+                                records={records}
+                            />
+                        </div>
+                    </div>
+                </StepFormLayout>
             )}
 
             {/* Modals Container */}
@@ -530,6 +618,28 @@ const PremiumsReceivePage = () => {
                     });
                 }}
             />
+
+            {showProductMasterModal && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8">
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowProductMasterModal(false)} />
+                    <div className="relative w-full max-w-7xl h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
+                        <div className="flex items-center justify-between px-8 py-4 bg-white border-b border-zinc-200 shrink-0">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600">
+                                    <TbPlus size={20} />
+                                </div>
+                                <h3 className="text-lg font-bold text-slate-800">เลือกสินค้าจากรายการ (Master List)</h3>
+                            </div>
+                            <button onClick={() => setShowProductMasterModal(false)} className="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-full transition-colors">
+                                <TbX size={20} />
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-auto bg-slate-50 relative">
+                            <ProductMasterList />
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 };

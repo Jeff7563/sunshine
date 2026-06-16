@@ -71,53 +71,63 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                     </div>
                 </FormRow>
 
-                <FormRow label="รหัสประเภทขาย" btnIcon={TbFolder} onBtnClick={onLookupSaleType}>
-                    <InputNew hasBtn value={form.saleTypeCode} onChange={e => setForm({ ...form, saleTypeCode: e.target.value })} />
+                <FormRow label="รหัสประเภทขาย">
+                    <InputNew hasBtn value={form.saleTypeCode} onChange={e => setForm({ ...form, saleTypeCode: e.target.value })} onBtnClick={onLookupSaleType} />
                 </FormRow>
 
-                <FormRow label="สาขาที่เบิก" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
-                    <InputNew hasBtn value={form.branch} onChange={e => setForm({ ...form, branch: e.target.value })} />
+                <FormRow label="สาขาที่เบิก" required>
+                    <InputNew hasBtn value={form.branch} onChange={e => setForm({ ...form, branch: e.target.value })} onBtnClick={onLookupBranch} />
                 </FormRow>
 
-                <FormRow label="พนักงานขาย" btnIcon={TbFolder} onBtnClick={onLookupSalePerson} required>
-                    <InputNew hasBtn value={form.salePerson} onChange={e => setForm({ ...form, salePerson: e.target.value })} />
+                <FormRow label="พนักงานขาย" required>
+                    <div className="flex flex-col gap-1 w-full">
+                        <InputNew hasBtn value={form.salePerson} onChange={e => setForm({ ...form, salePerson: e.target.value, salePersonName: '' })} onBtnClick={onLookupSalePerson} placeholder="รหัสพนักงาน..." />
+                        {form.salePersonName && (
+                            <span className="text-xs text-primary-600 font-medium pl-1 flex items-center gap-1">
+                                <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary-400"></span>
+                                {form.salePersonName}
+                            </span>
+                        )}
+                    </div>
                 </FormRow>
 
-                <FormRow label="รหัสลูกค้า" btnIcon={TbFolder} onBtnClick={onLookupCustomer} required>
-                    <InputNew hasBtn value={form.customerCode} onChange={e => setForm({ ...form, customerCode: e.target.value })} />
+                <FormRow label="รหัสลูกค้า" required>
+                    <InputNew hasBtn value={form.customerCode} onChange={e => setForm({ ...form, customerCode: e.target.value })} onBtnClick={onLookupCustomer} />
                 </FormRow>
 
                 <FormRow label="ชื่อลูกค้า">
                     <InputNew value={form.customerName} readOnly placeholder="ชื่อลูกค้าจะปรากฏที่นี่..." />
                 </FormRow>
 
-                <FormRow label="เลขถังรถ" btnIcon={TbFolder} onBtnClick={onLookupVehicle}>
-                    <InputNew hasBtn value={form.tankNo} placeholder="ระบุเลขถังรถ..." onChange={e => setForm({ ...form, tankNo: e.target.value })} />
+                <FormRow label="เลขถังรถ">
+                    <InputNew hasBtn value={form.tankNo} placeholder="ระบุเลขถังรถ..." onChange={e => setForm({ ...form, tankNo: e.target.value })} onBtnClick={onLookupVehicle} />
                 </FormRow>
 
                 <FormRow label="วันที่เบิก" required>
                     <DatePicker value={form.date} onChange={val => setForm({ ...form, date: val })} />
                 </FormRow>
 
-                <FormRow label="รหัสแคมเปญ" btnIcon={TbFolder} onBtnClick={onLookupCampaign}>
-                    <InputNew hasBtn value={form.campaignCode} onChange={e => setForm({ ...form, campaignCode: e.target.value })} />
+                <FormRow label="รหัสแคมเปญ">
+                    <InputNew hasBtn value={form.campaignCode} onChange={e => setForm({ ...form, campaignCode: e.target.value })} onBtnClick={onLookupCampaign} />
                 </FormRow>
 
-                <FormRow label="เลขที่สัญญา" btnIcon={TbFolder} onBtnClick={handleContractLookup}>
+                <FormRow label="เลขที่สัญญา">
                     <InputNew
                         hasBtn
                         value={form.contractNo}
                         placeholder="CN-XXXX-XXXX"
                         onChange={e => setForm({ ...form, contractNo: e.target.value })}
+                        onBtnClick={handleContractLookup}
                     />
                 </FormRow>
 
-                <FormRow label="สถานที่ส่งสินค้า" btnIcon={TbFolder} onBtnClick={onLookupLocation}>
+                <FormRow label="สถานที่ส่งสินค้า">
                     <InputNew
                         hasBtn
                         value={form.shippingLocation}
                         placeholder="ระบุสถานที่ส่ง..."
                         onChange={e => setForm({ ...form, shippingLocation: e.target.value })}
+                        onBtnClick={onLookupLocation}
                     />
                 </FormRow>
 

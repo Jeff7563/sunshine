@@ -8,10 +8,9 @@ import { TbFileText, TbPlus, TbDownload, TbFileInvoice } from 'react-icons/tb';
 
 // Components
 import {
-    StickyFormHeader, SectionTitle, BodyText, ScrollToTop
+    SectionTitle, BodyText, PageTitle
 } from '@/features/premiums/components';
-import { FormCard } from '@/components/forms/FormLayout';
-import { LineTabs } from '@/components/navigation/LineTabs';
+import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
 import TaxInvoiceList from './components/TaxInvoiceList';
 import {
     TaxInvoiceForm,
@@ -238,6 +237,32 @@ export default function TaxInvoicePageTemplate() {
         Swal.fire('สำเร็จ', 'นำเข้าข้อมูลจาก Excel เรียบร้อยแล้ว (Mock)', 'success');
     };
 
+    const stepItems = [
+        { id: 'info', title: 'ข้อมูลใบกำกับภาษี', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: entryTab === 'info', onClick: () => { setEntryTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+        { id: 'items', title: 'รายการสินค้า', subtitle: `${items.length} รายการ`, isActive: entryTab === 'items', onClick: () => { setEntryTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    ];
+
+    const tools = (
+        <>
+            <input type="file" id="tax-excel-import" className="hidden" accept=".xlsx, .xls" onChange={handleImportExcel} />
+            <button
+                type="button"
+                onClick={() => document.getElementById('tax-excel-import')?.click()}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbDownload size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">นำเข้าจาก Excel</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">อัปโหลดไฟล์ (.xlsx)</BodyText>
+                    </div>
+                </div>
+            </button>
+        </>
+    );
+
     return (
         <>
             {view === 'list' ? (
@@ -251,42 +276,41 @@ export default function TaxInvoicePageTemplate() {
                     onBack={() => window.history.back()}
                 />
             ) : (
-                <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-                    <StickyFormHeader
-                        title={editingId ? 'แก้ไขใบกำกับภาษี' : 'สร้างใบกำกับภาษีใหม่'}
-                        icon={TbFileInvoice}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'ออกใบกำกับภาษี', onClick: () => setView('list') },
-                            { label: 'แบบฟอร์มบันทึก', active: true }
-                        ]}
-                        onBack={() => setView('list')}
-                        onSave={handleSaveDocument}
-                        onExit={() => setView('list')}
-                        onNew={handleCreateNew}
-                        onInquiry={() => Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
-                        onReceivePayment={() => Swal.fire('รับชำระ', 'ฟังก์ชันรับชำระเงิน (Mock)', 'success')}
-                        onPrintTaxInvoice={() => Swal.fire('พิมพ์ใบกำกับ', 'กำลังเตรียมไฟล์พิมพ์... (Mock)', 'info')}
-                        recorderName="User"
-                        recordDate={editingId ? (documents.find(d => d.id === editingId)?.createdDate || '') : new Date().toLocaleString('th-TH')}
-                        docNo={form.invoiceNo || 'Auto Generated'}
-                        docLabel="เลขที่เอกสาร"
-                        topOffset="top-[64px]"
-                    />
-
-                    <LineTabs
-                        tabs={[
-                            { id: 'info', label: 'ข้อมูลใบกำกับภาษี', icon: TbFileText },
-                            { id: 'items', label: 'รายการสินค้า', icon: TbPlus, badge: items.length },
-                        ]}
-                        activeTab={entryTab}
-                        onChange={(tabId) => {
-                            setEntryTab(tabId as TaxInvoiceTab);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                    />
-
-                    <main className="flex-1 p-6 md:p-10 overflow-auto">
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader
+                            title={editingId ? 'แก้ไขใบกำกับภาษี' : 'สร้างใบกำกับภาษีใหม่'}
+                            icon={TbFileInvoice}
+                            onBack={() => setView('list')}
+                            onSave={handleSaveDocument}
+                            onNew={handleCreateNew}
+                            onInquiry={() => Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
+                            onReceivePayment={() => Swal.fire('รับชำระ', 'ฟังก์ชันรับชำระเงิน (Mock)', 'success')}
+                            onPrintTaxInvoice={() => Swal.fire('พิมพ์ใบกำกับ', 'กำลังเตรียมไฟล์พิมพ์... (Mock)', 'info')}
+                            recorderName="User"
+                            recordDate={editingId ? (documents.find(d => d.id === editingId)?.createdDate || '') : new Date().toLocaleString('th-TH')}
+                            docNo={form.invoiceNo || 'Auto Generated'}
+                            docLabel="เลขที่เอกสาร"
+                            leftActions={null}
+                        />
+                    }
+                    steps={stepItems}
+                    tools={tools}
+                >
+                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-zinc-800">
+                                {entryTab === 'info' ? (
+                                    <><TbFileText className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลใบกำกับภาษี</PageTitle></>
+                                ) : (
+                                    <><TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้า</PageTitle></>
+                                )}
+                            </div>
+                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                {editingId ? `View Mode / ${form.invoiceNo}` : 'รายการใหม่'}
+                            </BodyText>
+                        </div>
+                        <div className="p-6 md:p-10">
                         {entryTab === 'info' ? (
                             <div className="w-full mx-auto space-y-8">
                                 <TaxInvoiceForm
@@ -296,12 +320,6 @@ export default function TaxInvoicePageTemplate() {
                                     onLookupCustomer={() => setShowCustomerLookup(true)}
                                 />
 
-                                <div className="flex flex-col gap-3 pt-8 border-t border-slate-100 mt-8 relative z-10">
-                                    <label className="w-full max-w-xs py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
-                                        <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
-                                        <input type="file" className="hidden" accept=".xlsx, .xls" onChange={handleImportExcel} />
-                                    </label>
-                                </div>
                             </div>
                         ) : (
                             <TaxInvoiceItemsView
@@ -311,8 +329,9 @@ export default function TaxInvoicePageTemplate() {
                                 onEditItem={(item) => { setEditingItem(item); setShowAddItemModal(true); }}
                             />
                         )}
-                    </main>
-                </div>
+                        </div>
+                    </div>
+                </StepFormLayout>
             )}
 
             <TaxInvoiceAddItemModal

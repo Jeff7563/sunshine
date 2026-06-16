@@ -8,9 +8,9 @@ import { TbFileText, TbFileInvoice, TbList, TbTruckReturn } from 'react-icons/tb
 
 // Components
 import {
-    StickyFormHeader, ScrollToTop, PageTitle, SectionTitle, BodyText
+    PageTitle, SectionTitle, BodyText
 } from '@/features/premiums/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
+import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
 import CreditNoteList from '../components/CreditNoteList';
 import CreditNoteForm from '../components/CreditNoteForm';
 import CreditNoteSidebar from '../components/CreditNoteSidebar';
@@ -69,6 +69,11 @@ export default function CreditNotePage() {
         setView('entry');
     };
 
+    const stepItems = [
+        { id: 'info', title: 'ข้อมูลเอกสารใบลดหนี้', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: entryTab === 'info', onClick: () => setEntryTab('info') },
+        { id: 'items', title: 'รายการรับคืน', subtitle: `${items.length} รายการ`, isActive: entryTab === 'items', onClick: () => setEntryTab('items') }
+    ];
+
     return (
         <>
             {view === 'list' ? (
@@ -80,76 +85,63 @@ export default function CreditNotePage() {
                     onEdit={handleEdit}
                 />
             ) : (
-                <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-                    <StickyFormHeader
-                        title="บันทึกรับของคืนจากลูกค้า/ออกใบลดหนี้"
-                        icon={TbTruckReturn}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'ใบลดหนี้', onClick: () => setView('list') },
-                            { label: 'แบบฟอร์มบันทึก', active: true }
-                        ]}
-                        onBack={() => setView('list')}
-                        onSave={handleSave}
-                        onExit={() => setView('list')}
-                        recorderName="User"
-                        recordDate={new Date().toLocaleString('th-TH')}
-                        docNo={form.docNo}
-                        docLabel="เลขที่ใบลดหนี้"
-                        topOffset="top-[64px]"
-                    />
-
-                    <LineTabs
-                        tabs={[
-                            { id: 'info', label: 'ข้อมูลเอกสาร', icon: TbFileText },
-                            { id: 'items', label: 'รายการรับคืน', icon: TbList, badge: items.length },
-                        ]}
-                        activeTab={entryTab}
-                        onChange={(tabId) => {
-                            setEntryTab(tabId as 'info' | 'items');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                    />
-
-                    <main className="flex-1 p-10 overflow-auto">
-                        {entryTab === 'info' ? (
-                            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                                <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                    <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50">
-                                        <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                                            <TbTruckReturn size={32} />
-                                        </div>
-                                        <div>
-                                            <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
-                                                ข้อมูลเอกสารใบลดหนี้
-                                            </SectionTitle>
-                                            <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">
-                                                Credit Note Header Information
-                                            </BodyText>
-                                        </div>
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader
+                            title="บันทึกรับของคืนจากลูกค้า/ออกใบลดหนี้"
+                            icon={TbTruckReturn}
+                            onBack={() => setView('list')}
+                            onSave={handleSave}
+                            recorderName="User"
+                            recordDate={new Date().toLocaleString('th-TH')}
+                            docNo={form.docNo}
+                            docLabel="เลขที่ใบลดหนี้"
+                            leftActions={null}
+                        />
+                    }
+                    steps={stepItems}
+                    tools={<></>}
+                >
+                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-zinc-800">
+                                {entryTab === 'info' ? (
+                                    <><TbTruckReturn className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสารใบลดหนี้</PageTitle></>
+                                ) : (
+                                    <><TbList className="text-primary-500 w-6 h-6" /> <PageTitle>รายการรับคืน</PageTitle></>
+                                )}
+                            </div>
+                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                รายการใหม่
+                            </BodyText>
+                        </div>
+                        <div className="p-6">
+                            {entryTab === 'info' ? (
+                                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                                    <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+                                        <CreditNoteForm form={form} setForm={setForm} />
                                     </div>
-                                    <CreditNoteForm form={form} setForm={setForm} />
+                                    <div className="lg:col-span-4">
+                                        <CreditNoteSidebar form={form} setForm={setForm} />
+                                    </div>
                                 </div>
-                                <div className="lg:col-span-4">
-                                    <CreditNoteSidebar form={form} setForm={setForm} />
+                            ) : (
+                                <div className="max-w-full">
+                                    <CreditNoteItemsTable 
+                                        items={items}
+                                        specialDiscount={form.specialDiscount}
+                                        onSpecialDiscountChange={(val) => setForm({ ...form, specialDiscount: val })}
+                                        onAddItem={() => {}}
+                                        onEditItem={() => {}}
+                                        onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
+                                        vatRate={form.vatRate}
+                                        vatType={form.vatType}
+                                    />
                                 </div>
-                            </div>
-                        ) : (
-                            <div className="max-w-full">
-                                <CreditNoteItemsTable 
-                                    items={items}
-                                    specialDiscount={form.specialDiscount}
-                                    onSpecialDiscountChange={(val) => setForm({ ...form, specialDiscount: val })}
-                                    onAddItem={() => {}}
-                                    onEditItem={() => {}}
-                                    onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
-                                    vatRate={form.vatRate}
-                                    vatType={form.vatType}
-                                />
-                            </div>
-                        )}
-                    </main>
-                </div>
+                            )}
+                        </div>
+                    </div>
+                </StepFormLayout>
             )}
             <ScrollToTop />
         </>

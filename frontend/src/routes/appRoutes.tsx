@@ -173,6 +173,7 @@ import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/Pr
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
+import PremiumsQuotationPage from '@/features/premiums/quotation/QuotationPage';
 import CreditNotePage from '@/features/premiums/credit-note/pages/CreditNotePage';
 import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
@@ -563,6 +564,7 @@ const AppRoutes = () => {
           <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+          <Route path="quotation" element={<QuotationPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
           <Route path="picking-slip" element={<PickingSlipPage />} />
           <Route path="service-return" element={<ServiceReturnPage />} />
@@ -570,7 +572,7 @@ const AppRoutes = () => {
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
-          <Route path="setup/brands" element={<BrandSetupPage />} />
+          <Route path="quotation" element={<PremiumsQuotationPage />} />
           <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
           <Route path="setup/product-master" element={<ProductMasterPage />} />
           <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
