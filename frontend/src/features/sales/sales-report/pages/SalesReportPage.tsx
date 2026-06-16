@@ -4,9 +4,8 @@ import {
   ScrollToTop, 
   PageHeader, 
   BodyText, 
-  SectionTitle, 
-  PageTitle 
 } from '@/components';
+import { getCategoryBadgeStyle } from '@/utils';
 import { 
   TbChartBar,
   TbCurrencyBaht,
@@ -29,10 +28,9 @@ import {
   TbChevronRight,
   TbLayoutGrid,
   TbList,
+  TbClockHour4,
   TbX,
   TbRefresh,
-  TbEye,
-  TbArrowRight,
   TbFlame,
   TbFilter,
   TbDatabase,
@@ -426,7 +424,7 @@ const SalesReportHubPage = () => {
     if (filteredReports.length > 0) {
       const isStillInList = filteredReports.some(r => r.path === selectedReportPath);
       if (!isStillInList) {
-        setSelectedReportPath(filteredReports[0].path);
+        setSelectedReportPath(filteredReports[0]?.path ?? '');
       }
     } else {
       setSelectedReportPath('');
@@ -465,7 +463,7 @@ const SalesReportHubPage = () => {
             { label: 'ฝ่ายขาย', onClick: () => navigate('/sales') },
             { label: 'ศูนย์รวมรายงาน', active: true }
           ]}
-          className="border-b-0 pb-0"
+          // className="border-b-0 pb-0"
         />
         
         <div className="flex items-center gap-3">
