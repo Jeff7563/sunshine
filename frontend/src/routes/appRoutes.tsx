@@ -309,6 +309,7 @@ const AppRoutes = () => {
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
           <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
+          <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
           <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
           <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
           <Route path="setup-scoring/income-ranges" element={<IncomeRangesPage />} />

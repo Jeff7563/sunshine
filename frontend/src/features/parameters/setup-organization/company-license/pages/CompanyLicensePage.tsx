@@ -9,10 +9,11 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import { filterItems } from "../../../shared/utils/filterUtils";
+import { useCompanySetup } from "@/regionAPI/og/og_setup_company/hook";
 import type {
-  SoftwareLicenseCompany,
-  SoftwareLicenseCompanyFormData,
-} from "../types";
+  OgSetupCompanyRecord,
+  OgSetupCompanyUpsertPayload,
+} from "@/regionAPI/og/og_setup_company/types";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -20,21 +21,36 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
-const initialFormData: SoftwareLicenseCompanyFormData = {
-  licenseNumber: "",
-  companyName: "",
-  address1: "",
-  address2: "",
-  phone: "",
-  taxId: "",
-  is_active: true,
+const generateLicenseKey = () => {
+  const year = new Date().getFullYear();
+  const s1 = Math.random().toString(36).substring(2, 7).toUpperCase();
+  const s2 = Math.random().toString(36).substring(2, 7).toUpperCase();
+  const s3 = Math.random().toString(36).substring(2, 7).toUpperCase();
+  const s4 = Math.random().toString(36).substring(2, 7).toUpperCase();
+  return `ENT-${year}-${s1}-${s2}-${s3}-${s4}`;
 };
 
+const getInitialFormData = (): OgSetupCompanyUpsertPayload => ({
+  License_Key: generateLicenseKey(),
+  company_name: "",
+  address_line: "",
+  phone_number: "",
+  tax_id: "",
+  email: "",
+});
+
 const CompanyLicensePage = () => {
-  const [items, setItems] = useState<SoftwareLicenseCompany[]>([]);
+  const {
+    data: items,
+    loading,
+    createCompanySetup,
+    updateCompanySetup,
+    deleteCompanySetup,
+  } = useCompanySetup();
+
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
-    useState<SoftwareLicenseCompanyFormData>(initialFormData);
+    useState<OgSetupCompanyUpsertPayload>(getInitialFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -45,7 +61,7 @@ const CompanyLicensePage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["licenseNumber", "companyName", "phone", "taxId"],
+        searchFields: ["License_Key", "company_name", "phone_number", "tax_id"],
       }),
     [items, searchTerm],
   );
@@ -60,48 +76,34 @@ const CompanyLicensePage = () => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  const columns: ColumnDefinition<SoftwareLicenseCompany>[] = [
+  const columns: ColumnDefinition<OgSetupCompanyRecord>[] = [
     {
       header: "เลขที่ลิขสิทธิ์ซอฟต์แวร์",
-      key: "licenseNumber",
+      key: "License_Key",
       width: "20%",
     },
     {
       header: "ชื่อบริษัท",
-      key: "companyName",
+      key: "company_name",
       width: "25%",
     },
     {
       header: "ที่อยู่",
-      key: "address1",
+      key: "address_line",
       width: "20%",
-      render: (item: SoftwareLicenseCompany) => item.address1 || "-",
+      render: (item) => item.address_line || "-",
     },
     {
       header: "เบอร์โทร",
-      key: "phone",
+      key: "phone_number",
       width: "12%",
-      render: (item: SoftwareLicenseCompany) => item.phone || "-",
+      render: (item) => item.phone_number || "-",
     },
     {
       header: "เลขประจำตัวภาษี",
-      key: "taxId",
+      key: "tax_id",
       width: "12%",
-      render: (item: SoftwareLicenseCompany) => item.taxId || "-",
-    },
-    {
-      header: "สถานะ",
-      align: "center",
-      width: "10%",
-      render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
-        </span>
-      ),
+      render: (item) => item.tax_id || "-",
     },
     {
       header: "จัดการ",
@@ -117,7 +119,7 @@ const CompanyLicensePage = () => {
   ];
 
   const handleSubmit = async () => {
-    if (!formData.licenseNumber || !formData.companyName || !formData.phone) {
+    if (!formData.License_Key || !formData.company_name || !formData.phone_number) {
       await Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
         "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด",
@@ -125,57 +127,58 @@ const CompanyLicensePage = () => {
       return;
     }
 
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...item, ...formData } : item,
-        ),
+    try {
+      if (editingId) {
+        await updateCompanySetup(editingId, formData);
+      } else {
+        await createCompanySetup(formData);
+      }
+
+      await Alert.success(
+        editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
-      setEditingId(null);
-    } else {
-      const newItem: SoftwareLicenseCompany = {
-        id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1,
-        ...formData,
-      };
-      setItems((prev) => [...prev, newItem]);
+
+      resetForm();
+    } catch (error) {
+      // error is handled in hook/api, but we can catch it here if we want to stop flow
     }
-
-    await Alert.success(
-      editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-      editingId
-        ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-        : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-    );
-
-    resetForm();
   };
 
-  const handleEdit = (item: SoftwareLicenseCompany) => {
+  const handleEdit = (item: OgSetupCompanyRecord) => {
+    if (!item.id) return;
     setEditingId(item.id);
     setFormData({
-      licenseNumber: item.licenseNumber,
-      companyName: item.companyName,
-      address1: item.address1,
-      address2: item.address2,
-      phone: item.phone,
-      taxId: item.taxId,
-      is_active: item.is_active ?? true,
+      License_Key: item.License_Key,
+      company_name: item.company_name,
+      address_line: item.address_line,
+      phone_number: item.phone_number,
+      tax_id: item.tax_id,
+      email: item.email,
     });
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: number | undefined) => {
+    if (!id) return;
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
       "ยืนยันการลบ",
     );
     if (!result.isConfirmed) return;
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+    
+    try {
+      await deleteCompanySetup(id);
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+    } catch (e) {
+      // Error handled in hook
+    }
   };
 
   const resetForm = () => {
-    setFormData(initialFormData);
+    setFormData(getInitialFormData());
     setEditingId(null);
   };
 
@@ -208,64 +211,74 @@ const CompanyLicensePage = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormInput
-            label="เลขที่ลิขสิทธิ์ซอฟต์แวร์"
-            placeholder="เช่น LIC001, LIC002"
-            value={formData.licenseNumber}
-            onChange={(value) =>
-              setFormData({ ...formData, licenseNumber: String(value) })
-            }
-            required
-          />
+          <div className="flex flex-col">
+            <FormInput
+              label="เลขที่ลิขสิทธิ์ซอฟต์แวร์"
+              placeholder="เช่น ENT-2026-A1B2C-D3E4F-G5H6I-J7K8L"
+              value={formData.License_Key || ""}
+              onChange={(value) =>
+                setFormData({ ...formData, License_Key: String(value) })
+              }
+              required
+            />
+            <div className="flex justify-end mt-1">
+              <button
+                type="button"
+                onClick={() => setFormData({ ...formData, License_Key: generateLicenseKey() })}
+                className="text-xs text-primary-500 hover:text-primary-600 font-semibold"
+              >
+                สุ่มเลขใหม่
+              </button>
+            </div>
+          </div>
           <FormInput
             label="ชื่อบริษัท"
             placeholder="ระบุชื่อบริษัท"
-            value={formData.companyName}
+            value={formData.company_name}
             onChange={(value) =>
-              setFormData({ ...formData, companyName: String(value) })
+              setFormData({ ...formData, company_name: String(value) })
             }
             required
           />
           <FormInput
-            label="ที่อยู่ 1"
-            placeholder="ที่อยู่ 1"
-            value={formData.address1}
+            label="อีเมล"
+            type="email"
+            placeholder="อีเมล"
+            value={formData.email}
             onChange={(value) =>
-              setFormData({ ...formData, address1: String(value) })
+              setFormData({ ...formData, email: String(value) })
             }
           />
           <FormInput
-            label="ที่อยู่ 2"
-            placeholder="ที่อยู่ 2"
-            value={formData.address2}
+            label="ที่อยู่"
+            placeholder="ที่อยู่"
+            value={formData.address_line}
             onChange={(value) =>
-              setFormData({ ...formData, address2: String(value) })
+              setFormData({ ...formData, address_line: String(value) })
             }
           />
           <FormInput
             label="เบอร์โทร"
-            placeholder="เบอร์โทร"
+            placeholder="เบอร์โทร 9-10 หลัก"
             type="tel"
-            value={formData.phone}
+            value={formData.phone_number}
             onChange={(value) =>
-              setFormData({ ...formData, phone: String(value) })
+              setFormData({ ...formData, phone_number: String(value) })
             }
+            allowDigitsOnly={true}
+            maxLength={10}
             required
           />
           <FormInput
             label="เลขประจำตัวภาษี"
-            placeholder="เลขประจำตัวภาษี"
-            value={formData.taxId}
+            placeholder="เลขประจำตัวภาษี 13 หลัก"
+            value={formData.tax_id}
             onChange={(value) =>
-              setFormData({ ...formData, taxId: String(value) })
+              setFormData({ ...formData, tax_id: String(value) })
             }
+            allowDigitsOnly={true}
+            maxLength={13}
           />
-          <div>
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => setFormData({ ...formData, is_active: v })}
-            />
-          </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
@@ -291,7 +304,7 @@ const CompanyLicensePage = () => {
         icon={FaCertificate}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,

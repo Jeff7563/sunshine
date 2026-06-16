@@ -9,7 +9,7 @@ export interface OgSetupCompanyRecord {
 	phone_number: string;
 	tax_id: string;
 	email: string;
-	is_active: boolean;
+	License_Key?: string;
 }
 
 export interface OgSetupCompanyUpsertPayload {
@@ -18,5 +18,5 @@ export interface OgSetupCompanyUpsertPayload {
 	phone_number: string;
 	tax_id: string;
 	email: string;
-	is_active: boolean;
+	License_Key?: string;
 }
