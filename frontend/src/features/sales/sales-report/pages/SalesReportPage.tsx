@@ -369,6 +369,25 @@ const reportCategories: ReportCategory[] = [
   }
 ];
 
+const getCategoryBadgeStyle = (categoryId: string) => {
+  switch (categoryId) {
+    case 'sales-daily':
+      return 'bg-blue-50 text-blue-700 border-blue-200';
+    case 'sales-audit':
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    case 'sales-receipt':
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    case 'sales-account':
+      return 'bg-purple-50 text-purple-700 border-purple-200';
+    case 'customer':
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    case 'sales-other':
+      return 'bg-slate-50 text-slate-700 border-slate-200';
+    default:
+      return 'bg-gray-50 text-gray-700 border-gray-200';
+  }
+};
+
 const SalesReportHubPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<string>('all');
