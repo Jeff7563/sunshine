@@ -1,103 +1,26 @@
-import { useState, useMemo } from 'react';
-import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem } from '../types';
-
-export const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
-	code: '',
-	name: '',
-	is_gift: 'N',
-	quantity: 1,
-	unit_price: 0,
-	discount: 0,
-	source: 'internal',
-};
-
-export const emptyForm = (): SalesFinanceFormData => ({
-	branch_id: 1,
-	branch_code: '',
-	branch_name: '',
-	date: new Date().toISOString().split('T')[0],
-	document_no: '',
-	bookingNo: '',
-	quotationNo: '',
-	customerId: '',
-	customerCode: '',
-	customerName: '',
-	prefix: '',
-	firstName: '',
-	lastName: '',
-	idCard: '',
-	birthDate: '',
-	maritalStatus: '',
-	occupation: '',
-	income: 0,
-	address: '',
-	addressType: '',
-	phone: '',
-	fax: '',
-	email: '',
-	status: 'รอดำเนินการ',
-	notes: '',
-	chassisNo: '',
-	engineNo: '',
-	licensePlate: '',
-	warrantyNo: '',
-	mileage: 0,
-	accessories: [],
-	grossPrice: 0,
-	vat: 0,
-	netPrice: 0,
-	downPayment: 0,
-	financeAmount: 0,
-	installments: 0,
-	installmentAmount: 0,
-	interestRate: 0,
-	financeCompany: '',
-	financeBranch: '',
-	paymentMethod: '',
-	bankName: '',
-	checkNo: '',
-	checkDate: '',
-	salespersonId: '',
-	salespersonName: '',
-	salesActivity: '',
-	referrer: '',
-});
-
-export const useSalesFinanceForm = () => {
-	const initialForm = useMemo(() => emptyForm(), []);
-	const [formData, setFormData] = useState<SalesFinanceFormData>(initialForm);
-	const [items, setItems] = useState<SalesFinanceItem[]>([]);
-	const [viewMode, setViewMode] = useState<'dashboard' | 'finance_form'>('dashboard');
-	const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'payment'>('customer');
-	const [editingId, setEditingId] = useState<number | null>(null);
-	const [searchTerm, setSearchTerm] = useState('');
-
-	const [newAcc, setNewAcc] = useState<Omit<SalesFinanceAccessoryItem, 'id'>>({ ...emptyAccessory });
-
-	const modals = {
-		branchModalOpen: false,
-		bookingModalOpen: false,
-		quotationModalOpen: false,
-		customerModalOpen: false,
-		prefixModalOpen: false,
-		chassisModalOpen: false,
-		licensePlateModalOpen: false,
-		paymentMethodModalOpen: false,
-		salespersonModalOpen: false,
-		salesActivityModalOpen: false,
-		referrerModalOpen: false,
-		customerDetailModalOpen: false,
-		licenseDetailModalOpen: false,
-	};
-
-	const [modalStates, setModalStates] = useState(modals);
-
-	const setModalOpen = (key: keyof typeof modals, value: boolean) => {
-		setModalStates(prev => ({ ...prev, [key]: value }));
-	};
-
 	const setField = (field: keyof SalesFinanceFormData, value: any) => {
 		setFormData(prev => ({ ...prev, [field]: value }));
+	};
+
+	const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+	const handleNew = () => {
+		if (isTransactionActive || formData.document_no) {
+			import('@/utils/sweetalert').then(({ Alert }) => {
+				Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด', 'warning')
+				  .then((r) => {
+					if (r.isConfirmed) {
+					  setFormData(emptyForm());
+					  setEditingId(null);
+					  setIsTransactionActive(false);
+					}
+				  });
+			});
+			return;
+		}
+		setFormData(emptyForm());
+		setEditingId(null);
+		setIsTransactionActive(true);
 	};
 
 	return {
@@ -108,6 +31,8 @@ export const useSalesFinanceForm = () => {
 		editingId, setEditingId,
 		searchTerm, setSearchTerm,
 		newAcc, setNewAcc,
-		modalStates, setModalOpen
+		modalStates, setModalOpen,
+		isTransactionActive, setIsTransactionActive,
+		handleNew
 	};
 };

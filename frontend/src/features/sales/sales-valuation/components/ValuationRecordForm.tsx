@@ -44,7 +44,7 @@ const conditionOptions = [
   { value: 'poor', label: 'ต้องปรับปรุง (D)' },
 ];
 
-const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData }, ref) => {
+const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData, activeTab }, ref) => {
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);

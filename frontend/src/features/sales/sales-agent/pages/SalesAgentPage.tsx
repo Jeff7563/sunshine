@@ -1,6 +1,10 @@
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
 import { useNavigate } from 'react-router-dom';
+import { StepFormLayout, StickyFormHeader } from '@/components';
+import { TbUser, TbReportMoney, TbFileText, TbReceipt2, TbX, TbPlus } from 'react-icons/tb';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { Alert } from '@/utils/sweetalert';
 
 const SalesAgentPage = () => {
   const navigate = useNavigate();
@@ -28,6 +32,9 @@ const SalesAgentPage = () => {
     referrerLookupData,
     modalState,
     setModalOpen,
+    isTransactionActive,
+    setIsTransactionActive,
+    openNew,
   } = useSalesAgent();
 
   const lookups = {
@@ -36,24 +43,91 @@ const SalesAgentPage = () => {
     salespersonLookupData, salesActivityLookupData, referrerLookupData
   };
 
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isTransactionActive || Boolean(formData.saleDocumentNo),
+    onConfirmLeave: () => {
+      setIsTransactionActive(false);
+    },
+    backUrl: '/sales/order/dashboard'
+  });
+
+  const tabs = [
+    { id: 'customer', label: 'ผู้ซื้อสินค้า',    icon: TbUser },
+    { id: 'payment',  label: 'รายการสินค้า',     icon: TbReportMoney, badge: paymentItems?.length > 0 ? paymentItems.length : undefined },
+    { id: 'notes',    label: 'บันทึกเพิ่มเติม', icon: TbFileText },
+  ];
+
+  const stepItems = tabs.map(t => ({
+    id: t.id,
+    title: t.label,
+    subtitle: '',
+    isActive: activeTab === t.id,
+    onClick: () => setActiveTab(t.id as any)
+  }));
+
+  const CurrentIcon = tabs.find(t => t.id === activeTab)?.icon || TbReceipt2;
+
   return (
-    <div className="relative min-h-0">
-      <SalesAgentForm
-        formData={formData}
-        setField={setField}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        paymentItems={paymentItems}
-        importExcelRef={importExcelRef}
-        handleExcelImportChange={handleExcelImportChange}
-        modalStates={modalState}
-        setModalOpen={setModalOpen}
-        handleSave={handleSave}
-        setIsFormOpen={() => navigate('/sales/order/dashboard')}
-        lookups={lookups}
-        activeBranches={activeBranches}
-      />
-    </div>
+    <StepFormLayout
+      header={
+        <StickyFormHeader
+          title="บันทึกการขายส่งเอเย่นต์"
+          icon={TbReceipt2}
+          onSave={handleSave}
+          onNew={openNew}
+          onInquiry={() => {}}
+          onBack={handleGoBack}
+          isNew={!formData.saleDocumentNo}
+          newLabel={(isTransactionActive || formData.saleDocumentNo) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+          newIcon={(isTransactionActive || formData.saleDocumentNo) ? TbX : TbPlus}
+          saveLabel="บันทึกข้อมูล"
+          docNo={formData.saleDocumentNo || '--'}
+          docLabel="เลขที่เอกสาร"
+          recorderName="-"
+          recordDate={formData.contractDate || '-'}
+          leftActions={null}
+        />
+      }
+      steps={stepItems}
+      tools={null}
+    >
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        {(!isTransactionActive && !formData.saleDocumentNo) && (
+          <div 
+            className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+            onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
+          />
+        )}
+
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-800">
+            <CurrentIcon className="text-primary-500 w-6 h-6" /> 
+            <h2 className="text-lg font-bold">{tabs.find(t => t.id === activeTab)?.label}</h2>
+          </div>
+          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
+            {formData.saleDocumentNo ? `Edit / ${formData.saleDocumentNo}` : 'New Record'}
+          </span>
+        </div>
+
+        <div className="p-6">
+          <SalesAgentForm
+            formData={formData}
+            setField={setField}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            paymentItems={paymentItems}
+            importExcelRef={importExcelRef}
+            handleExcelImportChange={handleExcelImportChange}
+            modalStates={modalState}
+            setModalOpen={setModalOpen}
+            handleSave={handleSave}
+            setIsFormOpen={() => navigate('/sales/order/dashboard')}
+            lookups={lookups}
+            activeBranches={activeBranches}
+          />
+        </div>
+      </div>
+    </StepFormLayout>
   );
 };
 

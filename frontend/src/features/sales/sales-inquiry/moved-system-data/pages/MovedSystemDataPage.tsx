@@ -1,64 +1,141 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MdArchive } from 'react-icons/md';
-import { TbFolderDown, TbFileInvoice, TbDatabaseExport } from 'react-icons/tb';
+import { TbSearch, TbFilter, TbChevronUp, TbChevronDown, TbRefresh, TbUser } from 'react-icons/tb';
+import { PageHeader, SectionTitle, Button } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { SummaryCard } from '@/components/data-display';
 import { MovedSystemDataSearch } from '../components/MovedSystemDataSearch';
 import { AccountListTab } from '../components/AccountListTab';
 import { ContractTableTab } from '../components/ContractTableTab';
-import { SalesSubDashboardTemplate } from "@/features/sales/components/SalesSubDashboardTemplate";
+import { FaArrowLeft } from 'react-icons/fa6';
 
 export const MovedSystemDataPage: React.FC = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
   const [activeTab, setActiveTab] = useState<'account' | 'contract'>('account');
+  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
+  const [shouldScroll, setShouldScroll] = useState(false);
 
   const tabs = [
     { id: 'account', label: 'รายการบัญชี' },
     { id: 'contract', label: 'ตารางสัญญา' }
   ];
 
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
+
   const handleSearch = () => {
     setIsSearching(true);
     setTimeout(() => {
       setIsSearching(false);
-    }, 1500);
+      setShouldScroll(true);
+      setIsFilterExpanded(false); // Collapse filters after search
+    }, 800);
   };
 
-  const summaryCards = [
-    <SummaryCard key="1" label="รายการย้ายออกทั้งหมด" value={145} unit="รายการ" color="gray" icon={MdArchive} />,
-    <SummaryCard key="2" label="รายการบัญชี" value={89} unit="รายการ" color="blue" icon={TbFolderDown} />,
-    <SummaryCard key="3" label="ตารางสัญญา" value={56} unit="รายการ" color="emerald" icon={TbFileInvoice} />,
-    <SummaryCard key="4" label="ส่งออกข้อมูลล่าสุด" value="วันนี้" unit="14:30" color="amber" icon={TbDatabaseExport} />,
-  ];
-
   return (
-    <SalesSubDashboardTemplate
-      title="สอบถามข้อมูลที่ย้ายออกนอกระบบแล้ว"
-      subtitle="ตรวจสอบและค้นหาข้อมูลบัญชีและสัญญาที่ถูกจัดเก็บถาวร (Archive)"
-      categoryLabel="Moved Data Dashboard"
-      summaryCards={summaryCards}
-      onRefresh={handleSearch}
-    >
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6">
-          {/* Tabs Navigation */}
-          <div className="mb-6">
-            <LineTabs 
-              tabs={tabs} 
-              activeTab={activeTab} 
-              onChange={(id) => setActiveTab(id as 'account' | 'contract')} 
+    <div className="flex flex-col h-full bg-white overflow-hidden animate-in fade-in duration-300">
+      
+      {/* Top Bar */}
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button 
+            onClick={() => window.history.back()} 
+            className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"
+          >
+            <FaArrowLeft size={16} />
+          </button>
+          <div className="flex items-baseline gap-4">
+            <PageHeader
+              icon={MdArchive}
+              title="สอบถามข้อมูลที่ย้ายออกนอกระบบแล้ว"
+              breadcrumbs={[
+                { label: 'ฝ่ายขาย', onClick: () => navigate('/sales') },
+                { label: 'สอบถามข้อมูล' },
+                { label: 'ข้อมูลที่ย้ายออก', active: true }
+              ]}
+              className="border-b-0 pb-0"
             />
           </div>
+        </div>
 
-          <MovedSystemDataSearch />
+        <div className="flex items-center gap-3">
+          <Button
+            variant="primary"
+            size="md"
+            icon={TbSearch}
+            onClick={handleSearch}
+            disabled={isSearching}
+          >
+            {isSearching ? 'กำลังค้นหา...' : 'ประมวลผลหน้าจอ'}
+          </Button>
+        </div>
+      </div>
 
-          {/* Tab Content */}
-          <div className="pt-6 border-t border-gray-50 mt-6">
+      {/* Main Content (Scrollable) */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6 bg-slate-50/30">
+        
+        {/* Unified Filter Card */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+          <div 
+            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+            className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-slate-700">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการออกรายงาน (ตัวกรอง)</SectionTitle>
+            </div>
+            <button className="text-slate-400 hover:text-slate-600 transition-colors">
+              {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
+            </button>
+          </div>
+
+          {isFilterExpanded && (
+            <div className="p-6 space-y-6">
+              <div className="flex gap-4 border-b border-slate-100 pb-2">
+                <LineTabs 
+                  tabs={tabs} 
+                  activeTab={activeTab} 
+                  onChange={(id) => setActiveTab(id as 'account' | 'contract')} 
+                />
+              </div>
+              <MovedSystemDataSearch />
+            </div>
+          )}
+        </div>
+
+        {/* Results Section */}
+        <div ref={resultRef} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[500px]">
+          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-slate-800 font-bold">
+              <TbUser className="text-primary-600" size={20} />
+              ผลลัพธ์การค้นหา: {tabs.find(t => t.id === activeTab)?.label}
+            </div>
+            <button
+              onClick={() => { setIsFilterExpanded(true); scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1"
+            >
+              <TbRefresh size={14} /> เปลี่ยนเงื่อนไข
+            </button>
+          </div>
+          
+          <div className="p-0">
             {activeTab === 'account' && <AccountListTab isLoading={isSearching} />}
             {activeTab === 'contract' && <ContractTableTab isLoading={isSearching} />}
           </div>
         </div>
+
       </div>
-    </SalesSubDashboardTemplate>
+    </div>
   );
 };

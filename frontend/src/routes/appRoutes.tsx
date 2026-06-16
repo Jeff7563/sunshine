@@ -109,6 +109,7 @@ import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-h
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import BookingHistoryPage from '@/features/sales/sales-booking/pages/BookingHistoryPage';
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
@@ -432,6 +433,7 @@ const AppRoutes = () => {
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking/dashboard" element={<BookingDashboardPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
+          <Route path="booking/history" element={<BookingHistoryPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
           <Route path="booking-refund" element={<Navigate to="/sales/booking-refund/record" replace />} />
           <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />

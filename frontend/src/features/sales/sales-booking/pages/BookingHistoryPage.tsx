@@ -2,8 +2,8 @@
   const columns = [
     {
       header: 'ประเภท',
-      accessorKey: 'docType',
-      cell: (item: UnifiedBooking) => {
+      key: 'docType',
+      render: (item: UnifiedBooking) => {
         const config = {
           BOOKING: { label: 'ใบจอง', color: 'bg-blue-100 text-blue-800' },
           DEPOSIT: { label: 'ใบเสร็จรับเงิน', color: 'bg-green-100 text-green-800' },
@@ -17,22 +17,71 @@
         );
       }
     },
-    { header: 'เลขที่เอกสาร', accessorKey: 'docNo', className: 'font-semibold text-primary-600' },
-    { header: 'วันที่', accessorKey: 'docDate' },
-    { header: 'ชื่อลูกค้า', accessorKey: 'customerName' },
+    { header: 'เลขที่เอกสาร', key: 'docNo', render: (item: UnifiedBooking) => <span className="font-semibold text-primary-600">{item.docNo}</span> },
+    { header: 'วันที่', key: 'docDate', render: (item: UnifiedBooking) => item.docDate },
+    { header: 'ชื่อลูกค้า', key: 'customerName', render: (item: UnifiedBooking) => item.customerName },
     { 
       header: 'ยอดเงิน/มูลค่า', 
-      accessorKey: 'amount',
-      cell: (item: UnifiedBooking) => `${item.amount.toLocaleString()} ฿`,
-      className: 'text-right'
+      key: 'amount',
+      align: 'right' as any,
+      render: (item: UnifiedBooking) => `${item.amount.toLocaleString()} ฿`,
     },
-    { header: 'ผู้ทำรายการ', accessorKey: 'salesperson' }
+    { header: 'ผู้ทำรายการ', key: 'salesperson', render: (item: UnifiedBooking) => item.salesperson }
   ];
 
   const handleRowClick = (item: UnifiedBooking) => {
     if (item.docType === 'BOOKING') {
       navigate('/sales/booking', { state: { editItem: item.originalData } });
     }
+  };
+
+  const paginatedData = filteredData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const mapToThaiDocType = (docType: string) => {
+    if (docType === 'BOOKING') return 'บันทึกการจอง';
+    if (docType === 'DEPOSIT') return 'บันทึกรับเงินมัดจำ';
+    if (docType === 'REFUND_REQ') return 'บันทึกคืนเงินมัดจำ';
+    if (docType === 'REFUND_APP') return 'อนุมัติคืนเงินมัดจำ';
+    return 'ทั้งหมด';
+  };
+
+  const mapToEngDocType = (docType: string) => {
+    if (docType === 'บันทึกการจอง') return 'BOOKING';
+    if (docType === 'บันทึกรับเงินมัดจำ') return 'DEPOSIT';
+    if (docType === 'บันทึกคืนเงินมัดจำ') return 'REFUND_REQ';
+    if (docType === 'อนุมัติคืนเงินมัดจำ') return 'REFUND_APP';
+    return 'ALL';
+  };
+
+  const filters: import('@/features/sales/sales-dashboard/types').SalesDashboardFilters = {
+    searchTerm: searchTerm,
+    dateFrom: dateRange.start,
+    dateTo: dateRange.end,
+    branch: 'all',
+    documentType: mapToThaiDocType(docTypeFilter),
+    vehicleType: 'all',
+    vehicleCondition: 'all',
+    source: 'all',
+    status: 'all',
+    openForSale: 'all'
+  };
+
+  const handleFilterChange = (changes: any) => {
+    if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
+    if (changes.documentType !== undefined) setDocTypeFilter(mapToEngDocType(changes.documentType));
+    if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
+      setDateRange(prev => ({
+        ...prev,
+        start: changes.dateFrom !== undefined ? changes.dateFrom : prev.start,
+        end: changes.dateTo !== undefined ? changes.dateTo : prev.end,
+      }));
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setDocTypeFilter('ALL');
+    setDateRange({ start: '', end: '' });
   };
 
   return (
@@ -62,71 +111,71 @@
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <MetricCard
-          title="ใบจองทั้งหมด"
-          value={unifiedData.filter(d => d.docType === 'BOOKING').length}
-          icon={<TbReceipt />}
-          trend={{ value: 10, isPositive: true }}
-          color="blue"
-          onClick={() => setDocTypeFilter('BOOKING')}
-        />
-        <MetricCard
-          title="รับเงินมัดจำแล้ว"
-          value={unifiedData.filter(d => d.docType === 'DEPOSIT').length}
-          icon={<TbWallet />}
-          trend={{ value: 5, isPositive: true }}
-          color="green"
-          onClick={() => setDocTypeFilter('DEPOSIT')}
-        />
-        <MetricCard
-          title="คำขอคืนเงิน"
-          value={unifiedData.filter(d => d.docType === 'REFUND_REQ').length}
-          icon={<TbCurrencyBaht />}
-          trend={{ value: 0, isPositive: true }}
-          color="amber"
-          onClick={() => setDocTypeFilter('REFUND_REQ')}
-        />
-        <MetricCard
-          title="อนุมัติคืนเงินแล้ว"
-          value={unifiedData.filter(d => d.docType === 'REFUND_APP').length}
-          icon={<TbFileCheck />}
-          trend={{ value: 0, isPositive: true }}
-          color="purple"
-          onClick={() => setDocTypeFilter('REFUND_APP')}
-        />
+        <div onClick={() => setDocTypeFilter('BOOKING')} className="cursor-pointer transition-all hover:opacity-80">
+          <MetricCard
+            title="ใบจองทั้งหมด"
+            value={unifiedData.filter(d => d.docType === 'BOOKING').length + ' รายการ'}
+            icon={<TbReceipt size={20} />}
+            trend="Booking records"
+            trendUp={true}
+          />
+        </div>
+        <div onClick={() => setDocTypeFilter('DEPOSIT')} className="cursor-pointer transition-all hover:opacity-80">
+          <MetricCard
+            title="รับเงินมัดจำแล้ว"
+            value={unifiedData.filter(d => d.docType === 'DEPOSIT').length + ' รายการ'}
+            icon={<TbWallet size={20} />}
+            trend="Deposit receipts"
+            trendUp={true}
+          />
+        </div>
+        <div onClick={() => setDocTypeFilter('REFUND_REQ')} className="cursor-pointer transition-all hover:opacity-80">
+          <MetricCard
+            title="คำขอคืนเงิน"
+            value={unifiedData.filter(d => d.docType === 'REFUND_REQ').length + ' รายการ'}
+            icon={<TbCurrencyBaht size={20} />}
+            trend="Refund requests"
+            trendUp={true}
+          />
+        </div>
+        <div onClick={() => setDocTypeFilter('REFUND_APP')} className="cursor-pointer transition-all hover:opacity-80">
+          <MetricCard
+            title="อนุมัติคืนเงินแล้ว"
+            value={unifiedData.filter(d => d.docType === 'REFUND_APP').length + ' รายการ'}
+            icon={<TbFileCheck size={20} />}
+            trend="Refund approved"
+            trendUp={true}
+          />
+        </div>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         <div className="mb-6">
           <FilterPanel
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            filters={[
-              {
-                id: 'docType',
-                label: 'ประเภทเอกสาร',
-                value: docTypeFilter,
-                options: [
-                  { value: 'ALL', label: 'ทั้งหมด' },
-                  { value: 'BOOKING', label: 'บันทึกการจอง' },
-                  { value: 'DEPOSIT', label: 'บันทึกรับเงินมัดจำ' },
-                  { value: 'REFUND_REQ', label: 'บันทึกคืนเงินมัดจำ' },
-                  { value: 'REFUND_APP', label: 'อนุมัติคืนเงินมัดจำ' }
-                ],
-                onChange: setDocTypeFilter
-              }
+            filters={filters}
+            onChange={handleFilterChange}
+            onReset={handleResetFilters}
+            hideSource={true}
+            hideOpenForSale={true}
+            customDocumentOptions={[
+              'ทั้งหมด',
+              'บันทึกการจอง',
+              'บันทึกรับเงินมัดจำ',
+              'บันทึกคืนเงินมัดจำ',
+              'อนุมัติคืนเงินมัดจำ'
             ]}
-            dateRange={dateRange}
-            onDateRangeChange={setDateRange}
           />
         </div>
 
         <DashboardMainTable
+          title="รายการประวัติการจอง"
+          subtitle={`Total: ${filteredData.length} Records`}
+          icon={TbReceipt}
+          isWhiteHeader={true}
           columns={columns}
-          data={filteredData}
+          data={paginatedData}
           onRowClick={handleRowClick}
-          keyExtractor={(item) => item.id}
-          emptyMessage="ไม่พบประวัติการทำรายการ"
+          pagination={{ currentPage, totalItems: filteredData.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
         />
       </div>
     </div>

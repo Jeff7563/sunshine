@@ -4,6 +4,7 @@ export const useSalesOrderForm = () => {
   const [viewMode, setViewMode] = useState<'dashboard' | 'sales_form'>('dashboard');
   const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'insurance' | 'payment'>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
 
   // Modals state
   const [modals, setModals] = useState({
@@ -48,5 +49,7 @@ export const useSalesOrderForm = () => {
     setPricingDetailOpen,
     cashPaymentRowIdx,
     setCashPaymentRowIdx,
+    isTransactionActive,
+    setIsTransactionActive
   };
 };
