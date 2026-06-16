@@ -155,6 +155,7 @@ export interface CustomerProfileFormFields {
 	purchaseDate: string;
 	accessories: string;
 	crmRemark: string;
+	id_card_picture: string;
 }
 
 // CustomerProfileForm is the canonical form state — identical to fields.

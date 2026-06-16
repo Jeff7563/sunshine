@@ -11,23 +11,23 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { DashboardMainTable } from '@/components';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import { useCareer } from '../hooks/useCareer';
-import { careerApi } from '../services/careerApi';
-import type { CareerFormData, CareerItem } from '../types';
+import { useCtmCareer } from '@/regionAPI/ctm/ctm_career/hook';
+import type { CtmCareerRecord, CtmCareerUpsertPayload } from '@/regionAPI/ctm/ctm_career/types';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const defaultFormData: CareerFormData = {
-  career_name: '',
-  score: '',
+const defaultFormData: CtmCareerUpsertPayload = {
+  code: '',
+  name: '',
+  score: 0,
   is_active: true,
 };
 
 const CareersPage = () => {
-  const { data, loading, error } = useCareer();
-  const [items, setItems] = useState<CareerItem[]>([]);
+  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCareer();
+  const [items, setItems] = useState<CtmCareerRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CareerFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CtmCareerUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(
@@ -35,7 +35,7 @@ const CareersPage = () => {
         filterItems({
           items,
           searchTerm,
-          searchFields: ['career_name'],
+          searchFields: ['name'],
         }),
     [items, searchTerm]
   );
@@ -44,10 +44,10 @@ const CareersPage = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<CareerItem>[] = [
+  const columns: ColumnDefinition<CtmCareerRecord>[] = [
     {
       header: 'ชื่ออาชีพ',
-      key: 'career_name',
+      key: 'name',
       width: '40%',
     },
     {
@@ -85,7 +85,7 @@ const CareersPage = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.career_name.trim() || isNaN(Number(formData.score))) {
+    if (!formData.name.trim() || isNaN(Number(formData.score))) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่ออาชีพและคะแนน');
       return false;
     }
@@ -102,11 +102,9 @@ const CareersPage = () => {
 
     try {
       if (editingId !== null) {
-        const updated = await careerApi.update(editingId, formData);
-        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+        await updateItem(editingId, formData);
       } else {
-        const created = await careerApi.create(formData);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -121,12 +119,18 @@ const CareersPage = () => {
     }
   };
 
-  const handleEdit = (item: CareerItem) => {
+  const handleEdit = (item: CtmCareerRecord) => {
     setEditingId(item.id);
     setFormData({
-      career_name: item.career_name,
+      code: item.code,
+      name: item.name,
       score: item.score ?? 0,
       is_active: item.is_active ?? true,
+      remark: item.remark,
+      min_age: item.min_age,
+      max_age: item.max_age,
+      min_income: item.min_income,
+      max_income: item.max_income,
     });
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -137,8 +141,7 @@ const CareersPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await careerApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
       await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
     } catch (err) {
       console.error('Error deleting career:', err);
@@ -159,8 +162,8 @@ const CareersPage = () => {
           <FormInput
             label="ชื่ออาชีพ"
             placeholder="ระบุชื่ออาชีพ"
-            value={formData.career_name}
-            onChange={(value) => setFormData({ ...formData, career_name: String(value) })}
+            value={formData.name}
+            onChange={(value) => setFormData({ ...formData, name: String(value), code: String(value) })}
             required
           />
           <FormInput
