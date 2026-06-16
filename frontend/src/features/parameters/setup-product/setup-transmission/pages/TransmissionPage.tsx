@@ -316,7 +316,7 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

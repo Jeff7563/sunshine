@@ -113,7 +113,6 @@ const WholesaleCostAdjustment = () => {
 
   const {
     editingId,
-    setShowForm,
     formData,
     updateField,
     handleSubmit,
@@ -219,7 +218,6 @@ const WholesaleCostAdjustment = () => {
       vehicle_release_date: record.vehicle_release_date,
     };
     handleEdit(item);
-    setShowForm(true);
     setContractVehicles(record.vehicles);
     setActiveTab("contract");
     setInquiryOpen(false);
@@ -605,6 +603,7 @@ const WholesaleCostAdjustment = () => {
                 setContractVehicles(undefined);
               }}
               onSubmit={handleSubmit}
+              formData={formData}
             />
           </>
         )}

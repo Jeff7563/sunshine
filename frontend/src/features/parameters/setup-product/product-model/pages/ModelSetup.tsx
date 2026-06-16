@@ -347,7 +347,7 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

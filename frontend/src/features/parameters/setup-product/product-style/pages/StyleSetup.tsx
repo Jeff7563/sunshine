@@ -244,7 +244,7 @@ const StyleSetup = ({ hideTable = false, hideForm = false }: StyleSetupProps) =>
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

@@ -147,7 +147,7 @@ const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourc
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

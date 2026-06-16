@@ -13,20 +13,19 @@ import FormInput from "../../../shared/components/FormInput";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import RHFSetupFormActions from "@/features/parameters/setup-product/shared/components/RHFSetupFormActions";
 import { useVendorCompany, useCompanySetup } from "@/regionAPI";
 import { useBkBankCompany, useBkBankPaymentType } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
 import type { OgSetupCompanyRecord } from "@/regionAPI/og/og_setup_company/types";
 
-import {
-  validateForm,
-  vendorCompanySchema,
-} from "../../../../../utils/validation";
+import { vendorCompanySchema } from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
   { value: "company", label: "นิติบุคคล" },
@@ -98,9 +97,23 @@ const VendorPage = () => {
   }, [customers]);
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<VendorCompanyFormData>(defaultFormData);
+  const methods = useForm<any>({
+    resolver: zodResolver(vendorCompanySchema) as any,
+    defaultValues: defaultFormData,
+  });
+
+  const { watch, setValue, reset, handleSubmit: rhfSubmit } = methods;
+  const formData = watch();
+
+  // Fake setFormData to minimize diff
+  const setFormData = (newData: VendorCompanyFormData) => {
+    Object.entries(newData).forEach(([key, val]) => {
+      setValue(key as keyof VendorCompanyFormData, val);
+    });
+  };
+
   const [searchTerm, setSearchTerm] = useState("");
+
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -185,24 +198,12 @@ const VendorPage = () => {
     },
   ];
 
-  const handleSubmit = async () => {
-    const errors = validateForm(vendorCompanySchema, formData);
-    if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors).find(
-        (err) => typeof err === "string",
-      );
-      await Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
-      );
-      return;
-    }
-
+  const onValidSubmit = async (data: VendorCompanyFormData) => {
     try {
       if (editingId) {
-        await updateVendorCompany(editingId, formData);
+        await updateVendorCompany(editingId, data);
       } else {
-        await createVendorCompany(formData);
+        await createVendorCompany(data);
       }
 
       await Alert.success(
@@ -266,8 +267,8 @@ const VendorPage = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
     setEditingId(null);
+    reset(defaultFormData);
   };
 
   // Lookup handlers
@@ -325,10 +326,11 @@ const VendorPage = () => {
         </div>
       )}
 
-      <FormSection
-        id="form-section"
-        title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
-      >
+      <FormProvider {...methods}>
+        <FormSection
+          id="form-section"
+          title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
+        >
           <div className="mb-6 pb-4 border-b border-gray-200">
             <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
@@ -703,12 +705,13 @@ const VendorPage = () => {
             />
           </div>
 
-          <SetupFormActions
+          <RHFSetupFormActions
             editingId={editingId}
             onCancel={resetForm}
-            onSubmit={handleSubmit}
+            onSubmit={rhfSubmit((data: any) => onValidSubmit(data as VendorCompanyFormData))}
           />
         </FormSection>
+      </FormProvider>
 
       <DashboardMainTable
         title="รายชื่อผู้ขาย"

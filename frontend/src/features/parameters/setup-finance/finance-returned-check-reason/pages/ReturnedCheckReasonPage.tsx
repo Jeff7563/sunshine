@@ -373,7 +373,7 @@ const ReturnedCheckReasonPage = () => {
           onCancel={resetForm}
           onSubmit={handleSubmit}
           isSubmitting={isSaving}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable

@@ -7,15 +7,15 @@ import { unwrapRows, type ApiResponse } from '../../og/shared';
 import type { BkBankPaymentTypeRecord } from './types';
 
 interface BackendBkBankPaymentType {
-  payment_type_id: number;
-  payment_type_code: string;
-  payment_type_name: string;
+  id: number;
+  code: string;
+  name: string;
 }
 
 const toBkBankPaymentTypeRecord = (item: BackendBkBankPaymentType): BkBankPaymentTypeRecord => ({
-  payment_type_id: item.payment_type_id,
-  payment_type_code: item.payment_type_code,
-  payment_type_name: item.payment_type_name,
+  payment_type_id: item.id,
+  payment_type_code: item.code,
+  payment_type_name: item.name,
 });
 
 export const bkBankPaymentTypeAPI = {

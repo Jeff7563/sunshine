@@ -169,7 +169,7 @@ const BankPage = () => {
           onCancel={resetForm}
           onSubmit={handleSubmit}
           submitDisabled={!formData.bank_company_code || !formData.bank_company_name}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<BankItem>

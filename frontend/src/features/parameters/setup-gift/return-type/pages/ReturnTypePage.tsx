@@ -170,7 +170,7 @@ const ReturnTypePage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<ReturnTypeItem>

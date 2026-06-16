@@ -315,7 +315,7 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

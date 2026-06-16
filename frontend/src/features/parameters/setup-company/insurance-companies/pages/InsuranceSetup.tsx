@@ -484,7 +484,7 @@ const InsuranceSetup = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable

@@ -196,7 +196,7 @@ const RejectionReasonPage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={onSave}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<RejectionReasonItem>

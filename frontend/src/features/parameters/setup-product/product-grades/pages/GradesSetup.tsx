@@ -282,7 +282,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

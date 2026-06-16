@@ -202,7 +202,7 @@ const DocumentCategoryForm = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<any>
@@ -400,7 +400,7 @@ const DocumentForm = ({
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<any>

@@ -26,6 +26,8 @@ interface BackendOgVendorCompany {
 	bank_account_no?: string;
 	bank_account_name?: string;
 	bank_branch?: string;
+	vendor_company_types_id?: number | null;
+	typesell?: string[];
 }
 
 const toOgVendorCompanyRecord = (item: BackendOgVendorCompany): OgVendorCompanyRecord => {
@@ -54,6 +56,8 @@ const toOgVendorCompanyRecord = (item: BackendOgVendorCompany): OgVendorCompanyR
 		bank_account_no: item.bank_account_no || '',
 		bank_account_name: item.bank_account_name || '',
 		bank_branch: item.bank_branch || '',
+		vendor_company_types_id: item.vendor_company_types_id || null,
+		typesell: item.typesell || [],
 	};
 };
 
@@ -81,6 +85,8 @@ const toOgVendorCompanyBackendPayload = (payload: OgVendorCompanyUpsertPayload) 
 		bank_account_no: payload.bank_account_no || '',
 		bank_account_name: payload.bank_account_name || '',
 		bank_branch: payload.bank_branch || '',
+		vendor_company_types_id: payload.vendor_company_types_id || null,
+		typesell: payload.typesell || [],
 	};
 };
 
