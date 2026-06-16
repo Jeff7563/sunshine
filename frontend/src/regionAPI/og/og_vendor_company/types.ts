@@ -10,15 +10,21 @@ export interface OgVendorCompanyRecord {
 	phone_no: string;
 	email: string;
 	credit_term_days: number;
-	vendor_type: 'goods' | 'service' | 'goods_service'; /// จริงๆ ต้องเป็น นิติบุคล หรือ บุคคลธรรมดา
+	vendor_type: 'company' | 'individual';
 	account_code: string;
 	customer_ref_id: string;
 	tax_id: string;
 	org_type: 'head-office' | 'branch';
 	branch_no: string;
-	default_payment_method: 'cash' | 'transfer' | 'cheque' | 'credit';
+	default_payment_method: string;
 	remark: string;
 	is_active: boolean;
+	bank_id?: number | null;
+	bank_account_no?: string;
+	bank_account_name?: string;
+	bank_branch?: string;
+	vendor_company_types_id?: number | null;
+	typesell?: string[];
 }
 
 export interface OgVendorCompanyUpsertPayload {
@@ -27,13 +33,19 @@ export interface OgVendorCompanyUpsertPayload {
 	phone_no: string;
 	email: string;
 	credit_term_days: number | '';
-	vendor_type: 'goods' | 'service' | 'goods_service';  /// จริงๆ ต้องเป็น นิติบุคล หรือ บุคคลธรรมดา
+	vendor_type: 'company' | 'individual';
 	account_code: string;
 	customer_ref_id: string;
 	tax_id: string;
 	org_type: 'head-office' | 'branch';
 	branch_no: string;
-	default_payment_method: 'cash' | 'transfer' | 'cheque' | 'credit';
+	default_payment_method: string;
 	remark: string;
 	is_active: boolean;
+	bank_id?: number | null;
+	bank_account_no?: string;
+	bank_account_name?: string;
+	bank_branch?: string;
+	vendor_company_types_id?: number | null;
+	typesell?: string[];
 }

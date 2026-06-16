@@ -22,15 +22,16 @@ interface BackendOgVendorCompany {
 	default_payment_method?: string; // 'CASH' | 'TRANSFER' | 'CHEQUE' | 'CREDIT'
 	remark?: string;
 	is_active: boolean;
+	bank_id?: number | null;
+	bank_account_no?: string;
+	bank_account_name?: string;
+	bank_branch?: string;
 }
 
 const toOgVendorCompanyRecord = (item: BackendOgVendorCompany): OgVendorCompanyRecord => {
-	let vendorType: 'goods' | 'service' | 'goods_service' = 'goods';
-	if (item.vendor_type === 'PERSON') {
-		vendorType = 'service';
-	}
+	const vendorType: 'company' | 'individual' = item.vendor_type === 'PERSON' ? 'individual' : 'company';
 	const orgType = item.org_type === 'BRANCH' ? 'branch' : 'head-office';
-	const paymentMethod = (item.default_payment_method || 'cash').toLowerCase() as 'cash' | 'transfer' | 'cheque' | 'credit';
+	const paymentMethod = item.default_payment_method || 'CASH';
 
 	return {
 		id: item.vendor_id,
@@ -49,13 +50,17 @@ const toOgVendorCompanyRecord = (item: BackendOgVendorCompany): OgVendorCompanyR
 		default_payment_method: paymentMethod,
 		remark: item.remark || '',
 		is_active: item.is_active,
+		bank_id: item.bank_id || null,
+		bank_account_no: item.bank_account_no || '',
+		bank_account_name: item.bank_account_name || '',
+		bank_branch: item.bank_branch || '',
 	};
 };
 
 const toOgVendorCompanyBackendPayload = (payload: OgVendorCompanyUpsertPayload) => {
-	const vendorType = payload.vendor_type === 'service' ? 'PERSON' : 'COMPANY';
+	const vendorType = payload.vendor_type === 'individual' ? 'PERSON' : 'COMPANY';
 	const orgType = payload.org_type === 'branch' ? 'BRANCH' : 'HQ';
-	const paymentMethod = (payload.default_payment_method || 'cash').toUpperCase();
+	const paymentMethod = payload.default_payment_method || 'CASH';
 
 	return {
 		vendor_name: payload.vendor_name,
@@ -72,13 +77,17 @@ const toOgVendorCompanyBackendPayload = (payload: OgVendorCompanyUpsertPayload) 
 		default_payment_method: paymentMethod,
 		remark: payload.remark || '',
 		is_active: payload.is_active,
+		bank_id: payload.bank_id || null,
+		bank_account_no: payload.bank_account_no || '',
+		bank_account_name: payload.bank_account_name || '',
+		bank_branch: payload.bank_branch || '',
 	};
 };
 
 export const vendorCompanyAPI = {
 	listVendorCompany: async (): Promise<OgVendorCompanyRecord[]> => {
 		const res = await requestJson<ApiResponse<BackendOgVendorCompany[]> | BackendOgVendorCompany[]>(
-			'/company/vendors',
+			'/api/og-vendor-company',
 			{ method: 'GET' },
 			'Failed to fetch og vendor company list'
 		);
@@ -87,7 +96,7 @@ export const vendorCompanyAPI = {
 
 	createVendorCompany: async (payload: OgVendorCompanyUpsertPayload): Promise<OgVendorCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgVendorCompany> | BackendOgVendorCompany>(
-			'/company/vendors',
+			'/api/og-vendor-company',
 			{
 				method: 'POST',
 				body: JSON.stringify(toOgVendorCompanyBackendPayload(payload)),
@@ -101,7 +110,7 @@ export const vendorCompanyAPI = {
 
 	updateVendorCompany: async (id: number, payload: OgVendorCompanyUpsertPayload): Promise<OgVendorCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgVendorCompany> | BackendOgVendorCompany>(
-			`/company/vendors/${id}`,
+			`/api/og-vendor-company/${id}`,
 			{
 				method: 'PUT',
 				body: JSON.stringify(toOgVendorCompanyBackendPayload(payload)),
@@ -115,7 +124,7 @@ export const vendorCompanyAPI = {
 
 	deleteVendorCompany: async (id: number): Promise<void> => {
 		await requestJson<unknown>(
-			`/company/vendors/${id}`,
+			`/api/og-vendor-company/${id}`,
 			{ method: 'DELETE' },
 			'Failed to delete og vendor company'
 		);
