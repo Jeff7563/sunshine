@@ -161,36 +161,36 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
   // Transform lookup data for Select components
   const brandOptions = useMemo(
-    () => brandData.map((b) => ({ value: b.id, label: b.name })),
+    () => brandData.filter(b => b.is_active !== false).map((b) => ({ value: b.id, label: b.name })),
     [brandData],
   );
   const modelOptions = useMemo(
-    () => modelData.map((m) => ({ value: m.id, label: m.name })),
+    () => modelData.filter(m => m.is_active !== false).map((m) => ({ value: m.id, label: m.name })),
     [modelData],
   );
   const colorOptions = useMemo(
-    () => colorData.map((c) => ({ value: c.id, label: c.name })),
+    () => colorData.filter(c => c.is_active !== false).map((c) => ({ value: c.id, label: c.name })),
     [colorData],
   );
   const sizeOptions = useMemo(
-    () => sizeData.map((s) => ({ value: s.id, label: s.name })),
+    () => sizeData.filter(s => s.is_active !== false).map((s) => ({ value: s.id, label: s.name })),
     [sizeData],
   );
   const conditionOptions = useMemo(
-    () => conditionData.map((c) => ({ value: c.id, label: c.name })),
+    () => conditionData.filter(c => c.is_active !== false).map((c) => ({ value: c.id, label: c.name })),
     [conditionData],
   );
   const designOptions = useMemo(
-    () => designData.map((d) => ({ value: d.id, label: d.name })),
+    () => designData.filter(d => d.is_active !== false).map((d) => ({ value: d.id, label: d.name })),
     [designData],
   );
   const gradeOptions = useMemo(
-    () => gradeData.map((g) => ({ value: g.id, label: g.name })),
+    () => gradeData.filter(g => g.is_active !== false).map((g) => ({ value: g.id, label: g.name })),
     [gradeData],
   );
   const productTypeOptions = useMemo(
     () =>
-      productTypeData.map((t) => ({
+      productTypeData.filter(t => t.is_active !== false).map((t) => ({
         value: t.category_id,
         label: t.category_name,
       })),

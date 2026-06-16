@@ -272,7 +272,7 @@ const BranchSetup = () => {
               }
             }}
             lookupColumns={[{ key: "name_th", label: "จังหวัด", width: "45%" }]}
-            lookupData={provinces ?? []}
+            lookupData={(provinces ?? []).filter((item: any) => item.is_active !== false)}
             lookupTitle="ค้นหาจังหวัด"
             selectOnRowClick={true}
             selectedRowId={formData.og_branch_province_id || null}

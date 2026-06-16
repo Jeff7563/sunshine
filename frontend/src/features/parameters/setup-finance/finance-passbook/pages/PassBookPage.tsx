@@ -362,7 +362,7 @@ const PassBookPage = () => {
             }}
             lookupColumns={bankLookupColumns}
             lookupData={
-              BANK_LOOKUP_DATA as unknown as Record<string, unknown>[]
+              (BANK_LOOKUP_DATA as unknown as Record<string, unknown>[]).filter((b: any) => b.is_active !== false)
             }
             lookupTitle="ค้นหาธนาคาร"
             required
@@ -403,7 +403,7 @@ const PassBookPage = () => {
             }}
             lookupColumns={chartOfAccountsLookupColumns}
             lookupData={
-              CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]
+              (CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]).filter((c: any) => c.is_active !== false)
             }
             lookupTitle="ค้นหารหัสบัญชี "
           />

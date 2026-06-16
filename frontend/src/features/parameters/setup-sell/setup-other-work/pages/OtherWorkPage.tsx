@@ -364,7 +364,7 @@ const OtherWorkPage = () => {
                   });
                 }}
                 lookupColumns={branchLookupColumns}
-                lookupData={BRANCH_LOOKUP_DATA}
+                lookupData={(BRANCH_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
                 lookupTitle="เลือกสาขา"
                 displayValue={getBranchDisplay(formData.branch_code, items)}
                 required
@@ -447,7 +447,7 @@ const OtherWorkPage = () => {
                   });
                 }}
                 lookupColumns={paymentLookupColumns}
-                lookupData={PAYMENT_LOOKUP_DATA}
+                lookupData={(PAYMENT_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
                 lookupTitle="เลือกรหัสการชำระเงิน"
                 displayValue={getPaymentDisplay(formData.payment_code, items)}
                 required

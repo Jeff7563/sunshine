@@ -192,11 +192,11 @@ const SubModelSetup = () => {
   };
 
   const productTypeOptions = useMemo(() => 
-    typeRows.map((t) => ({ value: t.category_id, label: t.category_name })),
+    typeRows.filter(t => t.is_active !== false).map((t) => ({ value: t.category_id, label: t.category_name })),
   [typeRows]);
 
   const brandOptions = useMemo(() => {
-    let filteredBrands = brandRows;
+    let filteredBrands = brandRows.filter(b => b.is_active !== false);
     if (formData.product_type_id) {
       filteredBrands = filteredBrands.filter(b => b.product_type_id === formData.product_type_id);
     }
@@ -204,7 +204,7 @@ const SubModelSetup = () => {
   }, [brandRows, formData.product_type_id]);
 
   const modelOptions = useMemo(() => {
-    let filteredModels = modelRows;
+    let filteredModels = modelRows.filter(m => m.is_active !== false);
     if (formData.brand_id) {
       filteredModels = filteredModels.filter(m => m.id === formData.brand_id);
     } else if (formData.product_type_id) {

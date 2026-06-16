@@ -183,7 +183,7 @@ const WarehouseSetup = () => {
               { key: "license_key", label: "License Key", width: "25%" },
               { key: "company_name", label: "ชื่อบริษัท", width: "75%" },
             ]}
-            lookupData={MOCK_COMPANIES as any}
+            lookupData={(MOCK_COMPANIES as any)?.filter((item: any) => item.is_active !== false)}
           />
           <LookupInput
             label="สาขา"
@@ -198,7 +198,7 @@ const WarehouseSetup = () => {
               { key: "branch_code", label: "รหัสสาขา", width: "30%" },
               { key: "branch_name", label: "ชื่อสาขา", width: "70%" },
             ]}
-            lookupData={branchData as any}
+            lookupData={(branchData as any)?.filter((item: any) => item.is_active !== false)}
           />
           <FormInput
             label="รหัสคลัง"

@@ -197,11 +197,11 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
 
   // 3. Define memoized options that use formData
   const brandOptions = useMemo(() => 
-    brandRows.map(b => ({ value: b.id, label: b.name })),
+    brandRows.filter(b => b.is_active !== false).map(b => ({ value: b.id, label: b.name })),
   [brandRows]);
 
   const modelOptions = useMemo(() => {
-    let filteredModels = modelRows;
+    let filteredModels = modelRows.filter(m => m.is_active !== false);
     if (formData.brand_id) {
       filteredModels = filteredModels.filter(m => m.id === formData.brand_id);
     }

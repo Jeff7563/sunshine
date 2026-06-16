@@ -99,10 +99,12 @@ const BrandSetup = ({
     "remark",
   ];
 
-  const productTypeOptions = typeRows.map((row) => ({
-    value: row.category_id,
-    label: row.category_name,
-  }));
+  const productTypeOptions = typeRows
+    .filter((row) => row.is_active !== false)
+    .map((row) => ({
+      value: row.category_id,
+      label: row.category_name,
+    }));
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;

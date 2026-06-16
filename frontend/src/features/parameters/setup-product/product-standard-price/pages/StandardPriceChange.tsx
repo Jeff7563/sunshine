@@ -57,10 +57,10 @@ const StandardPriceChange = ({
   const { data: colorData = [], createColor } = usePdProductColor();
   const { data: designData = [], createDesignStyle } = usePdProductDesignStyle();
 
-  const brandOptions = useMemo(() => brandData.map(b => ({ value: b.id, label: b.name })), [brandData]);
-  const modelOptions = useMemo(() => modelData.map(m => ({ value: m.id, label: m.name })), [modelData]);
-  const colorOptions = useMemo(() => colorData.map(c => ({ value: c.id, label: c.name })), [colorData]);
-  const designOptions = useMemo(() => designData.map(d => ({ value: d.id, label: d.name })), [designData]);
+  const brandOptions = useMemo(() => brandData.filter(b => b.is_active !== false).map(b => ({ value: b.id, label: b.name })), [brandData]);
+  const modelOptions = useMemo(() => modelData.filter(m => m.is_active !== false).map(m => ({ value: m.id, label: m.name })), [modelData]);
+  const colorOptions = useMemo(() => colorData.filter(c => c.is_active !== false).map(c => ({ value: c.id, label: c.name })), [colorData]);
+  const designOptions = useMemo(() => designData.filter(d => d.is_active !== false).map(d => ({ value: d.id, label: d.name })), [designData]);
 
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
 
