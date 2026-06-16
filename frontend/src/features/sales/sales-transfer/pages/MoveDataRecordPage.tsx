@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  TbDoorExit, TbFileInvoice, TbCar, TbPlus, TbX
+  TbDoorExit, TbFileInvoice, TbCar, TbPlus, TbX, TbAlertTriangle
 } from 'react-icons/tb';
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';
@@ -28,7 +28,7 @@ const MoveDataRecordPage: React.FC = () => {
   const [isTransactionActive, setIsTransactionActive] = useState(false);
 
   const { handleGoBack } = useLeaveConfirmation({
-    shouldConfirm: isTransactionActive,
+    shouldConfirm: isTransactionActive || Boolean(contractNo),
     onConfirmLeave: () => {
       setIsTransactionActive(false);
       navigate('/sales-transfer/moved-system-data/dashboard');
@@ -37,23 +37,22 @@ const MoveDataRecordPage: React.FC = () => {
   });
 
   const handleStartNew = () => {
-    Swal.fire({
-      title: 'ยืนยันเริ่มรายการใหม่?',
-      text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
-      cancelButtonColor: '#9ca3af',
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setContractNo('');
-        setBranch('');
-        setSaleType('installment');
-        setIsTransactionActive(true);
-      }
-    });
+    if (isTransactionActive || contractNo) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          setContractNo('');
+          setBranch('');
+          setSaleType('installment');
+          setIsTransactionActive(false);
+        }
+      });
+      return;
+    }
+    
+    setContractNo('');
+    setBranch('');
+    setSaleType('installment');
+    setIsTransactionActive(true);
   };
 
   const handleSave = () => {
@@ -112,8 +111,8 @@ const MoveDataRecordPage: React.FC = () => {
             onSave={handleSave}
             saveLabel="บันทึกย้ายข้อมูล"
             isNew={!contractNo}
-            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-            newIcon={isTransactionActive ? TbX : TbPlus}
+            newLabel={(isTransactionActive || contractNo) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+            newIcon={(isTransactionActive || contractNo) ? TbX : TbPlus}
             onBack={handleGoBack}
             docNo={contractNo || '--'}
           />
@@ -122,15 +121,32 @@ const MoveDataRecordPage: React.FC = () => {
         tools={null}
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          {!isTransactionActive && (
+          {(!isTransactionActive && !contractNo) && (
             <div 
               className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
               onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
             />
           )}
           
-          <div className="p-6 space-y-6">
-            <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm flex flex-col gap-6">
+          <div className="p-6 space-y-8">
+            <div className="bg-red-50 border border-red-100 rounded-xl p-3.5 shadow-sm text-red-900 w-full animate-in fade-in duration-300">
+              <div className="flex items-start gap-3">
+                <TbAlertTriangle className="text-red-600 mt-0.5 shrink-0" size={18} />
+                <div className="flex-1">
+                  <h3 className="font-bold text-[13px] text-red-800 mb-0.5">โปรดอ่านคำเตือนก่อนทำรายการ</h3>
+                  <p className="text-[12px] leading-relaxed text-red-700 font-medium">
+                    หัวข้อนี้เป็นการย้ายข้อมูลที่ชำระเงินหมดแล้วออกจากระบบงานเดิม หลังจากทำรายการนี้แล้ว
+                    <span className="font-bold">ข้อมูลต่างๆของสัญญานี้จะถูกลบออกจากระบบงานเดิมทั้งหมด</span> หากดูรายงานต่างๆ ย้อนหลังข้อมูล
+                    อาจไม่ถูกต้อง และจะไม่สามารถดึงข้อมูลกลับเข้าสู่ระบบเดิมได้อีก และไม่สามารถแก้ไขรายการต่างๆ ของสัญญานี้ได้อีก
+                  </p>
+                  <p className="font-bold text-[12px] text-red-700 mt-1">
+                    ** เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น **
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6 pt-4 border-t border-slate-100">
               <div className="w-full">
                 <SegmentedControl<SaleType>
                   label="ประเภทการขาย"
@@ -165,7 +181,7 @@ const MoveDataRecordPage: React.FC = () => {
               </div>
 
               {contractNo && (
-                <div className="flex justify-end pt-4">
+                <div className="flex justify-end pt-4 border-t border-slate-100">
                   <button
                     onClick={() => setIsContractDetailsOpen(true)}
                     className="px-6 py-2.5 bg-accent-50 hover:bg-accent-100 text-accent-600 font-medium rounded-xl transition-all flex items-center gap-2 border border-accent-200"
@@ -177,32 +193,31 @@ const MoveDataRecordPage: React.FC = () => {
               )}
             </div>
 
-            <DashboardMainTable
-              title="ผู้ค้ำประกัน"
-              subtitle="ข้อมูลผู้ค้ำประกันของสัญญาที่เลือก"
-              icon={TbDoorExit}
-              isWhiteHeader={true}
-              columns={[
-                { header: 'รหัสลูกค้า', key: 'customerCode' },
-                { header: 'คำนำหน้า', key: 'prefix' },
-                { header: 'ชื่อ', key: 'firstName' },
-                { header: 'นามสกุล', key: 'lastName' },
-              ]}
-              data={[]}
-              emptyMessage="ไม่พบข้อมูลในระบบ"
-            />
-
-            <div className="bg-amber-50 border border-amber-200 rounded-3xl p-8 text-sm text-amber-800 leading-relaxed text-center shadow-sm">
-              <p className="font-bold text-base text-amber-900 mb-2">**โปรดอ่านคำเตือนก่อนทำรายการ**</p>
-              <p className="max-w-3xl mx-auto font-medium">
-                หัวข้อนี้เป็นการย้ายข้อมูลที่ชำระเงินหมดแล้วออกจากระบบงานเดิม หลังจากทำรายการนี้แล้ว
-                ข้อมูลต่างๆของสัญญานี้จะถูกลบออกจากระบบงานเดิมทั้งหมด หากดูรายงานต่างๆ ย้อนหลังข้อมูล
-                อาจไม่ถูกต้อง และจะไม่สามารถดึงข้อมูลกลับเข้าสู่ระบบเดิมได้อีก และไม่สามารถแก้ไขรายการต่างๆ 
-                ของสัญญานี้ได้อีก
-              </p>
-              <p className="font-black text-red-650 mt-5 text-base bg-red-50 border border-red-100 inline-block px-6 py-2 rounded-2xl shadow-sm">
-                ** เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น **
-              </p>
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="flex flex-col mb-4">
+                <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <TbDoorExit className="text-slate-500" size={20} />
+                  ผู้ค้ำประกัน
+                </h3>
+                <p className="text-sm text-slate-500 mt-1">ข้อมูลผู้ค้ำประกันของสัญญาที่เลือก</p>
+              </div>
+              
+              <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      {['รหัสลูกค้า', 'คำนำหน้า', 'ชื่อ', 'นามสกุล'].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    <tr>
+                      <td colSpan={4} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่พบข้อมูลในระบบ</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

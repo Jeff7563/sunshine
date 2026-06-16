@@ -25,7 +25,7 @@ export const InstallmentContractForm = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+    <div className="space-y-4">
       {activeTab === 'customer' && <CustomerTab {...tabProps} />}
       {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
       {activeTab === 'conditions' && <ConditionsTab {...tabProps} />}

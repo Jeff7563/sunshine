@@ -120,7 +120,7 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
-import RequestsDashboardPage from '@/features/sales/sales-installment/pages/RequestsDashboardPage';
+
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
 import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
@@ -446,7 +446,7 @@ const AppRoutes = () => {
           <Route path="order/dashboard" element={<OrderDashboardPage />} />
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
-          <Route path="installment/dashboard" element={<RequestsDashboardPage />} />
+
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
           <Route path="installment/hire-purchase-request" element={<SalesHirePurchaseRequestPage />} />
           <Route path="installment/cash-request" element={<CashSalesForm />} />

@@ -37,42 +37,13 @@ export const IncomeContractForm = ({
     return (
         <div className="animate-in slide-in-from-bottom-4 duration-500 h-full bg-white print:bg-white print:pb-0">
             <div className="flex flex-col h-full bg-white">
-                <div className="print:hidden">
-                    <StickyFormHeader
-                        title="บันทึกสรุปรายได้ประจำเดือนรายสัญญา"
-                        icon={TbReceipt}
-                        onBack={() => window.history.back()}
-                        onSave={handleSave}
-                        onNew={handleReset}
-                        onInquiry={handleInquiry}
-                        recorderName={'-'}
-                        recordDate={form.month && form.year ? `${form.month}/${form.year}` : undefined}
-                        docNo={form.contractNo || '--'}
-                        docLabel="Contract No."
-                        saveLabel="บันทึก"
-                    />
-                </div>
-
-                <div className="print:hidden">
-                    <LineTabs
-                        tabs={[
-                            { id: 'cost', label: 'ข้อมูลต้นทุน', icon: TbReportMoney },
-                            { id: 'revenue', label: 'ข้อมูลรายได้', icon: TbCoins }
-                        ]}
-                        activeTab={activeTab}
-                        onChange={(id) => setActiveTab(id as any)}
-                    />
-                </div>
-
-                <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6 overflow-y-auto print:p-0 print:bg-white print:space-y-0">
+                <div className="flex-1 min-h-0 p-8 space-y-6 overflow-y-auto print:p-0 print:bg-white print:space-y-0">
                     {/* Always visible top card for search / general info */}
-                    <div className="bg-gradient-to-br from-zinc-50/50 to-white backdrop-blur-md rounded-2xl border border-zinc-200/50 p-6 shadow-sm hover:shadow-md transition-all duration-300 print:hidden">
-                        <div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-3">
-                            <div className="w-1.5 h-6 bg-gradient-to-b from-primary-400 to-primary-600 rounded-full" />
-                            <h3 className="text-base font-bold text-zinc-850">
-                                ข้อมูลการค้นหา / ข้อมูลทั่วไป
-                            </h3>
-                        </div>
+                    <div className="space-y-4 pt-4 border-t border-slate-100 first:border-0 first:pt-0 print:hidden">
+                        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                            <TbSearch className="text-slate-500" size={20} />
+                            ข้อมูลการค้นหา / ข้อมูลทั่วไป
+                        </SectionTitle>
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                             <Field label="รหัสสาขา" required>
                                 <LookupField
@@ -106,69 +77,58 @@ export const IncomeContractForm = ({
                         </div>
                     </div>
 
-                    {/* Active Tab Card */}
-                    <div className="bg-gradient-to-br from-zinc-50/50 to-white backdrop-blur-md rounded-2xl border border-zinc-200/50 p-6 shadow-sm hover:shadow-md transition-all duration-300 print:border-none print:shadow-none print:p-0">
-                        {activeTab === 'cost' && (
-                            <div className="space-y-6">
-                                <div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-3 print:hidden">
-                                    <div className="w-1.5 h-6 bg-gradient-to-b from-red-400 to-red-600 rounded-full" />
-                                    <h3 className="text-base font-bold text-zinc-850">
-                                        ข้อมูลต้นทุนสัญญา
-                                    </h3>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
-                                    <Field label="ต้นทุนซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.purchaseCost} onChange={(e: any) => handleChange('purchaseCost', e.target.value)} /></Field>
-                                    <Field label="ต้นทุนค่าดำเนินการในการซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.operationCostCar} onChange={(e: any) => handleChange('operationCostCar', e.target.value)} /></Field>
-                                    <Field label="ดอกเบี้ยจอดรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.financingCost} onChange={(e: any) => handleChange('financingCost', e.target.value)} /></Field>
-                                    <Field label="ค่าคอมพนักงานขาย"><InputField hideLabel type="text" inputMode="decimal" value={form.salesCommission} onChange={(e: any) => handleChange('salesCommission', e.target.value)} /></Field>
-                                    <Field label="ต้นทุนของแถม"><InputField hideLabel type="text" inputMode="decimal" value={form.giftCost} onChange={(e: any) => handleChange('giftCost', e.target.value)} /></Field>
-                                    <Field label="ต้นทุนการติดตามหนี้"><InputField hideLabel type="text" inputMode="decimal" value={form.debtCollectionCost} onChange={(e: any) => handleChange('debtCollectionCost', e.target.value)} /></Field>
-                                    <Field label="ต้นทุนการจดทะเบียน"><InputField hideLabel type="text" inputMode="decimal" value={form.registrationCost} onChange={(e: any) => handleChange('registrationCost', e.target.value)} /></Field>
-                                    <Field label="ต้นทุนค่าดำเนินการอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherOperationCost} onChange={(e: any) => handleChange('otherOperationCost', e.target.value)} /></Field>
-                                    <Field label="ต้นทุนค่าซ่อม"><InputField hideLabel type="text" inputMode="decimal" value={form.repairCost} onChange={(e: any) => handleChange('repairCost', e.target.value)} /></Field>
-                                    <Field label="ค่าคอมบุคคลภายนอก"><InputField hideLabel type="text" inputMode="decimal" value={form.externalCommission} onChange={(e: any) => handleChange('externalCommission', e.target.value)} /></Field>
-                                    <Field label="ค่าใช้จ่ายอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherCost} onChange={(e: any) => handleChange('otherCost', e.target.value)} /></Field>
-                                    <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-amber-50/70 to-amber-100/30 border border-amber-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
-                                        <span className="text-xs font-bold text-amber-700/80 mb-1">รวม (ต้นทุน)</span>
-                                        <span className="text-xl font-bold tabular-nums text-amber-800">฿{formatCurrency(totalCost)}</span>
-                                    </div>
-                                </div>
+                    <div className="space-y-4 pt-4 border-t border-slate-100 print:hidden">
+                        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                            <TbReportMoney className="text-slate-500" size={20} />
+                            ข้อมูลต้นทุนสัญญา
+                        </SectionTitle>
+                        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
+                            <Field label="ต้นทุนซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.purchaseCost} onChange={(e: any) => handleChange('purchaseCost', e.target.value)} /></Field>
+                            <Field label="ต้นทุนค่าดำเนินการในการซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.operationCostCar} onChange={(e: any) => handleChange('operationCostCar', e.target.value)} /></Field>
+                            <Field label="ดอกเบี้ยจอดรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.financingCost} onChange={(e: any) => handleChange('financingCost', e.target.value)} /></Field>
+                            <Field label="ค่าคอมพนักงานขาย"><InputField hideLabel type="text" inputMode="decimal" value={form.salesCommission} onChange={(e: any) => handleChange('salesCommission', e.target.value)} /></Field>
+                            <Field label="ต้นทุนของแถม"><InputField hideLabel type="text" inputMode="decimal" value={form.giftCost} onChange={(e: any) => handleChange('giftCost', e.target.value)} /></Field>
+                            <Field label="ต้นทุนการติดตามหนี้"><InputField hideLabel type="text" inputMode="decimal" value={form.debtCollectionCost} onChange={(e: any) => handleChange('debtCollectionCost', e.target.value)} /></Field>
+                            <Field label="ต้นทุนการจดทะเบียน"><InputField hideLabel type="text" inputMode="decimal" value={form.registrationCost} onChange={(e: any) => handleChange('registrationCost', e.target.value)} /></Field>
+                            <Field label="ต้นทุนค่าดำเนินการอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherOperationCost} onChange={(e: any) => handleChange('otherOperationCost', e.target.value)} /></Field>
+                            <Field label="ต้นทุนค่าซ่อม"><InputField hideLabel type="text" inputMode="decimal" value={form.repairCost} onChange={(e: any) => handleChange('repairCost', e.target.value)} /></Field>
+                            <Field label="ค่าคอมบุคคลภายนอก"><InputField hideLabel type="text" inputMode="decimal" value={form.externalCommission} onChange={(e: any) => handleChange('externalCommission', e.target.value)} /></Field>
+                            <Field label="ค่าใช้จ่ายอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherCost} onChange={(e: any) => handleChange('otherCost', e.target.value)} /></Field>
+                            <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-amber-50/70 to-amber-100/30 border border-amber-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
+                                <span className="text-xs font-bold text-amber-700/80 mb-1">รวม (ต้นทุน)</span>
+                                <span className="text-xl font-bold tabular-nums text-amber-800">฿{formatCurrency(totalCost)}</span>
                             </div>
-                        )}
+                        </div>
+                    </div>
 
-                        {activeTab === 'revenue' && (
-                            <div className="space-y-6">
-                                <div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-3 print:hidden">
-                                    <div className="w-1.5 h-6 bg-gradient-to-b from-emerald-400 to-emerald-600 rounded-full" />
-                                    <h3 className="text-base font-bold text-zinc-850">
-                                        ข้อมูลรายได้สัญญา
-                                    </h3>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
-                                    <Field label="รายได้จากการขายรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueSale} onChange={(e: any) => handleChange('revenueSale', e.target.value)} /></Field>
-                                    <Field label="รายได้จากดอกเบี้ยค่างวด"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueInterest} onChange={(e: any) => handleChange('revenueInterest', e.target.value)} /></Field>
-                                    <Field label="รายได้จากเบี้ยปรับ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePenalty} onChange={(e: any) => handleChange('revenuePenalty', e.target.value)} /></Field>
-                                    <Field label="รายได้ค่าติดตามหนี้"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueCollection} onChange={(e: any) => handleChange('revenueCollection', e.target.value)} /></Field>
-                                    <Field label="รายได้ค่าทะเบียน"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueRegistration} onChange={(e: any) => handleChange('revenueRegistration', e.target.value)} /></Field>
-                                    <Field label="รายได้ค่าคอมประกันภัย"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueInsurance} onChange={(e: any) => handleChange('revenueInsurance', e.target.value)} /></Field>
-                                    <Field label="รายได้ค่าคอม พรบ."><InputField hideLabel type="text" inputMode="decimal" value={form.revenueAct} onChange={(e: any) => handleChange('revenueAct', e.target.value)} /></Field>
-                                    <Field label="รายได้ส่งเสริมการขายจากบริษัทแม่"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePromotion} onChange={(e: any) => handleChange('revenuePromotion', e.target.value)} /></Field>
-                                    <Field label="รายได้อื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueOther} onChange={(e: any) => handleChange('revenueOther', e.target.value)} /></Field>
-                                    
-                                    <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-emerald-50/70 to-emerald-100/30 border border-emerald-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
-                                        <span className="text-xs font-bold text-emerald-700/80 mb-1">รวม (รายได้)</span>
-                                        <span className="text-xl font-bold tabular-nums text-emerald-800">฿{formatCurrency(totalRevenue)}</span>
-                                    </div>
-                                    
-                                    <div className="md:col-span-2 group rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 border border-primary-600 p-4 flex flex-col justify-center items-end shadow-lg hover:shadow-primary-500/20 hover:scale-[1.01] transition-all duration-300">
-                                        <span className="text-xs font-bold text-white/90 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
-                                        <span className="text-2xl font-black tabular-nums tracking-tight text-white">
-                                            ฿{formatCurrency(totalRevenue - totalCost)}
-                                        </span>
-                                    </div>
-                                </div>
+                    <div className="space-y-4 pt-4 border-t border-slate-100 print:hidden">
+                        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                            <TbCoins className="text-slate-500" size={20} />
+                            ข้อมูลรายได้สัญญา
+                        </SectionTitle>
+                        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
+                            <Field label="รายได้จากการขายรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueSale} onChange={(e: any) => handleChange('revenueSale', e.target.value)} /></Field>
+                            <Field label="รายได้จากดอกเบี้ยค่างวด"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueInterest} onChange={(e: any) => handleChange('revenueInterest', e.target.value)} /></Field>
+                            <Field label="รายได้จากเบี้ยปรับ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePenalty} onChange={(e: any) => handleChange('revenuePenalty', e.target.value)} /></Field>
+                            <Field label="รายได้ค่าติดตามหนี้"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueCollection} onChange={(e: any) => handleChange('revenueCollection', e.target.value)} /></Field>
+                            <Field label="รายได้ค่าทะเบียน"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueRegistration} onChange={(e: any) => handleChange('revenueRegistration', e.target.value)} /></Field>
+                            <Field label="รายได้ค่าคอมประกันภัย"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueInsurance} onChange={(e: any) => handleChange('revenueInsurance', e.target.value)} /></Field>
+                            <Field label="รายได้ค่าคอม พรบ."><InputField hideLabel type="text" inputMode="decimal" value={form.revenueAct} onChange={(e: any) => handleChange('revenueAct', e.target.value)} /></Field>
+                            <Field label="รายได้ส่งเสริมการขายจากบริษัทแม่"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePromotion} onChange={(e: any) => handleChange('revenuePromotion', e.target.value)} /></Field>
+                            <Field label="รายได้อื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueOther} onChange={(e: any) => handleChange('revenueOther', e.target.value)} /></Field>
+                            
+                            <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-emerald-50/70 to-emerald-100/30 border border-emerald-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
+                                <span className="text-xs font-bold text-emerald-700/80 mb-1">รวม (รายได้)</span>
+                                <span className="text-xl font-bold tabular-nums text-emerald-800">฿{formatCurrency(totalRevenue)}</span>
                             </div>
-                        )}
+                            
+                            <div className="md:col-span-2 group rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 border border-primary-600 p-4 flex flex-col justify-center items-end shadow-lg hover:shadow-primary-500/20 hover:scale-[1.01] transition-all duration-300">
+                                <span className="text-xs font-bold text-white/90 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
+                                <span className="text-2xl font-black tabular-nums tracking-tight text-white">
+                                    ฿{formatCurrency(totalRevenue - totalCost)}
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

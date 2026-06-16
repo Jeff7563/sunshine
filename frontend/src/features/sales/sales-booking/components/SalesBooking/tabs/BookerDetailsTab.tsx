@@ -47,57 +47,52 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
           />
         </div>
 
-        {/* Premium Customer Selection Card */}
-        <div className="mt-6 relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-white shadow-sm hover:shadow-md transition-all duration-300 group">
-          <div className="absolute -top-10 -right-10 text-indigo-500/5 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-            <TbUser size={180} />
-          </div>
-          <div className="relative p-6">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-indigo-100/50">
-              <div className="p-2.5 bg-indigo-100/80 text-indigo-600 rounded-xl shadow-inner">
-                <TbUser size={22} />
-              </div>
-              <div>
-                <h4 className="text-base font-bold text-indigo-900 tracking-tight">ข้อมูลลูกค้าหลัก (Primary Customer)</h4>
-                <p className="text-xs text-indigo-600/70 mt-0.5">ค้นหาจากเลขบัตรประชาชน หรือ ระบุลูกค้าใหม่</p>
-              </div>
+        {/* Customer Selection */}
+        <div className="mt-6 pt-6 border-t border-slate-100">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+              <TbUser size={20} />
             </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-800">ข้อมูลลูกค้าหลัก (Primary Customer)</h4>
+              <p className="text-xs text-slate-500 mt-0.5">ค้นหาจากเลขบัตรประชาชน หรือ ระบุลูกค้าใหม่</p>
+            </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-              <div className="md:col-span-1">
-                <LookupField
-                  label="เลขบัตรประจำตัวประชาชน"
-                  value={formData.customer_id || ''}
-                  onClick={() => setModal('customer', true)}
-                  placeholder="ค้นหา / เลือกลูกค้า"
-                />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+            <div className="md:col-span-1">
+              <LookupField
+                label="เลขบัตรประจำตัวประชาชน"
+                value={formData.customer_id || ''}
+                onClick={() => setModal('customer', true)}
+                placeholder="ค้นหา / เลือกลูกค้า"
+              />
+            </div>
+            <div className="md:col-span-2 flex flex-col gap-2">
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider px-0.5">
+                  ชื่อ-นามสกุล ผู้จอง
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsCustomerDetailOpen(true)}
+                  className="h-8 px-4 bg-white border border-slate-200 rounded-lg text-xs font-bold text-indigo-600 hover:bg-slate-50 hover:border-slate-300 flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
+                >
+                  รายละเอียดเพิ่มเติม
+                </button>
               </div>
-              <div className="md:col-span-2 flex flex-col gap-2">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider px-0.5">
-                    ชื่อ-นามสกุล ผู้จอง
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsCustomerDetailOpen(true)}
-                    className="h-8 px-4 bg-white border border-indigo-200/60 rounded-xl text-xs font-bold text-indigo-700 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow active:scale-95"
-                  >
-                    รายละเอียดเพิ่มเติม
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  value={formData.first_name ? `${formData.prefix || ''}${formData.first_name} ${formData.last_name || ''}`.trim() : ''}
-                  readOnly
-                  placeholder="เลือกหรือเสียบบัตรประชาชนเพื่อแสดงชื่อ"
-                  className="w-full h-[46px] px-4 rounded-xl border border-indigo-100 bg-white/60 text-sm font-semibold text-zinc-800 outline-none hover:bg-white transition-all focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 placeholder:text-zinc-400 shadow-sm"
-                />
-              </div>
+              <input
+                type="text"
+                value={formData.first_name ? `${formData.prefix || ''}${formData.first_name} ${formData.last_name || ''}`.trim() : ''}
+                readOnly
+                placeholder="เลือกหรือเสียบบัตรประชาชนเพื่อแสดงชื่อ"
+                className="w-full h-[46px] px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 placeholder:text-slate-400"
+              />
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-100">
           <LookupField
             label="รหัสผู้รับจอง"
             value={formData.receiver_code || ''}
@@ -135,14 +130,14 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
-          {/* Tax Invoice Card */}
-          <div className="p-5 border border-blue-100/80 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 group">
-            <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-blue-100/50">
-              <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <TbReceipt size={18} />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10 mt-8 pt-6 border-t border-slate-100">
+          {/* Tax Invoice */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded bg-blue-50 text-blue-600 flex items-center justify-center">
+                <TbReceipt size={16} />
               </div>
-              <h5 className="font-bold text-gray-800 tracking-tight">ข้อมูลใบกำกับภาษี</h5>
+              <h5 className="text-sm font-bold text-slate-800">ข้อมูลใบกำกับภาษี</h5>
             </div>
             <div className="space-y-4">
               <InputField
@@ -159,13 +154,13 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
             </div>
           </div>
 
-          {/* Deposit Refund Card */}
-          <div className="p-5 border border-emerald-100/80 bg-gradient-to-br from-white to-emerald-50/30 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 group">
-            <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-emerald-100/50">
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <TbReceipt size={18} />
+          {/* Deposit Refund */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <TbReceipt size={16} />
               </div>
-              <h5 className="font-bold text-gray-800 tracking-tight">ข้อมูลคืนเงินมัดจำ</h5>
+              <h5 className="text-sm font-bold text-slate-800">ข้อมูลคืนเงินมัดจำ</h5>
             </div>
             <div className="space-y-4">
               <InputField
@@ -182,13 +177,13 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
             </div>
           </div>
 
-          {/* CN Booking Card */}
-          <div className="lg:col-span-2 p-5 border border-purple-100/80 bg-gradient-to-br from-white to-purple-50/30 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 group">
-            <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-purple-100/50">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <TbReceipt size={18} />
+          {/* CN Booking */}
+          <div className="lg:col-span-2 pt-6 border-t border-slate-100">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded bg-purple-50 text-purple-600 flex items-center justify-center">
+                <TbReceipt size={16} />
               </div>
-              <h5 className="font-bold text-gray-800 tracking-tight">ข้อมูลลดหนี้จอง</h5>
+              <h5 className="text-sm font-bold text-slate-800">ข้อมูลลดหนี้จอง</h5>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <InputField

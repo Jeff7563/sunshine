@@ -1,14 +1,10 @@
-import { PageTitle, SectionTitle } from '@/components';
+import { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { TbDashboard, TbRefresh } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import { DashboardMainTable, StatusBadge } from '@/components/data-display';
-import { formatDate } from '@/features/stock/utils/formatDate';
+import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/shared';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { DashboardMetrics } from '@/components/dashboard/DashboardMetrics';
-import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
-import { OpenForSaleBadge } from '@/components/dashboard/OpenForSaleBadge';
-import { SourceBadge } from '@/components/dashboard/SourceBadge';
 import { useSalesDashboardStore } from '../store';
 import { useSalesDashboard } from '../hooks/useSalesDashboard';
 import type { SalesDashboardCase } from '../types';
@@ -43,31 +39,35 @@ const SalesDashboardPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <PageTitle className="text-2xl font-bold text-gray-900">รวมเคสการขายทั้งหมด</PageTitle>
-            <span className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-bold">Sales Dashboard</span>
+    <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+      {/* 1. Header & Summary Cards */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
+          <div>
+            <SectionTitle as="h1" className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
+              <BodyText as="span" className="p-1.5 bg-primary-100 text-primary-600 rounded-lg">
+                <TbDashboard size={22} />
+              </BodyText>
+              รวมเคสการขายทั้งหมด
+            </SectionTitle>
+            <BodyText as="p" className="text-sm font-medium text-slate-500 mt-1">
+              ตรวจสอบและกรองเคสขายสด, จอง, สินเชื่อ และสถานะการเปิดขาย
+            </BodyText>
           </div>
-          <p className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเคสขายสด, จอง, สินเชื่อ และสถานะการเปิดขาย</p>
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={refresh}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+            >
+              <TbRefresh className="h-4 w-4" />
+              รีเฟรชข้อมูล
+            </button>
+          </div>
         </div>
-        <div className="flex items-center">
-          <button
-            type="button"
-            onClick={refresh}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
-          >
-            <TbRefresh className="h-4 w-4" />
-            รีเฟรชข้อมูล
-          </button>
-        </div>
-      </header>
 
-      <section aria-labelledby="sales-dashboard-summary-heading" className="space-y-4">
-        <SectionTitle id="sales-dashboard-summary-heading" className="sr-only">Sales dashboard summary</SectionTitle>
-        <div aria-live="polite" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {/* Using the new DashboardMetrics component */}
+        {/* Metrics Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <DashboardMetrics role="branch" data={{
             todaySales: summary.opened * 125000, // mock sales today
             pendingTasks: summary.booking || 0, // tasks waiting
@@ -76,9 +76,10 @@ const SalesDashboardPage = () => {
             growth: 5
           }} />
         </div>
-      </section>
+      </div>
 
-      <div className="flex flex-col gap-4">
+      {/* 2. Main Table & Filters */}
+      <div className="flex flex-col gap-3">
         <FilterPanel
           filters={filters}
           onChange={setFilters}
@@ -89,22 +90,23 @@ const SalesDashboardPage = () => {
           <section aria-labelledby="sales-dashboard-table-heading">
             <SectionTitle id="sales-dashboard-table-heading" className="sr-only">Sales dashboard table</SectionTitle>
             <DashboardMainTable
-            title="รายการเคสขาย"
-            subtitle="กรองและดูรายละเอียดเคสทั้งหมดในแถวเดียว"
-            icon={TbDashboard}
-            loading={loading}
-            error={error}
-            data={pagedItems}
-            pagination={{
-              currentPage,
-              totalItems,
-              pageSize,
-              onPageChange: setCurrentPage,
-              onPageSizeChange: () => undefined,
-            }}
-            columns={getSalesDashboardColumns(handleEdit, handleCancel)}
-          />
-            </section>
+              title="รายการเคสขาย"
+              subtitle="กรองและดูรายละเอียดเคสทั้งหมดในแถวเดียว"
+              icon={TbDashboard}
+              loading={loading}
+              error={error}
+              data={pagedItems}
+              pagination={{
+                currentPage,
+                totalItems,
+                pageSize,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: () => undefined,
+              }}
+              columns={getSalesDashboardColumns(handleEdit, handleCancel)}
+              isWhiteHeader={true}
+            />
+          </section>
         </div>
       </div>
     </div>

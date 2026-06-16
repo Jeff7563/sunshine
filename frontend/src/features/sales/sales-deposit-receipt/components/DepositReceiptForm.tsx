@@ -60,14 +60,14 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
   return (
     <div className="space-y-6">
-      {/* ── Card 1: ข้อมูลอ้างอิงและลูกค้า ── */}
+      {/* ── Section 1: ข้อมูลอ้างอิงและลูกค้า ── */}
       {(!activeTab || activeTab === 'reference_and_customer') && (
-        <section className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="bg-blue-50/50 p-4 border-b border-gray-100 flex items-center gap-2">
+        <section className="py-6 border-b border-slate-100 last:border-0 first:pt-0">
+          <div className="flex items-center gap-2 mb-6">
             <TbUser className="text-blue-600" size={20} />
             <SectionTitle className="font-bold text-gray-800 text-base">ข้อมูลอ้างอิงและลูกค้า</SectionTitle>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Row 1 */}
             <div>
               <LookupField 
@@ -143,10 +143,10 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         </section>
       )}
 
-      {/* ── Card 2: ประเภทการรับมัดจำ ── */}
+      {/* ── Section 2: ประเภทการรับมัดจำ ── */}
       {(!activeTab || activeTab === 'deposit_type') && (
-        <section className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden p-6">
-          <label className="block text-sm font-medium text-gray-800 mb-3 flex items-center gap-2">
+        <section className="py-6 border-b border-slate-100 last:border-0">
+          <label className="flex text-sm font-medium text-gray-800 mb-4 items-center gap-2">
             <TbCashBanknote className="text-primary-500" size={20} /> รับชำระค่ามัดจำประเภท:
           </label>
           <div className="flex flex-wrap gap-3">
@@ -183,14 +183,14 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         </section>
       )}
 
-      {/* ── Card 3: ข้อมูลภาษีและยอดเงิน ── */}
+      {/* ── Section 3: ข้อมูลภาษีและยอดเงิน ── */}
       {(!activeTab || activeTab === 'tax_and_amount') && (
-        <section className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="bg-primary-50/50 p-4 border-b border-gray-100 flex items-center gap-2">
+        <section className="py-6 border-b border-slate-100 last:border-0">
+          <div className="flex items-center gap-2 mb-6">
             <TbReceiptTax className="text-primary-600" size={20} />
             <SectionTitle className="font-bold text-gray-800 text-base">รายละเอียดภาษีและยอดเงิน</SectionTitle>
           </div>
-          <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             
             {/* Left: VAT Settings & Amount */}
             <div className="space-y-5">

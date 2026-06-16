@@ -17,7 +17,7 @@ export const SalesOrderForm = ({
 }: any) => {
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+    <div className="space-y-4">
       {activeTab === 'customer' && (
         <CustomerTab
           formData={formData} setField={setField} activeBranches={activeBranches} 

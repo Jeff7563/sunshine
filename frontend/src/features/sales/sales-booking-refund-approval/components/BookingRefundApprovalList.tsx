@@ -44,7 +44,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
   };
 
   return (
-    <div className="space-y-6 p-8 h-full flex flex-col overflow-hidden bg-gray-50/50">
+    <div className="space-y-6 p-8 h-full flex flex-col overflow-hidden bg-white">
       {/* ── Header ── */}
       <section className="space-y-4 shrink-0">
         <div className="flex items-center justify-between">
@@ -116,7 +116,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
               <div key={item.id} className="bg-white rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/40 overflow-hidden flex flex-col transition-all hover:shadow-2xl hover:shadow-gray-200/50">
                 
                 {/* Card Header */}
-                <div className="flex justify-between items-center p-5 border-b border-gray-50 bg-gray-50/50">
+                <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-white">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">เลขที่ใบคืนมัดจำ</span>
                     <span className="text-base font-semibold text-gray-900 tracking-tight">{item.refund_no}</span>
@@ -147,7 +147,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   </div>
 
                   {/* Row 3: Financials */}
-                  <div className="grid grid-cols-3 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                  <div className="grid grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-gray-100">
                     <div className="col-span-3 flex justify-between items-center mb-1">
                       <BodyText as="span" className="text-xs font-medium text-gray-400 uppercase tracking-widest">คืนเงินโดย</BodyText>
                       <BodyText as="span" className="text-sm font-medium text-gray-700 bg-white px-2 py-0.5 rounded-md shadow-sm border border-gray-100 flex items-center gap-1.5">
@@ -172,7 +172,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   <div className="space-y-3">
                     <div>
                       <BodyText className="text-xs font-medium text-gray-400 mb-1">สาเหตุที่ลดหนี้</BodyText>
-                      <BodyText className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
+                      <BodyText className="text-sm font-medium text-gray-800 bg-white px-3 py-2 rounded-lg border border-gray-100">
                         <span className="font-bold text-gray-900 mr-2">{item.credit_note_reason}</span> 
                         {item.credit_note_details}
                       </BodyText>
@@ -216,7 +216,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
 
                 {/* Card Footer Actions */}
                 {item.status === 'pending' && (
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex flex-col gap-3 shrink-0">
+                  <div className="p-4 bg-white border-t border-gray-100 flex flex-col gap-3 shrink-0">
                     <div className="grid gap-3 sm:grid-cols-1">
                       <div>
                         <label className="block text-xs font-medium text-gray-500 mb-1">เลือกสถานะ</label>
@@ -253,7 +253,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   </div>
                 )}
                 {item.status !== 'pending' && (
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-center shrink-0">
+                  <div className="p-4 bg-white border-t border-gray-100 flex items-center justify-center shrink-0">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
                       <TbChecklist size={16} /> ตรวจสอบเรียบร้อยแล้ว
                     </span>

@@ -7,13 +7,13 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (
-    <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
+    <div className={`space-y-6 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
       
       {/* ส่วน ราคาขายสด */}
-      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
-        <SectionTitle as="h3" className="text-base font-bold text-indigo-900 border-b border-indigo-100/50 pb-3 mb-2 flex items-center gap-2">ราคาขายสด</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-4 pt-5 border-t border-slate-100 first:border-0 first:pt-0">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">ราคาขายสด</SectionTitle>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="ราคาก่อนภาษี" required>
             <InputField 
               type="text" 
@@ -46,15 +46,15 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       </fieldset>
 
       {/* ส่วน ส่วนลด */}
-      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
-        <div className="flex items-center justify-between border-b border-emerald-100/50 pb-3 mb-2">
-          <SectionTitle as="h3" className="text-base font-bold text-emerald-900 flex items-center gap-2">ส่วนลดและการอนุมัติ</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-4 pt-5 border-t border-slate-100">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+          <SectionTitle as="h3" className="text-base font-bold text-slate-800 flex items-center gap-2">ส่วนลดและการอนุมัติ</SectionTitle>
           <span className="text-xs text-rose-500 font-medium bg-rose-50 px-2 py-1 rounded-md">
             ส่วนกรอกใบคำขอ: ถ้ามีส่วนลด ต้องอนุมัติก่อน
           </span>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="ส่วนลด (มีให้เลือก/กรอกเอง)">
             <LookupField
               hideLabel
@@ -86,10 +86,10 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       </fieldset>
 
       {/* ส่วน การจอง / เทิร์นรถ */}
-      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
-        <SectionTitle as="h3" className="text-base font-bold text-blue-900 border-b border-blue-100/50 pb-3 mb-2 flex items-center gap-2">การจอง / เทิร์นรถ</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-4 pt-5 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">การจอง / เทิร์นรถ</SectionTitle>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)">
             <LookupField
               hideLabel
@@ -110,9 +110,9 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       </fieldset>
 
       {/* ส่วน สรุปรายการรับเงิน */}
-      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
-        <div className="flex items-center justify-between border-b border-amber-100/50 pb-3 mb-2">
-          <SectionTitle as="h3" className="text-base font-bold text-amber-900 flex items-center gap-2">สรุปรายการรับเงิน (ส่ง Cashier)</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-4 pt-5 border-t border-slate-100">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+          <SectionTitle as="h3" className="text-base font-bold text-slate-800 flex items-center gap-2">สรุปรายการรับเงิน (ส่ง Cashier)</SectionTitle>
         </div>
         
         <div className="overflow-x-auto rounded-lg border border-gray-200">

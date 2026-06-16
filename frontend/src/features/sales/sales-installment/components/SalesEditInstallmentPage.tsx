@@ -238,9 +238,9 @@ const SalesEditInstallmentPage: React.FC = () => {
           <div className="p-6">
           
           {activeTab === 'info' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* Lookup Field */}
-              <div className="max-w-xl bg-gradient-to-br from-zinc-50/50 to-white border border-zinc-200/50 p-6 rounded-2xl shadow-sm">
+              <div className="max-w-xl">
                 <LookupField
                   label="ค้นหาสัญญาเช่าซื้อ"
                   value={formData.contract_no}
@@ -249,97 +249,67 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-6">
                 {/* Document Info Card */}
-                <div className="bg-white border border-zinc-200/60 rounded-2xl p-6 shadow-sm hover:shadow transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                  <h3 className="text-sm font-bold text-zinc-850 flex items-center gap-2 mb-5 pb-3 border-b border-zinc-100">
-                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbFileText className="w-4 h-4" />
-                    </div>
+                <div className="space-y-4 pt-4 border-t border-slate-100">
+                  <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <TbFileText className="text-slate-500" size={20} />
                     ข้อมูลเอกสาร
-                  </h3>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">สัญญาเลขที่</span>
-                        <span className="text-sm font-bold text-zinc-700 font-mono">{formData.contract_no || '-'}</span>
-                      </div>
-                      <div className="space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">สาขา</span>
-                        <span className="text-sm font-medium text-zinc-700">{formData.branch || '-'}</span>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-50">
-                      <div className="space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">เลขที่ใบจอง</span>
-                        <span className="text-sm font-bold text-zinc-750 font-mono">{formData.booking_no || '-'}</span>
-                      </div>
-                      <div className="space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">วันทำสัญญา</span>
-                        <span className="text-sm font-medium text-zinc-700">{formData.contract_date || '-'}</span>
-                      </div>
-                    </div>
+                  </SectionTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label="สัญญาเลขที่">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.contract_no || '-'} />
+                    </Field>
+                    <Field label="สาขา">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.branch || '-'} />
+                    </Field>
+                    <Field label="เลขที่ใบจอง">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.booking_no || '-'} />
+                    </Field>
+                    <Field label="วันทำสัญญา">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.contract_date || '-'} />
+                    </Field>
                   </div>
                 </div>
 
                 {/* Customer Info Card */}
-                <div className="bg-white border border-zinc-200/60 rounded-2xl p-6 shadow-sm hover:shadow transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                  <h3 className="text-sm font-bold text-zinc-850 flex items-center gap-2 mb-5 pb-3 border-b border-zinc-100">
-                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbUser className="w-4 h-4" />
-                    </div>
+                <div className="space-y-4 pt-4 border-t border-slate-100">
+                  <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <TbUser className="text-slate-500" size={20} />
                     ข้อมูลลูกค้า
-                  </h3>
-                  <div className="space-y-4">
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">รหัสลูกค้า</span>
-                      <span className="text-sm font-bold text-zinc-700 font-mono">{formData.customer_code || '-'}</span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-50">
-                      <div className="col-span-1 space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">คำนำหน้า</span>
-                        <span className="text-sm font-semibold text-zinc-750">{formData.prefix || '-'}</span>
-                      </div>
-                      <div className="col-span-2 space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ชื่อจริง - นามสกุล</span>
-                        <span className="text-sm font-bold text-zinc-850">
-                          {formData.first_name ? `${formData.first_name} ${formData.last_name || ''}`.trim() : '-'}
-                        </span>
-                      </div>
-                    </div>
+                  </SectionTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Field label="รหัสลูกค้า">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.customer_code || '-'} />
+                    </Field>
+                    <Field label="คำนำหน้า">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.prefix || '-'} />
+                    </Field>
+                    <Field label="ชื่อจริง - นามสกุล">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.first_name ? `${formData.first_name} ${formData.last_name || ''}`.trim() : '-'} />
+                    </Field>
                   </div>
                 </div>
 
                 {/* Price Info Card */}
-                <div className="bg-white border border-zinc-200/60 rounded-2xl p-6 shadow-sm hover:shadow transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-accent-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                  <h3 className="text-sm font-bold text-zinc-850 flex items-center gap-2 mb-5 pb-3 border-b border-zinc-100">
-                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbCurrencyBaht className="w-4 h-4" />
-                    </div>
+                <div className="space-y-4 pt-4 border-t border-slate-100">
+                  <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <TbCurrencyBaht className="text-slate-500" size={20} />
                     ข้อมูลราคาและตัวรถ
-                  </h3>
-                  <div className="space-y-3.5">
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">เลขตัวถัง</span>
-                      <span className="text-xs font-bold text-zinc-750 font-mono bg-zinc-50 px-2 py-1 rounded border border-zinc-100 inline-block">{formData.chassis_no || '-'}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-zinc-50">
-                      <div className="space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ชำระเงินแล้ว</span>
-                        <span className="text-sm font-bold text-emerald-600">{formData.paid_amount ? `฿${Number(formData.paid_amount).toLocaleString()}` : '-'}</span>
-                      </div>
-                      <div className="space-y-0.5">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ราคาขาย</span>
-                        <span className="text-sm font-bold text-primary-600">{formData.sale_price ? `฿${Number(formData.sale_price).toLocaleString()}` : '-'}</span>
-                      </div>
-                    </div>
-                    <div className="space-y-0.5 pt-1.5 border-t border-zinc-50">
-                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">ราคาขายหน้าร้าน</span>
-                      <span className="text-sm font-bold text-zinc-700">{formData.shop_price ? `฿${Number(formData.shop_price).toLocaleString()}` : '-'}</span>
-                    </div>
+                  </SectionTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Field label="เลขตัวถัง">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.chassis_no || '-'} />
+                    </Field>
+                    <Field label="ชำระเงินแล้ว">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-emerald-50 text-emerald-700 px-4 py-2.5 text-[15px] font-bold outline-none" value={formData.paid_amount ? `฿${Number(formData.paid_amount).toLocaleString()}` : '-'} />
+                    </Field>
+                    <Field label="ราคาขาย">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-primary-50 text-primary-700 px-4 py-2.5 text-[15px] font-bold outline-none" value={formData.sale_price ? `฿${Number(formData.sale_price).toLocaleString()}` : '-'} />
+                    </Field>
+                    <Field label="ราคาขายหน้าร้าน">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.shop_price ? `฿${Number(formData.shop_price).toLocaleString()}` : '-'} />
+                    </Field>
                   </div>
                 </div>
               </div>
@@ -347,7 +317,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           )}
 
           {activeTab === 'edit' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <LookupField 
                   id="contract_status" 
@@ -388,7 +358,7 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
 
-              <div className="h-px w-full bg-gray-200" />
+              <div className="h-px w-full bg-slate-100" />
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
@@ -415,8 +385,8 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+                <div>
                   <SectionTitle className="mb-4">
                     การคำนวณเบี้ยปรับ
                   </SectionTitle>
@@ -436,7 +406,7 @@ const SalesEditInstallmentPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+                <div>
                   <SectionTitle className="mb-4">
                     วิธีคำนวณส่วนลดตัดสด
                   </SectionTitle>
@@ -458,35 +428,43 @@ const SalesEditInstallmentPage: React.FC = () => {
                 </div>
               </div>
 
-              <Field label="หมายเหตุ" htmlFor="remark">
-                <textarea
-                  id="remark"
-                  rows={3}
-                  className={`${inputCls} resize-none leading-relaxed`}
-                  value={formData.remark}
-                  onChange={(e) => set('remark', e.target.value)}
-                  placeholder="กรอกหมายเหตุ (ถ้ามี)..."
-                />
-              </Field>
+              <div className="pt-4 border-t border-slate-100">
+                <Field label="หมายเหตุ" htmlFor="remark">
+                  <textarea
+                    id="remark"
+                    rows={3}
+                    className={`${inputCls} resize-none leading-relaxed`}
+                    value={formData.remark}
+                    onChange={(e) => set('remark', e.target.value)}
+                    placeholder="กรอกหมายเหตุ (ถ้ามี)..."
+                  />
+                </Field>
+              </div>
             </div>
           )}
 
           {activeTab === 'debtors' && (
-            <div>
-              <DashboardMainTable
-                title="ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)"
-                icon={TbCar}
-                columns={[
-                  { header: 'เลขที่ค้างหนี้', key: 'debtNo' },
-                  { header: 'วันที่ค้างหนี้', key: 'debtDate' },
-                  { header: 'เลขที่สัญญา', key: 'contractNo' },
-                  { header: 'รหัสลูกค้า', key: 'customerCode' },
-                  { header: 'ชำระค่า', key: 'paymentFor' },
-                  { header: 'จำนวนเงิน', key: 'amount', align: 'right' },
-                  { header: 'ค้างชำระ', key: 'outstandingAmount', align: 'right' },
-                ]}
-                data={[]}
-              />
+            <div className="space-y-4">
+              <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                <TbCar className="text-slate-500" size={20} />
+                ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
+              </SectionTitle>
+              <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      {['เลขที่ค้างหนี้', 'วันที่ค้างหนี้', 'เลขที่สัญญา', 'รหัสลูกค้า', 'ชำระค่า', 'จำนวนเงิน', 'ค้างชำระ'].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่มีข้อมูลลูกหนี้ค้างชำระ</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 

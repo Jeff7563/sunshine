@@ -1,8 +1,7 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from '@/components/data-display/Typography';
 import { TbFileText, TbCalendar, TbUsers, TbCash } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
 import type { SalesTransaction } from '../types';
-
 
 interface DetailSectionProps {
   title: string;
@@ -11,35 +10,37 @@ interface DetailSectionProps {
 }
 
 export const DetailSection = ({ title, icon: Icon, children }: DetailSectionProps) => (
-  <div className="border border-gray-200 rounded-xl overflow-hidden">
-    <div className="flex items-center gap-2 px-4 py-3 bg-gray-50 border-b border-gray-200">
-      <Icon className="text-primary-500" size={18} />
-      <SectionTitle as="h4" className="text-sm font-semibold text-gray-900">{title}</SectionTitle>
+  <div className="flex flex-col gap-4 mb-2">
+    <div className="flex items-center gap-2 pb-2 border-b-2 border-slate-100">
+      <div className="text-primary-500">
+        <Icon size={22} />
+      </div>
+      <SectionTitle as="h4" className="text-[15px] font-bold text-slate-800 tracking-wide">{title}</SectionTitle>
     </div>
-    <div className="p-4 space-y-3">{children}</div>
+    <div className="grid grid-cols-1 gap-2">
+      {children}
+    </div>
   </div>
 );
 
-
 interface DetailRowProps {
   label: string;
-  value: string | number | undefined;
+  value: React.ReactNode;
   highlight?: boolean;
 }
 
 export const DetailRow = ({ label, value, highlight }: DetailRowProps) => (
-  <div className="flex items-start justify-between gap-4">
-    <span className="text-sm font-medium text-gray-500 shrink-0">{label}:</span>
+  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4 py-1.5 border-b border-slate-50 last:border-0">
+    <span className="text-[13px] font-medium text-slate-500 shrink-0">{label}</span>
     <span
-      className={`text-sm font-semibold text-right ${
-        highlight ? 'text-primary-600 font-bold' : 'text-gray-900'
+      className={`text-[14px] text-left sm:text-right break-words ${
+        highlight ? 'text-primary-650 font-black' : 'text-slate-800 font-semibold'
       }`}
     >
-      {value ?? '-'}
+      {value || '-'}
     </span>
   </div>
 );
-
 
 interface TransactionDataSectionProps {
   transaction: SalesTransaction;
@@ -47,7 +48,7 @@ interface TransactionDataSectionProps {
 
 export const TransactionDataSection = ({ transaction }: TransactionDataSectionProps) => (
   <DetailSection title="ข้อมูลธุรกรรมหลัก" icon={TbFileText}>
-    <DetailRow label="เลขที่เอกสาร" value={transaction.invoice_no} />
+    <DetailRow label="เลขที่เอกสาร" value={transaction.invoice_no} highlight />
     <DetailRow label="วันที่ทำรายการ" value={transaction.display_date} />
     <DetailRow label="ประเภทการขาย" value={transaction.sales_type} />
     {transaction.finance_contract_ref && (
@@ -96,7 +97,13 @@ export const PremiumsDataSection = ({ transaction }: PremiumsDataSectionProps) =
     {transaction.premiums.additional_premiums.length > 0 && (
       <DetailRow
         label="ของแถมเพิ่มเติม"
-        value={transaction.premiums.additional_premiums.map(p => p.name).join(', ')}
+        value={
+          <div className="flex flex-col gap-1 items-end">
+            {transaction.premiums.additional_premiums.map((p, idx) => (
+              <span key={idx} className="bg-slate-100 px-2 py-0.5 rounded-md text-xs">{p.name}</span>
+            ))}
+          </div>
+        }
       />
     )}
     <DetailRow label="เลขที่ใบเบิกสินค้า" value={transaction.premiums.picking_slip_no} />
@@ -118,6 +125,7 @@ export const FinancialDataSection = ({ transaction }: FinancialDataSectionProps)
       label="ส่วนลด"
       value={`฿${transaction.financial.discount.toLocaleString('th-TH')}`}
     />
+    <div className="my-2 border-t border-dashed border-slate-200" />
     <DetailRow
       label="ราคาขายสุทธิ"
       value={`฿${transaction.financial.net_sale_price.toLocaleString('th-TH')}`}
@@ -145,7 +153,7 @@ interface CRMDataSectionProps {
 
 export const CRMDataSection = ({ transaction }: CRMDataSectionProps) => (
   <DetailSection title="ข้อมูลบุคลากรและลูกค้า" icon={TbUsers}>
-    <DetailRow label="ชื่อลูกค้า" value={transaction.crm.customer_name} />
+    <DetailRow label="ชื่อลูกค้า" value={transaction.crm.customer_name} highlight />
     <DetailRow label="เบอร์โทรศัพท์" value={transaction.crm.customer_phone} />
     <DetailRow label="พนักงานขาย" value={transaction.crm.salesperson_name} />
     {transaction.crm.referral_broker_id && (

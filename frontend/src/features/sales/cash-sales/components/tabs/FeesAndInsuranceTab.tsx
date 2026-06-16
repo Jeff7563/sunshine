@@ -7,12 +7,12 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (
-    <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
+    <div className={`space-y-6 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
       
-      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
-        <SectionTitle as="h3" className="text-base font-bold text-amber-900 border-b border-amber-100/50 pb-3 mb-2 flex items-center gap-2">ทะเบียน พ.ร.บ. และ ประกันภัย</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-4 pt-5 border-t border-slate-100 first:border-0 first:pt-0">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">ทะเบียน พ.ร.บ. และ ประกันภัย</SectionTitle>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="ทะเบียน + พ.ร.บ. (ฟรี/จ่ายเอง)">
             <select
               className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm"
@@ -73,7 +73,7 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
           </div>
 
           {/* New row for coverage dates */}
-          <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+          <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <Field label="วันที่รับคุ้มครอง">
               <DatePicker 
                 value={formData.coverageStartDate || ''} 
@@ -90,10 +90,10 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
         </div>
       </fieldset>
 
-      <fieldset disabled={readOnly} className="space-y-5 pt-6 border-t border-slate-100">
-        <SectionTitle as="h3" className="text-base font-bold text-rose-900 border-b border-rose-100/50 pb-3 mb-2 flex items-center gap-2">สรุปยอดชำระ</SectionTitle>
+      <fieldset disabled={readOnly} className="space-y-4 pt-5 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">สรุปยอดชำระ</SectionTitle>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="ยอดสุทธิที่ต้องชำระ">
             <InputField 
               type="text" 
