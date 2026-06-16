@@ -28,7 +28,7 @@ export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, 
     "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white";
 
   return (
-    <fieldset disabled={readOnly} className={`flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
+    <fieldset disabled={readOnly} className={`p-8 pb-4 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: ID Card and Address */}
         <div className="lg:col-span-8 relative space-y-5">

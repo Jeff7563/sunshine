@@ -9,7 +9,7 @@ export const TopSection = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (
-    <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
+    <fieldset disabled={readOnly} className={`flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       <div className="relative space-y-5">
         <div className="absolute -top-10 -right-10 text-indigo-500/5 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
           <TbIdBadge size={180} />
