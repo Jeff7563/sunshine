@@ -70,7 +70,13 @@ export default function SalesInstallmentCreditApprovalPage() {
         </div>
 
         <div className="p-6">
-          <CreditApprovalDetails formState={formState} />
+          <CreditApprovalDetails 
+            formData={formData} 
+            setFormData={formState.setFormData} 
+            activeTab={activeTab} 
+            setActiveTab={setActiveTab} 
+            onSave={handleSave} 
+          />
         </div>
       </div>
     </StepFormLayout>

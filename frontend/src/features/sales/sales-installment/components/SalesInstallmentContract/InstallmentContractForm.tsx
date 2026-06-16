@@ -1,3 +1,11 @@
+import React from 'react';
+import { CustomerTab } from './tabs/CustomerTab';
+import { AccessoriesTab } from './tabs/AccessoriesTab';
+import { ConditionsTab } from './tabs/ConditionsTab';
+import { VehicleTab } from './tabs/VehicleTab';
+import { GuaranteesTab } from './tabs/GuaranteesTab';
+import { FinanceTab } from './tabs/FinanceTab';
+
 export const InstallmentContractForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   updatePaymentItem, paymentItems,

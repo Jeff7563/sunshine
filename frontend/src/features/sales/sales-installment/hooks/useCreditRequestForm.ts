@@ -61,7 +61,7 @@ export const useCreditRequestForm = () => {
     setGuarantors((p) => p.filter((g) => g.id !== selectedG));
     setSelectedG(null);
   };
-  const setGuarantorField = (id: number, key: keyof SalesInstallmentGuarantor, val: string) =>
+  const updateGuarantor = (id: number, key: keyof SalesInstallmentGuarantor, val: string) =>
     setGuarantors((p) => p.map((g) => (g.id === id ? { ...g, [key]: val } : g)));
 
   const addCollateral = () => {

@@ -1,3 +1,9 @@
+import React from 'react';
+import { CustomerTab } from './SalesOrder/tabs/CustomerTab';
+import { AccessoriesTab } from './SalesOrder/tabs/AccessoriesTab';
+import { PricingTab } from './SalesOrder/tabs/PricingTab';
+import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
+
 export const SalesOrderForm = ({
   formData, setField, accessories,
   editingId, handleNew, handleSave, handleEdit, setViewMode,
