@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
 import { useModule } from '../../hooks/useModule';
+import { healthAPI } from '../../regionAPI/health';
 
 interface SidebarProps {
     account: any;
@@ -19,13 +20,11 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
     useEffect(() => {
         const checkConnection = async () => {
             try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 1200);
-                const res = await fetch('/api/web-setting', { signal: controller.signal });
-                clearTimeout(timeoutId);
+                // เรียกใช้ healthAPI ที่เป็นมาตรฐานของโปรเจกต์
+                const data = await healthAPI.getDbHealth();
                 
-                // หากเซิร์ฟเวอร์ตอบกลับมา โดยไม่มี error ร้ายแรง หรือไม่มี connection abort ถือว่ายังออนไลน์
-                setDbConnected(res.status !== 500 && res.status !== 502 && res.status !== 503);
+                // ตรวจสอบว่า Backend ตอบกลับมาและฐานข้อมูล Postgres (หลัก) ใช้งานได้
+                setDbConnected(!!(data && data.postgres));
             } catch (e) {
                 setDbConnected(false);
             }
