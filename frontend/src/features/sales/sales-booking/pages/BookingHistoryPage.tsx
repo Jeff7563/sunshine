@@ -1,15 +1,111 @@
+﻿import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  TbReceipt, 
+  TbRefresh, 
+  TbWallet, 
+  TbCurrencyBaht, 
+  TbFileCheck 
+} from 'react-icons/tb';
+
+// UI Components
+import { PageTitle, BodyText } from '@/components/data-display/Typography';
+import { MetricCard } from '@/components/dashboard/DashboardMetrics';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import DashboardMainTable from '@/components/data-display/DashboardMainTable';
+
+// Hooks / Types / Mocks
+import { MOCK_SALES_BOOKINGS } from '@/features/sales/mocks';
+
+interface UnifiedBooking {
+  id: string | number;
+  docType: 'BOOKING' | 'DEPOSIT' | 'REFUND_REQ' | 'REFUND_APP';
+  docNo: string;
+  docDate: string;
+  customerName: string;
+  amount: number;
+  salesperson: string;
+  originalData?: any;
+}
+
+const BookingHistoryPage = () => {
+  const navigate = useNavigate();
+
+  // 1. State
+  const [searchTerm, setSearchTerm] = useState('');
+  const [docTypeFilter, setDocTypeFilter] = useState('ALL');
+  const [dateRange, setDateRange] = useState<{ start: string; end: string }>({
+    start: '',
+    end: ''
+  });
+
+  // 2. Data Preparation
+  const unifiedData: UnifiedBooking[] = useMemo(() => {
+    // Map Bookings
+    const bookings: UnifiedBooking[] = MOCK_SALES_BOOKINGS.map(b => ({
+      id: `BK-${b.id}`,
+      docType: 'BOOKING',
+      docNo: b.booking_code,
+      docDate: b.booking_date,
+      customerName: `${b.first_name} ${b.last_name}`,
+      amount: b.grand_total,
+      salesperson: b.salesperson || 'เนเธกเนเธฃเธฐเธเธธ',
+      originalData: b
+    }));
+
+    // Generate some mock Deposit/Refund data for demo
+    const deposits: UnifiedBooking[] = [
+      {
+        id: 'DP-1',
+        docType: 'DEPOSIT',
+        docNo: 'DP-2024-001',
+        docDate: '2024-11-02',
+        customerName: 'เธชเธกเธเธฒเธข เนเธเธ”เธต',
+        amount: 5000,
+        salesperson: 'เธชเธกเธซเธกเธฒเธข เธเธฒเธขเธ”เธต'
+      }
+    ];
+
+    const refunds: UnifiedBooking[] = [
+      {
+        id: 'RF-1',
+        docType: 'REFUND_REQ',
+        docNo: 'RF-2024-001',
+        docDate: '2024-11-10',
+        customerName: 'เธงเธดเธกเธฅ เธฃเธฑเธเธ”เธต',
+        amount: 2000,
+        salesperson: 'เธชเธกเธซเธกเธฒเธข เธเธฒเธขเธ”เธต'
+      }
+    ];
+
+    return [...bookings, ...deposits, ...refunds];
+  }, []);
+
+  const filteredData = useMemo(() => {
+    return unifiedData.filter(item => {
+      const matchSearch = 
+        item.docNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.customerName.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchType = docTypeFilter === 'ALL' || item.docType === docTypeFilter;
+      
+      return matchSearch && matchType;
+    });
+  }, [unifiedData, searchTerm, docTypeFilter]);
+
   // 3. Columns Setup
   const columns = [
     {
-      header: 'ประเภท',
+      header: 'เธเธฃเธฐเน€เธ เธ—',
       accessorKey: 'docType',
       cell: (item: UnifiedBooking) => {
         const config = {
-          BOOKING: { label: 'ใบจอง', color: 'bg-blue-100 text-blue-800' },
-          DEPOSIT: { label: 'ใบเสร็จรับเงิน', color: 'bg-green-100 text-green-800' },
-          REFUND_REQ: { label: 'ขอคืนเงิน', color: 'bg-amber-100 text-amber-800' },
-          REFUND_APP: { label: 'อนุมัติคืนเงิน', color: 'bg-purple-100 text-purple-800' }
-        }[item.docType];
+          BOOKING: { label: 'เนเธเธเธญเธ', color: 'bg-blue-100 text-blue-800' },
+          DEPOSIT: { label: 'เนเธเน€เธชเธฃเนเธเธฃเธฑเธเน€เธเธดเธ', color: 'bg-green-100 text-green-800' },
+          REFUND_REQ: { label: 'เธเธญเธเธทเธเน€เธเธดเธ', color: 'bg-amber-100 text-amber-800' },
+          REFUND_APP: { label: 'เธญเธเธธเธกเธฑเธ•เธดเธเธทเธเน€เธเธดเธ', color: 'bg-purple-100 text-purple-800' }
+        }[item.docType] || { label: item.docType, color: 'bg-gray-100 text-gray-800' };
+        
         return (
           <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${config.color}`}>
             {config.label}
@@ -17,16 +113,16 @@
         );
       }
     },
-    { header: 'เลขที่เอกสาร', accessorKey: 'docNo', className: 'font-semibold text-primary-600' },
-    { header: 'วันที่', accessorKey: 'docDate' },
-    { header: 'ชื่อลูกค้า', accessorKey: 'customerName' },
+    { header: 'เน€เธฅเธเธ—เธตเนเน€เธญเธเธชเธฒเธฃ', accessorKey: 'docNo', className: 'font-semibold text-primary-600' },
+    { header: 'เธงเธฑเธเธ—เธตเน', accessorKey: 'docDate' },
+    { header: 'เธเธทเนเธญเธฅเธนเธเธเนเธฒ', accessorKey: 'customerName' },
     { 
-      header: 'ยอดเงิน/มูลค่า', 
+      header: 'เธขเธญเธ”เน€เธเธดเธ/เธกเธนเธฅเธเนเธฒ', 
       accessorKey: 'amount',
-      cell: (item: UnifiedBooking) => `${item.amount.toLocaleString()} ฿`,
+      cell: (item: UnifiedBooking) => `${item.amount.toLocaleString()} เธฟ`,
       className: 'text-right'
     },
-    { header: 'ผู้ทำรายการ', accessorKey: 'salesperson' }
+    { header: 'เธเธนเนเธ—เธณเธฃเธฒเธขเธเธฒเธฃ', accessorKey: 'salesperson' }
   ];
 
   const handleRowClick = (item: UnifiedBooking) => {
@@ -43,10 +139,10 @@
             <div className="p-2.5 bg-primary-50 rounded-xl">
               <TbReceipt className="w-7 h-7 text-primary-600" />
             </div>
-            <PageTitle>ประวัติการจองและเงินมัดจำ</PageTitle>
+            <PageTitle>เธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธเธญเธเนเธฅเธฐเน€เธเธดเธเธกเธฑเธ”เธเธณ</PageTitle>
           </div>
           <BodyText as="p" className="mt-1 text-sm text-gray-500">
-            ดูและตรวจสอบเอกสารในหมวดการจองทั้งหมด (จองรถ, รับมัดจำ, คืนมัดจำ)
+            เธ”เธนเนเธฅเธฐเธ•เธฃเธงเธเธชเธญเธเน€เธญเธเธชเธฒเธฃเนเธเธซเธกเธงเธ”เธเธฒเธฃเธเธญเธเธ—เธฑเนเธเธซเธกเธ” (เธเธญเธเธฃเธ–, เธฃเธฑเธเธกเธฑเธ”เธเธณ, เธเธทเธเธกเธฑเธ”เธเธณ)
           </BodyText>
         </div>
         <div className="flex items-center">
@@ -56,14 +152,14 @@
             className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
           >
             <TbRefresh className="h-4 w-4" />
-            รีเฟรชข้อมูล
+            เธฃเธตเน€เธเธฃเธเธเนเธญเธกเธนเธฅ
           </button>
         </div>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <MetricCard
-          title="ใบจองทั้งหมด"
+          title="เนเธเธเธญเธเธ—เธฑเนเธเธซเธกเธ”"
           value={unifiedData.filter(d => d.docType === 'BOOKING').length}
           icon={<TbReceipt />}
           trend={{ value: 10, isPositive: true }}
@@ -71,7 +167,7 @@
           onClick={() => setDocTypeFilter('BOOKING')}
         />
         <MetricCard
-          title="รับเงินมัดจำแล้ว"
+          title="เธฃเธฑเธเน€เธเธดเธเธกเธฑเธ”เธเธณเนเธฅเนเธง"
           value={unifiedData.filter(d => d.docType === 'DEPOSIT').length}
           icon={<TbWallet />}
           trend={{ value: 5, isPositive: true }}
@@ -79,7 +175,7 @@
           onClick={() => setDocTypeFilter('DEPOSIT')}
         />
         <MetricCard
-          title="คำขอคืนเงิน"
+          title="เธเธณเธเธญเธเธทเธเน€เธเธดเธ"
           value={unifiedData.filter(d => d.docType === 'REFUND_REQ').length}
           icon={<TbCurrencyBaht />}
           trend={{ value: 0, isPositive: true }}
@@ -87,7 +183,7 @@
           onClick={() => setDocTypeFilter('REFUND_REQ')}
         />
         <MetricCard
-          title="อนุมัติคืนเงินแล้ว"
+          title="เธญเธเธธเธกเธฑเธ•เธดเธเธทเธเน€เธเธดเธเนเธฅเนเธง"
           value={unifiedData.filter(d => d.docType === 'REFUND_APP').length}
           icon={<TbFileCheck />}
           trend={{ value: 0, isPositive: true }}
@@ -104,14 +200,14 @@
             filters={[
               {
                 id: 'docType',
-                label: 'ประเภทเอกสาร',
+                label: 'เธเธฃเธฐเน€เธ เธ—เน€เธญเธเธชเธฒเธฃ',
                 value: docTypeFilter,
                 options: [
-                  { value: 'ALL', label: 'ทั้งหมด' },
-                  { value: 'BOOKING', label: 'บันทึกการจอง' },
-                  { value: 'DEPOSIT', label: 'บันทึกรับเงินมัดจำ' },
-                  { value: 'REFUND_REQ', label: 'บันทึกคืนเงินมัดจำ' },
-                  { value: 'REFUND_APP', label: 'อนุมัติคืนเงินมัดจำ' }
+                  { value: 'ALL', label: 'เธ—เธฑเนเธเธซเธกเธ”' },
+                  { value: 'BOOKING', label: 'เธเธฑเธเธ—เธถเธเธเธฒเธฃเธเธญเธ' },
+                  { value: 'DEPOSIT', label: 'เธเธฑเธเธ—เธถเธเธฃเธฑเธเน€เธเธดเธเธกเธฑเธ”เธเธณ' },
+                  { value: 'REFUND_REQ', label: 'เธเธฑเธเธ—เธถเธเธเธทเธเน€เธเธดเธเธกเธฑเธ”เธเธณ' },
+                  { value: 'REFUND_APP', label: 'เธญเธเธธเธกเธฑเธ•เธดเธเธทเธเน€เธเธดเธเธกเธฑเธ”เธเธณ' }
                 ],
                 onChange: setDocTypeFilter
               }
@@ -125,8 +221,12 @@
           columns={columns}
           data={filteredData}
           onRowClick={handleRowClick}
-          keyExtractor={(item) => item.id}
-          emptyMessage="ไม่พบประวัติการทำรายการ"
+          keyExtractor={(item) => String(item.id)}
+          emptyMessage="เนเธกเนเธเธเธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเธ—เธณเธฃเธฒเธขเธเธฒเธฃ"
         />
       </div>
     </div>
+  );
+};
+
+export default BookingHistoryPage;

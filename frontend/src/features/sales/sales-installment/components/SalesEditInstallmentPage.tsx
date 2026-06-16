@@ -2,17 +2,16 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
-  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
+  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
-import { StickyFormHeader, StepFormLayout } from '@/components';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { LookupField, LookupModal } from '@/components/forms';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
 import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
 import { FeatureCard, SummaryCard } from '@/components/data-display';
 import { MdOutlinePostAdd } from 'react-icons/md';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
-import { Alert } from '@/utils/sweetalert';
 
 export interface ContractFormData {
   contract_no: string;
@@ -97,34 +96,25 @@ const SalesEditInstallmentPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [activeLookup, setActiveLookup] = useState<FieldLookupType | null>(null);
-  const [isTransactionActive, setIsTransactionActive] = useState(false);
-
-  const { handleGoBack } = useLeaveConfirmation({
-    shouldConfirm: isTransactionActive || Boolean(formData.contract_no),
-    onConfirmLeave: () => {
-      setIsTransactionActive(false);
-      setFormData(emptyForm);
-    },
-    backUrl: '/sales/installment/dashboard'
-  });
 
   const set = <K extends keyof ContractFormData>(field: K, value: ContractFormData[K]) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
   const handleNew = () => {
-    if (isTransactionActive || formData.contract_no) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด', 'warning')
-        .then((r) => {
-          if (r.isConfirmed) {
-            setFormData(emptyForm);
-            setIsTransactionActive(false);
-          }
-        });
-      return;
-    }
-    setFormData(emptyForm);
-    setIsTransactionActive(true);
-    setActiveTab('info');
+    Swal.fire({
+      title: 'ยืนยันเริ่มรายการใหม่?',
+      text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316', // primary-500 for primary actions
+      cancelButtonColor: '#9ca3af',
+      confirmButtonText: 'ยืนยัน',
+      cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setFormData(emptyForm);
+      }
+    });
   };
 
   const handleInquiry = () => {
@@ -133,15 +123,25 @@ const SalesEditInstallmentPage: React.FC = () => {
 
   const handleSave = () => {
     if (!formData.contract_no) {
-      Alert.error('ข้อมูลไม่ครบ', 'กรุณาค้นหาและตรวจสอบข้อมูลสัญญาก่อนบันทึก');
+      Swal.fire({
+        title: 'ข้อมูลไม่ครบ',
+        text: 'กรุณาค้นหาและตรวจสอบข้อมูลสัญญาก่อนบันทึก',
+        icon: 'error',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
+      });
       return;
     }
 
-    Alert.confirm(
-      'ยืนยันการบันทึกการแก้ไข?',
-      `ต้องการแก้ไขข้อมูลสัญญาเช่าซื้อเลขที่ ${formData.contract_no} ใช่หรือไม่?`,
-      'question'
-    ).then((result) => {
+    Swal.fire({
+      title: 'ยืนยันการบันทึกการแก้ไข?',
+      text: `ต้องการแก้ไขข้อมูลสัญญาเช่าซื้อเลขที่ ${formData.contract_no} ใช่หรือไม่?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+      cancelButtonColor: '#9ca3af',
+      confirmButtonText: 'บันทึกข้อมูล',
+      cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
       if (result.isConfirmed) {
         Swal.fire({
           title: 'กำลังบันทึก...',
@@ -150,9 +150,13 @@ const SalesEditInstallmentPage: React.FC = () => {
         });
         
         setTimeout(() => {
-          Alert.success('บันทึกสำเร็จ', 'ระบบได้ทำการแก้ไขข้อมูลสัญญาเช่าซื้อเรียบร้อยแล้ว');
+          Swal.fire({
+            title: 'บันทึกสำเร็จ',
+            text: 'ระบบได้ทำการแก้ไขข้อมูลสัญญาเช่าซื้อเรียบร้อยแล้ว',
+            icon: 'success',
+            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
+          });
           setFormData(emptyForm);
-          setIsTransactionActive(false);
         }, 1200);
       }
     });
@@ -168,7 +172,6 @@ const SalesEditInstallmentPage: React.FC = () => {
       chassis_no: item.chassisNo,
     });
     setIsContractModalOpen(false);
-    setIsTransactionActive(true);
   };
 
 
@@ -178,55 +181,324 @@ const SalesEditInstallmentPage: React.FC = () => {
     { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
   ] as const;
 
-  const stepItems = tabs.map(t => ({
-    id: t.id,
-    title: t.label,
-    subtitle: '',
-    isActive: activeTab === t.id,
-    onClick: () => setActiveTab(t.id as any)
-  }));
-
-  const CurrentIcon = tabs.find(t => t.id === activeTab)?.icon || TbEdit;
+  const header = (
+    <StickyFormHeader 
+      title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
+      icon={TbEdit}
+      onNew={handleNew}
+      onInquiry={handleInquiry}
+      onSave={handleSave}
+      saveLabel="บันทึก"
+      onVoid={() => {}}
+      voidLabel="ยกเลิก"
+      onBack={() => navigate('/sales/installment/dashboard')}
+    />
+  );
 
   return (
-    <StepFormLayout
-      header={
-        <StickyFormHeader 
-          title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
-          icon={TbEdit}
-          onNew={handleNew}
-          onInquiry={handleInquiry}
-          onSave={handleSave}
-          isNew={!formData.contract_no}
-          newLabel={(isTransactionActive || formData.contract_no) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || formData.contract_no) ? TbX : TbPlus}
-          saveLabel="บันทึกข้อมูล"
-          docNo={formData.contract_no || '--'}
-          docLabel="Contract No."
-          recorderName={formData.first_name ? `${formData.prefix}${formData.first_name} ${formData.last_name}` : '-'}
-          recordDate={formData.contract_date || '-'}
-          onBack={handleGoBack}
-          leftActions={null}
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+      <div className="flex flex-col h-full bg-white">
+        {header}
+        
+        <LineTabs
+          tabs={tabs as any}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as any)}
         />
-      }
-      steps={stepItems}
-      tools={null}
-    >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !formData.contract_no) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-           />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <CurrentIcon className="text-primary-500 w-6 h-6" /> 
-            <h2 className="text-lg font-bold">{tabs.find(t => t.id === activeTab)?.label}</h2>
-          </div>
-          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {formData.contract_no ? `Edit / ${formData.contract_no}` : 'New Record'}
-          </span>
-        </div>
 
-        <div className="p-6">
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+          
+          {activeTab === 'info' && (
+            <div className="space-y-8">
+              {/* Lookup Field */}
+              <div className="max-w-xl">
+                <LookupField
+                  label="ค้นหาสัญญาเช่าซื้อ"
+                  value={formData.contract_no}
+                  onClick={() => setIsContractModalOpen(true)}
+                  placeholder="ค้นหาเลขที่สัญญา"
+                />
+              </div>
+              
+              <div className="h-px w-full bg-gray-200" />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Document Info */}
+                <div className="space-y-4">
+                  <SectionTitle className="flex items-center gap-2">
+                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
+                      <TbFileText className="w-5 h-5" />
+                    </div>
+                    ข้อมูลเอกสาร
+                  </SectionTitle>
+                  <div className="space-y-3">
+                    <Field label="สัญญาเลขที่">
+                      <input type="text" className={inputCls} value={formData.contract_no} readOnly />
+                    </Field>
+                    <Field label="สาขา">
+                      <input type="text" className={inputCls} value={formData.branch} readOnly />
+                    </Field>
+                    <Field label="เลขที่ใบจอง">
+                      <input type="text" className={inputCls} value={formData.booking_no} readOnly />
+                    </Field>
+                    <Field label="วันทำสัญญา">
+                      <input type="text" className={inputCls} value={formData.contract_date} readOnly />
+                    </Field>
+                  </div>
+                </div>
+
+                {/* Customer Info */}
+                <div className="space-y-4">
+                  <SectionTitle className="flex items-center gap-2">
+                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
+                      <TbUser className="w-5 h-5" />
+                    </div>
+                    ข้อมูลลูกค้า
+                  </SectionTitle>
+                  <div className="space-y-3">
+                    <Field label="รหัสลูกค้า">
+                      <input type="text" className={inputCls} value={formData.customer_code} readOnly />
+                    </Field>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="col-span-1">
+                        <Field label="คำนำหน้า">
+                          <input type="text" className={inputCls} value={formData.prefix} readOnly />
+                        </Field>
+                      </div>
+                      <div className="col-span-2">
+                        <Field label="ชื่อจริง">
+                          <input type="text" className={inputCls} value={formData.first_name} readOnly />
+                        </Field>
+                      </div>
+                    </div>
+                    <Field label="นามสกุล">
+                      <input type="text" className={inputCls} value={formData.last_name} readOnly />
+                    </Field>
+                  </div>
+                </div>
+
+                {/* Price Info */}
+                <div className="space-y-4">
+                  <SectionTitle className="flex items-center gap-2">
+                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
+                      <TbCurrencyBaht className="w-5 h-5" />
+                    </div>
+                    ข้อมูลราคา
+                  </SectionTitle>
+                  <div className="space-y-3">
+                    <Field label="เลขตัวถัง">
+                      <input type="text" className={inputCls} value={formData.chassis_no} readOnly />
+                    </Field>
+                    <Field label="ชำระเงินแล้ว">
+                      <input type="text" className={inputCls} value={formData.paid_amount} readOnly />
+                    </Field>
+                    <Field label="ราคาขาย">
+                      <input type="text" className={inputCls} value={formData.sale_price} readOnly />
+                    </Field>
+                    <Field label="ราคาขายหน้าร้าน">
+                      <input type="text" className={inputCls} value={formData.shop_price} readOnly />
+                    </Field>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'edit' && (
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <LookupField 
+                  id="contract_status" 
+                  label="สถานะสัญญา" 
+                  value={formData.contract_status}
+                  onClick={() => setActiveLookup('contract_status')} 
+                  placeholder="เลือกสถานะ" 
+                />
+                <LookupField 
+                  id="checker_code" 
+                  label="Checker" 
+                  value={formData.checker_code}
+                  onClick={() => setActiveLookup('checker_code')} 
+                />
+                <LookupField 
+                  id="sales_activity_code" 
+                  label="กิจกรรมการขาย" 
+                  value={formData.sales_activity_code}
+                  onClick={() => setActiveLookup('sales_activity_code')} 
+                />
+                <LookupField 
+                  id="collector_code" 
+                  label="พนักงานเก็บเงิน" 
+                  value={formData.collector_code}
+                  onClick={() => setActiveLookup('collector_code')} 
+                />
+                <LookupField 
+                  id="payment_method_code" 
+                  label="วิธีการชำระค่างวด" 
+                  value={formData.payment_method_code}
+                  onClick={() => setActiveLookup('payment_method_code')} 
+                />
+                <LookupField 
+                  id="salesperson_code" 
+                  label="พนักงานขาย" 
+                  value={formData.salesperson_code}
+                  onClick={() => setActiveLookup('salesperson_code')} 
+                />
+              </div>
+
+              <div className="h-px w-full bg-gray-200" />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <label htmlFor="late_penalty_rate" className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
+                  <div className="flex items-center gap-3">
+                    <input id="late_penalty_rate" type="text" className={inputCls} value={formData.late_penalty_rate}
+                      onChange={(e) => set('late_penalty_rate', e.target.value)} style={{ maxWidth: 120 }} />
+                    <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">% ต่อเดือน</span>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="late_grace_days" className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
+                  <div className="flex items-center gap-3">
+                    <input id="late_grace_days" type="text" className={inputCls} value={formData.late_grace_days}
+                      onChange={(e) => set('late_grace_days', e.target.value)} style={{ maxWidth: 120 }} />
+                    <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">วัน</span>
+                  </div>
+                </div>
+                <LookupField 
+                  id="customer_code_tab" 
+                  label="รหัสลูกค้า" 
+                  value={formData.customer_code_tab}
+                  onClick={() => setActiveLookup('customer_code_tab')} 
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+                  <SectionTitle className="mb-4">
+                    การคำนวณเบี้ยปรับ
+                  </SectionTitle>
+                  <div className="space-y-3">
+                    {([
+                      { val: 'mrr', label: 'ตามอัตรา MRR+ค่าคงที่' },
+                      { val: 'monthly', label: 'ตามอัตราเบี้ยปรับต่อเดือน' },
+                    ] as const).map(({ val, label }) => (
+                      <label key={val} className="flex items-center gap-3 text-[15px] font-medium text-gray-700 cursor-pointer hover:text-gray-900">
+                        <input type="radio" name="penalty_calc"
+                          checked={formData.penalty_calc_method === val}
+                          onChange={() => set('penalty_calc_method', val)}
+                          className="w-4 h-4 accent-accent-600 focus:ring-accent-500" />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+                  <SectionTitle className="mb-4">
+                    วิธีคำนวณส่วนลดตัดสด
+                  </SectionTitle>
+                  <div className="space-y-3">
+                    {([
+                      { val: 'pct_remaining', label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)' },
+                      { val: 'pct_total', label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
+                      { val: 'pct_monthly', label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
+                    ] as const).map(({ val, label }) => (
+                      <label key={val} className="flex items-center gap-3 text-[15px] font-medium text-gray-700 cursor-pointer hover:text-gray-900">
+                        <input type="radio" name="discount_calc"
+                          checked={formData.discount_calc_method === val}
+                          onChange={() => set('discount_calc_method', val)}
+                          className="w-4 h-4 accent-accent-600 focus:ring-accent-500" />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <Field label="หมายเหตุ" htmlFor="remark">
+                <textarea
+                  id="remark"
+                  rows={3}
+                  className={`${inputCls} resize-none leading-relaxed`}
+                  value={formData.remark}
+                  onChange={(e) => set('remark', e.target.value)}
+                  placeholder="กรอกหมายเหตุ (ถ้ามี)..."
+                />
+              </Field>
+            </div>
+          )}
+
+          {activeTab === 'debtors' && (
+            <div>
+              <DashboardMainTable
+                title="ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)"
+                icon={TbCar}
+                columns={[
+                  { header: 'เลขที่ค้างหนี้', key: 'debtNo' },
+                  { header: 'วันที่ค้างหนี้', key: 'debtDate' },
+                  { header: 'เลขที่สัญญา', key: 'contractNo' },
+                  { header: 'รหัสลูกค้า', key: 'customerCode' },
+                  { header: 'ชำระค่า', key: 'paymentFor' },
+                  { header: 'จำนวนเงิน', key: 'amount', align: 'right' },
+                  { header: 'ค้างชำระ', key: 'outstandingAmount', align: 'right' },
+                ]}
+                data={[]}
+              />
+            </div>
+          )}
+
+          </div>
+        </div>
+      </div>
+
+      {/* Contract Lookup Modal */}
+      <LookupModal
+        open={isContractModalOpen}
+        onClose={() => setIsContractModalOpen(false)}
+        title="ค้นหาเลขที่สัญญา"
+        columns={[
+          { key: 'branch', label: 'สาขา' },
+          { key: 'contractNo', label: 'เลขสัญญา' },
+          { key: 'customerCode', label: 'รหัสลูกค้า' },
+          { key: 'firstName', label: 'ชื่อ' },
+          { key: 'lastName', label: 'สกุล' },
+          { key: 'chassisNo', label: 'เลขตัวถัง' },
+          { key: 'reservationNo', label: 'เลขใบจอง' },
+          { key: 'saleType', label: 'ประเภทการขาย' }
+        ]}
+        data={[
+          { 
+            branch: 'สำนักงานใหญ่', 
+            contractNo: 'CON-001', 
+            customerCode: 'CUS-001',
+            firstName: 'สมชาย',
+            lastName: 'ใจดี',
+            chassisNo: 'CH-99991',
+            reservationNo: 'RES-001',
+            saleType: 'ขายผ่อน'
+          }
+        ]}
+        onSelect={handleContractSelect}
+      />
+
+      {/* Dynamic Field Lookup Modal */}
+      {activeLookup && (
+        <LookupModal
+          open={!!activeLookup}
+          onClose={() => setActiveLookup(null)}
+          title={LOOKUP_CONFIG[activeLookup].title}
+          columns={LOOKUP_CONFIG[activeLookup].columns}
+          data={LOOKUP_CONFIG[activeLookup].data}
+          onSelect={(item) => {
+            set(activeLookup, item.code);
+            setActiveLookup(null);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+export default SalesEditInstallmentPage;

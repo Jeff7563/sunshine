@@ -1,22 +1,81 @@
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
-import { StickyFormHeader, StepFormLayout } from '@/components';
-import { MdCreditScore } from 'react-icons/md';
-import { TbPlus, TbX, TbBriefcase, TbMapPin, TbAddressBook, TbCar, TbGift, TbUser, TbPaperclip } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { useCreditRequestForm } from '../hooks/useCreditRequestForm';
+import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
+import { useNavigate } from 'react-router-dom';
+
+const PRODUCT_TYPE_OPTIONS = [
+  { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
+  { code: 'รถยนต์', name: 'รถยนต์' },
+  { code: 'รถไฟฟ้า', name: 'รถไฟฟ้า' },
+  { code: 'สกูตเตอร์', name: 'สกูตเตอร์' },
+];
+const BRAND_OPTIONS = [
+  { code: 'Honda', name: 'Honda' },
+  { code: 'Yamaha', name: 'Yamaha' },
+  { code: 'Suzuki', name: 'Suzuki' },
+  { code: 'Kawasaki', name: 'Kawasaki' },
+];
+const MODEL_OPTIONS = [
+  { code: 'Wave 125', name: 'Wave 125' },
+  { code: 'NMAX', name: 'NMAX' },
+  { code: 'Ninja 300', name: 'Ninja 300' },
+];
+const VARIANT_OPTIONS = [
+  { code: 'Standard', name: 'Standard' },
+  { code: 'Sport', name: 'Sport' },
+];
+const COLOR_OPTIONS = [
+  { code: 'แดง', name: 'แดง' },
+  { code: 'น้ำเงิน', name: 'น้ำเงิน' },
+  { code: 'ขาว', name: 'ขาว' },
+  { code: 'ดำ', name: 'ดำ' },
+];
+const SIZE_OPTIONS = [
+  { code: '125cc', name: '125 cc' },
+  { code: '150cc', name: '150 cc' },
+  { code: '300cc', name: '300 cc' },
+];
+const CUSTOMER_CAR_USAGE = [
+  { code: 'CX-01', name: 'กสิกร จงพรรคดี'},
+  { code: 'CX-02', name: 'กรุงไทย จงทำดี'},
+];
+
+const thCls = "bg-gray-100/80 px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200";
+
+const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
+  return (
+    <tr 
+      onClick={onSelect}
+      className={`
+        group cursor-pointer transition-colors border-b border-gray-50 last:border-0
+        ${selected ? 'bg-primary-50/50' : 'hover:bg-gray-50/50'}
+      `}
+    >
+      <td className="px-4 py-3 text-center text-sm font-medium text-gray-500">
+        {idx + 1}
+      </td>
+      {columns.map((col: any) => (
+        <td key={col.key} className="px-4 py-2">
+          <input 
+            type="text" 
+            value={row[col.key]}
+            onChange={(e) => onChange(row.id, col.key, e.target.value)}
+            placeholder={col.placeholder}
+            className={`
+              w-full bg-transparent px-3 py-2 text-[15px] font-normal outline-none transition-all rounded-lg border border-transparent
+              ${selected 
+                ? 'focus:bg-white focus:border-primary-200 focus:ring-4 focus:ring-primary-500/10' 
+                : 'group-hover:bg-white group-hover:border-gray-200 focus:bg-white focus:border-gray-200'}
+            `}
+          />
+        </td>
+      ))}
+    </tr>
+  );
+};
 
 export default function SalesInstallmentCreditRequestPage() {
   const navigate = useNavigate();
   const formState = useCreditRequestForm();
-  const { isTransactionActive, editingId, formData, handleNew, handleSave, activeTab, setActiveTab } = formState;
-
-  const { handleGoBack } = useLeaveConfirmation({
-    shouldConfirm: isTransactionActive || Boolean(editingId),
-    onConfirmLeave: () => {
-      formState.setIsTransactionActive(false);
-      formState.resetForm();
-    },
-    backUrl: '/sales/installment/dashboard'
-  });
 
   const roundOptions = [
     { value: 'none', label: 'ไม่ปัด' },
@@ -31,70 +90,7 @@ export default function SalesInstallmentCreditRequestPage() {
     roundOptions, thCls, TableRow
   };
 
-  const tabs = [
-    { id: 'occupation', label: 'อาชีพ', icon: TbBriefcase },
-    { id: 'address', label: 'ที่อยู่', icon: TbMapPin },
-    { id: 'contact', label: 'ช่องทางติดต่อ', icon: TbAddressBook },
-    { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
-    { id: 'accessories', label: 'ของแถม', icon: TbGift },
-    { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUser },
-    { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
-  ];
-
-  const stepItems = tabs.map(t => ({
-    id: t.id,
-    title: t.label,
-    subtitle: '',
-    isActive: activeTab === t.id,
-    onClick: () => setActiveTab(t.id as any)
-  }));
-
-  const CurrentIcon = tabs.find(t => t.id === activeTab)?.icon || TbBriefcase;
-
   return (
-    <StepFormLayout
-      header={
-        <StickyFormHeader
-          title="บันทึกใบคำขอสินเชื่อ"
-          icon={MdCreditScore}
-          onBack={handleGoBack}
-          onSave={handleSave}
-          onNew={handleNew}
-          isNew={!editingId}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
-          saveLabel="บันทึกใบคำขอ"
-          docNo={formData.requestDocNo || '--'}
-          docLabel="DOC NO."
-          recorderName={formData.customerName || '-'}
-          recordDate={formData.requestDate || '-'}
-          leftActions={null}
-        />
-      }
-      steps={stepItems}
-      tools={null}
-    >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-           />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <CurrentIcon className="text-primary-500 w-6 h-6" /> 
-            <h2 className="text-lg font-bold">{tabs.find(t => t.id === activeTab)?.label}</h2>
-          </div>
-          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {editingId ? `Edit / ${formData.requestDocNo}` : 'New Record'}
-          </span>
-        </div>
-
-        <div className="p-6">
-          <CreditRequestForm formState={formState} mocks={mocks} />
-        </div>
-      </div>
-    </StepFormLayout>
+    <CreditRequestForm formState={formState} mocks={mocks} setViewMode={() => navigate('/sales/installment/dashboard')} />
   );
 }
