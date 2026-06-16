@@ -71,6 +71,7 @@ export const useStockReceiveForm = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
   const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
     mode: 'range',
@@ -117,21 +118,18 @@ export const useStockReceiveForm = () => {
   }, [isFormOpen, refreshMasterVehicles]);
 
   // Logic: Auto Generate Receive ID if empty
+  const { generateDocumentNumber } = useDocumentGenerator();
+
   useEffect(() => {
-    if (isFormOpen && !editingId && !formData.receive_id) {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const yyyy = String(now.getFullYear());
-      const prefix = `REC-${dd}${mm}${yyyy}-`;
-      const newId = `${prefix}${String(items.length + 1).padStart(4, '0')}`;
+    if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
+      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
+      const branchInfo = branches.find(b => b.id === defaultBranchId);
+      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
+      const newId = generateDocumentNumber('SR', branchCode);
       
-      // Update only if it's empty or the branch/month changed (ensures running number can update)
-      if (!formData.receive_id?.startsWith(newId.substring(0, newId.length - 5))) {
-        setFormData(prev => ({ ...prev, receive_id: newId }));
-      }
+      setFormData(prev => ({ ...prev, receive_id: newId, branch_id: defaultBranchId || 0 }));
     }
-  }, [isFormOpen, editingId, formData.receive_id, items]);
+  }, [isFormOpen, editingId, formData.receive_id, isTransactionActive, formData.branch_id, branches, generateDocumentNumber]);
 
   // === Effects ===
   useEffect(() => {
@@ -392,6 +390,7 @@ export const useStockReceiveForm = () => {
   const resetForm = () => {
     setFormData({ ...emptyReceiveForm, created_by: userName });
     setOriginalData(null);
+    setIsTransactionActive(false);
     setVehicleList([]);
     setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
@@ -424,6 +423,7 @@ export const useStockReceiveForm = () => {
     setOriginalData(item);
     setReceiveErrors({});
     setIsFormOpen(true);
+    setIsTransactionActive(true);
     setActiveTab('receive');
     setTimeout(() => document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
   };
@@ -949,6 +949,7 @@ export const useStockReceiveForm = () => {
     resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave,
     handleImportExcel, handleCancelImport, handleExportExcel,
     handleChassisBlur, handleEngineBlur,
-    validateForm, onAddVehicle, fetchItems
+    validateForm, onAddVehicle, fetchItems,
+    isTransactionActive, setIsTransactionActive
   };
 };

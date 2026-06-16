@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
@@ -22,7 +23,6 @@ import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
 import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
 import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
-import CostDashboard from '../components/CostDashboard';
 import type { PurchaseTaxReportFilter } from '../types';
 import type { BranchItem } from '../../../types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
@@ -54,8 +54,8 @@ const StockCostPage = () => {
   const { generateDocumentNumber } = useDocumentGenerator();
 
   useEffect(() => {
-    setIsFormOpen(true);
     if (location.state?.editItem) {
+      setIsFormOpen(true);
       handleEdit(location.state.editItem);
       // clear the state so it doesn't re-trigger on refresh
       window.history.replaceState({}, document.title);
@@ -65,11 +65,46 @@ const StockCostPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const isTransactionActive = isFormOpen && Boolean(formData.cost_code || editingId);
+
   const handleNew = (isQuickAction = false) => {
-    const reset = () => { resetForm(); setActiveTab('cost'); setIsFormOpen(true); setReportView(false); setReportFilters(null); };
-    if (isQuickAction) { reset(); return; }
-    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then(r => { if (r.isConfirmed) reset(); });
+    const startNew = () => { 
+      resetForm(); 
+      setActiveTab('cost'); 
+      setIsFormOpen(true); 
+      setReportView(false); 
+      setReportFilters(null);
+      
+      // Generate cost_code when explicitly starting a new transaction
+      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
+      const branchInfo = branches.find(b => b.id === defaultBranchId);
+      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
+      const newCode = generateDocumentNumber('PCO', branchCode);
+      setFormData(prev => ({ ...prev, cost_code: newCode, branch_id: defaultBranchId || 0 }));
+    };
+    
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
+        if (r.isConfirmed) {
+          setIsFormOpen(false);
+          resetForm();
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isFormOpen && Boolean(formData.cost_code || editingId),
+    onConfirmLeave: () => {
+      setIsFormOpen(false);
+      resetForm();
+    },
+    backUrl: '/stock/cost/history'
+  });
 
   const handleSaveRedirect = () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
@@ -109,55 +144,19 @@ const StockCostPage = () => {
     }
   };
 
-  const checkDateMatch = (rDate: string, filter: DateFilterValue) => {
-    if (filter.mode === 'all') return true;
-    if (filter.mode === 'range') return (!filter.from || rDate >= filter.from) && (!filter.to || rDate <= filter.to);
-    if (filter.mode === 'lt') return (!filter.value || rDate < filter.value);
-    if (filter.mode === 'gt') return (!filter.value || rDate > filter.value);
-    return true;
-  };
-
-  const filteredItems = useMemo(() => items.filter(item => {
-    const sTerm = searchTerm.toLowerCase();
-    const matchesSearch = item.cost_code.toLowerCase().includes(sTerm) ||
-      item.receive_ref_no.toLowerCase().includes(sTerm) ||
-      item.creditor_name.toLowerCase().includes(sTerm) ||
-      item.tax_invoice_no?.toLowerCase().includes(sTerm);
-
-    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
-
-    let matchesDate = true;
-    if (dateFilterVal.mode !== 'all' && item.record_date) {
-      matchesDate = checkDateMatch(item.record_date.split('T')[0] ?? '', dateFilterVal);
-    }
-
-    return matchesSearch && matchesStatus && matchesDate;
-  }), [items, searchTerm, statusFilter, dateFilterVal]);
-
-  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.cost_code) {
-      const branchInfo = branches.find(b => b.id === formData.branch_id);
-      const branchCode = branchInfo?.branch_code || 'B01';
+      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
+      const branchInfo = branches.find(b => b.id === defaultBranchId);
+      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
       const newCode = generateDocumentNumber('CST', branchCode);
-      setFormData(prev => ({ ...prev, cost_code: newCode }));
+      setFormData(prev => ({ ...prev, cost_code: newCode, branch_id: defaultBranchId || 0 }));
     }
   }, [isFormOpen, editingId, formData.cost_code, formData.branch_id, branches, generateDocumentNumber, setFormData]);
-
-  useEffect(() => {
-    const handleNavClick = () => { setIsFormOpen(false); setReportView(false); setReportFilters(null); };
-    globalThis.addEventListener('pathname-click', handleNavClick);
-    return () => globalThis.removeEventListener('pathname-click', handleNavClick);
-  }, [setIsFormOpen]);
 
   const savedItem = editingId ? items.find(i => i.id === editingId) : null;
   const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;
   const isReadOnly = isCancelled || formData.status !== 'pending';
-
-  let viewMode = 'cost';
-  if (reportFilters && reportView) viewMode = 'report_view';
-  else if (reportFilters && !reportView) viewMode = 'report_setup';
 
   const handleVehicleCostChange = (id: any, val: any) => {
     setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v));
@@ -168,9 +167,10 @@ const StockCostPage = () => {
       header={
         <StickyFormHeader
           title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
-          onBack={() => { resetForm(); navigate('/stock/cost/history'); }} 
+          onBack={handleGoBack} 
           onSave={isCancelled ? undefined : handleSaveRedirect}
           onNew={() => handleNew(false)}
+          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -199,7 +199,13 @@ const StockCostPage = () => {
         }
       ]}
     >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+      <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+        {(!isTransactionActive && !editingId) && (
+           <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
+           />
+        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'cost' ? (
@@ -239,62 +245,11 @@ const StockCostPage = () => {
     </StepFormLayout>
   );
 
-  const renderReportViewMode = () => (
-    <PurchaseTaxReportView
-      filters={reportFilters!} onBack={() => { setReportView(false); setReportFilters(null); }}
-      branchName={branches.find((b: BranchItem) => b.branch_id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
-      data={items.filter(item => {
-        if (!reportFilters) return false;
-        const itemDate = item.tax_invoice_date || item.record_date;
-        return (!reportFilters.date_from || itemDate >= reportFilters.date_from) &&
-          (!reportFilters.date_to || itemDate <= reportFilters.date_to) &&
-          (reportFilters.branch_id === 0 || item.branch_id === reportFilters.branch_id) &&
-          (!reportFilters.creditor_code || item.supplier_id === reportFilters.creditor_code) &&
-          item.status === 'recorded';
-      })} />
-  );
 
-  const renderReportSetupMode = () => (
-    <div>
-      <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button onClick={() => { setReportFilters(null); setReportView(false); }} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all"><TbArrowLeft size={16} /></button>
-          <PageHeader icon={TbReceiptTax} title="ตั้งค่ารายงานภาษีซื้อ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
-        </div>
-      </div>
-      <div className="p-8">
-        <PurchaseTaxReportSetup branches={branches} creditors={creditorOptions}
-          onBack={() => { setReportFilters(null); setReportView(false); }}
-          onViewReport={(filters: PurchaseTaxReportFilter) => { setReportFilters(filters); setReportView(true); }} />
-      </div>
-    </div>
-  );
-
-  const renderDashboardMode = () => (
-    <CostDashboard
-      items={items} filteredItems={filteredItems} paginatedItems={paginatedItems}
-      branches={branches} searchTerm={searchTerm} setSearchTerm={setSearchTerm}
-      statusFilter={statusFilter} setStatusFilter={setStatusFilter}
-      dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
-      currentPage={currentPage} setCurrentPage={setCurrentPage}
-      pageSize={pageSize} setPageSize={setPageSize}
-      onNew={() => handleNew(true)} onEdit={handleEdit}
-      onRequestCancel={handleOpenVoidModal}
-    />
-  );
-
-  const renderContent = () => {
-    switch (viewMode) {
-      case 'cost': return renderCostForm();
-      case 'report_view': return renderReportViewMode();
-      case 'report_setup': return renderReportSetupMode();
-      default: return renderDashboardMode();
-    }
-  };
 
   return (
     <div className="space-y-6 relative min-h-0 bg-white">
-      {renderContent()}
+      {renderCostForm()}
       <CostLookupModals
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
         activeBranches={branches.filter((b: BranchItem) => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}

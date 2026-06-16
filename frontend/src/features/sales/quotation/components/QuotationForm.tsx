@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { TbDeviceFloppy, TbX, TbFileInvoice, TbUser, TbBox, TbCalculator } from 'react-icons/tb';
-import { Button, InputField as Input, SelectField as Select, DatePicker as InputDate, FormSection } from '@/components/forms';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { TbDeviceFloppy, TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail } from 'react-icons/tb';
+import { Button, InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
+import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { QuotationItem } from '../mocks/quotation.mock';
@@ -14,6 +14,7 @@ import {
   usePdProductColor,
   usePdProductSize
 } from '@/regionAPI/pd';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface QuotationFormProps {
   item?: QuotationItem;
@@ -22,6 +23,8 @@ interface QuotationFormProps {
 }
 
 export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onSave }) => {
+  const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
+
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
   const [isBranchLookupOpen, setIsBranchLookupOpen] = useState(false);
   const [isBrandLookupOpen, setIsBrandLookupOpen] = useState(false);
@@ -68,7 +71,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     ...item
   });
 
-  // Basic auto calculation
   useEffect(() => {
     const qty = formData.quantity || 0;
     const price = formData.unit_price || 0;
@@ -90,166 +92,256 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleLookupCustomer = () => {
-    setFormData(prev => ({
-      ...prev,
-      customer_code: 'CUS-9999',
-      customer_name: 'น.ส. ใจดี มีตังค์',
-      customer_address: '999 ถ.สุขุมวิท กรุงเทพฯ',
-      tax_id: '1234567890123'
-    }));
-  };
+  const stepItems = [
+    {
+      id: 'doc_customer',
+      title: 'ข้อมูลเอกสาร & ลูกค้า',
+      subtitle: 'รายละเอียดทั่วไปผู้เสนอราคา',
+      isActive: activeTab === 'doc_customer',
+      onClick: () => setActiveTab('doc_customer')
+    },
+    {
+      id: 'product_details',
+      title: 'รายละเอียดสินค้า',
+      subtitle: 'ข้อมูลสเปกแบรนด์และรุ่นสินค้า',
+      isActive: activeTab === 'product_details',
+      onClick: () => setActiveTab('product_details')
+    },
+    {
+      id: 'pricing_details',
+      title: 'การคำนวณและคิดราคา',
+      subtitle: 'สรุปยอดเงินและภาษีสุทธิ',
+      isActive: activeTab === 'pricing_details',
+      onClick: () => setActiveTab('pricing_details')
+    }
+  ];
+
+  const tools = (
+    <div className="flex flex-col gap-3">
+      <button 
+        type="button"
+        onClick={() => window.print()}
+        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+            <TbPrinter size={18} />
+          </div>
+          <div>
+            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700 leading-none">พิมพ์ใบเสนอราคา</p>
+            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">ออกเอกสารฉบับร่างพิมพ์</p>
+          </div>
+        </div>
+      </button>
+
+      <button 
+        type="button"
+        onClick={() => alert('ส่งเมลหาลูกค้าเรียบร้อย (Mockup)')}
+        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-amber-500 hover:bg-amber-50 transition-all group"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
+            <TbMail size={18} />
+          </div>
+          <div>
+            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-amber-700 leading-none">ส่งอีเมล</p>
+            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">แนบไฟล์ PDF ส่งให้ลูกค้า</p>
+          </div>
+        </div>
+      </button>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col h-full bg-white animate-in slide-in-from-bottom-4 duration-500">
-      <StickyFormHeader
-        title={item ? 'แก้ไขใบเสนอราคา' : 'สร้างใบเสนอราคาใหม่'}
-        icon={TbFileInvoice}
-        onBack={onClose}
-        onSave={() => onSave(formData)}
-        docNo={item ? item.quotation_code : 'QT-AUTO-GEN'}
-        docLabel="เลขที่ใบเสนอราคา"
-      />
+    <StepFormLayout
+      header={
+        <StickyFormHeader
+          title={item ? 'แก้ไขใบเสนอราคา' : 'สร้างใบเสนอราคาใหม่'}
+          icon={TbFileInvoice}
+          onBack={onClose}
+          onSave={() => onSave(formData)}
+          docNo={item ? item.quotation_code : 'QT-AUTO-GEN'}
+          docLabel="เลขที่ใบเสนอราคา"
+          leftActions={null}
+        />
+      }
+      steps={stepItems}
+      tools={tools}
+    >
+      {/* Right Column (Main Form Content) */}
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-800">
+            {activeTab === 'doc_customer' ? (
+              <><TbUser className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสาร & ลูกค้า</PageTitle></>
+            ) : activeTab === 'product_details' ? (
+              <><TbBox className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดสินค้า</PageTitle></>
+            ) : (
+              <><TbCalculator className="text-primary-500 w-6 h-6" /> <PageTitle>การคำนวณและคิดราคา</PageTitle></>
+            )}
+          </div>
+          <span className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+            {formData.status === 'draft' ? 'ฉบับร่าง (Draft)' : 'เผยแพร่แล้ว'}
+          </span>
+        </div>
 
-      {/* Body */}
-      <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-8 relative">
-        
-        {/* Document Section */}
-        <FormSection title="ข้อมูลเอกสาร" cols={4}>
-          <Input 
-            label="เลขที่ใบเสนอราคา" 
-            value={formData.quotation_code} 
-            disabled 
-            placeholder="Auto Generate" 
-          />
-          <InputDate 
-            label="วันที่ใบเสนอราคา" 
-            value={formData.quotation_date || ''} 
-            onChange={(val) => handleChange('quotation_date', val)} 
-          />
-          <LookupField 
-            label="สาขาที่ออก" 
-            value={formData.branch_name} 
-            onClick={() => setIsBranchLookupOpen(true)}
-          />
-          <Input 
-            label="ผู้ออกใบเสนอราคา" 
-            value={formData.salesperson_name} 
-            onChange={(e) => handleChange('salesperson_name', e.target.value)} 
-          />
-        </FormSection>
+        <div className="p-6">
+          {activeTab === 'doc_customer' && (
+            <div className="space-y-6">
+              <div>
+                <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">ข้อมูลเอกสาร</SectionTitle>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Input 
+                    label="เลขที่ใบเสนอราคา" 
+                    value={formData.quotation_code} 
+                    disabled 
+                    placeholder="Auto Generate" 
+                  />
+                  <InputDate 
+                    label="วันที่ใบเสนอราคา" 
+                    value={formData.quotation_date || ''} 
+                    onChange={(val) => handleChange('quotation_date', val)} 
+                  />
+                  <LookupField 
+                    label="สาขาที่ออก" 
+                    value={formData.branch_name} 
+                    onClick={() => setIsBranchLookupOpen(true)}
+                  />
+                  <Input 
+                    label="ผู้ออกใบเสนอราคา" 
+                    value={formData.salesperson_name} 
+                    onChange={(e) => handleChange('salesperson_name', e.target.value)} 
+                  />
+                </div>
+              </div>
 
-        {/* Customer Section */}
-        <FormSection title="ข้อมูลลูกค้า" cols={4}>
-          <LookupField 
-            label="รหัสลูกค้า" 
-            value={formData.customer_code} 
-            onClick={() => setIsCustomerLookupOpen(true)}
-          />
-          <Input 
-            label="ชื่อ-นามสกุล" 
-            value={formData.customer_name} 
-            onChange={(e) => handleChange('customer_name', e.target.value)} 
-          />
-          <Input 
-            label="ที่อยู่" 
-            value={formData.customer_address} 
-            onChange={(e) => handleChange('customer_address', e.target.value)} 
-          />
-          <Input 
-            label="เลขประจำตัวผู้เสียภาษี" 
-            value={formData.tax_id} 
-            onChange={(e) => handleChange('tax_id', e.target.value)} 
-          />
-        </FormSection>
+              <div className="mt-8">
+                <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">ข้อมูลลูกค้า</SectionTitle>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <LookupField 
+                    label="รหัสลูกค้า" 
+                    value={formData.customer_code} 
+                    onClick={() => setIsCustomerLookupOpen(true)}
+                  />
+                  <Input 
+                    label="ชื่อ-นามสกุล" 
+                    value={formData.customer_name} 
+                    onChange={(e) => handleChange('customer_name', e.target.value)} 
+                  />
+                  <Input 
+                    label="ที่อยู่" 
+                    value={formData.customer_address} 
+                    onChange={(e) => handleChange('customer_address', e.target.value)} 
+                  />
+                  <Input 
+                    label="เลขประจำตัวผู้เสียภาษี" 
+                    value={formData.tax_id} 
+                    onChange={(e) => handleChange('tax_id', e.target.value)} 
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
-        {/* Product Section */}
-        <FormSection title="ข้อมูลสินค้า" cols={4}>
-          <Select 
-            label="ประเภทสินค้า" 
-            value={formData.product_type} 
-            onChange={(e) => handleChange('product_type', e.target.value)}
-            options={[
-              { value: 'vehicle', label: 'รถจักรยานยนต์' },
-              { value: 'part', label: 'อะไหล่ / อุปกรณ์ตกแต่ง' }
-            ]}
-          />
-          <LookupField 
-            label="ยี่ห้อ" 
-            value={formData.brand} 
-            onClick={() => setIsBrandLookupOpen(true)}
-          />
-          <LookupField 
-            label="รุ่น" 
-            value={formData.model} 
-            onClick={() => setIsModelLookupOpen(true)}
-          />
-          <LookupField 
-            label="แบบ" 
-            value={formData.type} 
-            onClick={() => setIsTypeLookupOpen(true)}
-          />
-          <LookupField 
-            label="สี" 
-            value={formData.color} 
-            onClick={() => setIsColorLookupOpen(true)}
-          />
-          <LookupField 
-            label="ขนาด" 
-            value={formData.size} 
-            onClick={() => setIsSizeLookupOpen(true)}
-          />
-          <Select 
-            label="สภาพสินค้า" 
-            value={formData.condition} 
-            onChange={(e) => handleChange('condition', e.target.value)}
-            options={[
-              { value: 'ใหม่', label: 'ใหม่' },
-              { value: 'มือสอง', label: 'มือสอง' }
-            ]}
-          />
-        </FormSection>
+          {activeTab === 'product_details' && (
+            <div>
+              <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">ข้อมูลรายละเอียดตัวสินค้า</SectionTitle>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Select 
+                  label="ประเภทสินค้า" 
+                  value={formData.product_type} 
+                  onChange={(e) => handleChange('product_type', e.target.value)}
+                  options={[
+                    { value: 'vehicle', label: 'รถจักรยานยนต์' },
+                    { value: 'part', label: 'อะไหล่ / อุปกรณ์ตกแต่ง' }
+                  ]}
+                />
+                <LookupField 
+                  label="ยี่ห้อ" 
+                  value={formData.brand} 
+                  onClick={() => setIsBrandLookupOpen(true)}
+                />
+                <LookupField 
+                  label="รุ่น" 
+                  value={formData.model} 
+                  onClick={() => setIsModelLookupOpen(true)}
+                />
+                <LookupField 
+                  label="แบบ" 
+                  value={formData.type} 
+                  onClick={() => setIsTypeLookupOpen(true)}
+                />
+                <LookupField 
+                  label="สี" 
+                  value={formData.color} 
+                  onClick={() => setIsColorLookupOpen(true)}
+                />
+                <LookupField 
+                  label="ขนาด" 
+                  value={formData.size} 
+                  onClick={() => setIsSizeLookupOpen(true)}
+                />
+                <Select 
+                  label="สภาพสินค้า" 
+                  value={formData.condition} 
+                  onChange={(e) => handleChange('condition', e.target.value)}
+                  options={[
+                    { value: 'ใหม่', label: 'ใหม่' },
+                    { value: 'มือสอง', label: 'มือสอง' }
+                  ]}
+                />
+              </div>
+            </div>
+          )}
 
-        {/* Pricing Section */}
-        <FormSection title="การคำนวณราคา" cols={3}>
-          <Input 
-            label="จำนวน" 
-            value={formData.quantity} 
-            onChange={(e) => handleChange('quantity', Number(e.target.value))} 
-          />
-          <Input 
-            label="ราคาต่อหน่วย" 
-            value={formData.unit_price} 
-            onChange={(e) => handleChange('unit_price', Number(e.target.value))} 
-          />
-          <Input 
-            label="รวมราคา" 
-            value={formData.total_price} 
-            disabled
-            className="bg-gray-50 font-normal"
-          />
-          <Input 
-            label="มูลค่าสินค้า (ก่อน VAT)" 
-            value={formData.goods_value} 
-            disabled
-            className="bg-gray-50"
-          />
-          <Input 
-            label="มูลค่าภาษี (7%)" 
-            value={formData.vat_amount} 
-            disabled
-            className="bg-gray-50"
-          />
-          <Input 
-            label="ราคาสินค้า (สุทธิ)" 
-            value={formData.grand_total} 
-            disabled
-            className="bg-blue-50/50 text-blue-700 font-normal text-lg border-blue-200"
-          />
-        </FormSection>
-
+          {activeTab === 'pricing_details' && (
+            <div>
+              <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">การคิดราคาสินค้าและภาษีมูลค่าเพิ่ม</SectionTitle>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <Input 
+                  label="จำนวน" 
+                  value={formData.quantity} 
+                  onChange={(e) => handleChange('quantity', Number(e.target.value))} 
+                />
+                <Input 
+                  label="ราคาต่อหน่วย" 
+                  value={formData.unit_price} 
+                  onChange={(e) => handleChange('unit_price', Number(e.target.value))} 
+                />
+                <Input 
+                  label="รวมราคา" 
+                  value={formData.total_price} 
+                  disabled
+                  className="bg-slate-50 font-semibold"
+                />
+                <Input 
+                  label="มูลค่าสินค้า (ก่อน VAT)" 
+                  value={formData.goods_value} 
+                  disabled
+                  className="bg-slate-50"
+                />
+                <Input 
+                  label="มูลค่าภาษี (7%)" 
+                  value={formData.vat_amount} 
+                  disabled
+                  className="bg-slate-50"
+                />
+                <div className="relative">
+                  <Input 
+                    label="ราคาสินค้า (สุทธิรวม VAT)" 
+                    value={formData.grand_total} 
+                    disabled
+                    className="!bg-primary-50/50 !text-primary-700 !font-semibold !text-lg !border-primary-200"
+                  />
+                  <span className="absolute right-3 top-[38px] text-[10px] font-bold text-primary-500 uppercase pointer-events-none">THB</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
+      {/* Lookups */}
       <LookupModal
         open={isCustomerLookupOpen}
         title="ค้นหาลูกค้า"
@@ -258,10 +350,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           { key: 'full_name', label: 'ชื่อ-นามสกุล', width: '40%' },
           { key: 'phone_number_1', label: 'เบอร์โทร', width: '40%' },
         ]}
-        data={customers.map(c => ({
+        data={customers?.map(c => ({
           ...c, 
           full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`
-        }))}
+        })) || []}
         onSelect={(row) => {
           setFormData(prev => ({
             ...prev,
@@ -274,14 +366,14 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         }}
         onClose={() => setIsCustomerLookupOpen(false)}
       />
-    <LookupModal
+      <LookupModal
         open={isBranchLookupOpen}
         title="เลือกสาขา"
         columns={[
           { key: 'branch_code', label: 'รหัสสาขา' },
           { key: 'branch_name', label: 'ชื่อสาขา' },
         ]}
-        data={branches.map((b: any) => ({ ...b, branch_code: b.branch_code ?? `BR-${b.branch_id}` }))}
+        data={branches?.map((b: any) => ({ ...b, branch_code: b.branch_code ?? `BR-${b.branch_id}` })) || []}
         onSelect={(row) => {
           setFormData(prev => ({ ...prev, branch_name: row.branch_name }));
           setIsBranchLookupOpen(false);
@@ -293,7 +385,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         open={isBrandLookupOpen}
         title="เลือกยี่ห้อ"
         columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ชื่อยี่ห้อ' }]}
-        data={brands}
+        data={brands || []}
         onSelect={(row) => {
           setFormData(prev => ({ ...prev, brand: row.brand_name }));
           setIsBrandLookupOpen(false);
@@ -305,7 +397,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         open={isModelLookupOpen}
         title="เลือกรุ่น"
         columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]}
-        data={models}
+        data={models || []}
         onSelect={(row) => {
           setFormData(prev => ({ ...prev, model: row.model_name }));
           setIsModelLookupOpen(false);
@@ -317,7 +409,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         open={isTypeLookupOpen}
         title="เลือกแบบ"
         columns={[{ key: 'style_code', label: 'รหัส' }, { key: 'style_name', label: 'ชื่อแบบ' }]}
-        data={styles}
+        data={styles || []}
         onSelect={(row) => {
           setFormData(prev => ({ ...prev, type: row.style_name }));
           setIsTypeLookupOpen(false);
@@ -329,7 +421,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         open={isColorLookupOpen}
         title="เลือกสี"
         columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
-        data={colors}
+        data={colors || []}
         onSelect={(row) => {
           setFormData(prev => ({ ...prev, color: row.color_name }));
           setIsColorLookupOpen(false);
@@ -341,13 +433,13 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         open={isSizeLookupOpen}
         title="เลือกขนาด"
         columns={[{ key: 'size_code', label: 'รหัส' }, { key: 'size_name', label: 'ขนาด' }]}
-        data={sizes}
+        data={sizes || []}
         onSelect={(row) => {
           setFormData(prev => ({ ...prev, size: row.size_name }));
           setIsSizeLookupOpen(false);
         }}
         onClose={() => setIsSizeLookupOpen(false)}
       />
-    </div>
+    </StepFormLayout>
   );
 };

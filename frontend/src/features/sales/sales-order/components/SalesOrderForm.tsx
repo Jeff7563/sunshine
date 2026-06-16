@@ -1,7 +1,7 @@
 import React from 'react';
-import { TbReceipt2, TbUser, TbActivity, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbSearch } from 'react-icons/tb';
-import { StickyFormHeader } from '@/components/layout';
-import { LineTabs } from '@/components/navigation';
+import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht } from 'react-icons/tb';
+import { StickyFormHeader } from '@/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { InquiryButton } from '@/components/forms';
 
 import { CustomerTab } from './SalesOrder/tabs/CustomerTab';
@@ -20,8 +20,43 @@ export const SalesOrderForm = ({
   setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
 }: any) => {
 
+  const tabs = [
+    { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
+    { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
+    { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
+    { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
+    { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 }
+  ];
+
+  const tools = (
+    <div className="flex items-center">
+      <InquiryButton
+        title="สอบถามใบขายสด (Sales Inquiry)"
+        columns={[
+          { key: 'saleDocumentNo', label: 'เลขที่เอกสาร', width: '180px' },
+          { key: 'contract_date_display', label: 'วันทำสัญญา', width: '140px' },
+          { key: 'full_name', label: 'ชื่อลูกค้า' },
+          { key: 'productCode', label: 'รหัสสินค้า' },
+        ]}
+        data={inquiryRows}
+        selectedRowId={selectedOrderId}
+        selectOnRowClick
+        onSelect={(row) => handleEdit(row.id as number)}
+        customTrigger={(onClick) => (
+          <button
+            type="button"
+            onClick={onClick}
+            className="flex items-center gap-2 h-10 px-4 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all text-xs font-semibold text-zinc-700 cursor-pointer"
+          >
+            สอบถามใบขายสด
+          </button>
+        )}
+      />
+    </div>
+  );
+
   return (
-    <div>
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกการขายสด"
@@ -35,89 +70,57 @@ export const SalesOrderForm = ({
           docNo={formData.saleDocumentNo || '--'}
           docLabel="Document No."
           isNew={!editingId}
-          leftActions={
-            <InquiryButton
-              title="สอบถามใบขายสด (Sales Inquiry)"
-              columns={[
-                { key: 'saleDocumentNo', label: 'เลขที่เอกสาร', width: '180px' },
-                { key: 'contract_date_display', label: 'วันทำสัญญา', width: '140px' },
-                { key: 'full_name', label: 'ชื่อลูกค้า' },
-                { key: 'productCode', label: 'รหัสสินค้า' },
-              ]}
-              data={inquiryRows}
-              selectedRowId={selectedOrderId}
-              selectOnRowClick
-              onSelect={(row) => handleEdit(row.id as number)}
-              customTrigger={(onClick) => (
-                <button
-                  type="button"
-                  onClick={onClick}
-                  className="px-4 py-2 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                >
-                  <TbSearch size={14} />
-                  สอบถาม
-                </button>
-              )}
-            />
-          }
+          leftActions={null}
         />
 
         <LineTabs
-          tabs={[
-            { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
-            { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
-            { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
-            { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
-            { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 },
-          ]}
+          tabs={tabs}
           activeTab={activeTab}
-          onChange={(id) => setActiveTab(id as any)}
-          rightContent={
-            <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-              {editingId ? `Edit / ${formData.saleDocumentNo}` : 'New Transaction'}
-            </span>
-          }
+          onChange={setActiveTab}
+          rightContent={tools}
         />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {activeTab === 'customer' && (
-            <CustomerTab
-              formData={formData} setField={setField} activeBranches={activeBranches} 
-              setModal={setModal} hasCustomer={hasCustomer}
-              setCustomerDetailOpen={setCustomerDetailOpen} setChassisDetailOpen={setChassisDetailOpen} 
-              navigate={navigate}
-            />
-          )}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+            {activeTab === 'customer' && (
+              <CustomerTab
+                formData={formData} setField={setField} activeBranches={activeBranches} 
+                setModal={setModal} hasCustomer={hasCustomer}
+                setCustomerDetailOpen={setCustomerDetailOpen} setChassisDetailOpen={setChassisDetailOpen} 
+                navigate={navigate}
+              />
+            )}
 
-          {activeTab === 'accessories' && (
-            <AccessoriesTab
-              formData={formData} setField={setField}
-              accessories={accessories} newAcc={newAcc} setNewAcc={setNewAcc}
-              addAccessory={addAccessory} removeAccessory={removeAccessory}
-              accessoryTotal={accessoryTotal} giftTotal={giftTotal} giftVat={giftVat} 
-              nonGiftTotal={nonGiftTotal} paidOnBehalf={paidOnBehalf} totalWithGift={totalWithGift}
-            />
-          )}
+            {activeTab === 'accessories' && (
+              <AccessoriesTab
+                formData={formData} setField={setField}
+                accessories={accessories} newAcc={newAcc} setNewAcc={setNewAcc}
+                addAccessory={addAccessory} removeAccessory={removeAccessory}
+                accessoryTotal={accessoryTotal} giftTotal={giftTotal} giftVat={giftVat} 
+                nonGiftTotal={nonGiftTotal} paidOnBehalf={paidOnBehalf} totalWithGift={totalWithGift}
+              />
+            )}
 
-          {activeTab === 'pricing' && (
-            <PricingTab
-              formData={formData} setField={setField} setModal={setModal}
-              accessoryTotal={accessoryTotal} setPricingDetailOpen={setPricingDetailOpen}
-            />
-          )}
+            {activeTab === 'pricing' && (
+              <PricingTab
+                formData={formData} setField={setField} setModal={setModal}
+                accessoryTotal={accessoryTotal} setPricingDetailOpen={setPricingDetailOpen}
+              />
+            )}
 
-          {activeTab === 'insurance' && (
-            <InsuranceTab
-              formData={formData} setField={setField}
-            />
-          )}
+            {activeTab === 'insurance' && (
+              <InsuranceTab
+                formData={formData} setField={setField}
+              />
+            )}
 
-          {activeTab === 'payment' && (
-            <PaymentTab
-              formData={formData} setField={setField} 
-              paymentItems={paymentItems} setCashPaymentRowIdx={setCashPaymentRowIdx} setCashPaymentOpen={setCashPaymentOpen}
-            />
-          )}
+            {activeTab === 'payment' && (
+              <PaymentTab
+                formData={formData} setField={setField} 
+                paymentItems={paymentItems} setCashPaymentRowIdx={setCashPaymentRowIdx} setCashPaymentOpen={setCashPaymentOpen}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

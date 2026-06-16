@@ -26,6 +26,19 @@ export const SalesAgentForm = ({
     { id: 'notes',    label: 'บันทึกเพิ่มเติม', icon: TbFileText },
   ];
 
+  const header = (
+    <StickyFormHeader
+      title="บันทึกการขายส่งเอเย่นต์"
+      icon={TbReceipt2}
+      onBack={() => setIsFormOpen(false)}
+      onSave={handleSave}
+      onInquiry={() => {}}
+      docNo={formData.saleDocumentNo || '--'}
+      docLabel="เลขที่เอกสาร"
+      saveLabel="บันทึกข้อมูล"
+    />
+  );
+
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <ActionSpeedDial
@@ -33,47 +46,40 @@ export const SalesAgentForm = ({
         onAction={(action) => {
         }}
       />
-      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
-        <StickyFormHeader
-          title="บันทึกการขายส่งเอเยนต์"
-          icon={TbReceipt2}
-          onBack={() => setIsFormOpen(false)}
-          onSave={handleSave}
-          onInquiry={() => {}}
-          docNo={formData.saleDocumentNo || '--'}
-          docLabel="เลขที่เอกสาร"
-          saveLabel="บันทึกข้อมูล"
-        />
-
+      
+      <div className="flex flex-col h-full bg-white">
+        {header}
+        
         <LineTabs
           tabs={tabs}
           activeTab={activeTab}
-          onChange={setActiveTab}
+          onChange={(id) => setActiveTab(id as any)}
         />
 
-        {/* Content */}
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {activeTab === 'customer' && (
-            <div className="animate-in fade-in duration-300">
-              <CustomerTab formData={formData} setField={setField} setModalOpen={setModalOpen} activeBranches={activeBranches} />
-            </div>
-          )}
-          {activeTab === 'payment' && (
-            <div className="animate-in fade-in duration-300">
-              <PaymentTab
-                formData={formData} setField={setField} setModalOpen={setModalOpen}
-                paymentItems={paymentItems} importExcelRef={importExcelRef}
-                handleExcelImportChange={handleExcelImportChange}
-                updatePaymentItem={updatePaymentItem} removePaymentItem={removePaymentItem}
-                calculateItemTotals={calculateItemTotals}
-              />
-            </div>
-          )}
-          {activeTab === 'notes' && (
-            <div className="animate-in fade-in duration-300">
-              <NotesTab formData={formData} setField={setField} setModalOpen={setModalOpen} />
-            </div>
-          )}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+            {activeTab === 'customer' && (
+              <div className="animate-in fade-in duration-300">
+                <CustomerTab formData={formData} setField={setField} setModalOpen={setModalOpen} activeBranches={activeBranches} />
+              </div>
+            )}
+            {activeTab === 'payment' && (
+              <div className="animate-in fade-in duration-300">
+                <PaymentTab
+                  formData={formData} setField={setField} setModalOpen={setModalOpen}
+                  paymentItems={paymentItems} importExcelRef={importExcelRef}
+                  handleExcelImportChange={handleExcelImportChange}
+                  updatePaymentItem={updatePaymentItem} removePaymentItem={removePaymentItem}
+                  calculateItemTotals={calculateItemTotals}
+                />
+              </div>
+            )}
+            {activeTab === 'notes' && (
+              <div className="animate-in fade-in duration-300">
+                <NotesTab formData={formData} setField={setField} setModalOpen={setModalOpen} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -90,3 +96,4 @@ export const SalesAgentForm = ({
     </div>
   );
 };
+

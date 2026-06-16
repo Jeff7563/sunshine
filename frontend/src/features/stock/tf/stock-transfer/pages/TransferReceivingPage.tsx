@@ -5,13 +5,16 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 
-import { DashboardMainTable } from '@/components/data-display';
 import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable } from '@/components';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -55,20 +58,49 @@ const TransferReceivingPage = () => {
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
+  const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
 
   const {
-    formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset
+    formData, setFormData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false
   });
 
-  const handleNew = () => {
-    confirmReset(() => {
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+  const handleNew = (isQuickAction = false) => {
+    const startNew = () => {
       resetForm();
       setVehicles([]);
       setActiveTab('header');
-    });
+      setIsTransactionActive(true);
+    };
+
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          resetForm();
+          setVehicles([]);
+          setActiveTab('header');
+          setIsTransactionActive(false);
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: Boolean(formData.transfer_no),
+    onConfirmLeave: () => {
+      resetForm();
+      setVehicles([]);
+      setActiveTab('header');
+    },
+    backUrl: '/stock/transfer'
+  });
 
   const handleSubmit = async () => {
     if (!formData.transfer_no || !formData.receive_date) {
@@ -214,13 +246,42 @@ const TransferReceivingPage = () => {
     }
   ];
 
+  const filteredVehicles = useMemo(() => {
+    let result = vehicles;
+    if (vehicleFilters.searchTerm) {
+      const term = vehicleFilters.searchTerm.toLowerCase();
+      result = result.filter(v => 
+        v.brand?.toLowerCase().includes(term) || 
+        v.model_desc?.toLowerCase().includes(term) ||
+        v.chassis_no?.toLowerCase().includes(term) ||
+        v.engine_no?.toLowerCase().includes(term)
+      );
+    }
+    if (vehicleFilters.numericFilters) {
+      Object.entries(vehicleFilters.numericFilters).forEach(([key, filter]) => {
+        result = result.filter(v => {
+          let val = 0;
+          if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
+          else if (key === 'year') val = (v as any).manufacture_year ? Number((v as any).manufacture_year) : 0;
+
+          if (filter.operator === 'gt') return val > filter.value;
+          if (filter.operator === 'lt') return val < filter.value;
+          if (filter.operator === 'eq') return val === filter.value;
+          return true;
+        });
+      });
+    }
+    return result;
+  }, [vehicles, vehicleFilters]);
+
   return (
     <StepFormLayout
       header={
         <StickyFormHeader
           title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
-          onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
-          onNew={handleNew}
+          onBack={handleGoBack} onSave={handleSubmit}
+          onNew={() => handleNew(false)}
+          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           saveLabel="บันทึกรับรถโอน"
@@ -275,7 +336,13 @@ const TransferReceivingPage = () => {
         </button>
       }
     >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+      <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 overflow-hidden">
+        {(!isTransactionActive) && (
+           <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างเอกสาร')}
+           />
+        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'header' ? (
@@ -293,14 +360,28 @@ const TransferReceivingPage = () => {
               activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
               />
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
-              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <SectionTitle as="h3" className="text-slate-800 font-bold text-base tracking-wide">รายการสินค้าที่ตรวจสอบและรับเข้า</SectionTitle>
-              </div>
-              <DataGrid
-                columns={vehiclesColumns}
-                data={vehicles}
+            <div className="flex flex-col gap-4">
+              <FilterPanel 
+                filters={vehicleFilters as SalesDashboardFilters}
+                onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+                onReset={() => setVehicleFilters({})}
+                searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+                hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+                numericFilterConfig={[
+                  { key: 'cc', label: 'CC' },
+                  { key: 'year', label: 'ปีผลิต' },
+                ]}
               />
+              <DashboardMainTable
+              title="รายการสินค้าที่ตรวจสอบและรับเข้า"
+              icon={TbFileDescription}
+              isWhiteHeader={true}
+              columns={vehiclesColumns}
+              data={filteredVehicles}
+              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
+              emptyMessage="ไม่มีรายการรถ"
+              containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+            />
             </div>
           )}
         </div>

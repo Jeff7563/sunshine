@@ -38,7 +38,7 @@ const StockDashboardPage = () => {
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
           <div>
-            <SectionTitle as="h1" className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+            <SectionTitle as="h1" className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
               <BodyText as="span" className="p-1.5 bg-primary-100 text-primary-600 rounded-lg">
                 <TbBuildingWarehouse size={22} />
               </BodyText>

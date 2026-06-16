@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { FaListUl } from 'react-icons/fa6';
 import { 
-  TbHistory, 
-  TbSearch, 
-  TbArrowsTransferDown, 
-  TbBuildingWarehouse, 
-  TbUserCircle,
+  TbHistory,
+  TbSearch,
+  TbTruckDelivery,
+  TbBuildingWarehouse,
+  TbFileDescription,
+  TbListSearch,
   TbEye,
   TbEyeOff,
   TbEngine,
@@ -19,9 +20,11 @@ import {
   TbInfoCircle,
   TbListDetails,
   TbTimeline,
-  TbFilter
+  TbFilter,
+  TbArrowsTransferDown,
+  TbUserCircle
 } from 'react-icons/tb';
-import { LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
+import { DashboardMainTable, type ColumnDefinition, LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
@@ -985,74 +988,59 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   })()}
 
                   {/* Table */}
-                  <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200">
-                          <th className="px-5 py-3.5 border-r border-slate-200">
-                            <BodyText className="text-xs font-semibold text-gray-655 uppercase tracking-wider">วันที่โอน</BodyText>
-                          </th>
-                          <th className="px-5 py-3.5 border-r border-slate-200">
-                            <BodyText className="text-xs font-semibold text-gray-655 uppercase tracking-wider">เลขที่เอกสาร</BodyText>
-                          </th>
-                          <th className="px-5 py-3.5 border-r border-slate-200">
-                            <BodyText className="text-xs font-semibold text-gray-655 uppercase tracking-wider">ประเภทการโอน</BodyText>
-                          </th>
-                          <th className="px-5 py-3.5 border-r border-slate-200">
-                            <BodyText className="text-xs font-semibold text-gray-655 uppercase tracking-wider">ต้นทาง</BodyText>
-                          </th>
-                          <th className="px-5 py-3.5 border-r border-slate-200">
-                            <BodyText className="text-xs font-semibold text-gray-655 uppercase tracking-wider">ปลายทาง</BodyText>
-                          </th>
-                          <th className="px-5 py-3.5">
-                            <BodyText className="text-xs font-semibold text-gray-655 uppercase tracking-wider">ผู้ทำรายการ</BodyText>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white">
-                        {filteredHistory.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} className="px-5 py-8 text-center">
-                              <BodyText className="text-sm text-gray-400 italic">
-                                {transferHistory.length === 0 
-                                  ? 'ไม่มีประวัติการโอนย้ายสำหรับรถคันนี้' 
-                                  : 'ไม่พบประวัติการโอนย้ายที่ตรงกับตัวกรอง'}
-                              </BodyText>
-                            </td>
-                          </tr>
-                        ) : (
-                          filteredHistory.map((item, idx) => (
-                            <tr key={idx} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-colors">
-                              <td className="px-5 py-3.5 border-r border-slate-100">
-                                <BodyText className="text-sm font-medium text-gray-700">{item.transfer_date}</BodyText>
-                              </td>
-                              <td className="px-5 py-3.5 border-r border-slate-100">
-                                <BodyText className="text-sm font-semibold text-gray-800">{item.transfer_no}</BodyText>
-                              </td>
-                              <td className="px-5 py-3.5 border-r border-slate-100">
-                                <BodyText as="span" className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase border ${
-                                  item.type === 'branch' 
-                                    ? 'bg-blue-50 text-blue-600 border-blue-100' 
-                                    : 'bg-purple-50 text-purple-600 border-purple-100'
-                                }`}>
-                                  {item.type === 'branch' ? 'โอนต่างสาขา' : 'โอนย้ายคลัง'}
-                                </BodyText>
-                              </td>
-                              <td className="px-5 py-3.5 border-r border-slate-100">
-                                <BodyText className="text-sm font-medium text-gray-600">{item.from}</BodyText>
-                              </td>
-                              <td className="px-5 py-3.5 border-r border-slate-100">
-                                <BodyText className="text-sm font-semibold text-gray-800">{item.to}</BodyText>
-                              </td>
-                              <td className="px-5 py-3.5">
-                                <BodyText className="text-sm font-normal text-gray-400 italic">{item.user}</BodyText>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                  <DashboardMainTable
+                    title="ประวัติการโอนย้าย (Transfer History)"
+                    icon={TbHistory}
+                    isWhiteHeader={true}
+                    columns={[
+                      {
+                        id: 'transfer_date',
+                        header: 'วันที่โอน',
+                        accessor: (item) => <BodyText className="text-sm font-medium text-gray-700">{item.transfer_date}</BodyText>
+                      },
+                      {
+                        id: 'transfer_no',
+                        header: 'เลขที่เอกสาร',
+                        accessor: (item) => <BodyText className="text-sm font-semibold text-gray-800">{item.transfer_no}</BodyText>
+                      },
+                      {
+                        id: 'type',
+                        header: 'ประเภทการโอน',
+                        accessor: (item) => (
+                          <BodyText as="span" className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase border ${
+                            item.type === 'branch' 
+                              ? 'bg-blue-50 text-blue-600 border-blue-100' 
+                              : 'bg-purple-50 text-purple-600 border-purple-100'
+                          }`}>
+                            {item.type === 'branch' ? 'โอนต่างสาขา' : 'โอนย้ายคลัง'}
+                          </BodyText>
+                        )
+                      },
+                      {
+                        id: 'from',
+                        header: 'ต้นทาง',
+                        accessor: (item) => <BodyText className="text-sm font-medium text-gray-600">{item.from}</BodyText>
+                      },
+                      {
+                        id: 'to',
+                        header: 'ปลายทาง',
+                        accessor: (item) => <BodyText className="text-sm font-semibold text-gray-800">{item.to}</BodyText>
+                      },
+                      {
+                        id: 'user',
+                        header: 'ผู้ทำรายการ',
+                        accessor: (item) => <BodyText className="text-sm font-normal text-gray-400 italic">{item.user}</BodyText>
+                      }
+                    ]}
+                    data={filteredHistory}
+                    keyExtractor={(item, index) => String(index)}
+                    emptyMessage={
+                      transferHistory.length === 0 
+                        ? 'ไม่มีประวัติการโอนย้ายสำหรับรถคันนี้' 
+                        : 'ไม่พบประวัติการโอนย้ายที่ตรงกับตัวกรอง'
+                    }
+                    containerClassName="border border-slate-200 rounded-xl shadow-sm bg-white"
+                  />
                 </div>
               )}
 

@@ -10,7 +10,7 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import type { Account } from '@/features/auth/types';
@@ -28,7 +28,7 @@ const ReportInventoryExcelPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
-  const { brands, models, colors } = useMotorcycleCategories();
+  const { brands, models, colors } = useSetupProduct();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
@@ -60,7 +60,7 @@ const ReportInventoryExcelPage = () => {
   }))).filter((v: InventoryExcelItem) => {
     if (filters.date_as_of && v.receive_date > filters.date_as_of) return false;
     if (filters.brand_name && !v.brand?.toLowerCase().includes(filters.brand_name.toLowerCase())) return false;
-    if (filters.model_name && !v.model_desc.toLowerCase().includes(filters.model_name.toLowerCase())) return false;
+    if (filters.model_name && !v.model_desc?.toLowerCase().includes(filters.model_name.toLowerCase())) return false;
     if (filters.color && !v.color?.toLowerCase().includes(filters.color_name.toLowerCase())) return false;
     if (filters.engine_size_min && Number.parseFloat(filters.engine_size_min) > 0) {
       const sizeMatch = v.model_desc?.match(/\d+/);

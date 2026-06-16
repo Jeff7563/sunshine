@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip, TbFileDescription } from 'react-icons/tb';
+import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip } from 'react-icons/tb';
 import { StickyFormHeader } from '@/components/layout';
-import { LineTabs } from '@/components/navigation';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { Button } from '@/components';
 import { TopSection } from './TopSection';
 import { OccupationTab } from './tabs/OccupationTab';
@@ -30,8 +30,18 @@ export const CreditRequestForm = ({
 
   const currentTab = activeTab || 'occupation';
 
+  const tabs = [
+    { id: 'occupation', label: 'อาชีพ', icon: TbBriefcase },
+    { id: 'address', label: 'ที่อยู่', icon: TbMapPin },
+    { id: 'contact', label: 'ช่องทางติดต่อ', icon: TbAddressBook },
+    { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
+    { id: 'accessories', label: 'ของแถม', icon: TbGift },
+    { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUser },
+    { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
+  ];
+
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title={title}
@@ -45,7 +55,7 @@ export const CreditRequestForm = ({
             <div className="flex gap-3 items-center w-full justify-between">
               <Button variant="outline" onClick={() => setViewMode('dashboard')}>ยกเลิก</Button>
               <div className="flex gap-3">
-                <Button variant="primary" icon={FaFloppyDisk}>
+                <Button variant="primary" icon={FaFloppyDisk} onClick={() => alert('บันทึกข้อมูลสำเร็จ!')}>
                   บันทึกข้อมูล
                 </Button>
               </div>
@@ -54,29 +64,23 @@ export const CreditRequestForm = ({
         />
 
         <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} isHirePurchase={isHirePurchase} isFinance={isFinance} />
-
+        
         <LineTabs
-          tabs={[
-            { id: 'occupation', label: 'อาชีพ', icon: TbBriefcase },
-            { id: 'address', label: 'ที่อยู่', icon: TbMapPin },
-            { id: 'contact', label: 'ช่องทางติดต่อ', icon: TbAddressBook },
-            { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
-            { id: 'accessories', label: 'ของแถม', icon: TbGift },
-            { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUser },
-            { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
-          ]}
+          tabs={tabs}
           activeTab={currentTab}
           onChange={(id) => setActiveTab(id as any)}
         />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {currentTab === 'occupation' && <OccupationTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          {currentTab === 'address' && <AddressTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          { currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} /> }
-          {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+            {currentTab === 'occupation' && <OccupationTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+            {currentTab === 'address' && <AddressTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+            {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+            {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+            {currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+            {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+            {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          </div>
         </div>
       </div>
 

@@ -10,6 +10,7 @@ import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 
 import type { ColumnDefinition  } from '@/components';
 import { VoidModal } from '@/features/stock/components';
@@ -42,7 +43,7 @@ const formatMetaDate = (dateStr?: string) => {
   } catch { return dateStr; }
 };
 
-const getColumns = (branches: any[], warehouses: any[], activeTab: string): ColumnDefinition<any>[] => [
+const getColumns = (branches: any[], warehouses: any[]): ColumnDefinition<any>[] => [
   {
     header: 'เลขที่ใบโอนย้าย',
     render: (item) => <BodyText as="span" className="font-medium text-primary-600 tracking-tight text-sm">{item.transfer_no}</BodyText>
@@ -238,6 +239,7 @@ const TransferApprovalPage = () => {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
   const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
 
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
   const [searchTerm, setSearchTerm] = useState('');
@@ -324,7 +326,7 @@ const TransferApprovalPage = () => {
 
     if (!confirmResult.isConfirmed) return;
 
-    approveItem(formData.id, vehicles);
+    approveItem(formData.id, userName, vehicles);
     Alert.success('อนุมัติสำเร็จ');
     setViewMode('list');
   };
@@ -342,12 +344,40 @@ const TransferApprovalPage = () => {
     {
       id: 'approve',
       title: 'ตรวจสอบและอนุมัติ',
-      subtitle: formData.transfer_no || 'กรุณาเลือกรายการก่อน',
+          subtitle: formData.transfer_no || 'กรุณาเลือกรายการก่อน',
       isActive: viewMode === 'form',
       disabled: !formData.id,
       onClick: () => { if (formData.id) setViewMode('form') }
     }
   ];
+
+  const filteredVehicles = React.useMemo(() => {
+    let result = vehicles;
+    if (vehicleFilters.searchTerm) {
+      const term = vehicleFilters.searchTerm.toLowerCase();
+      result = result.filter(v => 
+        v.brand?.toLowerCase().includes(term) || 
+        v.model_desc?.toLowerCase().includes(term) ||
+        v.chassis_no?.toLowerCase().includes(term) ||
+        v.engine_no?.toLowerCase().includes(term)
+      );
+    }
+    if (vehicleFilters.numericFilters) {
+      Object.entries(vehicleFilters.numericFilters).forEach(([key, filter]) => {
+        result = result.filter(v => {
+          let val = 0;
+          if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
+          else if (key === 'year') val = v.manufacture_year ? Number(v.manufacture_year) : 0;
+
+          if (filter.operator === 'gt') return val > filter.value;
+          if (filter.operator === 'lt') return val < filter.value;
+          if (filter.operator === 'eq') return val === filter.value;
+          return true;
+        });
+      });
+    }
+    return result;
+  }, [vehicles, vehicleFilters]);
 
   return (
     <StepFormLayout
@@ -432,7 +462,7 @@ const TransferApprovalPage = () => {
 
           <div className="flex flex-col gap-4">
             <FilterPanel
-              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter, openForSale: 'all' }}
+              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter as any, openForSale: 'all' }}
               onChange={(c) => { if (c.searchTerm !== undefined) setSearchTerm(c.searchTerm); if (c.status !== undefined) setStatusFilter(c.status); if (c.dateFrom !== undefined) setDateFrom(c.dateFrom); if (c.dateTo !== undefined) setDateTo(c.dateTo); }}
               onReset={() => { setSearchTerm(''); setStatusFilter('all'); setDateFrom(''); setDateTo(''); }}
               hideSource={true}
@@ -455,7 +485,7 @@ const TransferApprovalPage = () => {
                 subtitle={`Total: ${statusFilter === 'all' ? savedItems.length + 1 : statusFilter === 'pending' ? pendingApprovals.length : historyApprovals.length} Documents`}
                 icon={TbClipboardList}
                 isWhiteHeader={true}
-                columns={getColumns(branches, warehouses, 'all')}
+                columns={getColumns(branches, warehouses)}
                 data={(statusFilter === 'all' ? [...pendingApprovals, ...historyApprovals] : statusFilter === 'pending' ? pendingApprovals : historyApprovals.filter(i => statusFilter === 'approved' ? i.status === 'approved' : i.status === 'cancelled')).filter(i => {
                   const matchSearch = i.transfer_no.toLowerCase().includes(searchTerm.toLowerCase());
                   const matchDateFrom = dateFrom ? i.transfer_date >= dateFrom : true;
@@ -483,19 +513,33 @@ const TransferApprovalPage = () => {
 
           <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
-          <div className="mt-8">
-            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
-              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <SectionTitle as="h3" className="text-slate-800 font-bold tracking-wide">รายการรถที่โอนย้ายในเอกสารฉบับนี้</SectionTitle>
+          <div className="mt-8 flex flex-col gap-4">
+            <FilterPanel 
+              filters={vehicleFilters as SalesDashboardFilters}
+              onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+              onReset={() => setVehicleFilters({})}
+              searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+              hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+              numericFilterConfig={[
+                { key: 'cc', label: 'CC' },
+                { key: 'year', label: 'ปีผลิต' },
+              ]}
+            />
+            <DashboardMainTable
+              title="รายการรถที่โอนย้ายในเอกสารฉบับนี้"
+              icon={TbClipboardList}
+              isWhiteHeader={true}
+              columns={getVehiclesColumns(formData, vehicles, setVehicles)}
+              data={filteredVehicles}
+              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
+              emptyMessage="ไม่มีรายการรถ"
+              containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+              headerActions={
                 <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
                   <BodyText className="text-[11px] font-medium text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
                 </div>
-              </div>
-              <DataGrid
-                columns={getVehiclesColumns(formData, vehicles, setVehicles)}
-                data={vehicles}
-              />
-            </div>
+              }
+            />
           </div>
         </div>
       )}

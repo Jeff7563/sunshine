@@ -2,7 +2,7 @@
 
 // Generic CRUD Hook สำหรับหน้า setup ทั้งหมดใน parameters โดยรวม logic ที่ซ้ำกันทุกหน้าไว้ในที่เดียว (ถ้ามีการเชื่อม API จริงๆ หน้านี้ก็ไม่จำเป็นต้องใช้)
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '../../../../../utils/sweetalert';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { usePagination } from '../../../../../shared';
@@ -34,6 +34,8 @@ interface UseSetupCrudOptions<T extends object, F extends object> {
   onSave?: (form: F, id: number | null) => Promise<void> | void;
   /** Callback เมื่อลบข้อมูล (ถ้าส่งมาจะรอให้ API เสร็จ) */
   onDelete?: (id: number) => Promise<void> | void;
+  /** storage key to persist to localStorage (mock DB) */
+  storageKey?: string;
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
@@ -51,9 +53,33 @@ export function useSetupCrud<T extends object, F extends object>({
   idField = 'id' as keyof T,
   onSave,
   onDelete,
+  storageKey,
 }: UseSetupCrudOptions<T, F>) {
   const getId = (item: T): number => (item as Record<string, unknown>)[idField as string] as number;
-  const [items, setItems] = useState<T[]>(initialData);
+  const [items, setItems] = useState<T[]>(() => {
+    if (storageKey) {
+      const stored = localStorage.getItem(storageKey);
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored) as T[];
+          // Merge initial data to ensure new mock items appear
+          const storedIds = new Set(parsed.map(item => getId(item)));
+          const missingItems = initialData.filter(item => !storedIds.has(getId(item)));
+          return [...parsed, ...missingItems];
+        } catch (e) {
+          console.error(`Failed to parse localStorage for key: ${storageKey}`);
+        }
+      }
+    }
+    return initialData;
+  });
+
+  useEffect(() => {
+    if (storageKey) {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+    }
+  }, [items, storageKey]);
+
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState<F>(initialForm);

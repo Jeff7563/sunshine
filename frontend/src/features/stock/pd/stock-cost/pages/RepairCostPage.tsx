@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
@@ -84,8 +85,10 @@ const RepairCostPage = () => {
   const netTotal = useMemo(() => goodsValue + vatAmount, [goodsValue, vatAmount]);
 
   // === Handlers ===
+  const isTransactionActive = isFormOpen && Boolean(formData.chassis_no || editingId);
+
   const handleNewRepairEntry = (isQuickAction = false) => {
-    const reset = () => {
+    const startNew = () => {
       setFormData({ ...emptyRepairForm, job_no: `JOB-${Date.now().toString().slice(-6)}` });
       setPartList([]);
       setEditingId(null);
@@ -93,15 +96,28 @@ const RepairCostPage = () => {
       setActiveTab('info');
     };
 
-    if (isQuickAction) {
-      reset();
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          setIsFormOpen(false);
+          setEditingId(null);
+        }
+      });
       return;
     }
 
-    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
-      if (result.isConfirmed) reset();
-    });
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isFormOpen && Boolean(formData.chassis_no || editingId),
+    onConfirmLeave: () => {
+      setIsFormOpen(false);
+      setEditingId(null);
+    },
+    backUrl: null
+  });
 
   const handleEdit = (item: RepairCostItem) => {
     setEditingId(item.id);
@@ -133,12 +149,12 @@ const RepairCostPage = () => {
 
   return (
     <div className="h-full bg-gray-50/20 overflow-auto">
-      {isFormOpen ? (
         <div className="flex flex-col min-h-full bg-white relative">
           <StickyFormHeader
             title="บันทึกต้นทุนค่าซ่อมรถ" icon={TbTools}
-            onBack={() => setIsFormOpen(false)} onSave={handleSubmit}
+            onBack={handleGoBack}
             onNew={() => handleNewRepairEntry(false)}
+            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
             recorderName={formData.staff_id || userName || '-'}
             recordDate={formData.record_date || '-'}
             docNo={formData.job_no || '--'} docLabel="Job No." saveLabel="บันทึกข้อมูลงานซ่อม"
@@ -146,6 +162,13 @@ const RepairCostPage = () => {
               <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} />
             }
           />
+
+          {(!isTransactionActive && !editingId) && (
+             <div 
+                className="absolute inset-0 top-[145px] z-50 bg-white/30 cursor-pointer"
+                onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
+             />
+          )}
 
           <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
             <button onClick={() => setActiveTab('info')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'info' ? 'text-gray-950 border-primary-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
@@ -316,70 +339,6 @@ const RepairCostPage = () => {
             )}
           </div>
         </div>
-      ) : (
-        <div className="p-8 space-y-6 max-w-[1600px] mx-auto">
-          <PageHeader icon={TbTools} title="บันทึกต้นทุนค่าซ่อมรถ"
-            breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'บันทึกต้นทุน' }, { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true }]} />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <SummaryCard icon={TbFileDescription} label="งานซ่อมทั้งหมด" value={items.length} unit="รายการ" color="orange" />
-            <SummaryCard icon={TbTools} label="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} unit="รายการ" color="amber" />
-            <SummaryCard icon={TbCurrencyBaht} label="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} unit="รายการ" color="emerald" />
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm">
-            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลข JOB, เลขตัวถัง..." />
-            <div className="flex items-center gap-3">
-              <button onClick={() => handleNewRepairEntry(false)} className="px-6 py-3 border-2 border-primary-200 rounded-xl bg-primary-50 hover:bg-primary-100 text-sm font-bold text-primary-600 flex items-center gap-2 transition-all shadow-sm">
-                <FaPlus size={14} /> เริ่มรายการใหม่
-              </button>
-            </div>
-          </div>
-
-      <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/maintable">
-        <div className="bg-gray-950 px-10 py-6 border-b-2 border-primary-500 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-primary-500 shadow-inner"><TbTools size={20} /></div>
-            <SectionTitle as="h3" className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการงานซ่อมล่าสุดที่บันทึกเข้าสต็อก <BodyText as="span" className="text-gray-500 font-medium ml-2 opacity-60">Recent Repair Entries</BodyText></SectionTitle>
-          </div>
-          <div className="px-5 py-2 bg-primary-500/10 rounded-full border border-primary-500/20 backdrop-blur-md">
-            <BodyText as="span" className="text-[11px] text-primary-500 font-medium uppercase tracking-[0.2em]">Live Database</BodyText>
-          </div>
-        </div>
-        <div className="overflow-x-auto"><table className="w-full text-left">
-            <thead className="bg-gray-50/80 text-gray-400 text-[10px] uppercase tracking-[0.2em] font-bold border-b border-gray-100">
-              <tr>
-                <th className="px-8 py-5">เลขที่ JOB</th>
-                <th className="px-8 py-5">เลขตัวถัง / ทะเบียน</th>
-                <th className="px-8 py-5 text-center">วันที่บันทึก</th>
-                <th className="px-8 py-5 text-right">จำนวนเงินสุทธิ</th>
-                <th className="px-8 py-5 text-center">สถานะงาน</th>
-                <th className="px-8 py-5 w-20"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredItems.map(item => (
-                <tr key={item.id} className="hover:bg-primary-50/30 group text-sm border-b border-gray-50 last:border-0 transition-all">
-                  <td className="px-8 py-5 font-bold text-gray-950 tracking-tight">{item.job_no}</td>
-                  <td className="px-8 py-5">
-                    <div className="font-bold text-gray-800 leading-none mb-1.5 tracking-tight">{item.chassis_no}</div>
-                    <div className="inline-block px-2 py-0.5 bg-primary-50 text-primary-600 rounded-md text-[10px] font-bold border border-primary-100 uppercase tracking-widest">{item.license_plate}</div>
-                  </td>
-                  <td className="px-8 py-5 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.record_date}</td>
-                  <td className="px-8 py-5 text-right font-bold text-gray-900 tracking-tight text-[15px]">{item.net_total.toLocaleString()}</td>
-                  <td className="px-8 py-5 text-center">
-                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-medium uppercase tracking-wider border ${item.status === 'recorded' ? 'bg-primary-50 text-primary-600 border-primary-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
-                      {item.status === 'recorded' ? 'บันทึกแล้ว' : 'รอบันทึก'}
-                    </BodyText>
-                  </td>
-                  <td className="px-8 py-5 text-right"><button onClick={() => handleEdit(item)} className="p-2.5 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-primary-500 hover:bg-primary-50 rounded-xl transition-all  border border-transparent hover:border-primary-100"><TbFileDescription size={20} /></button></td>
-                </tr>
-              ))}
-            </tbody>
-        </table></div>
-      </div>
-      </div>
-      )}
 
       <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={uiVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />

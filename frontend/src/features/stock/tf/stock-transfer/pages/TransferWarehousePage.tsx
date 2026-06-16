@@ -3,6 +3,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbBuildingWarehouse, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -17,7 +18,7 @@ import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../typ
 
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -85,7 +86,7 @@ const TransferWarehousePage = () => {
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
 
   const {
-    formData, modals, setModal, handleInputChange, resetForm, confirmReset
+    formData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false, staff: false
   });
@@ -117,25 +118,44 @@ const TransferWarehousePage = () => {
     }
   }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
 
-  // Sequential ID logic — ใช้ระบบกลาง useDocumentGenerator
-  useEffect(() => {
-    if (!formData.transfer_no) {
-      const fromBranch = (branches || []).find(b => b.id === formData.from_branch_id);
-      const branchCode = fromBranch?.branch_code || 'B01';
-      const newId = generateDocumentNumber('TRW', branchCode);
-      handleInputChange('transfer_no', newId);
-    }
-  }, [formData.transfer_no, formData.from_branch_id, branches, generateDocumentNumber, handleInputChange]);
+  const isTransactionActive = Boolean(formData.transfer_no);
 
   const handleNew = (isQuickAction = false) => {
-    const reset = () => {
-      resetForm({ ...emptyForm });
+    const startNew = () => {
+      const defaultBranchId = formData.from_branch_id || account?.branch_id || (branches || [])[0]?.id;
+      const fromBranch = (branches || []).find((b: BranchItem) => b.id === defaultBranchId);
+      const branchCode = fromBranch?.branch_code || account?.branch_code || 'B01';
+      const newId = generateDocumentNumber('TRW', branchCode);
+      
+      resetForm({ ...emptyForm, transfer_no: newId, from_branch_id: defaultBranchId || 0 });
       resetSelection([]);
       setActiveTab('header');
     };
-    if (isQuickAction) reset();
-    else confirmReset(reset);
+
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
+        if (r.isConfirmed) {
+          resetForm({ ...emptyForm });
+          resetSelection([]);
+          setActiveTab('header');
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: Boolean(formData.transfer_no),
+    onConfirmLeave: () => {
+      resetForm({ ...emptyForm });
+      resetSelection([]);
+      setActiveTab('header');
+    },
+    backUrl: '/stock/transfer'
+  });
 
   const handleSubmit = async () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.from_warehouse_id || !formData.to_warehouse_id) {
@@ -199,9 +219,12 @@ const TransferWarehousePage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader
-          title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" icon={TbBuildingWarehouse}
-          onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
+          title="โอนย้ายคลังภายใน"
+          icon={TbBuildingWarehouse}
+          onBack={handleGoBack}
+          onSave={() => handleSubmit()}
           onNew={() => handleNew(false)}
+          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'} docLabel="เลขที่เอกสาร" saveLabel="บันทึกข้อมูล"
@@ -231,7 +254,13 @@ const TransferWarehousePage = () => {
         </button>
       }
     >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+      <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 overflow-hidden">
+        {(!isTransactionActive) && (
+           <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างเอกสาร')}
+           />
+        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'header' ? (
