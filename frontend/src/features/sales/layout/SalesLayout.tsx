@@ -130,12 +130,6 @@ const salesMenuItems: SubNavbarItem[] = [
 
     { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '/sales/transaction' },
 
-  {
-    id: 'history',
-    label: 'ประวัติการขายทั้งหมด',
-    icon: TbHistory,
-    path: '/sales/all-history',
-  },
 
    {
   id: 'tools',

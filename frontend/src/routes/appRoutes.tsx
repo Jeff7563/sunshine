@@ -207,7 +207,7 @@ import VehicleSourcePage from '@/features/parameters/setup-product/product-vehic
 import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
-import AllHistoryPage from '@/features/sales/sales-all-history';
+
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
@@ -500,7 +500,7 @@ const AppRoutes = () => {
           <Route path="tools/dawnpay" element={<DawnpayPage />} />
           <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
           <Route path="tools/efrate" element={<EfratePage />} />
-          <Route path="all-history" element={<AllHistoryPage />} />
+
 
         </Route>
 
