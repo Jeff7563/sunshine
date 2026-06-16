@@ -87,7 +87,7 @@ export const SalesBookingForm = ({
         <StickyFormHeader
           title="บันทึกใบจอง"
           icon={TbReceipt}
-          onBack={handleGoBack}
+          onBack={() => setViewMode('dashboard')}
           onSave={handleSubmit}
           onNew={() => handleNew(true)}
           isNew={!editingId}
