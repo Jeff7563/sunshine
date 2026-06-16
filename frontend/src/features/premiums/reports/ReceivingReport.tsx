@@ -10,7 +10,7 @@ const INITIAL_RECEIVING_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', sup
 const RECEIVING_DATA_UI_ONLY: any[] = [];
 import ReceivingReportHeader from './components/ReceivingReportHeader';
 import ReceivingReportFilters from './components/ReceivingReportFilters';
-import ReceivingReportTable from './components/ReceivingReportTable';
+import ReceivingReportTable from './components/ReceivingReportTable';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 const ReceivingReport = () => {
@@ -19,27 +19,30 @@ const ReceivingReport = () => {
     const [showResult, setShowResult] = useState(false);
 
     return (
-        <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-6 py-6 animate-in fade-in duration-500">
-            <ReceivingReportHeader onProcess={() => setShowResult(true)} />
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                <ReceivingReportHeader onProcess={() => setShowResult(true)} />
 
-            <ReceivingReportFilters 
-                filters={filters}
-                setFilters={setFilters}
-            />
+                <ReceivingReportFilters 
+                    filters={filters}
+                    setFilters={setFilters}
+                />
 
-            {showResult ? (
-                <ReceivingReportTable data={RECEIVING_DATA_UI_ONLY} />
-            ) : (
-                <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
-                    <div className="max-w-md mx-auto space-y-6">
-                        <div className="w-24 h-24 bg-primary-50 rounded-[32px] flex items-center justify-center mx-auto text-primary-200 mb-4 animate-pulse">
-                            <TbTable size={48} />
+                {showResult ? (
+                    <ReceivingReportTable data={RECEIVING_DATA_UI_ONLY} />
+                ) : (
+                    <div className="mt-8 bg-white rounded-[2.5rem] border border-gray-100 p-16 text-center shadow-sm border-dashed">
+                        <div className="max-w-md mx-auto space-y-6">
+                            <div className="w-24 h-24 bg-primary-50 rounded-[32px] flex items-center justify-center mx-auto text-primary-200 mb-4 animate-pulse">
+                                <TbTable size={48} />
+                            </div>
+                            <SectionTitle as="h3" className="text-2xl font-bold text-gray-800">พร้อมประมวลผลรายงาน</SectionTitle>
+                            <BodyText className="text-sm text-gray-400 font-medium leading-relaxed">กรุณาระบุเงื่อนไขวันที่และพารามิเตอร์ที่ต้องการตรวจสอบ จากนั้นกดปุ่ม "ประมวลผล" เพื่อเรียกดูข้อมูลในรูปแบบตาราง</BodyText>
                         </div>
-                        <SectionTitle as="h3" className="text-2xl font-bold text-gray-800">พร้อมประมวลผลรายงาน</SectionTitle>
-                        <BodyText className="text-sm text-gray-400 font-medium leading-relaxed">กรุณาระบุเงื่อนไขวันที่และพารามิเตอร์ที่ต้องการตรวจสอบ จากนั้นกดปุ่ม "ประมวลผล" เพื่อเรียกดูข้อมูลในรูปแบบตาราง</BodyText>
                     </div>
-                </div>
-            )}
+                )}
+            </div>
+            <ScrollToTop />
         </div>
     );
 };

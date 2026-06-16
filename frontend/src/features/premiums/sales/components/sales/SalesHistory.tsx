@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbReceipt, TbChartBar, TbDownload } from 'react-icons/tb';
+import { TbReceipt, TbChartBar, TbDownload, TbSearch } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 
@@ -52,8 +52,8 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({
                     data={records}
                     searchConfig={{
                         value: search,
-                        onChange: setSearch,
-                        placeholder: 'ค้นหาเลขที่ใบ, ลูกค้า, หรือรายการ'
+                        onChange: (val) => setSearch(val),
+                        placeholder: "ค้นหาเลขที่ใบ, ลูกค้า..."
                     }}
                     dateFilter={{
                         value: dateFilter,
@@ -62,12 +62,15 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({
                     }}
                     onAsk={onAsk}
                     headerActions={
-                        <button
-                            className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
-                            onClick={() => {}}
-                        >
-                            <TbDownload size={18} /> Export
-                        </button>
+                        <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
+                            <button 
+                                onClick={() => {}} 
+                                className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" 
+                                title="Export Excel"
+                            >
+                                <TbDownload size={20} />
+                            </button>
+                        </div>
                     }
                     columns={[
                         { header: 'วันที่', key: 'date', width: '120px', className: 'text-slate-700' },

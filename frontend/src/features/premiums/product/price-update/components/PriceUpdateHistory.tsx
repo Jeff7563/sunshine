@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp } from 'react-icons/tb';
+import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp, TbSearch } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
 
 interface PriceUpdateRecord {
@@ -89,12 +89,16 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
                     }
                 ]}
                 headerActions={
-                    <div className="relative w-full md:w-96">
-                        <SearchBar
-                            value={search}
-                            onChange={setSearch}
-                            placeholder="ค้นหาเลขที่เอกสาร, พนักงาน..."
-                        />
+                    <div className="flex flex-col md:flex-row items-center gap-4">
+                        <div className="relative group w-full md:w-96">
+                            <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" size={20} />
+                            <input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="ค้นหาเลขที่เอกสาร, พนักงาน..."
+                                className="text-sm font-semibold w-full pl-12 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none shadow-sm transition-all"
+                            />
+                        </div>
                     </div>
                 }
                 onRowClick={onRowClick}

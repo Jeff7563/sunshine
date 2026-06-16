@@ -11,4 +11,6 @@ export interface Product {
     color: string;
     size: string;
     orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
+    warehouse_id?: number; // ไอดีคลังที่เก็บสินค้า
+    warehouse_name?: string; // ชื่อคลัง (แสดงผล)
 }

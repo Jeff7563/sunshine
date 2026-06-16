@@ -41,7 +41,7 @@ const PremiumReportsOverview = () => {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       {/* Slim Header */}
-      <div className="bg-white px-10 py-8 border border-gray-200 rounded-[32px] shadow-sm flex items-center justify-between">
+      <div className="bg-white p-8 border border-gray-100 rounded-[2.5rem] shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-5">
             <div className="p-4 bg-[#0f172a] text-primary-500 rounded-2xl shadow-xl">
                 <TbFileText size={28} />

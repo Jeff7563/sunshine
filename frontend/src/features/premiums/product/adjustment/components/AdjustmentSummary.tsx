@@ -3,7 +3,7 @@
  * ประกอบด้วย Header, ข้อมูลสถิติ และ ตารางรายการประวัติ
  */
 import React from 'react';
-import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock } from 'react-icons/tb';
+import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock, TbSearch } from 'react-icons/tb';
 import { 
     DashboardMainTable, 
     ScrollToTop, 
@@ -64,6 +64,11 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                     subtitle="Recent Stock Adjustment Records"
                     icon={TbAdjustments}
                     data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.reason.toLowerCase().includes(search.toLowerCase()))}
+                    searchConfig={{
+                        value: search,
+                        onChange: (val) => setSearch(val),
+                        placeholder: "ค้นหาเลขที่เอกสาร, เหตุผล..."
+                    }}
                     columns={[
                         { 
                             header: 'เลขที่เอกสาร', 
@@ -90,15 +95,6 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                             align: 'center'
                         }
                     ]}
-                    headerActions={
-                        <div className="relative w-full md:w-96">
-                            <SearchBar 
-                                value={search}
-                                onChange={(val: string) => setSearch(val)}
-                                placeholder="ค้นหาเลขที่เอกสาร, เหตุผล..."
-                            />
-                        </div>
-                    }
                     onRowClick={(r: any) => onEdit(r)} // คลิกที่แถวเพื่อเข้าหน้าบันทึก (Entry)
                 />
             </div>
