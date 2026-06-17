@@ -1,5 +1,5 @@
 import { PageTitle } from '@/components';
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
@@ -9,6 +9,7 @@ import ActionsTab from './components/ActionsTab';
 import MatrixTab from './components/MatrixTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
+import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
 
 const Page = () => {
@@ -18,6 +19,7 @@ const Page = () => {
   const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [roles, setRoles] = useState<any[]>([]);
+  const [companies, setCompanies] = useState<any[]>([]);
   const [matrixSelectedRole, setMatrixSelectedRole] = useState<number | null>(null);
   const [newRole, setNewRole] = useState({
     role_code: '',
@@ -90,56 +92,87 @@ const Page = () => {
   };
 
   const fetchUsers = async (branchLookup: Record<number, string> = branchNameById) => {
-    const res = await api.get('/api/rbac/users');
-    const list = unwrapData<any[]>(res, []);
-    setUsers(
-      list.map((user) => ({
-        ...user,
-        roles: Array.isArray(user?.roles)
-          ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
-          : String(user?.role_codes ?? '')
-              .split(',')
-              .map((role) => role.trim())
-              .filter(Boolean),
-        department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
-        branch:
-          user?.branch
-          || user?.branch_name
-          || branchLookup[Number(user?.branch_id)]
-          || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
-      }))
-    );
+    try {
+      const list = await rbacAPI.listUsers();
+      setUsers(
+        list.map((user: any) => ({
+          ...user,
+          roles: Array.isArray(user?.roles)
+            ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
+            : String(user?.role_codes ?? '')
+                .split(',')
+                .map((role: string) => role.trim())
+                .filter(Boolean),
+          department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
+          branch:
+            user?.branch
+            || user?.branch_name
+            || branchLookup[Number(user?.branch_id)]
+            || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
+        }))
+      );
+    } catch {
+      setUsers([]);
+    }
   };
 
   const fetchRoles = async () => {
-    const res = await api.get('/api/rbac/roles');
-    setRoles(unwrapData<any[]>(res, []));
+    try {
+      const list = await rbacAPI.listRoles();
+      setRoles(list);
+    } catch {
+      setRoles([]);
+    }
+  };
+
+  const fetchCompanies = async () => {
+    try {
+      const res = await api.get('/api/og-setup-company');
+      setCompanies(unwrapData<any[]>(res, []));
+    } catch {
+      setCompanies([]);
+    }
   };
 
   const fetchModules = async () => {
-    const res = await api.get('/api/rbac/modules');
-    setModules(unwrapData<any[]>(res, []));
+    try {
+      const list = await rbacAPI.listModules();
+      setModules(list);
+    } catch {
+      setModules([]);
+    }
   };
 
   const fetchResources = async () => {
-    const res = await api.get('/api/rbac/resources');
-    setResources(unwrapData<any[]>(res, []));
+    try {
+      const list = await rbacAPI.listResources();
+      setResources(list);
+    } catch {
+      setResources([]);
+    }
   };
 
   const fetchActions = async () => {
-    const res = await api.get('/api/rbac/actions');
-    setActions(unwrapData<any[]>(res, []));
+    try {
+      const list = await rbacAPI.listActions();
+      setActions(list);
+    } catch {
+      setActions([]);
+    }
   };
 
   const fetchMatrix = async () => {
-    const res = await api.get('/api/rbac/matrix');
-    const matrix = unwrapData<any>(res, { role_permissions: [] });
-    setRolePermissions(Array.isArray(matrix?.role_permissions) ? matrix.role_permissions : []);
+    try {
+      const matrix: any = await rbacAPI.listMatrix();
+      setRolePermissions(Array.isArray(matrix?.role_permissions) ? matrix.role_permissions : []);
+    } catch {
+      setRolePermissions([]);
+    }
   };
 
   const fetchBootstrap = async () => {
     const lookup = await fetchBranchLookup();
-    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchModules(), fetchResources(), fetchActions(), fetchMatrix()]);
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchModules(), fetchResources(), fetchActions(), fetchMatrix()]);
   };
 
   useEffect(() => {
@@ -162,13 +195,12 @@ const Page = () => {
 
   const handleCreateRole = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/roles', {
-        role_code: newRole.role_code,
-        role_name: newRole.role_name,
-        description: newRole.description,
-        is_active: true,
-      })
+    void rbacAPI.createRole({
+      role_code: newRole.role_code,
+      role_name: newRole.role_name,
+      description: newRole.description,
+      is_active: true,
+    })
       .then(async () => {
         setNewRole({ role_code: '', role_name: '', description: '' });
         await fetchRoles();
@@ -178,8 +210,7 @@ const Page = () => {
   };
 
   const handleDeleteRole = (roleId: number) => {
-    void api
-      .delete(`/api/rbac/roles/${roleId}`)
+    void rbacAPI.deleteRole(roleId)
       .then(async () => {
         await fetchRoles();
         toast.success('ลบบทบาทสำเร็จ');
@@ -188,8 +219,7 @@ const Page = () => {
   };
 
   const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
-    void api
-      .post(`/api/rbac/users/${userId}/roles`, { role_codes: roleCodes })
+    void rbacAPI.updateUserRoles(userId, { role_codes: roleCodes })
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
@@ -198,10 +228,19 @@ const Page = () => {
       .catch(() => toast.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ'));
   };
 
+  const handleSaveUserCompanies = (userId: number, companyIds: number[]) => {
+    void rbacAPI.assignUserCompanies({ user_id: userId, company_ids: companyIds })
+      .then(async () => {
+        setSelectedUser(null);
+        await fetchUsers();
+        toast.success('อัปเดตบริษัทสำเร็จ');
+      })
+      .catch(() => toast.error('อัปเดตบริษัทไม่สำเร็จ'));
+  };
+
   const handleCreateModule = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/modules', newModule)
+    void rbacAPI.upsertModule(newModule)
       .then(async () => {
         setNewModule({
           module_code: '',
@@ -218,8 +257,7 @@ const Page = () => {
   };
 
   const handleDeleteModule = (moduleId: number) => {
-    void api
-      .delete(`/api/rbac/modules/${moduleId}`)
+    void rbacAPI.deleteModule(moduleId)
       .then(async () => {
         await fetchModules();
         toast.success('ลบโมดูลสำเร็จ');
@@ -229,11 +267,10 @@ const Page = () => {
 
   const handleCreateResource = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/resources', {
-        ...newResource,
-        is_active: true,
-      })
+    void rbacAPI.createResource({
+      ...newResource,
+      is_active: true,
+    })
       .then(async () => {
         setNewResource({
           module_id: 0,
@@ -253,8 +290,7 @@ const Page = () => {
   };
 
   const handleDeleteResource = (resourceId: number) => {
-    void api
-      .delete(`/api/rbac/resources/${resourceId}`)
+    void rbacAPI.deleteResource(resourceId)
       .then(async () => {
         await fetchResources();
         toast.success('ลบ resource สำเร็จ');
@@ -264,11 +300,10 @@ const Page = () => {
 
   const handleCreateAction = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/actions', {
-        ...newAction,
-        is_active: true,
-      })
+    void rbacAPI.createAction({
+      ...newAction,
+      is_active: true,
+    })
       .then(async () => {
         setNewAction({ action_code: '', action_name: '', description: '' });
         await fetchActions();
@@ -278,8 +313,7 @@ const Page = () => {
   };
 
   const handleDeleteAction = (actionId: number) => {
-    void api
-      .delete(`/api/rbac/actions/${actionId}`)
+    void rbacAPI.deleteAction(actionId)
       .then(async () => {
         await fetchActions();
         toast.success('ลบ action สำเร็จ');
@@ -334,14 +368,15 @@ const Page = () => {
                 <UsersTab
                   users={users}
                   roles={roles}
+                  companies={companies}
                   rolePermissions={rolePermissions}
                   selectedUser={selectedUser}
                   setSelectedUser={setSelectedUser}
                   handleSaveUserRoles={handleSaveUserRoles}
+                  handleSaveUserCompanies={handleSaveUserCompanies}
                   actions={actions}
                   modules={modules}
                   resources={resources}
-                  api={api}
                 />
               )}
 
