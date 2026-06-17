@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbX, TbBook2 } from "react-icons/tb";
+import { TbBook2 } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -11,10 +11,11 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { passbookApi } from "../services/passbookApi";
-import type { DepositAccountFormData, DepositAccount } from "../types";
+import { useBkPassbook } from "@/regionAPI/bk";
+import type { BkPassbookUpsertPayload, BkPassbookRecord } from "@/regionAPI/bk";
 import {
   MOCK_BANKS as BANK_LOOKUP_DATA,
   MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
@@ -22,7 +23,7 @@ import {
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const defaultFormData: DepositAccountFormData = {
+const defaultFormData: BkPassbookUpsertPayload = {
   account_number: "",
   bank_code: "",
   bank_name: "",
@@ -56,12 +57,10 @@ const passbookLookupColumns: LookupColumn[] = [
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const PassBookPage = () => {
-  const [items, setItems] = useState<DepositAccount[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { data: items, loading, fetchAll, createItem, updateItem, deleteItem } = useBkPassbook();
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<DepositAccountFormData>(defaultFormData);
+  const [formData, setFormData] = useState<BkPassbookUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -95,30 +94,21 @@ const PassBookPage = () => {
 
   useEffect(() => {
     fetchItems();
-  }, []);
+  }, [fetchAll]);
 
   const fetchItems = async () => {
-    setLoading(true);
     try {
-      const data = await passbookApi.getAll();
-      // Map API response to include id field for DashboardMainTable compatibility
-      const mappedData = data.map((item: any) => ({
-        ...item,
-        id: item.passbook_id,
-      }));
-      setItems(mappedData);
+      await fetchAll();
     } catch (err) {
       console.error("Error fetching deposit accounts:", err);
       await Alert.error(
         "ไม่สามารถโหลดข้อมูลได้",
         err instanceof Error ? err.message : "ไม่สามารถดึงข้อมูลบัญชีนำฝากได้",
       );
-    } finally {
-      setLoading(false);
     }
   };
 
-  const columns: ColumnDefinition<DepositAccount>[] = [
+  const columns: ColumnDefinition<BkPassbookRecord>[] = [
     {
       header: "เลขที่บัญชี",
       key: "account_number",
@@ -209,20 +199,11 @@ const PassBookPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    setIsSaving(true);
     try {
       if (editingId !== null) {
-        const updated = await passbookApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) =>
-            item.id === editingId
-              ? { ...updated, id: updated.passbook_id }
-              : item,
-          ),
-        );
+        await updateItem(editingId, formData);
       } else {
-        const created = await passbookApi.create(formData);
-        setItems((prev) => [...prev, { ...created, id: created.passbook_id }]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -241,12 +222,10 @@ const PassBookPage = () => {
           ? err.message
           : "ไม่สามารถบันทึกข้อมูลบัญชีนำฝากได้",
       );
-    } finally {
-      setIsSaving(false);
     }
   };
 
-  const handleEdit = (item: DepositAccount) => {
+  const handleEdit = (item: BkPassbookRecord) => {
     setEditingId(item.id);
     setFormData({
       account_number: item.account_number,
@@ -270,8 +249,7 @@ const PassBookPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await passbookApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting deposit account:", err);
@@ -321,7 +299,7 @@ const PassBookPage = () => {
               setFormData({ ...formData, account_number: value })
             }
             onSelect={(item) => {
-              const selectedItem = item as unknown as DepositAccount;
+              const selectedItem = item as unknown as BkPassbookRecord;
               setFormData({
                 ...formData,
                 account_number: String(selectedItem.account_number ?? ""),
@@ -383,7 +361,7 @@ const PassBookPage = () => {
           <LookupInput
             label="รหัสบัญชี"
             placeholder="เลือกรหัสบัญชี..."
-            value={formData.account_code}
+            value={formData.account_code || ""}
             displayValue="account_name"
             onChange={(value) =>
               setFormData({ ...formData, account_code: value })
@@ -435,8 +413,8 @@ const PassBookPage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-          isSubmitting={isSaving}
-         formData={formData}/>
+          formData={formData}
+        />
       </FormSection>
 
       <DashboardMainTable
