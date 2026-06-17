@@ -277,7 +277,7 @@ const StockReportHubPage = () => {
       render: (report) => {
         const ItemIcon = report.icon;
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-semibold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
             <ItemIcon size={12} />
             {report.categoryLabel}
           </span>
@@ -289,7 +289,7 @@ const StockReportHubPage = () => {
       align: "left",
       width: "250px",
       render: (report) => (
-        <div className="flex items-center gap-1.5 font-bold text-slate-800">
+        <div className="flex items-center gap-1.5 font-semibold text-slate-800">
           {report.title}
           {/* {report.featured && (
             <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-orange-500 text-white font-extrabold uppercase leading-none">HOT</span>
@@ -301,9 +301,9 @@ const StockReportHubPage = () => {
       header: "รายละเอียดรายงาน",
       align: "left",
       render: (report) => (
-        <span className="text-slate-500 font-medium truncate block max-w-[400px]" title={report.description}>
+        <BodyText as="span" className="text-slate-500 truncate block max-w-[400px]" title={report.description}>
           {report.description}
-        </span>
+        </BodyText>
       )
     },
     {
@@ -311,7 +311,7 @@ const StockReportHubPage = () => {
       align: "center",
       width: "120px",
       render: (report) => (
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
           report.isExcel 
             ? 'bg-emerald-50 border-emerald-100 text-emerald-700' 
             : 'bg-slate-50 border-slate-100 text-slate-500'
@@ -330,7 +330,7 @@ const StockReportHubPage = () => {
             e.stopPropagation();
             navigate(report.path);
           }}
-          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all active:scale-95 shadow-sm"
+          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition-all active:scale-95 shadow-sm"
         >
           <FaEye />
         </button>
@@ -355,7 +355,7 @@ const StockReportHubPage = () => {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => { setShowOnlyFeatured(!showOnlyFeatured); setShowOnlyExcel(false); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               showOnlyFeatured 
                 ? 'bg-orange-50 border-orange-200 text-orange-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
@@ -366,7 +366,7 @@ const StockReportHubPage = () => {
           </button>
           <button 
             onClick={() => { setShowOnlyExcel(!showOnlyExcel); setShowOnlyFeatured(false); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               showOnlyExcel 
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
@@ -384,7 +384,7 @@ const StockReportHubPage = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               activeTab === 'all' 
                 ? 'bg-slate-900 border-slate-900 text-white shadow-sm shadow-slate-950/20' 
                 : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -392,7 +392,7 @@ const StockReportHubPage = () => {
           >
             <TbLayoutGrid size={15} /> 
             <span>รายงานสต็อกทั้งหมด</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${activeTab === 'all' ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-500'}`}>
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${activeTab === 'all' ? 'bg-white/20 text-white font-semibold' : 'bg-slate-100 text-slate-500'}`}>
               {totalReportsCount}
             </span>
           </button>
@@ -404,7 +404,7 @@ const StockReportHubPage = () => {
               <button
                 key={cat.id}
                 onClick={() => setActiveTab(cat.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
                   isActive 
                     ? 'bg-primary-500 border-primary-500 text-white shadow-sm shadow-primary-500/10' 
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -412,7 +412,7 @@ const StockReportHubPage = () => {
               >
                 <CatIcon size={15} /> 
                 <span>{cat.categoryLabel}</span>
-                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white font-semibold' : 'bg-slate-100 text-slate-500'}`}>
                   {cat.items.length}
                 </span>
               </button>
@@ -422,10 +422,10 @@ const StockReportHubPage = () => {
 
         {/* Available reports count stats (styled cleanly horizontally) */}
         <div className="flex items-center gap-3 shrink-0 self-start xl:self-auto">
-          <div className="flex items-center gap-2.5 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm shadow-slate-950/15">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold shadow-sm shadow-slate-950/15">
             <TbActivity size={14} className="text-primary-400 animate-pulse" />
-            <BodyText as="span" className="text-xs font-bold text-white leading-none">
-              รายงานพร้อมใช้งาน: <span className="font-mono text-primary-400 text-sm font-black">{filteredReports.length}</span> รายการ
+            <BodyText as="span" className="text-xs font-semibold text-white leading-none">
+              รายงานพร้อมใช้งาน: <span className="font-mono text-primary-400 text-sm font-bold">{filteredReports.length}</span> รายการ
             </BodyText>
           </div>
         </div>
@@ -448,7 +448,7 @@ const StockReportHubPage = () => {
           (searchQuery || showOnlyExcel || showOnlyFeatured || activeTab !== 'all') ? (
             <button 
               onClick={handleResetFilters}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
             >
               <TbRefresh size={14} />
               ล้างตัวกรอง
