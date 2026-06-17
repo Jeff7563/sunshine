@@ -2,7 +2,8 @@ import { PageTitle } from '@/components';
 import { useState, useEffect, useRef, type FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { useWebSetting } from '../../../regionAPI/wbst/web_setting/hook';
+import { authRegionAPI } from '../../../regionAPI/auth';
+import type { UserCompanyDto } from '../../../regionAPI/auth/types';
 import { FaEye, FaEyeSlash, FaSpinner, FaChevronDown, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useOnClickOutside } from 'usehooks-ts';
 import { toast } from 'sonner';
@@ -26,37 +27,63 @@ const Login = () => {
 
   const { login } = useAuth();
   const navigate = useNavigate();
-  const { data: companies, loading: loadingCompanies } = useWebSetting();
+  const [userCompanies, setUserCompanies] = useState<UserCompanyDto[]>([]);
+  const [loadingCompanies, setLoadingCompanies] = useState(false);
+
+  const handleUsernameBlur = async () => {
+    if (!username.trim()) {
+      setUserCompanies([]);
+      setSelectedCompanyId('');
+      return;
+    }
+    setLoadingCompanies(true);
+    try {
+      const companies = await authRegionAPI.getCompaniesByUsername(username);
+      setUserCompanies(companies);
+      if (companies.length > 0 && selectedCompanyId === '') {
+        const firstCompany = companies[0];
+        if (firstCompany) setSelectedCompanyId(firstCompany.company_id);
+      } else if (companies.length === 0) {
+        setSelectedCompanyId('');
+      }
+    } catch (e) {
+      console.error(e);
+      setUserCompanies([]);
+      setSelectedCompanyId('');
+    } finally {
+      setLoadingCompanies(false);
+    }
+  };
 
   // กรองบริษัทตามคำค้นหา
   const filteredCompanies = useMemo(() => {
-    if (!searchCompany.trim()) return companies;
-    return companies.filter(c => 
-      c.web_setting_name.toLowerCase().includes(searchCompany.toLowerCase())
+    if (!searchCompany.trim()) return userCompanies;
+    return userCompanies.filter(c => 
+      c.company_name.toLowerCase().includes(searchCompany.toLowerCase())
     );
-  }, [companies, searchCompany]);
+  }, [userCompanies, searchCompany]);
 
   // เซ็ต Theme ตามบริษัทที่เลือก
-  const selectedCompany = companies.find(c => c.id === selectedCompanyId);
+  const selectedCompany = userCompanies.find(c => c.company_id === selectedCompanyId);
   
   // โหลดรูปหน้า Login ตามบริษัทที่เลือก
   const loginBg = useMemo(() => {
-    if (selectedCompany && (selectedCompany as any).web_setting_login_image) {
-       return (selectedCompany as any).web_setting_login_image;
+    if (selectedCompany && (selectedCompany as any).company_login_image) {
+       return (selectedCompany as any).company_login_image;
     }
     return loginCover;
   }, [selectedCompanyId, selectedCompany]);
 
   useEffect(() => {
     if (selectedCompany) {
-      const browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
-      const font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
-      const font_size = (selectedCompany as any).web_setting_font_size || '14px';
-      const font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
+      const browser_title = selectedCompany.company_name;
+      const font_family = (selectedCompany as any).font_family || 'Prompt';
+      const font_size = (selectedCompany as any).font_size || '14px';
+      const font_weight = (selectedCompany as any).font_weight || 'font-normal';
 
-      applyTheme(selectedCompany.web_setting_color);
+      applyTheme(selectedCompany.company_color || null);
       applyFonts({ family: font_family, size: font_size, weight: font_weight });
-      applyFavicon(selectedCompany.web_setting_favicon);
+      applyFavicon((selectedCompany as any).company_favicon || null);
       applyBrowserTitle(browser_title);
     } else {
       applyTheme(null);
@@ -81,18 +108,18 @@ const Login = () => {
       });
       if (result.success) {
         if (selectedCompany) {
-          const browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
-          const font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
-          const font_size = (selectedCompany as any).web_setting_font_size || '14px';
-          const font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
-          const copyright_text = (selectedCompany as any).web_setting_copyright || 'Copyright \u00a9 2026 Sunshine ERP. All rights reserved.';
+          const browser_title = selectedCompany.company_name;
+          const font_family = (selectedCompany as any).font_family || 'Prompt';
+          const font_size = (selectedCompany as any).font_size || '14px';
+          const font_weight = (selectedCompany as any).font_weight || 'font-normal';
+          const copyright_text = (selectedCompany as any).copyright_text || 'Copyright \u00a9 2026 Sunshine ERP. All rights reserved.';
 
-          localStorage.setItem('primaryColor', selectedCompany.web_setting_color);
+          localStorage.setItem('primaryColor', selectedCompany.company_color || '');
           localStorage.setItem('fontFamily', font_family);
           localStorage.setItem('fontSize', font_size);
           localStorage.setItem('fontWeight', font_weight);
-          localStorage.setItem('logoUrl', selectedCompany.web_setting_logo || '');
-          localStorage.setItem('faviconUrl', selectedCompany.web_setting_favicon || '');
+          localStorage.setItem('logoUrl', selectedCompany.company_logo || '');
+          localStorage.setItem('faviconUrl', (selectedCompany as any).company_favicon || '');
           localStorage.setItem('browserTitle', browser_title);
           localStorage.setItem('copyrightText', copyright_text);
         } else {
@@ -132,7 +159,7 @@ const Login = () => {
         <div className="relative grid w-full max-w-[940px] overflow-hidden rounded-[8px] border border-[#e8e8e8] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] md:grid-cols-[1fr_1fr]">
           <section className="order-2 px-8 py-10 md:order-2 md:px-16 md:py-16">
             <img 
-              src={selectedCompany?.web_setting_logo || defaultLogo} 
+              src={selectedCompany?.company_logo || defaultLogo} 
               alt="Company Logo" 
               className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300" 
             />
@@ -149,6 +176,7 @@ const Login = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  onBlur={handleUsernameBlur}
                   className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base text-[#1b2330] outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
                   placeholder="Enter your UKHID"
                   required
@@ -197,7 +225,7 @@ const Login = () => {
                   >
                     <span className={selectedCompanyId !== '' ? 'text-[#1b2330]' : 'text-gray-400'}>
                       {selectedCompanyId !== '' 
-                        ? companies.find(c => c.id === selectedCompanyId)?.web_setting_name 
+                        ? userCompanies.find(c => c.company_id === selectedCompanyId)?.company_name 
                         : '-- เลือกบริษัท --'}
                     </span>
                     <FaChevronDown className={`text-gray-400 transition-transform ${isCompanyOpen ? 'rotate-180' : ''}`} />
@@ -220,19 +248,19 @@ const Login = () => {
                         {filteredCompanies.length > 0 ? (
                           filteredCompanies.map((company) => (
                             <li
-                              key={company.id}
+                              key={company.company_id}
                               onClick={() => {
-                                setSelectedCompanyId(company.id);
+                                setSelectedCompanyId(company.company_id);
                                 setIsCompanyOpen(false);
                                 setSearchCompany('');
                               }}
                               className={`cursor-pointer px-4 py-2.5 text-sm transition-colors ${
-                                selectedCompanyId === company.id
+                                selectedCompanyId === company.company_id
                                   ? 'bg-primary-50 text-primary-700 font-semibold'
                                   : 'text-gray-700 hover:bg-gray-50'
                               }`}
                             >
-                              {company.web_setting_name}
+                              {company.company_name}
                             </li>
                           ))
                         ) : (

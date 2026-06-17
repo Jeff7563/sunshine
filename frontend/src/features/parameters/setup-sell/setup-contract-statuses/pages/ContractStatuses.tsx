@@ -4,7 +4,7 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn } from "@/components/forms/LookupModal";
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
@@ -12,9 +12,8 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useContractStatus } from "../hooks/useContractStatus";
-import { contractStatusApi } from "../services/contractStatusApi";
-import type { ContractStatusFormData, ContractStatusItem } from "../types";
+import { useCtmDocContractStatusType } from '@/regionAPI/ctm/ctm_doc_contract_status_type/hook';
+import type { CtmDocContractStatusTypeRecord, CtmDocContractStatusTypeUpsertPayload } from '@/regionAPI/ctm/ctm_doc_contract_status_type/types';
 import type { ColumnDefinition  } from '@/components';
 import { MOCK_CONTRACT_STATUSES } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
@@ -27,20 +26,20 @@ const CONTRACT_STATUS_LOOKUP_DATA = MOCK_CONTRACT_STATUSES.map((status) => ({
 const DEFAULT_READONLY_CODE = "STS_NORMAL";
 const DEFAULT_READONLY_DESCRIPTION = "Status ป: Normal Debtor";
 
-const defaultFormData: ContractStatusFormData = {
+const defaultFormData: CtmDocContractStatusTypeUpsertPayload = {
   code: "",
-  description: "",
-  payment_notification: "notify",
+  name: "",
+  remark: "notify",
   is_active: true,
 };
 
 const ContractStatuses = () => {
-  const { data, loading } = useContractStatus();
-  const [items, setItems] = useState<ContractStatusItem[]>([]);
+  const { data, loading, createItem, updateItem, deleteItem } = useCtmDocContractStatusType();
+  const [items, setItems] = useState<CtmDocContractStatusTypeRecord[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
-    useState<ContractStatusFormData>(defaultFormData);
+    useState<CtmDocContractStatusTypeUpsertPayload>(defaultFormData);
   const [searchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -53,22 +52,22 @@ const ContractStatuses = () => {
 
   const getContractStatusDisplay = (
     code: string,
-    statusItems: ContractStatusItem[],
+    statusItems: CtmDocContractStatusTypeRecord[],
   ): string => {
     if (!code) return "";
     const selected = statusItems.find((item) => item.code === code);
     if (!selected) return code;
-    return `${selected.code} - ${selected.description}`;
+    return `${selected.code} - ${selected.name}`;
   };
 
   const getPaymentNotificationLabel = (value: string): string => {
     return value === "notify" ? "แจ้งเตือน" : "ไม่แจ้งเตือน";
   };
 
-  const isDefaultReadOnly = (item: ContractStatusItem): boolean => {
+  const isDefaultReadOnly = (item: CtmDocContractStatusTypeRecord): boolean => {
     return (
       item.code === DEFAULT_READONLY_CODE ||
-      item.description === DEFAULT_READONLY_DESCRIPTION
+      item.name === DEFAULT_READONLY_DESCRIPTION
     );
   };
 
@@ -77,7 +76,7 @@ const ContractStatuses = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["code", "description", "payment_notification"],
+        searchFields: ["code", "name", "remark"],
       }),
     [items, searchTerm],
   );
@@ -86,7 +85,7 @@ const ContractStatuses = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<ContractStatusItem>[] = [
+  const columns: ColumnDefinition<CtmDocContractStatusTypeRecord>[] = [
     {
       header: "รหัสสถานะสัญญา",
       key: "code",
@@ -94,15 +93,15 @@ const ContractStatuses = () => {
     },
     {
       header: "คำอธิบายสถานะ",
-      key: "description",
+      key: "name",
       width: "30%",
       render: (item) =>
         isDefaultReadOnly(item) ? (
           <span className="text-sm font-medium text-gray-800">
-            {item.description}
+            {item.name}
           </span>
         ) : (
-          item.description
+          item.name
         ),
     },
     {
@@ -112,12 +111,12 @@ const ContractStatuses = () => {
       render: (item) => (
         <span
           className={`text-sm font-medium ${
-            item.payment_notification === "notify"
+            item.remark === "notify"
               ? "text-green-600"
               : "text-gray-600"
           }`}
         >
-          {getPaymentNotificationLabel(item.payment_notification)}
+          {getPaymentNotificationLabel(item.remark || "notify")}
         </span>
       ),
     },
@@ -149,7 +148,7 @@ const ContractStatuses = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.code.trim() || !formData.description.trim()) {
+    if (!formData.code.trim() || !formData.name.trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุรหัสสถานะและคำอธิบายสถานะ");
       return false;
     }
@@ -168,13 +167,9 @@ const ContractStatuses = () => {
     setIsSaving(true);
     try {
       if (editingId !== null) {
-        const updated = await contractStatusApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
+        await updateItem(editingId, formData);
       } else {
-        const created = await contractStatusApi.create(formData);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -198,7 +193,7 @@ const ContractStatuses = () => {
     }
   };
 
-  const handleEdit = (item: ContractStatusItem) => {
+  const handleEdit = (item: CtmDocContractStatusTypeRecord) => {
     if (isDefaultReadOnly(item)) {
       Alert.warning(
         "ไม่สามารถแก้ไขได้",
@@ -209,9 +204,14 @@ const ContractStatuses = () => {
     setEditingId(item.id);
     setFormData({
       code: item.code,
-      description: item.description,
-      payment_notification: item.payment_notification,
+      name: item.name,
+      remark: item.remark || "notify",
       is_active: item.is_active ?? true,
+      min_age: item.min_age,
+      max_age: item.max_age,
+      min_income: item.min_income,
+      max_income: item.max_income,
+      score: item.score,
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -235,8 +235,7 @@ const ContractStatuses = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await contractStatusApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting contract status:", err);
@@ -284,8 +283,8 @@ const ContractStatuses = () => {
                   setFormData({
                     ...formData,
                     code: String(item.code ?? ""),
-                    description: String(item.description ?? ""),
-                    payment_notification:
+                    name: String(item.description ?? ""),
+                    remark:
                       (item.payment_notification as
                         | "notify"
                         | "do_not_notify") || "notify",
@@ -301,9 +300,9 @@ const ContractStatuses = () => {
             <FormInput
               label="คำอธิบายสถานะ"
               placeholder="ระบุคำอธิบายสถานะ"
-              value={formData.description}
+              value={formData.name}
               onChange={(value) =>
-                setFormData({ ...formData, description: String(value) })
+                setFormData({ ...formData, name: String(value) })
               }
               required
             />
@@ -317,11 +316,11 @@ const ContractStatuses = () => {
                     type="radio"
                     name="paymentNotification"
                     value="notify"
-                    checked={formData.payment_notification === "notify"}
+                    checked={formData.remark === "notify"}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        payment_notification: e.target.value as
+                        remark: e.target.value as
                           | "notify"
                           | "do_not_notify",
                       })
@@ -335,11 +334,11 @@ const ContractStatuses = () => {
                     type="radio"
                     name="paymentNotification"
                     value="do_not_notify"
-                    checked={formData.payment_notification === "do_not_notify"}
+                    checked={formData.remark === "do_not_notify"}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        payment_notification: e.target.value as
+                        remark: e.target.value as
                           | "notify"
                           | "do_not_notify",
                       })

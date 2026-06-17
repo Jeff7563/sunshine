@@ -17,6 +17,8 @@ import type {
   RbacSaveMatrixRequest,
   RbacUpdateUserRolesRequest,
   RbacUserPermissionModel,
+  RbacAssignUserCompaniesRequest,
+  RbacUser,
 } from './types';
 
 export const rbacAPI = {
@@ -112,12 +114,15 @@ export const rbacAPI = {
     return await requestJson<unknown>(`/api/rbac/menus/${id}/toggle`, { method: 'POST' }, 'Failed to toggle menu status');
   },
 
-  listUsers: async (): Promise<unknown[]> => {
-    const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
+  listUsers: async (): Promise<RbacUser[]> => {
+    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
     return unwrapRows(res);
   },
   assignUserRoles: async (payload: RbacAssignUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/users/assign-roles', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user roles');
+  },
+  assignUserCompanies: async (payload: RbacAssignUserCompaniesRequest): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/users/${payload.user_id}/companies`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user companies');
   },
   toggleUserStatus: async (id: number): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${id}/toggle`, { method: 'POST' }, 'Failed to toggle user status');

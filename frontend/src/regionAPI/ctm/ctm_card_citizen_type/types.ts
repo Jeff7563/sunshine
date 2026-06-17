@@ -4,11 +4,11 @@
 
 export interface CtmCardCitizenTypeRecord {
   id: number;
-  code: string;
-  name: string;
+  citizen_type_code: string;
+  citizen_type_name: string;
 }
 
 export interface CtmCardCitizenTypeUpsertPayload {
-  code: string;
-  name: string;
+  citizen_type_code: string;
+  citizen_type_name: string;
 }
