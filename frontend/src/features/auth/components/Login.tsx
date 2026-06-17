@@ -6,8 +6,9 @@ import { useWebSetting } from '../../../regionAPI/wbst/web_setting/hook';
 import { FaEye, FaEyeSlash, FaSpinner, FaChevronDown, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useOnClickOutside } from 'usehooks-ts';
 import { toast } from 'sonner';
-import loginCover from '../../../assets/logo/image.jpg';
-import defaultLogo from '../../../assets/logo/logoukhblack2.png';
+// Static paths from public branding folder
+const loginCover = '/branding/backgrounds/default-login-bg.jpg';
+const defaultLogo = '/branding/logos/default-logo.png';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '../../../utils';
 
 const Login = () => {

@@ -24,9 +24,9 @@ import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '@/utils/theme';
 
-// Fallback images
-import defaultCover from '@/assets/logo/image.jpg';
-import defaultLogo from '@/assets/logo/logoukhblack2.png';
+// Fallback images (Static paths from public folder)
+const defaultCover = '/branding/backgrounds/default-login-bg.jpg';
+const defaultLogo = '/branding/logos/default-logo.png';
 
 interface WebSetupFormData {
   company_name: string;
@@ -629,10 +629,10 @@ const WebSetupPage = () => {
               {/* Tab 4: Media Uploads */}
               {activeTab === 'media' && (
                 <div className="space-y-4 animate-in fade-in duration-200">
-                  <FormField label="โลโก้บริษัท (แนะนำขนาด 120 × 40 px)">
+                  <FormField label="โลโก้บริษัท (ไฟล์ .png, .jpg หรือ .svg)">
                     <UploadButton
                       label="อัปโหลดโลโก้"
-                      accept="image/*"
+                      accept="image/png, image/jpeg, image/svg+xml"
                       preview={logoPreview}
                       onFile={(e) => handleFileChange(e, 'logo')}
                       onRemove={() => {
@@ -642,10 +642,10 @@ const WebSetupPage = () => {
                     />
                   </FormField>
 
-                  <FormField label="ไอคอนเว็บ / Favicon (ไฟล์ .ico หรือ .png ขนาด 32 × 32 px)">
+                  <FormField label="ไอคอนเว็บ / Favicon (ไฟล์ .ico หรือ .svg)">
                     <UploadButton
                       label="อัปโหลด Favicon"
-                      accept="image/x-icon, image/png, image/jpeg"
+                      accept="image/x-icon, image/svg+xml"
                       preview={faviconPreview}
                       onFile={(e) => handleFileChange(e, 'favicon')}
                       onRemove={() => {
@@ -655,10 +655,10 @@ const WebSetupPage = () => {
                     />
                   </FormField>
 
-                  <FormField label="รูปพื้นหลังหน้าล็อกอิน (ขนาดแนะนำ 1920 × 1080 px)">
+                  <FormField label="รูปพื้นหลังหน้าล็อกอิน (ไฟล์ .jpg หรือ .webp)">
                     <UploadButton
                       label="อัปโหลดรูปพื้นหลัง"
-                      accept="image/*"
+                      accept="image/jpeg, image/webp"
                       preview={loginImagePreview}
                       onFile={(e) => handleFileChange(e, 'loginImage')}
                       onRemove={() => {

@@ -130,7 +130,7 @@ export const applyFavicon = (faviconUrl: string | null) => {
     document.head.appendChild(link);
   }
   link.type = 'image/x-icon';
-  link.href = faviconUrl || '/favicon.ico';
+  link.href = faviconUrl || '/branding/favicons/logo.ico';
 };
 
 /**

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
@@ -12,6 +12,11 @@ import { useStockRecall } from '../hooks/useStockRecall';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
@@ -55,6 +60,13 @@ const RecallHQPage = () => {
   const { generateDocumentNumber } = useDocumentGenerator();
   const { data: employees } = useEmployee();
 
+  // ── API State for Vehicles ──────────────────────────────────────────────
+  const { data: stockBalances, loadData: fetchStock, loading: loadingStock } = useStVehicleStockBalance();
+  const { data: warehouses } = useStWarehouses();
+  const { data: brands } = usePdProductBrand();
+  const { data: models } = usePdProductModel();
+  const { data: colors } = usePdProductColor();
+
   // ── View & Form State ──────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [searchTerm, setSearchTerm] = useState('');
@@ -76,7 +88,6 @@ const RecallHQPage = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   // ── Vehicle Table State ────────────────────────────────────────────────────
-  const [vehicles, setVehicles] = useState<RecallVehicle[]>([]);
   const [whFilter, setWhFilter] = useState('all');
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [vehicleSearch, setVehicleSearch] = useState('');
@@ -96,6 +107,10 @@ const RecallHQPage = () => {
 
   // ── Effects ────────────────────────────────────────────────────────────────
   useEffect(() => {
+    fetchStock();
+  }, [fetchStock]);
+
+  useEffect(() => {
     setActiveTab('header');
     if (location.state?.editItem) {
       const item = location.state.editItem;
@@ -109,7 +124,6 @@ const RecallHQPage = () => {
         cancelled_by: item.cancelled_by,
         cancelled_date: item.cancelled_date
       });
-      setVehicles(item.vehicles || []);
       setIsNew(false);
       setEditingId(item.id);
       
@@ -127,38 +141,46 @@ const RecallHQPage = () => {
         status: 'completed'
       });
       setSelectedIds(new Set());
-      setVehicles([]);
       setIsNew(true);
       setEditingId(null);
     }
   }, [location.state, isHistoryPath, branches]);
 
-  useEffect(() => {
-    if (form.from_branch_id && viewMode === 'form' && isNew) {
-      const branchName = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
-      const simulatedVehicles: RecallVehicle[] = Array.from({ length: 15 }).map((_, i) => ({
-        id: Date.now() + i,
-        chassis_no: `MLH${Math.random().toString(36).toUpperCase().slice(2, 14)}`,
-        engine_no: `KF11E-${Math.floor(1000000 + Math.random() * 9000000)}`,
-        license_plate: `กข ${Math.floor(1000 + Math.random() * 9000)}`,
-        brand_name: 'HONDA', model_name: i % 2 === 0 ? 'Wave 110i' : 'Scoopy-i',
-        color_name: i % 3 === 0 ? 'แดง-ดำ' : 'ขาว-ชมพู',
-        warehouse_id: `W0${(i % 3) + 1}`, warehouse_name: `คลังย่อย ${(i % 3) + 1}`,
-        transfer_no: '', aging_days: Math.floor(Math.random() * 365),
-        stock_status: 'พร้อมขาย', status: 'มี', status_date: today,
-        condition: i % 5 === 0 ? 'มือสอง' : 'รถใหม่',
-      }));
-      setVehicles(simulatedVehicles);
-      
-      const defaultBranchId = form.from_branch_id || String(account?.branch_id) || String(branches[0]?.branch_id);
-      const branchInfo = branches.find(b => String(b.branch_id) === defaultBranchId);
-      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
-      const newNo = generateDocumentNumber('RCL', branchCode);
-      setForm(prev => ({ ...prev, recall_no: newNo, from_branch_id: defaultBranchId }));
-      
-      Alert.toast(`พบรถในสต็อก ${branchName} จำนวน ${simulatedVehicles.length} คัน`, 'success');
-    }
-  }, [form.from_branch_id, branches, viewMode, isNew]);
+  // Map real vehicles based on selected branch
+  const vehicles = useMemo(() => {
+    if (!form.from_branch_id) return [];
+    
+    // Get warehouses for the selected branch
+    const branchWarehouses = warehouses.filter(w => String((w as any).branch_id) === form.from_branch_id || (w as any).branch_code === branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_code);
+    const branchWarehouseIds = new Set(branchWarehouses.map(w => w.id));
+
+    return stockBalances
+      .filter(s => branchWarehouseIds.has(s.warehouse_id))
+      .map(s => {
+        const brand = brands.find(b => b.id === (s as any).brand_id);
+        const model = models.find(m => m.id === (s as any).model_id);
+        const color = colors.find(c => c.id === (s as any).color_id);
+        const wh = warehouses.find(w => w.id === s.warehouse_id);
+
+        return {
+          id: s.st_vehicle_stock_balance_id,
+          chassis_no: s.chassis_number || 'N/A',
+          engine_no: s.engine_number || 'N/A',
+          license_plate: (s as any).license_plate || '',
+          brand_name: brand?.name || 'Unknown',
+          model_name: model?.name || 'Unknown',
+          color_name: color?.name || '-',
+          warehouse_id: wh?.warehouse_code || String(s.warehouse_id),
+          warehouse_name: wh?.warehouse_name || 'Unknown',
+          transfer_no: '',
+          aging_days: Math.floor((new Date().getTime() - new Date(s.created_at || '').getTime()) / (1000 * 60 * 60 * 24)) || 0,
+          stock_status: s.status as any,
+          status: 'มี',
+          status_date: (s.updated_at || s.created_at || '').split('T')[0],
+          condition: (s as any).condition || 'รถใหม่',
+        } as RecallVehicle;
+      });
+  }, [form.from_branch_id, stockBalances, warehouses, brands, models, colors, branches]);
 
   const isCancelled = form.status === 'cancelled';
 
@@ -228,9 +250,11 @@ const RecallHQPage = () => {
 
   const setModal = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
 
-  const handleNew = () => {
+  const handleNewRecall = () => {
     setForm({ recall_no: generateRecallNo(''), recall_date: today, from_branch_id: '', created_by: '', remark: '', status: 'completed' });
-    setSelectedIds(new Set()); setVehicles([]); setIsNew(true); setEditingId(null);
+    setSelectedIds(new Set());
+    setIsNew(true); 
+    setEditingId(null);
     navigate('/stock/recall');
   };
 
@@ -264,7 +288,6 @@ const RecallHQPage = () => {
       remark: `อายุ: ${v.aging_days} วัน`,
     }));
 
-    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
     const confirmResult = await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,

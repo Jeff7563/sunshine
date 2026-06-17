@@ -4,7 +4,6 @@ import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import type { BranchItem, MasterVehicle } from '@/features/stock/types';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
@@ -56,9 +55,14 @@ export type ReceiveFormErrors = {
 
 export const useStockReceiveForm = () => {
   const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
-  const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors } = useSetupProduct();
+  
+  // Phase 1: Parameter Master Data Integration
+  const { data: branches = [] } = useOgBranch();
+  const { data: warehouses = [] } = useStWarehouses();
+  const { data: brands = [] } = usePdProductBrand();
+  const { data: models = [] } = usePdProductModel();
+  const { data: colors = [] } = usePdProductColor();
+  
   const { account } = useAuth();
   
   const userName = account 
@@ -124,7 +128,7 @@ export const useStockReceiveForm = () => {
     if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
       const branchInfo = branches.find(b => b.id === defaultBranchId);
-      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
+      const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
       const newId = generateDocumentNumber('SR', branchCode);
       
       setFormData(prev => ({ ...prev, receive_id: newId, branch_id: defaultBranchId || 0 }));
@@ -469,7 +473,7 @@ export const useStockReceiveForm = () => {
       return;
     }
 
-    const branchName = branches.find(b => b.id === formData.branch_id)?.branch_name || '-';
+    const branchName = branches.find(b => b.id === formData.branch_id)?.og_branch_name || '-';
     const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
     
     const headerFields: ConfirmHeaderField[] = [
@@ -867,7 +871,7 @@ export const useStockReceiveForm = () => {
         ...v,
         receive_id: formData.receive_id,
         receive_date: formData.receive_date,
-        branch_name: branches.find(b => b.id === formData.branch_id)?.branch_name || '',
+        branch_name: branches.find(b => b.id === formData.branch_id)?.og_branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);
