@@ -291,9 +291,9 @@ const StockReportHubPage = () => {
       render: (report) => (
         <div className="flex items-center gap-1.5 font-bold text-slate-800">
           {report.title}
-          {report.featured && (
+          {/* {report.featured && (
             <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-orange-500 text-white font-extrabold uppercase leading-none">HOT</span>
-          )}
+          )} */}
         </div>
       )
     },
