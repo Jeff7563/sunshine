@@ -1,5 +1,5 @@
 // ──────────────────────────────────────────────────────────────────────────────
-// fieldStaff-view / pages / SiteVisitSubmitPage.tsx
+// field-staff-view / pages / SiteVisitSubmitPage.tsx
 // Menu 2 (Field Staff): บันทึกผลการลงพื้นที่ - Mobile/Tablet Friendly Form
 // Features: Geolocation API, Photo Upload, GPS Auto-fetch
 // ──────────────────────────────────────────────────────────────────────────────
