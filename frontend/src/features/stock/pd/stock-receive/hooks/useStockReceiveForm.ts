@@ -10,7 +10,7 @@ import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConfirmAlert.tsx';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import { type ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components/data-display';

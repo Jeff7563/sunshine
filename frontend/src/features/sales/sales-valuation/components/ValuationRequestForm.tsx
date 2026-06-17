@@ -89,21 +89,21 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
         <LookupField
           label="สาขา"
           value={formData.branch}
-          onLookup={() => openLookup('branch')}
+          onClick={() => openLookup('branch')}
           placeholder="เลือกสาขา"
           required
         />
         <LookupField
           label="พนักงานผู้ขอ"
           value={formData.requester}
-          onLookup={() => openLookup('requester')}
+          onClick={() => openLookup('requester')}
           placeholder="เลือกผู้ขอ"
           required
         />
         <LookupField
           label="ชื่อลูกค้า"
           value={formData.customer}
-          onLookup={() => openLookup('customer')}
+          onClick={() => openLookup('customer')}
           placeholder="เลือกลูกค้า"
           required
         />

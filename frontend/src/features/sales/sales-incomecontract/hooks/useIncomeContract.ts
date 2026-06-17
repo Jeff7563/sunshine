@@ -4,6 +4,7 @@ import { MOCK_CONTRACTS, defaultForm, MonthlyIncomeForm } from '../components/In
 export const useIncomeContract = () => {
 
     const [form, setForm] = useState<MonthlyIncomeForm>({ ...defaultForm });
+    const [isTransactionActive, setIsTransactionActive] = useState(false);
     const [branchPickerOpen, setBranchPickerOpen] = useState(false);
     const [contractPickerOpen, setContractPickerOpen] = useState(false);
     const [inquiryOpen, setInquiryOpen] = useState(false);
@@ -59,12 +60,51 @@ export const useIncomeContract = () => {
         }));
     };
 
-    const handleSave = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    const handleSave = async () => {
+        if (!form.contractNo) {
+            const { Alert } = await import('@/utils/sweetalert');
+            Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่สัญญาก่อนบันทึก');
+            return;
+        }
+
+        const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+        const headerFields = [
+            { label: 'เลขที่สัญญา', value: form.contractNo || '-' },
+            { label: 'เดือน/ปี', value: form.month && form.year ? `${form.month}/${form.year}` : '-' },
+            { label: 'ชื่อลูกค้า', value: form.customerName || '-' },
+            { label: 'สาขา', value: form.branch || '-' },
+        ];
+
+        const summaryItems = [
+            { label: 'รายได้รวม', value: Number(totalRevenue || 0) },
+            { label: 'ต้นทุนรวม', value: Number(totalCost || 0) },
+            { label: 'กำไรสุทธิ', value: Number((totalRevenue || 0) - (totalCost || 0)), isTotal: true, colorClass: 'text-primary-600' },
+        ];
+
+        const result = await showSalesConfirmAlert({
+            title: 'ยืนยันบันทึกสรุปรายได้ประจำเดือน',
+            headerTitle: 'ข้อมูลการบันทึก',
+            headerFields,
+            summaryItems,
+            note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลรายได้และต้นทุนก่อนยืนยันบันทึก'
+        });
+
+        if (result.isConfirmed) {
+            const { Alert } = await import('@/utils/sweetalert');
+            Alert.success('สำเร็จ', 'บันทึกข้อมูลสรุปรายได้เรียบร้อยแล้ว');
+            setIsTransactionActive(false);
+        }
+    };
+
+    const handleNew = () => {
+        setForm({ ...defaultForm });
+        setIsTransactionActive(true);
     };
 
     const handleReset = () => {
         setForm({ ...defaultForm });
+        setIsTransactionActive(false);
     };
 
     const handleInquiry = () => {
@@ -72,5 +112,5 @@ export const useIncomeContract = () => {
     };
 
 
-  return { form, setForm, branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen, inquiryOpen, setInquiryOpen, inquirySearchField, setInquirySearchField, inquirySearchTerm, setInquirySearchTerm, printModalOpen, setPrintModalOpen, filteredInquiryData, handleSelectContract, handleSave, handleReset, handleInquiry, handleChange };
+  return { form, setForm, isTransactionActive, setIsTransactionActive, branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen, inquiryOpen, setInquiryOpen, inquirySearchField, setInquirySearchField, inquirySearchTerm, setInquirySearchTerm, printModalOpen, setPrintModalOpen, filteredInquiryData, handleSelectContract, handleSave, handleNew, handleReset, handleInquiry, handleChange };
 };

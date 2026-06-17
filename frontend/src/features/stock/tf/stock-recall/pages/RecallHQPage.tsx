@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbBan, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbClockBolt, TbChecklist } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { PageHeader, DashboardMainTable, StatusBadge, LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle, SearchBar, SummaryCard } from '@/components';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';

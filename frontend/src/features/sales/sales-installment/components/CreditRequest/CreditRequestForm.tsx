@@ -48,7 +48,7 @@ export const CreditRequestForm = ({
             title={title}
             icon={MdCreditScore}
             onBack={() => setViewMode('dashboard')}
-            onSave={isTransactionActive || editingId ? () => Alert.success('สำเร็จ', 'บันทึกข้อมูลสำเร็จ!') : undefined}
+            onSave={isTransactionActive || editingId ? () => formState.handleSave(() => setViewMode('dashboard')) : undefined}
             onNew={handleNew}
             newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
             newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}

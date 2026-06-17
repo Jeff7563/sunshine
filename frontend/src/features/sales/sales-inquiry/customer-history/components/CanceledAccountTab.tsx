@@ -38,6 +38,7 @@ export const CanceledAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
         ]}
         data={mockCanceled}
         emptyMessage="ไม่พบข้อมูลบัญชีที่เลิกใช้แล้ว"
+      isWhiteHeader={true}
       />
     </div>
   );

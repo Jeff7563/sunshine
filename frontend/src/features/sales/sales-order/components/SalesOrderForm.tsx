@@ -13,7 +13,7 @@ export const SalesOrderForm = ({
   activeBranches, setModal, hasCustomer,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
   newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
+  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen, onNewCustomerClick
 }: any) => {
 
   return (
@@ -24,6 +24,7 @@ export const SalesOrderForm = ({
           setModal={setModal} hasCustomer={hasCustomer}
           setCustomerDetailOpen={setCustomerDetailOpen} setChassisDetailOpen={setChassisDetailOpen} 
           navigate={navigate}
+          onNewCustomerClick={onNewCustomerClick}
         />
       )}
 

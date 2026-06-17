@@ -116,15 +116,41 @@ export function useBookingRefundForm(item?: BookingRefund) {
     startNew();
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formData.booking_code) {
       Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่ใบจอง');
       return;
     }
     
-    Alert.success('สำเร็จ', 'บันทึกคืนเงินมัดจำเรียบร้อยแล้ว');
-    resetForm();
-    navigate('/sales/booking/history');
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'อ้างอิงเลขที่จอง', value: formData.booking_code || '-' },
+      { label: 'วันที่ขอคืนเงิน', value: formData.refund_date || '-' },
+      { label: 'ชื่อลูกค้า', value: formData.customer_name || '-' },
+      { label: 'ช่องทางการคืนเงิน', value: formData.refund_method_details || formData.refund_method_code || '-' },
+      { label: 'เหตุผลการขอคืน', value: formData.credit_note_details || formData.credit_note_reason_code || '-' }
+    ];
+
+    const summaryItems = [
+      { label: 'ยอดเงินมัดจำเดิม', value: Number(formData.original_deposit_amount || 0) },
+      { label: 'ยอดส่วนต่างที่หัก', value: Number(formData.difference_amount || 0) },
+      { label: 'ยอดเงินที่คืนสุทธิ', value: Number(formData.refund_amount || 0), isTotal: true, colorClass: 'text-amber-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกขอคืนเงินมัดจำ',
+      headerTitle: 'ข้อมูลการคืนเงิน',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและยอดเงินคืนก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      Alert.success('สำเร็จ', 'บันทึกคืนเงินมัดจำเรียบร้อยแล้ว');
+      resetForm();
+      navigate('/sales/booking/history');
+    }
   };
 
   return {

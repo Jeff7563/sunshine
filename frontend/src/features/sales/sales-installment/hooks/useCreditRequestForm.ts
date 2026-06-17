@@ -103,11 +103,45 @@ export const useCreditRequestForm = () => {
   const updateCollateral = (id: number, key: keyof SalesInstallmentCollateral, val: string) =>
     setCollaterals((p) => p.map((c) => (c.id === id ? { ...c, [key]: val } : c)));
 
+  const handleSave = async (onSuccess: () => void) => {
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'สาขา', value: formData.branchName || formData.branchCode || '-' },
+      { label: 'พนักงานขาย', value: formData.salespersonName || formData.salespersonId || '-' },
+      { label: 'ชื่อ-นามสกุลลูกค้า', value: formData.firstName ? `${formData.firstName} ${formData.lastName}` : formData.customerName || '-' },
+      { label: 'วันที่ขอสินเชื่อ', value: formData.requestDate || '-' },
+      { label: 'รุ่นรถ', value: formData.model || '-' },
+    ];
+
+    const summaryItems = [
+      { label: 'ราคารถเงินสดรวมภาษี', value: Number(formData.cashPriceWithVat || 0) },
+      { label: 'เงินดาวน์รวมภาษี', value: Number(formData.downPaymentWithVat || 0) },
+      { label: 'ยอดจัดไฟแนนซ์ (รวมภาษี)', value: Number(formData.principalWithVat || 0) },
+      { label: 'ยอดรวมสัญญาเช่าซื้อ', value: Number(formData.contractTotal || 0), isTotal: true, colorClass: 'text-primary-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกใบคำขอสินเชื่อ',
+      headerTitle: 'ข้อมูลใบคำขอสินเชื่อ',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและโครงสร้างสินเชื่อก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      Alert.success('สำเร็จ', 'บันทึกข้อมูลสำเร็จ!');
+      setIsTransactionActive(false);
+      setEditingId(null);
+      onSuccess();
+    }
+  };
+
   return {
     activeTab, setActiveTab,
     editingId, setEditingId,
     isTransactionActive, setIsTransactionActive,
-    handleNew,
+    handleNew, handleSave,
     formData, setField,
     showBranchLookup, setShowBranchLookup,
     showCustomerLookup, setShowCustomerLookup,

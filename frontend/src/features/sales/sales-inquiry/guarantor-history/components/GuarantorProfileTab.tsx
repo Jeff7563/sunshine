@@ -47,6 +47,7 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
         ]}
         data={mockData}
         emptyMessage="ไม่พบข้อมูลผู้ค้ำประกัน"
+      isWhiteHeader={true}
       />
 
       {/* Address Section */}

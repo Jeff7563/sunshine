@@ -55,6 +55,7 @@ export const AccountListTab: React.FC<AccountListTabProps> = ({ isLoading = fals
         columns={columns}
         data={isLoading ? [] : mockData}
         emptyMessage={isLoading ? "กำลังค้นหาข้อมูล..." : "ไม่พบข้อมูลรายการบัญชี"}
+      isWhiteHeader={true}
       />
       <div className="text-center text-purple-600 font-bold text-sm mt-4 mb-2">
         ** รวมสัญญาปิดบัญชี รถยึดเปลี่ยนสภาพเป็นรถเก่า รถแลกเปลี่ยน และหนี้สูญ **

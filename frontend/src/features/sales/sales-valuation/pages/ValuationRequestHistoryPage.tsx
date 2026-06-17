@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaPencil } from 'react-icons/fa6';
 import { TbSearch, TbFileText, TbClipboardCheck, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbBan } from 'react-icons/tb';
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
@@ -131,7 +130,7 @@ export default function ValuationRequestHistoryPage() {
     source: 'all',
     status: statusFilter,
     openForSale: 'all'
-  };
+  } as SalesDashboardFilters;
 
   const handleFilterChange = (changes: any) => {
     if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
@@ -232,7 +231,7 @@ export default function ValuationRequestHistoryPage() {
               { header: 'สถานะ/ราคา', align: 'center', width: '15%', headerClassName: 'bg-white text-gray-500 font-semibold text-xs border-b px-4 py-3', render: (item) => {
                 if (item.price) return <span className="font-bold text-primary-600">{Number(item.price).toLocaleString()} <span className="text-xs font-normal text-gray-400">บาท</span></span>;
                 const type = item.status === 'รอการประเมิน' ? 'warning' : item.status === 'กำลังดำเนินการ' ? 'info' : 'success';
-                return <StatusBadge type={type} label={item.status} />;
+                return <StatusBadge status={type} label={item.status} />;
               }},
               {
                 header: 'เครื่องมือ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 font-semibold text-xs border-b px-4 py-3',

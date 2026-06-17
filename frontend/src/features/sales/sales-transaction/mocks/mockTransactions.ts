@@ -266,4 +266,4 @@ export const mockTransactions: SalesTransaction[] = [
 /**
  * Mock single transaction for detail page
  */
-export const mockTransaction: SalesTransaction = mockTransactions[0];
+export const mockTransaction: SalesTransaction = mockTransactions[0] as SalesTransaction;

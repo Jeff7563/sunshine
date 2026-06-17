@@ -112,13 +112,72 @@ export function useSalesBookingForm(
     setActiveTab('booker_details');
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!formData.booking_code || !formData.booking_date || !formData.branch_id) {
       Alert.error('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลสาขา วันที่ และเลขใบจอง'); return;
     }
     if (!formData.first_name || !formData.last_name) {
       Alert.error('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า'); return;
     }
+
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'เลขใบจอง / วันที่', value: `${formData.booking_code || '-'} (${formData.booking_date || '-'})` },
+      { label: 'รหัสสาขาที่รับจอง', value: String(formData.branch_id) },
+      { label: 'ชื่อลูกค้า', value: `${formData.prefix || ''}${formData.first_name || ''} ${formData.last_name || ''}` },
+      { label: 'เบอร์โทร', value: formData.phone || '-' },
+      { label: 'ประเภทการขาย', value: formData.sale_type || '-' },
+      { label: 'เซลส์', value: formData.salesperson_code || '-' },
+      { label: 'หมายเหตุ', value: formData.remark || '-', fullWidth: true }
+    ];
+
+    const vehicleTable = {
+      title: 'ข้อมูลรถที่จอง',
+      columns: [
+        { header: 'รุ่น', accessor: 'model', align: 'left' as const },
+        { header: 'สี', accessor: 'color', align: 'left' as const },
+        { header: 'ราคารถ', accessor: 'price', align: 'right' as const }
+      ],
+      data: [{ 
+        model: formData.vehicle_model || '-', 
+        color: formData.vehicle_color || '-', 
+        price: (formData.vehicle_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }) 
+      }]
+    };
+
+    const accessoriesTable = formData.accessories && formData.accessories.length > 0 ? {
+      title: 'ของแถม / อุปกรณ์ตกแต่ง',
+      columns: [
+        { header: 'รายการ', accessor: 'name', align: 'left' as const },
+        { header: 'จำนวน', accessor: 'qty', align: 'center' as const },
+        { header: 'ราคา', accessor: 'price', align: 'right' as const }
+      ],
+      data: formData.accessories.map(a => ({ 
+        name: a.name || '-', 
+        qty: a.qty || 1, 
+        price: (a.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }) 
+      }))
+    } : null;
+
+    const tables = accessoriesTable ? [vehicleTable, accessoriesTable] : [vehicleTable];
+
+    const summaryItems = [
+      { label: 'ราคารถสุทธิ:', value: vehicleNet },
+      { label: 'รวมราคาของแถม:', value: giftTotal },
+      { label: 'ยอดรวมสุทธิ (ราคารถสุทธิ + ของแถมที่ชำระเงิน):', value: totalWithGift, isTotal: true, colorClass: 'text-primary-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      headerTitle: 'ยืนยันบันทึกใบจอง',
+      headerFields,
+      tables,
+      summaryItems,
+      note: 'กรุณาตรวจสอบชื่อลูกค้า รุ่นรถ และยอดรวมสุทธิให้ถูกต้องก่อนยืนยันการทำรายการ'
+    });
+
+    if (!result.isConfirmed) return;
+
     if (editingId) {
       updateItem(editingId, formData);
       Alert.success('สำเร็จ', 'แก้ไขใบจองเรียบร้อย');

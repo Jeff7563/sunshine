@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TbFileText, TbEye, TbRefresh } from 'react-icons/tb';
+import { TbFileText, TbRefresh } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
 import {
   DashboardMainTable,
@@ -58,7 +58,6 @@ const SalesCategoryCard = ({ title, value, icon, isActive, onClick, trend }: any
 };
 
 const SalesTransactionPage = () => {
-  const navigate = useNavigate();
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
 
   const {
@@ -74,8 +73,7 @@ const SalesTransactionPage = () => {
     setDateFilter,
     categories,
     filteredTransactions,
-    paginatedTransactions,
-    refreshData
+    paginatedTransactions
   } = useSalesTransactions();
 
   const handleViewDetail = (transaction: SalesTransaction) => {
@@ -89,7 +87,7 @@ const SalesTransactionPage = () => {
       return;
     }
 
-    setSelectedTransactionId(transaction.id);
+    setSelectedTransactionId(String(transaction.id));
   };
 
   const handleFilterChange = (changes: any) => {
@@ -138,7 +136,7 @@ const SalesTransactionPage = () => {
           
           <div className="flex items-center">
             <button 
-              onClick={() => refreshData ? refreshData() : window.location.reload()}
+              onClick={() => window.location.reload()}
               className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
             >
               <TbRefresh className="w-4 h-4" />
@@ -254,9 +252,7 @@ const SalesTransactionPage = () => {
                   width: '12%',
                   align: 'center',
                   render: (item: SalesTransaction) => (
-                    <StatusBadge status={getDeliveryBadgeStatus(item.delivery_status)}>
-                      {item.display_delivery_status}
-                    </StatusBadge>
+                    <StatusBadge status={getDeliveryBadgeStatus(item.delivery_status)} label={item.delivery_status} />
                   ),
                 },
                 {
@@ -265,9 +261,7 @@ const SalesTransactionPage = () => {
                   width: '13%',
                   align: 'center',
                   render: (item: SalesTransaction) => (
-                    <StatusBadge status={getFinancialBadgeStatus(item.financial_status)}>
-                      {item.display_financial_status}
-                    </StatusBadge>
+                    <StatusBadge status={getFinancialBadgeStatus(item.financial_status)} label={item.financial_status} />
                   ),
                 },
                 {

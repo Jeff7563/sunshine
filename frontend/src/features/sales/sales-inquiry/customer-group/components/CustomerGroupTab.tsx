@@ -43,6 +43,7 @@ export const CustomerGroupTab: React.FC<CustomerGroupTabProps> = ({ isLoading })
         ]}
         data={mockData}
         emptyMessage="ไม่พบข้อมูลกลุ่มลูกค้า"
+      isWhiteHeader={true}
       />
 
       {/* Address Section */}

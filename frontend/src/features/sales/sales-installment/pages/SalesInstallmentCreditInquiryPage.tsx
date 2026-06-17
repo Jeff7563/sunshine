@@ -260,6 +260,7 @@ export default function SalesInstallmentCreditInquiryPage() {
             columns={columns}
             data={isSearching ? [] : MOCK_DATA}
             emptyMessage="ไม่พบข้อมูลใบคำขอที่ตรงกับเงื่อนไข"
+            isWhiteHeader={true}
           />
         </div>
 

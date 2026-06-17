@@ -104,7 +104,6 @@ const MoveDataRecordPage: React.FC = () => {
         header={
           <StickyFormHeader 
             title="บันทึกย้ายข้อมูล" 
-            subtitle="ย้ายข้อมูลออกจากระบบงาน (เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น)"
             icon={TbDoorExit}
             onNew={handleStartNew}
             onInquiry={() => setIsContractModalOpen(true)}

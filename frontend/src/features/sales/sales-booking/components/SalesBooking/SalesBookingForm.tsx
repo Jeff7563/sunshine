@@ -79,6 +79,66 @@ export const SalesBookingForm = ({
           </div>
         </div>
       </button>
+
+      {/* Temporary Mock Button for Testing */}
+      <button 
+        type="button"
+        onClick={async () => {
+          const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+          showSalesConfirmAlert({
+            headerTitle: 'ยืนยันบันทึกใบจอง (Mock Data)',
+            headerFields: [
+              { label: 'เลขใบจอง / วันที่', value: 'BKN-202606001 (17 มิ.ย. 2026)' },
+              { label: 'รหัสสาขาที่รับจอง', value: 'สาขาสำนักงานใหญ่' },
+              { label: 'ชื่อลูกค้า', value: 'นายทดสอบ ระบบใหม่' },
+              { label: 'เบอร์โทร', value: '081-234-5678' },
+              { label: 'ประเภทการขาย', value: 'เงินสด' },
+              { label: 'เซลส์', value: 'SALE-001' },
+              { label: 'หมายเหตุ', value: 'ลูกค้าต้องการรถด่วน', fullWidth: true }
+            ],
+            tables: [
+              {
+                title: 'ข้อมูลรถที่จอง',
+                columns: [
+                  { header: 'รุ่น', accessor: 'model', align: 'left' },
+                  { header: 'สี', accessor: 'color', align: 'left' },
+                  { header: 'ราคารถ', accessor: 'price', align: 'right' }
+                ],
+                data: [{ model: 'HONDA WAVE 110i', color: 'แดง-ดำ', price: '45,000.00' }]
+              },
+              {
+                title: 'ของแถม / อุปกรณ์ตกแต่ง',
+                columns: [
+                  { header: 'รายการ', accessor: 'name', align: 'left' },
+                  { header: 'จำนวน', accessor: 'qty', align: 'center' },
+                  { header: 'ราคา', accessor: 'price', align: 'right' }
+                ],
+                data: [
+                  { name: 'หมวกกันน็อคเต็มใบ', qty: 1, price: '800.00' },
+                  { name: 'เสื้อแจ็คเก็ต', qty: 1, price: '500.00' }
+                ]
+              }
+            ],
+            summaryItems: [
+              { label: 'ราคารถสุทธิ:', value: 45000 },
+              { label: 'รวมราคาของแถม:', value: 1300 },
+              { label: 'ยอดรวมสุทธิ (ราคารถสุทธิ + ของแถมที่ชำระเงิน):', value: 46300, isTotal: true, colorClass: 'text-primary-600' }
+            ],
+            note: 'ตรวจสอบข้อมูลให้ครบถ้วนก่อนบันทึก'
+          });
+        }}
+        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-emerald-500 hover:bg-emerald-50 transition-all group mt-4"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+            <TbPlus size={18} />
+          </div>
+          <div>
+            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-emerald-700 leading-none">ทดสอบ Popup (Mock)</p>
+            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">ดูหน้าต่างยืนยันข้อมูลจำลอง</p>
+          </div>
+        </div>
+      </button>
     </div>
   );
 
