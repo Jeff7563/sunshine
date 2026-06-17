@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  TbDoorExit, TbFileInvoice, TbCar, TbPlus, TbX, TbAlertTriangle
+  TbDoorExit, TbFileInvoice, TbPlus, TbX, TbAlertTriangle
 } from 'react-icons/tb';
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';
 import { InstallmentTableModal } from '../components/InstallmentTableModal';
 import { ContractDetailsModal } from '../components/ContractDetailsModal';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
-import DashboardMainTable from '@/components/data-display/DashboardMainTable';
+// DashboardMainTable import removed (unused)
 import Swal from 'sweetalert2';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';

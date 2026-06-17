@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TbBookmarkPlus, TbChartBar, TbDeviceIpad, TbDeviceDesktop, TbSortAscending } from 'react-icons/tb';
+import { TbBookmarkPlus, TbDeviceIpad, TbDeviceDesktop, TbSortAscending } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { SidebarToggle } from '../../../components/ReportUI';
 
@@ -51,7 +51,7 @@ const BookingReservationReport = () => {
       tableTitle="รายงานผล"
       processedData={processedData}
       columns={columns}
-      onProcess={(filters) => {
+      onProcess={(_filters) => {
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       rightPanelContent={

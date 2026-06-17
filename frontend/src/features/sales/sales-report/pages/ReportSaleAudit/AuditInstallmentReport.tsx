@@ -30,12 +30,12 @@ const AuditInstallmentReport = () => {
   const [subdistrict] = useState<string>('');
   const [district] = useState<string>('');
   const [province] = useState<string>('');
-  const [productGroup] = useState<string>('');
-  const [brand] = useState<string>('');
-  const [model] = useState<string>('');
-  const [color] = useState<string>('');
-  const [style] = useState<string>('');
-  const [customerCode] = useState<string>('');
+  const [_productGroup] = useState<string>('');
+  const [_brand] = useState<string>('');
+  const [_model] = useState<string>('');
+  const [_color] = useState<string>('');
+  const [_style] = useState<string>('');
+  const [_customerCode] = useState<string>('');
 
   const recognitionOptions: { val: RecognitionMethod; label: string }[] = [
     { val: 'syd', label: 'SYD' },
@@ -83,7 +83,7 @@ const AuditInstallmentReport = () => {
       tableTitle="รายงานผล"
       processedData={processedData}
       columns={columns}
-      onProcess={(filters) => {
+      onProcess={(_filters) => {
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       customFilters={

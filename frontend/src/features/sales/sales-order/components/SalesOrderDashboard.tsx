@@ -105,7 +105,7 @@ export const SalesOrderDashboard = ({
             header: 'เลขที่เอกสาร',
             key: 'saleDocumentNo',
             width: '12%',
-            render: (item) => (
+            render: (item: any) => (
               <span className="text-sm font-bold text-primary-600 tracking-tight uppercase whitespace-nowrap">
                 {item.saleDocumentNo}
               </span>
@@ -115,7 +115,7 @@ export const SalesOrderDashboard = ({
             header: 'วันทำสัญญา',
             key: 'contractDate',
             width: '10%',
-            render: (item) => (
+            render: (item: any) => (
               <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
                 {formatDate(item.contractDate)}
               </span>
@@ -124,7 +124,7 @@ export const SalesOrderDashboard = ({
           {
             header: 'ชื่อลูกค้า',
             width: '15%',
-            render: (item) => (
+            render: (item: any) => (
               <span className="text-sm font-semibold text-gray-950">
                 {item.prefix}{item.firstName} {item.lastName}
               </span>
@@ -133,7 +133,7 @@ export const SalesOrderDashboard = ({
           {
             header: 'รถ',
             width: '15%',
-            render: (item) => (
+            render: (item: any) => (
               <span className="text-sm font-semibold text-gray-950 truncate max-w-[200px]" title={`${item.brand} ${item.model}`}>
                 {item.brand} {item.model}
                 <span className="text-gray-400 ml-1 text-xs">• {item.color}</span>
@@ -144,7 +144,7 @@ export const SalesOrderDashboard = ({
             header: 'ยอดรวม',
             align: 'right',
             width: '10%',
-            render: (item) => (
+            render: (item: any) => (
               <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
                 ฿{(item.grand_total ?? 0).toLocaleString()}
               </span>
@@ -153,7 +153,7 @@ export const SalesOrderDashboard = ({
           {
             header: 'พนักงานขาย',
             width: '10%',
-            render: (item) => (
+            render: (item: any) => (
               <span className="text-sm font-semibold text-gray-950 font-mono">{item.salesperson_code}</span>
             ),
           },
@@ -161,13 +161,13 @@ export const SalesOrderDashboard = ({
             header: 'สถานะ',
             align: 'center',
             width: '10%',
-            render: (item) => <StatusBadge status={item.status} />,
+            render: (item: any) => <StatusBadge status={item.status} />,
           },
           {
             header: 'เครื่องมือ',
             align: 'right',
             width: '10%',
-            render: (item) => item.status === 'pending' ? (
+            render: (item: any) => item.status === 'pending' ? (
               <div className="flex justify-end gap-2">
                 <button
                   onClick={(e) => { e.stopPropagation(); handleEdit(item.id); }}

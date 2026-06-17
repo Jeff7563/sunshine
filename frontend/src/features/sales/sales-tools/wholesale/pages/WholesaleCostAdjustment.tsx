@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { FaHandshake, FaFileContract, FaMotorcycle } from "react-icons/fa6";
+import { FaHandshake } from "react-icons/fa6";
 import { FaSearch } from "react-icons/fa";
 import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+// FormSection removed (unused)
 import { Button, LookupInput, SegmentedControl, SectionTitle } from '@/components';
 import { StepFormLayout, StickyFormHeader } from '@/components/layout';
 import LookupModal from "@/components/forms/LookupModal";

@@ -71,7 +71,7 @@ const CheckOrderReport = () => {
       tableTitle="รายงานผล"
       processedData={processedData}
       columns={columns}
-      onProcess={(filters) => {
+      onProcess={(_filters) => {
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       customFilters={

@@ -1,15 +1,14 @@
-import React from 'react';
 import { CustomerTab } from './SalesOrder/tabs/CustomerTab';
 import { AccessoriesTab } from './SalesOrder/tabs/AccessoriesTab';
 import { PricingTab } from './SalesOrder/tabs/PricingTab';
 import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
 import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
-import { ActivitiesTab } from './SalesOrder/tabs/ActivitiesTab';
+// ActivitiesTab removed (unused)
 
 export const SalesOrderForm = ({
   formData, setField, accessories,
-  editingId, handleNew, handleSave, handleEdit, setViewMode,
-  activeTab, setActiveTab, inquiryRows, selectedOrderId,
+  _editingId, _handleNew, _handleSave, _handleEdit, _setViewMode,
+  activeTab, _setActiveTab, _inquiryRows, _selectedOrderId,
   activeBranches, setModal, hasCustomer,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
   newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,

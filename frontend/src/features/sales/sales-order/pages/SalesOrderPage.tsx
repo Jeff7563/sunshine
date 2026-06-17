@@ -1,24 +1,20 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useSalesOrder } from '../hooks/useSalesOrder';
 import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
-import { usePagination } from '../../../stock/hooks/usePagination';
-import SalesOrderDashboard from '../components/SalesOrderDashboard';
 import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { formatDate } from '../../../stock/utils/formatDate';
-import { createPortal } from 'react-dom';
-import { ModalFrame } from '@/components/ui/Modal';
-import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
-
 import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbPlus, TbX } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
+import { createPortal } from 'react-dom';
+import { ModalFrame } from '@/components/ui/Modal';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 
 const SalesOrderPage = () => {
   const navigate = useNavigate();
@@ -27,7 +23,6 @@ const SalesOrderPage = () => {
     setField,
     resetForm,
     items,
-    addItem,
   } = useSalesOrder();
 
   const {
@@ -96,12 +91,12 @@ const SalesOrderPage = () => {
     const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
 
     const headerFields = [
-      { label: 'สาขา', value: formData.branchCode || formData.branchName || '-' },
+      { label: 'สาขา', value: '-' },
       { label: 'วันที่ทำสัญญา', value: formData.contractDate || '-' },
       { label: 'พนักงานขาย', value: formData.salespersonName || formData.salespersonId || '-' },
       { label: 'อ้างอิงใบจอง', value: formData.bookingNo || '-' },
       { label: 'ชื่อ-นามสกุลลูกค้า', value: `${formData.firstName || ''} ${formData.lastName || ''}` },
-      { label: 'เบอร์โทรศัพท์', value: formData.phone || '-' },
+      { label: 'เบอร์โทรศัพท์', value: formData.customerPhone || '-' },
       { label: 'เลขตัวถัง', value: formData.chassisNo || '-' },
       { label: 'ประเภทการขาย', value: formData.paymentMethod || '-' }
     ];
@@ -139,7 +134,7 @@ const SalesOrderPage = () => {
       note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและการสั่งซื้อก่อนยืนยันบันทึก'
     });
 
-    if (result.isConfirmed) {
+    if ((result as any).isConfirmed) {
       fireOnTop('สำเร็จ', 'บันทึกรายการขายเรียบร้อย', 'success');
       resetAndGoForm();
       navigate('/sales/order');
@@ -219,7 +214,7 @@ const SalesOrderPage = () => {
         data={[]}
         selectedRowId={editingId}
         selectOnRowClick
-        onSelect={(row) => {}}
+        onSelect={(_row) => {}}
         customTrigger={(onClick) => (
           <button
             type="button"
@@ -248,7 +243,7 @@ const SalesOrderPage = () => {
           saveLabel="บันทึกข้อมูล"
           docNo={formData.saleDocumentNo || '--'}
           docLabel="เลขที่เอกสาร"
-          recorderName={formData.created_by || '-'}
+          recorderName={'-'}
           recordDate={formData.booking_date || '-'}
           leftActions={null}
         />

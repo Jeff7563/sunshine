@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbX, TbFileInvoice, TbCar, TbCalendar, TbMapPin, TbUser, TbCurrencyBaht, TbBuilding } from 'react-icons/tb';
+import { TbX, TbFileInvoice, TbCar } from 'react-icons/tb';
 
 interface ContractDetailsModalProps {
   isOpen: boolean;

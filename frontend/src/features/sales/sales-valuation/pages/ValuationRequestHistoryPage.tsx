@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbSearch, TbFileText, TbClipboardCheck, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbBan } from 'react-icons/tb';
 import { DashboardMainTable, StatusBadge } from '@/components';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { formatDate } from '@/utils/format';

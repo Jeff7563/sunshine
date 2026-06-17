@@ -1,6 +1,4 @@
-import React from 'react';
 import { TbDoorExit, TbFileInvoice, TbCar } from 'react-icons/tb';
-import { MdOutlinePostAdd } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
 import { SummaryCard } from '@/components/data-display';
@@ -43,7 +41,7 @@ export default function MoveDataDashboard() {
             key: 'actions', 
             width: '8%',
             align: 'right',
-            render: (item: any) => (
+            render: (_item: any) => (
               <button 
                 onClick={() => navigate('/sales/sales-transfer/moved-system-data')}
                 className="text-primary-500 hover:text-primary-600 font-semibold text-sm bg-primary-50 px-3 py-1 rounded-md"
