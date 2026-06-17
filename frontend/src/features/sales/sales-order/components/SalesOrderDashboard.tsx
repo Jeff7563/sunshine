@@ -1,9 +1,7 @@
-import React from 'react';
 import { DashboardMainTable, StatusBadge, SummaryCard, SectionTitle, FeatureCard } from '@/components/data-display';
 import { PageTitle } from '@/components/data-display/Typography';
-import { SearchBar } from '../../../stock/components';
-import { FaPlus, FaTrash, FaPencil, FaCircleCheck } from 'react-icons/fa6';
-import { TbReceipt, TbUser, TbCar, TbFileText, TbGift, TbReceipt2, TbCurrencyBaht, TbActivity } from 'react-icons/tb';
+import { FaTrash, FaPencil, FaCircleCheck } from 'react-icons/fa6';
+import { TbReceipt, TbFileText, TbReceipt2, TbCurrencyBaht, TbActivity } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { formatDate } from '../../../stock/utils/formatDate';
 

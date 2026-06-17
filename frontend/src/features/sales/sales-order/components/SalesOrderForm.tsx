@@ -3,12 +3,11 @@ import { AccessoriesTab } from './SalesOrder/tabs/AccessoriesTab';
 import { PricingTab } from './SalesOrder/tabs/PricingTab';
 import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
 import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
-// ActivitiesTab removed (unused)
+
 
 export const SalesOrderForm = ({
   formData, setField, accessories,
-  _editingId, _handleNew, _handleSave, _handleEdit, _setViewMode,
-  activeTab, _setActiveTab, _inquiryRows, _selectedOrderId,
+  activeTab, 
   activeBranches, setModal, hasCustomer,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
   newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,

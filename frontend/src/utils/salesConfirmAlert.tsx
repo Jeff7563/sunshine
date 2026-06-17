@@ -1,4 +1,3 @@
-import React from 'react';
 import Swal from 'sweetalert2';
 import { createRoot } from 'react-dom/client';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';

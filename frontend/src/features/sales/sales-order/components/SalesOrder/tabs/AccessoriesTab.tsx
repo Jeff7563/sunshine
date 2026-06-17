@@ -1,11 +1,10 @@
-import React from 'react';
 import { SharedAccessoriesForm } from '../../../../components/SharedAccessoriesForm';
 
 export const AccessoriesTab = ({
-  formData, setField, activeBranches, setModal, hasCustomer,
-  setCustomerDetailOpen, setChassisDetailOpen, navigate,
-  accessories, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
+  formData, setField, activeBranches: _activeBranches, setModal: _setModal, hasCustomer: _hasCustomer,
+  setCustomerDetailOpen: _setCustomerDetailOpen, setChassisDetailOpen: _setChassisDetailOpen, navigate: _navigate,
+  accessories, newAcc: _newAcc, setNewAcc: _setNewAcc, addAccessory: _addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
+  setPricingDetailOpen: _setPricingDetailOpen, paymentItems: _paymentItems, setCashPaymentRowIdx: _setCashPaymentRowIdx, setCashPaymentOpen: _setCashPaymentOpen
 }: any) => {
   return (
     <SharedAccessoriesForm

@@ -25,7 +25,7 @@ const OrderDashboardPage = () => {
     resetDeps: [orderCases],
   });
 
-  const handleEdit = (item: SalesDashboardCase) => {
+  const handleEdit = (_item: SalesDashboardCase) => {
     navigate('/sales/order');
   };
 

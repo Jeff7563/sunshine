@@ -26,7 +26,7 @@ interface SubNavbarProps {
   onAction?: (action: string) => void;
 }
 
-const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction }) => {
+const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title, onAction }) => {
   const location = useLocation();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(items.length);
@@ -91,7 +91,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
             key={key}
             onClick={() => {
               setHoveredMenu(null);
-              if (onAction) onAction(child.action);
+              if (onAction) onAction(child.action!);
             }}
             className={`w-full text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 ${
               level > 0 ? 'px-7' : 'px-4'
