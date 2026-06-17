@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbFileText, TbEye, TbRefresh } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
@@ -10,6 +11,7 @@ import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { Alert } from '@/utils/sweetalert';
 import type { SalesTransaction, DeliveryStatus, FinancialStatus } from '../types';
 import { useSalesTransactions } from '../hooks/useSalesTransactions';
+import { SalesTransactionDetailModal } from '../components/SalesTransactionDetailModal';
 
 const getDeliveryBadgeStatus = (status: DeliveryStatus): 'completed' | 'pending' | 'cancelled' => {
   if (status === 'delivered') return 'completed';
@@ -57,6 +59,7 @@ const SalesCategoryCard = ({ title, value, icon, isActive, onClick, trend }: any
 
 const SalesTransactionPage = () => {
   const navigate = useNavigate();
+  const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
 
   const {
     categoryFilter,
@@ -86,7 +89,7 @@ const SalesTransactionPage = () => {
       return;
     }
 
-    navigate(`/sales/transaction/${transaction.id}`);
+    setSelectedTransactionId(transaction.id);
   };
 
   const handleFilterChange = (changes: any) => {
@@ -297,6 +300,11 @@ const SalesTransactionPage = () => {
           </section>
         </div>
       </div>
+
+      <SalesTransactionDetailModal 
+        transactionId={selectedTransactionId} 
+        onClose={() => setSelectedTransactionId(null)} 
+      />
     </div>
   );
 };

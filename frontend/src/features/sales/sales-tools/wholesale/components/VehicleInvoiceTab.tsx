@@ -126,6 +126,7 @@ const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }:
         columns={columns}
         data={pagedVehicles}
         emptyMessage="ไม่พบข้อมูลยานพาหนะในสัญญานี้"
+        isWhiteHeader={true}
         pagination={{
           currentPage,
           totalItems: vehicles.length,
@@ -141,7 +142,6 @@ const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }:
 
       <div className="pt-2">
         <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-          <span className="w-1 h-5 bg-primary-500 rounded-full" />
           ข้อมูลใบกำกับภาษีและสรุปยอดเงิน
         </SectionTitle>
 
