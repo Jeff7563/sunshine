@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   TbPalette,
@@ -13,7 +13,6 @@ import {
   TbSettings,
   TbEye,
   TbChevronDown,
-  TbBuildingSkyscraper,
   TbArrowLeft,
   TbCheck,
   TbInfoCircle,
@@ -23,6 +22,7 @@ import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHe
 import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '@/utils/theme';
+import { useOgCompany } from '@/regionAPI';
 
 // Fallback images (Static paths from public folder)
 const defaultCover = '/branding/backgrounds/default-login-bg.jpg';
@@ -40,6 +40,7 @@ interface WebSetupFormData {
   font_size: string;
   font_weight: string;
   copyright_text: string;
+  company_id: number | null;
 }
 
 const DEFAULT_SETTINGS: WebSetupFormData = {
@@ -54,6 +55,7 @@ const DEFAULT_SETTINGS: WebSetupFormData = {
   font_size: '14px',
   font_weight: 'font-normal',
   copyright_text: 'Copyright © 2026 Sunshine ERP. All rights reserved.',
+  company_id: null,
 };
 
 const GOOGLE_FONTS = [
@@ -83,7 +85,8 @@ const WebSetupPage = () => {
   const idParam = searchParams.get('id');
   const editId = idParam ? parseInt(idParam, 10) : null;
 
-  const { data: webSettings, loading, createSetting, updateSetting } = useWebSetting();
+  const { data: webSettings, createSetting, updateSetting } = useWebSetting();
+  const { data: companies } = useOgCompany();
 
   const [formData, setFormData] = useState<WebSetupFormData>({ ...DEFAULT_SETTINGS });
   const [logoPreview, setLogoPreview] = useState<string>('');
@@ -144,6 +147,7 @@ const WebSetupPage = () => {
           font_size,
           font_weight,
           copyright_text,
+          company_id: record.company_id || null,
         });
 
         setLogoPreview(record.web_setting_logo || '');
@@ -157,7 +161,7 @@ const WebSetupPage = () => {
     }
   }, [webSettings, editId]);
 
-  const handleInputChange = (key: keyof WebSetupFormData, value: string) => {
+  const handleInputChange = (key: keyof WebSetupFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -196,60 +200,32 @@ const WebSetupPage = () => {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อบริษัท / องค์กร');
       return;
     }
+    if (!formData.company_id) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกบริษัทสำหรับผูกธีม');
+      return;
+    }
 
     setIsSaving(true);
     try {
-      // API Payload: Only uses the 5 supported backend database columns
       const payload = {
+        company_id: formData.company_id,
         web_setting_name: formData.company_name,
-        web_setting_code: formData.browser_title, // Save browser title in the code field for now
+        web_setting_code: formData.browser_title,
         web_setting_color: formData.web_setting_color,
         web_setting_logo: formData.logo_url,
         web_setting_favicon: formData.favicon_url,
+        web_setting_font_family: formData.font_family,
+        web_setting_font_size: formData.font_size,
+        web_setting_font_weight: formData.font_weight,
+        web_setting_login_image: formData.login_image_url,
+        web_setting_copyright: formData.copyright_text,
+        web_setting_text_color: formData.web_setting_text_color,
       };
-
-      let savedId: number | null = editId;
 
       if (editId !== null) {
         await updateSetting(editId, payload);
       } else {
-        const newId = await createSetting(payload);
-        savedId = newId;
-      }
-
-      /*
-       * =========================================================================
-       * NOTE สำหรับขึ้น Production:
-       * เมื่อฝั่ง Backend รองรับคอลัมน์ใหม่ในตาราง `web_setting` แล้ว:
-       * 1. ให้นำการเซฟลง localStorage ด้านล่างนี้ออกทั้งหมด
-       * 2. ส่งค่าฟิลด์ใหม่เหล่านี้ไปที่ API ตรง ๆ ในก้อน `payload` ด้านบน (บรรทัด ~190):
-       *    const payload = {
-       *      web_setting_name: formData.company_name,
-       *      web_setting_code: formData.browser_title,
-       *      web_setting_color: formData.web_setting_color,
-       *      web_setting_logo: formData.logo_url,
-       *      web_setting_favicon: formData.favicon_url,
-       *      web_setting_font_family: formData.font_family,
-       *      web_setting_font_size: formData.font_size,
-       *      web_setting_font_weight: formData.font_weight,
-       *      web_setting_copyright: formData.copyright_text,
-       *      web_setting_text_color: formData.web_setting_text_color,
-       *      web_setting_login_image: formData.login_image_url, // (แนะนำว่าควรเป็น File Upload URL แทน Base64 เพื่อประสิทธิภาพที่ดี)
-       *    };
-       * =========================================================================
-       */
-      // Save additional styling preferences to localStorage local cache for prototyping
-      if (savedId) {
-        const cacheData = {
-          browser_title: formData.browser_title,
-          font_family: formData.font_family,
-          font_size: formData.font_size,
-          font_weight: formData.font_weight,
-          copyright_text: formData.copyright_text,
-          web_setting_text_color: formData.web_setting_text_color,
-          login_image_url: formData.login_image_url,
-        };
-        localStorage.setItem(`web_setting_local_cache_${savedId}`, JSON.stringify(cacheData));
+        await createSetting(payload);
       }
 
       // If this is the currently active company, apply changes immediately
@@ -284,8 +260,9 @@ const WebSetupPage = () => {
   const handleReset = () => {
     Alert.confirm(
       'ยืนยันการคืนค่า',
-      'คุณต้องการรีเซ็ตสไตล์และการตั้งค่าทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่?',
-      () => {
+      'คุณต้องการรีเซ็ตสไตล์และการตั้งค่าทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่?'
+    ).then((result) => {
+      if (result.isConfirmed) {
         setFormData({
           ...DEFAULT_SETTINGS,
           company_name: formData.company_name, // keep company name
@@ -296,7 +273,7 @@ const WebSetupPage = () => {
         setTextColorMode('white');
         Alert.success('รีเซ็ตสำเร็จ', 'คืนค่าสไตล์เริ่มต้นเรียบร้อยแล้ว (อย่าลืมกดบันทึกเพื่อบันทึกการรีเซ็ต)');
       }
-    );
+    });
   };
 
   const UploadButton = ({
@@ -461,7 +438,23 @@ const WebSetupPage = () => {
               {/* Tab 1: General Info */}
               {activeTab === 'general' && (
                 <div className="space-y-4 animate-in fade-in duration-200">
-                  <FormField label="ชื่อองค์กร / บริษัท (Company Name)">
+                  <FormField label="เลือกบริษัทสำหรับธีมนี้ (Company)">
+                    <select
+                      value={formData.company_id || ''}
+                      onChange={(e) => handleInputChange('company_id', parseInt(e.target.value, 10))}
+                      className={inputCls + ' cursor-pointer'}
+                      required
+                    >
+                      <option value="" disabled>-- กรุณาเลือกบริษัท --</option>
+                      {companies?.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.company_name || `บริษัท ID: ${c.id}`}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+
+                  <FormField label="ชื่อแบรนด์/โปรเจกต์ (Theme Name)">
                     <input
                       type="text"
                       value={formData.company_name}
