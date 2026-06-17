@@ -437,100 +437,107 @@ export default function SiteVisitSubmitPage() {
             </div>
           </div>
 
-         
           <div className="lg:col-span-5 space-y-5">
-          
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50">
-                <SectionTitle as="h2" className="text-sm text-gray-800">
-                  หลักฐานภาพถ่าย
-                </SectionTitle>
-                <BodyText as="p" className="text-xs text-gray-500 mt-0.5">
-                  อัปโหลดรูปภาพหลักฐานการลงตรวจพื้นที่
-                </BodyText>
-              </div>
-              <div className="p-5 space-y-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    fileInputRef.current?.click();
-                  }}
-                  className="w-full flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/40 hover:bg-primary-50 hover:border-primary-400 transition-all active:scale-[0.99] cursor-pointer"
-                >
-                  <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
-                    <TbCamera size={24} className="text-primary-600" />
-                  </div>
-                  <div className="text-center">
-                    <SectionTitle as="p" className="text-sm text-primary-700">
-                      คลิกเพื่ออัปโหลดรูปภาพ
-                    </SectionTitle>
-                    <BodyText
-                      as="p"
-                      className="text-xs text-primary-500 mt-0.5"
-                    >
-                      รองรับไฟล์ภาพประเภท JPG, PNG, HEIC
-                    </BodyText>
-                  </div>
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  capture="environment"
-                  onChange={handlePhotoChange}
-                  className="hidden"
-                />
+  <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50">
+    <SectionTitle as="h2" className="text-sm text-gray-800">
+      หลักฐานภาพถ่าย
+    </SectionTitle>
+    <BodyText as="p" className="text-xs text-gray-500 mt-0.5">
+      อัปโหลดรูปภาพหลักฐานการลงตรวจพื้นที่
+    </BodyText>
+  </div>
+  
+  <div className="p-5">
+    {/* ซ่อน Input หลักไว้ใช้งานเบื้องหลัง */}
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept="image/*"
+      multiple
+      capture="environment"
+      onChange={handlePhotoChange}
+      className="hidden"
+    />
 
-                {photos.length > 0 && (
-                  <div className="grid grid-cols-3 gap-2">
-                    {photos.map((photo) => (
-                      <div
-                        key={photo.id}
-                        className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group"
-                      >
-                        <img
-                          src={photo.url}
-                          alt={photo.fileName}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                        <button
-                          type="button"
-                          onClick={() => handleRemovePhoto(photo.id)}
-                          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-                        >
-                          <TbTrash size={12} />
-                        </button>
-                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1.5">
-                          <p className="text-[8px] text-white truncate font-normal">
-                            {photo.fileName}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="aspect-square rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 text-gray-400 hover:border-primary-300 hover:text-primary-500 transition-colors"
-                    >
-                      <TbPhoto size={20} />
-                      <BodyText as="span" className="text-[10px] text-gray-400">
-                        เพิ่มรูป
-                      </BodyText>
-                    </button>
-                  </div>
-                )}
-                {photos.length > 0 && (
-                  <BodyText
-                    as="p"
-                    className="text-xs text-gray-500 text-center"
-                  >
-                    อัปโหลดแล้ว {photos.length} รูปภาพ
-                  </BodyText>
-                )}
+    {photos.length === 0 ? (
+      /* กรณีที่ยังไม่มีรูปภาพ: แสดงกรอบอัปโหลดขนาดใหญ่เริ่มต้น */
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        className="w-full flex flex-col items-center justify-center gap-2 p-8 rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/40 hover:bg-primary-50 hover:border-primary-400 transition-all active:scale-[0.99] cursor-pointer"
+      >
+        <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
+          <TbCamera size={24} className="text-primary-600" />
+        </div>
+        <div className="text-center">
+          <SectionTitle as="p" className="text-sm text-primary-700">
+            คลิกเพื่ออัปโหลดรูปภาพ
+          </SectionTitle>
+          <BodyText as="p" className="text-xs text-primary-500 mt-0.5">
+            รองรับไฟล์ภาพประเภท JPG, PNG, HEIC
+          </BodyText>
+        </div>
+      </button>
+    ) : (
+      /* กรณีที่มีรูปภาพแล้ว: ซ่อนกรอบใหญ่ แล้วแสดงผลในกรอบ Grid แทนที่ทันที */
+      <div className="space-y-3">
+        <div className="grid grid-cols-3 gap-2">
+          {photos.map((photo) => (
+            <div
+              key={photo.id}
+              className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group"
+            >
+              <img
+                src={photo.url}
+                alt={photo.fileName}
+                className="w-full h-full object-cover"
+              />
+              {/* Overlay ตอน Hover บนคอมพิวเตอร์ */}
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+              
+              {/* ปุ่มลบรูปภาพ */}
+              <button
+                type="button"
+                onClick={() => handleRemovePhoto(photo.id)}
+                className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 sm:opacity-0 transition-opacity shadow-sm cursor-pointer"
+              >
+                <TbTrash size={12} />
+              </button>
+              
+              {/* ชื่อไฟล์ด้านล่างรูปภาพ */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1.5">
+                <p className="text-[8px] text-white truncate font-normal">
+                  {photo.fileName}
+                </p>
               </div>
             </div>
+          ))}
+
+          {/* ปุ่มขนาดเล็กสำหรับกดเพิ่มรูปภาพเรื่อยๆ โดยจะต่อท้ายใน Grid เสมอ */}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="aspect-square rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 text-gray-400 hover:border-primary-300 hover:text-primary-500 bg-gray-50/50 hover:bg-primary-50/20 transition-all cursor-pointer"
+          >
+            <TbPhoto size={20} />
+            <BodyText as="span" className="text-[10px] text-gray-400">
+              เพิ่มรูป
+            </BodyText>
+          </button>
+        </div>
+
+        {/* ข้อความสรุปจำนวนรูปภาพด้านล่าง */}
+        <div className="pt-1 flex justify-between items-center border-t border-gray-100">
+          <BodyText as="p" className="text-xs text-gray-500">
+            อัปโหลดแล้ว <span className="font-semibold text-primary-600">{photos.length}</span> รูปภาพ
+          </BodyText>
+          {/* สามารถกดล้างรูปทั้งหมดตรงนี้เพิ่มได้ในอนาคต */}
+        </div>
+      </div>
+    )}
+  </div>
+</div>
 
             {/* ── Remarks ── */}
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
