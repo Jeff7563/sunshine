@@ -6,14 +6,16 @@ import React from 'react';
 import {
     TbArrowBackUp, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit, TbSearch
 } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText, DashboardMainTable, FormRow } from '@/features/premiums/components';
+import { PageTitle, SectionTitle, BodyText, DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
 import { StickyFormHeader, StepFormLayout } from '@/components/layout';
 import InputField from '@/components/forms/InputField';
 import { SALES_LEVELS, RETURN_REASONS } from './constants';
+import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface ReturnExchangeFormProps {
     form: any;
     setForm: (form: any) => void;
+    vatConfigs?: VatConfigRecord[];
     activeTab: 'header' | 'items';
     setActiveTab: (tab: 'header' | 'items') => void;
     items: any[];
@@ -164,12 +166,32 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                     </FormRow>
 
                                     <FormRow label="อัตราภาษี (%)">
-                                        <InputField
-                                            hideLabel
-                                            type="number"
-                                            value={form.vatRate}
-                                            onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
-                                        />
+                                        <div className="flex flex-col gap-3 w-full">
+                                            <InputNew
+                                                type="number"
+                                                value={form.vatRate}
+                                                onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                                                placeholder="0.00"
+                                                className="text-right"
+                                            />
+                                            <div className="flex flex-wrap gap-2">
+                                                {Array.from(new Set([
+                                                    ...(vatConfigs && vatConfigs.length > 0 
+                                                        ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                                        : [7]),
+                                                    0, 3, 5, 10
+                                                ])).sort((a, b) => a - b).map(v => (
+                                                    <button
+                                                        key={v}
+                                                        type="button"
+                                                        onClick={() => setForm({ ...form, vatRate: v })}
+                                                        className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                                    >
+                                                        {v}%
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
                                     </FormRow>
 
                                     <FormRow label="สาเหตุที่คืน" className="md:col-span-2">

@@ -11,15 +11,17 @@ export const FormRow = ({
     btnIcon: BtnIcon,
     onBtnClick,
     required = false,
+    layout,
 }: {
     label: string;
     children: React.ReactNode;
     btnIcon?: IconType;
     onBtnClick?: () => void;
     required?: boolean;
+    layout?: 'horizontal' | 'vertical';
 }) => (
-    <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 group">
-        <label className="text-sm font-medium text-slate-600 md:w-36 lg:w-44 shrink-0">
+    <div className={`flex ${layout === 'vertical' ? 'flex-col gap-1.5' : 'flex-col md:flex-row md:items-center gap-3 md:gap-4'} group`}>
+        <label className={`text-sm font-medium text-slate-600 ${layout === 'vertical' ? 'w-full' : 'md:w-36 lg:w-44 shrink-0'}`}>
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}
         </label>
@@ -49,7 +51,7 @@ export const InputNew = ({
     <div className="flex-1 flex relative">
         <input
             {...props}
-            className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
+            className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 ${
                 hasBtn
                     ? props.readOnly
                         ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
@@ -57,7 +59,7 @@ export const InputNew = ({
                     : props.readOnly
                       ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
                       : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
-            }`}
+            } ${props.className || ''}`}
         />
         {hasBtn && (
             <button

@@ -10,8 +10,12 @@ import ReturnExchangeList from './ReturnExchangeList';
 import ReturnExchangeForm from './ReturnExchangeForm';
 import { ItemModal } from './ReturnExchangeModals';
 import { INITIAL_FORM } from './constants';
+import { useVatConfig } from '@/regionAPI/vat';
 
 const ReturnExchangePage = () => {
+    // API Data
+    const { data: vatConfigs } = useVatConfig();
+
     // View States
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [activeTab, setActiveTab] = useState<'header' | 'items'>('header');
@@ -142,6 +146,7 @@ const ReturnExchangePage = () => {
                 <ReturnExchangeForm
                     form={form}
                     setForm={setForm}
+                    vatConfigs={vatConfigs}
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
                     items={items}

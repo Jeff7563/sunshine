@@ -6,7 +6,7 @@ import React from 'react';
 import {
     TbTruckDelivery, TbInfoCircle, TbBox, TbPlus, TbTrash, TbEdit, TbFileText
 } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop, SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
+import { StickyFormHeader, ScrollToTop, SectionTitle, BodyText, FormRow, InputNew, StepFormLayout, DashboardMainTable } from '@/features/premiums/components';
 
 interface BacklogEntryProps {
     onBack: () => void;           // กลับไปหน้า List
@@ -37,53 +37,66 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
 }) => {
     const patch = (partial: any) => setForm({ ...form, ...partial });
 
-    return (
-        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-            <StickyFormHeader
-                title="บันทึกจ่ายค้างของแถม"
-                icon={TbTruckDelivery}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'จ่ายค้างของแถม', onClick: onBack },
-                    { label: 'แบบฟอร์มบันทึก', active: true }
-                ]}
-                onBack={onBack}
-                onSave={onSave}
-                onInquiry={onInquiry}
-                onExit={onBack}
-                recorderName={form.recorder}
-                recordDate={form.date}
-                docNo={form.docNo}
-                docLabel="เลขที่ใบจ่ายค้าง"
-                topOffset="top-[64px]"
-            />
+    const steps = [
+        {
+            id: 'info',
+            title: 'ข้อมูลการจ่ายของ',
+            subtitle: 'รายละเอียดการจ่ายและลูกค้า',
+            isActive: activeTab === 'info',
+            onClick: () => setActiveTab('info'),
+        },
+        {
+            id: 'items',
+            title: 'รายการอุปกรณ์',
+            subtitle: `${items.length} รายการ`,
+            isActive: activeTab === 'items',
+            onClick: () => setActiveTab('items'),
+        }
+    ];
 
-            <div className="flex gap-8 px-10 border-b border-gray-200 bg-white shrink-0">
-                <button
-                    type="button"
-                    onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'info' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                >
-                    <TbInfoCircle size={20} /> ข้อมูลการจ่ายของ
-                </button>
-                <button
-                    type="button"
-                    onClick={() => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                >
-                    <TbFileText size={20} /> รายการอุปกรณ์ ({items.length})
-                </button>
+    const tools = (
+        <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
+            <div className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-lg">
+                    <TbTruckDelivery />
+                </div>
+                <div className="min-w-0">
+                    <BodyText className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">บันทึกจ่ายค้าง</BodyText>
+                    <BodyText className="mt-2 text-sm font-semibold text-slate-900">จัดการของแถมค้างจ่าย</BodyText>
+                    <BodyText className="mt-2 text-xs text-zinc-500">บันทึกรายละเอียดการส่งมอบสินค้าพรีเมียมที่ค้างจ่ายให้กับลูกค้า</BodyText>
+                </div>
             </div>
+        </div>
+    );
 
-            <main className="flex-1 p-10 overflow-auto">
+    return (
+        <div className="min-h-screen bg-slate-50 font-sans">
+            <StepFormLayout
+                header={
+                    <StickyFormHeader
+                        title="บันทึกจ่ายค้างของแถม"
+                        icon={TbTruckDelivery}
+                        onBack={onBack}
+                        onSave={onSave}
+                        onInquiry={onInquiry}
+                        recorderName={form.recorder}
+                        recordDate={form.date}
+                        docNo={form.docNo}
+                        docLabel="เลขที่ใบจ่ายค้าง"
+                        topOffset="top-[64px]"
+                    />
+                }
+                steps={steps}
+                tools={tools}
+            >
                 <div className="w-full space-y-10">
                     {activeTab === 'info' ? (
-                        <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-10 relative overflow-hidden">
+                        <div className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm p-10 relative overflow-hidden">
                             <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
                                 <TbTruckDelivery size={160} />
                             </div>
 
-                            <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
+                            <div className="flex items-start gap-5 mb-12 pb-8 border-b border-zinc-100 relative z-10">
                                 <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                                     <TbInfoCircle size={32} />
                                 </div>
@@ -174,12 +187,12 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     <InputNew value={form.branch} readOnly className="text-slate-400" />
                                 </FormRow>
 
-                                <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-12 pt-6 border-t border-slate-50">
+                                <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-12 pt-6 border-t border-zinc-100">
                                     <FormRow label="รายละเอียดของแถม">
                                         <textarea
                                             value={form.giftDetails || ''}
                                             onChange={(e) => patch({ giftDetails: e.target.value })}
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
+                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
                                             placeholder="ระบุสินค้า, รุ่น, จำนวน"
                                         />
                                     </FormRow>
@@ -188,7 +201,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         <textarea
                                             value={form.remarks}
                                             onChange={(e) => patch({ remarks: e.target.value })}
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
+                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
                                             placeholder="ระบุรายละเอียดเพิ่มเติม..."
                                         />
                                     </FormRow>
@@ -268,7 +281,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                         </div>
                     )}
                 </div>
-            </main>
+            </StepFormLayout>
             <ScrollToTop />
         </div>
     );

@@ -21,6 +21,7 @@ import ReturnHistory from './ReturnHistory';
 import ReturnForm from './ReturnForm';
 import ReturnItemsView, { type ReturnLineItem } from './ReturnItemsView';
 import ReturnInquiryModal from './ReturnInquiryModal';
+import { useVatConfig } from '@/regionAPI/vat';
 
 // Shared
 import {
@@ -43,6 +44,9 @@ interface ReturnPageTemplateProps {
 }
 
 const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' }) => {
+    // API Data
+    const { data: vatConfigs } = useVatConfig();
+
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
     const [search, setSearch] = useState('');
@@ -206,6 +210,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                         <ReturnForm
                             form={form}
                             setForm={patch => setForm(f => ({ ...f, ...patch }))}
+                            vatConfigs={vatConfigs}
                             onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }], MOCK_BRANCHES, row => setForm(f => ({ ...f, branchCode: row.code })))}
                             onLookupStaff={() => openLookup('เลือกพนักงาน', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }], MOCK_EMPLOYEES, row => setForm(f => ({ ...f, staffCode: row.code })))}
                             onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], MOCK_CUSTOMERS, row => setForm(f => ({ ...f, customerCode: row.code, customerName: row.name, salesLevel: row.level || '0' })))}

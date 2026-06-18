@@ -11,8 +11,8 @@
 import { useState, useCallback } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { TbBuildingWarehouse, TbFileSpreadsheet, TbFileExcel, TbX, TbInfoCircle, TbFileDescription, TbTruckDelivery, TbPlus } from 'react-icons/tb';
-import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus } from 'react-icons/tb';
+import { PageTitle, StickyFormHeader, StepFormLayout } from '@/components';
 import { BodyText } from '@/components/data-display/Typography';
 
 // Sub-components
@@ -34,16 +34,12 @@ import {
 
 // Constants & uis
 import {
-    SUPPLIERS_UI_ONLY,
     PRODUCTS_UI_ONLY,
-    WAREHOUSES_UI_ONLY,
-    INITIAL_FORM,
-    BRANCHES_UI_ONLY,
-    EMPLOYEES_UI_ONLY
+    INITIAL_FORM
 } from './constants';
 
 // Region API Hooks
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { useEmployee } from '@/features/parameters/setup-organization/employees';
 import { useVendorCompany } from '@/regionAPI';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
@@ -53,7 +49,7 @@ import { useVatConfig } from '@/regionAPI/vat';
 
 const PremiumsReceivePage = () => {
     // API Data
-    const { data: apiBranches } = useOgBranch();
+    const { items: apiBranches } = useSetupBranch();
     const { data: apiEmployees } = useEmployee();
     const { data: apiVendors } = useVendorCompany();
     const { items: apiWarehouses } = useSetupWarehouse();
@@ -133,10 +129,11 @@ const PremiumsReceivePage = () => {
     );
 
     const filteredEmployees = (apiEmployees || []).filter((emp: any) =>
-        emp.employee_code.toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        emp.first_name.toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        emp.last_name.toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
+        (emp.employee_code || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (emp.first_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (emp.last_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (emp.employee_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
     );
 
     const filteredProductTypes = (apiProductTypes || []).filter((type: any) =>

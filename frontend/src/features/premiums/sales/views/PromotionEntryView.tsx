@@ -2,8 +2,10 @@
  * PromotionEntryView - มุมมองบันทึกข้อมูลแคมเปญโปรโมชัน
  */
 import { memo } from 'react';
+import { TbDiscount } from 'react-icons/tb';
 import type { PromotionConfig } from '../types';
 import PromotionForm from '../components/promotion/PromotionForm';
+import { StickyFormHeader, StepFormLayout, ScrollToTop } from '@/features/premiums/components';
 
 interface PromotionEntryViewProps {
     form: any;
@@ -26,20 +28,62 @@ const PromotionEntryView = memo<PromotionEntryViewProps>(({
     onInquiry,
     onSubmit
 }) => {
+    
+    const steps = [
+        {
+            id: 'info',
+            title: 'ข้อมูลโปรโมชั่น',
+            subtitle: 'รายละเอียดแคมเปญ',
+            isActive: entryTab === 'info',
+            onClick: () => onTabChange('info'),
+        },
+        {
+            id: 'products',
+            title: 'สินค้าเข้าร่วม',
+            subtitle: `${form.products?.length || 0} รายการ`,
+            isActive: entryTab === 'products',
+            onClick: () => onTabChange('products'),
+        },
+        {
+            id: 'setup',
+            title: 'ตั้งค่าราคา',
+            subtitle: `${form.vehiclePricings?.length || 0} รายการ`,
+            isActive: entryTab === 'setup',
+            onClick: () => onTabChange('setup'),
+        }
+    ];
+
     return (
-        <div className="min-h-screen bg-gray-50 py-8">
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-                <PromotionForm
-                    form={form}
-                    setForm={onFormChange}
-                    entryTab={entryTab}
-                    setEntryTab={onTabChange}
-                    selectedPromo={selectedPromo}
-                    onBack={onBack}
-                    onInquiry={onInquiry}
-                    onSubmit={onSubmit}
-                />
-            </div>
+        <div className="min-h-screen bg-slate-50 font-sans">
+            <StepFormLayout
+                header={
+                    <StickyFormHeader
+                        title={selectedPromo ? 'แก้ไขแคมเปญโปรโมชัน' : 'สร้างแคมเปญโปรโมชันใหม่'}
+                        icon={TbDiscount}
+                        onBack={onBack}
+                        onSave={onSubmit}
+                        onInquiry={onInquiry}
+                        docNo={selectedPromo ? `PRM-${selectedPromo.id}` : 'NEW-PROMO'}
+                        docLabel="รหัสโปรโมชัน"
+                        topOffset="top-[64px]"
+                    />
+                }
+                steps={steps}
+            >
+                <div className="animate-in fade-in duration-500">
+                    <PromotionForm
+                        form={form}
+                        setForm={onFormChange}
+                        entryTab={entryTab}
+                        setEntryTab={onTabChange}
+                        selectedPromo={selectedPromo}
+                        onBack={onBack}
+                        onInquiry={onInquiry}
+                        onSubmit={onSubmit}
+                    />
+                </div>
+            </StepFormLayout>
+            <ScrollToTop />
         </div>
     );
 });

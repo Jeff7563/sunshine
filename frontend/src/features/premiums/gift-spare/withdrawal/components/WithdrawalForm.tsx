@@ -6,10 +6,12 @@ import { TbClipboardList, TbInfoCircle, TbFolder } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
 import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
 import DatePicker from '@/components/forms/DatePicker';
+import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface WithdrawalFormProps {
     form: any;
     setForm: (val: any) => void;
+    vatConfigs?: VatConfigRecord[];
     handleContractLookup: () => void;
     onLookupSaleType: () => void;
     onLookupBranch: () => void;
@@ -23,6 +25,7 @@ interface WithdrawalFormProps {
 const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
     form,
     setForm,
+    vatConfigs,
     handleContractLookup,
     onLookupSaleType,
     onLookupBranch,
@@ -51,7 +54,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 relative z-10">
                 <FormRow label="ประเภทการขาย">
                     <div className="flex gap-2 w-full p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                         <button
@@ -132,14 +135,32 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </FormRow>
 
                 <FormRow label="อัตราภาษี (%)">
-                    <InputNew
-                        type="number"
-                        min={0}
-                        max={100}
-                        step={0.01}
-                        value={form.vatRate}
-                        onChange={e => setForm({ ...form, vatRate: parseFloat(e.target.value) || 0 })}
-                    />
+                    <div className="flex flex-col gap-3 w-full">
+                        <InputNew
+                            type="number"
+                            value={form.vatRate}
+                            onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                            placeholder="0.00"
+                            className="text-right"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                            {Array.from(new Set([
+                                ...(vatConfigs && vatConfigs.length > 0 
+                                    ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                    : [7]),
+                                0, 3, 5, 10
+                            ])).sort((a, b) => a - b).map(v => (
+                                <button
+                                    key={v}
+                                    type="button"
+                                    onClick={() => setForm({ ...form, vatRate: v })}
+                                    className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                >
+                                    {v}%
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </FormRow>
             </div>
 

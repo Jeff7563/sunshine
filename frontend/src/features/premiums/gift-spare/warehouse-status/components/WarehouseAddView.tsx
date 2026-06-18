@@ -1,4 +1,3 @@
-import { SectionTitle } from '@/components';
 /**
  * Component "หน้าเพิ่มคลังสินค้าใหม่" (Warehouse Add View) - V4 Standard
  * ทำหน้าที่แสดงแบบฟอร์มสำหรับการลงทะเบียนคลังสินค้าใหม่เข้าระบบ
@@ -12,6 +11,7 @@ import {
     TbCheck,
     TbChevronDown
 } from 'react-icons/tb';
+import { FormCard, FormSection, FormField, InputField } from '@/components/forms';
 import { WarehouseStock } from '../types';
 import { fireWarehouseAlert } from '../alertTheme';
 import { StickyFormHeader } from '@/features/premiums/components';
@@ -79,131 +79,75 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                 icon={TbBuildingWarehouse}
                 breadcrumbs={[
                     { label: 'พรีเมียม' },
-                    { label: 'สถานะคลังสินค้า' },
-                    { label: 'เพิ่มคลังใหม่', active: true }
+                    { label: 'สถานะคลังสินค้า' }
                 ]}
                 onBack={onCancel}
-                onSave={handleAddWarehouse}
-                onExit={onCancel}
-                saveLabel="บันทึกสร้างคลังสินค้า"
-                recorderName="ผู้ดูแลระบบ"
-                recordDate={new Date().toLocaleDateString('th-TH')}
-                docNo={`WH-NEW-${(warehousesLength + 1).toString().padStart(3, '0')}`}
-                docLabel="รหัสอ้างอิง"
-                saveButtonClassName={warehousePrimaryButtonClass}
-                topOffset="top-[64px]"
             />
-
-            {/* Main Content Area */}
-            <div className="flex-1 p-10 overflow-y-auto overflow-x-hidden">
-                <div className="max-w-7xl mx-auto grid grid-cols-12 gap-10 pb-16">
-
-                    {/* Left Column: Form Details - Minimalist */}
+            <div className="flex-1 p-8 overflow-y-auto overflow-x-hidden">
+                <div className="max-w-[1200px] mx-auto grid grid-cols-12 gap-8 pb-16">
+                    {/* Left Column: Form Details using standard V4 layout */}
                     <div className="col-span-12 lg:col-span-8 space-y-8">
-                        <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm p-12 space-y-10 relative overflow-hidden group hover:border-gray-200 transition-all duration-500">
-                            <div className="flex items-center gap-4 relative z-10">
-                                <div className="w-1 h-6 bg-gray-900 rounded-full" />
-                                <SectionTitle as="h3" className="text-2xl font-bold text-gray-800 tracking-tight uppercase">ข้อมูลจำเพาะคลังสินค้า</SectionTitle>
-                            </div>
+                        <FormCard
+                            icon={TbBuildingWarehouse}
+                            title="ข้อมูลจำเพาะคลังสินค้า"
+                            subtitle="กรอกรายละเอียดสถานที่จัดเก็บและข้อมูลการดำเนินงานเบื้องต้น"
+                        >
+                            <FormSection title="รายละเอียดคลังสินค้า" showDivider={false} cols={2}>
+                                <InputField
+                                    label="ชื่อคลังสินค้า (STORAGE NAME)"
+                                    placeholder="ระบุชื่อคลังสินค้า..."
+                                    value={newWarehouse.name}
+                                    onChange={(e) => setNewWarehouse({ ...newWarehouse, name: e.target.value })}
+                                    required
+                                />
+                                <InputField
+                                    label="สถานที่จัดเก็บ (LOCATION)"
+                                    placeholder="ชั้น, โซน, หรืออาคารที่จัดเก็บ..."
+                                    value={newWarehouse.location}
+                                    onChange={(e) => setNewWarehouse({ ...newWarehouse, location: e.target.value })}
+                                    required
+                                />
 
-                            <div className="space-y-8 relative z-10">
-                                {/* Name Input */}
-                                <div className="group/input">
-                                    <label className="block text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-3 ml-2">ชื่อคลังสินค้า (STORAGE NAME) <span className="text-primary-500">*</span></label>
-                                    <div className="relative">
-                                        <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-gray-300 group-focus-within/input:text-gray-900 transition-colors">
-                                            <TbBuildingWarehouse size={24} />
-                                        </div>
-                                        <input
-                                            className="w-full pl-14 pr-6 py-5 bg-gray-50 border border-gray-100 rounded-2xl text-xl font-normal text-gray-800 outline-none focus:bg-white focus:border-gray-900 focus:ring-4 focus:ring-gray-950/5 transition-all shadow-inner"
-                                            placeholder="ระบุชื่อคลังสินค้า..."
-                                            value={newWarehouse.name}
-                                            onChange={(e) => setNewWarehouse({ ...newWarehouse, name: e.target.value })}
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Location Input */}
-                                <div className="group/input">
-                                    <label className="block text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-3 ml-2">สถานที่จัดเก็บ (LOCATION) <span className="text-primary-500">*</span></label>
-                                    <div className="relative">
-                                        <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-gray-300 group-focus-within/input:text-gray-900 transition-colors">
-                                            <TbMapPin size={24} />
-                                        </div>
-                                        <input
-                                            className="w-full pl-14 pr-6 py-5 bg-gray-50 border border-gray-100 rounded-2xl text-xl font-normal text-gray-800 outline-none focus:bg-white focus:border-gray-900 focus:ring-4 focus:ring-gray-950/5 transition-all shadow-inner"
-                                            placeholder="ชั้น, โซน, หรืออาคารที่จัดเก็บ..."
-                                            value={newWarehouse.location}
-                                            onChange={(e) => setNewWarehouse({ ...newWarehouse, location: e.target.value })}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-                                    {/* Manager Input */}
-                                    <div className="group/input">
-                                        <label className="block text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-3 ml-2">ผู้รับผิดชอบ (SUPERVISOR)</label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-gray-300 group-focus-within/input:text-gray-900 transition-colors">
-                                                <TbUser size={24} />
-                                            </div>
-                                            <input
-                                                className="w-full pl-14 pr-6 py-5 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-normal text-gray-700 outline-none focus:bg-white focus:border-gray-900 focus:ring-4 focus:ring-gray-950/5 transition-all shadow-inner"
-                                                placeholder="ชื่อพนักงานที่ดูแล"
-                                                value={newWarehouse.manager}
-                                                onChange={(e) => setNewWarehouse({ ...newWarehouse, manager: e.target.value })}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Status Select */}
-                                    <div className="group/input">
-                                        <label className="block text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-3 ml-2">สถานะเริ่มต้น (INITIAL STATUS)</label>
-                                        <div className="relative">
-                                            <select
-                                                className="w-full px-6 py-5 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-normal text-gray-700 outline-none focus:bg-white focus:border-gray-900 focus:ring-4 focus:ring-gray-950/5 transition-all appearance-none cursor-pointer shadow-inner"
-                                                value={newWarehouse.status}
-                                                onChange={(e) => setNewWarehouse({ ...newWarehouse, status: e.target.value as any })}
-                                            >
-                                                <option value="active">ใช้งานปกติ (OPERATIONAL)</option>
-                                                <option value="full">คลังเต็ม (MAX CAPACITY)</option>
-                                                <option value="maintenance">ปิดปรับปรุง (UNDER MAINTENANCE)</option>
-                                            </select>
-                                            <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400">
-                                                <TbChevronDown size={20} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                <FormField label="สถานะเริ่มต้น (INITIAL STATUS)">
+                                    <select
+                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white cursor-pointer"
+                                        value={newWarehouse.status}
+                                        onChange={(e) => setNewWarehouse({ ...newWarehouse, status: e.target.value as any })}
+                                    >
+                                        <option value="active">ใช้งานปกติ (OPERATIONAL)</option>
+                                        <option value="full">คลังเต็ม (MAX CAPACITY)</option>
+                                        <option value="maintenance">ปิดปรับปรุง (UNDER MAINTENANCE)</option>
+                                    </select>
+                                </FormField>
+                            </FormSection>
+                        </FormCard>
                     </div>
 
                     {/* Right Column: Info & Preview - Minimalist */}
-                    <div className="col-span-12 lg:col-span-4 space-y-8">
+                    <div className="col-span-12 lg:col-span-4 space-y-6">
                         {/* ID Preview Card */}
-                        <div className="bg-white rounded-[3rem] border border-gray-100 p-10 flex flex-col items-center text-center gap-2 shadow-sm group hover:border-primary-200 transition-all duration-500">
+                        <div className="bg-white rounded-xl border border-gray-200 p-8 flex flex-col items-center text-center gap-2 shadow-sm">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">รหัสอ้างอิงภายใน</span>
-                            <span className="text-5xl font-black text-gray-900 tracking-tighter group-hover:text-primary-600 transition-colors">
+                            <span className="text-4xl font-black text-gray-900 tracking-tighter">
                                 WH-{(warehousesLength + 1).toString().padStart(3, '0')}
                             </span>
-                            <div className="mt-6 px-6 py-2 bg-gray-50 text-gray-400 border border-gray-100 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">
+                            <div className="mt-4 px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-lg text-[10px] font-bold uppercase tracking-[0.2em]">
                                 รหัสจัดสรรโดยระบบ
                             </div>
                         </div>
 
                         {/* Info Card */}
-                        <div className="bg-white rounded-[3rem] border border-gray-100 shadow-sm p-10 flex flex-col items-center text-center gap-8 relative hover:border-gray-200 transition-colors">
-                            <div className="w-20 h-20 bg-gray-50 rounded-[2rem] flex items-center justify-center text-gray-400 border border-gray-100 shadow-inner group-hover:text-primary-500 transition-colors">
-                                <TbInfoCircle size={40} />
+                        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 flex flex-col items-center text-center gap-6">
+                            <div className="w-16 h-16 bg-gray-50 rounded-xl flex items-center justify-center text-gray-400 border border-gray-100 shadow-inner">
+                                <TbInfoCircle size={32} />
                             </div>
-                            <div className="space-y-4">
-                                <SectionTitle as="h4" className="text-lg font-bold text-gray-800 uppercase tracking-tight leading-none">คำแนะนำการลงทะเบียน</SectionTitle>
-                                <p className="text-sm font-semibold text-gray-400 leading-relaxed px-6 italic">
+                            <div className="space-y-3">
+                                <h4 className="text-sm font-bold text-gray-800 uppercase tracking-tight">คำแนะนำการลงทะเบียน</h4>
+                                <p className="text-xs font-semibold text-gray-500 leading-relaxed italic">
                                     "โปรดตรวจสอบชื่อคลังและสถานที่ตั้งให้ตรงกับหน้างานจริง เพื่อความแม่นยำในการติดตามสต็อก"
                                 </p>
                             </div>
-                            <div className="w-full pt-8 border-t border-gray-50 flex flex-col gap-4">
+                            <div className="w-full pt-6 border-t border-gray-100 flex flex-col gap-3">
                                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-gray-400">
                                     <span>จำนวนคลังสินค้าเดิม</span>
                                     <span className="text-gray-900">{warehousesLength} แห่ง</span>
@@ -218,13 +162,12 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                         {/* Final Action Button */}
                         <button
                             onClick={handleAddWarehouse}
-                            className={`w-full py-6 rounded-[2.5rem] font-bold text-lg flex items-center justify-center gap-4 group uppercase tracking-[0.1em] shadow-lg shadow-gray-200 hover:shadow-primary-200/20 ${warehousePrimaryButtonClass}`}
+                            className={`w-full py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-3 transition-all ${warehousePrimaryButtonClass}`}
                         >
-                            <TbCheck size={28} className="group-hover:scale-110 transition-transform duration-300" />
+                            <TbCheck size={20} />
                             สร้างคลังสินค้าใหม่
                         </button>
                     </div>
-
                 </div>
             </div>
         </div>

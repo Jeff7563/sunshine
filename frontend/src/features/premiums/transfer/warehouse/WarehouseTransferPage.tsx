@@ -15,18 +15,20 @@ import {
     MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK, 
     MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
 } from '@/mocks';
+
 import { 
-    PremiumsPageHeader, 
-    SearchBar, 
-    DashboardMainTable, 
     StickyFormHeader, 
-    LookupField,
-    FormRow, 
-    InputNew, 
-    SectionTitle, 
-    BodyText,
-    ScrollToTop
+    ScrollToTop, 
+    StepFormLayout, 
+    DashboardMainTable, 
+    SummaryCard, 
+    SearchBar,
+    FeatureCard,
+    PremiumsPageHeader
 } from '@/features/premiums/components';
+import { StatusBadge } from '@/components/data-display';
+import { LookupField } from '@/components/forms';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { 
     BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
 } from './components/SelectionModals';
@@ -130,253 +132,128 @@ const WarehouseTransferPage = () => {
         setView('entry');
     };
 
+
+
     if (view === 'list') {
         return (
-            <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-                <div className="max-w-[1600px] mx-auto space-y-8">
-                    {/* Header Section */}
-                <div className="px-4">
-                    <PremiumsPageHeader 
-                        icon={TbArrowsLeftRight} 
-                        title="โอนย้ายของแถมระหว่างคลัง" 
-                        onBack={() => window.history.back()}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'โอนย้ายระหว่างคลัง', active: true }
-                        ]} 
-                    >
-                        <div className="flex items-center gap-3 w-full md:w-auto">
-                            <button onClick={() => setView('entry')} className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95">
-                                <TbPlus size={20} /> บันทึกโอนย้ายใหม่
-                            </button>
+            <div className="min-h-screen bg-slate-50 font-sans">
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader 
+                            title="โอนย้ายของแถมระหว่างคลัง"
+                            icon={TbArrowsLeftRight}
+                            onBack={() => window.history.back()}
+                            topOffset="top-[64px]"
+                        />
+                    }
+                    steps={[{ id: 'list', title: 'ประวัติการโอนย้าย', isActive: true }]}
+                    tools={
+                        <FeatureCard 
+                            variant="accent"
+                            icon={TbPlus}
+                            title="บันทึกโอนย้ายใหม่"
+                            description="สร้างใบโอนย้ายสินค้าพรีเมียมระหว่างคลัง"
+                            onClick={() => setView('entry')}
+                        />
+                    }
+                >
+                    <div className="space-y-8 animate-in fade-in duration-700">
+                        {/* Summary Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <SummaryCard icon={TbArrowsLeftRight} label="รายการโอนวันนี้" value={MOCK_TRANSFER_RECORDS.length} unit="ใบ" color="orange" />
+                            <SummaryCard icon={TbTruckDelivery} label="สินค้าระหว่างทาง" value={24} unit="รายการ" color="blue" />
+                            <SummaryCard icon={TbCheck} label="โอนย้ายสำเร็จ" value={100} unit="รายการ" color="emerald" />
+                            <SummaryCard icon={TbBox} label="สินค้ารอรับเข้า" value={12} unit="รายการ" color="purple" />
                         </div>
-                    </PremiumsPageHeader>
-                </div>
 
-                <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-6">
-                        <div className="p-4 bg-orange-50 text-orange-600 rounded-2xl">
-                            <TbArrowsLeftRight size={28} />
-                        </div>
-                        
-                        <div className="flex items-center gap-8">
-                            <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
-                                <span className="text-xl font-semibold text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
-                            </div>
-                            <div className="w-px h-8 bg-gray-100" />
-                            <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">สินค้าระหว่างทาง</span>
-                                <span className="text-xl font-semibold text-blue-500">24 <span className="text-[10px] text-gray-300">รายการ</span></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="mt-4 pb-12">
-                    <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-slate-50 text-slate-500 text-[10px] font-semibold uppercase tracking-[0.2em] border-b border-gray-200">
-                                    <th className="px-8 py-4">วันที่โอน / เลขที่ใบโอน</th>
-                                    <th className="px-8 py-4">คลังสินค้า ต้นทาง {'->'} ปลายทาง</th>
-                                    <th className="px-8 py-4 text-right">จำนวนรายการ</th>
-                                    <th className="px-8 py-4 text-center">สถานะ</th>
-                                    <th className="px-8 py-4 text-center">จัดการ</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 text-sm">
-                                {MOCK_TRANSFER_RECORDS.map((record: any) => (
-                                    <tr key={record.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
-                                        <td className="px-8 py-6">
+                        {/* Main Table */}
+                        <div className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm overflow-hidden">
+                            <DashboardMainTable
+                                title="ประวัติการโอนย้ายล่าสุด"
+                                subtitle="RECENT WAREHOUSE TRANSFERS"
+                                icon={TbHistory}
+                                data={MOCK_TRANSFER_RECORDS.filter((r: any) => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.to.toLowerCase().includes(search.toLowerCase()) || r.from.toLowerCase().includes(search.toLowerCase()))}
+                                headerActions={
+                                    <>
+                                        <SearchBar 
+                                            value={search} 
+                                            onChange={setSearch} 
+                                            placeholder="ค้นหาเลขที่ใบโอน, คลัง..." 
+                                            width="w-64"
+                                        />
+                                        <button 
+                                            onClick={() => window.alert('Export Excel')} 
+                                            className="h-10 px-4 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-bold flex items-center gap-2 transition-all shadow-sm"
+                                        >
+                                            <TbDownload size={16} />
+                                            <span>Export</span>
+                                        </button>
+                                    </>
+                                }
+                                columns={[
+                                    { 
+                                        header: 'เลขที่ใบโอน', 
+                                        key: 'docNo',
+                                        render: (item: any) => (
                                             <div className="flex flex-col">
-                                                <span className="font-semibold text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{record.docNo}</span>
-                                                <div className="flex items-center gap-2 text-gray-400">
-                                                    <TbCalendar size={12} />
-                                                    <span className="text-[10px] font-bold uppercase tracking-tight">{record.date}</span>
+                                                <span className="font-bold text-primary-600 text-sm tracking-tight">{item.docNo}</span>
+                                                <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+                                                    <TbCalendar size={14} /> {item.date}
                                                 </div>
                                             </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-3">
-                                                <span className="font-semibold text-gray-800">{record.from}</span>
-                                                <TbArrowsLeftRight size={14} className="text-gray-300" />
-                                                <span className="font-semibold text-blue-600">{record.to}</span>
+                                        )
+                                    },
+                                    { 
+                                        header: 'ต้นทาง -> ปลายทาง', 
+                                        key: 'from',
+                                        render: (item: any) => (
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-semibold text-gray-800 text-sm">{item.from}</span>
+                                                <TbArrowRight size={14} className="text-gray-400" />
+                                                <span className="font-semibold text-blue-600 text-sm">{item.to}</span>
                                             </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <span className="text-base font-semibold text-gray-900">{record.items} รายการ</span>
-                                        </td>
-                                        <td className="px-8 py-6 text-center">
-                                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-widest border shadow-sm ${
-                                                record.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'
-                                            }`}>
-                                                {record.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6 text-center">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <button className="p-3 bg-gray-50 rounded-xl text-gray-400 hover:bg-orange-600 hover:text-white transition-all shadow-inner">
-                                                    <TbFileText size={20} />
-                                                </button>
-                                                <button className="p-3 bg-gray-50 rounded-xl text-gray-400 hover:bg-emerald-600 hover:text-white transition-all shadow-inner">
-                                                    <TbPrinter size={20} />
-                                                </button>
+                                        )
+                                    },
+                                    { header: 'พนักงาน', key: 'staff', width: '150px' },
+                                    { 
+                                        header: 'จำนวน', 
+                                        key: 'items',
+                                        render: (item: any) => <span className="font-bold text-gray-900 text-sm">{item.items} รายการ</span>,
+                                        align: 'right',
+                                    },
+                                    { 
+                                        header: 'สถานะ', 
+                                        key: 'status',
+                                        render: (item: any) => (
+                                            <StatusBadge 
+                                                status={item.status === 'เรียบร้อย' ? 'completed' : 'pending'} 
+                                                label={item.status} 
+                                            />
+                                        ),
+                                        align: 'center',
+                                    },
+                                    {
+                                        header: 'จัดการ',
+                                        render: () => (
+                                            <div className="flex items-center justify-center gap-1">
+                                                <button className="p-2 text-gray-400 hover:text-primary-600 rounded-lg hover:bg-primary-50 transition-all"><TbFileText size={18} /></button>
+                                                <button className="p-2 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 transition-all"><TbPrinter size={18} /></button>
                                             </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Dark Footer Summary */}
-                    <div className="bg-[#0f172a] rounded-3xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
-                        <div className="flex items-center gap-12">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนทั้งหมด</span>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-3xl font-semibold tracking-tighter text-orange-400">124</span>
-                                    <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
-                                </div>
-                            </div>
-                            <div className="w-px h-12 bg-slate-50" />
-                            <div className="flex items-center gap-5">
-                                <div className="p-4 bg-blue-50 text-blue-600 rounded-2xl group-hover:scale-110 transition-transform">
-                                    <TbTruckDelivery size={28} />
-                                </div>
-                                <div>
-                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</BodyText>
-                                    <div className="text-2xl font-black text-blue-600">24 <span className="text-xs text-slate-400">รายการ</span></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</BodyText>
-                            <BodyText className="text-2xl font-semibold text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></BodyText>
+                                        ),
+                                        align: 'center',
+                                        width: '100px'
+                                    }
+                                ]}
+                                onRowClick={(r) => handleInquirySelect(r)}
+                            />
                         </div>
                     </div>
-                </div>
-
-                <div className="max-w-[1600px] mx-auto bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden pb-12">
-                    <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row justify-between items-center gap-6 bg-slate-50/30">
-                        <h3 className="font-semibold text-slate-800 text-lg uppercase tracking-tight">รายการโอนย้ายล่าสุด</h3>
-                        <SearchBar 
-                            value={search} 
-                            onChange={setSearch} 
-                            placeholder="ค้นหาเลขที่ใบโอน..." 
-                        />
-                    </div>
-                    <DashboardMainTable 
-                        title="ประวัติการโอนย้ายล่าสุด"
-                        subtitle="RECENT WAREHOUSE TRANSFERS"
-                        icon={TbHistory}
-                        data={MOCK_TRANSFER_RECORDS}
-                        headerActions={
-                            <div className="flex flex-col md:flex-row items-center gap-4">
-                                <div className="relative group w-full md:w-96">
-                                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" size={20} />
-                                    <input
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="ค้นหาเลขที่ใบโอน, พนักงาน..."
-                                        className="text-sm font-semibold w-full pl-12 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none shadow-sm transition-all"
-                                    />
-                                </div>
-                                <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
-                                    <button className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" title="Export Excel">
-                                        <TbDownload size={20} />
-                                    </button>
-                                </div>
-                            </div>
-                        }
-                        columns={[
-                            { 
-                                header: 'เลขที่ใบโอน', 
-                                render: (item: any) => (
-                                    <div className="py-1">
-                                        <div className="font-bold text-orange-600 text-base tracking-tight">{item.docNo}</div>
-                                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold uppercase mt-0.5">
-                                            <TbCalendar size={12} /> {item.date}
-                                        </div>
-                                    </div>
-                                ),
-                                width: '180px'
-                            },
-                            { 
-                                header: 'ต้นทาง -> ปลายทาง', 
-                                render: (item: any) => (
-                                    <div className="flex items-center gap-3">
-                                        <span className="font-bold text-slate-700">{item.from}</span>
-                                        <TbArrowRight size={14} className="text-slate-300" />
-                                        <span className="font-bold text-blue-600">{item.to}</span>
-                                    </div>
-                                )
-                            },
-                            { header: 'พนักงาน', key: 'staff', width: '150px' },
-                            { 
-                                header: 'จำนวน', 
-                                render: (item: any) => <span className="font-black text-slate-900 text-lg">{item.items}</span>,
-                                align: 'center',
-                                width: '100px'
-                            },
-                            { 
-                                header: 'สถานะ', 
-                                render: () => (
-                                    <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-semibold uppercase tracking-widest border border-emerald-100 shadow-sm">
-                                        สมบูรณ์
-                                    </span>
-                                ),
-                                align: 'center',
-                                width: '120px'
-                            },
-                            {
-                                header: 'จัดการ',
-                                render: () => (
-                                    <div className="flex items-center justify-center gap-2">
-                                        <button className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 rounded-xl shadow-sm transition-all"><TbPrinter size={18} /></button>
-                                    </div>
-                                ),
-                                align: 'center',
-                                width: '80px'
-                            }
-                        ]}
-                        onRowClick={(r) => handleInquirySelect(r)}
-                    />
-
-                    {/* Dark Footer Summary */}
-                    <div className="bg-[#0f172a] rounded-[2.5rem] px-12 py-10 flex items-center justify-between text-white border-t border-slate-800 shadow-2xl">
-                        <div className="flex items-center gap-20">
-                            <div className="flex flex-col gap-2">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนสะสม</span>
-                                <div className="flex items-baseline gap-3">
-                                    <span className="text-5xl font-black tracking-tighter text-orange-400">124</span>
-                                    <span className="text-xs font-bold text-slate-600 uppercase tracking-widest">Units</span>
-                                </div>
-                            </div>
-                            <div className="w-px h-16 bg-slate-800" />
-                            <div className="flex flex-col gap-2">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">จำนวนสินค้าที่โอนรวม</span>
-                                <div className="flex items-baseline gap-3">
-                                    <span className="text-5xl font-black tracking-tighter text-blue-400">842</span>
-                                    <span className="text-xs font-bold text-slate-600 uppercase tracking-widest">Items</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-2">
-                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">สถานะระบบปัจจุบัน</span>
-                            <div className="flex items-center gap-3">
-                                <span className="text-2xl font-black text-emerald-400 tracking-tighter uppercase">Protocol Active</span>
-                                <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_12px_rgba(16,185,129,0.6)]" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </StepFormLayout>
+                <ScrollToTop />
             </div>
-            <ScrollToTop />
-        </div>
-    );
-}
+        );
+    }
+    // ... (entry view remains as is)
 
     return (
         <div className="min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700 flex flex-col">
@@ -449,15 +326,10 @@ const WarehouseTransferPage = () => {
 
                                     <div className="space-y-2">
                                         <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">วันที่โอนย้าย</label>
-                                        <div className="relative group">
-                                            <input 
-                                                type="date"
-                                                value={form.transfer_date}
-                                                onChange={(e) => setForm({ ...form, transfer_date: e.target.value })}
-                                                className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm" 
-                                            />
-                                            <TbCalendar className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-orange-500 transition-colors" size={18} />
-                                        </div>
+                                        <DatePicker 
+                                            value={form.transfer_date}
+                                            onChange={(val) => setForm({ ...form, transfer_date: val })}
+                                        />
                                     </div>
 
                                     <LookupField 
@@ -470,13 +342,6 @@ const WarehouseTransferPage = () => {
                                         label="พนักงานผู้โอน"
                                         value={MOCK_STAFF.find((e: any) => e.employee_code === form.transfer_staff_code)?.employee_name || form.transfer_staff_code}
                                         onClick={() => setIsStaffModalOpen(true)}
-                                    />
-
-                                    <LookupField 
-                                        label="คลังต้นทาง"
-                                        value={fromWarehouses.find((w: any) => w.warehouse_code === form.from_warehouse_code)?.warehouse_name || ''}
-                                        onClick={() => setIsFromWHModalOpen(true)}
-                                        customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-orange-100 bg-orange-50/30 text-sm font-semibold text-slate-700 outline-none transition-all truncate shadow-sm"
                                     />
 
                                     <LookupField 
