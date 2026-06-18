@@ -18,7 +18,7 @@ import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHe
 import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '@/utils/theme';
-import { useCompanySetup } from '@/regionAPI';
+import { useOgCompany } from '@/regionAPI/og/og_company/hook';
 
 // ── Sub-components (extracted for maintainability) ───────────────────────────
 import GeneralTab from '../components/tabs/GeneralTab';

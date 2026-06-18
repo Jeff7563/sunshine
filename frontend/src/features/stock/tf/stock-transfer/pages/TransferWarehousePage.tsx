@@ -19,6 +19,10 @@ import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../typ
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
 import { BodyText } from '@/components/data-display/Typography';
+import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
