@@ -123,7 +123,7 @@ export const insuranceCompanySchema = z.object({
   insurverse_phone_number1: optionalPhoneNumber,
   insurverse_phone_number2: optionalPhoneNumber,
   insurverse_tax_id: optionalTaxId,
-  insurverse_organization_type: z.enum(["head-office", "branch"]),
+  insurverse_organization_type: z.enum(["HQ", "BRANCH"]),
   insurverse_branch_no: z.string().optional(),
   insurverse_commission_compulsory_pct: z.number().optional(),
   insurverse_commission_insurance_pct: z.number().optional(),
