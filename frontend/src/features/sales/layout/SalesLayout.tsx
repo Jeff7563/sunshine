@@ -1,14 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet  } from 'react-router-dom';
 import {
   TbReceipt,
-  TbHistory,
+
   TbFileReport,
   TbArrowsShuffle,
   TbSettings,
+  TbMapPin,
 } from 'react-icons/tb';
-import type { IconType } from 'react-icons';
+
 
 import { ModalFrame } from '@/components/ui/Modal';
 import SubNavbar, { SubNavbarItem } from '@/components/navigation/SubNavbar';
@@ -129,6 +130,28 @@ const salesMenuItems: SubNavbarItem[] = [
     { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/sales/report' },
 
     { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '/sales/transaction' },
+
+  {
+    id: 'checker-site-visit',
+    label: 'ตรวจสอบพื้นที่',
+    icon: TbMapPin,
+    children: [
+      {
+        label: 'ผู้จัดการ / Supervisor',
+        children: [
+          { path: '/sales/checker-site-visit/pending-review', label: 'คำขอรอตรวจสอบ' },
+          
+        ],
+      },
+      {
+        label: 'พนักงานภาคสนาม / Field Staff',
+        children: [
+          { path: '/sales/checker-site-visit/my-tasks', label: 'งานลงพื้นที่ของฉัน' },
+
+        ],
+      },
+    ],
+  },
 
 
    {

@@ -220,6 +220,10 @@ import BranchProductPage from '@/features/parameters/setup-gift/branch-product-m
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
 
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
+import PendingReviewPage from '@/features/sales/checker-site-visit/supervisor-view/pages/PendingReviewPage';
+import RiskAssignmentPage from '@/features/sales/checker-site-visit/supervisor-view/pages/RiskAssignmentPage';
+import MySiteVisitTasksPage from '@/features/sales/checker-site-visit/fieldStaff-view/pages/MySiteVisitTasksPage';
+import SiteVisitSubmitPage from '@/features/sales/checker-site-visit/fieldStaff-view/pages/SiteVisitSubmitPage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
 import ProductGroupPage from '@/features/parameters/setup-product/product-group';
@@ -520,6 +524,13 @@ const AppRoutes = () => {
           <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
           <Route path="tools/efrate" element={<EfratePage />} />
 
+          {/* Checker Site Visit – Supervisor */}
+          <Route path="checker-site-visit/pending-review" element={<PendingReviewPage />} />
+          <Route path="checker-site-visit/risk-assessment" element={<RiskAssignmentPage />} />
+
+          {/* Checker Site Visit – Field Staff */}
+          <Route path="checker-site-visit/my-tasks" element={<MySiteVisitTasksPage />} />
+          <Route path="checker-site-visit/submit" element={<SiteVisitSubmitPage />} />
 
         </Route>
 

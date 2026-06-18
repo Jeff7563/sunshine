@@ -1,6 +1,7 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {  useNavigate } from 'react-router-dom';
-import { ScrollToTop, PageHeader, BodyText, SectionTitle } from '@/components';
+import { ScrollToTop, PageHeader, BodyText, DashboardMainTable } from '@/components';
+import type { ColumnDefinition } from '@/components';
 import { 
   TbBuildingWarehouse, 
   TbArrowsTransferDown, 
@@ -11,21 +12,14 @@ import {
   TbTableExport, 
   TbChartBar,
   TbSearch,
-  TbClockHour4,
   TbClipboardText,
-  TbChevronRight,
   TbLayoutGrid,
-  TbX,
   TbRefresh,
   TbActivity,
   TbFlame,
-  TbFilter,
-  TbDatabase,
-  TbLayersIntersect,
-  TbPlayerPlay,
-  TbCloudDownload
 } from 'react-icons/tb';
 import { getCategoryBadgeStyle } from '@/utils';
+import { FaEye } from 'react-icons/fa6';
 
 type ReportItem = {
   title: string;
@@ -51,7 +45,6 @@ type ReportCategory = {
   items: ReportItem[];
 };
 
-/*
 const reportCategories: ReportCategory[] = [
   {
     id: 'receive',
@@ -221,69 +214,6 @@ const reportCategories: ReportCategory[] = [
     ]
   }
 ];
-*/
-
-const getCategoryColors = (categoryId: string) => {
-  switch (categoryId) {
-    case 'receive': 
-      return { 
-        hex: '#f59e0b', 
-        bg: 'bg-amber-50', 
-        text: 'text-amber-600', 
-        border: 'border-amber-100', 
-        hoverBg: 'group-hover:bg-amber-500', 
-        hoverText: 'group-hover:text-white',
-        hoverBorder: 'group-hover:border-amber-400',
-        glow: 'rgba(245, 158, 11, 0.10)'
-      };
-    case 'inventory': 
-      return { 
-        hex: '#3b82f6', 
-        bg: 'bg-blue-50', 
-        text: 'text-blue-600', 
-        border: 'border-blue-100', 
-        hoverBg: 'group-hover:bg-blue-500', 
-        hoverText: 'group-hover:text-white',
-        hoverBorder: 'group-hover:border-blue-400',
-        glow: 'rgba(59, 130, 246, 0.10)'
-      };
-    case 'transfer': 
-      return { 
-        hex: '#8b5cf6', 
-        bg: 'bg-purple-50', 
-        text: 'text-purple-600', 
-        border: 'border-purple-100', 
-        hoverBg: 'group-hover:bg-purple-500', 
-        hoverText: 'group-hover:text-white',
-        hoverBorder: 'group-hover:border-purple-400',
-        glow: 'rgba(139, 92, 246, 0.10)'
-      };
-    case 'audit': 
-      return { 
-        hex: '#f43f5e', 
-        bg: 'bg-rose-50', 
-        text: 'text-rose-600', 
-        border: 'border-rose-100', 
-        hoverBg: 'group-hover:bg-rose-500', 
-        hoverText: 'group-hover:text-white',
-        hoverBorder: 'group-hover:border-rose-400',
-        glow: 'rgba(244, 63, 94, 0.10)'
-      };
-    default: 
-      return { 
-        hex: '#64748b', 
-        bg: 'bg-slate-50', 
-        text: 'text-slate-600', 
-        border: 'border-slate-100', 
-        hoverBg: 'group-hover:bg-slate-500', 
-        hoverText: 'group-hover:text-white',
-        hoverBorder: 'group-hover:border-slate-400',
-        glow: 'rgba(100, 116, 139, 0.10)'
-      };
-  }
-};
-
-
 
 const StockReportHubPage = () => {
   const navigate = useNavigate();
@@ -291,14 +221,13 @@ const StockReportHubPage = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showOnlyExcel, setShowOnlyExcel] = useState<boolean>(false);
   const [showOnlyFeatured, setShowOnlyFeatured] = useState<boolean>(false);
-  const [selectedReportPath, setSelectedReportPath] = useState<string>('');
 
-  /*
   // Flattened reports
   const allReports = useMemo(() => {
     return reportCategories.flatMap(category => 
       category.items.map(item => ({
         ...item,
+        id: item.path, // Use path as unique id to satisfy ERP table constraint
         categoryId: category.id,
         categoryLabel: category.categoryLabel
       }))
@@ -318,37 +247,10 @@ const StockReportHubPage = () => {
       return matchesTab && matchesExcel && matchesFeatured && matchesSearch;
     });
   }, [allReports, activeTab, searchQuery, showOnlyExcel, showOnlyFeatured]);
-  */
-  const filteredReports: any[] = [];
 
-  // Handle active selection matching
-  useEffect(() => {
-    /*
-    if (filteredReports.length > 0) {
-      const isStillInList = filteredReports.some(r => r.path === selectedReportPath);
-      if (!isStillInList) {
-        setSelectedReportPath(filteredReports[0]?.path ?? '');
-      }
-    } else {
-      setSelectedReportPath('');
-    }
-    */
-  }, [filteredReports, selectedReportPath]);
-
-  // Find currently selected report details
-  const selectedReport = useMemo(() => {
-    // return allReports.find(r => r.path === selectedReportPath) || null;
-    return null;
-  }, [allReports, selectedReportPath]);
-
-  /*
   const featuredReportsCount = allReports.filter(r => r.featured).length;
   const totalReportsCount = allReports.length;
   const excelReportsCount = allReports.filter(r => r.isExcel).length;
-  */
-  const featuredReportsCount = 0;
-  const totalReportsCount = 0;
-  const excelReportsCount = 0;
 
   const handleResetFilters = () => {
     setActiveTab('all');
@@ -358,12 +260,83 @@ const StockReportHubPage = () => {
   };
 
   const handleReportClick = (report: typeof allReports[0]) => {
-    setSelectedReportPath(report.path);
-    if (window.innerWidth < 1024) {
-      // Mobile / Tablet: directly navigate
-      navigate(report.path);
-    }
+    navigate(report.path);
   };
+
+  const columns: ColumnDefinition<typeof filteredReports[0]>[] = [
+    {
+      header: "ลำดับ",
+      align: "center",
+      width: "60px",
+      render: (_, idx) => <span className="font-mono text-slate-400">{idx + 1}</span>
+    },
+    {
+      header: "ระบบหลัก",
+      align: "left",
+      width: "180px",
+      render: (report) => {
+        const ItemIcon = report.icon;
+        return (
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-semibold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
+            <ItemIcon size={12} />
+            {report.categoryLabel}
+          </span>
+        );
+      }
+    },
+    {
+      header: "หัวข้อรายงาน",
+      align: "left",
+      width: "250px",
+      render: (report) => (
+        <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+          {report.title}
+          {/* {report.featured && (
+            <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-orange-500 text-white font-extrabold uppercase leading-none">HOT</span>
+          )} */}
+        </div>
+      )
+    },
+    {
+      header: "รายละเอียดรายงาน",
+      align: "left",
+      render: (report) => (
+        <BodyText as="span" className="text-slate-500 truncate block max-w-[400px]" title={report.description}>
+          {report.description}
+        </BodyText>
+      )
+    },
+    {
+      header: "ชนิดข้อมูล",
+      align: "center",
+      width: "120px",
+      render: (report) => (
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+          report.isExcel 
+            ? 'bg-emerald-50 border-emerald-100 text-emerald-700' 
+            : 'bg-slate-50 border-slate-100 text-slate-500'
+        }`}>
+          {report.isExcel ? 'Excel File' : 'Standard'}
+        </span>
+      )
+    },
+    {
+      header: "",
+      align: "center",
+      width: "100px",
+      render: (report) => (
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(report.path);
+          }}
+          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+        >
+          <FaEye />
+        </button>
+      )
+    }
+  ];
 
   return (
     <div className="bg-white min-h-[calc(100vh-140px)] flex flex-col gap-6 p-8 max-w-[1600px] mx-auto w-full">
@@ -382,7 +355,7 @@ const StockReportHubPage = () => {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => { setShowOnlyFeatured(!showOnlyFeatured); setShowOnlyExcel(false); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               showOnlyFeatured 
                 ? 'bg-orange-50 border-orange-200 text-orange-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
@@ -393,7 +366,7 @@ const StockReportHubPage = () => {
           </button>
           <button 
             onClick={() => { setShowOnlyExcel(!showOnlyExcel); setShowOnlyFeatured(false); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               showOnlyExcel 
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
@@ -411,7 +384,7 @@ const StockReportHubPage = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               activeTab === 'all' 
                 ? 'bg-slate-900 border-slate-900 text-white shadow-sm shadow-slate-950/20' 
                 : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -419,19 +392,19 @@ const StockReportHubPage = () => {
           >
             <TbLayoutGrid size={15} /> 
             <span>รายงานสต็อกทั้งหมด</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${activeTab === 'all' ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-500'}`}>
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${activeTab === 'all' ? 'bg-white/20 text-white font-semibold' : 'bg-slate-100 text-slate-500'}`}>
               {totalReportsCount}
             </span>
           </button>
           
-          {/* {reportCategories.map(cat => {
+          {reportCategories.map(cat => {
             const CatIcon = cat.icon;
             const isActive = activeTab === cat.id;
             return (
               <button
                 key={cat.id}
                 onClick={() => setActiveTab(cat.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
                   isActive 
                     ? 'bg-primary-500 border-primary-500 text-white shadow-sm shadow-primary-500/10' 
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -439,286 +412,50 @@ const StockReportHubPage = () => {
               >
                 <CatIcon size={15} /> 
                 <span>{cat.categoryLabel}</span>
-                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white font-semibold' : 'bg-slate-100 text-slate-500'}`}>
                   {cat.items.length}
                 </span>
               </button>
             );
-          })} */}
+          })}
         </div>
 
         {/* Available reports count stats (styled cleanly horizontally) */}
         <div className="flex items-center gap-3 shrink-0 self-start xl:self-auto">
-          <div className="flex items-center gap-2.5 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm shadow-slate-950/15">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold shadow-sm shadow-slate-950/15">
             <TbActivity size={14} className="text-primary-400 animate-pulse" />
-            <BodyText as="span" className="text-xs font-bold text-white leading-none">
-              รายงานพร้อมใช้งาน: <span className="font-mono text-primary-400 text-sm font-black">{filteredReports.length}</span> รายการ
+            <BodyText as="span" className="text-xs font-semibold text-white leading-none">
+              รายงานพร้อมใช้งาน: <span className="font-mono text-primary-400 text-sm font-bold">{filteredReports.length}</span> รายการ
             </BodyText>
           </div>
         </div>
       </div>
 
-      {/* Main SaaS Layout: Split between cards explorer and right side preview details */}
-      {/* Since the left category bar is moved to the top, cards now have plenty of horizontal width to breath */}
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        
-        {/* Left/Middle Column workspace for reports cards and search toolbar */}
-        <div className="flex-1 w-full space-y-6">
-          
-          {/* Toolbar: Search input + View switcher mode */}
-          <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            {/* Live Search bar */}
-            <div className="relative w-full max-w-sm group">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ค้นหาตามชื่อรายงานหรือรายละเอียด..."
-                className="w-full pl-11 pr-9 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-slate-50/50 hover:bg-slate-50/80 focus:bg-white transition-all shadow-sm h-[38px]"
-              />
-              <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={16} />
-              {searchQuery && (
-                <button 
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  <TbX size={16} />
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-3">
-              {(searchQuery || showOnlyExcel || showOnlyFeatured || activeTab !== 'all') && (
-                <button 
-                  onClick={handleResetFilters}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
-                >
-                  <TbRefresh size={14} />
-                  ล้างตัวกรอง
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Table List display */}
-          {filteredReports.length > 0 ? (
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                        <th className="px-6 py-4 w-14 text-center">
-                          ลำดับ
-                        </th>
-                        <th className="px-6 py-4 text-left w-44">ระบบหลัก</th>
-                        <th className="px-6 py-4 text-left">หัวข้อรายงาน</th>
-                        <th className="px-6 py-4 text-left">รายละเอียดรายงาน</th>
-                        <th className="px-6 py-4 text-center w-32">ชนิดข้อมูล</th>
-                        <th className="px-4 py-4 text-center w-28"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-sm text-slate-600">
-                      {filteredReports.map((report, idx) => {
-                        const ItemIcon = report.icon;
-                        const isSelected = selectedReportPath === report.path;
-                        return (
-                          <tr 
-                            key={report.path} 
-                            className={`transition-colors cursor-pointer ${
-                              isSelected ? 'bg-primary-50/30' : 'hover:bg-slate-50/50'
-                            }`}
-                            onClick={() => handleReportClick(report)}
-                          >
-                            <td className="px-6 py-4 text-center font-mono text-slate-400">{idx + 1}</td>
-                            <td className="px-6 py-4 text-left">
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
-                                <ItemIcon size={12} />
-                                {report.categoryLabel}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 text-left font-bold text-slate-800">
-                              <div className="flex items-center gap-1.5">
-                                {report.title}
-                                {report.featured && (
-                                  <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-orange-500 text-white font-extrabold uppercase leading-none">HOT</span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 text-left text-slate-500 font-medium max-w-[320px] truncate" title={report.description}>
-                              {report.description}
-                            </td>
-                            <td className="px-6 py-4 text-center">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                                report.isExcel 
-                                  ? 'bg-emerald-50 border-emerald-100 text-emerald-700' 
-                                  : 'bg-slate-50 border-slate-100 text-slate-500'
-                              }`}>
-                                {report.isExcel ? 'Excel File' : 'Standard'}
-                              </span>
-                            </td>
-                            <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-                              <button 
-                                onClick={() => navigate(report.path)}
-                                className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all active:scale-95 shadow-sm"
-                              >
-                                เปิดดู
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-          ) : (
-            /* Empty Filter Search Results State */
-            <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-slate-200 shadow-sm">
-              <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50">
-                <TbSearch className="text-slate-400" size={28} />
-              </div>
-              <SectionTitle as="h4" className="text-xs font-bold text-slate-700">ไม่พบข้อมูลรายงานตามตัวเลือก</SectionTitle>
-              <BodyText as="p" className="text-[11px] text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
-                กรุณาปรับเงื่อนไขคำค้นหาหรือตัวกรองหมวดหมู่ทางซ้ายมือของคุณ หรือกด <span onClick={handleResetFilters} className="text-primary-500 font-bold hover:underline cursor-pointer">"ล้างตัวกรอง"</span> เพื่อดูรายงานทั้งหมด
-              </BodyText>
-            </div>
-          )}
-        </div>
-
-        {/* Right Preview Pane: Detailed report information (only on desktop/lg sizes) */}
-        {selectedReport ? (
-          <div className="hidden lg:flex flex-col w-[340px] xl:w-[380px] bg-white rounded-2xl border border-slate-200 p-6 space-y-8 shadow-sm lg:sticky lg:top-8 animate-in fade-in duration-300">
-            
-            {/* Report Header preview */}
-            <div className="space-y-4 pb-5 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-extrabold uppercase tracking-wider ${getCategoryBadgeStyle(selectedReport.categoryId)}`}>
-                  {selectedReport.categoryLabel}
-                </span>
-              </div>
-              <div className="flex gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-slate-100`}
-                  style={{ backgroundColor: getCategoryColors(selectedReport.categoryId).hex }}
-                >
-                  {(() => {
-                    const SelectedIcon = selectedReport.icon;
-                    return <SelectedIcon size={22} />;
-                  })()}
-                </div>
-                <div className="space-y-1">
-                  <SectionTitle as="h4" className="text-sm font-bold text-slate-800 leading-snug">
-                    {selectedReport.title}
-                  </SectionTitle>
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-medium">
-                    <TbDatabase size={11} className="text-slate-400" />
-                    <span className="font-mono">{selectedReport.primaryTable}</span>
-                  </div>
-                </div>
-              </div>
-              <BodyText as="p" className="text-xs text-slate-500 font-medium leading-relaxed mt-2 pt-2 border-t border-dashed border-slate-100">
-                {selectedReport.description}
-              </BodyText>
-            </div>
-
-            {/* Columns / Fields Structure details */}
-            {selectedReport.columns && selectedReport.columns.length > 0 && (
-              <div className="space-y-3">
-                <BodyText className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <TbLayersIntersect size={12} />
-                  โครงสร้างคอลัมน์ ({selectedReport.columns.length})
-                </BodyText>
-                <div className="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto custom-scrollbar pr-1 pt-0.5">
-                  {selectedReport.columns.map((col, idx) => (
-                    <span 
-                      key={idx} 
-                      className="inline-flex items-center px-2.5 py-1 rounded bg-slate-50 border border-slate-200/60 text-[10px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:border-slate-300"
-                    >
-                      {col}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Available filter params */}
-            {selectedReport.parameters && selectedReport.parameters.length > 0 && (
-              <div className="space-y-3 pt-2">
-                <BodyText className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <TbFilter size={12} />
-                  เงื่อนไขตัวกรองในหน้ารายงาน
-                </BodyText>
-                <div className="space-y-2 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-                  {selectedReport.parameters.map((param, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs text-slate-600 font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0" />
-                      <BodyText as="span" className="text-xs text-slate-600 font-semibold">{param}</BodyText>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Run speed optimization badge */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50/30 text-xs font-bold">
-              <div className="flex items-center gap-1.5 text-slate-400">
-                <TbClockHour4 size={13} />
-                <BodyText as="span" className="text-xs text-slate-400 font-bold">เวลาประมวลผลประมาณ:</BodyText>
-              </div>
-              <span className="text-emerald-600 font-mono font-bold">{selectedReport.estimatedTime}</span>
-            </div>
-
-            {/* Action buttons */}
-            <div className="space-y-2 pt-2">
-              <button
-                onClick={() => navigate(selectedReport.path)}
-                className="w-full flex items-center justify-between px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold shadow-md shadow-primary-500/10 active:scale-95 transition-all select-none"
-              >
-                <span className="flex items-center gap-2">
-                  <TbPlayerPlay size={14} /> 
-                  เปิดใช้งานรายงาน
-                </span>
-                <TbChevronRight size={14} />
-              </button>
-
-              {selectedReport.isExcel ? (
-                <button
-                  onClick={() => navigate(selectedReport.path)}
-                  className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-700 rounded-xl text-[10px] font-bold transition-all select-none"
-                >
-                  <TbCloudDownload size={14} />
-                  ส่งออกด่วนทันที
-                </button>
-              ) : (
-                (() => {
-                  const excelReport = allReports.find(
-                    r => r.categoryId === selectedReport.categoryId && r.isExcel
-                  );
-                  if (excelReport) {
-                    return (
-                      <button
-                        onClick={() => navigate(excelReport.path)}
-                        className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 rounded-xl text-[10px] font-bold transition-all select-none"
-                      >
-                        <TbTableExport size={14} />
-                        สลับไปดูเวอร์ชัน Excel (.xlsx)
-                      </button>
-                    );
-                  }
-                  return null;
-                })()
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="hidden lg:flex flex-col w-[340px] xl:w-[380px] bg-slate-50/50 rounded-2xl border border-slate-200 border-dashed p-6 items-center justify-center text-center text-slate-400 min-h-[300px]">
-            <TbDatabase size={32} className="opacity-30 mb-2" />
-            <SectionTitle as="h4" className="text-xs font-bold">เลือกรายงานเพื่อดูข้อมูลย่อ</SectionTitle>
-            <BodyText as="p" className="text-[10px] max-w-[200px] mt-1 leading-relaxed">
-              คลิกเลือกหัวข้อรายงานการ์ดใด ๆ เพื่อแสดงตัวอย่างโครงสร้างคอลัมน์และตัวกรองที่เกี่ยวข้อง
-            </BodyText>
-          </div>
-        )}
-      </div>
+      <DashboardMainTable
+        title="รายการรายงานสต็อก"
+        subtitle={`${filteredReports.length} รายการ`}
+        icon={TbSearch}
+        columns={columns}
+        data={filteredReports}
+        onRowClick={(report) => handleReportClick(report)}
+        isWhiteHeader={false}
+        searchConfig={{
+          value: searchQuery,
+          onChange: setSearchQuery,
+          placeholder: "ค้นหาตามชื่อรายงานหรือรายละเอียด..."
+        }}
+        headerActions={
+          (searchQuery || showOnlyExcel || showOnlyFeatured || activeTab !== 'all') ? (
+            <button 
+              onClick={handleResetFilters}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+            >
+              <TbRefresh size={14} />
+              ล้างตัวกรอง
+            </button>
+          ) : undefined
+        }
+      />
 
       <ScrollToTop />
     </div>
