@@ -17,7 +17,7 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
 import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '@/utils/theme';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '@/utils/theme';
 import { useCompanySetup } from '@/regionAPI';
 
 // ── Sub-components (extracted for maintainability) ───────────────────────────
