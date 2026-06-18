@@ -7,13 +7,28 @@ interface SetupFormActionsProps {
   onCancel: () => void;
   onSubmit: () => void;
   formData?: any;
+  onBeforeSubmit?: () => Promise<any> | any;
 }
 
-const SetupFormActions = ({ editingId, onCancel, onSubmit, formData }: SetupFormActionsProps) => {
+const SetupFormActions = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }: SetupFormActionsProps) => {
   const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState<any>(null);
 
-  const handleInitialSubmit = () => {
-    if (formData) {
+  const handleInitialSubmit = async () => {
+    let currentData = formData;
+    
+    if (onBeforeSubmit) {
+      const result = await onBeforeSubmit();
+      if (!result) return;
+      
+      // If onBeforeSubmit returns an object, use it as the data for confirmation
+      if (typeof result === 'object' && result !== null) {
+        currentData = result;
+      }
+    }
+
+    if (currentData) {
+      setModalData(currentData);
       setShowModal(true);
     } else {
       onSubmit();
@@ -50,7 +65,7 @@ const SetupFormActions = ({ editingId, onCancel, onSubmit, formData }: SetupForm
           isOpen={showModal}
           onClose={() => setShowModal(false)}
           onConfirm={handleConfirm}
-          data={formData}
+          data={modalData || formData}
         />
       )}
     </>

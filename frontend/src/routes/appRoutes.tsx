@@ -222,8 +222,8 @@ import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
 import PendingReviewPage from '@/features/sales/checker-site-visit/supervisor-view/pages/PendingReviewPage';
 import RiskAssignmentPage from '@/features/sales/checker-site-visit/supervisor-view/pages/RiskAssignmentPage';
-import MySiteVisitTasksPage from '@/features/sales/checker-site-visit/fieldStaff-view/pages/MySiteVisitTasksPage';
-import SiteVisitSubmitPage from '@/features/sales/checker-site-visit/fieldStaff-view/pages/SiteVisitSubmitPage';
+import MySiteVisitTasksPage from '@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage';
+import SiteVisitSubmitPage from '@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
 import ProductGroupPage from '@/features/parameters/setup-product/product-group';

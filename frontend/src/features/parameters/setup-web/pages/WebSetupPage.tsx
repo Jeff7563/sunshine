@@ -17,8 +17,8 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
 import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '@/utils/theme';
-import { useOgCompany } from '@/regionAPI/og/og_company/hook';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '@/utils/theme';
+import { useCompanySetup } from '@/regionAPI';
 
 // ── Sub-components (extracted for maintainability) ───────────────────────────
 import GeneralTab from '../components/tabs/GeneralTab';
@@ -38,7 +38,7 @@ const WebSetupPage = () => {
   const editId = idParam ? parseInt(idParam, 10) : null;
 
   const { data: webSettings, createSetting, updateSetting } = useWebSetting();
-  const { data: companies } = useOgCompany();
+  const { data: companies } = useCompanySetup();
 
   const [formData, setFormData] = useState<WebSetupFormData>({ ...DEFAULT_SETTINGS });
   const [logoPreview, setLogoPreview] = useState<string>('');
