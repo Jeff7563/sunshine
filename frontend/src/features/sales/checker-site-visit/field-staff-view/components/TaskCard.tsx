@@ -5,7 +5,7 @@ import {
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { formatDate } from '@/utils/format';
 import type { SiteVisitTask, CaseStatus } from '../../types';
-import { STATUS_CONFIG, CARD_STATUS_STYLE, type FilterStatus } from '../../constants/statusConfigs';
+import {  CARD_STATUS_STYLE } from '../../constants/statusConfigs';
 import { StatusBadge } from '../../components/StatusBadge';
 import { RiskBadge } from '../../components/RiskBadge';
 

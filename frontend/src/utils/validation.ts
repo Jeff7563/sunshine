@@ -8,18 +8,6 @@ const ALIEN_CARD_REGEX = /^(?:\d{13}|[A-Za-z]{1,2}\d{6,8})$/;
 
 const requiredText = (message: string) => z.string().trim().min(1, message);
 
-const thaiIdHasValidCheckDigit = (id: string): boolean => {
-  if (!/^\d{13}$/.test(id)) return false;
-
-  let sum = 0;
-  for (let i = 0; i < 12; i += 1) {
-    sum += Number(id[i]) * (13 - i);
-  }
-
-  const checkDigit = (11 - (sum % 11)) % 10;
-  return checkDigit === Number(id[12]);
-};
-
 const requiredDigitText = (
   requiredMessage: string,
   invalidMessage: string,
@@ -51,16 +39,28 @@ const optionalPhoneNumber = z
   .string()
   .optional()
   .or(z.literal(""))
-  .refine((val) => !val || val === "" || DIGITS_ONLY_REGEX.test(val), "กรอกได้แค่ตัวเลขเท่านั้น")
-  .refine((val) => !val || val === "" || val.length <= 10, "เบอร์โทรศัพท์ต้องไม่เกิน 10 หลัก")
-  .refine((val) => !val || val === "" || val.startsWith("0"), "เบอร์โทรศัพท์ต้องเริ่มต้นด้วยเลข 0");
+  .refine(
+    (val) => !val || val === "" || DIGITS_ONLY_REGEX.test(val),
+    "กรอกได้แค่ตัวเลขเท่านั้น",
+  )
+  .refine(
+    (val) => !val || val === "" || val.length <= 10,
+    "เบอร์โทรศัพท์ต้องไม่เกิน 10 หลัก",
+  )
+  .refine(
+    (val) => !val || val === "" || val.startsWith("0"),
+    "เบอร์โทรศัพท์ต้องเริ่มต้นด้วยเลข 0",
+  );
 
 // 3. กฎสำหรับ เลขประจำตัวผู้เสียภาษี (ไม่บังคับกรอก - รองรับสตริงว่าง)
 const optionalTaxId = z
   .string()
   .optional()
   .or(z.literal(""))
-  .refine((val) => !val || val === "" || DIGITS_ONLY_REGEX.test(val), "กรอกได้แค่ตัวเลขเท่านั้น");
+  .refine(
+    (val) => !val || val === "" || DIGITS_ONLY_REGEX.test(val),
+    "กรอกได้แค่ตัวเลขเท่านั้น",
+  );
 
 // 4. กฎสำหรับ อีเมล (บังคับกรอก และห้ามมีภาษาไทย)
 const requiredEmail = z
@@ -76,7 +76,10 @@ const optionalEmail = z
   .string()
   .optional()
   .or(z.literal(""))
-  .refine((val) => !val || val === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), "รูปแบบอีเมลไม่ถูกต้อง")
+  .refine(
+    (val) => !val || val === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
+    "รูปแบบอีเมลไม่ถูกต้อง",
+  )
   .refine((val) => !val || val === "" || !THAI_CHAR_REGEX.test(val), {
     message: "อีเมลต้องไม่มีพยัญชนะหรือสระภาษาไทย",
   });
@@ -101,7 +104,7 @@ export type UserFormData = z.infer<typeof userFormSchema>;
 
 // 2. Company Profile Form Schema
 export const companyProfileSchema = z.object({
-  license_key: z.string().min(1, "กรุณาระบุ License Key"),
+  // license_key: z.string().min(1, "กรุณาระบุ License Key"),
   company_name: z.string().min(1, "กรุณาระบุชื่อบริษัท"),
   phone_number: requiredPhoneNumber,
   address_line: z.string().optional(),
@@ -182,139 +185,155 @@ export const vendorCompanySchema = z.object({
 export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
 
 // 7. Customer Profile (Person) Form Schema
-export const customerProfilePersonSchema = z.object({
-  customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
-  namePrefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
-  cardType: z.enum(["THAICARD", "PassportCARD", "AlienCARD"]),
-  cardNumber: z.string().trim(),
-  country: z.string().trim(),
-  nationality: z.string().trim(),
-  firstName: z.string().min(1, "กรุณาระบุชื่อ"),
-  lastName: z.string().min(1, "กรุณาระบุนามสกุล"),
-  customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
-  customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
-  birthday: z.string().min(1, "กรุณาระบุวันเดือนปีเกิด"),
-  age: z.string().min(1, "กรุณาระบุอายุ"),
-  cardIssuedDate: z.string().min(1, "กรุณาระบุวันที่ออกบัตร"),
-  cardExpiryDate: z.string().min(1, "กรุณาระบุวันหมดอายุบัตร"),
-  idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่ตามบัตร"),
-}).superRefine((data, ctx) => {
-  const idValue = data.cardNumber.trim();
+export const customerProfilePersonSchema = z
+  .object({
+    customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
+    namePrefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
+    cardType: z.enum(["THAICARD", "PassportCARD", "AlienCARD"]),
+    cardNumber: z.string().trim(),
+    country: z.string().trim(),
+    nationality: z.string().trim(),
+    firstName: z.string().min(1, "กรุณาระบุชื่อ"),
+    lastName: z.string().min(1, "กรุณาระบุนามสกุล"),
+    customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
+    customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
+    birthday: z.string().min(1, "กรุณาระบุวันเดือนปีเกิด"),
+    age: z.string().min(1, "กรุณาระบุอายุ"),
+    cardIssuedDate: z.string().min(1, "กรุณาระบุวันที่ออกบัตร"),
+    cardExpiryDate: z.string().min(1, "กรุณาระบุวันหมดอายุบัตร"),
+    idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่ตามบัตร"),
+  })
+  .superRefine((data, ctx) => {
+    const idValue = data.cardNumber.trim();
 
-  if (data.cardType === "THAICARD") {
-    if (data.country && data.country !== "Thailand" && data.country !== "ไทย") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["country"],
-        message: "บัตรประชาชนต้องมีประเทศเป็นประเทศไทย",
-      });
+    if (data.cardType === "THAICARD") {
+      if (
+        data.country &&
+        data.country !== "Thailand" &&
+        data.country !== "ไทย"
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["country"],
+          message: "บัตรประชาชนต้องมีประเทศเป็นประเทศไทย",
+        });
+      }
+
+      if (!data.nationality) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["nationality"],
+          message: "กรุณาเลือกสัญชาติ",
+        });
+      } else if (data.nationality !== "ไทย") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["nationality"],
+          message: "บัตรประชาชนต้องมีสัญชาติเป็นไทย",
+        });
+      }
+
+      if (!idValue) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["cardNumber"],
+          message: "กรุณาระบุเลขบัตรประชาชน",
+        });
+        return;
+      }
+
+      if (!/^\d{13}$/.test(idValue)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["cardNumber"],
+          message: "เลขบัตรประชาชนต้องเป็นตัวเลข 13 หลัก",
+        });
+        return;
+      }
     }
 
-    if (!data.nationality) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["nationality"],
-        message: "กรุณาเลือกสัญชาติ",
-      });
-    } else if (data.nationality !== "ไทย") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["nationality"],
-        message: "บัตรประชาชนต้องมีสัญชาติเป็นไทย",
-      });
+    if (data.cardType === "PassportCARD") {
+      if (
+        !data.country ||
+        data.country === "Thailand" ||
+        data.country === "ไทย"
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["country"],
+          message: "กรุณาเลือกประเทศ",
+        });
+      }
+
+      if (!data.nationality) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["nationality"],
+          message: "กรุณาเลือกสัญชาติ",
+        });
+      }
+
+      if (!idValue) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["cardNumber"],
+          message: "กรุณาระบุเลขพาสปอร์ต",
+        });
+        return;
+      }
+
+      if (!PASSPORT_NUMBER_REGEX.test(idValue)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["cardNumber"],
+          message: "เลขพาสปอร์ตต้องเป็นตัวอักษรอังกฤษและตัวเลขเท่านั้น",
+        });
+      }
     }
 
-    if (!idValue) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "กรุณาระบุเลขบัตรประชาชน",
-      });
-      return;
-    }
+    if (data.cardType === "AlienCARD") {
+      if (
+        !data.country ||
+        data.country === "Thailand" ||
+        data.country === "ไทย"
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["country"],
+          message: "กรุณาเลือกประเทศของบัตรต่างด้าว",
+        });
+      }
 
-    if (!/^\d{13}$/.test(idValue)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "เลขบัตรประชาชนต้องเป็นตัวเลข 13 หลัก",
-      });
-      return;
-    }
+      if (!data.nationality) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["nationality"],
+          message: "กรุณาเลือกสัญชาติ",
+        });
+      }
 
-  }
+      if (!idValue) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["cardNumber"],
+          message: "กรุณาระบุเลขบัตรต่างด้าว",
+        });
+        return;
+      }
 
-  if (data.cardType === "PassportCARD") {
-    if (!data.country || data.country === "Thailand" || data.country === "ไทย") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["country"],
-        message: "กรุณาเลือกประเทศ",
-      });
+      if (!ALIEN_CARD_REGEX.test(idValue)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["cardNumber"],
+          message:
+            "เลขบัตรต่างด้าวไม่ถูกต้อง (รองรับ 13 หลัก หรือ A/AA ตามด้วยตัวเลข)",
+        });
+      }
     }
-
-    if (!data.nationality) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["nationality"],
-        message: "กรุณาเลือกสัญชาติ",
-      });
-    }
-
-    if (!idValue) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "กรุณาระบุเลขพาสปอร์ต",
-      });
-      return;
-    }
-
-    if (!PASSPORT_NUMBER_REGEX.test(idValue)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "เลขพาสปอร์ตต้องเป็นตัวอักษรอังกฤษและตัวเลขเท่านั้น",
-      });
-    }
-  }
-
-  if (data.cardType === "AlienCARD") {
-    if (!data.country || data.country === "Thailand" || data.country === "ไทย") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["country"],
-        message: "กรุณาเลือกประเทศของบัตรต่างด้าว",
-      });
-    }
-
-    if (!data.nationality) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["nationality"],
-        message: "กรุณาเลือกสัญชาติ",
-      });
-    }
-
-    if (!idValue) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "กรุณาระบุเลขบัตรต่างด้าว",
-      });
-      return;
-    }
-
-    if (!ALIEN_CARD_REGEX.test(idValue)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "เลขบัตรต่างด้าวไม่ถูกต้อง (รองรับ 13 หลัก หรือ A/AA ตามด้วยตัวเลข)",
-      });
-    }
-  }
-});
-export type CustomerProfilePersonFormData = z.infer<typeof customerProfilePersonSchema>;
+  });
+export type CustomerProfilePersonFormData = z.infer<
+  typeof customerProfilePersonSchema
+>;
 
 // 8. Customer Profile (Company) Form Schema
 export const customerProfileCompanySchema = z
@@ -347,7 +366,9 @@ export const customerProfileCompanySchema = z
       });
     }
   });
-export type CustomerProfileCompanyFormData = z.infer<typeof customerProfileCompanySchema>;
+export type CustomerProfileCompanyFormData = z.infer<
+  typeof customerProfileCompanySchema
+>;
 
 export const customerProfileCrmSchema = z.object({
   educationLevel: requiredText("กรุณาเลือกระดับการศึกษา"),
@@ -378,7 +399,9 @@ export const customerProfileCrmSchema = z.object({
   accessories: z.string().optional(),
   crmRemark: z.string().optional(),
 });
-export type CustomerProfileCrmFormData = z.infer<typeof customerProfileCrmSchema>;
+export type CustomerProfileCrmFormData = z.infer<
+  typeof customerProfileCrmSchema
+>;
 
 export const customerProfileAddressSchema = z
   .object({
