@@ -8,16 +8,16 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  TbClipboardList, TbBuildingStore, TbAlertCircle,
-  TbArrowRight, TbChevronDown, TbArrowsSort,
-  TbRefresh, TbMapPin, TbPhone,
+  TbClipboardList, TbAlertCircle,
+  TbArrowRight, TbRefresh, TbMapPin, TbArrowsSort,
 } from 'react-icons/tb';
-import { MOCK_REQUESTS } from '../../mockData';
 import type { ProductSalesRequest } from '../../types';
 import { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { formatDate } from '@/utils/format';
+import { useProductRequests } from '../../hooks';
+import { RequestMobileCard, FilterDropdown } from '../components';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PAGE_SIZE = 10;
@@ -38,114 +38,16 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'amount_asc',  label: 'วงเงิน (น้อย → มาก)' },
 ];
 
-
-// ─── Compact mobile card ──────────────────────────────────────────────────────
-const MobileCard = ({
-  item,
-  onSelect,
-}: {
-  item: ProductSalesRequest;
-  onSelect: (item: ProductSalesRequest) => void;
-}) => (
-  <div
-    onClick={() => onSelect(item)}
-    className="group bg-white border border-gray-200 rounded-xl p-4 cursor-pointer
-               hover:border-primary-300 hover:shadow-md transition-all duration-200"
-  >
-    <div className="flex items-start justify-between gap-2 mb-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <BodyText as="span" className="text-xs font-medium text-primary-600 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-md">
-          {item.requestNo}
-        </BodyText>
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-normal text-amber-700">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-          ใหม่
-        </span>
-      </div>
-      <BodyText as="span" className="text-xs text-gray-400 whitespace-nowrap shrink-0">
-        {formatDate(item.requestDate)}
-      </BodyText>
-    </div>
-
-    <SectionTitle as="p" className="text-sm text-gray-900 truncate mb-0.5">
-      {item.customerName}
-    </SectionTitle>
-    <BodyText as="p" className="text-xs text-gray-500 truncate mb-2">{item.shopName}</BodyText>
-
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-      <BodyText as="span" className="flex items-center gap-1 text-xs text-gray-500">
-        <TbPhone size={11} />
-        {item.phone}
-      </BodyText>
-      <BodyText as="span" className="text-xs font-medium text-emerald-600">
-        ฿{item.requestAmount.toLocaleString()}
-      </BodyText>
-      <BodyText as="span" className="text-xs text-gray-400 truncate">{item.branch}</BodyText>
-    </div>
-
-    <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
-      <BodyText as="span" className="text-xs text-gray-500 truncate">{item.productType}</BodyText>
-      <TbArrowRight size={16} className="text-gray-300 group-hover:text-primary-400 transition-colors shrink-0" />
-    </div>
-  </div>
-);
-
-// ─── Dropdown helper ──────────────────────────────────────────────────────────
-function FilterDropdown<T extends string>({
-  value,
-  options,
-  onChange,
-  icon,
-}: {
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
-  icon?: React.ReactNode;
-}) {
-  return (
-    <div className="relative inline-flex items-center">
-      {icon && <span className="absolute left-2.5 text-gray-400 pointer-events-none">{icon}</span>}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className={`appearance-none text-xs font-normal text-gray-700 bg-white border border-gray-200 rounded-xl
-                    pr-7 py-2 outline-none hover:border-gray-300 focus:border-primary-400 focus:ring-2
-                    focus:ring-primary-500/10 transition-all cursor-pointer ${icon ? 'pl-7' : 'pl-3'}`}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-      <TbChevronDown size={12} className="absolute right-2 text-gray-400 pointer-events-none" />
-    </div>
-  );
-}
-
 // ─── Page Component ───────────────────────────────────────────────────────────
 export default function PendingReviewPage() {
   const navigate = useNavigate();
-
-  // ── Data ────────────────────────────────────────────────────────────────────
-  const [requests] = useState<ProductSalesRequest[]>(() => {
-    try {
-      const raw = localStorage.getItem('checker:requests');
-      return raw ? JSON.parse(raw) : MOCK_REQUESTS;
-    } catch {
-      return MOCK_REQUESTS;
-    }
-  });
+  const { requests, pendingRequests, refreshRequests } = useProductRequests();
 
   // ── Filter & Sort state ─────────────────────────────────────────────────────
   const [search, setSearch]     = useState('');
   const [branch, setBranch]     = useState('ทั้งหมด');
   const [sort, setSort]         = useState<SortKey>('date_desc');
   const [currentPage, setCurrentPage] = useState(1);
-
-  // ── Derived data ─────────────────────────────────────────────────────────────
-  const pendingRequests = useMemo(
-    () => requests.filter((r) => r.status === 'pending_review'),
-    [requests]
-  );
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
@@ -297,7 +199,7 @@ export default function PendingReviewPage() {
         </div>
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => refreshRequests()}
           className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2
                      text-sm font-normal text-gray-600 border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
         >
@@ -323,7 +225,7 @@ export default function PendingReviewPage() {
           trendUp={true}
         />
         <MetricCard
-          icon={<TbBuildingStore size={20} />}
+          icon={<TbClipboardList size={20} />}
           title="อนุมัติ"
           value={`${requests.filter((r) => r.status === 'visit_approved').length} รายการ`}
           trend="ลงพื้นที่สำเร็จ - อนุมัติ"
@@ -417,7 +319,7 @@ export default function PendingReviewPage() {
           <>
             <div className="space-y-2.5">
               {paginated.map((item) => (
-                <MobileCard key={item.id} item={item} onSelect={handleSelect} />
+                <RequestMobileCard key={item.id} item={item} onSelect={handleSelect} />
               ))}
             </div>
 

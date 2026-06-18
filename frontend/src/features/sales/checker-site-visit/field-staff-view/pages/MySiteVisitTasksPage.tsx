@@ -5,35 +5,21 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  TbSearch, TbMapPin, TbCalendar, TbShieldCheck,
-  TbShieldExclamation, TbClipboardList, TbCircleCheck,
-  TbCircleX, TbArrowRight, TbRefresh, TbBuildingStore,
+  TbSearch, TbMapPin, TbCalendar, TbClipboardList, 
+  TbCircleCheck, TbCircleX, TbArrowRight, TbRefresh, TbBuildingStore,
 } from 'react-icons/tb';
-import { MOCK_TASKS } from '../../mockData';
-import type { SiteVisitTask, CaseStatus } from '../../types';
+import type { SiteVisitTask } from '../../types';
 import { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { formatDate } from '@/utils/format';
+import { useSiteVisitTasks } from '../../hooks';
+import { STATUS_CONFIG, type FilterStatus } from '../../constants/statusConfigs';
+import { StatusBadge, RiskBadge } from '../../components';
+import { TaskCard } from '../components';
 
 const MY_STAFF_ID = 'EMP001';
 const PAGE_SIZE = 10;
-
-type FilterStatus = 'all' | 'pending_visit' | 'visit_approved' | 'visit_rejected';
-
-const STATUS_CONFIG: Record<FilterStatus, { label: string; icon: React.ReactNode; color: string; dot: string }> = {
-  all:           { label: 'ทั้งหมด',   icon: <TbClipboardList size={14} />, color: 'bg-gray-100 text-gray-700 border-gray-200',     dot: 'bg-gray-400' },
-  pending_visit: { label: 'รอลงพื้นที่', icon: <TbClipboardList size={14} />, color: 'bg-amber-100 text-amber-700 border-amber-200',   dot: 'bg-amber-500' },
-  visit_approved:{ label: 'อนุมัติแล้ว', icon: <TbCircleCheck size={14} />,  color: 'bg-emerald-100 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
-  visit_rejected:{ label: 'ไม่ผ่าน',   icon: <TbCircleX size={14} />,      color: 'bg-red-100 text-red-700 border-red-200',         dot: 'bg-red-500' },
-};
-
-const CARD_STATUS_STYLE: Record<CaseStatus, string> = {
-  pending_review: 'border-l-gray-300',
-  pending_visit:  'border-l-amber-400',
-  visit_approved: 'border-l-emerald-400',
-  visit_rejected: 'border-l-red-400',
-};
 
 export default function MySiteVisitTasksPage() {
   const navigate = useNavigate();
@@ -41,19 +27,7 @@ export default function MySiteVisitTasksPage() {
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
   const [currentPage, setCurrentPage] = useState(1);
 
-  const [allTasks] = useState<SiteVisitTask[]>(() => {
-    try {
-      const raw = localStorage.getItem('checker:tasks');
-      const saved: SiteVisitTask[] = raw ? JSON.parse(raw) : [];
-      const merged = [...MOCK_TASKS, ...saved];
-      const seen = new Set<number>();
-      return merged.filter((t) => { if (seen.has(t.id)) return false; seen.add(t.id); return true; });
-    } catch {
-      return MOCK_TASKS;
-    }
-  });
-
-  const myTasks = useMemo(() => allTasks.filter((t) => t.assignedTo === MY_STAFF_ID), [allTasks]);
+  const { myTasks, refreshTasks } = useSiteVisitTasks(MY_STAFF_ID);
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
@@ -150,29 +124,13 @@ export default function MySiteVisitTasksPage() {
       header: 'ความเสี่ยง',
       key: 'riskLevel',
       width: '12%',
-      render: (item: SiteVisitTask) => {
-        const isHigh = item.riskLevel === 'high';
-        return (
-          <span className={`inline-flex items-center gap-1 text-[10px] font-normal px-2 py-0.5 rounded-full border ${isHigh ? 'bg-red-50 text-red-600 border-red-200' : 'bg-yellow-50 text-yellow-600 border-yellow-200'}`}>
-            {isHigh ? <TbShieldExclamation size={12} /> : <TbShieldCheck size={12} />}
-            {isHigh ? 'ความเสี่ยงสูง' : 'ความเสี่ยงต่ำ'}
-          </span>
-        );
-      },
+      render: (item: SiteVisitTask) => <RiskBadge riskLevel={item.riskLevel} />,
     },
     {
       header: 'สถานะ',
       key: 'status',
       width: '10%',
-      render: (item: SiteVisitTask) => {
-        const cfg = STATUS_CONFIG[item.status as FilterStatus] ?? STATUS_CONFIG.all;
-        return (
-          <span className={`inline-flex items-center gap-1 text-[10px] font-normal px-2 py-0.5 rounded-full border ${cfg.color}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
-            {cfg.label}
-          </span>
-        );
-      },
+      render: (item: SiteVisitTask) => <StatusBadge status={item.status} />,
     },
     {
       header: 'ดำเนินการ',
@@ -211,7 +169,6 @@ export default function MySiteVisitTasksPage() {
             <div className="p-2 bg-primary-50 rounded-xl border border-primary-100 text-primary-600">
               <TbMapPin size={20} />
             </div>
-            {/* PageTitle default font-bold — thinner than previous font-black */}
             <PageTitle as="h1" className="text-xl text-gray-900">
               งานลงพื้นที่ของฉัน
             </PageTitle>
@@ -223,7 +180,7 @@ export default function MySiteVisitTasksPage() {
         </div>
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => refreshTasks()}
           className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-normal text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
         >
           <TbRefresh className="h-4 w-4" />
@@ -373,107 +330,6 @@ export default function MySiteVisitTasksPage() {
             </div>
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-// ── Task Card Component ───────────────────────────────────────────────────────
-function TaskCard({ task, onStart }: { task: SiteVisitTask; onStart: (task: SiteVisitTask) => void }) {
-  const isDone = task.status === 'visit_approved' || task.status === 'visit_rejected';
-  const riskCfg = task.riskLevel === 'high'
-    ? { icon: <TbShieldExclamation size={14} />, cls: 'bg-red-50 text-red-600 border-red-200', label: 'ความเสี่ยงสูง' }
-    : { icon: <TbShieldCheck size={14} />, cls: 'bg-yellow-50 text-yellow-600 border-yellow-200', label: 'ความเสี่ยงต่ำ' };
-
-  const statusCfg = STATUS_CONFIG[task.status as FilterStatus] ?? STATUS_CONFIG.all;
-
-  return (
-    <div className={`bg-white rounded-2xl border-2 border-l-4 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden ${CARD_STATUS_STYLE[task.status as CaseStatus]}`}>
-      <div className="p-4 sm:p-5">
-        {/* Top Row */}
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <BodyText as="span" className="text-xs font-medium text-primary-600 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-md">
-              {task.requestNo}
-            </BodyText>
-            {/* Risk Badge */}
-            <span className={`inline-flex items-center gap-1 text-[10px] font-normal px-2 py-0.5 rounded-full border ${riskCfg.cls}`}>
-              {riskCfg.icon}
-              {riskCfg.label}
-            </span>
-            {/* Status Badge */}
-            <span className={`inline-flex items-center gap-1 text-[10px] font-normal px-2 py-0.5 rounded-full border ${statusCfg.color}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${statusCfg.dot}`} />
-              {statusCfg.label}
-            </span>
-          </div>
-          <BodyText as="span" className="flex-shrink-0 flex items-center gap-1 text-xs text-gray-400">
-            <TbCalendar size={12} />
-            {formatDate(task.assignedDate)}
-          </BodyText>
-        </div>
-
-        {/* Customer Info */}
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-600">
-            <TbBuildingStore size={20} />
-          </div>
-          <div className="flex-1 min-w-0">
-            {/* SectionTitle default font-semibold — thinner than font-bold */}
-            <SectionTitle as="p" className="text-base text-gray-900 truncate">
-              {task.customerName}
-            </SectionTitle>
-            <BodyText as="p" className="text-xs text-gray-500 truncate">{task.shopName}</BodyText>
-          </div>
-        </div>
-
-        {/* Address */}
-        <div className="mt-3 flex items-start gap-2 text-xs text-gray-500">
-          <TbMapPin size={14} className="flex-shrink-0 mt-0.5 text-gray-400" />
-          <BodyText as="p" className="text-xs text-gray-500 leading-relaxed line-clamp-2">{task.address}</BodyText>
-        </div>
-
-        {/* Coords */}
-        {task.lat && task.lng && (
-          <a
-            href={`https://maps.google.com/?q=${task.lat},${task.lng}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="mt-1 inline-flex items-center gap-1 text-[11px] text-primary-500 hover:underline"
-          >
-            📍 {task.lat.toFixed(4)}, {task.lng.toFixed(4)} — เปิดใน Maps
-          </a>
-        )}
-
-        {/* Amount */}
-        <div className="mt-3 flex items-center gap-3">
-          <BodyText as="span" className="font-medium text-sm text-emerald-600">
-            ฿{task.requestAmount.toLocaleString()}
-          </BodyText>
-          <BodyText as="span" className="text-xs text-gray-300">|</BodyText>
-          <BodyText as="span" className="text-xs text-gray-500">{task.productType}</BodyText>
-        </div>
-
-        {/* Action Button */}
-        <div className="mt-4 pt-4 border-t border-gray-100">
-          {isDone ? (
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-normal ${task.status === 'visit_approved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
-              {task.status === 'visit_approved' ? <TbCircleCheck size={16} /> : <TbCircleX size={16} />}
-              {task.status === 'visit_approved' ? 'ลงพื้นที่สำเร็จ – อนุมัติ' : 'ลงพื้นที่สำเร็จ – ไม่ผ่าน'}
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onStart(task)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 text-sm font-normal text-white shadow-md shadow-primary-200/60 hover:bg-primary-600 active:scale-[0.98] transition-all"
-            >
-              <TbMapPin size={16} />
-              เริ่มบันทึกผลการลงพื้นที่
-              <TbArrowRight size={14} />
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

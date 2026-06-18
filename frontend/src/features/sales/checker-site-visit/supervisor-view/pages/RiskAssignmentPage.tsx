@@ -5,8 +5,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  TbShieldCheck,
-  TbShieldExclamation,
   TbUsers,
   TbCheck,
   TbArrowLeft,
@@ -16,6 +14,8 @@ import {
   TbPhone,
   TbCurrencyBaht,
   TbAlertTriangle,
+  TbShieldCheck,
+  TbShieldExclamation,
 } from "react-icons/tb";
 import type { RiskLevel, ProductSalesRequest } from "../../types";
 import { MOCK_REQUESTS, MOCK_STAFF } from "../../mockData";
@@ -26,6 +26,8 @@ import {
 } from "@/components/data-display/Typography";
 import { Alert } from "@/utils/sweetalert";
 import { formatDate } from "@/utils/format";
+import { useStaffAssignment } from "../../hooks";
+import { InfoRow } from "../components";
 
 export default function RiskAssignmentPage() {
   const location = useLocation();
@@ -37,12 +39,7 @@ export default function RiskAssignmentPage() {
   const [selectedStaffId, setSelectedStaffId] = useState<string>("");
   const [saving, setSaving] = useState(false);
 
-  const eligibleStaff = MOCK_STAFF.filter((s) => {
-    if (!riskLevel) return false;
-    return s.role === 'checker' && s.available;
-  });
-
-  const eligibleBranches = Array.from(new Set(MOCK_STAFF.filter(s => s.role === 'branch_staff').map(s => s.branch)));
+  const { eligibleStaff, eligibleBranches } = useStaffAssignment(riskLevel);
 
   const handleRiskChange = (level: RiskLevel) => {
     setRiskLevel(level);
@@ -88,6 +85,7 @@ export default function RiskAssignmentPage() {
           : r,
       );
       localStorage.setItem("checker:requests", JSON.stringify(updated));
+      
       const tasksRaw = localStorage.getItem("checker:tasks");
       const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
       tasks.push({
@@ -99,9 +97,10 @@ export default function RiskAssignmentPage() {
         assignedDate: new Date().toISOString().split("T")[0],
       });
       localStorage.setItem("checker:tasks", JSON.stringify(tasks));
-    } catch {
-      /* ignore */
+    } catch (e) {
+      console.error("Failed to assign task", e);
     }
+    
     setSaving(false);
     await Alert.success(
       "มอบหมายงานสำเร็จ",
@@ -130,7 +129,6 @@ export default function RiskAssignmentPage() {
         <BodyText as="span" className="text-gray-300">
           /
         </BodyText>
-        {/* PageTitle default font-bold — thinner than the previous font-black headings */}
         <PageTitle as="h1" className="text-xl text-gray-900">
           ประเมินความเสี่ยง &amp; มอบหมายงาน
         </PageTitle>
@@ -143,18 +141,11 @@ export default function RiskAssignmentPage() {
             <div className="bg-gradient-to-br from-primary-600 to-primary-700 px-6 py-5 text-white">
               <div className="flex items-center gap-2 mb-1">
                 <TbBuildingStore size={18} className="opacity-80" />
-                <BodyText
-                  as="span"
-                  className="text-xs font-medium uppercase tracking-widest opacity-80 text-white"
-                >
+                <BodyText as="span" className="text-xs font-medium uppercase tracking-widest opacity-80 text-white">
                   รายละเอียดคำขอ
                 </BodyText>
               </div>
-              {/* SectionTitle default font-semibold — thinner than font-black */}
-              <SectionTitle
-                as="p"
-                className="text-2xl text-white tracking-tight"
-              >
+              <SectionTitle as="p" className="text-2xl text-white tracking-tight">
                 {request.requestNo}
               </SectionTitle>
               <BodyText as="p" className="text-sm text-white opacity-80 mt-1">
@@ -163,15 +154,9 @@ export default function RiskAssignmentPage() {
             </div>
 
             <div className="p-5 space-y-4">
-              <InfoRow
-                icon={<TbBuildingStore size={16} />}
-                label="ลูกค้า / ร้านค้า"
-              >
+              <InfoRow icon={<TbBuildingStore size={16} />} label="ลูกค้า / ร้านค้า">
                 <div>
-                  <BodyText
-                    as="p"
-                    className="font-medium text-gray-900 text-sm"
-                  >
+                  <BodyText as="p" className="font-medium text-gray-900 text-sm">
                     {request.customerName}
                   </BodyText>
                   <BodyText as="p" className="text-xs text-gray-500">
@@ -181,10 +166,7 @@ export default function RiskAssignmentPage() {
               </InfoRow>
 
               <InfoRow icon={<TbMapPin size={16} />} label="ที่อยู่">
-                <BodyText
-                  as="p"
-                  className="text-sm text-gray-700 leading-relaxed"
-                >
+                <BodyText as="p" className="text-sm text-gray-700 leading-relaxed">
                   {request.address}
                 </BodyText>
               </InfoRow>
@@ -196,10 +178,7 @@ export default function RiskAssignmentPage() {
               </InfoRow>
 
               <InfoRow icon={<TbCurrencyBaht size={16} />} label="วงเงิน">
-                <BodyText
-                  as="p"
-                  className="text-base font-medium text-primary-600"
-                >
+                <BodyText as="p" className="text-base font-medium text-primary-600">
                   ฿{request.requestAmount.toLocaleString()}
                 </BodyText>
               </InfoRow>
@@ -211,10 +190,7 @@ export default function RiskAssignmentPage() {
               </InfoRow>
 
               <div className="pt-2 border-t border-gray-100">
-                <BodyText
-                  as="p"
-                  className="text-xs uppercase tracking-widest text-gray-400 mb-1"
-                >
+                <BodyText as="p" className="text-xs uppercase tracking-widest text-gray-400 mb-1">
                   ประเภทผลิตภัณฑ์
                 </BodyText>
                 <BodyText as="p" className="text-sm font-medium text-gray-700">
@@ -230,7 +206,6 @@ export default function RiskAssignmentPage() {
           {/* Risk Level Selection */}
           <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-              {/* SectionTitle default font-semibold — step headers don't need to be bold */}
               <SectionTitle as="h2" className="text-base text-gray-800">
                 ขั้นตอนที่ 1 — เลือกระดับความเสี่ยง
               </SectionTitle>
@@ -256,21 +231,13 @@ export default function RiskAssignmentPage() {
                         <TbCheck size={14} className="text-emerald-600" />
                       </span>
                     )}
-                    <Icon
-                      size={28}
-                      className={selected ? "" : "text-gray-400"}
-                    />
+                    <Icon size={28} className={selected ? "" : "text-gray-400"} />
                     <div>
-                      <SectionTitle
-                        as="p"
-                        className={`text-base ${selected ? "" : "text-gray-700"}`}
-                      >
+                      <SectionTitle as="p" className={`text-base ${selected ? "" : "text-gray-700"}`}>
                         {cfg.label}
                       </SectionTitle>
                     </div>
-                    <span
-                      className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full border ${selected ? cfg.badge : "bg-gray-100 text-gray-500 border-gray-200"}`}
-                    >
+                    <span className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full border ${selected ? cfg.badge : "bg-gray-100 text-gray-500 border-gray-200"}`}>
                       {cfg.staffType}
                     </span>
                   </button>
@@ -280,9 +247,7 @@ export default function RiskAssignmentPage() {
           </div>
 
           {/* Staff Assignment */}
-          <div
-            className={`rounded-2xl border shadow-sm overflow-hidden transition-all duration-300 ${riskLevel ? "border-gray-200 bg-white" : "border-gray-100 bg-gray-50 opacity-60"}`}
-          >
+          <div className={`rounded-2xl border shadow-sm overflow-hidden transition-all duration-300 ${riskLevel ? "border-gray-200 bg-white" : "border-gray-100 bg-gray-50 opacity-60"}`}>
             <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
               <SectionTitle as="h2" className="text-base text-gray-800">
                 ขั้นตอนที่ 2 — เลือกผู้รับผิดชอบ
@@ -295,9 +260,7 @@ export default function RiskAssignmentPage() {
               {!riskLevel ? (
                 <div className="flex items-center gap-3 text-gray-400 py-4">
                   <TbAlertTriangle size={20} />
-                  <BodyText as="p" className="text-sm">
-                    กรุณาเลือกระดับความเสี่ยงในขั้นตอนที่ 1 ก่อน
-                  </BodyText>
+                  <BodyText as="p" className="text-sm">กรุณาเลือกระดับความเสี่ยงในขั้นตอนที่ 1 ก่อน</BodyText>
                 </div>
               ) : riskLevel === 'low' ? (
                 eligibleBranches.length === 0 ? (
@@ -317,8 +280,7 @@ export default function RiskAssignmentPage() {
                           className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all active:scale-[0.99]
                             ${selected ? 'border-primary-400 bg-primary-50 shadow-md shadow-primary-100/50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}`}
                         >
-                          <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium
-                            ${selected ? 'bg-primary-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
+                          <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium ${selected ? 'bg-primary-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
                             <TbBuildingStore size={20} />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -327,9 +289,7 @@ export default function RiskAssignmentPage() {
                             </SectionTitle>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-blue-50 text-blue-600 border-blue-200">
-                              สาขา
-                            </span>
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-blue-50 text-blue-600 border-blue-200">สาขา</span>
                             {selected && (
                               <div className="w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
                                 <TbCheck size={12} className="text-white" />
@@ -344,9 +304,7 @@ export default function RiskAssignmentPage() {
               ) : eligibleStaff.length === 0 ? (
                 <div className="flex items-center gap-3 text-red-500 py-4">
                   <TbAlertTriangle size={20} />
-                  <BodyText as="p" className="text-sm text-red-500">
-                    ไม่มีพนักงานว่างในประเภทนี้
-                  </BodyText>
+                  <BodyText as="p" className="text-sm text-red-500">ไม่มีพนักงานว่างในประเภทนี้</BodyText>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -360,34 +318,20 @@ export default function RiskAssignmentPage() {
                         className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all active:scale-[0.99]
                           ${selected ? "border-primary-400 bg-primary-50 shadow-md shadow-primary-100/50" : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"}`}
                       >
-                        <div
-                          className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm
-                          ${selected ? "bg-primary-500 text-white" : "bg-gray-200 text-gray-600"}`}
-                        >
+                        <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm ${selected ? "bg-primary-500 text-white" : "bg-gray-200 text-gray-600"}`}>
                           {staff.name.charAt(0)}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <SectionTitle
-                            as="p"
-                            className={`text-sm ${selected ? "text-primary-700" : "text-gray-800"}`}
-                          >
+                          <SectionTitle as="p" className={`text-sm ${selected ? "text-primary-700" : "text-gray-800"}`}>
                             {staff.name}
                           </SectionTitle>
-                          <BodyText
-                            as="p"
-                            className="text-xs text-gray-500 mt-0.5"
-                          >
+                          <BodyText as="p" className="text-xs text-gray-500 mt-0.5">
                             {staff.branch}
                           </BodyText>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span
-                            className={`text-[10px] font-medium px-2 py-0.5 rounded-full border
-                            ${staff.role === "checker" ? "bg-purple-50 text-purple-600 border-purple-200" : "bg-blue-50 text-blue-600 border-blue-200"}`}
-                          >
-                            {staff.role === "checker"
-                              ? "Checker"
-                              : "Branch Staff"}
+                          <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${staff.role === "checker" ? "bg-purple-50 text-purple-600 border-purple-200" : "bg-blue-50 text-blue-600 border-blue-200"}`}>
+                            {staff.role === "checker" ? "Checker" : "Branch Staff"}
                           </span>
                           {selected && (
                             <div className="w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
@@ -428,32 +372,6 @@ export default function RiskAssignmentPage() {
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Helper Component ──────────────────────────────────────────────────────────
-function InfoRow({
-  icon,
-  label,
-  children,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex gap-3">
-      <div className="flex-shrink-0 mt-0.5 text-gray-400">{icon}</div>
-      <div>
-        <BodyText
-          as="p"
-          className="text-[10px] uppercase tracking-widest text-gray-400 mb-0.5"
-        >
-          {label}
-        </BodyText>
-        {children}
       </div>
     </div>
   );
