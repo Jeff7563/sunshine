@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { IconType } from "react-icons";
-import { SectionTitle, BodyText } from '@/components';
+import { SectionTitle, BodyText } from '../data-display/Typography';
 import { TbChevronDown, TbChevronRight } from "react-icons/tb";
 
 export interface SubNavbarChild {

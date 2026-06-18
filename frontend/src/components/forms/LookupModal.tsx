@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from '../data-display/Typography';
 //// Lookup Modal Component
 //// ใช้สำหรับแสดง popup/modal เพื่อค้นหา เลือก และคืนค่าข้อมูลกลับไปยังฟอร์ม
 //// รองรับการค้นหา ตารางข้อมูล pagination และเลือกข้อมูลจากรายการ
