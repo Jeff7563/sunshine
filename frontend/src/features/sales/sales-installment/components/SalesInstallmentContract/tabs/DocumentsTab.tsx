@@ -12,15 +12,7 @@ interface DocumentItem {
 }
 
 export const DocumentsTab = ({ formData }: any) => {
-  const [documents, setDocuments] = useState<DocumentItem[]>([
-    {
-      id: 1,
-      docSetCode: '',
-      docCode: '3002',
-      docName: 'ใบคำขอเช่าซื้อรถจักรยานยนต์',
-      fileType: 'เอกสาร'
-    }
-  ]);
+  const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const handleAddDocument = () => {
