@@ -82,6 +82,55 @@ const RetroactiveTaxInvoicePage = () => {
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
   };
 
+  const handleMockData = () => {
+    // Generate mock receive document
+    const mockDoc: ReceiveDocument = {
+      id: 9999,
+      receive_id: 'REC-202405-MOCK',
+      receive_date: '2024-05-18T10:00:00Z',
+      invoice_issuer_name: 'บริษัท ฮอนด้า ออโตโมบิล (ประเทศไทย) จำกัด'
+    };
+
+    // Generate mock vehicles
+    const mockVehicles: InvoiceVehicle[] = [
+      {
+        id: 101,
+        chassis_no: 'MOCK-CHASSIS-001',
+        model_name: 'HONDA WAVE 110i',
+        invoice_no: '',
+        invoice_date: '',
+        invoice_issuer_name: mockDoc.invoice_issuer_name,
+        selected: false,
+        isSold: false
+      },
+      {
+        id: 102,
+        chassis_no: 'MOCK-CHASSIS-002',
+        model_name: 'HONDA CLICK 125i',
+        invoice_no: 'INV-HND-999',
+        invoice_date: '2024-05-18',
+        invoice_issuer_name: mockDoc.invoice_issuer_name,
+        selected: false,
+        isSold: true // Simulate a sold vehicle
+      },
+      {
+        id: 103,
+        chassis_no: 'MOCK-CHASSIS-003',
+        model_name: 'HONDA PCX 160',
+        invoice_no: '',
+        invoice_date: '',
+        invoice_issuer_name: mockDoc.invoice_issuer_name,
+        selected: false,
+        isSold: false
+      }
+    ];
+
+    setReceiveDoc(mockDoc);
+    setVehicles(mockVehicles);
+    setSearchValue(mockDoc.receive_id);
+    Alert.toast('โหลดข้อมูลจำลองสำเร็จ', 'success');
+  };
+
   const handleSearch = () => {
     if (!searchValue.trim()) {
       Alert.warning('กรุณากรอกเงื่อนไขค้นหา');
@@ -281,6 +330,7 @@ const RetroactiveTaxInvoicePage = () => {
           setSearchValue={setSearchValue}
           onSearch={handleSearch}
           onLookup={() => setIsLookupOpen(true)}
+          onMockData={handleMockData}
         />
       }
     >
