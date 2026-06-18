@@ -87,7 +87,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
             tools={tools}
         >
             <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-center">
+                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-start">
                     <div className="flex items-center gap-2 text-zinc-800">
                         {activeTab === 'header' ? (
                             <><TbArrowBackUp className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสารรับคืนสินค้า</PageTitle></>
@@ -163,15 +163,17 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                     </FormRow>
 
                                     <FormRow label="อัตราภาษี (%)">
-                                        <div className="flex items-center gap-2">
-                                            <InputNew
-                                                type="number"
-                                                value={form.vatRate}
-                                                onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
-                                                placeholder="0"
-                                                className="w-20 text-right"
-                                            />
-                                            <span className="text-sm text-slate-500 font-medium">%</span>
+                                        <div className="flex flex-col gap-2 w-full">
+                                            <div className="flex items-center gap-2">
+                                                <InputNew
+                                                    type="number"
+                                                    value={form.vatRate}
+                                                    onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                                                    placeholder="0"
+                                                    className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all text-right"
+                                                />
+                                                <span className="text-sm text-slate-500 font-medium">%</span>
+                                            </div>
                                             
                                             <div className="flex flex-wrap gap-1">
                                                 {(vatConfigs || [])
@@ -185,7 +187,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                                             key={v}
                                                             type="button"
                                                             onClick={() => setForm({ ...form, vatRate: v })}
-                                                            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                                            className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                                                         >
                                                             {v}%
                                                         </button>
