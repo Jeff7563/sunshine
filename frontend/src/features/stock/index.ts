@@ -29,6 +29,8 @@ export { default as VehicleTransferPage } from './API-stock/vehicle-transfer/pag
 export { default as WarehousePage } from './API-stock/warehouse-setup/pages/WarehousePage';
 export { default as SparePartBalancePage } from './API-stock/spare-part-balance/pages/SparePartBalancePage';
 export { default as AccessoryBalancePage } from './API-stock/accessory-balance/pages/AccessoryBalancePage';
+export { default as SparePartMovementPage } from './API-stock/spare-part-movement/pages/SparePartMovementPage';
+export { default as AccessoryMovementPage } from './API-stock/accessory-movement/pages/AccessoryMovementPage';
 
 // Shared types re-exported for cross-module use
 export type { BranchItem, BranchFormData, WarehouseItem, WarehouseFormData } from './types';

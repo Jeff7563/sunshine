@@ -74,6 +74,8 @@ import {
   WarehousePage,
   SparePartBalancePage,
   AccessoryBalancePage,
+  SparePartMovementPage,
+  AccessoryMovementPage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -413,6 +415,8 @@ const AppRoutes = () => {
           <Route path="warehouse-setup" element={<WarehousePage />} />
           <Route path="spare-part-balance" element={<SparePartBalancePage />} />
           <Route path="accessory-balance" element={<AccessoryBalancePage />} />
+          <Route path="spare-part-movement" element={<SparePartMovementPage />} />
+          <Route path="accessory-movement" element={<AccessoryMovementPage />} />
           <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
           <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
           <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />

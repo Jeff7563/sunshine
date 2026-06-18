@@ -8,6 +8,7 @@ import {
   TbArrowBackUp,
   TbFileReport,
   TbGridDots,
+  TbActivity,
 } from 'react-icons/tb';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import type { IconType } from 'react-icons';
@@ -107,6 +108,37 @@ const stockMenuItems: SubNavbarItem[] = [
         ]
       },
       { label: 'รายงานยกเลิกเอกสาร', path: '/stock/report/cancel-log' },
+    ]
+  },
+  { 
+    id: 'api_stock', 
+    label: 'สถานะสต็อก (New)', 
+    icon: TbActivity, 
+    children: [
+      {
+        label: 'ยอดคงเหลือ (Balance)',
+        children: [
+          { label: 'สต็อกรถคงเหลือ', path: '/stock/balance' },
+          { label: 'สต็อกอะไหล่คงเหลือ', path: '/stock/spare-part-balance' },
+          { label: 'สต็อกของแถมคงเหลือ', path: '/stock/accessory-balance' }
+        ]
+      },
+      {
+        label: 'ความเคลื่อนไหว (Movement)',
+        children: [
+          { label: 'ความเคลื่อนไหวรถ', path: '/stock/movement' },
+          { label: 'ความเคลื่อนไหวอะไหล่', path: '/stock/spare-part-movement' },
+          { label: 'ความเคลื่อนไหวของแถม', path: '/stock/accessory-movement' }
+        ]
+      },
+      {
+        label: 'การจัดการ (Operations)',
+        children: [
+          { label: 'รับรถเข้าสต็อก (New)', path: '/stock/vehicle-receive' },
+          { label: 'โอนย้ายรถ (New)', path: '/stock/vehicle-transfer' },
+          { label: 'จัดการคลังสินค้า', path: '/stock/warehouse-setup' }
+        ]
+      }
     ]
   },
   { id: 'extras', label: 'เพิ่มเติม', icon: TbGridDots, path: '/stock/extras' },
