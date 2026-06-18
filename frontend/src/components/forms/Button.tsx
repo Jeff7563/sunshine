@@ -46,7 +46,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     // ─── Variant Classes (McLaren Theme) ─────────────────────────────────────
     const variantClasses: Record<ButtonVariant, string> = {
-      primary: 'bg-primary-500 hover:bg-gray-950 text-white shadow-sm focus:ring-primary-500',
+      // primary text color reads from CSS var --color-primary-text (set by applyTextColor in theme.ts)
+      // hover reads from --color-primary-600 (auto or custom hover color from theme setup)
+      primary: 'bg-primary-500 hover:bg-primary-600 shadow-sm focus:ring-primary-500 [color:var(--color-primary-text,#fff)]',
       secondary: 'bg-gray-950 hover:bg-gray-700 text-white shadow-sm focus:ring-gray-950',
       dark: 'bg-gray-950 hover:bg-primary-500 text-white shadow-sm focus:ring-primary-500', // Black -> Orange
       success: 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm focus:ring-primary-600',

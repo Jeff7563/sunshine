@@ -68,3 +68,12 @@ th .flex, th .items-center, th .justify-start {
 }
 
 
+/* ─── Theme CSS Variable Defaults ───────────────────────────────────────────
+ * JS (applyTheme) overrides these on startup with the saved brand settings.
+ * Tailwind v3 config uses: primary: { 600: 'var(--color-primary-600)' }
+ * which generates: background-color: var(--color-primary-600) — hex values work fine.
+ * --color-primary-text  : text color on primary-colored buttons/backgrounds
+ */
+:root {
+  --color-primary-text: #ffffff;
+}
