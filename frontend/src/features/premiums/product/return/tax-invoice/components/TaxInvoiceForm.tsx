@@ -93,7 +93,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             />
           </FormRow>
 
-          <FormRow label="อัตราภาษี (%)">
+          <FormRow label="อัตราภาษี (%)" className="!items-start">
             <div className="flex flex-col gap-3 w-full">
               <InputNew 
                 type="number" 

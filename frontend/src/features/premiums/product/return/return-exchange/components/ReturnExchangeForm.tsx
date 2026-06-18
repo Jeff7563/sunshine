@@ -36,7 +36,7 @@ interface ReturnExchangeFormProps {
 }
 
 const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
-    form, setForm, activeTab, setActiveTab, items, onSave, onBack, onNew, onInquiry,
+    form, setForm, vatConfigs, activeTab, setActiveTab, items, onSave, onBack, onNew, onInquiry,
     onLookupBranch, onLookupStaff, onLookupCustomer, onLookupRefRequisition,
     onAddNewItem, onEditItem, onDeleteItem, onImportExcel, editingId, records
 }) => {
@@ -87,7 +87,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
             tools={tools}
         >
             <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-center">
                     <div className="flex items-center gap-2 text-zinc-800">
                         {activeTab === 'header' ? (
                             <><TbArrowBackUp className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสารรับคืนสินค้า</PageTitle></>
@@ -95,9 +95,6 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                             <><TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการคืนสินค้า</PageTitle></>
                         )}
                     </div>
-                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                        {editingId ? `View Mode / ${form.returnNo}` : 'รายการใหม่'}
-                    </BodyText>
                 </div>
                 <div className="p-6">
                 {activeTab === 'header' ? (
@@ -166,30 +163,33 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                     </FormRow>
 
                                     <FormRow label="อัตราภาษี (%)">
-                                        <div className="flex flex-col gap-3 w-full">
+                                        <div className="flex items-center gap-2">
                                             <InputNew
                                                 type="number"
                                                 value={form.vatRate}
                                                 onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
-                                                placeholder="0.00"
-                                                className="text-right"
+                                                placeholder="0"
+                                                className="w-20 text-right"
                                             />
-                                            <div className="flex flex-wrap gap-2">
-                                                {Array.from(new Set([
-                                                    ...(vatConfigs && vatConfigs.length > 0 
-                                                        ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
-                                                        : [7]),
-                                                    0, 3, 5, 10
-                                                ])).sort((a, b) => a - b).map(v => (
-                                                    <button
-                                                        key={v}
-                                                        type="button"
-                                                        onClick={() => setForm({ ...form, vatRate: v })}
-                                                        className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                                    >
-                                                        {v}%
-                                                    </button>
-                                                ))}
+                                            <span className="text-sm text-slate-500 font-medium">%</span>
+                                            
+                                            <div className="flex flex-wrap gap-1">
+                                                {(vatConfigs || [])
+                                                    .filter(v => v.is_active)
+                                                    .map(v => v.rate)
+                                                    .concat([0, 3, 5, 7, 10])
+                                                    .filter((v, i, arr) => arr.indexOf(v) === i)
+                                                    .sort((a, b) => a - b)
+                                                    .map(v => (
+                                                        <button
+                                                            key={v}
+                                                            type="button"
+                                                            onClick={() => setForm({ ...form, vatRate: v })}
+                                                            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                                        >
+                                                            {v}%
+                                                        </button>
+                                                    ))}
                                             </div>
                                         </div>
                                     </FormRow>

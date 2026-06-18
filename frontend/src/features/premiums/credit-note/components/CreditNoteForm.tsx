@@ -2,11 +2,13 @@
  * แบบฟอร์มบันทึกรับของคืนจากลูกค้า/ออกใบลดหนี้
  * โครงและสไตล์อิง ReturnVendorForm
  */
-import React from 'react';
-import { TbFolder } from 'react-icons/tb';
+import React, { useState } from 'react';
 import { FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
+import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks';
 
 interface CreditNoteFormProps {
     form: any;
@@ -17,15 +19,24 @@ interface CreditNoteFormProps {
 const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfigs }) => {
     const patch = (partial: any) => setForm({ ...form, ...partial });
 
+    // Branch lookup
+    const { data: branches, loading: branchLoading } = useOgBranch();
+    const [branchModalOpen, setBranchModalOpen] = useState(false);
+
+    // Employee lookup
+    const { data: employees, loading: employeeLoading } = useEmployee();
+    const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
+
     return (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 relative z-10">
             <FormRow layout="vertical" label="สาขาที่รับคืน" required>
-                <InputNew 
-                    hasBtn 
-                    readOnly 
-                    value={form.branch} 
-                    placeholder="เลือกสาขา..." 
-                    onBtnClick={() => {}} 
+                <InputNew
+                    hasBtn
+                    readOnly
+                    value={form.branchName || form.branch || ''}
+                    placeholder={branchLoading ? 'กำลังโหลด...' : 'เลือกสาขา...'}
+                    onBtnClick={() => setBranchModalOpen(true)}
                 />
             </FormRow>
             <FormRow layout="vertical" label="เลขที่ใบกำกับ">
@@ -41,12 +52,14 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
                 <DatePicker value={form.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
             </FormRow>
             <FormRow layout="vertical" label="รหัสพนักงาน" required>
-                <InputNew 
-                    hasBtn 
-                    readOnly 
-                    value={form.employeeCode} 
-                    placeholder="เลือกพนักงาน..." 
-                    onBtnClick={() => {}} 
+                <InputNew
+                    hasBtn
+                    readOnly
+                    value={form.employeeName
+                        ? `${form.employeeCode} - ${form.employeeName}`
+                        : form.employeeCode || ''}
+                    placeholder={employeeLoading ? 'กำลังโหลด...' : 'เลือกพนักงาน...'}
+                    onBtnClick={() => setEmployeeModalOpen(true)}
                 />
             </FormRow>
             <FormRow layout="vertical" label="เลขที่ JOB">
@@ -122,6 +135,48 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
                 </FormRow>
             </div>
         </div>
+
+        {/* Branch Lookup Modal */}
+        <LookupModal
+            open={branchModalOpen}
+            title="เลือกสาขา"
+            columns={[
+                { key: 'og_branch_code', label: 'รหัสสาขา' },
+                { key: 'og_branch_name', label: 'ชื่อสาขา' },
+            ]}
+            data={(branches || []).filter(b => b.og_branch_status !== false)}
+            onSelect={(row) => {
+                patch({
+                    branch: row.og_branch_code,
+                    branchName: row.og_branch_name,
+                    branchId: row.og_branch_id,
+                });
+                setBranchModalOpen(false);
+            }}
+            onClose={() => setBranchModalOpen(false)}
+        />
+
+        {/* Employee Lookup Modal */}
+        <LookupModal
+            open={employeeModalOpen}
+            title="เลือกพนักงาน"
+            columns={[
+                { key: 'employee_code', label: 'รหัสพนักงาน' },
+                { key: 'first_name',    label: 'ชื่อ' },
+                { key: 'last_name',     label: 'นามสกุล' },
+                { key: 'nick_name',     label: 'ชื่อเล่น' },
+            ]}
+            data={(employees || []).filter(e => e.is_active !== false)}
+            onSelect={(row) => {
+                patch({
+                    employeeCode: row.employee_code,
+                    employeeName: `${row.first_name} ${row.last_name}`.trim(),
+                });
+                setEmployeeModalOpen(false);
+            }}
+            onClose={() => setEmployeeModalOpen(false)}
+        />
+        </>
     );
 };
 
