@@ -292,7 +292,7 @@ const parametersMenuItems: SubNavbarItem[] = [
     label: "จัดการเว็บ",
     icon: TbPalette,
     children: [
-      { path: "/parameters/setup-web/theme", label: "จัดการเว็บ" },
+      { path: "/parameters/setup-web", label: "จัดการเว็บ" },
     ],
   },
 ];
