@@ -599,16 +599,15 @@ const ProductMasterList = ({
             </div>
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-            formData={formData}
-          />
-        </FormSection>
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+         formData={formData}/>
+      </FormSection>
       )}
 
-      {!hideTable && (
+      {hideTable ? null : (
         <DashboardMainTable
           title="รายการข้อมูลที่บันทึกแล้ว"
           subtitle="ตั้งค่าข้อมูลสินค้าหลัก"

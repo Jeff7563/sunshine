@@ -25,7 +25,7 @@ const ReturnExchangeList: React.FC<ReturnExchangeListProps> = ({
     records, search, setSearch, setView, onEdit, onDelete, onBack
 }) => {
     return (
-        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans">
             <div className="max-w-[1600px] mx-auto space-y-8">
                 <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PageHeader
@@ -57,8 +57,8 @@ const ReturnExchangeList: React.FC<ReturnExchangeListProps> = ({
                     subtitle="RECENT PREMIUMS RETURN HISTORY"
                     icon={TbFileText}
                     data={records.filter(r => 
-                        r.returnNo.toLowerCase().includes(search.toLowerCase()) || 
-                        r.customerName.toLowerCase().includes(search.toLowerCase())
+                        (r.returnNo ?? '').toLowerCase().includes(search.toLowerCase()) || 
+                        (r.customerName ?? '').toLowerCase().includes(search.toLowerCase())
                     )}
                     searchConfig={{
                         value: search,

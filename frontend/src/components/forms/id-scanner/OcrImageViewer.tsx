@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 
 type ScanStatus = 'idle' | 'scanning' | 'done' | 'error';
 
@@ -9,6 +9,20 @@ interface OcrImageViewerProps {
     ocrStepBoxes: Record<string, { x0: number; y0: number; x1: number; y1: number }>;
     activeWordBboxRef: React.MutableRefObject<{ x0: number; y0: number; x1: number; y1: number } | null>;
 }
+
+const FIELD_LABELS: Record<string, string> = {
+    idNumber: 'เลขบัตร',
+    thaiName: 'ชื่อ-สกุล',
+    engName: 'Name',
+    engLastName: 'Last name',
+    thaiDob: 'เกิดวันที่',
+    engDob: 'Date of Birth',
+    religion: 'ศาสนา',
+    address: 'ที่อยู่',
+    issueDate: 'วันออกบัตร',
+    expiryDate: 'วันหมดอายุ',
+    issuer: 'ผู้ออกบัตร',
+};
 
 export const OcrImageViewer: React.FC<OcrImageViewerProps> = ({
     imageSrc,
@@ -21,6 +35,14 @@ export const OcrImageViewer: React.FC<OcrImageViewerProps> = ({
     const imageContainerRef = useRef<HTMLDivElement>(null);
     const imageRef = useRef<HTMLImageElement>(null);
     const animFrameRef = useRef<number>(0);
+    const boxStartTimeRef = useRef<Record<string, number>>({});
+
+    // Reset box start times when status goes back to idle or scanning starts
+    useEffect(() => {
+        if (status === 'idle' || (status === 'scanning' && Object.keys(ocrStepBoxes).length === 0)) {
+            boxStartTimeRef.current = {};
+        }
+    }, [status, ocrStepBoxes]);
 
     // ── Animation Drawing Logic ──
     useEffect(() => {
@@ -134,11 +156,50 @@ export const OcrImageViewer: React.FC<OcrImageViewerProps> = ({
                 ctx.shadowBlur = 0;
             }
 
-            // ── shared OCR scale (2000px wide processed image → canvas) ──
-            const ocrImgWidth = 2000;
-            const ocrImgHeight = img.naturalHeight * (2000 / img.naturalWidth);
+            // ── shared OCR scale (1500px wide processed image → canvas) ──
+            const ocrImgWidth = 1500;
+            const ocrImgHeight = img.naturalHeight * (1500 / img.naturalWidth);
             const scaleX = iw / ocrImgWidth;
             const scaleY = ih / ocrImgHeight;
+
+            // --- DRAW FOUND STEP BOXES (Green boxes with labels and fade-in) ---
+            const now = Date.now();
+            Object.entries(ocrStepBoxes).forEach(([id, bbox]) => {
+                if (!boxStartTimeRef.current[id]) {
+                    boxStartTimeRef.current[id] = now;
+                }
+                const startTime = boxStartTimeRef.current[id];
+                const elapsed = now - startTime;
+                const duration = 400; // ms for fade-in
+                const opacity = Math.min(1, elapsed / duration);
+
+                const bx = ix + bbox.x0 * scaleX;
+                const by = iy + bbox.y0 * scaleY;
+                const bw = (bbox.x1 - bbox.x0) * scaleX;
+                const bh = (bbox.y1 - bbox.y0) * scaleY;
+
+                // Box
+                ctx.fillStyle = `rgba(34, 197, 94, ${opacity * 0.15})`;
+                ctx.strokeStyle = `rgba(34, 197, 94, ${opacity})`;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(bx, by, bw, bh);
+                ctx.fillRect(bx, by, bw, bh);
+
+                // Label
+                const label = FIELD_LABELS[id] || id;
+                ctx.font = 'bold 11px sans-serif';
+                const textMetrics = ctx.measureText(label);
+                const labelW = textMetrics.width + 10;
+                const labelH = 18;
+                
+                // Label background (positioned top-left of the box)
+                ctx.fillStyle = `rgba(34, 197, 94, ${opacity})`;
+                ctx.fillRect(bx, by - labelH, labelW, labelH);
+                
+                // Label text
+                ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
+                ctx.fillText(label, bx + 5, by - 5);
+            });
 
             // --- Draw ACTIVE WORD (yellow highlight — word-by-word reading animation) ---
             if (activeWordBboxRef.current) {
@@ -179,3 +240,4 @@ export const OcrImageViewer: React.FC<OcrImageViewerProps> = ({
         </div>
     );
 };
+

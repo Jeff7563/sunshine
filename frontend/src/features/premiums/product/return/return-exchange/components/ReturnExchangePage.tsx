@@ -14,7 +14,7 @@ import { useVatConfig } from '@/regionAPI/vat';
 
 const ReturnExchangePage = () => {
     // API Data
-    const { data: vatConfigs } = useVatConfig();
+    const { data: vatConfigs, error: vatError } = useVatConfig();
 
     // View States
     const [view, setView] = useState<'list' | 'entry'>('list');
@@ -45,6 +45,10 @@ const ReturnExchangePage = () => {
     };
 
     const handleSave = () => {
+        if (vatError) {
+            void Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ เนื่องจากระบบดึงข้อมูล VAT ขัดข้อง', 'error');
+            return;
+        }
         const requiredFields = [
             { key: 'branch', label: 'สาขาที่คืน' },
             { key: 'requisitionStaff', label: 'พนักงานเบิก' },
@@ -130,6 +134,7 @@ const ReturnExchangePage = () => {
         void Swal.fire('สำเร็จ', 'นำเข้าข้อมูลจาก Excel เรียบร้อยแล้ว (Mock)', 'success');
     };
 
+    // ... (rest of the file is the same)
     return (
         <>
             {view === 'list' ? (

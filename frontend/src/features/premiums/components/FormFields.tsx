@@ -12,6 +12,7 @@ export const FormRow = ({
     onBtnClick,
     required = false,
     layout,
+    className,
 }: {
     label: string;
     children: React.ReactNode;
@@ -19,8 +20,9 @@ export const FormRow = ({
     onBtnClick?: () => void;
     required?: boolean;
     layout?: 'horizontal' | 'vertical';
+    className?: string;
 }) => (
-    <div className={`flex ${layout === 'vertical' ? 'flex-col gap-1.5' : 'flex-col md:flex-row md:items-center gap-3 md:gap-4'} group`}>
+    <div className={`flex ${layout === 'vertical' ? 'flex-col gap-1.5' : 'flex-col md:flex-row md:items-center gap-3 md:gap-4'} group${className ? ` ${className}` : ''}`}>
         <label className={`text-sm font-medium text-slate-600 ${layout === 'vertical' ? 'w-full' : 'md:w-36 lg:w-44 shrink-0'}`}>
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}

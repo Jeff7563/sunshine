@@ -20,10 +20,13 @@ import CreditNoteItemsTable, { CreditNoteItem } from '../components/CreditNoteIt
 
 const INITIAL_FORM = {
     docNo: 'CN-' + Date.now().toString().slice(-6),
-    branch: '',
+    branch: '',        // og_branch_code
+    branchName: '',    // og_branch_name (display)
+    branchId: null as number | null,  // og_branch_id
     invoiceNo: '',
     invoiceDate: '',
     employeeCode: '',
+    employeeName: '',  // first_name + last_name (display)
     jobNo: '',
     returnDate: new Date().toISOString().split('T')[0],
     customerCode: '',
