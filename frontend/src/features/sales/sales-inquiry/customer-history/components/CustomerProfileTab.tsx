@@ -92,6 +92,7 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
         ]}
         data={mockCustomers}
         emptyMessage="ไม่พบข้อมูลประวัติลูกค้า"
+      isWhiteHeader={true}
       />
 
       {/* Address Form Section */}

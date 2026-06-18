@@ -545,7 +545,7 @@ const FinancePaymentPage = () => {
                     value={formData.cheque_bank}
                     placeholder="เลือกธนาคาร"
                     onClick={() => {}}
-                    className={inputCls}
+                    customClass={inputCls}
                   />
                 </Field>
                 <Field label="สาขาธนาคาร">
@@ -554,7 +554,7 @@ const FinancePaymentPage = () => {
                     value={formData.cheque_bank_branch ?? ''}
                     placeholder="เลือกสาขาธนาคาร"
                     onClick={() => {}}
-                    className={inputCls}
+                    customClass={inputCls}
                   />
                 </Field>
                 <Field label="วันที่เช็ค">

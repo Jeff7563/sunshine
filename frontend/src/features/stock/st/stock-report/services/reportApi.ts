@@ -35,6 +35,22 @@ export const stockReportApi = {
   getInTransit: async (filters?: any): Promise<any[]> => {
     const res = await api.get<ApiResponse<any[]>>('/stock/reports/in-transit', { params: filters });
     return res.data?.data || [];
+  },
+
+  /**
+   * ดึงข้อมูลประวัติการยกเลิกเอกสาร (Cancellation Logs)
+   */
+  getCancelLogs: async (filters?: any): Promise<any[]> => {
+    const res = await api.get<ApiResponse<any[]>>('/stock/reports/cancel-log', { params: filters });
+    return res.data?.data || [];
+  },
+
+  /**
+   * ดึงข้อมูลประวัติการเคลื่อนย้ายตามเลขตัวถัง (Chassis History)
+   */
+  getChassisHistory: async (chassisNo: string): Promise<any[]> => {
+    const res = await api.get<ApiResponse<any[]>>(`/stock/reports/chassis-history/${chassisNo}`);
+    return res.data?.data || [];
   }
 };
 

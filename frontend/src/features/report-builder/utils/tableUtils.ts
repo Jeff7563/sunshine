@@ -124,8 +124,11 @@ export const applyCellRangeText = (
   const next = normalizeTableCellData(seed, wantedRows, wantedColumns);
 
   for (let rowIndex = 0; rowIndex < parsed.rows; rowIndex += 1) {
-    for (let columnIndex = 0; columnIndex < parsed.columns; columnIndex += 1) {
-      next[startRow + rowIndex][startColumn + columnIndex] = parsed.cellData[rowIndex]?.[columnIndex] ?? '';
+    const row = next[startRow + rowIndex];
+    if (row) {
+      for (let columnIndex = 0; columnIndex < parsed.columns; columnIndex += 1) {
+        row[startColumn + columnIndex] = parsed.cellData[rowIndex]?.[columnIndex] ?? '';
+      }
     }
   }
 

@@ -67,6 +67,13 @@ import {
   StockExtrasHubPage,
   StockDashboardPage,
   ReceiveHistoryPage,
+  VehicleBalancePage,
+  VehicleMovementPage,
+  VehicleReceivePage,
+  VehicleTransferPage,
+  WarehousePage,
+  SparePartBalancePage,
+  AccessoryBalancePage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -109,6 +116,7 @@ import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-h
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import BookingHistoryPage from '@/features/sales/sales-booking/pages/BookingHistoryPage';
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
@@ -119,7 +127,7 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
-import RequestsDashboardPage from '@/features/sales/sales-installment/pages/RequestsDashboardPage';
+
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
 import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
@@ -135,6 +143,7 @@ import QuotationDashboardPage from '@/features/sales/quotation/pages/QuotationDa
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import ValuationRequestHistoryPage from '@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage';
 import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
 
 import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
@@ -155,7 +164,7 @@ import OtherEquipmentReport from '@/features/sales/sales-report/pages/ReportOthe
 import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
-import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
+import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
 
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
@@ -209,7 +218,7 @@ import VehicleSourcePage from '@/features/parameters/setup-product/product-vehic
 import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
-import AllHistoryPage from '@/features/sales/sales-all-history';
+
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
@@ -313,6 +322,7 @@ const AppRoutes = () => {
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
           <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
+          <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
           <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
           <Route path="setup-sell/identification-cards" element={<IdentificationCardsPage />} />
           <Route path="setup-scoring/income-ranges" element={<IncomeRangesPage />} />
@@ -397,6 +407,13 @@ const AppRoutes = () => {
           <Route path="recall" element={<RecallHQPage />} />
           <Route path="recall/history" element={<RecallHQPage />} />
           <Route path="report" element={<StockReportHubPage />} />
+          <Route path="balance" element={<VehicleBalancePage />} />
+          <Route path="movement" element={<VehicleMovementPage />} />
+          <Route path="vehicle-receive" element={<VehicleReceivePage />} />
+          <Route path="vehicle-transfer" element={<VehicleTransferPage />} />
+          <Route path="warehouse-setup" element={<WarehousePage />} />
+          <Route path="spare-part-balance" element={<SparePartBalancePage />} />
+          <Route path="accessory-balance" element={<AccessoryBalancePage />} />
           <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
           <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
           <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
@@ -431,9 +448,11 @@ const AppRoutes = () => {
           <Route path="quotation" element={<QuotationPage />} />
           <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
+          <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking/dashboard" element={<BookingDashboardPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
+          <Route path="booking/history" element={<BookingHistoryPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
           <Route path="booking-refund" element={<Navigate to="/sales/booking-refund/record" replace />} />
           <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />
@@ -443,7 +462,7 @@ const AppRoutes = () => {
           <Route path="order/dashboard" element={<OrderDashboardPage />} />
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
-          <Route path="installment/dashboard" element={<RequestsDashboardPage />} />
+
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
           <Route path="installment/hire-purchase-request" element={<SalesHirePurchaseRequestPage />} />
           <Route path="installment/cash-request" element={<CashSalesForm />} />
@@ -500,7 +519,7 @@ const AppRoutes = () => {
           <Route path="tools/dawnpay" element={<DawnpayPage />} />
           <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
           <Route path="tools/efrate" element={<EfratePage />} />
-          <Route path="all-history" element={<AllHistoryPage />} />
+
 
         </Route>
 
@@ -515,6 +534,7 @@ const AppRoutes = () => {
         >
           <Route index element={<Navigate to="/finance/payment" replace />} />
           <Route path="payment" element={<FinancePaymentPage />} />
+          <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />
         </Route>
 
         {/* Inquiry */}

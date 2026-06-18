@@ -1,4 +1,4 @@
-import { TbDashboard, TbFileText, TbCheck, TbX, TbClock } from 'react-icons/tb';
+import { TbFileText, TbCheck, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
@@ -25,7 +25,7 @@ const OrderDashboardPage = () => {
     resetDeps: [orderCases],
   });
 
-  const handleEdit = (item: SalesDashboardCase) => {
+  const handleEdit = (_item: SalesDashboardCase) => {
     navigate('/sales/order');
   };
 
@@ -140,6 +140,7 @@ const OrderDashboardPage = () => {
       <DashboardMainTable
         title="รายการบันทึกการขาย"
         subtitle="ประวัติการขายทั้งหมด"
+        icon={TbFileText}
         loading={loading}
         error={error}
         data={pagedItems}

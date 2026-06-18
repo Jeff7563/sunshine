@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageHeader, BodyText, SectionTitle, PageTitle } from '@/components';
+import { getCategoryBadgeStyle } from '@/utils';
 import {
   TbBuildingWarehouse,
   TbCashRegister,
@@ -22,8 +23,6 @@ import {
   TbPackages,
   TbClockExclamation,
   TbRefresh,
-  TbTableExport,
-  TbChartBar,
   TbChevronRight,
   TbLayoutGrid,
   TbList,
@@ -33,7 +32,6 @@ import {
   TbDatabase,
   TbLayersIntersect,
   TbPlayerPlay,
-  TbCloudDownload,
   TbActivity
 } from 'react-icons/tb';
 
@@ -328,7 +326,7 @@ const InquiryDashboard = () => {
     if (filteredInquiries.length > 0) {
       const isStillInList = filteredInquiries.some(r => r.uniqueId === selectedReportPath);
       if (!isStillInList) {
-        setSelectedReportPath(filteredInquiries[0].uniqueId);
+        setSelectedReportPath(filteredInquiries[0]?.uniqueId ?? '');
       }
     } else {
       setSelectedReportPath('');
@@ -357,14 +355,7 @@ const InquiryDashboard = () => {
     }
   };
 
-  const getCategoryBadgeStyle = (categoryId: string) => {
-    switch (categoryId) {
-      case 'stock': return 'bg-blue-50 text-blue-600 border-blue-100';
-      case 'sell': return 'bg-amber-50 text-amber-600 border-amber-100';
-      case 'premium': return 'bg-purple-50 text-purple-600 border-purple-100';
-      default: return 'bg-slate-50 text-slate-600 border-slate-200';
-    }
-  };
+
 
   return (
     <div className="bg-white min-h-[calc(100vh-140px)] flex flex-col gap-6 p-8 max-w-[1600px] mx-auto w-full">
@@ -376,7 +367,7 @@ const InquiryDashboard = () => {
           breadcrumbs={[
             { label: 'แบบสอบถาม', active: true }
           ]}
-          className="border-b-0 pb-0"
+          // className="border-b-0 pb-0"
         />
         
         {/* KPI metrics chips in title row */}

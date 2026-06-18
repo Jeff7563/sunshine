@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCreditRequestForm, SalesInstallmentGuarantor, SalesInstallmentCollateral } from '../type';
+import { Alert } from '@/utils/sweetalert';
 
 let _gid = 1;
 let _cid = 1;
 
 export const useCreditRequestForm = () => {
-  const [activeTab, setActiveTab] = useState<'price' | 'guarantor'>('price');
+  const [activeTab, setActiveTab] = useState<'occupation' | 'address' | 'contact' | 'product' | 'accessories' | 'guarantor' | 'attachments'>('occupation');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [showBranchLookup, setShowBranchLookup] = useState(false);
   const [showCustomerLookup, setShowCustomerLookup] = useState(false);
   const [showSalespersonLookup, setShowSalespersonLookup] = useState(false);
@@ -15,6 +18,29 @@ export const useCreditRequestForm = () => {
     interestRatePeriod: '' as any,
     carStatus: '' as any,
   });
+
+  const handleNew = () => {
+    if (isTransactionActive || editingId) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          setFormData({
+            ...createEmptySalesInstallmentCreditRequestForm(),
+            roundType: '' as any,
+            interestRatePeriod: '' as any,
+            carStatus: '' as any,
+          });
+          setGuarantors([]);
+          setCollaterals([]);
+          setIsTransactionActive(false);
+          setEditingId(null);
+          setActiveTab('occupation');
+        }
+      });
+    } else {
+      setIsTransactionActive(true);
+      setField('creditRequestNo', `CR-${Date.now().toString().slice(-6)}`);
+    }
+  };
  
   const [modals, setModals] = useState<Record<string, boolean>>({
     productType: false,
@@ -77,8 +103,45 @@ export const useCreditRequestForm = () => {
   const updateCollateral = (id: number, key: keyof SalesInstallmentCollateral, val: string) =>
     setCollaterals((p) => p.map((c) => (c.id === id ? { ...c, [key]: val } : c)));
 
+  const handleSave = async (onSuccess: () => void) => {
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'สาขา', value: formData.branchName || formData.branchCode || '-' },
+      { label: 'พนักงานขาย', value: formData.salespersonName || formData.salespersonId || '-' },
+      { label: 'ชื่อ-นามสกุลลูกค้า', value: formData.firstName ? `${formData.firstName} ${formData.lastName}` : formData.customerName || '-' },
+      { label: 'วันที่ขอสินเชื่อ', value: formData.requestDate || '-' },
+      { label: 'รุ่นรถ', value: formData.model || '-' },
+    ];
+
+    const summaryItems = [
+      { label: 'ราคารถเงินสดรวมภาษี', value: Number(formData.cashPriceWithVat || 0) },
+      { label: 'เงินดาวน์รวมภาษี', value: Number(formData.downPaymentWithVat || 0) },
+      { label: 'ยอดจัดไฟแนนซ์ (รวมภาษี)', value: Number(formData.principalWithVat || 0) },
+      { label: 'ยอดรวมสัญญาเช่าซื้อ', value: Number(formData.contractTotal || 0), isTotal: true, colorClass: 'text-primary-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกใบคำขอสินเชื่อ',
+      headerTitle: 'ข้อมูลใบคำขอสินเชื่อ',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและโครงสร้างสินเชื่อก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      Alert.success('สำเร็จ', 'บันทึกข้อมูลสำเร็จ!');
+      setIsTransactionActive(false);
+      setEditingId(null);
+      onSuccess();
+    }
+  };
+
   return {
     activeTab, setActiveTab,
+    editingId, setEditingId,
+    isTransactionActive, setIsTransactionActive,
+    handleNew, handleSave,
     formData, setField,
     showBranchLookup, setShowBranchLookup,
     showCustomerLookup, setShowCustomerLookup,

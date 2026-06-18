@@ -19,7 +19,7 @@ import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { BodyText } from '@/components/data-display/Typography';
-import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert';
+import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', contract_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',

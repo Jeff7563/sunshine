@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TbUser, TbX } from 'react-icons/tb';
+import { TbUser, TbX, TbReceipt } from 'react-icons/tb';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
@@ -47,28 +47,38 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
           />
         </div>
 
-        <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/50">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        {/* Customer Selection */}
+        <div className="mt-6 pt-6 border-t border-slate-100">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+              <TbUser size={20} />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-800">ข้อมูลลูกค้าหลัก (Primary Customer)</h4>
+              <p className="text-xs text-slate-500 mt-0.5">ค้นหาจากเลขบัตรประชาชน หรือ ระบุลูกค้าใหม่</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
             <div className="md:col-span-1">
               <LookupField
-                label="เลขบัตร"
+                label="เลขบัตรประจำตัวประชาชน"
                 value={formData.customer_id || ''}
                 onClick={() => setModal('customer', true)}
-                placeholder="เลือกลูกค้า"
+                placeholder="ค้นหา / เลือกลูกค้า"
               />
             </div>
-            <div className="md:col-span-2 flex flex-col gap-1.5">
-              <div className="flex justify-between items-end mb-0.5">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
-                  ชื่อ-นามสกุล (ผู้จอง)
+            <div className="md:col-span-2 flex flex-col gap-2">
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider px-0.5">
+                  ชื่อ-นามสกุล ผู้จอง
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsCustomerDetailOpen(true)}
-                  className="h-[30px] px-4 bg-indigo-50 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-700 hover:bg-indigo-100 flex items-center justify-center gap-1.5 transition-all shadow-sm"
+                  className="h-8 px-4 bg-white border border-slate-200 rounded-lg text-xs font-bold text-indigo-600 hover:bg-slate-50 hover:border-slate-300 flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
                 >
-                  <TbUser size={16} />
-                  รายละเอียดลูกค้า
+                  รายละเอียดเพิ่มเติม
                 </button>
               </div>
               <input
@@ -76,13 +86,13 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
                 value={formData.first_name ? `${formData.prefix || ''}${formData.first_name} ${formData.last_name || ''}`.trim() : ''}
                 readOnly
                 placeholder="เลือกหรือเสียบบัตรประชาชนเพื่อแสดงชื่อ"
-                className="w-full h-[42px] px-4 rounded-xl border border-gray-200 bg-white text-sm font-normal text-gray-800 outline-none hover:bg-gray-50/30 transition-all focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 placeholder:text-gray-300"
+                className="w-full h-[46px] px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 placeholder:text-slate-400"
               />
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-100">
           <LookupField
             label="รหัสผู้รับจอง"
             value={formData.receiver_code || ''}
@@ -120,37 +130,62 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-          <div className="space-y-4 p-4 border border-gray-100 rounded-lg bg-white">
-            <InputField
-              label="เลขที่ใบกำกับ"
-              value={formData.tax_invoice_no || ''}
-              readOnly
-              placeholder="รหัสอ้างอิง"
-            />
-            <DatePickerField
-              label="วันที่ใบกำกับ"
-              value={formData.tax_invoice_date}
-              onChange={(date) => set('tax_invoice_date', date)}
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10 mt-8 pt-6 border-t border-slate-100">
+          {/* Tax Invoice */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded bg-blue-50 text-blue-600 flex items-center justify-center">
+                <TbReceipt size={16} />
+              </div>
+              <h5 className="text-sm font-bold text-slate-800">ข้อมูลใบกำกับภาษี</h5>
+            </div>
+            <div className="space-y-4">
+              <InputField
+                label="เลขที่ใบกำกับ"
+                value={formData.tax_invoice_no || ''}
+                readOnly
+                placeholder="รหัสอ้างอิง"
+              />
+              <DatePickerField
+                label="วันที่ใบกำกับ"
+                value={formData.tax_invoice_date}
+                onChange={(date) => set('tax_invoice_date', date)}
+              />
+            </div>
           </div>
 
-          <div className="space-y-4 p-4 border border-gray-100 rounded-lg bg-white">
-            <InputField
-              label="เลขที่คืนเงินมัดจำ"
-              value={formData.deposit_refund_no || ''}
-              readOnly
-              placeholder="รหัสอ้างอิง"
-            />
-            <DatePickerField
-              label="วันที่คืนเงินมัดจำ"
-              value={formData.deposit_refund_date}
-              onChange={(date) => set('deposit_refund_date', date)}
-            />
+          {/* Deposit Refund */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <TbReceipt size={16} />
+              </div>
+              <h5 className="text-sm font-bold text-slate-800">ข้อมูลคืนเงินมัดจำ</h5>
+            </div>
+            <div className="space-y-4">
+              <InputField
+                label="เลขที่คืนเงินมัดจำ"
+                value={formData.deposit_refund_no || ''}
+                readOnly
+                placeholder="รหัสอ้างอิง"
+              />
+              <DatePickerField
+                label="วันที่คืนเงินมัดจำ"
+                value={formData.deposit_refund_date}
+                onChange={(date) => set('deposit_refund_date', date)}
+              />
+            </div>
           </div>
 
-          <div className="space-y-4 p-4 border border-gray-100 rounded-lg bg-white md:col-span-2">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* CN Booking */}
+          <div className="lg:col-span-2 pt-6 border-t border-slate-100">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded bg-purple-50 text-purple-600 flex items-center justify-center">
+                <TbReceipt size={16} />
+              </div>
+              <h5 className="text-sm font-bold text-slate-800">ข้อมูลลดหนี้จอง</h5>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <InputField
                 label="เลขที่ใบลดจองหนี้"
                 value={formData.cn_booking_no || ''}

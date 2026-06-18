@@ -32,257 +32,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import DatePicker from '@/components/forms/DatePicker';
 
-// Mock Vehicles Database containing rich details to show hidden/hidden features
-const mockVehicles = [
-  {
-    vehicle_id: 'VEH-MOCK-001',
-    chassis_no: 'MLHCL500JK123456',
-    engine_no: 'PC64E-100234',
-    brand_name: 'HONDA',
-    model_name: 'CL500 (2025)',
-    sub_model: 'Standard',
-    color_name: 'ดำ-เทา (Matt Gunpowder Black Metallic)',
-    engine_size: 471,
-    manufacture_year: 2025,
-    license_plate: '1กข 1234 กรุงเทพ',
-    branch_id: 1,
-    branch_name: 'สำนักงานใหญ่ (HQ)',
-    warehouse_id: 101,
-    warehouse_name: 'คลังหน้าร้าน (Main Store)',
-    stock_status: 'พร้อมขาย',
-    condition: 'ใหม่',
-    cost_price: 185000,
-    vat_amount: 12950,
-    total_cost: 197950,
-    sale_price_vat: 226800,
-    contract_no: 'CON-2026-0001',
-    sale_date: '2026-05-12',
-    sale_type: 'เช่าซื้อ',
-    mileage: 5,
-    key_no: 'KEY-CL500-09',
-    receive_date: '2026-01-10',
-    created_by: 'สมพงษ์ ใจดี (RCV01)',
-    ref_no: 'INV-2601009',
-    transfer_history: [
-      {
-        id: 1,
-        transfer_no: 'TRF-2026-0001',
-        transfer_date: '2026-01-15',
-        type: 'warehouse',
-        from: 'คลังพักรถ (PDI)',
-        to: 'คลังหน้าร้าน (Main Store)',
-        status: 'completed',
-        user: 'STAFF01'
-      }
-    ],
-    audit_logs: [
-      {
-        log_id: 'L002',
-        action_type: 'TRANSFER_INT',
-        module_name: 'stock-transfer',
-        ref_no: 'MLHCL500JK123456',
-        doc_no: 'TRF-2026-0001',
-        performed_by: 'สมชาย สายซ่อม (S001)',
-        performed_at: '2026-01-15T10:30:00.000Z',
-        reason: 'โอนย้ายภายใน: ย้ายรถจากคลังพักรถ (PDI) เข้าคลังหน้าร้าน (Main Store)',
-        changes: [
-          { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังพักรถ (PDI)', new_value: 'คลังหน้าร้าน (Main Store)' }
-        ]
-      },
-      {
-        log_id: 'L001',
-        action_type: 'RECEIVE',
-        module_name: 'stock-receive',
-        ref_no: 'MLHCL500JK123456',
-        doc_no: 'RCV-2026-0002',
-        performed_by: 'สมพงษ์ ใจดี (RCV01)',
-        performed_at: '2026-01-10T09:15:00.000Z',
-        reason: 'รับเข้า: รับรถใหม่เข้าสต็อกครั้งแรก (ใบรับเลขที่ RCV-2026-0002)'
-      }
-    ]
-  },
-  {
-    vehicle_id: 'VEH-MOCK-002',
-    chassis_no: 'MLHSG7210LK987654',
-    engine_no: 'H342E-009823',
-    brand_name: 'YAMAHA',
-    model_name: 'XMAX 300 (2025)',
-    sub_model: 'Connected',
-    color_name: 'แดง (Red Metallic)',
-    engine_size: 292,
-    manufacture_year: 2025,
-    license_plate: '2กข 5678 ชลบุรี',
-    branch_id: 2,
-    branch_name: 'สาขาชลบุรี (CHB)',
-    warehouse_id: 102,
-    warehouse_name: 'คลังสินค้าโชว์รูม (Showroom)',
-    stock_status: 'จองแล้ว',
-    condition: 'ใหม่',
-    cost_price: 155000,
-    vat_amount: 10850,
-    total_cost: 165850,
-    sale_price_vat: 189900,
-    contract_no: 'CON-2026-0002',
-    sale_date: '2026-06-05',
-    sale_type: 'ส่งไฟแนนซ์',
-    mileage: 2,
-    key_no: 'KEY-XM-88',
-    receive_date: '2026-02-15',
-    created_by: 'สมพงษ์ ใจดี (RCV01)',
-    ref_no: 'INV-2602011',
-    transfer_history: [
-      {
-        id: 2,
-        transfer_no: 'TRF-2026-0015',
-        transfer_date: '2026-03-02',
-        type: 'branch',
-        from: 'สำนักงานใหญ่ (HQ)',
-        to: 'สาขาชลบุรี (CHB)',
-        status: 'completed',
-        user: 'ADMIN'
-      },
-      {
-        id: 1,
-        transfer_no: 'TRF-2026-0010',
-        transfer_date: '2026-02-20',
-        type: 'warehouse',
-        from: 'คลังหน้าร้าน',
-        to: 'คลังสินค้าโชว์รูม (Showroom)',
-        status: 'completed',
-        user: 'STAFF02'
-      }
-    ],
-    audit_logs: [
-      {
-        log_id: 'L005',
-        action_type: 'TRANSFER_EXT',
-        module_name: 'stock-transfer',
-        ref_no: 'MLHSG7210LK987654',
-        doc_no: 'TRF-2026-0015',
-        performed_by: 'กิตติศักดิ์ รักดี (S003)',
-        performed_at: '2026-03-02T14:45:00.000Z',
-        reason: 'ส่งออก: โอนย้ายรถต่างสาขาจากสำนักงานใหญ่ ไปยังสาขาชลบุรี',
-        changes: [
-          { field_name: 'branch_id', field_label: 'สาขา', old_value: 'สำนักงานใหญ่ (HQ)', new_value: 'สาขาชลบุรี (CHB)' }
-        ]
-      },
-      {
-        log_id: 'L004',
-        action_type: 'TRANSFER_INT',
-        module_name: 'stock-transfer',
-        ref_no: 'MLHSG7210LK987654',
-        doc_no: 'TRF-2026-0010',
-        performed_by: 'สมชาย สายซ่อม (S001)',
-        performed_at: '2026-02-20T11:00:00.000Z',
-        reason: 'โอนย้ายภายใน: ย้ายรถเข้าคลังสินค้าโชว์รูม (Showroom)',
-        changes: [
-          { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังหน้าร้าน', new_value: 'คลังสินค้าโชว์รูม (Showroom)' }
-        ]
-      },
-      {
-        log_id: 'L003',
-        action_type: 'RECEIVE',
-        module_name: 'stock-receive',
-        ref_no: 'MLHSG7210LK987654',
-        doc_no: 'RCV-2026-0005',
-        performed_by: 'สมพงษ์ ใจดี (RCV01)',
-        performed_at: '2026-02-15T09:30:00.000Z',
-        reason: 'รับเข้า: รับรถใหม่เข้าสต็อกครั้งแรก (ใบรับเลขที่ RCV-2026-0005)'
-      }
-    ]
-  },
-  {
-    vehicle_id: 'VEH-MOCK-003',
-    chassis_no: 'MLHVESPA150MX777888',
-    engine_no: 'MA31M-778899',
-    brand_name: 'VESPA',
-    model_name: 'SPRINT 150 (2024)',
-    sub_model: 'Sporty',
-    color_name: 'เหลือง (Yellow Sole)',
-    engine_size: 155,
-    manufacture_year: 2024,
-    license_plate: '3กข 9999 นนทบุรี',
-    branch_id: 3,
-    branch_name: 'สาขานนทบุรี (NTB)',
-    warehouse_id: 103,
-    warehouse_name: 'คลังมือสอง (Used Store)',
-    stock_status: 'ขายแล้ว',
-    condition: 'มือสอง',
-    cost_price: 85000,
-    vat_amount: 5950,
-    total_cost: 90950,
-    sale_price_vat: 115000,
-    contract_no: 'CON-2026-0003',
-    sale_date: '2026-04-20',
-    sale_type: 'ขายสด',
-    mileage: 12450,
-    key_no: 'KEY-VP-12',
-    receive_date: '2026-03-20',
-    created_by: 'SYSTEM AUTO',
-    ref_no: 'INV-2603050',
-    transfer_history: [
-      {
-        id: 3,
-        transfer_no: 'TRF-2026-0025',
-        transfer_date: '2026-04-10',
-        type: 'branch',
-        from: 'สาขาชลบุรี (CHB)',
-        to: 'สาขานนทบุรี (NTB)',
-        status: 'completed',
-        user: 'ADMIN'
-      },
-      {
-        id: 2,
-        transfer_no: 'TRF-2026-0020',
-        transfer_date: '2026-03-25',
-        type: 'warehouse',
-        from: 'คลังหน้าร้าน',
-        to: 'คลังมือสอง (Used Store)',
-        status: 'completed',
-        user: 'STAFF01'
-      }
-    ],
-    audit_logs: [
-      {
-        log_id: 'L008',
-        action_type: 'TRANSFER_EXT',
-        module_name: 'stock-transfer',
-        ref_no: 'MLHVESPA150MX777888',
-        doc_no: 'TRF-2026-0025',
-        performed_by: 'กิตติศักดิ์ รักดี (S003)',
-        performed_at: '2026-04-10T16:00:00.000Z',
-        reason: 'ส่งออก: โอนย้ายต่างสาขา ชลบุรี -> นนทบุรี',
-        changes: [
-          { field_name: 'branch_id', field_label: 'สาขา', old_value: 'สาขาชลบุรี (CHB)', new_value: 'สาขานนทบุรี (NTB)' }
-        ]
-      },
-      {
-        log_id: 'L007',
-        action_type: 'TRANSFER_INT',
-        module_name: 'stock-transfer',
-        ref_no: 'MLHVESPA150MX777888',
-        doc_no: 'TRF-2026-0020',
-        performed_by: 'สมชาย สายซ่อม (S001)',
-        performed_at: '2026-03-25T13:15:00.000Z',
-        reason: 'โอนย้ายภายใน: ย้ายรถไปเก็บที่คลังมือสอง',
-        changes: [
-          { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังหน้าร้าน', new_value: 'คลังมือสอง (Used Store)' }
-        ]
-      },
-      {
-        log_id: 'L006',
-        action_type: 'RECEIVE',
-        module_name: 'stock-receive',
-        ref_no: 'MLHVESPA150MX777888',
-        doc_no: 'RCV-2026-0018',
-        performed_by: 'SYSTEM AUTO',
-        performed_at: '2026-03-20T10:00:00.000Z',
-        reason: 'รับเทิร์น: รับรถเทิร์นมือสองเข้าสต็อกครั้งแรก (ใบรับเลขที่ RCV-2026-0018)'
-      }
-    ]
-  }
-];
-
 interface TransferInquiryViewProps {
   onBack: () => void;
 }
@@ -310,13 +59,12 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [transferHistory, setTransferHistory] = useState<any[]>([]);
-  const { vehicles } = useVehicleMaster();
+  const { vehicles, fetchVehicles } = useVehicleMaster();
+  const { items: savedTransfers } = useStockTransfer();
 
-  // Combine Master Vehicles from hook with rich mock data
-  const combinedVehiclesForLookup = [
-    ...vehicles,
-    ...mockVehicles.filter(mv => !vehicles.some(v => v.chassis_no === mv.chassis_no))
-  ].map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }));
+  const combinedVehiclesForLookup = useMemo(() => {
+    return vehicles.map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }));
+  }, [vehicles]);
 
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase().trim();
@@ -331,88 +79,39 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     setTimeout(() => {
       setIsSearching(false);
       
-      // 1. Search in enriched mock list
-      let found = mockVehicles.find(v => 
+      const foundMaster = vehicles.find(v => 
         v.chassis_no.includes(q) || v.contract_no?.includes(q)
       );
 
-      // 2. Fallback to hook's vehicles
-      if (!found) {
-        const foundMaster = vehicles.find(v => 
-          v.chassis_no.includes(q) || v.contract_no?.includes(q)
-        );
-        if (foundMaster) {
-          found = {
-            ...foundMaster,
-            sub_model: foundMaster.sub_model || 'Standard',
-            engine_no: foundMaster.engine_no || 'ENG-MOCK-9999',
-            color_name: foundMaster.color_name || 'ไม่ระบุสี',
-            engine_size: foundMaster.engine_size || 110,
-            manufacture_year: foundMaster.manufacture_year || 2025,
-            license_plate: foundMaster.license_plate || 'กข-9999',
-            branch_name: foundMaster.branch_name || 'สำนักงานใหญ่ (HQ)',
-            warehouse_name: foundMaster.warehouse_name || 'คลังหน้าร้าน',
-            stock_status: foundMaster.stock_status || 'พร้อมขาย',
-            condition: foundMaster.condition || 'ใหม่',
-            cost_price: foundMaster.cost_price || 45000,
-            vat_amount: foundMaster.vat_amount || 3150,
-            total_cost: foundMaster.total_cost || 48150,
-            sale_price_vat: foundMaster.sale_price_vat || 55000,
-            contract_no: foundMaster.contract_no || '-',
-            sale_date: foundMaster.sale_date || '-',
-            mileage: foundMaster.mileage || 0,
-            key_no: foundMaster.key_no || 'KEY-MOCK-99',
-            receive_date: foundMaster.receive_date || '2026-01-01',
-            created_by: foundMaster.created_by || 'SYSTEM AUTO',
-            ref_no: foundMaster.ref_no || 'RCV-2026-9999',
-            transfer_history: [
-              {
-                id: 1,
-                transfer_no: 'TRF-2026-0005',
-                transfer_date: '2026-02-15',
-                type: 'warehouse',
-                from: 'คลังพักรถ (PDI)',
-                to: 'คลังหน้าร้าน',
-                status: 'completed',
-                user: 'STAFF01'
-              }
-            ],
-            audit_logs: [
-              {
-                log_id: 'L-GEN-01',
-                action_type: 'RECEIVE',
-                module_name: 'stock-receive',
-                ref_no: foundMaster.chassis_no,
-                doc_no: foundMaster.ref_no || 'RCV-2026-9999',
-                performed_by: foundMaster.created_by || 'SYSTEM AUTO',
-                performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
-                reason: 'รับเข้า: รับรถใหม่เข้าสต็อกครั้งแรก'
-              }
-            ]
-          } as any;
-        }
-      }
+      if (foundMaster) {
+        // Enforce extra fields or logic if needed
+        const enriched = {
+          ...foundMaster,
+          sub_model: foundMaster.sub_model || 'Standard',
+          transfer_history: savedTransfers
+            .filter(t => t.vehicles.some(v => v.chassis_no === foundMaster.chassis_no))
+            .map(t => ({
+              id: t.id,
+              transfer_no: t.transfer_no,
+              transfer_date: t.transfer_date,
+              type: t.transfer_type,
+              from: t.from_branch_name || t.from_warehouse_name,
+              to: t.to_branch_name || t.to_warehouse_name,
+              status: t.status,
+              user: t.transfer_staff_id
+            })),
+          audit_logs: [] // Could fetch from actual audit API if available
+        };
 
-      if (found) {
         setHasResult(true);
-        setVehicleInfo(found);
-        setTransferHistory(found.transfer_history || []);
-        setActiveResultTab('overview'); // Reset tab to overview on new search
-        setHistoryFilterType('all'); // Reset history type filter
-        setHistorySearchQuery(''); // Reset history search filter
-        setHistoryDateFrom(null); // Reset date from filter
-        setHistoryDateTo(null); // Reset date to filter
-        setHistoryShowAdvanced(false); // Close advanced filters
+        setVehicleInfo(enriched);
+        setTransferHistory(enriched.transfer_history || []);
+        setActiveResultTab('overview');
         Alert.toast('ค้นหาข้อมูลสำเร็จ', 'success');
       } else {
         setHasResult(false);
         setVehicleInfo(null);
         setTransferHistory([]);
-        setHistoryFilterType('all');
-        setHistorySearchQuery('');
-        setHistoryDateFrom(null);
-        setHistoryDateTo(null);
-        setHistoryShowAdvanced(false);
         Alert.error('ไม่พบข้อมูล', 'ไม่พบหมายเลขตัวถังหรือเลขที่สัญญาที่ระบุ');
       }
     }, 500);

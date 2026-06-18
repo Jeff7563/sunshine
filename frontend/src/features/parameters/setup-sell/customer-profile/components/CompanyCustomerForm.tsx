@@ -3,6 +3,7 @@ import type { CustomerProfileForm } from '../types';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
+import { SmartImageUploader } from "../../../../../components/forms/id-scanner/SmartImageUploader";
 
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
@@ -60,7 +61,7 @@ const CompanyCustomerForm = ({
                 value={form.taxId ?? ''}
                 onChange={(value) => {
                     const text = String(value);
-                    onFieldChange('taxId', text === '' ? null : Number(text));
+                    onFieldChange('taxId', text);
                 }}
                 placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
                 allowDigitsOnly
@@ -200,6 +201,15 @@ const CompanyCustomerForm = ({
                     error={errors?.branchCode}
                 />
             )}
+
+            {/* ภาพบัตร */}
+            <div className="md:col-span-2 lg:col-span-3">
+                <SmartImageUploader
+                    label="ภาพบัตร (ID Card Picture)"
+                    value={form.id_card_picture}
+                    onChange={(dataUrl) => onFieldChange("id_card_picture", dataUrl)}
+                />
+            </div>
 
             {/* Next button */}
             <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">

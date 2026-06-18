@@ -14,6 +14,7 @@ import type {
   LoginCredentials,
   LoginPayload,
   UserModule,
+  UserCompanyDto,
 } from './types';
 import { normalizeRoleCodes } from './roleCodes';
 
@@ -74,6 +75,7 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     department: payload.department ?? null,
     department_key: payload.department_key ?? undefined,
     role_codes: Array.isArray(payload.role_codes) ? payload.role_codes : [],
+    companies: [],
   };
 };
 
@@ -208,7 +210,10 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
     )
   );
 
-  const token = loginResponse?.token ?? loginResponse?.uiukhtoken ?? null;
+  const token = loginResponse?.token ?? loginResponse?.uiukhtoken;
+  if (!token) {
+    throw new Error('Login succeeded but token was not returned');
+  }
 
   let account: Account | null = null;
   try {
@@ -221,6 +226,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
         branch_id: loginResponse.user.branch_id ?? undefined,
         branch_name: loginResponse.user.branch_name ?? undefined,
         role_codes: Array.isArray(loginResponse.role_codes) ? normalizeRoleCodes(loginResponse.role_codes) : [],
+        companies: Array.isArray(loginResponse.user.companies) ? loginResponse.user.companies : [],
       };
     }
     if (!account) {
@@ -258,9 +264,29 @@ const logout = async (): Promise<void> => {
   );
 };
 
+const getCompaniesByUsername = async (username: string): Promise<UserCompanyDto[]> => {
+  if (!username.trim()) return [];
+  try {
+    const payload = unwrapData(
+      await requestJson<ApiResponse<UserCompanyDto[]> | UserCompanyDto[]>(
+        `/api/auth/companies-by-username?username=${encodeURIComponent(username.trim())}`,
+        {
+          method: 'GET',
+        },
+        'Failed to fetch user companies'
+      )
+    );
+    return Array.isArray(payload) ? payload : [];
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+};
+
 export const authRegionAPI = {
   login,
   logout,
   getProfile,
   getAccessibleSession,
+  getCompaniesByUsername,
 };

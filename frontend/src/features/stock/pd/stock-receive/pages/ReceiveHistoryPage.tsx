@@ -82,7 +82,7 @@ const ReceiveHistoryPage = () => {
 
   const handleFilterChange = (changes: Partial<SalesDashboardFilters>) => {
     if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
-    if (changes.status !== undefined) setStatusFilter(changes.status);
+    if (changes.status !== undefined) setStatusFilter(changes.status as any);
     if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
       setDateFilterVal({
         ...dateFilterVal,

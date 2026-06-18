@@ -14,16 +14,14 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
   const getVal = (key: string) => formData.attachments?.[key] || '';
 
   return (
-    <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-          <SectionTitle as="h3" className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <TbPaperclip className="text-primary-500" size={24} />
-            รายการเอกสารประกอบการพิจารณา (ขายส่งไฟแนนซ์)
-          </SectionTitle>
-        </div>
+    <div className={`space-y-6 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
+      <div className="pt-5 border-t border-slate-100 first:border-0 first:pt-0">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+          <TbPaperclip className="text-slate-500" size={20} />
+          รายการเอกสารประกอบการพิจารณา (ขายส่งไฟแนนซ์)
+        </SectionTitle>
         
-        <div className="p-6">
+        <div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 mb-4">
             <SmartImageUploader
               label="รูปบัตรประชาชน(ซื้อ+ค้ำ) บัตรจริง"

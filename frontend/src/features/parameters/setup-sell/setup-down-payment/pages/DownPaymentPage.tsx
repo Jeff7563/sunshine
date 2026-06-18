@@ -1,10 +1,11 @@
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { LookupInput } from "@/components";
+import { LookupInput, DashboardMainTable } from "@/components";
 import IsActive from "../../../shared/components/IsActive";
-import { DashboardMainTable } from "@/components";
+import { useEffect, useState } from "react";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
+import { useSlDownPayment } from "@/regionAPI/sl/sl_down_payment";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
@@ -52,10 +53,10 @@ const getModelDisplay = (modelId: number) => {
 };
 
 const DownPaymentPage = () => {
+  const [showForm, setShowForm] = useState(false);
+
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -65,6 +66,7 @@ const DownPaymentPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
+    setItems,
   } = useSetupCrud<DownPaymentItem, DownPaymentFormData>({
     initialData: [],
     initialForm: {
@@ -121,7 +123,50 @@ const DownPaymentPage = () => {
     },
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบการตั้งค่าเงินดาวน์นี้?",
     entityLabel: "การตั้งค่าเงินดาวน์",
+    onSave: async (form, id) => {
+      const payload = {
+        brand_id: form.brand_id,
+        model_id: form.model_id,
+        min_down_payment: Number(form.min_down_payment),
+        condition_type: form.condition_type,
+        remark: form.remark,
+        is_active: form.is_active,
+      };
+      if (id !== null) {
+        await updateData(id, payload);
+      } else {
+        await createData(payload);
+      }
+      setShowForm(false);
+    },
+    onDelete: async (id) => {
+      await deleteData(id);
+    },
   });
+
+  const { data, loading, createData, updateData, deleteData } = useSlDownPayment();
+
+  // Sync data from API into useSetupCrud
+  useEffect(() => {
+    if (data) {
+      setItems(
+        data.map((d) => ({
+          id: d.id,
+          down_payment_id: d.id,
+          brand_id: d.brand_id,
+          brand_name: brandLookupData.find((b) => b.brand_id === d.brand_id)?.brand_name,
+          model_id: d.model_id,
+          model_name: modelLookupData.find((m) => m.model_id === d.model_id)?.model_name,
+          min_down_payment: d.min_down_payment,
+          condition_type: d.condition_type as any,
+          condition_type_th: getConditionDisplay(d.condition_type),
+          remark: d.remark,
+          is_active: d.is_active,
+          isActive: d.is_active,
+        }))
+      );
+    }
+  }, [data, setItems]);
 
   const columns: ColumnDefinition<DownPaymentItem>[] = [
     {
@@ -180,13 +225,21 @@ const DownPaymentPage = () => {
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
-            onEdit={() => handleEdit(item)}
+            onEdit={() => {
+              handleEdit(item);
+              setShowForm(true);
+            }}
             onDelete={() => handleDelete(item.down_payment_id)}
           />
         </div>
       ),
     },
   ];
+
+  const handleCancelForm = () => {
+    resetForm();
+    setShowForm(false);
+  };
 
   return (
     <div className="space-y-6">
@@ -288,9 +341,9 @@ const DownPaymentPage = () => {
 
           <SetupFormActions
             editingId={editingId}
-            onCancel={resetForm}
+            onCancel={handleCancelForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 
@@ -300,6 +353,7 @@ const DownPaymentPage = () => {
         icon={FaMoneyBillTransfer}
         columns={columns}
         data={pagination.pagedItems}
+        loading={loading}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>

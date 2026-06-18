@@ -4,7 +4,7 @@ import { SectionTitle } from '@/components';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Grid, Save, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import api from '@/regionAPI/http';
+import { rbacAPI } from '@/regionAPI/rbac/api';
 interface MatrixTabProps {
   matrixSelectedRole: number | null;
   setMatrixSelectedRole: React.Dispatch<React.SetStateAction<number | null>>;
@@ -361,13 +361,13 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     const grants = Object.entries(localGrants)
       .filter(([, isActive]) => !!isActive)
       .map(([key]) => {
-        const [resource_id, action_id] = key.split('-').map(Number);
+        const [resource_id, action_id] = key.split('-').map(Number) as [number, number];
         return { resource_id, action_id };
       });
 
     setSaving(true);
     try {
-      await api.post('/api/rbac/matrix', {
+      await rbacAPI.saveMatrix({
         role_id: matrixSelectedRole,
         grants,
       });

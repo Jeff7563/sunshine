@@ -11,24 +11,23 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCollateral } from "../hooks/useCollateral";
-import { collateralApi } from "../services/collateralApi";
-import type { CollateralFormData, CollateralItem } from "../types";
+import { useCtmCollateral } from '@/regionAPI/ctm/ctm_collateral/hook';
+import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from '@/regionAPI/ctm/ctm_collateral/types';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const defaultFormData: CollateralFormData = {
-  collateral_code: "",
-  description: "",
-  score: null,
+const defaultFormData: CtmCollateralUpsertPayload = {
+  code: "",
+  name: "",
+  score: 0,
   is_active: true,
 };
 
 const CollateralsPage = () => {
-  const { data, loading } = useCollateral();
-  const [items, setItems] = useState<CollateralItem[]>([]);
+  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCollateral();
+  const [items, setItems] = useState<CtmCollateralRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CollateralFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CtmCollateralUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -38,7 +37,7 @@ const CollateralsPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["description"],
+        searchFields: ["code", "name"],
       }),
     [items, searchTerm],
   );
@@ -47,10 +46,10 @@ const CollateralsPage = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<CollateralItem>[] = [
+  const columns: ColumnDefinition<CtmCollateralRecord>[] = [
     {
       header: "คำอธิบายหลักทรัพย์",
-      key: "description",
+      key: "name",
       width: "50%",
     },
     {
@@ -88,11 +87,11 @@ const CollateralsPage = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.collateral_code.toString().trim()) {
+    if (!formData.code.toString().trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสหลักทรัพย์");
       return false;
     }
-    if (!formData.description.trim()) {
+    if (!formData.name.trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคำอธิบายหลักทรัพย์");
       return false;
     }
@@ -115,13 +114,9 @@ const CollateralsPage = () => {
     setIsSaving(true);
     try {
       if (editingId !== null) {
-        const updated = await collateralApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
+        await updateItem(editingId, formData);
       } else {
-        const created = await collateralApi.create(formData);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -145,13 +140,18 @@ const CollateralsPage = () => {
     }
   };
 
-  const handleEdit = (item: CollateralItem) => {
+  const handleEdit = (item: CtmCollateralRecord) => {
     setEditingId(item.id);
     setFormData({
-      collateral_code: item.collateral_code,
-      description: item.description,
-      score: item.score,
+      code: item.code,
+      name: item.name,
+      score: item.score ?? 0,
       is_active: item.is_active ?? true,
+      remark: item.remark,
+      min_age: item.min_age,
+      max_age: item.max_age,
+      min_income: item.min_income,
+      max_income: item.max_income,
     });
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -165,8 +165,7 @@ const CollateralsPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await collateralApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting collateral:", err);
@@ -212,9 +211,9 @@ const CollateralsPage = () => {
           <FormInput
             label="รหัสหลักทรัพย์"
             placeholder="ระบุรหัสหลักทรัพย์"
-            value={formData.collateral_code}
+            value={formData.code}
             onChange={(value) =>
-              setFormData({ ...formData, collateral_code: value })
+              setFormData({ ...formData, code: String(value), name: String(value) })
             }
             required
           />
@@ -222,9 +221,9 @@ const CollateralsPage = () => {
           <FormInput
             label="คำอธิบายหลักทรัพย์"
             placeholder="ระบุคำอธิบายหลักทรัพย์"
-            value={formData.description}
+            value={formData.name}
             onChange={(value) =>
-              setFormData({ ...formData, description: String(value) })
+              setFormData({ ...formData, name: String(value) })
             }
             required
           />
@@ -236,7 +235,7 @@ const CollateralsPage = () => {
             onChange={(value) =>
               setFormData({
                 ...formData,
-                score: value === "" ? null : Number(value),
+                score: value === "" ? 0 : Number(value),
               })
             }
           />
@@ -278,6 +277,7 @@ const CollateralsPage = () => {
         columns={columns}
         data={filteredItems}
         loading={loading}
+        error={error}
         headerActions={headerActions}
       />
     </div>

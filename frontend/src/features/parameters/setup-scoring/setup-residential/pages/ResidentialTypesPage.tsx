@@ -11,25 +11,24 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useResidentialTypes } from "../hooks/useResidentialTypes";
-import { residentialTypesApi } from "../services/residentialTypesApi";
-import type { ResidentialTypeFormData, ResidentialTypeItem } from "../types";
+import { useCtmResidentialType } from '@/regionAPI/ctm/ctm_residential_type/hook';
+import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from '@/regionAPI/ctm/ctm_residential_type/types';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const defaultFormData: ResidentialTypeFormData = {
-  residential_type_code: "",
-  residential_type_description: "",
-  score: "",
+const defaultFormData: CtmResidentialTypeUpsertPayload = {
+  code: "",
+  name: "",
+  score: 0,
   is_active: true,
 };
 
 const ResidentialTypesPage = () => {
-  const { data, loading, error } = useResidentialTypes();
-  const [items, setItems] = useState<ResidentialTypeItem[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmResidentialType();
+  const [items, setItems] = useState<CtmResidentialTypeRecord[]>([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
-    useState<ResidentialTypeFormData>(defaultFormData);
+    useState<CtmResidentialTypeUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredItems = useMemo(
@@ -38,8 +37,8 @@ const ResidentialTypesPage = () => {
         items,
         searchTerm,
         searchFields: [
-          "residential_type_code",
-          "residential_type_description",
+          "code",
+          "name",
           "score",
         ],
       }),
@@ -51,15 +50,15 @@ const ResidentialTypesPage = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<ResidentialTypeItem>[] = [
+  const columns: ColumnDefinition<CtmResidentialTypeRecord>[] = [
     {
       header: "รหัสลักษณะที่อยู่",
-      key: "residential_type_code",
+      key: "code",
       width: "25%",
     },
     {
       header: "คำอธิบายลักษณะที่อยู่อาศัย",
-      key: "residential_type_description",
+      key: "name",
       width: "30%",
     },
     {
@@ -89,7 +88,7 @@ const ResidentialTypesPage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.residential_type_code)}
+          onDelete={() => handleDelete(item.id)}
         />
       ),
     },
@@ -97,8 +96,8 @@ const ResidentialTypesPage = () => {
 
   const validateForm = () => {
     if (
-      !formData.residential_type_code.trim() ||
-      !formData.residential_type_description.trim()
+      !formData.code.toString().trim() ||
+      !formData.name.toString().trim()
     ) {
       Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
@@ -107,7 +106,7 @@ const ResidentialTypesPage = () => {
       return false;
     }
 
-    if (formData.score === "" || Number.isNaN(Number(formData.score))) {
+    if (formData.score === undefined || Number.isNaN(Number(formData.score))) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคะแนนลักษณะที่อยู่อาศัย");
       return false;
     }
@@ -123,25 +122,11 @@ const ResidentialTypesPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    const payload: ResidentialTypeFormData = {
-      residential_type_code: formData.residential_type_code.trim(),
-      residential_type_description:
-        formData.residential_type_description.trim(),
-      score: Number(formData.score),
-      is_active: formData.is_active ?? true,
-    };
-
     try {
       if (editingId !== null) {
-        const updated = await residentialTypesApi.update(editingId, payload);
-        setItems((prev) =>
-          prev.map((item) =>
-            item.residential_type_code === editingId ? updated : item,
-          ),
-        );
+        await updateItem(editingId, formData);
       } else {
-        const created = await residentialTypesApi.create(payload);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -163,20 +148,25 @@ const ResidentialTypesPage = () => {
     }
   };
 
-  const handleEdit = (item: ResidentialTypeItem) => {
-    setEditingId(item.residential_type_code);
+  const handleEdit = (item: CtmResidentialTypeRecord) => {
+    setEditingId(item.id);
     setFormData({
-      residential_type_code: item.residential_type_code,
-      residential_type_description: item.residential_type_description,
-      score: item.score,
+      code: item.code,
+      name: item.name,
+      score: item.score ?? 0,
       is_active: item.is_active ?? true,
+      remark: item.remark,
+      min_age: item.min_age,
+      max_age: item.max_age,
+      min_income: item.min_income,
+      max_income: item.max_income,
     });
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = async (residentialTypeCode: string) => {
+  const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
       "ยืนยันการลบ",
@@ -185,12 +175,7 @@ const ResidentialTypesPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await residentialTypesApi.delete(residentialTypeCode);
-      setItems((prev) =>
-        prev.filter(
-          (item) => item.residential_type_code !== residentialTypeCode,
-        ),
-      );
+      await deleteItem(id);
       await Alert.success(
         "ลบสำเร็จ",
         "ข้อมูลลักษณะที่อยู่อาศัยถูกลบเรียบร้อยแล้ว",
@@ -240,11 +225,12 @@ const ResidentialTypesPage = () => {
           <FormInput
             label="รหัสลักษณะที่อยู่"
             placeholder="ระบุรหัสลักษณะที่อยู่"
-            value={formData.residential_type_code}
+            value={formData.code}
             onChange={(value) =>
               setFormData({
                 ...formData,
-                residential_type_code: String(value),
+                code: String(value),
+                name: String(value),
               })
             }
             required
@@ -252,11 +238,11 @@ const ResidentialTypesPage = () => {
           <FormInput
             label="คำอธิบายลักษณะที่อยู่อาศัย"
             placeholder="ระบุคำอธิบายลักษณะที่อยู่อาศัย"
-            value={formData.residential_type_description}
+            value={formData.name}
             onChange={(value) =>
               setFormData({
                 ...formData,
-                residential_type_description: String(value),
+                name: String(value),
               })
             }
             required
@@ -265,9 +251,9 @@ const ResidentialTypesPage = () => {
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={formData.score}
+            value={String(formData.score)}
             onChange={(value) =>
-              setFormData({ ...formData, score: value as number | "" })
+              setFormData({ ...formData, score: Number(value) })
             }
             required
           />

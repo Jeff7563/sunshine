@@ -599,13 +599,12 @@ const ProductMasterList = ({
             </div>
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={handleCancelInternal}
-            onSubmit={handleSaveInternal}
-          />
-        </FormSection>
-      )}
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+         formData={formData}/>
+      </FormSection>
 
       {!hideTable && (
         <DashboardMainTable<ProductMasterItem>

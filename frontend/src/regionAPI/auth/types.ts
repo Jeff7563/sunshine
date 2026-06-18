@@ -5,8 +5,20 @@
 export interface LoginCredentials {
   username: string;
   password: string;
-  // เพิ่มเพื่อรองรับการเลือกบริษัท (Multi-Tenant) จากหน้า Login
   web_setting_id?: number;
+}
+
+export interface UserCompanyDto {
+  company_id: number;
+  company_name: string;
+  company_color?: string | null;
+  company_logo?: string | null;
+  company_login_image?: string | null;
+  font_family?: string | null;
+  font_size?: string | null;
+  font_weight?: string | null;
+  company_favicon?: string | null;
+  copyright_text?: string | null;
 }
 
 export interface UserModule {
@@ -85,6 +97,7 @@ export interface Account {
   bank_name?: string;
   update_pass_date?: string;
   display_name?: string;
+  companies?: UserCompanyDto[];
 }
 
 export interface ApiResponse<T> {
@@ -109,6 +122,7 @@ export interface LoginPayload {
     last_name?: string | null;
     branch_id?: number | null;
     branch_name?: string | null;
+    companies?: UserCompanyDto[];
   };
 }
 

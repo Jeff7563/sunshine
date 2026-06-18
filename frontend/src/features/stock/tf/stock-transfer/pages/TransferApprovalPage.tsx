@@ -1,11 +1,11 @@
 import DataGrid from '../../../../../components/data-display/DataGrid';
 import { StickyFormHeader, ScrollToTop, Button, StepFormLayout } from '@/components';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTruckDelivery, TbShieldCheck, TbX, TbFolder, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
@@ -247,25 +247,7 @@ const TransferApprovalPage = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const mockPendingItem = {
-    id: 9999,
-    transfer_no: 'TR-20260612-001',
-    transfer_date: today,
-    from_branch_id: 1,
-    to_branch_id: 2,
-    from_warehouse_id: 1,
-    to_warehouse_id: 2,
-    status: 'pending',
-    vehicles: [
-      { id: 1, brand: 'HONDA', model_desc: 'WAVE 110i', color: 'RED/BLK', engine_size: '110', chassis_no: 'MLHJA141414', engine_no: 'JA14E-141414', transfer_status: 'รอโอนย้าย', approved_status: 'Pending' },
-      { id: 2, brand: 'YAMAHA', model_desc: 'FINO', color: 'BLUE', engine_size: '125', chassis_no: 'MLHJB151515', engine_no: 'JB15E-151515', transfer_status: 'รอโอนย้าย', approved_status: 'Pending' }
-    ],
-    created_by: 'Mock User',
-    created_date: new Date().toISOString(),
-    approval_no: ''
-  };
-
-  const pendingApprovals = [...savedItems.filter(i => i.status === 'pending'), mockPendingItem];
+  const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status !== 'pending');
 
   const approvedToday = historyApprovals.filter(i => i.status === 'approved' && i.created_date === today).length;

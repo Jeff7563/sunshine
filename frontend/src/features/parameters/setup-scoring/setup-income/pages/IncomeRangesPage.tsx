@@ -11,30 +11,25 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useIncomeRange } from "../hooks/useIncomeRange";
-import { incomeRangeApi } from "../services/incomeRangeApi";
-import type {
-  IncomeRangeItem,
-  IncomeRangeFormData,
-  IncomeRangeFormState,
-} from "../types";
+import { useCtmIncomeRange } from '@/regionAPI/ctm/ctm_income_range/hook';
+import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from '@/regionAPI/ctm/ctm_income_range/types';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const defaultFormData: IncomeRangeFormState = {
-  income_group_code: "",
-  income_from: "",
-  income_to: "",
-  score: "",
+const defaultFormData: CtmIncomeRangeUpsertPayload = {
+  code: "",
+  name: "",
+  min_income: 0,
+  max_income: 0,
+  score: 0,
   is_active: true,
 };
 
 const IncomeRangesPage = () => {
-  const { data, loading, error } = useIncomeRange();
-  const [items, setItems] = useState<IncomeRangeItem[]>([]);
+  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmIncomeRange();
+  const [items, setItems] = useState<CtmIncomeRangeRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<IncomeRangeFormState>(defaultFormData);
+  const [formData, setFormData] = useState<CtmIncomeRangeUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredItems = useMemo(
@@ -42,7 +37,7 @@ const IncomeRangesPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["income_group_code"],
+        searchFields: ["code", "name"],
       }),
     [items, searchTerm],
   );
@@ -51,7 +46,7 @@ const IncomeRangesPage = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<IncomeRangeItem>[] = [
+  const columns: ColumnDefinition<CtmIncomeRangeRecord>[] = [
     {
       header: "ลำดับ",
       key: "id",
@@ -60,27 +55,27 @@ const IncomeRangesPage = () => {
     },
     {
       header: "รหัสกลุ่มรายได้",
-      key: "income_group_code",
+      key: "code",
       width: "20%",
       render: (item) => (
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700">
-          {item.income_group_code}
+          {item.code}
         </span>
       ),
     },
     {
       header: "รายได้ตั้งแต่ (บาท)",
-      key: "income_from",
+      key: "min_income",
       width: "20%",
       align: "right",
-      render: (item) => formatNumber(item.income_from),
+      render: (item) => formatNumber(item.min_income ?? 0),
     },
     {
       header: "ถึงรายได้ (บาท)",
-      key: "income_to",
+      key: "max_income",
       width: "20%",
       align: "right",
-      render: (item) => formatNumber(item.income_to),
+      render: (item) => formatNumber(item.max_income ?? 0),
     },
     {
       header: "คะแนน",
@@ -127,32 +122,26 @@ const IncomeRangesPage = () => {
   ): boolean => {
     return items.some((item) => {
       if (excludeId !== undefined && item.id === excludeId) return false;
-      // Two ranges overlap when: from <= item.income_to AND to >= item.income_from
-      return from <= item.income_to && to >= item.income_from;
+      // Two ranges overlap when: from <= item.max_income AND to >= item.min_income
+      return from <= (item.max_income ?? 0) && to >= (item.min_income ?? 0);
     });
   };
 
-  const toApiPayload = (): IncomeRangeFormData => ({
-    income_group_code: formData.income_group_code,
-    income_from: Number(formData.income_from),
-    income_to: Number(formData.income_to),
-    score: Number(formData.score),
-  });
 
   const validateForm = (): boolean => {
-    const from = Number(formData.income_from);
-    const to = Number(formData.income_to);
+    const from = Number(formData.min_income);
+    const to = Number(formData.max_income);
     const score = Number(formData.score);
 
-    if (!formData.income_group_code.toString().trim()) {
+    if (!formData.code.toString().trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสกลุ่มรายได้");
       return false;
     }
 
     if (
-      formData.income_from === "" ||
-      formData.income_to === "" ||
-      formData.score === ""
+      formData.min_income === undefined ||
+      formData.max_income === undefined ||
+      formData.score === undefined
     ) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกข้อมูลให้ครบถ้วน");
       return false;
@@ -193,15 +182,10 @@ const IncomeRangesPage = () => {
     if (!validateForm()) return;
 
     try {
-      const payload = toApiPayload();
       if (editingId !== null) {
-        const updated = await incomeRangeApi.update(editingId, payload);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
+        await updateItem(editingId, formData);
       } else {
-        const created = await incomeRangeApi.create(payload);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -223,14 +207,18 @@ const IncomeRangesPage = () => {
     }
   };
 
-  const handleEdit = (item: IncomeRangeItem) => {
+  const handleEdit = (item: CtmIncomeRangeRecord) => {
     setEditingId(item.id);
     setFormData({
-      income_group_code: item.income_group_code,
-      income_from: item.income_from,
-      income_to: item.income_to,
-      score: item.score,
+      code: item.code,
+      name: item.name,
+      min_income: item.min_income ?? 0,
+      max_income: item.max_income ?? 0,
+      score: item.score ?? 0,
       is_active: item.is_active ?? true,
+      remark: item.remark,
+      min_age: item.min_age,
+      max_age: item.max_age,
     });
     document
       .getElementById("form-section")
@@ -245,8 +233,7 @@ const IncomeRangesPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await incomeRangeApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลช่วงรายได้ถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting income range:", err);
@@ -285,9 +272,9 @@ const IncomeRangesPage = () => {
             label="รหัสกลุ่มรายได้"
             placeholder="ระบุรหัสกลุ่มรายได้"
             type="text"
-            value={formData.income_group_code}
+            value={formData.code}
             onChange={(value) =>
-              setFormData({ ...formData, income_group_code: value })
+              setFormData({ ...formData, code: String(value), name: String(value) })
             }
             required
           />
@@ -295,9 +282,9 @@ const IncomeRangesPage = () => {
             label="รายได้ตั้งแต่ (บาท)"
             placeholder="ระบุรายได้เริ่มต้น"
             type="number"
-            value={formData.income_from}
+            value={String(formData.min_income)}
             onChange={(value) =>
-              setFormData({ ...formData, income_from: Number(value) })
+              setFormData({ ...formData, min_income: Number(value) })
             }
             required
           />
@@ -305,9 +292,9 @@ const IncomeRangesPage = () => {
             label="ถึงรายได้ (บาท)"
             placeholder="ระบุรายได้สิ้นสุด"
             type="number"
-            value={formData.income_to}
+            value={String(formData.max_income)}
             onChange={(value) =>
-              setFormData({ ...formData, income_to: Number(value) })
+              setFormData({ ...formData, max_income: Number(value) })
             }
             required
           />
@@ -315,7 +302,7 @@ const IncomeRangesPage = () => {
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={formData.score}
+            value={String(formData.score)}
             onChange={(value) =>
               setFormData({ ...formData, score: Number(value) })
             }

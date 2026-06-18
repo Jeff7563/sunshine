@@ -5,28 +5,26 @@ import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
 import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useIdentificationCard } from "../hooks/useIdentificationCard";
-import { identificationCardApi } from "../services/identificationCardApi";
+import { useCtmCardCitizenType } from "@/regionAPI/ctm/ctm_card_citizen_type/hook";
 import type {
-  IdentificationCardFormData,
-  IdentificationCardItem,
-} from "../types";
+  CtmCardCitizenTypeRecord as IdentificationCardItem,
+  CtmCardCitizenTypeUpsertPayload as IdentificationCardFormData,
+} from "@/regionAPI/ctm/ctm_card_citizen_type/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: IdentificationCardFormData = {
-  card_name: "",
-  is_active: true,
+  citizen_type_code: "",
+  citizen_type_name: "",
 };
 
 const IdentificationCardsPage = () => {
-  const { data, loading, error } = useIdentificationCard();
+  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCardCitizenType();
   const [items, setItems] = useState<IdentificationCardItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -39,7 +37,7 @@ const IdentificationCardsPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["card_name"],
+        searchFields: ["citizen_type_code", "citizen_type_name"],
       }),
     [items, searchTerm],
   );
@@ -50,25 +48,16 @@ const IdentificationCardsPage = () => {
 
   const columns: ColumnDefinition<IdentificationCardItem>[] = [
     {
-      header: "ชื่อบัตรประจำตัว",
-      key: "card_name",
-      width: "50%",
+      header: "รหัสประเภทบัตร",
+      key: "citizen_type_code",
+      width: "25%",
     },
-        {
-      header: "สถานะ",
-      align: "center",
-      width: "10%",
-      render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
-        </span>
-      ),
+    {
+      header: "ชื่อประเภทบัตร",
+      key: "citizen_type_name",
+      width: "55%",
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "20%",
@@ -82,8 +71,12 @@ const IdentificationCardsPage = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.card_name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อบัตรประจำตัว");
+    if (!formData.citizen_type_code.trim()) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสประเภทบัตร");
+      return false;
+    }
+    if (!formData.citizen_type_name.trim()) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทบัตร");
       return false;
     }
     return true;
@@ -100,13 +93,11 @@ const IdentificationCardsPage = () => {
 
     try {
       if (editingId !== null) {
-        const updated = await identificationCardApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
+        await updateItem(editingId, formData);
+        // data will be updated by the hook
       } else {
-        const created = await identificationCardApi.create(formData);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
+        // data will be updated by the hook
       }
 
       await Alert.success(
@@ -131,8 +122,8 @@ const IdentificationCardsPage = () => {
   const handleEdit = (item: IdentificationCardItem) => {
     setEditingId(item.id);
     setFormData({
-      card_name: item.card_name,
-      is_active: item.is_active ?? true,
+      citizen_type_code: item.citizen_type_code,
+      citizen_type_name: item.citizen_type_name,
     });
     setShowForm(true);
     document
@@ -149,8 +140,8 @@ const IdentificationCardsPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await identificationCardApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
+      // data will be updated by the hook
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting identification card:", err);
@@ -179,22 +170,25 @@ const IdentificationCardsPage = () => {
           }
           icon={TbId}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormInput
-              label="ชื่อบัตรประจำตัว"
-              placeholder="ระบุชื่อบัตรประจำตัว"
-              value={formData.card_name}
+              label="รหัสประเภทบัตร"
+              placeholder="เช่น THAICARD, PassportCARD"
+              value={formData.citizen_type_code}
               onChange={(value) =>
-                setFormData({ ...formData, card_name: String(value) })
+                setFormData({ ...formData, citizen_type_code: String(value) })
               }
               required
             />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
+            <FormInput
+              label="ชื่อประเภทบัตร"
+              placeholder="เช่น บัตรประชาชนไทย"
+              value={formData.citizen_type_name}
+              onChange={(value) =>
+                setFormData({ ...formData, citizen_type_name: String(value) })
+              }
+              required
+            />
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
@@ -215,8 +209,8 @@ const IdentificationCardsPage = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable
-        title="รายการข้อมูลบัตรประจำตัว"
+      <DashboardMainTable<IdentificationCardItem>
+        title="รายการประเภทบัตรประจำตัว"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaListUl}
         columns={columns}
@@ -228,7 +222,7 @@ const IdentificationCardsPage = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหาชื่อบัตรประจำตัว..."
+              placeholder="ค้นหารหัส หรือชื่อประเภทบัตร..."
             />
             {!showForm && editingId === null && (
               <SetupAddButton onClick={() => setShowForm(true)} />
@@ -241,3 +235,5 @@ const IdentificationCardsPage = () => {
 };
 
 export default IdentificationCardsPage;
+
+

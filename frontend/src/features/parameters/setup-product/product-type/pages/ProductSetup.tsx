@@ -199,7 +199,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
             <IsActive value={formData.is_active ?? true} onChange={(v) => updateField('is_active', v)} />
           </div>
 
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
         </FormSection>
       )}
 

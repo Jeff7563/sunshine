@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatusBadge } from '@/components/data-display';
 import { PageTitle, BodyText } from '@/components/data-display/Typography';
-import { TbChecklist, TbPhoto, TbCheck, TbX, TbEdit, TbFileDescription, TbArrowLeft, TbCash, TbBuildingBank, TbRefresh } from 'react-icons/tb';
+import { TbChecklist, TbPhoto, TbCheck, TbX, TbEdit, TbFileDescription, TbArrowLeft, TbCash, TbBuildingBank, TbRefresh, TbList, TbLayoutGrid, TbSearch } from 'react-icons/tb';
 import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
 import { SegmentedControl } from '@/components/forms';
 import { ApprovalDetailModal } from './ApprovalDetailModal';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
 import { useBookingRefundParameters } from '@/features/parameters/setup-sell/booking-refund-parameters';
+import { StickyFormHeader, StepFormLayout } from '@/components/layout';
 
 interface BookingRefundApprovalListProps {
   filteredItems: BookingRefund[];
@@ -31,6 +32,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
   const [selectedItem, setSelectedItem] = useState<BookingRefund | null>(null);
   const [pendingSelection, setPendingSelection] = useState<Record<string, { status?: RefundStatus }>>({});
   const { statusOptions } = useBookingRefundParameters();
+  const [viewMode, setViewMode] = useState<'rows' | 'cards'>('rows');
 
   const handleViewImages = (item: BookingRefund) => {
     // In a real app, this would open a modal to view all evidence images.
@@ -44,79 +46,87 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
   };
 
   return (
-    <div className="space-y-6 p-8 h-full flex flex-col overflow-hidden bg-gray-50/50">
-      {/* ── Header ── */}
-      <section className="space-y-4 shrink-0">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={() => navigate('/sales/booking-refund')}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-colors shadow-sm"
-            >
-              <TbArrowLeft size={20} />
-            </button>
-            <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm ml-2">
-              <TbChecklist size={22} />
-            </div>
-            <div>
-              <PageTitle>อนุมัติคืนเงินมัดจำ</PageTitle>
+    <StepFormLayout
+      header={
+        <StickyFormHeader
+          title="อนุมัติคืนเงินมัดจำ"
+          icon={TbChecklist}
+          onBack={() => navigate('/sales/booking-refund')}
+          isNew={false}
+          leftActions={null}
+        />
+      }
+      steps={[]}
+      tools={null}
+    >
+      <div className="flex-1 bg-white rounded-[2rem] shadow-sm border border-zinc-200 flex flex-col min-w-0 relative min-h-[calc(100vh-140px)]">
+        <div className="p-6 h-full flex flex-col gap-6">
+
+        {/* ── Top Actions: Search, Filter, View Toggle ── */}
+        <div className="flex items-center justify-between shrink-0 bg-gray-50/50 p-4 rounded-xl border border-gray-200 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <input 
+              type="text" 
+              placeholder="ค้นหาเลขที่ใบคืน, ชื่อลูกค้า..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-64 pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 shadow-sm"
+            />
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <TbSearch className="w-5 h-5" />
             </div>
           </div>
-          
-          {/* Top Actions: Search & Filter */}
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <input 
-                type="text" 
-                placeholder="ค้นหาเลขที่ใบคืน, ชื่อลูกค้า..." 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-64 pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 shadow-sm"
-              />
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-            </div>
-            <div className="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm gap-1">
-              {[
-                { label: 'ทั้งหมด', value: 'all' },
-                { label: 'รออนุมัติ', value: 'pending' },
-                { label: 'อนุมัติแล้ว', value: 'approved' },
-                { label: 'ไม่อนุมัติ', value: 'rejected' },
-              ].map(opt => (
-                <button
-                  key={opt.value}
-                  onClick={() => setStatusFilter(opt.value)}
-                  className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
-                    statusFilter === opt.value
-                      ? 'bg-primary-500 text-white shadow-sm'
-                      : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+          <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1 shadow-inner gap-1">
+            {[
+              { label: 'ทั้งหมด', value: 'all' },
+              { label: 'รออนุมัติ', value: 'pending' },
+              { label: 'อนุมัติแล้ว', value: 'approved' },
+              { label: 'ไม่อนุมัติ', value: 'rejected' },
+            ].map(opt => (
+              <button
+                key={opt.value}
+                onClick={() => setStatusFilter(opt.value)}
+                className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+                  statusFilter === opt.value
+                    ? 'bg-white text-primary-600 shadow-sm border border-gray-200'
+                    : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-transparent'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
-      </section>
+        
+        <div>
+          <SegmentedControl
+            options={[
+              { label: <div className="flex items-center gap-2"><TbList size={16} /> แถว</div>, value: 'rows' },
+              { label: <div className="flex items-center gap-2"><TbLayoutGrid size={16} /> การ์ด</div>, value: 'cards' }
+            ]}
+            value={viewMode}
+            onChange={(val) => setViewMode(val as 'rows' | 'cards')}
+          />
+          </div>
+        </div>
 
-      {/* ── Cards Grid ── */}
-      <div className="flex-1 overflow-y-auto min-h-0 pr-2 pb-8">
+        {/* ── Content Area ── */}
+        <div className="flex-1 overflow-y-auto min-h-0 pb-8">
         {filteredItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-gray-400">
+          <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-white rounded-2xl border border-gray-200">
             <TbChecklist size={48} className="mb-4 opacity-50" />
             <p className="text-lg font-medium">ไม่มีรายการอนุมัติ</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+          <>
+            {viewMode === 'cards' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
             {filteredItems.map((item) => (
               <div key={item.id} className="bg-white rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/40 overflow-hidden flex flex-col transition-all hover:shadow-2xl hover:shadow-gray-200/50">
                 
                 {/* Card Header */}
-                <div className="flex justify-between items-center p-5 border-b border-gray-50 bg-gray-50/50">
+                <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-white">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">เลขที่ใบคืนมัดจำ</span>
                     <span className="text-base font-semibold text-gray-900 tracking-tight">{item.refund_no}</span>
@@ -147,7 +157,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   </div>
 
                   {/* Row 3: Financials */}
-                  <div className="grid grid-cols-3 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                  <div className="grid grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-gray-100">
                     <div className="col-span-3 flex justify-between items-center mb-1">
                       <BodyText as="span" className="text-xs font-medium text-gray-400 uppercase tracking-widest">คืนเงินโดย</BodyText>
                       <BodyText as="span" className="text-sm font-medium text-gray-700 bg-white px-2 py-0.5 rounded-md shadow-sm border border-gray-100 flex items-center gap-1.5">
@@ -172,7 +182,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   <div className="space-y-3">
                     <div>
                       <BodyText className="text-xs font-medium text-gray-400 mb-1">สาเหตุที่ลดหนี้</BodyText>
-                      <BodyText className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
+                      <BodyText className="text-sm font-medium text-gray-800 bg-white px-3 py-2 rounded-lg border border-gray-100">
                         <span className="font-bold text-gray-900 mr-2">{item.credit_note_reason}</span> 
                         {item.credit_note_details}
                       </BodyText>
@@ -216,7 +226,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
 
                 {/* Card Footer Actions */}
                 {item.status === 'pending' && (
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex flex-col gap-3 shrink-0">
+                  <div className="p-4 bg-white border-t border-gray-100 flex flex-col gap-3 shrink-0">
                     <div className="grid gap-3 sm:grid-cols-1">
                       <div>
                         <label className="block text-xs font-medium text-gray-500 mb-1">เลือกสถานะ</label>
@@ -253,7 +263,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   </div>
                 )}
                 {item.status !== 'pending' && (
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-center shrink-0">
+                  <div className="p-4 bg-white border-t border-gray-100 flex items-center justify-center shrink-0">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
                       <TbChecklist size={16} /> ตรวจสอบเรียบร้อยแล้ว
                     </span>
@@ -262,9 +272,40 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
               </div>
             ))}
           </div>
+            ) : (
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <table className="w-full text-sm text-left border-collapse">
+                  <thead className="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="px-6 py-4 border-r border-gray-200">เลขที่ใบเสร็จ</th>
+                      <th className="px-6 py-4 border-r border-gray-200">ลูกค้า</th>
+                      <th className="px-6 py-4 border-r border-gray-200">สถานะ</th>
+                      <th className="px-6 py-4 text-right">ยอดคืน</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {filteredItems.map(item => (
+                      <tr 
+                        key={item.id} 
+                        className="hover:bg-blue-50/50 cursor-pointer transition-colors"
+                        onClick={() => setSelectedItem(item)}
+                      >
+                        <td className="px-6 py-4 font-medium text-gray-900 border-r border-gray-200">{item.refund_no}</td>
+                        <td className="px-6 py-4 border-r border-gray-200">{item.customer_name}</td>
+                        <td className="px-6 py-4 border-r border-gray-200"><StatusBadge status={item.status} /></td>
+                        <td className="px-6 py-4 text-right font-semibold text-primary-600">฿{item.refund_amount.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
         )}
+        </div>
       </div>
-
+      </div>
+      
       <ApprovalDetailModal
         item={selectedItem}
         onClose={() => setSelectedItem(null)}
@@ -276,6 +317,6 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
         initialImageKey={viewImageItem?.initialKey} 
         onClose={() => setViewImageItem(null)} 
       />
-    </div>
+    </StepFormLayout>
   );
 };

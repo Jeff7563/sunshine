@@ -1,13 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 import { useSalesBooking } from '../hooks/useSalesBooking';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { usePagination } from '../../../stock/hooks/usePagination';
-
 import { useSalesBookingForm } from '../hooks/useSalesBookingForm';
-import { SalesBookingTable } from '../components/SalesBooking/SalesBookingTable';
 import { SalesBookingForm } from '../components/SalesBooking/SalesBookingForm';
 import { BookingLookupModals } from '../components/SalesBooking/BookingLookupModals';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export {
   PRODUCT_TYPE_OPTIONS,
@@ -16,21 +15,34 @@ export {
 } from '../mocks/booking.mock';
 
 const SalesBookingPage = () => {
-  const { items, filteredItems, searchTerm, setSearchTerm, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
+  const { items, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } = usePagination(filteredItems);
-
-  const [viewMode, setViewMode] = useState<'dashboard' | 'booking_form'>('booking_form');
   const [activeTab, setActiveTab] = useState<'booker_details'|'accessories'|'vehicle_details'>('booker_details');
 
   const formMethods = useSalesBookingForm(
     items, addItem, updateItem, deleteItem, completeItem, 
-    (title, text, icon) => Swal.fire({ title, text, icon }),
-    Swal.fire,
-    setViewMode, setActiveTab
+    setActiveTab
   );
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: formMethods.isTransactionActive || Boolean(formMethods.editingId),
+    onConfirmLeave: () => {
+      formMethods.setIsTransactionActive(false);
+      formMethods.resetForm();
+    },
+    backUrl: '/sales/booking/history'
+  });
+
+  useEffect(() => {
+    if (location.state?.editItem) {
+      const editId = location.state.editItem.id;
+      if (editId) formMethods.openEdit(editId);
+    }
+  }, [location.state]);
 
   const customerLookupData = Array.from(new Map(items.filter((i) => i.customer_id).map((i) => [i.customer_id, { customer_id: i.customer_id, full_name: `${i.prefix}${i.first_name} ${i.last_name}`, phone: i.phone }])).values());
   const salespersonLookupData = Array.from(new Set(items.map((i) => i.salesperson_code).filter(Boolean))).map((v) => ({ salesperson_code: v }));
@@ -44,6 +56,7 @@ const SalesBookingPage = () => {
         activeBranches={activeBranches}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        handleGoBack={handleGoBack}
       />
 
       <BookingLookupModals

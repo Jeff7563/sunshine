@@ -1,15 +1,4 @@
-export interface BankItem {
-  bank_id: number;
-  id: number;
-  bank_code: string;
-  bank_name: string;
-  bank_description?: string;
-  is_active: boolean;
-}
+import type { BkBankCompanyRecord, BkBankCompanyUpsertPayload } from "@/regionAPI/bk/bk_bank_company";
 
-export interface BankFormData {
-  bank_code: string;
-  bank_name: string;
-  bank_description: string;
-  is_active: boolean;
-}
+export type BankItem = BkBankCompanyRecord;
+export type BankFormData = BkBankCompanyUpsertPayload;

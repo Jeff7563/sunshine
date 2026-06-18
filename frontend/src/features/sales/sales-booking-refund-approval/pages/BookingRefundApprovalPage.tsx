@@ -51,14 +51,6 @@ export const BookingRefundApprovalPage = () => {
 
   return (
     <div className="relative min-h-0 h-full p-8">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
-          <TbCheck size={22} />
-        </div>
-        <div>
-          <PageTitle>อนุมัติคืนเงินมัดจำ</PageTitle>
-        </div>
-      </div>
       <BookingRefundApprovalList
         filteredItems={filteredItems}
         searchTerm={searchTerm}

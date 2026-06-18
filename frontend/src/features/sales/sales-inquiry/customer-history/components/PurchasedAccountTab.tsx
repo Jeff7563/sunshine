@@ -58,6 +58,7 @@ export const PurchasedAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoadi
         ]}
         data={mockPurchased}
         emptyMessage="ไม่พบข้อมูลรายการบัญชีที่ซื้อ"
+      isWhiteHeader={true}
       />
     </div>
   );

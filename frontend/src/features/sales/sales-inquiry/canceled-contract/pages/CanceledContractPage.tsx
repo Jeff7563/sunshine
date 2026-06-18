@@ -1,74 +1,122 @@
-import React, { useState } from 'react';
-import { MdCancel } from 'react-icons/react-icons-md'; // We'll just use a generic icon, maybe from md. Let's use TbCancel or something? Wait, react-icons/md has MdCancel
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MdCancelPresentation } from 'react-icons/md';
-import { TbLoader } from 'react-icons/tb';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { TbSearch, TbFilter, TbChevronUp, TbChevronDown, TbRefresh, TbUser } from 'react-icons/tb';
+import { PageHeader, SectionTitle, Button } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import Button from '@/components/forms/Button';
 import { CanceledContractSearch } from '../components/CanceledContractSearch';
 import { CanceledContractTab } from '../components/CanceledContractTab';
+import { FaArrowLeft } from 'react-icons/fa6';
 
 export const CanceledContractPage: React.FC = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
   const [activeTab, setActiveTab] = useState<'canceled'>('canceled');
+  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
+  const [shouldScroll, setShouldScroll] = useState(false);
 
   const tabs = [
     { id: 'canceled', label: 'สัญญาที่ถูกยกเลิก' }
   ];
 
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
+
   const handleSearch = () => {
     setIsSearching(true);
     setTimeout(() => {
       setIsSearching(false);
-    }, 1500);
+      setShouldScroll(true);
+      setIsFilterExpanded(false); // Collapse filters after search
+    }, 800);
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50/50">
-      <StickyFormHeader 
-        title="สอบถามสัญญาที่ถูกยกเลิก" 
-        icon={MdCancelPresentation}
-        extraActions={
-          <div className="flex items-center gap-2">
-            <Button 
-              type="button" 
-              variant="outline"
-              size="md"
-            >
-              ยกเลิก
-            </Button>
-            <Button 
-              type="button" 
-              variant="dark"
-              size="md"
-              onClick={handleSearch}
-              disabled={isSearching}
-            >
-              {isSearching ? 'กำลังค้นหา...' : 'สอบถาม'}
-            </Button>
-          </div>
-        }
-      />
-
-      <div className="flex-1 p-6">
-        <div className="w-full">
-          {/* Tabs Navigation */}
-          <div className="mb-6">
-            <LineTabs 
-              tabs={tabs} 
-              activeTab={activeTab} 
-              onChange={(id) => setActiveTab(id as 'canceled')} 
+    <div className="flex flex-col h-full bg-white overflow-hidden animate-in fade-in duration-300">
+      
+      {/* Top Bar */}
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button 
+            onClick={() => window.history.back()} 
+            className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"
+          >
+            <FaArrowLeft size={16} />
+          </button>
+          <div className="flex items-baseline gap-4">
+            <PageHeader
+              icon={MdCancelPresentation}
+              title="สอบถามสัญญาที่ถูกยกเลิก"
+              breadcrumbs={[
+                { label: 'ฝ่ายขาย', onClick: () => navigate('/sales') },
+                { label: 'สอบถามข้อมูล' },
+                { label: 'สัญญาที่ถูกยกเลิก', active: true }
+              ]}
+              className="border-b-0 pb-0"
             />
           </div>
+        </div>
 
-          <CanceledContractSearch />
+        <div className="flex items-center gap-3">
+          <Button
+            variant="primary"
+            size="md"
+            icon={TbSearch}
+            onClick={handleSearch}
+            disabled={isSearching}
+          >
+            {isSearching ? 'กำลังค้นหา...' : 'ประมวลผลหน้าจอ'}
+          </Button>
+        </div>
+      </div>
 
-          {/* Tab Content */}
-          <div className="pt-6">
-            {activeTab === 'canceled' && <CanceledContractTab isLoading={isSearching} />}
+      {/* Main Content (Scrollable) */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6 bg-slate-50/30">
+        
+        {/* Unified Filter Card */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+          <div 
+            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+            className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-slate-700">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการออกรายงาน (ตัวกรอง)</SectionTitle>
+            </div>
+            <button className="text-slate-400 hover:text-slate-600 transition-colors">
+              {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
+            </button>
           </div>
 
+          {isFilterExpanded && (
+            <div className="p-6 space-y-6">
+              <div className="flex gap-4 border-b border-slate-100 pb-2">
+                <LineTabs 
+                  tabs={tabs} 
+                  activeTab={activeTab} 
+                  onChange={(id) => setActiveTab(id as 'canceled')} 
+                />
+              </div>
+              <CanceledContractSearch />
+            </div>
+          )}
         </div>
+
+        {/* Results Section */}
+        <div ref={resultRef} className="flex flex-col gap-4">
+          <CanceledContractTab isLoading={isSearching} />
+        </div>
+
       </div>
     </div>
   );

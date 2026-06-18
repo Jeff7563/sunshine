@@ -1,44 +1,58 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
-  TbDoorExit, TbFileInvoice, TbCar
+  TbDoorExit, TbFileInvoice, TbPlus, TbX, TbAlertTriangle
 } from 'react-icons/tb';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { StepFormLayout, StickyFormHeader } from '@/components';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';
 import { InstallmentTableModal } from '../components/InstallmentTableModal';
+import { ContractDetailsModal } from '../components/ContractDetailsModal';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
-import DashboardMainTable from '@/components/data-display/DashboardMainTable';
+// DashboardMainTable import removed (unused)
 import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
 
 const MoveDataRecordPage: React.FC = () => {
+  const navigate = useNavigate();
   const [saleType, setSaleType] = useState<SaleType>('installment');
   const [contractNo, setContractNo] = useState('');
   const [branch, setBranch] = useState('');
+  
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [isInstallmentModalOpen, setIsInstallmentModalOpen] = useState(false);
+  const [isContractDetailsOpen, setIsContractDetailsOpen] = useState(false);
 
-  const handleNew = () => {
-    Swal.fire({
-      title: 'ยืนยันเริ่มรายการใหม่?',
-      text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316', // primary-500
-      cancelButtonColor: '#9ca3af',
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setContractNo('');
-        setBranch('');
-        setSaleType('installment');
-      }
-    });
-  };
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
 
-  const handleInquiry = () => {
-    setIsContractModalOpen(true);
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isTransactionActive || Boolean(contractNo),
+    onConfirmLeave: () => {
+      setIsTransactionActive(false);
+      navigate('/sales-transfer/moved-system-data/dashboard');
+    },
+    backUrl: '/sales-transfer/moved-system-data/dashboard'
+  });
+
+  const handleStartNew = () => {
+    if (isTransactionActive || contractNo) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          setContractNo('');
+          setBranch('');
+          setSaleType('installment');
+          setIsTransactionActive(false);
+        }
+      });
+      return;
+    }
+    
+    setContractNo('');
+    setBranch('');
+    setSaleType('installment');
+    setIsTransactionActive(true);
   };
 
   const handleSave = () => {
@@ -76,124 +90,137 @@ const MoveDataRecordPage: React.FC = () => {
             icon: 'success',
             confirmButtonColor: '#10b981'
           });
-          // Clear after save
           setContractNo('');
           setBranch('');
+          setIsTransactionActive(false);
         }, 1200);
       }
     });
   };
 
-
   return (
-    <div className="h-full">
-      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
-        <StickyFormHeader 
-          title="บันทึกย้ายข้อมูล" 
-          subtitle="ย้ายข้อมูลออกจากระบบงาน (เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น)"
-          onNew={handleNew}
-          onInquiry={handleInquiry}
-          onSave={handleSave}
-          saveLabel="บันทึก"
-          onVoid={() => {}}
-          voidLabel="ยกเลิก"
-        />
-
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6 overflow-y-auto">
+    <div className="relative min-h-0">
+      <StepFormLayout
+        header={
+          <StickyFormHeader 
+            title="บันทึกย้ายข้อมูล" 
+            icon={TbDoorExit}
+            onNew={handleStartNew}
+            onInquiry={() => setIsContractModalOpen(true)}
+            onSave={handleSave}
+            saveLabel="บันทึกย้ายข้อมูล"
+            isNew={!contractNo}
+            newLabel={(isTransactionActive || contractNo) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+            newIcon={(isTransactionActive || contractNo) ? TbX : TbPlus}
+            onBack={handleGoBack}
+            docNo={contractNo || '--'}
+          />
+        }
+        steps={[{ id: 'main', title: 'ข้อมูลหลัก', isActive: true, onClick: () => {} }]}
+        tools={null}
+      >
+        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+          {(!isTransactionActive && !contractNo) && (
+            <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
+            />
+          )}
           
-          {/* Top Section */}
-          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm flex flex-col gap-6">
-            <div className="w-full">
-              <SegmentedControl<SaleType>
-                label="ประเภทการขาย"
-                options={[
-                  { label: 'ขายผ่อน', value: 'installment' },
-                  { label: 'ขายสด/เชื่อ', value: 'cash_credit' },
-                  { label: 'ขายส่งไฟแนนซ์', value: 'wholesale_finance' },
-                  { label: 'ขายส่งเอเย่นต์', value: 'wholesale_agent' }
-                ]}
-                value={saleType}
-                onChange={setSaleType}
-              />
+          <div className="p-6 space-y-8">
+            <div className="bg-red-50 border border-red-100 rounded-xl p-3.5 shadow-sm text-red-900 w-full animate-in fade-in duration-300">
+              <div className="flex items-start gap-3">
+                <TbAlertTriangle className="text-red-600 mt-0.5 shrink-0" size={18} />
+                <div className="flex-1">
+                  <h3 className="font-bold text-[13px] text-red-800 mb-0.5">โปรดอ่านคำเตือนก่อนทำรายการ</h3>
+                  <p className="text-[12px] leading-relaxed text-red-700 font-medium">
+                    หัวข้อนี้เป็นการย้ายข้อมูลที่ชำระเงินหมดแล้วออกจากระบบงานเดิม หลังจากทำรายการนี้แล้ว
+                    <span className="font-bold">ข้อมูลต่างๆของสัญญานี้จะถูกลบออกจากระบบงานเดิมทั้งหมด</span> หากดูรายงานต่างๆ ย้อนหลังข้อมูล
+                    อาจไม่ถูกต้อง และจะไม่สามารถดึงข้อมูลกลับเข้าสู่ระบบเดิมได้อีก และไม่สามารถแก้ไขรายการต่างๆ ของสัญญานี้ได้อีก
+                  </p>
+                  <p className="font-bold text-[12px] text-red-700 mt-1">
+                    ** เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น **
+                  </p>
+                </div>
+              </div>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <LookupField
-                label="เลขที่สัญญา"
-                value={contractNo}
-                onClick={() => setIsContractModalOpen(true)}
-                placeholder="ค้นหาเลขที่สัญญา"
-              />
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-650 uppercase tracking-wide px-0.5">สาขา</label>
-                <input
-                  type="text"
-                  value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
-                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-[15px] font-medium text-gray-800 focus:border-accent-400 focus:outline-none focus:ring-4 focus:ring-accent-500/10 shadow-sm transition-all"
-                  placeholder="สาขาของสัญญา"
+
+            <div className="space-y-6 pt-4 border-t border-slate-100">
+              <div className="w-full">
+                <SegmentedControl<SaleType>
+                  label="ประเภทการขาย"
+                  options={[
+                    { label: 'ขายผ่อน', value: 'installment' },
+                    { label: 'ขายสด/เชื่อ', value: 'cash_credit' },
+                    { label: 'ขายส่งไฟแนนซ์', value: 'wholesale_finance' },
+                    { label: 'ขายส่งเอเย่นต์', value: 'wholesale_agent' }
+                  ]}
+                  value={saleType}
+                  onChange={setSaleType}
                 />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <LookupField
+                  label="เลขที่สัญญา"
+                  value={contractNo}
+                  onClick={() => setIsContractModalOpen(true)}
+                  placeholder="ค้นหาเลขที่สัญญา"
+                />
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-gray-650 uppercase tracking-wide px-0.5">สาขา</label>
+                  <input
+                    type="text"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-[15px] font-medium text-gray-800 focus:border-accent-400 focus:outline-none focus:ring-4 focus:ring-accent-500/10 shadow-sm transition-all"
+                    placeholder="สาขาของสัญญา"
+                  />
+                </div>
+              </div>
+
+              {contractNo && (
+                <div className="flex justify-end pt-4 border-t border-slate-100">
+                  <button
+                    onClick={() => setIsContractDetailsOpen(true)}
+                    className="px-6 py-2.5 bg-accent-50 hover:bg-accent-100 text-accent-600 font-medium rounded-xl transition-all flex items-center gap-2 border border-accent-200"
+                  >
+                    <TbFileInvoice size={20} />
+                    ดูข้อมูลสัญญาและรายละเอียดตัวรถ
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="flex flex-col mb-4">
+                <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <TbDoorExit className="text-slate-500" size={20} />
+                  ผู้ค้ำประกัน
+                </h3>
+                <p className="text-sm text-slate-500 mt-1">ข้อมูลผู้ค้ำประกันของสัญญาที่เลือก</p>
+              </div>
+              
+              <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      {['รหัสลูกค้า', 'คำนำหน้า', 'ชื่อ', 'นามสกุล'].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    <tr>
+                      <td colSpan={4} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่พบข้อมูลในระบบ</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
-
-          {/* Table 1: สัญญา */}
-          <DashboardMainTable
-            title="ข้อมูลสัญญา"
-            subtitle="ข้อมูลรายละเอียดสัญญาที่เกี่ยวข้อง"
-            icon={TbFileInvoice}
-            isWhiteHeader={true}
-            columns={[
-              { header: 'สาขา', key: 'branch' },
-              { header: 'เลขที่สัญญา', key: 'contractNo' },
-              { header: 'รหัสลูกค้า', key: 'customerCode' },
-              { header: 'ชื่อ', key: 'firstName' },
-              { header: 'นามสกุล', key: 'lastName' },
-              { header: 'วันที่ขาย', key: 'saleDate' },
-              { header: 'ราคาขายรวมภาษี', key: 'salePrice', align: 'right' },
-              { header: 'TSALE', key: 'tsale', align: 'right' },
-            ]}
-            data={[]}
-            emptyMessage="ไม่พบข้อมูลในระบบ"
-          />
-
-          {/* Table 2: รายละเอียดตัวรถ */}
-          <DashboardMainTable
-            title="รายละเอียดตัวรถ"
-            subtitle="บันทึกตัวเลขตัวถังและรายละเอียดรถ"
-            icon={TbCar}
-            isWhiteHeader={true}
-            columns={[
-              { header: 'เลขตัวถัง', key: 'chassisNo' },
-              { header: 'เลขเครื่อง', key: 'engineNo' },
-              { header: 'เลขอ้างอิง', key: 'refNo' },
-              { header: 'รุ่น', key: 'model' },
-              { header: 'แบบ', key: 'type' },
-              { header: 'สี', key: 'color' },
-              { header: 'ยี่ห้อ', key: 'brand' },
-              { header: 'ประเภทสินค้า', key: 'productType' },
-              { header: 'สภาพใหม่/เก่า', key: 'condition' },
-            ]}
-            data={[]}
-            emptyMessage="ไม่พบข้อมูลในระบบ"
-          />
-
-          {/* Warning Message */}
-          <div className="bg-amber-50 border border-amber-200 rounded-3xl p-8 text-sm text-amber-800 leading-relaxed text-center shadow-sm">
-            <p className="font-bold text-base text-amber-900 mb-2">**โปรดอ่านคำเตือนก่อนทำรายการ**</p>
-            <p className="max-w-3xl mx-auto font-medium">
-              หัวข้อนี้เป็นการย้ายข้อมูลที่ชำระเงินหมดแล้วออกจากระบบงานเดิม หลังจากทำรายการนี้แล้ว
-              ข้อมูลต่างๆของสัญญานี้จะถูกลบออกจากระบบงานเดิมทั้งหมด หากดูรายงานต่างๆ ย้อนหลังข้อมูล
-              อาจไม่ถูกต้อง และจะไม่สามารถดึงข้อมูลกลับเข้าสู่ระบบเดิมได้อีก และไม่สามารถแก้ไขรายการต่างๆ 
-              ของสัญญานี้ได้อีก
-            </p>
-            <p className="font-black text-red-650 mt-5 text-base bg-red-50 border border-red-100 inline-block px-6 py-2 rounded-2xl shadow-sm">
-              ** เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น **
-            </p>
-          </div>
-
         </div>
-      </div>
+      </StepFormLayout>
 
       <ActionSpeedDial 
         actions={['installment_table']} 
@@ -204,7 +231,6 @@ const MoveDataRecordPage: React.FC = () => {
         }}
       />
 
-      {/* Modals */}
       <LookupModal
         open={isContractModalOpen}
         onClose={() => setIsContractModalOpen(false)}
@@ -229,6 +255,11 @@ const MoveDataRecordPage: React.FC = () => {
       <InstallmentTableModal 
         isOpen={isInstallmentModalOpen}
         onClose={() => setIsInstallmentModalOpen(false)}
+      />
+
+      <ContractDetailsModal
+        isOpen={isContractDetailsOpen}
+        onClose={() => setIsContractDetailsOpen(false)}
       />
     </div>
   );
