@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { TbFilter, TbX, TbSearch } from 'react-icons/tb';
 import DatePicker from '@/components/forms/DatePicker';
 import { BodyText } from '@/components/data-display/Typography';
-import type { SalesDashboardFilters, SalesSource, VehicleCondition, VehicleType, SalesStatus } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters, VehicleCondition, VehicleType, SalesStatus } from '@/features/sales/sales-dashboard/types';
 
 interface FilterPanelProps {
   filters: SalesDashboardFilters;

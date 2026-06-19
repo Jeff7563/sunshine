@@ -13,6 +13,7 @@ export { default as LookupField } from '@/components/forms/LookupField';
 export { default as LookupInput } from '@/components/forms/LookupInput';
 export { default as Pagination } from '@/components/navigation/Pagination';
 export { default as ScrollToTop } from '@/components/layout/ScrollToTop';
+export { StepFormLayout } from '@/components/layout/StepFormLayout';
 export { default as EmptyState } from '@/components/feedback/EmptyState';
 export { default as StickyFormHeader } from '@/components/layout/StickyFormHeader';
 export { default as InquiryButton } from '@/components/forms/InquiryButton';

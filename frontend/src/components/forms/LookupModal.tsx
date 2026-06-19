@@ -32,6 +32,8 @@ export interface LookupModalProps {
   selectOnRowClick?: boolean;
   /** Custom UI for advanced filtering rendered above the table */
   advancedFilters?: React.ReactNode;
+  /** Custom actions rendered in the header */
+  headerActions?: React.ReactNode;
 }
 
 const PAGE_SIZE = 10;
@@ -47,6 +49,7 @@ const LookupModal = ({
   selectedRowId = null,
   selectOnRowClick = false,
   advancedFilters,
+  headerActions,
 }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
@@ -185,12 +188,15 @@ const LookupModal = ({
               <p className="text-[13px] font-semibold text-slate-500 mt-0.5">ค้นหาและเลือกข้อมูลที่ต้องการ</p>
             </div>
           </div>
-          <button 
-            onClick={onClose} 
-            className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
-          >
-            <FaXmark size={18} />
-          </button>
+          <div className="flex items-center gap-2">
+            {headerActions}
+            <button 
+              onClick={onClose} 
+              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+            >
+              <FaXmark size={18} />
+            </button>
+          </div>
         </div>
 
         {/* Advanced Filters */}

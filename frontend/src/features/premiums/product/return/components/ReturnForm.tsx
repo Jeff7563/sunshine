@@ -7,10 +7,12 @@ import { TbFileInvoice, TbUser, TbCalendar, TbSearch, TbPercentage, TbCash, TbFi
 import { SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 import { type ReturnFormType } from '../constants';
+import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface ReturnFormProps {
     form: ReturnFormType;
     setForm: (patch: Partial<ReturnFormType>) => void;
+    vatConfigs?: VatConfigRecord[];
     readOnly?: boolean;
     onLookupBranch: () => void;
     onLookupStaff: () => void;
@@ -21,13 +23,14 @@ interface ReturnFormProps {
 const ReturnForm: React.FC<ReturnFormProps> = ({
     form,
     setForm,
+    vatConfigs,
     readOnly = false,
     onLookupBranch,
     onLookupStaff,
     onLookupCustomer,
     onLookupInvoice,
 }) => {
-    const patch = (partial: Partial<ReturnFormType>) => setForm({ ...form, ...partial });
+    const patch = (partial: Partial<ReturnFormType>) => setForm({ ...partial });
 
     return (
         <div className="space-y-10 animate-in fade-in duration-700">
@@ -119,12 +122,32 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                     </FormRow>
 
                     <FormRow label="อัตราภาษี (%)">
-                        <InputNew 
-                            type="number" 
-                            value={form.taxRate} 
-                            onChange={e => patch({ taxRate: parseFloat(e.target.value) || 0 })}
-                            className="text-right"
-                        />
+                        <div className="flex flex-col gap-3 w-full">
+                            <InputNew 
+                                type="number" 
+                                value={form.taxRate} 
+                                onChange={e => patch({ taxRate: parseFloat(e.target.value) || 0 })}
+                                placeholder="0.00"
+                                className="text-right"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                                {Array.from(new Set([
+                                    ...(vatConfigs && vatConfigs.length > 0 
+                                        ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                        : [7]),
+                                    0, 3, 5, 10
+                                ])).sort((a, b) => a - b).map(v => (
+                                    <button
+                                        key={v}
+                                        type="button"
+                                        onClick={() => patch({ taxRate: v })}
+                                        className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.taxRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                    >
+                                        {v}%
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </FormRow>
 
                     <FormRow label="ประเภทการชำระ">

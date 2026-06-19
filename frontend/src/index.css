@@ -48,6 +48,16 @@ body {
   display: none;
 }
 
+/* ─── Number Input Spinner Hide ───────────────────────────────────────────────*/
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
 
 /* Center all table headers globally */
 /* Some table headers have utility classes like "text-left" which are higher-specificity

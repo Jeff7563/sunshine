@@ -731,7 +731,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                                             {emp.employee_code}
                                         </td>
                                         <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
-                                            {emp.first_name} {emp.last_name}
+                                            {emp.first_name ? `${emp.first_name} ${emp.last_name}` : emp.employee_name || '-'}
                                         </td>
                                         <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
                                             {emp.nick_name || '-'}

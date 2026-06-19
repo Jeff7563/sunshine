@@ -1,7 +1,6 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbTrendingDown, TbFileText, TbCalendar } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
-import { PremiumsPageHeader } from '@/features/premiums/components';
+import { DashboardMainTable, SearchBar, SummaryCard, FeatureCard, PremiumsPageHeader } from '@/features/premiums/components';
 
 interface DepreciationRecord {
     docNo: string;
@@ -21,7 +20,7 @@ interface DepreciationHistoryProps {
     onRowClick: (record: DepreciationRecord) => void;
 }
 
-const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
+export const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
     records,
     search,
     setSearch,
@@ -30,7 +29,7 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
 }) => {
     return (
         <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700">
-            {/* Header Standard V4 */}
+            {/* Header */}
             <PremiumsPageHeader
                 icon={TbTrendingDown}
                 title="บันทึกตัดค่าเสื่อมสินค้า"
@@ -38,46 +37,59 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
                     { label: 'พรีเมียม / ของแถม' },
                     { label: 'ตัดค่าเสื่อมสินค้า', active: true }
                 ]}
-            >
-                <button
-                    onClick={onNewEntry}
-                    className="flex items-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl font-bold text-sm hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95"
-                >
-                    <TbPlus size={22} /> บันทึกตัดค่าเสื่อมใหม่
-                </button>
-            </PremiumsPageHeader>
+            />
 
-            {/* Stats Grid Standard V4 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <SummaryCard
-                    icon={TbHistory}
-                    label="ตัดเสื่อมเดือนนี้"
-                    value="12"
-                    unit="ครั้ง"
-                    color="orange"
-                />
-                <SummaryCard
-                    icon={TbTrendingDown}
-                    label="มูลค่าที่ตัดเสื่อม"
-                    value="5,770"
-                    unit="บาท"
-                    color="red"
-                />
-                <SummaryCard
-                    icon={TbFileText}
-                    label="รายการรอยืนยัน"
-                    value="2"
-                    unit="รายการ"
-                    color="blue"
-                />
+            {/* FeatureCard & Summary Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+                <div className="md:col-span-1">
+                    <FeatureCard 
+                        variant="accent"
+                        icon={TbPlus}
+                        title="บันทึกตัดค่าเสื่อมใหม่"
+                        description="ลงทะเบียนรายการปรับลดค่าเสื่อมสินค้าพรีเมียม"
+                        onClick={onNewEntry}
+                    />
+                </div>
+                
+                <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <SummaryCard
+                        icon={TbHistory}
+                        label="ตัดเสื่อมเดือนนี้"
+                        value="12"
+                        unit="ครั้ง"
+                        color="orange"
+                    />
+                    <SummaryCard
+                        icon={TbTrendingDown}
+                        label="มูลค่าที่ตัดเสื่อม"
+                        value="5,770"
+                        unit="บาท"
+                        color="red"
+                    />
+                    <SummaryCard
+                        icon={TbFileText}
+                        label="รายการรอยืนยัน"
+                        value="2"
+                        unit="รายการ"
+                        color="blue"
+                    />
+                </div>
             </div>
 
-            {/* History Table Standard V4 */}
+            {/* History Table */}
             <DashboardMainTable
                 title="รายการตัดค่าเสื่อมล่าสุด"
                 subtitle="Recent Inventory Depreciation History"
                 icon={TbFileText}
                 data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()))}
+                headerActions={
+                    <SearchBar
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="ค้นหาเลขที่เอกสาร..."
+                        width="w-64"
+                    />
+                }
                 columns={[
                     {
                         header: 'เลขที่เอกสาร',
@@ -116,15 +128,6 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
                         align: 'center'
                     }
                 ]}
-                headerActions={
-                    <div className="relative w-full md:w-96">
-                        <SearchBar
-                            value={search}
-                            onChange={setSearch}
-                            placeholder="ค้นหาเลขที่เอกสาร..."
-                        />
-                    </div>
-                }
                 onRowClick={onRowClick}
             />
         </div>

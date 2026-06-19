@@ -1,7 +1,8 @@
 import React from 'react';
 import { TbBox, TbEdit, TbTrash, TbPackage, TbDownload, TbPlus } from 'react-icons/tb';
 import { Product } from '../types';
-import { BodyText, DashboardMainTable } from '@/features/premiums/components';
+import { BodyText } from '@/components/data-display/Typography';
+import { DashboardMainTable } from '@/components/data-display';
 
 interface ProductTableProps {
     products: Product[];

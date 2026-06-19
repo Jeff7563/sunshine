@@ -2,9 +2,10 @@
  * แบบฟอร์มค้นหาการติดตาม — ใช้ FormRow / InputNew แบบหน้ารับสินค้า
  */
 import React from 'react';
-import { TbSearch, TbFolder } from 'react-icons/tb';
+import { TbSearch } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
 import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
+import LookupField from '@/components/forms/LookupField';
 
 interface TrackingSearchProps {
     searchForm: {
@@ -40,15 +41,14 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
             </div>
 
             <form onSubmit={onSearch} className="grid grid-cols-1 gap-y-6">
-                <FormRow label="หมายเลขคำสั่งซื้อ" btnIcon={TbFolder} onBtnClick={onInquiryOrder} required>
-                    <InputNew
-                        hasBtn
-                        required
-                        value={searchForm.orderId}
-                        placeholder="เช่น PO-2024-001"
-                        onChange={e => setSearchForm({ ...searchForm, orderId: e.target.value })}
-                    />
-                </FormRow>
+                <LookupField 
+                    label="หมายเลขคำสั่งซื้อ"
+                    required
+                    value={searchForm.orderId}
+                    placeholder="เช่น PO-2024-001"
+                    onChange={e => setSearchForm({ ...searchForm, orderId: e.target.value })}
+                    onClick={onInquiryOrder}
+                />
 
                 <FormRow label="อีเมลผู้สั่งซื้อ">
                     <InputNew
@@ -76,14 +76,13 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                     />
                 </FormRow>
 
-                <FormRow label="รหัสติดตามพัสดุ" btnIcon={TbFolder} onBtnClick={onInquiryTracking}>
-                    <InputNew
-                        hasBtn
-                        value={searchForm.trackingNumber}
-                        placeholder="เช่น TH1234..."
-                        onChange={e => setSearchForm({ ...searchForm, trackingNumber: e.target.value })}
-                    />
-                </FormRow>
+                <LookupField 
+                    label="รหัสติดตามพัสดุ"
+                    value={searchForm.trackingNumber}
+                    placeholder="เช่น TH1234..."
+                    onChange={e => setSearchForm({ ...searchForm, trackingNumber: e.target.value })}
+                    onClick={onInquiryTracking}
+                />
 
                 <div className="pt-4">
                     <button

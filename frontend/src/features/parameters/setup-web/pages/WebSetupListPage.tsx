@@ -236,7 +236,7 @@ const WebSetupListPage = () => {
               <div
                 key={company.id}
                 style={{ '--theme-glow': `${company.primary_color}15` } as React.CSSProperties}
-                className="group bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-slate-300 hover:shadow-[0_8px_30px_var(--theme-glow)] transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                className="group bg-white rounded-xl border border-slate-200/80 shadow-sm hover:border-slate-300 hover:shadow-[0_8px_30px_var(--theme-glow)] transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 <div className="p-4 space-y-3">
                   {/* Top line: Logo/Avatar + Status */}

@@ -7,6 +7,7 @@ import { TbFileText, TbDownload, TbPlus, TbX, TbEdit } from 'react-icons/tb';
 import { StickyFormHeader, DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
 import { StepFormLayout } from '@/components/layout';
 import DatePicker from '@/components/forms/DatePicker';
+import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface ReceiveFormProps {
     form: any;
@@ -14,7 +15,7 @@ interface ReceiveFormProps {
     receiveTab: 'receive' | 'items';
     setReceiveTab: (tab: 'receive' | 'items') => void;
     items: any[];
-    vatConfigs?: any[];
+    vatConfigs?: VatConfigRecord[];
     onSave: () => void;
     onBack: () => void;
     onNew: () => void;
@@ -162,20 +163,31 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         />
                                     </FormRow>
                                     <FormRow label="อัตราภาษี (%)">
-                                        <div className="flex gap-2 w-full">
-                                            {(vatConfigs && vatConfigs.length > 0 
-                                                ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
-                                                : [0, 3, 5, 7]
-                                            ).map(v => (
-                                                <button
-                                                    key={v}
-                                                    type="button"
-                                                    onClick={() => setForm({ ...form, vatRate: v })}
-                                                    className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                                >
-                                                    {v}%
-                                                </button>
-                                            ))}
+                                        <div className="flex flex-col gap-3 w-full">
+                                            <InputNew
+                                                type="number"
+                                                value={form.vatRate}
+                                                onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                                                placeholder="0.00"
+                                                className="text-right"
+                                            />
+                                            <div className="flex flex-wrap gap-2">
+                                                {Array.from(new Set([
+                                                    ...(vatConfigs && vatConfigs.length > 0 
+                                                        ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                                        : [7]),
+                                                    0, 3, 5, 10
+                                                ])).sort((a, b) => a - b).map(v => (
+                                                    <button
+                                                        key={v}
+                                                        type="button"
+                                                        onClick={() => setForm({ ...form, vatRate: v })}
+                                                        className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                                    >
+                                                        {v}%
+                                                    </button>
+                                                ))}
+                                            </div>
                                         </div>
                                     </FormRow>
                                     <FormRow label="ประเภทการชำระ">

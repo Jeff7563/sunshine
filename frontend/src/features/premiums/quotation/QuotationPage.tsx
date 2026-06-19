@@ -253,12 +253,7 @@ export default function QuotationPage() {
 
     // ─── render list ──────────────────────────────────────────────────────────
     if (view === 'list') {
-        return (
-            <>
-                <QuotationHistory records={records} onNew={handleNew} onEdit={handleEdit} />
-                <ScrollToTop />
-            </>
-        );
+        return <QuotationHistory records={records} onNew={handleNew} onEdit={handleEdit} />;
     }
 
     // ─── render entry ─────────────────────────────────────────────────────────
@@ -373,7 +368,7 @@ export default function QuotationPage() {
                                     <label className="text-xs font-medium text-slate-500 mb-1 block">{field.label}</label>
                                     <input
                                         type={field.type}
-                                        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                                        className="no-spinner w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                         value={(itemForm as any)[field.key]}
                                         onChange={e => setItemForm(f => ({ ...f, [field.key]: parseFloat(e.target.value) || 0 }))}
                                     />
@@ -499,7 +494,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                             <input
                                 type="number"
                                 min={0} max={100} step={0.01}
-                                className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                                className="no-spinner flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                 value={form.discountPercent}
                                 onChange={e => setForm((f: any) => ({ ...f, discountPercent: parseFloat(e.target.value) || 0 }))}
                             />
@@ -523,7 +518,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                 <input
                                     type="number"
                                     min={0} max={100}
-                                    className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                                    className="no-spinner flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                     value={form.vatRate}
                                     onChange={e => setForm((f: any) => ({ ...f, vatRate: parseFloat(e.target.value) || 0 }))}
                                 />

@@ -181,6 +181,7 @@ import ReturnExchangePage from '@/features/premiums/product/return/return-exchan
 import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
 import ServiceReturnPage from '@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
+import EquipmentGiftWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/pages/EquipmentGiftWithdrawalPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
@@ -221,6 +222,10 @@ import BranchProductPage from '@/features/parameters/setup-gift/branch-product-m
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
 
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
+import PendingReviewPage from '@/features/sales/checker-site-visit/supervisor-view/pages/PendingReviewPage';
+import RiskAssignmentPage from '@/features/sales/checker-site-visit/supervisor-view/pages/RiskAssignmentPage';
+import MySiteVisitTasksPage from '@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage';
+import SiteVisitSubmitPage from '@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
 import ProductGroupPage from '@/features/parameters/setup-product/product-group';
@@ -523,6 +528,13 @@ const AppRoutes = () => {
           <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
           <Route path="tools/efrate" element={<EfratePage />} />
 
+          {/* Checker Site Visit – Supervisor */}
+          <Route path="checker-site-visit/pending-review" element={<PendingReviewPage />} />
+          <Route path="checker-site-visit/risk-assessment" element={<RiskAssignmentPage />} />
+
+          {/* Checker Site Visit – Field Staff */}
+          <Route path="checker-site-visit/my-tasks" element={<MySiteVisitTasksPage />} />
+          <Route path="checker-site-visit/submit" element={<SiteVisitSubmitPage />} />
 
         </Route>
 
@@ -588,7 +600,7 @@ const AppRoutes = () => {
           <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-          <Route path="quotation" element={<QuotationPage />} />
+          <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
           <Route path="picking-slip" element={<PickingSlipPage />} />
           <Route path="service-return" element={<ServiceReturnPage />} />
@@ -597,6 +609,7 @@ const AppRoutes = () => {
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
           <Route path="quotation" element={<PremiumsQuotationPage />} />
+          <Route path="setup/brands" element={<BrandSetupPage />} />
           <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
           <Route path="setup/product-master" element={<ProductMasterPage />} />
           <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />

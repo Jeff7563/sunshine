@@ -18,6 +18,7 @@ import {
     TaxInvoiceAddItemModal,
     LookupModal,
 } from './components';
+import { useVatConfig } from '@/regionAPI/vat';
 
 // Types & Constants
 import {
@@ -43,6 +44,9 @@ const MOCK_CUSTOMERS = [
 ];
 
 export default function TaxInvoicePageTemplate() {
+    // API Data
+    const { data: vatConfigs } = useVatConfig();
+
     // View States
     const [view, setView] = useState<TaxInvoiceView>('list');
     const [entryTab, setEntryTab] = useState<TaxInvoiceTab>('info');
@@ -316,6 +320,7 @@ export default function TaxInvoicePageTemplate() {
                                 <TaxInvoiceForm
                                     form={form}
                                     setForm={updateForm}
+                                    vatConfigs={vatConfigs}
                                     onLookupWarehouse={() => setShowWarehouseLookup(true)}
                                     onLookupCustomer={() => setShowCustomerLookup(true)}
                                 />

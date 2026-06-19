@@ -14,15 +14,19 @@ import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layo
 import CreditNoteList from '../components/CreditNoteList';
 import CreditNoteForm from '../components/CreditNoteForm';
 import CreditNoteSidebar from '../components/CreditNoteSidebar';
+import { useVatConfig } from '@/regionAPI/vat';
 
 import CreditNoteItemsTable, { CreditNoteItem } from '../components/CreditNoteItemsTable';
 
 const INITIAL_FORM = {
     docNo: 'CN-' + Date.now().toString().slice(-6),
-    branch: '',
+    branch: '',        // og_branch_code
+    branchName: '',    // og_branch_name (display)
+    branchId: null as number | null,  // og_branch_id
     invoiceNo: '',
     invoiceDate: '',
     employeeCode: '',
+    employeeName: '',  // first_name + last_name (display)
     jobNo: '',
     returnDate: new Date().toISOString().split('T')[0],
     customerCode: '',
@@ -39,6 +43,9 @@ const INITIAL_FORM = {
 };
 
 export default function CreditNotePage() {
+    // API Data
+    const { data: vatConfigs } = useVatConfig();
+
     // View States
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
@@ -118,10 +125,10 @@ export default function CreditNotePage() {
                         <div className="p-6">
                             {entryTab === 'info' ? (
                                 <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                                    <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                        <CreditNoteForm form={form} setForm={setForm} />
+                                    <div className="lg:col-span-9 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+                                        <CreditNoteForm form={form} setForm={setForm} vatConfigs={vatConfigs} />
                                     </div>
-                                    <div className="lg:col-span-4">
+                                    <div className="lg:col-span-3">
                                         <CreditNoteSidebar form={form} setForm={setForm} />
                                     </div>
                                 </div>

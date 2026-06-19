@@ -4,21 +4,13 @@
  */
 
 
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   TbGift,
-  TbClock,
   TbBox,
   TbPlus,
   TbSettings,
-  TbBuildingWarehouse,
-  TbShoppingCart,
-  TbFileExport,
-  TbTruckReturn,
-  TbArrowsRightLeft,
-  TbChevronDown,
-  TbFileInvoice,
-  TbFileDescription,
+  TbClock,
 } from 'react-icons/tb';
 
 import SubNavbar, { SubNavbarItem } from '@/components/navigation/SubNavbar';
@@ -51,13 +43,13 @@ const premiumMenuItems: SubNavbarItem[] = [
         label: 'ขายสินค้าหน้าร้าน',
         path: '#',
         children: [
-          { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)' },
+          { path: '/premiums/withdrawal', label: 'บันทึกเบิกอุปกรณ์ + ของแถม' },
           { path: '/premiums/return-exchange', label: 'ใบรับคืนสินค้าจากหน้าร้าน' },
           { path: '/premiums/tax-invoice-stock-cut', label: 'ออกใบกำกับภาษี (ตัดสต็อก)' },
           { path: '/premiums/return', label: 'บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)' },
         ],
       },
-      { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน', icon: TbShoppingCart },
+      { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
       {
         label: 'ขายสินค้าให้ศูนย์บริการ',
         path: '#',
@@ -66,8 +58,8 @@ const premiumMenuItems: SubNavbarItem[] = [
           { path: '/premiums/service-return', label: 'บันทึกใบรับคืนสินค้าจากศูนย์บริการ' },
         ],
       },
-      { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)', icon: TbTruckReturn },
-      { path: '/premiums/quotation', label: 'บันทึกใบเสนอราคา', icon: TbFileDescription },
+      { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)' },
+      { path: '/premiums/quotation', label: 'บันทึกรายงานใบเสนอราคา' },
     ],
   },
   {
@@ -84,6 +76,7 @@ const premiumMenuItems: SubNavbarItem[] = [
       { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
       { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อก (Adjustment)' },
       { path: '/premiums/price-update', label: 'บันทึกราคาขายใหม่' },
+      { path: '/premiums?view=track-order', label: 'ติดตามใบสั่งซื้อ' },
     ],
   },
   {
