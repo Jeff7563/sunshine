@@ -82,17 +82,18 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
 
     return (
         <nav className="sticky top-0 z-[200] border-b border-zinc-200/80 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60">
-            
-
             <div className="w-full px-3 md:px-4 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex flex-1 items-center gap-3 overflow-visible">
                         <Link to="/" className="shrink-0 px-2 py-1 transition-opacity hover:opacity-80">
                             <div className="flex items-center gap-3 leading-none">
-                                <div className="h-10 w-10 rounded-xl bg-primary-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-primary-500/20">U</div>
+                                <div 
+                                    className="h-10 w-10 rounded-xl text-[color:var(--color-primary-text,#fff)] font-black text-lg flex items-center justify-center shadow-sm shrink-0"
+                                    style={{ backgroundColor: 'var(--color-primary-600)', boxShadow: '0 1px 2px 0 rgba(var(--color-primary-600-rgb), 0.2)' }}
+                                >U</div>
                                 <div className="hidden sm:block">
                                     <p className="text-[16px] tracking-wide font-black uppercase text-zinc-900">
-                                        UI<span className="text-primary-500">UKH</span>
+                                        UI<span className="text-primary-600">UKH</span>
                                     </p>
                                     <p className="text-[10px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">{activeTitle}</p>
                                 </div>
@@ -108,10 +109,10 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                     const hasDropdown = navChildren.length > 0;
                                     const isDropdownOpen = activeDropdown === moduleId;
 
-                                    const tabClassName = `inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-bold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/30 ${
+                                    const tabClassName = `inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-bold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600/30 ${
                                         isActive
-                                            ? 'text-zinc-900 border-b-2 border-primary-500'
-                                            : 'text-zinc-600 hover:text-zinc-900 border-b-2 border-transparent'
+                                            ? 'text-zinc-900 border-b-2 border-primary-600'
+                                            : 'text-zinc-600 hover:text-primary-600 border-b-2 border-transparent'
                                     }`;
 
                                     return (
@@ -136,14 +137,14 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                     onFocus={() => setActiveDropdown(moduleId)}
                                                     className={tabClassName}
                                                 >
-                                                    <TbLayoutGrid className="h-3.5 w-3.5 text-zinc-400" />
+                                                    <TbLayoutGrid className={`h-3.5 w-3.5 ${isActive ? 'text-primary-600' : 'text-zinc-400'}`} />
                                                     <span>{module.name}</span>
                                                     <TbChevronDown className={`h-3 w-3 ${isDropdownOpen ? 'rotate-180' : ''} transition-transform`} />
                                                     {renderPermissionBadges(module.permissions, true)}
                                                 </button>
                                             ) : (
                                                 <Link to={module.path || '/dashboard'} className={tabClassName}>
-                                                    <TbLayoutGrid className="h-3.5 w-3.5 text-zinc-400" />
+                                                    <TbLayoutGrid className={`h-3.5 w-3.5 ${isActive ? 'text-primary-600' : 'text-zinc-400'}`} />
                                                     <span>{module.name}</span>
                                                     {renderPermissionBadges(module.permissions, true)}
                                                 </Link>
@@ -162,8 +163,8 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                                 onClick={() => setActiveDropdown(null)}
                                                                 className={`mt-1 flex items-center justify-between gap-2 px-3 py-2.5 text-[12px] font-semibold transition-colors ${
                                                                     location.pathname === child.path
-                                                                        ? 'bg-primary-50 text-primary-600'
-                                                                        : 'text-zinc-700 hover:bg-zinc-50 hover:text-primary-500'
+                                                                        ? 'bg-primary-600/10 text-primary-600'
+                                                                        : 'text-zinc-700 hover:bg-primary-600/10 hover:text-primary-600'
                                                                 }`}
                                                             >
                                                                 <span>{child.name}</span>

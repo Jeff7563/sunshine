@@ -12,7 +12,7 @@ type CreditorOption = { supplier_id: string; creditor_name: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; };
 
 import type { Dispatch, SetStateAction } from 'react';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
 export type ImportedFileInfo = {

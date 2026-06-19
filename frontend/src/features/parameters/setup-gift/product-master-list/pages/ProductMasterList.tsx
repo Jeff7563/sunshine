@@ -544,7 +544,7 @@ const ProductMasterList = ({
           </div>
 
           {/* ข้อมูลสต็อกและตั้งค่า */}
-          <div>
+          <div className="mb-6">
             <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลสต็อกและตั้งค่า

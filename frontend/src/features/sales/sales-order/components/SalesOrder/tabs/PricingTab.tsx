@@ -1,6 +1,7 @@
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
 import { InputField } from '@/components/forms';
+import GlobalLookupField from '@/components/forms/LookupField';
 import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 import { TbInfoCircle } from 'react-icons/tb';
@@ -12,6 +13,7 @@ export const PricingTab = ({
   accessories: _accessories, newAcc: _newAcc, setNewAcc: _setNewAcc, addAccessory: _addAccessory, removeAccessory: _removeAccessory, accessoryTotal, giftTotal: _giftTotal, giftVat: _giftVat, nonGiftTotal: _nonGiftTotal, paidOnBehalf: _paidOnBehalf, totalWithGift: _totalWithGift,
   setPricingDetailOpen, paymentItems: _paymentItems, setCashPaymentRowIdx: _setCashPaymentRowIdx, setCashPaymentOpen: _setCashPaymentOpen
 }: any) => {
+  console.log('DEBUG: GlobalLookupField =', GlobalLookupField);
   return (
     <>
       
@@ -54,7 +56,7 @@ export const PricingTab = ({
                     <InputField value={formData.dueDate ?? ''} onChange={(e: any) => setField('dueDate', e.target?.value || e)} />
                   </Field>
                   <Field label="รหัสพนักงานขาย">
-                    <LookupField value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModal('salesperson', true)} />
+                    <GlobalLookupField value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModal('salesperson', true)} />
                   </Field>
                   <Field label="เลขที่ใบปล่อยรถ">
                     <InputField value={formData.releaseDocumentNo ?? ''} onChange={(e: any) => setField('releaseDocumentNo', e.target?.value || e)} />
@@ -69,3 +71,4 @@ export const PricingTab = ({
     </>
   );
 };
+

@@ -8,7 +8,7 @@ import { AuthProvider } from './features/auth';
 import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import ErrorBoundary from './components/ErrorBoundary';
 import AppRoutes from './routes/appRoutes';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from './utils';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from './utils';
 
 function App() {
   useEffect(() => {
@@ -21,13 +21,16 @@ function App() {
      * =========================================================================
      */
     const savedColor = localStorage.getItem('primaryColor');
+    const savedHoverColor = localStorage.getItem('hoverColor');
+    const savedTextColor = localStorage.getItem('primaryTextColor');
     const savedFontFamily = localStorage.getItem('fontFamily');
     const savedFontSize = localStorage.getItem('fontSize');
     const savedFontWeight = localStorage.getItem('fontWeight');
     const savedFavicon = localStorage.getItem('faviconUrl');
     const savedTitle = localStorage.getItem('browserTitle');
 
-    applyTheme(savedColor);
+    applyTheme(savedColor, savedHoverColor);
+    applyTextColor(savedTextColor);
     applyFonts({
       family: savedFontFamily || undefined,
       size: savedFontSize || undefined,

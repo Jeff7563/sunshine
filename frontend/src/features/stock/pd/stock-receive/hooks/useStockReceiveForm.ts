@@ -13,6 +13,11 @@ import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConf
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import { type ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components/data-display';
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 
 const currentYear = new Date().getFullYear();
 
