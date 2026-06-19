@@ -177,6 +177,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         },
                     ]}
                     onRowClick={(record) => onEdit(record)}
+                    isWhiteHeader={true}
                 />
             </div>
             <ScrollToTop />
