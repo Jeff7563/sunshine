@@ -104,6 +104,7 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                         }
                     ]}
                     onRowClick={onRowClick}
+                    isWhiteHeader={true}
                 />
             </div>
         </div>

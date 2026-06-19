@@ -115,15 +115,15 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                     </div>
                 </div>
 
-                <div className="mt-8 p-6 bg-[#0f172a] rounded-3xl text-white flex items-center justify-between shadow-2xl shadow-slate-200 border border-slate-800 group overflow-hidden relative">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-primary-500/20 transition-all" />
+                <div className="mt-8 p-6 bg-white rounded-2xl flex items-center justify-between shadow-sm hover:shadow-md border border-gray-200 group overflow-hidden relative transition-all">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-primary-50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-primary-100 transition-all" />
                     <div className="flex items-center gap-6 relative z-10">
-                        <div className="p-4 bg-slate-800 rounded-2xl text-primary-400 shadow-inner border border-slate-700">
+                        <div className="p-4 bg-primary-50 rounded-2xl text-primary-600 shadow-sm border border-primary-100">
                             <TbTrendingDown size={32} />
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-slate-400 mb-1.5">วิเคราะห์ความคุ้มค่า</p>
-                            <p className="text-lg font-semibold text-white">สต๊อกนิ่ง/เสื่อมสภาพ <span className="text-primary-500 ml-3 text-xl font-bold">฿{inactiveAlerts.reduce((sum, item) => sum + (item.stock * item.sellPrice), 0).toLocaleString()}</span></p>
+                            <p className="text-xs font-semibold text-gray-500 mb-1.5">วิเคราะห์ความคุ้มค่า</p>
+                            <p className="text-lg font-semibold text-gray-800">สต๊อกนิ่ง/เสื่อมสภาพ <span className="text-primary-600 ml-3 text-xl font-bold">฿{inactiveAlerts.reduce((sum, item) => sum + (item.stock * item.sellPrice), 0).toLocaleString()}</span></p>
                         </div>
                     </div>
                     <button
@@ -132,7 +132,7 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                             if (firstItem) onManageItem(firstItem);
                         }}
                         disabled={inactiveAlerts.length === 0}
-                        className={`px-8 py-3.5 rounded-2xl text-sm font-semibold transition-all active:scale-95 relative z-10 shadow-xl ${inactiveAlerts.length > 0 ? 'bg-primary-500 hover:bg-black shadow-primary-900/40' : 'bg-slate-700 text-slate-500 cursor-not-allowed shadow-none'}`}
+                        className={`px-8 py-3.5 rounded-xl text-sm font-semibold transition-all active:scale-95 relative z-10 shadow-sm ${inactiveAlerts.length > 0 ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-primary-200' : 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'}`}
                     >
                         จัดการสินค้า
                     </button>

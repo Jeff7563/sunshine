@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import {
-    TbFileInvoice, TbFileText, TbEdit, TbX, TbArrowBackUp
+    TbFileInvoice, TbFileText, TbEdit, TbX, TbArrowBackUp, TbDownload
 } from 'react-icons/tb';
 import {
     PageHeader, DashboardMainTable, ScrollToTop
@@ -101,10 +101,10 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                             header: "จัดการ",
                             render: (item: any) => (
                                 <div className="flex items-center gap-1">
-                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-primary-500 rounded-lg transition-all" title="แก้ไขรายการ">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-primary-500 hover:bg-primary-50 rounded-lg transition-all" title="แก้ไขรายการ">
                                         <TbEdit size={18} />
                                     </button>
-                                    <button onClick={() => onDelete(item.id)} className="p-2 text-slate-300 hover:text-rose-500 rounded-lg transition-all" title="ลบรายการ">
+                                    <button onClick={() => onDelete(item.id)} className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" title="ลบรายการ">
                                         <TbX size={18} />
                                     </button>
                                 </div>
@@ -113,6 +113,12 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                             width: "80px",
                         },
                     ]}
+                    headerActions={
+                        <button className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95" title="Export Excel">
+                            <TbDownload size={18} /> Export
+                        </button>
+                    }
+                    isWhiteHeader={true}
                 />
             </div>
             <ScrollToTop />
