@@ -65,6 +65,7 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     acc_id: payload.acc_id ?? null,
     ukh_id: payload.ukh_id ?? null,
     dep_id: payload.dep_id ?? null,
+    company_id: payload.company_id ?? null,
     branch_id: payload.branch_id ?? undefined,
     branch_name: payload.branch_name ?? undefined,
     acc_user: payload.acc_user ?? null,
@@ -202,7 +203,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
           username: credentials.username,
           password: credentials.password,
           // ส่ง ID ของบริษัทที่เลือกลงไปให้ Backend ตรวจสอบสิทธิ์
-          web_setting_id: credentials.web_setting_id,
+          company_id: credentials.company_id,
         }),
       },
       'Login failed'

@@ -104,7 +104,7 @@ const Login = () => {
       const result = await login({ 
         username, 
         password,
-        web_setting_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
+        company_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
       });
       if (result.success) {
         if (selectedCompany) {
