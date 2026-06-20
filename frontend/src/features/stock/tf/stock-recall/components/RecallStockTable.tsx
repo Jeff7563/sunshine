@@ -73,14 +73,7 @@ const RecallStockTable = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-100 mb-2">
         <SectionTitle as="h3" className="text-zinc-800 font-semibold text-base uppercase shrink-0 tracking-wider">รายการรถในสต็อก</SectionTitle>
         <div className="flex items-center gap-3 flex-wrap">
-          <button 
-            disabled={isReadOnly}
-            onClick={onSelectDeadStock} 
-            className="px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-600 rounded-lg text-sm font-semibold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-1.5 group/dead disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            <TbClockBolt size={16} /> เลือก Dead Stock
-          </button>
-          <div className="h-6 w-[1px] bg-zinc-200" />
+
           <select value={whFilter} onChange={e => setWhFilter(e.target.value)} className="bg-zinc-50 border border-zinc-200 text-zinc-700 rounded-lg px-3 py-1.5 text-sm font-normal outline-none focus:bg-white focus:border-primary-500 transition-all cursor-pointer min-w-[150px]">
             <option value="all">ทั้งหมดทุกคลัง</option>
             {Array.from(new Set(vehicles.map(v => v.warehouse_id))).map(id => (

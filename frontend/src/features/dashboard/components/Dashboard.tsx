@@ -2,11 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { motorcyclesAPI } from '../../motorcycles/services/motorcyclesApi';
 import { useState, useEffect } from 'react';
-import { FaMotorcycle, FaReceipt, FaBox, FaClock, FaArrowRight, FaGift, FaBell, FaTriangleExclamation } from 'react-icons/fa6';
-import MetricCard from './MetricCard';
 import HeroSection from './HeroSection';
 import BrandValues from './BrandValues';
-import InventorySection from './InventorySection';
 
 
 interface DashboardStats {
@@ -22,16 +19,16 @@ const isProductsApiEnabled = (): boolean => {
 };
 
 const Dashboard = () => {
-  const { account } = useAuth();
-  const navigate = useNavigate();
-  const [stats, setStats] = useState<DashboardStats>({
+  const { account: _account } = useAuth();
+  const _navigate = useNavigate();
+  const [_stats, setStats] = useState<DashboardStats>({
     totalMotorcycles: 0,
     totalSales: 0,
     totalStock: 0,
     totalPremiums: 0,
     pendingOrders: 0,
   });
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchStats();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbReceipt, TbChartBar, TbDownload } from 'react-icons/tb';
+import { TbReceipt, TbChartBar, TbDownload, TbSearch } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 
@@ -52,8 +52,8 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({
                     data={records}
                     searchConfig={{
                         value: search,
-                        onChange: setSearch,
-                        placeholder: 'ค้นหาเลขที่ใบ, ลูกค้า, หรือรายการ'
+                        onChange: (val) => setSearch(val),
+                        placeholder: "ค้นหาเลขที่ใบ, ลูกค้า..."
                     }}
                     dateFilter={{
                         value: dateFilter,
@@ -62,13 +62,11 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({
                     }}
                     onAsk={onAsk}
                     headerActions={
-                        <button
-                            className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
-                            onClick={() => {}}
-                        >
+                        <button className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95" title="Export Excel" onClick={() => {}}>
                             <TbDownload size={18} /> Export
                         </button>
                     }
+                    isWhiteHeader={true}
                     columns={[
                         { header: 'วันที่', key: 'date', width: '120px', className: 'text-slate-700' },
                         { 

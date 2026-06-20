@@ -1,17 +1,18 @@
 /**
  * แบบฟอร์มบันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)
- * ปรับปรุงตามมาตรฐาน FormLayout V4
+ * ปรับปรุงตามมาตรฐาน FormRow + InputNew V4
  */
 import React from 'react';
-import { TbFileInvoice, TbUser, TbCalendar, TbSearch, TbPercentage, TbCash, TbFileText } from 'react-icons/tb';
-import { FormCard, FormSection, FormField } from '@/components/forms/FormLayout';
-import InputField from '@/components/forms/InputField';
-import LookupField from '@/components/forms/LookupField';
+import { TbFileInvoice, TbUser, TbCalendar, TbSearch, TbPercentage, TbCash, TbFileText, TbFolder } from 'react-icons/tb';
+import { SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
+import DatePicker from '@/components/forms/DatePicker';
 import { type ReturnFormType } from '../constants';
+import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface ReturnFormProps {
     form: ReturnFormType;
     setForm: (patch: Partial<ReturnFormType>) => void;
+    vatConfigs?: VatConfigRecord[];
     readOnly?: boolean;
     onLookupBranch: () => void;
     onLookupStaff: () => void;
@@ -22,216 +23,211 @@ interface ReturnFormProps {
 const ReturnForm: React.FC<ReturnFormProps> = ({
     form,
     setForm,
+    vatConfigs,
     readOnly = false,
     onLookupBranch,
     onLookupStaff,
     onLookupCustomer,
     onLookupInvoice,
 }) => {
-    const handleFieldChange = (field: keyof ReturnFormType, value: any) => {
-        setForm({ [field]: value });
-    };
+    const patch = (partial: Partial<ReturnFormType>) => setForm({ ...partial });
 
     return (
-        <FormCard
-            icon={TbFileInvoice}
-            title="รายละเอียดใบกำกับภาษี"
-            subtitle="ระบุข้อมูลสาขา พนักงาน ลูกค้า และรายละเอียดการคำนวณภาษี"
-        >
-            {/* ─── ข้อมูลหลัก ────────────────────────────────────────────────── */}
-            <FormSection title="ข้อมูลพื้นฐาน" showDivider={false} cols={4}>
-                <FormField label="รหัสสาขา" required>
-                    <LookupField
-                        hideLabel
-                        value={form.branchCode}
-                        placeholder="เลือกสาขา..."
-                        onClick={onLookupBranch}
-                        readOnly
-                        customClass="w-full px-4 py-2.5 text-sm font-bold bg-transparent outline-none"
-                    />
-                </FormField>
+        <div className="space-y-10 animate-in fade-in duration-700">
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-10 relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
+                    <TbFileInvoice size={160} />
+                </div>
 
-                <FormField label="รหัสพนักงาน" required>
-                    <LookupField
-                        hideLabel
-                        value={form.staffCode}
-                        onChange={(e) => handleFieldChange('staffCode', e.target.value)}
-                        placeholder="เลือกพนักงาน..."
-                        onClick={onLookupStaff}
-                        readOnly={false}
-                        customClass="w-full px-4 py-2.5 text-sm font-bold bg-transparent outline-none"
-                    />
-                </FormField>
-
-                <FormField label="รหัสลูกค้า" required colSpan={2}>
-                    <div className="flex gap-2">
-                        <div className="w-[30%]">
-                            <LookupField
-                                hideLabel
-                                value={form.customerCode}
-                                placeholder="รหัส"
-                                onClick={onLookupCustomer}
-                                readOnly
-                                customClass="w-full px-4 py-2.5 text-sm font-bold bg-transparent outline-none"
-                            />
-                        </div>
-                        <div className="w-[70%]">
-                            <InputField
-                                readOnly
-                                value={form.customerName}
-                                placeholder="ชื่อ-นามสกุลลูกค้า"
-                                className="font-normal bg-slate-50 border-slate-200"
-                            />
-                        </div>
+                <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
+                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
+                        <TbFileInvoice size={32} />
                     </div>
-                </FormField>
+                    <div>
+                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">รายละเอียดใบกำกับภาษี</SectionTitle>
+                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
+                            Tax Invoice Information & Customer Details (Miscellaneous)
+                        </BodyText>
+                    </div>
+                </div>
 
-                <FormField label="วันที่ใบกำกับ" required>
-                    <InputField
-                        type="date"
-                        value={form.taxInvoiceDate}
-                        onChange={(e) => handleFieldChange('taxInvoiceDate', e.target.value)}
-                        readOnly={readOnly}
-                        className="font-normal"
-                    />
-                </FormField>
-
-                <FormField label="วันเครดิต">
-                    <InputField
-                        type="number"
-                        value={form.creditDays}
-                        onChange={(e) => handleFieldChange('creditDays', parseInt(e.target.value))}
-                        readOnly={readOnly}
-                        className="font-normal"
-                    />
-                </FormField>
-
-                <FormField label="วันครบดิว">
-                    <InputField
-                        type="date"
-                        value={form.dueDate}
-                        onChange={(e) => handleFieldChange('dueDate', e.target.value)}
-                        readOnly={readOnly}
-                        className="font-normal"
-                    />
-                </FormField>
-
-                <FormField label="ระดับการขาย">
-                    <InputField
-                        value={form.salesLevel}
-                        onChange={(e) => handleFieldChange('salesLevel', e.target.value)}
-                        placeholder="L:X"
-                        readOnly={readOnly}
-                        className="font-normal"
-                    />
-                </FormField>
-            </FormSection>
-
-            {/* ─── ข้อมูลภาษีและหมายเหตุ ─────────────────────────────────────── */}
-            <FormSection title="ข้อมูลภาษีและหมายเหตุ" cols={4}>
-                <FormField label="เลขที่ใบกำกับภาษี" required>
-                    <LookupField
-                        hideLabel
-                        value={form.taxInvoiceNo}
-                        onChange={(e) => handleFieldChange('taxInvoiceNo', e.target.value)}
-                        placeholder="INV-XXXXX"
-                        onClick={onLookupInvoice}
-                        readOnly={false}
-                        customClass="w-full px-4 py-2.5 text-sm font-bold bg-transparent outline-none text-primary-600"
-                    />
-                </FormField>
-
-                <FormField label="อัตราภาษี">
-                    <div className="relative">
-                        <InputField
-                            type="number"
-                            value={form.taxRate}
-                            onChange={(e) => handleFieldChange('taxRate', parseFloat(e.target.value))}
-                            readOnly={readOnly}
-                            className="font-normal pr-10"
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
+                    <FormRow label="รหัสสาขา" required>
+                        <InputNew 
+                            hasBtn 
+                            readOnly 
+                            value={form.branchCode} 
+                            onBtnClick={onLookupBranch}
+                            placeholder="เลือกสาขา..."
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
-                    </div>
-                </FormField>
+                    </FormRow>
 
-                <FormField label="ประเภทการชำระ">
-                    <div className="grid grid-cols-2 gap-1 p-1 bg-slate-50 rounded-xl border border-slate-200">
-                        <button
-                            type="button"
-                            onClick={() => handleFieldChange('paymentType', 'cash')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
-                            disabled={readOnly}
-                        >
-                            เงินสด
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleFieldChange('paymentType', 'credit')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
-                            disabled={readOnly}
-                        >
-                            เครดิต
-                        </button>
-                    </div>
-                </FormField>
-
-                <FormField label="ป้อนจำนวนเงินแบบ">
-                    <div className="grid grid-cols-2 gap-1 p-1 bg-slate-50 rounded-xl border border-slate-200">
-                        <button
-                            type="button"
-                            onClick={() => handleFieldChange('vatOption', 'include')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'include' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
-                            disabled={readOnly}
-                        >
-                            รวม VAT
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleFieldChange('vatOption', 'exclude')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
-                            disabled={readOnly}
-                        >
-                            แยก VAT
-                        </button>
-                    </div>
-                </FormField>
-
-                <FormField label="ส่วนลด">
-                    <div className="space-y-2">
-                        <InputField
-                            type="number"
-                            value={form.discount}
-                            onChange={(e) => handleFieldChange('discount', parseFloat(e.target.value))}
+                    <FormRow label="รหัสพนักงาน" required>
+                        <InputNew 
+                            hasBtn 
                             readOnly={readOnly}
-                            className="font-normal"
+                            value={form.staffCode} 
+                            onBtnClick={onLookupStaff}
+                            placeholder="เลือกพนักงาน..."
                         />
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="checkbox"
-                                id="discountItemsInBaht"
-                                checked={form.discountItemsInBaht}
-                                onChange={(e) => handleFieldChange('discountItemsInBaht', e.target.checked)}
-                                className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 transition-all cursor-pointer"
+                    </FormRow>
+
+                    <FormRow label="รหัสลูกค้า" required>
+                        <InputNew 
+                            hasBtn 
+                            readOnly 
+                            value={form.customerCode} 
+                            onBtnClick={onLookupCustomer}
+                            placeholder="ระบุรหัสลูกค้า..."
+                        />
+                    </FormRow>
+
+                    <FormRow label="ชื่อลูกค้า">
+                        <InputNew value={form.customerName} readOnly placeholder="ชื่อลูกค้าจะปรากฏที่นี่..." />
+                    </FormRow>
+
+                    <FormRow label="วันที่ใบกำกับ" required>
+                        <DatePicker value={form.taxInvoiceDate} onChange={val => patch({ taxInvoiceDate: val })} />
+                    </FormRow>
+
+                    <FormRow label="เลขที่ใบกำกับ" required>
+                        <InputNew 
+                            hasBtn 
+                            readOnly={readOnly}
+                            value={form.taxInvoiceNo} 
+                            onBtnClick={onLookupInvoice}
+                            placeholder="INV-XXXXX"
+                            className="text-primary-600 font-black"
+                        />
+                    </FormRow>
+
+                    <FormRow label="วันเครดิต">
+                        <InputNew 
+                            type="number" 
+                            value={form.creditDays} 
+                            onChange={e => patch({ creditDays: parseInt(e.target.value) || 0 })}
+                        />
+                    </FormRow>
+
+                    <FormRow label="วันครบดิว">
+                        <DatePicker value={form.dueDate} onChange={val => patch({ dueDate: val })} />
+                    </FormRow>
+
+                    <FormRow label="ระดับการขาย">
+                        <InputNew 
+                            value={form.salesLevel} 
+                            onChange={e => patch({ salesLevel: e.target.value })} 
+                            placeholder="L:X"
+                        />
+                    </FormRow>
+
+                    <FormRow label="อัตราภาษี (%)">
+                        <div className="flex flex-col gap-3 w-full">
+                            <InputNew 
+                                type="number" 
+                                value={form.taxRate} 
+                                onChange={e => patch({ taxRate: parseFloat(e.target.value) || 0 })}
+                                placeholder="0.00"
+                                className="text-right"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                                {Array.from(new Set([
+                                    ...(vatConfigs && vatConfigs.length > 0 
+                                        ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                        : [7]),
+                                    0, 3, 5, 10
+                                ])).sort((a, b) => a - b).map(v => (
+                                    <button
+                                        key={v}
+                                        type="button"
+                                        onClick={() => patch({ taxRate: v })}
+                                        className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.taxRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                    >
+                                        {v}%
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </FormRow>
+
+                    <FormRow label="ประเภทการชำระ">
+                        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-50 rounded-xl border border-slate-200 w-full">
+                            <button
+                                type="button"
+                                onClick={() => patch({ paymentType: 'cash' })}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                                 disabled={readOnly}
-                            />
-                            <label htmlFor="discountItemsInBaht" className="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
-                                ส่วนลดเป็นบาท
-                            </label>
+                            >
+                                <TbCash size={14} /> เงินสด
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => patch({ paymentType: 'credit' })}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
+                                disabled={readOnly}
+                            >
+                                <TbFileText size={14} /> เครดิต
+                            </button>
                         </div>
-                    </div>
-                </FormField>
+                    </FormRow>
 
-                <FormField label="หมายเหตุ" colSpan={3}>
-                    <InputField
-                        value={form.remark}
-                        onChange={(e) => handleFieldChange('remark', e.target.value)}
-                        placeholder="ระบุหมายเหตุเพิ่มเติม..."
-                        readOnly={readOnly}
-                        className="font-normal"
-                    />
-                </FormField>
-            </FormSection>
-        </FormCard>
+                    <FormRow label="ป้อนจำนวนเงินแบบ">
+                        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-50 rounded-xl border border-slate-200 w-full">
+                            <button
+                                type="button"
+                                onClick={() => patch({ vatOption: 'include' })}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'include' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
+                                disabled={readOnly}
+                            >
+                                รวม VAT
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => patch({ vatOption: 'exclude' })}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
+                                disabled={readOnly}
+                            >
+                                แยก VAT
+                            </button>
+                        </div>
+                    </FormRow>
+
+                    <FormRow label="ส่วนลด">
+                        <div className="flex flex-col gap-3 w-full">
+                            <InputNew 
+                                type="number" 
+                                value={form.discount} 
+                                onChange={e => patch({ discount: parseFloat(e.target.value) || 0 })}
+                                className="text-right text-rose-600"
+                            />
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    id="discountItemsInBaht"
+                                    checked={form.discountItemsInBaht}
+                                    onChange={(e) => patch({ discountItemsInBaht: e.target.checked })}
+                                    className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 transition-all cursor-pointer"
+                                    disabled={readOnly}
+                                />
+                                <label htmlFor="discountItemsInBaht" className="text-[10px] font-black text-gray-400 uppercase tracking-widest cursor-pointer select-none">
+                                    ส่วนลดเป็นบาท
+                                </label>
+                            </div>
+                        </div>
+                    </FormRow>
+
+                    <div className="md:col-span-2">
+                        <FormRow label="หมายเหตุ">
+                            <InputNew 
+                                value={form.remark} 
+                                onChange={e => patch({ remark: e.target.value })} 
+                                placeholder="ระบุหมายเหตุเพิ่มเติม..."
+                            />
+                        </FormRow>
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 };
 

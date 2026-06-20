@@ -60,6 +60,7 @@ export const ContractTableTab: React.FC<ContractTableTabProps> = ({ isLoading = 
       columns={columns}
       data={isLoading ? [] : mockData}
       emptyMessage={isLoading ? "กำลังค้นหาข้อมูล..." : "ไม่พบข้อมูลตารางสัญญา"}
+      isWhiteHeader={true}
     />
   );
 };

@@ -179,11 +179,8 @@ export const ReportPageTemplate = ({
               <div className="space-y-2">
                 <label htmlFor="date_to" className={labelCls}>ถึงวันที่</label>
                 <DatePicker
-                  id="date_to"
-
                   value={filters.date_to}
                   onChange={(val) => setFilters((p) => ({ ...p, date_to: val }))}
-
                 />
               </div>
 

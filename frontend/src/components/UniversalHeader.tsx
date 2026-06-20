@@ -1,5 +1,4 @@
 import { PageTitle } from '@/components';
-import React from 'react';
 
 const UniversalHeader = () => {
     return (

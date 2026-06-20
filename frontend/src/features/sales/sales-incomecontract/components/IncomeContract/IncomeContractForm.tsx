@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbFolder, TbReceipt, TbPrinter, TbSearch, TbX, TbCalendarMonth, TbCalendar, TbFileText, TbCar, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
+import { TbFolder, TbReceipt, TbPrinter, TbSearch, TbX, TbCalendarMonth, TbCalendar, TbFileText, TbCar, TbChevronLeft, TbChevronRight, TbReportMoney, TbCoins } from 'react-icons/tb';
 import { StickyFormHeader } from '@/components/layout';
 import { Button, DatePicker } from '@/components/forms';
 import { DashboardMainTable } from '../../../../stock/components';
@@ -9,6 +9,7 @@ import { FormSection, FormField as Field, InputField, LookupField, LookupModal, 
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 import { MonthYearPicker, THAI_MONTHS, BranchPickerModal } from './IncomeLookupModals';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
+import { LineTabs } from '@/components/navigation/LineTabs';
 
 export const IncomeContractForm = ({
     form, setForm, 
@@ -19,7 +20,8 @@ export const IncomeContractForm = ({
     inquirySearchTerm, setInquirySearchTerm, 
     printModalOpen, setPrintModalOpen,
     filteredInquiryData, 
-    handleSelectContract, handleSave, handleReset, handleInquiry, handleChange
+    handleSelectContract, handleSave, handleReset, handleInquiry, handleChange,
+    activeTab, setActiveTab
 }: any) => {
 
     const totalRevenue = Object.entries(form)
@@ -33,28 +35,16 @@ export const IncomeContractForm = ({
     const formatCurrency = (val: number) => val.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     return (
-        <div className="min-h-screen bg-white pb-20 print:bg-white print:pb-0">
-            <div className="w-full p-6 space-y-8 print:p-0 print:space-y-0">
-                <div className="print:hidden">
-                    <StickyFormHeader
-                        title="บันทึกสรุปรายได้ประจำเดือนรายสัญญา"
-                        icon={TbReceipt}
-                        onBack={() => window.history.back()}
-                        onSave={handleSave}
-                        onNew={handleReset}
-                        onInquiry={handleInquiry}
-                        recorderName={'-'}
-                        recordDate={form.month && form.year ? `${form.month}/${form.year}` : undefined}
-                        docNo={form.contractNo || '--'}
-                        docLabel="Contract No."
-                        saveLabel="บันทึก"
-                    />
-                </div>
-
-                <div className="space-y-8 print:hidden">
-                    <div className="grid gap-6">
-
-                        <FormSection title="ข้อมูลการค้นหา" cols={4}>
+        <div className="animate-in slide-in-from-bottom-4 duration-500 h-full bg-white print:bg-white print:pb-0">
+            <div className="flex flex-col h-full bg-white">
+                <div className="flex-1 min-h-0 p-8 space-y-6 overflow-y-auto print:p-0 print:bg-white print:space-y-0">
+                    {/* Always visible top card for search / general info */}
+                    <div className="space-y-4 pt-4 border-t border-slate-100 first:border-0 first:pt-0 print:hidden">
+                        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                            <TbSearch className="text-slate-500" size={20} />
+                            ข้อมูลการค้นหา / ข้อมูลทั่วไป
+                        </SectionTitle>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                             <Field label="รหัสสาขา" required>
                                 <LookupField
                                     value={form.branch}
@@ -84,9 +74,15 @@ export const IncomeContractForm = ({
                                     placeholder="เลขตัวถัง"
                                 />
                             </Field>
-                        </FormSection>
+                        </div>
+                    </div>
 
-                        <FormSection title="ข้อมูลต้นทุน" cols={4}>
+                    <div className="space-y-4 pt-4 border-t border-slate-100 print:hidden">
+                        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                            <TbReportMoney className="text-slate-500" size={20} />
+                            ข้อมูลต้นทุนสัญญา
+                        </SectionTitle>
+                        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
                             <Field label="ต้นทุนซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.purchaseCost} onChange={(e: any) => handleChange('purchaseCost', e.target.value)} /></Field>
                             <Field label="ต้นทุนค่าดำเนินการในการซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.operationCostCar} onChange={(e: any) => handleChange('operationCostCar', e.target.value)} /></Field>
                             <Field label="ดอกเบี้ยจอดรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.financingCost} onChange={(e: any) => handleChange('financingCost', e.target.value)} /></Field>
@@ -98,13 +94,19 @@ export const IncomeContractForm = ({
                             <Field label="ต้นทุนค่าซ่อม"><InputField hideLabel type="text" inputMode="decimal" value={form.repairCost} onChange={(e: any) => handleChange('repairCost', e.target.value)} /></Field>
                             <Field label="ค่าคอมบุคคลภายนอก"><InputField hideLabel type="text" inputMode="decimal" value={form.externalCommission} onChange={(e: any) => handleChange('externalCommission', e.target.value)} /></Field>
                             <Field label="ค่าใช้จ่ายอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherCost} onChange={(e: any) => handleChange('otherCost', e.target.value)} /></Field>
-                            <div className="md:col-span-1 group rounded-xl bg-white hover:bg-primary-500 border border-gray-200 hover:border-primary-500 p-3 flex flex-col justify-center items-end shadow-sm transition-all duration-300 cursor-default">
-                                <span className="text-xs font-bold text-primary-600 group-hover:text-white transition-colors duration-300 mb-1">รวม (ต้นทุน)</span>
-                                <span className="text-lg font-bold tabular-nums text-primary-600 group-hover:text-white transition-colors duration-300">฿{formatCurrency(totalCost)}</span>
+                            <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-amber-50/70 to-amber-100/30 border border-amber-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
+                                <span className="text-xs font-bold text-amber-700/80 mb-1">รวม (ต้นทุน)</span>
+                                <span className="text-xl font-bold tabular-nums text-amber-800">฿{formatCurrency(totalCost)}</span>
                             </div>
-                        </FormSection>
+                        </div>
+                    </div>
 
-                        <FormSection title="ข้อมูลรายได้" cols={4}>
+                    <div className="space-y-4 pt-4 border-t border-slate-100 print:hidden">
+                        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                            <TbCoins className="text-slate-500" size={20} />
+                            ข้อมูลรายได้สัญญา
+                        </SectionTitle>
+                        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
                             <Field label="รายได้จากการขายรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueSale} onChange={(e: any) => handleChange('revenueSale', e.target.value)} /></Field>
                             <Field label="รายได้จากดอกเบี้ยค่างวด"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueInterest} onChange={(e: any) => handleChange('revenueInterest', e.target.value)} /></Field>
                             <Field label="รายได้จากเบี้ยปรับ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePenalty} onChange={(e: any) => handleChange('revenuePenalty', e.target.value)} /></Field>
@@ -115,20 +117,21 @@ export const IncomeContractForm = ({
                             <Field label="รายได้ส่งเสริมการขายจากบริษัทแม่"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePromotion} onChange={(e: any) => handleChange('revenuePromotion', e.target.value)} /></Field>
                             <Field label="รายได้อื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueOther} onChange={(e: any) => handleChange('revenueOther', e.target.value)} /></Field>
                             
-                            {/* Empty space in the 3rd row (cols 2, 3, 4) is used for these summaries */}
-                            <div className="md:col-span-1 group rounded-xl bg-white hover:bg-primary-500 border border-gray-200 hover:border-primary-500 p-3 flex flex-col justify-center items-end shadow-sm transition-all duration-300 cursor-default">
-                                <span className="text-xs font-bold text-primary-600 group-hover:text-white transition-colors duration-300 mb-1">รวม (รายได้)</span>
-                                <span className="text-lg font-bold tabular-nums text-primary-600 group-hover:text-white transition-colors duration-300">฿{formatCurrency(totalRevenue)}</span>
+                            <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-emerald-50/70 to-emerald-100/30 border border-emerald-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
+                                <span className="text-xs font-bold text-emerald-700/80 mb-1">รวม (รายได้)</span>
+                                <span className="text-xl font-bold tabular-nums text-emerald-800">฿{formatCurrency(totalRevenue)}</span>
                             </div>
                             
-                            <div className="md:col-span-2 group rounded-xl bg-white hover:bg-primary-500 border border-gray-200 hover:border-primary-500 shadow-sm hover:shadow-primary-500/20 transition-all duration-300 flex flex-col justify-center items-end p-3 cursor-default">
-                                <span className="text-xs font-bold text-primary-600 group-hover:text-white transition-colors duration-300 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
-                                <span className="text-2xl font-black tabular-nums tracking-tight text-primary-600 group-hover:text-white transition-colors duration-300">
+                            <div className="md:col-span-2 group rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 border border-primary-600 p-4 flex flex-col justify-center items-end shadow-lg hover:shadow-primary-500/20 hover:scale-[1.01] transition-all duration-300">
+                                <span className="text-xs font-bold text-white/90 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
+                                <span className="text-2xl font-black tabular-nums tracking-tight text-white">
                                     ฿{formatCurrency(totalRevenue - totalCost)}
                                 </span>
                             </div>
-                        </FormSection>
+                        </div>
                     </div>
+                </div>
+            </div>
 
             {printModalOpen && createPortal(
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 font-sans animate-in fade-in duration-200 print:static print:p-0 print:m-0 print:block">
@@ -237,7 +240,7 @@ export const IncomeContractForm = ({
                     { key: 'customerName', label: 'ชื่อลูกค้า' },
                 ]}
                 data={MOCK_CONTRACTS}
-                onSelect={(row) => handleSelectContract(row.contractNo)}
+                onSelect={(row) => handleSelectContract(row)}
             />
             <LookupModal
                 open={inquiryOpen}
@@ -256,9 +259,6 @@ export const IncomeContractForm = ({
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
             />
-                </div>
-            </div>
         </div>
-    
     );
 };

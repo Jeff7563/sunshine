@@ -352,7 +352,7 @@ const PaymentTypeSetup = () => {
                 });
               }}
               lookupColumns={paymentCodeLookupColumns}
-              lookupData={PAYMENT_CODE_LOOKUP_DATA}
+              lookupData={(PAYMENT_CODE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกรหัสการชำระเงิน"
               required
             />
@@ -406,7 +406,7 @@ const PaymentTypeSetup = () => {
                 });
               }}
               lookupColumns={receivingAccountLookupColumns}
-              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกบัญชีรับเงิน (Inbound)"
             />
             <LookupInput
@@ -431,7 +431,7 @@ const PaymentTypeSetup = () => {
                 });
               }}
               lookupColumns={paymentAccountLookupColumns}
-              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกบัญชีจ่ายเงิน (Outbound)"
             />
           </div>

@@ -6,12 +6,12 @@
  * 3. ตารางรายการสินค้าทั้งหมดพร้อมระบบค้นหาและกรองข้อมูล
  */
 import React from 'react';
-import { TbBox } from 'react-icons/tb';
+import { TbBox, TbRefresh } from 'react-icons/tb';
 import GiftSpareSummaryCards from './GiftSpareSummaryCards';
 import StockAlerts from '../../stock/StockAlerts';
 import StockTable from '../../stock/StockTable';
 import { GiftStockItem } from '../../stock/constants';
-import { PageHeader, SectionTitle } from '@/components';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];
@@ -49,21 +49,40 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     onManageItem
 }) => {
     return (
-        <div className="flex flex-col gap-10">
-            <PageHeader
-                icon={TbBox}
-                title="จัดการสต็อกของแถม + อะไหล่"
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'แดชบอร์ดจัดการสต็อก', active: true }
-                ]}
-            />
+        <div className="flex flex-col gap-4 px-4 sm:px-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            {/* 1. Header & Summary Cards */}
+            <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
+                    <div>
+                        <SectionTitle as="h1" className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
+                            <BodyText as="span" className="p-1.5 bg-primary-100 text-primary-600 rounded-lg">
+                                <TbBox size={22} />
+                            </BodyText>
+                            แดชบอร์ดจัดการสต็อกพรีเมียม / อะไหล่
+                        </SectionTitle>
+                        <BodyText as="p" className="text-sm font-medium text-slate-500 mt-1">
+                            ตรวจสอบสถานะสต็อกและรายการแจ้งเตือนของสินค้าพรีเมียมและอะไหล่ได้ในหน้าเดียว
+                        </BodyText>
+                    </div>
+                    <div className="flex items-center">
+                        <button
+                            type="button"
+                            onClick={() => window.location.reload()}
+                            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+                        >
+                            <TbRefresh className="h-4 w-4" />
+                            รีเฟรชข้อมูล
+                        </button>
+                    </div>
+                </div>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <GiftSpareSummaryCards items={items} />
-            </section>
+                <div className="mt-2">
+                    <GiftSpareSummaryCards items={items} />
+                </div>
+            </div>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
+            {/* 2. Main Table & Alerts */}
+            <div className="flex flex-col gap-3">
                 <StockAlerts
                     items={items}
                     pageSize={alertPageSize}
@@ -72,13 +91,7 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
                     onManageItem={onManageItem}
                     getDaysSince={getDaysSince}
                 />
-            </section>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
-                <div className="flex items-center gap-3 px-2 mb-4">
-                    <div className="w-1.5 h-5 bg-primary-600 rounded-full" />
-                    <SectionTitle className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</SectionTitle>
-                </div>
                 <StockTable
                     data={filteredItems}
                     pageSize={pageSize}
@@ -91,7 +104,7 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
                     onStatusChange={onStatusChange}
                     getDaysSince={getDaysSince}
                 />
-            </section>
+            </div>
 
             <div className="pb-10" />
         </div>

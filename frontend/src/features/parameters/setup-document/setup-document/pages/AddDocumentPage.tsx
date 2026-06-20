@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { FilterPanel } from "@/components/dashboard/FilterPanel";
 import { TbFolder, TbFileText } from "react-icons/tb";
 import { LineTabs, TabItem } from "../../../../../components/navigation/LineTabs";
 import PageHeader from "../../../../../components/layout/PageHeader";
@@ -83,10 +84,60 @@ const INITIAL_DOCUMENTS: Document[] = [
     description: "เอกสารสำหรับออกใบสั่งซื้อสินค้า",
     is_active: true,
   },
+  {
+    document_id: 4,
+    category_id: 3,
+    document_name: "รับรถเข้าสต็อก",
+    document_code: "SR",
+    description: "เอกสารรับรถเข้าสต็อก",
+    is_active: true,
+  },
+  {
+    document_id: 5,
+    category_id: 3,
+    document_name: "โอนย้ายรถ",
+    document_code: "TRF",
+    description: "เอกสารโอนย้ายรถระหว่างสาขา",
+    is_active: true,
+  },
+  {
+    document_id: 6,
+    category_id: 3,
+    document_name: "ย้ายคลังสินค้า",
+    document_code: "TRW",
+    description: "เอกสารย้ายคลังสินค้าภายในสาขา",
+    is_active: true,
+  },
+  {
+    document_id: 7,
+    category_id: 3,
+    document_name: "ส่งซ่อมรถ",
+    document_code: "JOB",
+    description: "เอกสารส่งรถซ่อมหรือปรับปรุงสภาพ",
+    is_active: true,
+  },
+  {
+    document_id: 8,
+    category_id: 3,
+    document_name: "ขอคืนรถ",
+    document_code: "RCL",
+    description: "เอกสารขอคืนรถให้สำนักงานใหญ่",
+    is_active: true,
+  },
+  {
+    document_id: 9,
+    category_id: 3,
+    document_name: "บันทึกต้นทุน",
+    document_code: "CST",
+    description: "เอกสารบันทึกต้นทุนหรือค่าใช้จ่ายตัวรถ",
+    is_active: true,
+  },
 ];
 
 // Document Category Form Component
 const DocumentCategoryForm = () => {
+  const [filters, setFilters] = useState<any>({ search: '' });
+
   const {
     editingId,
     searchTerm,
@@ -120,7 +171,17 @@ const DocumentCategoryForm = () => {
     },
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบหมวดหมู่เอกสารนี้?",
     entityLabel: "หมวดหมู่เอกสาร",
+    storageKey: "SETUP_DOCUMENT_CATEGORY",
+    extraFilter: (items) => {
+      if (!filters.status || filters.status === 'all') return items;
+      return items.filter(i => (filters.status === 'active' ? i.is_active : !i.is_active));
+    }
   });
+
+  // Update searchTerm when filters change
+  useEffect(() => {
+    setSearchTerm(filters.search || '');
+  }, [filters.search]);
 
   const columns: ColumnDefinition<DocumentCategory>[] = [
     {
@@ -205,6 +266,21 @@ const DocumentCategoryForm = () => {
          formData={formData}/>
       </FormSection>
 
+      {/* Filter Panel แทน SearchFilter */}
+      <FilterPanel
+        filters={filters}
+        onChange={(changes) => setFilters((p: any) => ({ ...p, ...changes }))}
+        onReset={() => setFilters({ search: '' })}
+        hideSource
+        hideOpenForSale
+        hideVehicleCondition
+        hideVehicleType
+        hideBranch
+        hideDate
+        hideDocumentType
+        searchPlaceholder="ค้นหา ชื่อหมวดหมู่เอกสาร..."
+      />
+
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
         subtitle="ตั้งค่าหมวดหมู่เอกสาร"
@@ -216,11 +292,6 @@ const DocumentCategoryForm = () => {
         }
         headerActions={
           <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา ชื่อหมวดหมู่เอกสาร..."
-            />
             {editingId !== null && (
               <SetupAddButton onClick={resetForm} label="เพิ่มหมวดหมู่เอกสารใหม่" />
             )}
@@ -240,11 +311,24 @@ const DocumentCategoryForm = () => {
 };
 
 // Document Form Component
-const DocumentForm = ({
-  categories,
-}: {
-  categories: DocumentCategory[];
-}) => {
+const DocumentForm = () => {
+  const [categories, setCategories] = useState<DocumentCategory[]>(() => {
+    const stored = localStorage.getItem("SETUP_DOCUMENT_CATEGORY");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored) as DocumentCategory[];
+        const storedIds = new Set(parsed.map((c) => c.category_id));
+        const missing = INITIAL_CATEGORIES.filter((c) => !storedIds.has(c.category_id));
+        return [...parsed, ...missing];
+      } catch (e) {
+        console.error("Failed to parse SETUP_DOCUMENT_CATEGORY");
+      }
+    }
+    return INITIAL_CATEGORIES;
+  });
+
+  const [filters, setFilters] = useState<any>({ search: '' });
+
   const categoryOptions = categories.map((cat) => ({
     value: String(cat.category_id),
     label: cat.category_name,
@@ -289,7 +373,26 @@ const DocumentForm = ({
     },
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบเอกสารนี้?",
     entityLabel: "เอกสาร",
+    storageKey: "SETUP_DOCUMENT_ITEM",
+    extraFilter: (items) => {
+      let filtered = items;
+      if (filters.status && filters.status !== 'all') {
+        filtered = filtered.filter(i => (filters.status === 'active' ? i.is_active : !i.is_active));
+      }
+      if (filters.documentType && filters.documentType !== 'all') {
+        const catId = categories.find(c => c.category_name === filters.documentType)?.category_id;
+        if (catId) {
+          filtered = filtered.filter(i => i.category_id === catId);
+        }
+      }
+      return filtered;
+    }
   });
+
+  // Update searchTerm when filters change
+  useEffect(() => {
+    setSearchTerm(filters.search || '');
+  }, [filters.search]);
 
   const getCategoryName = (categoryId: number): string => {
     return categories.find((cat) => cat.category_id === categoryId)
@@ -403,6 +506,22 @@ const DocumentForm = ({
          formData={formData}/>
       </FormSection>
 
+      {/* Filter Panel แทน SearchFilter */}
+      <FilterPanel
+        filters={filters}
+        onChange={(changes) => setFilters((p: any) => ({ ...p, ...changes }))}
+        onReset={() => setFilters({ search: '' })}
+        hideSource
+        hideOpenForSale
+        hideVehicleCondition
+        hideVehicleType
+        hideBranch
+        hideDate
+        documentTypeLabel="หมวดหมู่เอกสาร"
+        customDocumentOptions={categories.map(c => c.category_name)}
+        searchPlaceholder="ค้นหา ชื่อเอกสาร, รหัสเอกสาร..."
+      />
+
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
         subtitle="ตั้งค่าเอกสาร"
@@ -414,11 +533,6 @@ const DocumentForm = ({
         }
         headerActions={
           <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา ชื่อเอกสาร, รหัสเอกสาร..."
-            />
             {editingId !== null && (
               <SetupAddButton onClick={resetForm} label="เพิ่มเอกสารใหม่" />
             )}
@@ -442,9 +556,6 @@ const AddDocumentPage = () => {
   const [activeTab, setActiveTab] = useState<"category" | "document">(
     "category"
   );
-
-  // Get categories for the document form
-  const [categories] = useState<DocumentCategory[]>(INITIAL_CATEGORIES);
 
   const tabs: TabItem[] = [
     {
@@ -484,7 +595,7 @@ const AddDocumentPage = () => {
         {activeTab === "category" ? (
           <DocumentCategoryForm />
         ) : (
-          <DocumentForm categories={categories} />
+          <DocumentForm />
         )}
       </div>
     </div>

@@ -4,16 +4,20 @@ import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import type { BranchItem, MasterVehicle } from '@/features/stock/types';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConfirmAlert.tsx';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import { type ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components/data-display';
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 
 const currentYear = new Date().getFullYear();
 
@@ -56,9 +60,14 @@ export type ReceiveFormErrors = {
 
 export const useStockReceiveForm = () => {
   const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
-  const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
-  const { brands, models, colors } = useSetupProduct();
+  
+  // Phase 1: Parameter Master Data Integration
+  const { data: branches = [] } = useOgBranch();
+  const { data: warehouses = [] } = useStWarehouses();
+  const { data: brands = [] } = usePdProductBrand();
+  const { data: models = [] } = usePdProductModel();
+  const { data: colors = [] } = usePdProductColor();
+  
   const { account } = useAuth();
   
   const userName = account 
@@ -71,6 +80,7 @@ export const useStockReceiveForm = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
   const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
     mode: 'range',
@@ -117,21 +127,18 @@ export const useStockReceiveForm = () => {
   }, [isFormOpen, refreshMasterVehicles]);
 
   // Logic: Auto Generate Receive ID if empty
+  const { generateDocumentNumber } = useDocumentGenerator();
+
   useEffect(() => {
-    if (isFormOpen && !editingId && !formData.receive_id) {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const yyyy = String(now.getFullYear());
-      const prefix = `REC-${dd}${mm}${yyyy}-`;
-      const newId = `${prefix}${String(items.length + 1).padStart(4, '0')}`;
+    if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
+      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
+      const branchInfo = branches.find(b => b.id === defaultBranchId);
+      const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
+      const newId = generateDocumentNumber('SR', branchCode);
       
-      // Update only if it's empty or the branch/month changed (ensures running number can update)
-      if (!formData.receive_id?.startsWith(newId.substring(0, newId.length - 5))) {
-        setFormData(prev => ({ ...prev, receive_id: newId }));
-      }
+      setFormData(prev => ({ ...prev, receive_id: newId, branch_id: defaultBranchId || 0 }));
     }
-  }, [isFormOpen, editingId, formData.receive_id, items]);
+  }, [isFormOpen, editingId, formData.receive_id, isTransactionActive, formData.branch_id, branches, generateDocumentNumber]);
 
   // === Effects ===
   useEffect(() => {
@@ -392,6 +399,7 @@ export const useStockReceiveForm = () => {
   const resetForm = () => {
     setFormData({ ...emptyReceiveForm, created_by: userName });
     setOriginalData(null);
+    setIsTransactionActive(false);
     setVehicleList([]);
     setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
@@ -424,6 +432,7 @@ export const useStockReceiveForm = () => {
     setOriginalData(item);
     setReceiveErrors({});
     setIsFormOpen(true);
+    setIsTransactionActive(true);
     setActiveTab('receive');
     setTimeout(() => document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
   };
@@ -469,7 +478,7 @@ export const useStockReceiveForm = () => {
       return;
     }
 
-    const branchName = branches.find(b => b.id === formData.branch_id)?.branch_name || '-';
+    const branchName = branches.find(b => b.id === formData.branch_id)?.og_branch_name || '-';
     const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
     
     const headerFields: ConfirmHeaderField[] = [
@@ -867,7 +876,7 @@ export const useStockReceiveForm = () => {
         ...v,
         receive_id: formData.receive_id,
         receive_date: formData.receive_date,
-        branch_name: branches.find(b => b.id === formData.branch_id)?.branch_name || '',
+        branch_name: branches.find(b => b.id === formData.branch_id)?.og_branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);
@@ -949,6 +958,7 @@ export const useStockReceiveForm = () => {
     resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave,
     handleImportExcel, handleCancelImport, handleExportExcel,
     handleChassisBlur, handleEngineBlur,
-    validateForm, onAddVehicle, fetchItems
+    validateForm, onAddVehicle, fetchItems,
+    isTransactionActive, setIsTransactionActive
   };
 };

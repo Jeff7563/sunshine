@@ -1,68 +1,54 @@
-import React, { useState } from 'react';
-import { TbClipboardCheck } from 'react-icons/tb';
-import { StickyFormHeader } from '@/components/layout';
-import { LineTabs } from '@/components/navigation';
+import React from 'react';
+import { TbClipboardCheck, TbMapPin, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck, TbPlus, TbX } from 'react-icons/tb';
+import { StickyFormHeader, StepFormLayout } from '@/components';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { Alert } from '@/utils/sweetalert';
+
 import { FinancialTab } from '../components/tabs/FinancialTab';
 import { FeesAndInsuranceTab } from '../components/tabs/FeesAndInsuranceTab';
 import { ProductDetailsTab } from '../components/tabs/ProductDetailsTab';
 import { AccessoriesTab } from '../components/tabs/AccessoriesTab';
 import { AttachmentsTab } from '../components/tabs/AttachmentsTab';
 import { TopSection } from '../components/TopSection';
-import { LookupModal, Button } from '@/components/forms';
+import { LookupModal } from '@/components/forms';
+
+import { useCashSalesForm } from '../hooks/useCashSalesForm';
 
 export default function CashSalesForm({ setViewMode }: { setViewMode?: (mode: string) => void }) {
-  const [activeTab, setActiveTab] = useState('financial');
-  const [modalOpen, setModalOpen] = useState<{ field: string; open: boolean }>({ field: '', open: false });
+  const formStateFull = useCashSalesForm();
+  const { 
+    isTransactionActive, editingId, formData, handleNew, handleSave, 
+    activeTab, setActiveTab, setField, modalOpen, setModalOpen, handleSetModalOpen 
+  } = formStateFull;
 
-  const [formData, setFormData] = useState<any>({
-    cashPriceBeforeTax: '',
-    cashPriceTax: '',
-    cashPriceTotal: '',
-    discountAmount: '',
-    discountApprovalNo: '',
-    approverName: '',
-    reservationNo: '',
-    tradeInCarNo: '',
-    
-    actPaymentType: '',
-    actFee: '',
-    insurancePaymentType: '',
-    insuranceYears: 1,
-    insuranceFee: '',
-    netPayable: '',
-    deliveryFee: '',
-    
-    chassisNo: '',
-    engineNo: '',
-    brand: '',
-    model: '',
-    variant: '',
-    color: '',
-    cc: '',
-    condition: '',
-    grade: '',
-    
-    accessories: [],
-    attachments: {}
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isTransactionActive || Boolean(editingId),
+    onConfirmLeave: () => {
+      formStateFull.setIsTransactionActive(false);
+      formStateFull.resetForm();
+    },
+    backUrl: '/sales/cash/dashboard'
   });
-
-  const setField = (key: string, value: any) => {
-    setFormData((prev: any) => ({ ...prev, [key]: value }));
-  };
 
   const formState = { formData, setField };
 
   const tabs = [
-    { id: 'financial', label: 'ข้อมูลการเงินและการชำระเงิน' },
-    { id: 'fees', label: 'ค่าใช้จ่ายและประกันภัย' },
-    { id: 'product', label: 'รายละเอียดสินค้า' },
-    { id: 'accessories', label: 'ของแถม' },
-    { id: 'attachments', label: 'เอกสารแนบ' },
+    { id: 'financial', label: 'ข้อมูลการเงินและการชำระเงิน', icon: TbFileInvoice },
+    { id: 'fees', label: 'ค่าใช้จ่ายและประกันภัย', icon: TbShieldCheck },
+    { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
+    { id: 'accessories', label: 'ของแถม', icon: TbGift },
+    { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
   ];
 
-  const handleSetModalOpen = (field: string, open: boolean) => {
-    setModalOpen({ field, open });
-  };
+  const stepItems = tabs.map(t => ({
+    id: t.id,
+    title: t.label,
+    subtitle: '',
+    isActive: activeTab === t.id,
+    onClick: () => setActiveTab(t.id as any)
+  }));
+
+  const CurrentIcon = tabs.find(t => t.id === activeTab)?.icon || TbClipboardCheck;
 
   const renderActiveTab = () => {
     switch (activeTab) {
@@ -82,54 +68,65 @@ export default function CashSalesForm({ setViewMode }: { setViewMode?: (mode: st
   };
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
-      <div className="flex flex-col h-full bg-white">
+    <StepFormLayout
+      header={
         <StickyFormHeader
-          title="บันทึกขายสด"
+          title="บันทึกใบคำขอซื้อสด"
           icon={TbClipboardCheck}
-          onBack={() => setViewMode ? setViewMode('dashboard') : window.history.back()}
-          topOffset="top-0"
-          extraActions={
-            <div className="flex gap-2 items-center">
-              <Button variant="outline" className="bg-gray-100 hover:bg-gray-200 border-transparent text-gray-700">
-                ยกเลิก
-              </Button>
-              <Button 
-                variant="primary" 
-                className="shadow-primary-500/20"
-                onClick={() => alert('บันทึกข้อมูลเรียบร้อย!')}
-              >
-                บันทึกข้อมูล
-              </Button>
+          onBack={handleGoBack}
+          onSave={handleSave}
+          onNew={handleNew}
+          isNew={!editingId}
+          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
+          saveLabel="บันทึกข้อมูล"
+          docNo={formData.reservationNo || '--'}
+          docLabel="เลขที่คำขอ"
+          recorderName={formData.customerName || '-'}
+          recordDate={'-'}
+          leftActions={null}
+        />
+      }
+      steps={stepItems}
+      tools={null}
+    >
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        {(!isTransactionActive && !editingId) && (
+           <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
+           />
+        )}
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-800">
+            <CurrentIcon className="text-primary-500 w-6 h-6" /> 
+            <h2 className="text-lg font-bold">{tabs.find(t => t.id === activeTab)?.label}</h2>
+          </div>
+          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
+            {editingId ? `Edit / ${formData.reservationNo}` : 'New Record'}
+          </span>
+        </div>
+
+        <div className="p-6">
+          <div className="flex flex-col space-y-6">
+            <TopSection formState={formState} readOnly={false} />
+
+            <div className="space-y-4">
+              {renderActiveTab()}
             </div>
-          }
-        />
-
-        <TopSection formState={formState} readOnly={false} />
-
-        <div className="mt-4 px-8 border-b border-gray-200 shrink-0">
-          <LineTabs
-            className="!static !top-0"
-            tabs={tabs}
-            activeTab={activeTab}
-            onChange={(id) => setActiveTab(id)}
-          />
+          </div>
         </div>
-
-        <div className="flex-1 min-h-0 p-8 space-y-4 bg-gray-50/30 overflow-y-auto">
-          {renderActiveTab()}
-        </div>
-        
-        <LookupModal
-          open={modalOpen.open}
-          title={`ค้นหา ${modalOpen.field}`}
-          columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-          data={[]}
-          onSelect={(row: any) => setField(modalOpen.field, row.name || row.code)}
-          onClose={() => setModalOpen({ field: '', open: false })}
-          lazy={false}
-        />
       </div>
-    </div>
+      
+      <LookupModal
+        open={modalOpen.open}
+        title={`ค้นหา ${modalOpen.field}`}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onSelect={(row: any) => setField(modalOpen.field, row.name || row.code)}
+        onClose={() => setModalOpen({ field: '', open: false })}
+        lazy={false}
+      />
+    </StepFormLayout>
   );
 }

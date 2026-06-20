@@ -62,7 +62,7 @@ const AuditFunanceReport = () => {
       tableTitle="รายงานผล"
       processedData={processedData}
       columns={columns}
-      onProcess={(filters) => {
+      onProcess={(_filters) => {
         // Note: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}

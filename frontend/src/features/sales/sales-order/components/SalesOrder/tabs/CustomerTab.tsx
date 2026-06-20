@@ -1,19 +1,15 @@
 import DatePicker from "@/components/forms/DatePicker";
-import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
 import { LookupField } from '../../../../../stock/components';
 import { InputField } from '@/components/forms';
-import { TbUser, TbCar, TbInfoCircle, TbTool } from 'react-icons/tb';
-import { FaPlus, FaTrash } from 'react-icons/fa6';
-import { SectionTitle } from '@/components/data-display/Typography';
-import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
+import { TbUser, TbCar } from 'react-icons/tb';
 
 export const CustomerTab = ({
   formData, setField, activeBranches, setModal, hasCustomer,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
-  accessories, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
+  accessories: _accessories, newAcc: _newAcc, setNewAcc: _setNewAcc, addAccessory: _addAccessory, removeAccessory: _removeAccessory, accessoryTotal: _accessoryTotal, giftTotal: _giftTotal, giftVat: _giftVat, nonGiftTotal: _nonGiftTotal, paidOnBehalf: _paidOnBehalf, totalWithGift: _totalWithGift,
+  setPricingDetailOpen: _setPricingDetailOpen, paymentItems: _paymentItems, setCashPaymentRowIdx: _setCashPaymentRowIdx, setCashPaymentOpen: _setCashPaymentOpen, onNewCustomerClick
 }: any) => {
   return (
     <>
@@ -24,7 +20,7 @@ export const CustomerTab = ({
                 {/* ── หมวด 1: ข้อมูลเอกสาร ── */}
                 <FormSection title="ข้อมูลเอกสาร" showDivider={false}>
                   <Field label="ทำสัญญาขายที่สาขา">
-                    <LookupField value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModal('branch', true)} />
+                    <LookupField value={activeBranches.find((b: any) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModal('branch', true)} />
                   </Field>
                   <Field label="วันทำสัญญา" required>
                     <DatePicker   value={formData.contractDate ?? ''} onChange={(val) => setField('contractDate', val)} />
@@ -50,7 +46,7 @@ export const CustomerTab = ({
                     labelRight={
                       <button
                         type="button"
-                        onClick={() => navigate('/parameters/setup-sell/customer-profile')}
+                        onClick={onNewCustomerClick || (() => navigate('/parameters/setup-sell/customer-profile'))}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-green-200 bg-green-50 text-green-600 text-[10px] font-semibold hover:bg-green-100 transition-colors"
                       >
                         <TbUser className="w-3 h-3" />

@@ -12,7 +12,6 @@ interface DatePickerProps {
   disabled?: boolean;
   viewMode?: 'date' | 'monthYear';
   yearMode?: 'be' | 'ce'; // 'be' = พ.ศ. (add 543), 'ce' = ค.ศ. (no conversion)
-  placeholder?: string;
 }
 
 const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be', placeholder }: DatePickerProps) => {
@@ -177,7 +176,7 @@ const formatDisplayDate = (dateStr: string) => {
   return (
     <div className="flex flex-col gap-1.5 w-full relative" ref={containerRef}>
       {/* Label */}
-      {label && (<BodyText as="label" className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
+      {label && (<BodyText as="label" className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </BodyText>)}
@@ -188,10 +187,10 @@ const formatDisplayDate = (dateStr: string) => {
           if (!disabled) setIsOpen(!isOpen);
         }}
         className={`flex items-center gap-3 w-full bg-white border ${isOpen ? 'border-primary-500 ring-4 ring-primary-500/10' : 'border-slate-200'
-          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 py-2.5 shadow-sm transition-all select-none text-sm font-normal text-slate-700 outline-none focus:border-primary-500`}
+          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 py-2.5 shadow-sm transition-all select-none text-xs font-normal text-slate-700 outline-none focus:border-primary-500`}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-primary-500' : 'text-gray-400'}`} />
-        <span className={`text-sm font-normal ${value ? 'text-slate-700' : 'text-slate-400'}`}>
+        <span className={`text-xs font-normal ${value ? 'text-slate-700' : 'text-slate-400'}`}>
           {formatDisplayDate(value)}
         </span>
       </div>

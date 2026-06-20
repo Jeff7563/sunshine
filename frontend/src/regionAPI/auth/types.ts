@@ -75,6 +75,7 @@ export interface Account {
   email?: string;
   group_com_id_acc?: number;
   branch_id?: number;
+  branch_code?: string;
   branch_name?: string;
   position_id?: number;
   id_card?: string;
@@ -143,6 +144,7 @@ export interface BackendProfileResponse {
   dep_id?: number | null;
   company_id?: number | null;
   branch_id?: number | null;
+  branch_code?: string | null;
   branch_name?: string | null;
   acc_user?: string | null;
   acc_fname?: string | null;

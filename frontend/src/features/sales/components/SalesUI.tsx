@@ -119,36 +119,36 @@ export const CollapsibleSection = ({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+    <div className="border border-zinc-200/60 rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-50/30 to-white shadow-sm hover:shadow transition-all duration-300">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50/70 transition-colors group"
+        className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-zinc-50/50 transition-colors group border-b border-zinc-100/60 bg-zinc-50/30"
       >
-        <div className="flex items-center gap-3">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-500 group-hover:bg-gray-200 transition-colors text-sm">
+        <div className="flex items-center gap-3.5">
+          <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-primary-50 to-primary-100/80 text-primary-600 border border-primary-200/40 shadow-inner text-sm font-semibold transition-transform group-hover:scale-105 duration-200">
             {icon}
           </span>
           <div>
-            <p className="text-sm font-bold text-gray-800">{title}</p>
-            {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+            <p className="text-sm font-extrabold text-zinc-800 tracking-tight">{title}</p>
+            {subtitle && <p className="text-[11px] font-medium text-zinc-400 mt-0.5 leading-none">{subtitle}</p>}
           </div>
           {badge && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-primary-100 text-primary-600 text-xs font-bold border border-primary-200">
+            <span className="ml-1.5 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-600 text-[10px] font-black border border-primary-200/50 shadow-sm">
               {badge}
             </span>
           )}
         </div>
         <FaChevronDown
-          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''
+          className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-300 group-hover:text-zinc-600 ${open ? 'rotate-180' : ''
             }`}
         />
       </button>
       <div
-        className={`transition-all duration-200 ease-in-out ${open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'
+        className={`transition-all duration-300 ease-in-out ${open ? 'opacity-100 max-h-[5000px]' : 'max-h-0 overflow-hidden opacity-0'
           }`}
       >
-        <div className="border-t border-gray-100 px-5 py-5">{children}</div>
+        <div className="px-6 py-6 bg-white/60 backdrop-blur-sm">{children}</div>
       </div>
     </div>
   );

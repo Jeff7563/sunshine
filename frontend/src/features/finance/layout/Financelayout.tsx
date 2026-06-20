@@ -6,9 +6,6 @@ import {
   TbFileReport,
   TbArrowsShuffle,
   TbSettings,
-  TbReceiptRefund,
-  TbCreditCard,
-  TbReportMoney,
 } from 'react-icons/tb';
 
 import SubNavbar, { SubNavbarItem } from '@/components/navigation/SubNavbar';

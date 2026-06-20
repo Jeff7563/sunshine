@@ -290,7 +290,7 @@ const DocumentAttachmentPage = () => {
                   }));
                 }}
                 lookupColumns={documentLookupColumns}
-                lookupData={DOCUMENT_LOOKUP_DATA}
+                lookupData={(DOCUMENT_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
                 lookupTitle="เลือกรหัสเอกสาร"
                 displayValue={getDocumentDisplay(formData.document_code, items)}
                 required

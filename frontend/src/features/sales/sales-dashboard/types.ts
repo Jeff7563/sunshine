@@ -18,6 +18,11 @@ export interface SalesDashboardCase {
   status: SalesStatus;
 }
 
+export interface NumericFilterValue {
+  operator: 'gt' | 'lt' | 'eq';
+  value: number;
+}
+
 export interface SalesDashboardFilters {
   searchTerm: string;
   dateFrom: string;
@@ -29,4 +34,5 @@ export interface SalesDashboardFilters {
   source: SalesSource | 'all';
   status: SalesStatus | 'all';
   openForSale: 'all' | 'opened' | 'not-opened';
+  numericFilters?: Record<string, NumericFilterValue>;
 }

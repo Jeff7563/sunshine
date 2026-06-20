@@ -6,13 +6,16 @@ import React from 'react';
 import {
     TbArrowBackUp, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit, TbSearch
 } from 'react-icons/tb';
-import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable, FormRow } from '@/features/premiums/components';
+import { PageTitle, SectionTitle, BodyText, DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
+import { StickyFormHeader, StepFormLayout } from '@/components/layout';
 import InputField from '@/components/forms/InputField';
 import { SALES_LEVELS, RETURN_REASONS } from './constants';
+import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface ReturnExchangeFormProps {
     form: any;
     setForm: (form: any) => void;
+    vatConfigs?: VatConfigRecord[];
     activeTab: 'header' | 'items';
     setActiveTab: (tab: 'header' | 'items') => void;
     items: any[];
@@ -33,63 +36,71 @@ interface ReturnExchangeFormProps {
 }
 
 const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
-    form, setForm, activeTab, setActiveTab, items, onSave, onBack, onNew, onInquiry,
+    form, setForm, vatConfigs, activeTab, setActiveTab, items, onSave, onBack, onNew, onInquiry,
     onLookupBranch, onLookupStaff, onLookupCustomer, onLookupRefRequisition,
     onAddNewItem, onEditItem, onDeleteItem, onImportExcel, editingId, records
 }) => {
+    const stepItems = [
+        { id: 'header', title: 'ข้อมูลเอกสารรับคืนสินค้า', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: activeTab === 'header', onClick: () => { setActiveTab('header'); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+        { id: 'items', title: 'รายการคืนสินค้า', subtitle: `${items.length} รายการ`, isActive: activeTab === 'items', onClick: () => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    ];
+
+    const tools = (
+        <>
+            <input type="file" id="return-excel-import" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
+            <button
+                type="button"
+                onClick={() => document.getElementById('return-excel-import')?.click()}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbDownload size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">นำเข้าจาก Excel</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">อัปโหลดไฟล์ (.xlsx)</BodyText>
+                    </div>
+                </div>
+            </button>
+        </>
+    );
+
     return (
-        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-            <StickyFormHeader
-                title="บันทึกรับคืนสินค้า"
-                icon={TbArrowBackUp}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'รับคืนสินค้า', onClick: onBack },
-                    { label: 'แบบฟอร์มบันทึก', active: true }
-                ]}
-                onBack={onBack}
-                onSave={onSave}
-                onExit={onBack}
-                onNew={onNew}
-                onInquiry={onInquiry}
-                recorderName={editingId ? (records.find(r => r.id === editingId)?.recordedBy || 'SP137') : 'SP137'}
-                recordDate={editingId ? (records.find(r => r.id === editingId)?.recordedAt || '') : new Date().toLocaleString('th-TH')}
-                docNo={form.returnNo || 'Auto Generated'}
-                docLabel="เลขที่ใบรับคืน"
-                topOffset="top-[64px]"
-            />
-
-            <div className="flex gap-8 px-10 border-b border-gray-200 bg-white shrink-0">
-                <button
-                    type="button"
-                    onClick={() => { setActiveTab('header'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'header' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                >
-                    <TbFileText size={20} /> เลขที่ใบรับคืนสินค้า
-                </button>
-                <button
-                    type="button"
-                    onClick={() => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                >
-                    <TbPlus size={20} /> รายการคืนสินค้า
-                </button>
-            </div>
-
-            <main className="flex-1 p-10 overflow-auto">
+        <StepFormLayout
+            header={
+                <StickyFormHeader
+                    title="บันทึกรับคืนสินค้า"
+                    icon={TbArrowBackUp}
+                    onBack={onBack}
+                    onSave={onSave}
+                    onNew={onNew}
+                    onInquiry={onInquiry}
+                    recorderName={editingId ? (records.find(r => r.id === editingId)?.recordedBy || 'SP137') : 'SP137'}
+                    recordDate={editingId ? (records.find(r => r.id === editingId)?.recordedAt || '') : new Date().toLocaleString('th-TH')}
+                    docNo={form.returnNo || 'Auto Generated'}
+                    docLabel="เลขที่ใบรับคืน"
+                    leftActions={null}
+                />
+            }
+            steps={stepItems}
+            tools={tools}
+        >
+            <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-start">
+                    <div className="flex items-center gap-2 text-zinc-800">
+                        {activeTab === 'header' ? (
+                            <><TbArrowBackUp className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสารรับคืนสินค้า</PageTitle></>
+                        ) : (
+                            <><TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการคืนสินค้า</PageTitle></>
+                        )}
+                    </div>
+                </div>
+                <div className="p-6">
                 {activeTab === 'header' ? (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                         <div className="lg:col-span-8">
                             <div className="p-0 relative">
-                                <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                                        <TbArrowBackUp size={32} />
-                                    </div>
-                                    <div>
-                                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลเอกสารรับคืนสินค้า</SectionTitle>
-                                        <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information</BodyText>
-                                    </div>
-                                </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                                     <FormRow label="สาขาที่คืน" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
@@ -152,12 +163,37 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                     </FormRow>
 
                                     <FormRow label="อัตราภาษี (%)">
-                                        <InputField
-                                            hideLabel
-                                            type="number"
-                                            value={form.vatRate}
-                                            onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
-                                        />
+                                        <div className="flex flex-col gap-2 w-full">
+                                            <div className="flex items-center gap-2">
+                                                <InputNew
+                                                    type="number"
+                                                    value={form.vatRate}
+                                                    onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                                                    placeholder="0"
+                                                    className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all text-right"
+                                                />
+                                                <span className="text-sm text-slate-500 font-medium">%</span>
+                                            </div>
+                                            
+                                            <div className="flex flex-wrap gap-1">
+                                                {(vatConfigs || [])
+                                                    .filter(v => v.is_active)
+                                                    .map(v => v.rate)
+                                                    .concat([0, 3, 5, 7, 10])
+                                                    .filter((v, i, arr) => arr.indexOf(v) === i)
+                                                    .sort((a, b) => a - b)
+                                                    .map(v => (
+                                                        <button
+                                                            key={v}
+                                                            type="button"
+                                                            onClick={() => setForm({ ...form, vatRate: v })}
+                                                            className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                                        >
+                                                            {v}%
+                                                        </button>
+                                                    ))}
+                                            </div>
+                                        </div>
                                     </FormRow>
 
                                     <FormRow label="สาเหตุที่คืน" className="md:col-span-2">
@@ -209,12 +245,6 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                 />
                             </div>
 
-                            <div className="flex flex-col gap-3 pt-2 relative z-10">
-                                <label className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
-                                    <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
-                                    <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
-                                </label>
-                            </div>
                         </div>
                     </div>
                 ) : (
@@ -312,8 +342,9 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                         />
                     </div>
                 )}
-            </main>
-        </div>
+                </div>
+            </div>
+        </StepFormLayout>
     );
 };
 

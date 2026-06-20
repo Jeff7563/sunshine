@@ -3,13 +3,14 @@
  * ประกอบด้วย Header, ข้อมูลสถิติ และ ตารางรายการประวัติ
  */
 import React from 'react';
-import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock } from 'react-icons/tb';
+import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock, TbSearch } from 'react-icons/tb';
 import { 
     DashboardMainTable, 
     ScrollToTop, 
     SearchBar, 
     SummaryCard,
-    PremiumsPageHeader
+    PremiumsPageHeader,
+    FeatureCard
 } from '@/features/premiums/components';
 
 interface AdjustmentSummaryProps {
@@ -31,7 +32,7 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
         <div className="p-8 bg-white min-h-screen font-sans space-y-8">
             <div className="max-w-[1600px] mx-auto space-y-8">
                 
-                {/* ส่วนหัวหน้าจอ (Header) พร้อมปุ่มสร้างใหม่ */}
+                {/* ส่วนหัวหน้าจอ (Header) */}
                 <PremiumsPageHeader 
                     icon={TbAdjustments} 
                     title="บันทึกปรับปรุงยอดสินค้า" 
@@ -40,22 +41,26 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                         { label: 'พรีเมียม / ของแถม' },
                         { label: 'ปรับปรุงสต๊อกสินค้า', active: true }
                     ]} 
-                >
-                    <button 
-                        onClick={onNew}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl font-bold text-sm hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95 group"
-                    >
-                        <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-                        สร้างใบปรับปรุงใหม่
-                    </button>
-                </PremiumsPageHeader>
+                />
 
-                {/* ส่วนสรุปสถิติการปรับปรุง (Summary Cards) */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <SummaryCard label="รายการปรับปรุงปีนี้" value="156" unit="รายการ" icon={TbHistory} color="orange" />
-                    <SummaryCard label="ยอดรวมปรับเพิ่ม" value="฿24,500" unit="บาท" icon={TbTrendingUp} color="emerald" />
-                    <SummaryCard label="ยอดรวมปรับลด" value="฿8,240" unit="บาท" icon={TbTrendingUp} color="red" />
-                    <SummaryCard label="รอการอนุมัติ" value="2" unit="รายการ" icon={TbClock} color="amber" />
+                {/* ส่วนสร้างใบปรับปรุงใหม่ (FeatureCard) และ สรุปสถิติ */}
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+                    <div className="md:col-span-1">
+                        <FeatureCard 
+                            variant="accent"
+                            icon={TbPlus}
+                            title="สร้างใบปรับปรุงใหม่"
+                            description="ลงทะเบียนรายการปรับปรุงสต๊อกสินค้าพรีเมียม"
+                            onClick={onNew}
+                        />
+                    </div>
+                    
+                    <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <SummaryCard label="รายการปรับปรุงปีนี้" value="156" unit="รายการ" icon={TbHistory} color="orange" />
+                        <SummaryCard label="ยอดรวมปรับเพิ่ม" value="฿24,500" unit="บาท" icon={TbTrendingUp} color="emerald" />
+                        <SummaryCard label="ยอดรวมปรับลด" value="฿8,240" unit="บาท" icon={TbTrendingUp} color="red" />
+                        <SummaryCard label="รอการอนุมัติ" value="2" unit="รายการ" icon={TbClock} color="amber" />
+                    </div>
                 </div>
 
                 {/* ตารางแสดงประวัติการปรับปรุงสต๊อก */}
@@ -64,6 +69,11 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                     subtitle="Recent Stock Adjustment Records"
                     icon={TbAdjustments}
                     data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.reason.toLowerCase().includes(search.toLowerCase()))}
+                    searchConfig={{
+                        value: search,
+                        onChange: (val) => setSearch(val),
+                        placeholder: "ค้นหาเลขที่เอกสาร, เหตุผล..."
+                    }}
                     columns={[
                         { 
                             header: 'เลขที่เอกสาร', 
@@ -90,15 +100,6 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
                             align: 'center'
                         }
                     ]}
-                    headerActions={
-                        <div className="relative w-full md:w-96">
-                            <SearchBar 
-                                value={search}
-                                onChange={(val: string) => setSearch(val)}
-                                placeholder="ค้นหาเลขที่เอกสาร, เหตุผล..."
-                            />
-                        </div>
-                    }
                     onRowClick={(r: any) => onEdit(r)} // คลิกที่แถวเพื่อเข้าหน้าบันทึก (Entry)
                 />
             </div>

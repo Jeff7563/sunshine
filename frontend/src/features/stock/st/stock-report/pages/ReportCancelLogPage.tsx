@@ -15,6 +15,7 @@ import {
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
+import { stockReportApi } from '../services/reportApi';
 
 interface CancelLogItem {
   id: number;
@@ -29,35 +30,6 @@ interface CancelLogItem {
   remark: string;         // เหตุผลการยกเลิก
   created_by: string;     // ผู้ทำรายการ
 }
-
-const uiLogs: CancelLogItem[] = [
-  { 
-    id: 1, 
-    cancel_no: 'CAN-2604001', 
-    cancel_date: '2026-04-28 10:45', 
-    created_by: 'EMP001', 
-    cancel_type: 'STOCK_RECEIVE', 
-    ref_doc_no: 'DIRC-260400001', 
-    ref_doc_date: '25/04/2026',
-    chassis_no: 'MLHJC6112P5000123',
-    amount: 540000,
-    contract_no: '-',
-    remark: 'ระบุเลขตัวถังผิดพลาด ข้อมูลไม่ตรงตามใบส่งของ' 
-  },
-  { 
-    id: 2, 
-    cancel_no: 'CAN-2604002', 
-    cancel_date: '2026-04-27 15:20', 
-    created_by: 'EMP042', 
-    cancel_type: 'STOCK_TRANSFER', 
-    ref_doc_no: '01TS-260400002', 
-    ref_doc_date: '26/04/2026',
-    chassis_no: 'MLHJC7505R9000888',
-    amount: 0,
-    contract_no: '-',
-    remark: 'ยกเลิกเนื่องจากคลังปลายทางเต็มกะทันหัน' 
-  },
-];
 
 const cancelTypeOptions = [
   { value: '', label: 'ทั้งหมด' },
@@ -80,6 +52,7 @@ const ReportCancelLogPage = () => {
 
   const [filters, setFilters] = useState({ date_from: '', date_to: '', cancel_type: '' });
   const [processedData, setProcessedData] = useState<CancelLogItem[]>([]);
+  const [loading, setLoading] = useState(false);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [shouldScroll, setShouldScroll] = useState(false);
   const [showResults, setShowResults] = useState(false);
@@ -101,25 +74,24 @@ const ReportCancelLogPage = () => {
     }
   }, [shouldScroll]);
 
-  const filteredLogs = useMemo(() => {
-    return uiLogs.filter((log: CancelLogItem) => {
-      if (filters.date_from && log.cancel_date.substring(0, 10) < filters.date_from) return false;
-      if (filters.date_to && log.cancel_date.substring(0, 10) > filters.date_to) return false;
-      if (filters.cancel_type && log.cancel_type !== filters.cancel_type) return false;
-      return true;
-    });
-  }, [filters]);
-
   const handleResetFilters = () => {
     setFilters({ date_from: '', date_to: '', cancel_type: '' });
     setProcessedData([]);
     setShowResults(false);
   };
 
-  const handleProcess = () => {
-    setProcessedData(filteredLogs);
-    setShowResults(true);
-    setShouldScroll(true);
+  const handleProcess = async () => {
+    setLoading(true);
+    try {
+      const result = await stockReportApi.getCancelLogs(filters);
+      setProcessedData(result);
+      setShowResults(true);
+      setShouldScroll(true);
+    } catch (error) {
+      console.error('Failed to fetch cancel logs:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getDocTypeLabel = (type: string) => {
@@ -178,8 +150,9 @@ const ReportCancelLogPage = () => {
             size="sm"
             icon={TbPlayerPlay}
             onClick={handleProcess}
+            disabled={loading}
           >
-            ประมวลผล
+            {loading ? 'กำลังประมวลผล...' : 'ประมวลผล'}
           </Button>
         </div>
       </div>
@@ -234,8 +207,8 @@ const ReportCancelLogPage = () => {
                   <Button variant="outline" size="sm" icon={TbRefresh} onClick={handleResetFilters}>
                     ล้างตัวกรอง
                   </Button>
-                  <Button variant="primary" size="sm" icon={TbPlayerPlay} onClick={handleProcess}>
-                    ประมวลผล
+                  <Button variant="primary" size="sm" icon={TbPlayerPlay} onClick={handleProcess} disabled={loading}>
+                    {loading ? 'ประมวลผล...' : 'ประมวลผล'}
                   </Button>
                 </div>
               </div>
@@ -278,7 +251,7 @@ const ReportCancelLogPage = () => {
                   <div>
                     <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">มูลค่ายกเลิกรวม</div>
                     <div className="text-xl font-black text-slate-800 tracking-tight mt-0.5">
-                      {processedData.reduce((s, r) => s + r.amount, 0).toLocaleString('th-TH')} <span className="text-xs font-medium text-slate-400">บาท</span>
+                      {processedData.reduce((s, r) => s + (r.amount || 0), 0).toLocaleString('th-TH')} <span className="text-xs font-medium text-slate-400">บาท</span>
                     </div>
                   </div>
                 </div>

@@ -190,7 +190,14 @@ export const useNumberSetup = () => {
   const [activeDraftDocumentCodes, setActiveDraftDocumentCodes] = useState<DocumentCode[]>(() =>
     cloneDocumentCodes(getInitialDocumentCodesByTab().tax),
   );
-  const [formatConfig, setFormatConfig] = useState<FormatConfig>(initialFormatConfig);
+  const [formatConfig, setFormatConfig] = useState<FormatConfig>(() => {
+    try {
+      const stored = window.localStorage.getItem('setup-number-format-config');
+      return stored ? { ...initialFormatConfig, ...JSON.parse(stored) } : initialFormatConfig;
+    } catch {
+      return initialFormatConfig;
+    }
+  });
 
   const setActiveTab = (nextTab: TabId): void => {
     setActiveTabState(nextTab);
@@ -234,7 +241,13 @@ export const useNumberSetup = () => {
     key: K,
     value: FormatConfig[K],
   ): void => {
-    setFormatConfig((prev) => ({ ...prev, [key]: value }));
+    setFormatConfig((prev) => {
+      const next = { ...prev, [key]: value };
+      try {
+        window.localStorage.setItem('setup-number-format-config', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
   };
 
   const getValidationMessage = (): string | null => {

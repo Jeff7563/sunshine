@@ -1,21 +1,19 @@
-import DatePicker from "@/components/forms/DatePicker";
-import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
-import { LookupField } from '../../../../../stock/components';
 import { InputField } from '@/components/forms';
-import Button from '@/components/forms/Button';
-import { TbUser, TbCar, TbInfoCircle, TbTool } from 'react-icons/tb';
-import { FaPlus, FaTrash } from 'react-icons/fa6';
+import GlobalLookupField from '@/components/forms/LookupField';
 import { SectionTitle } from '@/components/data-display/Typography';
+import Button from '@/components/forms/Button';
+import { TbInfoCircle } from 'react-icons/tb';
 import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
 
 export const PricingTab = ({
-  formData, setField, activeBranches, setModal, hasCustomer,
-  setCustomerDetailOpen, setChassisDetailOpen, navigate,
-  accessories, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
+  formData, setField, activeBranches: _activeBranches, setModal, hasCustomer: _hasCustomer,
+  setCustomerDetailOpen: _setCustomerDetailOpen, setChassisDetailOpen: _setChassisDetailOpen, navigate: _navigate,
+  accessories: _accessories, newAcc: _newAcc, setNewAcc: _setNewAcc, addAccessory: _addAccessory, removeAccessory: _removeAccessory, accessoryTotal, giftTotal: _giftTotal, giftVat: _giftVat, nonGiftTotal: _nonGiftTotal, paidOnBehalf: _paidOnBehalf, totalWithGift: _totalWithGift,
+  setPricingDetailOpen, paymentItems: _paymentItems, setCashPaymentRowIdx: _setCashPaymentRowIdx, setCashPaymentOpen: _setCashPaymentOpen
 }: any) => {
+  console.log('DEBUG: GlobalLookupField =', GlobalLookupField);
   return (
     <>
       
@@ -58,7 +56,7 @@ export const PricingTab = ({
                     <InputField value={formData.dueDate ?? ''} onChange={(e: any) => setField('dueDate', e.target?.value || e)} />
                   </Field>
                   <Field label="รหัสพนักงานขาย">
-                    <LookupField value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModal('salesperson', true)} />
+                    <GlobalLookupField value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModal('salesperson', true)} />
                   </Field>
                   <Field label="เลขที่ใบปล่อยรถ">
                     <InputField value={formData.releaseDocumentNo ?? ''} onChange={(e: any) => setField('releaseDocumentNo', e.target?.value || e)} />
@@ -73,3 +71,4 @@ export const PricingTab = ({
     </>
   );
 };
+

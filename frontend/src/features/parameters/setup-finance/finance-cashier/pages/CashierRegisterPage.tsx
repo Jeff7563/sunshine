@@ -139,7 +139,7 @@ const CashierRegisterPage = () => {
               { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
               { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
             ]}
-            lookupData={UI_BRANCHES as any}
+            lookupData={(UI_BRANCHES as any)?.filter((b: any) => b.is_active !== false)}
           />
           <FormInput
             label="รหัสแคชเชียร์"

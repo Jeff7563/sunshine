@@ -42,6 +42,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
                   {steps.map((step, idx) => (
                     <React.Fragment key={step.id}>
                       <button 
+                        type="button"
                         disabled={step.disabled}
                         onClick={step.disabled ? undefined : step.onClick}
                         className={`w-full text-left p-3 rounded-xl border-2 transition-all duration-300 ${step.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50/50 border-transparent' : step.isActive ? 'border-primary-500 bg-primary-50/50 shadow-sm' : 'border-transparent hover:bg-zinc-50'}`}

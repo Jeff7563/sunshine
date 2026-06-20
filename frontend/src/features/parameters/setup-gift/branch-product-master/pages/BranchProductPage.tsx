@@ -232,7 +232,7 @@ const BranchProductPage = () => {
                 { key: 'branch_id', label: 'Branch ID', width: '30%' },
                 { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' },
               ]}
-              lookupData={branchLookupData as any}
+              lookupData={(branchLookupData as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกสาขา"
               required
             />
@@ -251,7 +251,7 @@ const BranchProductPage = () => {
                 { key: 'category_id', label: 'Category ID', width: '30%' },
                 { key: 'category_name', label: 'ชื่อประเภท', width: '70%' },
               ]}
-              lookupData={categoryLookupData as any}
+              lookupData={(categoryLookupData as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกประเภทสินค้า"
               required
             />
@@ -270,7 +270,7 @@ const BranchProductPage = () => {
                 { key: 'product_id', label: 'Product ID', width: '30%' },
                 { key: 'product_name_th', label: 'ชื่อสินค้า', width: '70%' },
               ]}
-              lookupData={productLookupData as any}
+              lookupData={(productLookupData as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกสินค้า"
               required
             />

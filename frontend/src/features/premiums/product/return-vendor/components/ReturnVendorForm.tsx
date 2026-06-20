@@ -163,38 +163,80 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-                                    <FormRow label="สาขาที่ส่งคืน" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
-                                        <InputNew hasBtn readOnly value={f.branch} />
+                                    <FormRow label="สาขาที่ส่งคืน" required>
+                                        <InputNew 
+                                            hasBtn 
+                                            readOnly 
+                                            value={f.branch} 
+                                            onBtnClick={onLookupBranch}
+                                            placeholder="เลือกสาขา..."
+                                        />
                                     </FormRow>
                                     <FormRow label="วันที่คืนสินค้า" required>
                                         <DatePicker value={f.returnDate} onChange={val => patch({ returnDate: val })} />
                                     </FormRow>
-                                    <FormRow label="เลขที่ Invoice" btnIcon={TbFolder} onBtnClick={onLookupInvoice}>
-                                        <InputNew hasBtn value={f.invoiceNo} placeholder="ระบุเลขที่ Invoice..." onChange={e => patch({ invoiceNo: e.target.value })} />
+                                    <FormRow label="เลขที่ Invoice">
+                                        <InputNew 
+                                            hasBtn 
+                                            value={f.invoiceNo} 
+                                            placeholder="ระบุเลขที่ Invoice..." 
+                                            onChange={e => patch({ invoiceNo: e.target.value })} 
+                                            onBtnClick={onLookupInvoice}
+                                        />
                                     </FormRow>
-                                    <FormRow label="อ้างอิงใบกำกับ" btnIcon={TbFolder} onBtnClick={onLookupInvoiceRef}>
-                                        <InputNew hasBtn value={f.invoiceRef} placeholder="อ้างอิงใบกำกับ..." onChange={e => patch({ invoiceRef: e.target.value })} />
+                                    <FormRow label="อ้างอิงใบกำกับ">
+                                        <InputNew 
+                                            hasBtn 
+                                            value={f.invoiceRef} 
+                                            placeholder="อ้างอิงใบกำกับ..." 
+                                            onChange={e => patch({ invoiceRef: e.target.value })} 
+                                            onBtnClick={onLookupInvoiceRef}
+                                        />
                                     </FormRow>
                                     <FormRow label="วันที่ Invoice">
                                         <DatePicker value={f.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
                                     </FormRow>
-                                    <FormRow label="รหัสจัดซื้อ (P/O)" btnIcon={TbFolder} onBtnClick={onLookupPO}>
-                                        <InputNew hasBtn value={f.poCode} placeholder="ระบุ P/O..." onChange={e => patch({ poCode: e.target.value })} />
+                                    <FormRow label="รหัสจัดซื้อ (P/O)">
+                                        <InputNew 
+                                            hasBtn 
+                                            value={f.poCode} 
+                                            placeholder="ระบุ P/O..." 
+                                            onChange={e => patch({ poCode: e.target.value })} 
+                                            onBtnClick={onLookupPO}
+                                        />
                                     </FormRow>
-                                    <FormRow label="รหัสพนักงาน" btnIcon={TbFolder} onBtnClick={onLookupEmployee} required>
-                                        <InputNew hasBtn readOnly value={f.employee} />
+                                    <FormRow label="รหัสพนักงาน" required>
+                                        <InputNew 
+                                            hasBtn 
+                                            readOnly 
+                                            value={f.employee} 
+                                            onBtnClick={onLookupEmployee}
+                                            placeholder="เลือกพนักงาน..."
+                                        />
                                     </FormRow>
                                     <FormRow label="วันครบกำหนด">
                                         <DatePicker value={f.dueDate} onChange={val => patch({ dueDate: val })} />
                                     </FormRow>
-                                    <FormRow label="เลขที่ใบลดหนี้" btnIcon={TbFolder} onBtnClick={onLookupDebitNote}>
-                                        <InputNew hasBtn value={f.debitNoteNo} onChange={e => patch({ debitNoteNo: e.target.value })} />
+                                    <FormRow label="เลขที่ใบลดหนี้">
+                                        <InputNew 
+                                            hasBtn 
+                                            value={f.debitNoteNo} 
+                                            onChange={e => patch({ debitNoteNo: e.target.value })} 
+                                            onBtnClick={onLookupDebitNote}
+                                            placeholder="ระบุใบลดหนี้..."
+                                        />
                                     </FormRow>
                                     <FormRow label="วันที่ใบลดหนี้">
                                         <DatePicker value={f.debitNoteDate} onChange={val => patch({ debitNoteDate: val })} />
                                     </FormRow>
-                                    <FormRow label="รหัสผู้จำหน่าย" btnIcon={TbFolder} onBtnClick={onLookupSupplier} required>
-                                        <InputNew hasBtn readOnly value={f.supplierCode} placeholder="ระบุรหัสผู้จำหน่าย..." />
+                                    <FormRow label="รหัสผู้จำหน่าย" required>
+                                        <InputNew 
+                                            hasBtn 
+                                            readOnly 
+                                            value={f.supplierCode} 
+                                            onBtnClick={onLookupSupplier}
+                                            placeholder="ระบุรหัสผู้จำหน่าย..." 
+                                        />
                                     </FormRow>
                                     <FormRow label="ชื่อผู้จำหน่าย">
                                         <InputNew value={f.supplierName} readOnly placeholder="ชื่อผู้จำหน่ายจะปรากฏที่นี่..." />
@@ -202,9 +244,6 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                     <FormRow label="อัตราภาษี (%)">
                                         <InputNew
                                             type="number"
-                                            min={0}
-                                            max={100}
-                                            step={0.01}
                                             value={f.vatRate}
                                             onChange={e => patch({ vatRate: parseFloat(e.target.value) || 0 })}
                                         />

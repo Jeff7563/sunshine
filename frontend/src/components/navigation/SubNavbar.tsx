@@ -26,7 +26,7 @@ interface SubNavbarProps {
   onAction?: (action: string) => void;
 }
 
-const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction }) => {
+const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title, onAction }) => {
   const location = useLocation();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(items.length);
@@ -55,23 +55,23 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
       const levelConfig = {
         group: level === 0 ? 'group/sub0' : level === 1 ? 'group/sub1' : 'group/sub2',
         hover: level === 0 ? 'group-hover/sub0:block' : level === 1 ? 'group-hover/sub1:block' : 'group-hover/sub2:block',
-        dot: level === 0 ? 'group-hover/sub0:bg-primary-400' : level === 1 ? 'group-hover/sub1:bg-primary-400' : 'group-hover/sub2:bg-primary-400',
-        chevron: level === 0 ? `group-hover/sub0:text-primary-500 ${openLeft ? 'group-hover/sub0:-translate-x-0.5' : 'group-hover/sub0:translate-x-0.5'}` : 
-                 level === 1 ? `group-hover/sub1:text-primary-500 ${openLeft ? 'group-hover/sub1:-translate-x-0.5' : 'group-hover/sub1:translate-x-0.5'}` : 
-                 `group-hover/sub2:text-primary-500 ${openLeft ? 'group-hover/sub2:-translate-x-0.5' : 'group-hover/sub2:translate-x-0.5'}`
+        dot: level === 0 ? 'group-hover/sub0:bg-primary-600' : level === 1 ? 'group-hover/sub1:bg-primary-600' : 'group-hover/sub2:bg-primary-600',
+        chevron: level === 0 ? `group-hover/sub0:text-primary-600 ${openLeft ? 'group-hover/sub0:-translate-x-0.5' : 'group-hover/sub0:translate-x-0.5'}` : 
+                 level === 1 ? `group-hover/sub1:text-primary-600 ${openLeft ? 'group-hover/sub1:-translate-x-0.5' : 'group-hover/sub1:translate-x-0.5'}` : 
+                 `group-hover/sub2:text-primary-600 ${openLeft ? 'group-hover/sub2:-translate-x-0.5' : 'group-hover/sub2:translate-x-0.5'}`
       };
 
       if (hasNestedChildren) {
         return (
           <div key={key} className={`relative ${levelConfig.group}`}>
             <div
-              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-200 cursor-default ${
-                level > 0 ? 'px-7' : 'px-4'
-              } ${isActive ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-gray-700 hover:bg-primary-50 hover:text-primary-700'}`}
+              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-200 cursor-default rounded-lg mx-1 ${
+                level > 0 ? 'px-6' : 'px-3'
+              } ${isActive ? 'bg-primary-500/15 text-primary-500 font-semibold' : 'text-gray-700 hover:bg-primary-600/10 hover:text-primary-600'}`}
             >
               <span className="flex items-center gap-2">
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : `bg-gray-300 ${levelConfig.dot}`}`} />
-                <BodyText as="span" className={isActive ? 'font-semibold text-primary-700' : ''}>{child.label}</BodyText>
+                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-500' : `bg-gray-300 ${levelConfig.dot}`}`} />
+                <BodyText as="span" className={isActive ? 'font-semibold text-primary-500' : ''}>{child.label}</BodyText>
               </span>
               <TbChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${openLeft ? 'rotate-180' : ''} ${levelConfig.chevron}`} />
             </div>
@@ -91,13 +91,13 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
             key={key}
             onClick={() => {
               setHoveredMenu(null);
-              if (onAction) onAction(child.action);
+              if (onAction) onAction(child.action!);
             }}
-            className={`w-full text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 ${
-              level > 0 ? 'px-7' : 'px-4'
-            } text-gray-600 hover:bg-primary-50 hover:text-primary-700 group/item`}
+            className={`w-[calc(100%-8px)] mx-1 text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 rounded-lg ${
+              level > 0 ? 'px-6' : 'px-3'
+            } ${isActive ? 'bg-primary-500/15 text-primary-500 font-semibold' : 'text-gray-600 hover:bg-primary-600/10 hover:text-primary-600 group/item'}`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300 group-hover/item:bg-primary-400'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-500' : 'bg-gray-300 group-hover/item:bg-primary-600'}`} />
             <BodyText as="span">{child.label}</BodyText>
           </button>
         );
@@ -107,11 +107,11 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
         return (
           <span
             key={key}
-            className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 ${
-              level > 0 ? 'px-7' : 'px-4'
-            } text-gray-600 hover:bg-primary-50 hover:text-primary-700 group/item`}
+            className={`flex items-center gap-2 py-2.5 mx-1 text-sm transition-all duration-200 whitespace-nowrap pr-8 rounded-lg ${
+              level > 0 ? 'px-6' : 'px-3'
+            } ${isActive ? 'bg-primary-500/15 text-primary-500 font-semibold' : 'text-gray-600 hover:bg-primary-600/10 hover:text-primary-600 group/item'}`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300 group-hover/item:bg-primary-400'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-500' : 'bg-gray-300 group-hover/item:bg-primary-600'}`} />
             <BodyText as="span">{child.label}</BodyText>
           </span>
         );
@@ -122,14 +122,14 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
           key={key}
           to={child.path}
           onClick={() => setHoveredMenu(null)}
-          className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-200 ${
-            level > 0 ? 'px-7' : 'px-4'
+          className={`flex items-center gap-2 py-2.5 mx-1 text-sm transition-all duration-200 rounded-lg ${
+            level > 0 ? 'px-6' : 'px-3'
           } ${
-            isActive ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-gray-600 hover:bg-primary-50 hover:text-primary-700'
+            isActive ? 'bg-primary-500/15 text-primary-500 font-semibold' : 'text-gray-600 hover:bg-primary-600/10 hover:text-primary-600'
           } group/link`}
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300 group-hover/link:bg-primary-400'}`} />
-          <BodyText as="span" className={isActive ? 'font-semibold text-primary-700' : ''}>{child.label}</BodyText>
+          <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-500' : 'bg-gray-300 group-hover/link:bg-primary-600'}`} />
+          <BodyText as="span" className={isActive ? 'font-semibold text-primary-500' : ''}>{child.label}</BodyText>
         </Link>
       );
     });
@@ -177,7 +177,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
       <div className="flex items-center">
         {/* Brand */}
         <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
-          <div className="w-1 h-5 bg-primary-500 rounded-full group-hover:h-6 transition-all shrink-0" />
+          <div className="w-1 h-5 bg-primary-600 rounded-full group-hover:h-6 transition-all shrink-0" />
           <div className="flex items-center gap-2 min-w-0">
             <SectionTitle as="h3" className="font-bold text-sm text-white truncate tracking-tight uppercase">
               {activeLabel}
@@ -186,7 +186,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
         </div>
 
         {/* Menu Items */}
-        <ul ref={containerRef} className="flex items-center flex-1 px-2 min-w-0">
+        <ul ref={containerRef} className="flex items-center flex-1 px-4 min-w-0">
           {items.slice(0, visibleCount).map((item) => {
             const Icon = item.icon;
             const active = isMenuActive(item);
@@ -201,32 +201,32 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
               >
                 {hasChildren ? (
                   <div
-                    className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
+                    className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default rounded-lg
                       ${active
-                        ? 'text-primary-700'
-                        : 'text-gray-500 hover:text-gray-900'
+                        ? 'text-primary-600'
+                        : 'text-gray-500 hover:text-primary-600'
                       }`}
                   >
-                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-colors ${active ? 'text-primary-600' : 'text-gray-400 group-hover:text-primary-600/80'}`} />
                     <BodyText as="span" className="text-[13.5px] font-medium">{item.label}</BodyText>
-                    <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'}`} />
+                    <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-600' : 'text-gray-300 group-hover:text-primary-600/60'}`} />
                     {active && (
-                      <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                      <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-600 rounded-full" />
                     )}
                   </div>
                 ) : (
                   <Link
                     to={item.path!}
-                    className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
+                    className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative rounded-lg
                       ${active
-                        ? 'text-primary-700'
-                        : 'text-gray-500 hover:text-gray-900'
+                        ? 'text-primary-600'
+                        : 'text-gray-500 hover:text-primary-600'
                       }`}
                   >
-                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-colors ${active ? 'text-primary-600' : 'text-gray-400 group-hover:text-primary-600/80'}`} />
                     <BodyText as="span" className="text-sm font-medium">{item.label}</BodyText>
                     {active && (
-                      <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                      <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-600 rounded-full" />
                     )}
                   </Link>
                 )}
@@ -265,18 +265,18 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
               <div
                 className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
                   ${items.slice(visibleCount).some(isMenuActive)
-                    ? "text-primary-700"
+                    ? "text-primary-600"
                     : "text-gray-500 hover:text-gray-900"
                   }`}
               >
                 <BodyText as="span" className="text-[13.5px] font-medium">เพิ่มเติม</BodyText>
                 <TbChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${
-                    hoveredMenu === 'more-dropdown' ? "rotate-180 text-primary-500" : "text-gray-300"
+                    hoveredMenu === 'more-dropdown' ? "rotate-180 text-primary-600" : "text-gray-300"
                   }`}
                 />
                 {items.slice(visibleCount).some(isMenuActive) && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
+                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-600 rounded-full" />
                 )}
               </div>
 

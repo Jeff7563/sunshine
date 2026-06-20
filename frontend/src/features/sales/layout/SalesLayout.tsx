@@ -1,14 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet  } from 'react-router-dom';
 import {
   TbReceipt,
-  TbHistory,
+
   TbFileReport,
   TbArrowsShuffle,
   TbSettings,
+  TbMapPin,
 } from 'react-icons/tb';
-import type { IconType } from 'react-icons';
+
 
 import { ModalFrame } from '@/components/ui/Modal';
 import SubNavbar, { SubNavbarItem } from '@/components/navigation/SubNavbar';
@@ -40,6 +41,7 @@ const salesMenuItems: SubNavbarItem[] = [
             { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
           ],
         },
+        { path: '/sales/valuation-request/history', label: 'ประวัติประเมินราคารถ' },
       ],
     },
     {
@@ -115,6 +117,7 @@ const salesMenuItems: SubNavbarItem[] = [
   icon: TbReceipt,
   children: [
       { path: '/sales/installment/credit-inquiry', label: 'สอบถามใบคำขอ' },
+      { path: '/sales/valuation-request/history', label: 'สอบถามประวัติประเมินราคารถ' },
       { path: '/sales/sales-inquiry/customer-history', label: 'ประวัติลูกค้า' },
       { path: '/sales/sales-inquiry/guarantor-history', label: 'ประวัติผู้ค้ำประกัน' },
       { path: '/sales/sales-inquiry/customer-group', label: 'สอบถามกลุ่มลูกค้า' },
@@ -129,11 +132,27 @@ const salesMenuItems: SubNavbarItem[] = [
     { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '/sales/transaction' },
 
   {
-    id: 'history',
-    label: 'ประวัติการขายทั้งหมด',
-    icon: TbHistory,
-    path: '/sales/all-history',
+    id: 'checker-site-visit',
+    label: 'ตรวจสอบพื้นที่',
+    icon: TbMapPin,
+    children: [
+      {
+        label: 'ผู้จัดการ / Supervisor',
+        children: [
+          { path: '/sales/checker-site-visit/pending-review', label: 'คำขอรอตรวจสอบ' },
+          
+        ],
+      },
+      {
+        label: 'พนักงานภาคสนาม / Field Staff',
+        children: [
+          { path: '/sales/checker-site-visit/my-tasks', label: 'งานลงพื้นที่ของฉัน' },
+
+        ],
+      },
+    ],
   },
+
 
    {
   id: 'tools',

@@ -1,10 +1,11 @@
 import { PageTitle, StickyFormHeader, StepFormLayout, InquiryButton, LookupModal, ScrollToTop } from '@/components';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { TbArrowsTransferDown, TbFileDescription, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -20,8 +21,6 @@ import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem, 
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
-import TransferDashboard from '../components/TransferDashboard';
-import TransferInquiryView from '../components/TransferInquiryView';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -54,11 +53,11 @@ const StockTransferPage = () => {
   const { vehicles } = useVehicleMaster();
   const { generateDocumentNumber } = useDocumentGenerator();
 
-  const [viewMode, setViewMode] = useState<'dashboard' | 'form' | 'inquiry'>('dashboard');
+  const [viewMode, setViewMode] = useState<'form'>('form');
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [historySearchTerm, setHistorySearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+
+
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
     mode: 'range',
@@ -66,9 +65,19 @@ const StockTransferPage = () => {
     to: today,
   });
 
-  const { formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset, editingId, setEditingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
+  const { formData, setFormData, modals, setModal, handleInputChange, resetForm, editingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
     staff: false, receiver: false, approver: false, recall: false, carrier: false
+  });
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: viewMode === 'form' && Boolean(formData.transfer_no || editingId),
+    onConfirmLeave: () => {
+      setViewMode('form');
+      resetForm({ ...emptyForm });
+      resetSelection([]);
+    },
+    backUrl: -1 // Navigate back 1 step natively
   });
 
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferBranchVehicle>([]);
@@ -98,7 +107,7 @@ const StockTransferPage = () => {
     return matchesSearch && matchesStatus && matchesDate;
   }), [savedItems, historySearchTerm, statusFilter, dateFilterVal]);
 
-  const paginatedHistory = useMemo(() => filteredHistory.slice((currentPage - 1) * pageSize, currentPage * pageSize), [filteredHistory, currentPage, pageSize]);
+
 
   useEffect(() => {
     if (viewMode === 'form' && !formData.approved_date) handleInputChange('approved_date', today);
@@ -153,37 +162,43 @@ const StockTransferPage = () => {
 
         return matchesId || matchesCode;
       });
-      if (availableInWarehouse.length === 0) {
-        // เพิ่มข้อมูลจำลอง (Mock Data) สำหรับใช้เทสเมื่อไม่มีรถในคลังจริง
-        availableInWarehouse.push(
-          { id: 9901, chassis_no: 'MOCK-VIN-1001', brand: 'HONDA', model_desc: 'WAVE 110i', color: 'แดง-ดำ', engine_size: '110', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'CUB' } as any,
-          { id: 9902, chassis_no: 'MOCK-VIN-1002', brand: 'YAMAHA', model_desc: 'FINO 125', color: 'ฟ้า-ขาว', engine_size: '125', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9903, chassis_no: 'MOCK-VIN-1003', brand: 'HONDA', model_desc: 'PCX 160', color: 'เทา', engine_size: '160', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9904, chassis_no: 'MOCK-VIN-1004', brand: 'HONDA', model_desc: 'CLICK 160', color: 'ดำ', engine_size: '160', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9905, chassis_no: 'MOCK-VIN-1005', brand: 'YAMAHA', model_desc: 'NMAX 155', color: 'เทา-ดำ', engine_size: '155', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9906, chassis_no: 'MOCK-VIN-1006', brand: 'VESPA', model_desc: 'SPRINT 150', color: 'เหลือง', engine_size: '150', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any
-        );
-      }
 
       setSourceVehicles(availableInWarehouse); 
       setTargetVehicles([]);
     } else setSourceVehicles([]);
   }, [formData.from_warehouse_id, savedItems, vehicles, warehouses, setSourceVehicles, setTargetVehicles, stockSearchTerm]);
 
-  useEffect(() => {
-    if (viewMode === 'form' && !formData.transfer_no) {
-      const fromBranch = branches.find(b => b.id === formData.from_branch_id);
-      const branchCode = fromBranch?.branch_code || 'B01';
-      const newNo = generateDocumentNumber('TRF', branchCode);
-      handleInputChange('transfer_no', newNo);
-    }
-  }, [viewMode, formData.transfer_no, formData.from_branch_id, branches, generateDocumentNumber, handleInputChange]);
+
 
   const isCancelled = (formData as any).status === 'cancelled';
 
+  const isTransactionActive = viewMode === 'form' && Boolean(formData.transfer_no || editingId);
+
   const handleNew = (isQuickAction = false) => {
-    const reset = () => { resetForm({ ...emptyForm }); resetSelection([]); setActiveTab('header'); setViewMode('form'); };
-    if (isQuickAction) reset(); else confirmReset(reset);
+    const startNew = () => { 
+      const defaultBranchId = formData.from_branch_id || account?.branch_id || branches[0]?.id;
+      const fromBranch = branches.find(b => b.id === defaultBranchId);
+      const branchCode = fromBranch?.branch_code || account?.branch_code || 'B01';
+      const newNo = generateDocumentNumber('TRF', branchCode);
+      resetForm({ ...emptyForm, transfer_no: newNo, from_branch_id: defaultBranchId || 0 }); 
+      resetSelection([]); 
+      setActiveTab('header'); 
+      setViewMode('form'); 
+    };
+
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
+        if (r.isConfirmed) {
+          resetForm({ ...emptyForm });
+          resetSelection([]);
+          setViewMode('form');
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
 
   const handleSubmit = async () => {
@@ -270,9 +285,10 @@ const StockTransferPage = () => {
           <StickyFormHeader
             title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'} 
             icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
-            onBack={() => navigate(-1)} 
+            onBack={handleGoBack} 
             onSave={isCancelled ? undefined : () => { handleSubmit(); }}
             onNew={() => handleNew(false)}
+            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
             onVoid={(!editingId || isCancelled) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -299,7 +315,13 @@ const StockTransferPage = () => {
           </button>
         }
       >
-        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+        <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+           {(!isTransactionActive && !editingId) && (
+              <div 
+                 className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+                 onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
+              />
+           )}
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
               {activeTab === 'header' ? (

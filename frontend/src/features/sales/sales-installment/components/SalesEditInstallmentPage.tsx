@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
-  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
+  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
 } from 'react-icons/tb';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { LookupField, LookupModal } from '@/components/forms';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
 import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
+import { StepFormLayout, StickyFormHeader } from '@/components';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { Alert } from '@/utils/sweetalert';
 import { FeatureCard, SummaryCard } from '@/components/data-display';
 import { MdOutlinePostAdd } from 'react-icons/md';
 
@@ -90,6 +93,7 @@ const LOOKUP_CONFIG = {
 };
 
 const SalesEditInstallmentPage: React.FC = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
@@ -173,35 +177,88 @@ const SalesEditInstallmentPage: React.FC = () => {
   };
 
 
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+  const tabs = [
+    { id: 'info', title: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
+    { id: 'edit', title: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
+    { id: 'debtors', title: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
+  ].map(t => ({
+    id: t.id,
+    title: t.title,
+    subtitle: '',
+    isActive: activeTab === t.id,
+    onClick: () => setActiveTab(t.id as any)
+  }));
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: isTransactionActive,
+    onConfirmLeave: () => {
+      setIsTransactionActive(false);
+      navigate('/sales/installment/dashboard');
+    },
+    backUrl: '/sales/installment/dashboard'
+  });
+
+  const handleToggleNew = () => {
+    if (isTransactionActive) {
+      // กำลัง active → ยกเลิกรายการ
+      Swal.fire({
+        title: 'ยืนยันยกเลิกรายการ?',
+        text: 'ข้อมูลที่กรอกหรือแก้ไขไว้จะถูกล้างทั้งหมด',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+        cancelButtonColor: '#9ca3af',
+        confirmButtonText: 'ยืนยันยกเลิก',
+        cancelButtonText: 'ไม่',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          setFormData(emptyForm);
+          setIsTransactionActive(false);
+        }
+      });
+    } else {
+      // ยังไม่ active → เริ่มรายการใหม่
+      setFormData(emptyForm);
+      setIsTransactionActive(true);
+    }
+  };
+
+  const header = (
+    <StickyFormHeader 
+      title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
+      icon={TbEdit}
+      onNew={handleToggleNew}
+      onInquiry={handleInquiry}
+      onSave={handleSave}
+      saveLabel="บันทึก"
+      isNew={!formData.contract_no}
+      newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+      newIcon={isTransactionActive ? TbX : TbPlus}
+      onBack={handleGoBack}
+      docNo={formData.contract_no || '--'}
+    />
+  );
+
   return (
-    <div className="h-full">
-      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
-        <StickyFormHeader 
-          title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
-          icon={TbEdit}
-          onNew={handleNew}
-          onInquiry={handleInquiry}
-          onSave={handleSave}
-          saveLabel="บันทึก"
-          onVoid={() => {}}
-          voidLabel="ยกเลิก"
-          onBack={() => setViewMode('dashboard')}
-        />
-
-        <LineTabs
-          tabs={[
-            { id: 'info', label: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
-            { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
-            { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
-          ]}
-          activeTab={activeTab}
-          onChange={(id) => setActiveTab(id as 'info' | 'edit' | 'debtors')}
-        />
-
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
+    <div className="relative min-h-0">
+      <StepFormLayout
+        header={header}
+        steps={tabs}
+        tools={null}
+      >
+        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+          {!isTransactionActive && (
+            <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
+            />
+          )}
+          <div className="p-6">
           
           {activeTab === 'info' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* Lookup Field */}
               <div className="max-w-xl">
                 <LookupField
@@ -212,83 +269,66 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
               
-              <div className="h-px w-full bg-gray-200" />
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Document Info */}
-                <div className="space-y-4">
-                  <SectionTitle className="flex items-center gap-2">
-                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbFileText className="w-5 h-5" />
-                    </div>
+              <div className="space-y-6">
+                {/* Document Info Card */}
+                <div className="space-y-4 pt-4 border-t border-slate-100">
+                  <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <TbFileText className="text-slate-500" size={20} />
                     ข้อมูลเอกสาร
                   </SectionTitle>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Field label="สัญญาเลขที่">
-                      <input type="text" className={inputCls} value={formData.contract_no} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.contract_no || '-'} />
                     </Field>
                     <Field label="สาขา">
-                      <input type="text" className={inputCls} value={formData.branch} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.branch || '-'} />
                     </Field>
                     <Field label="เลขที่ใบจอง">
-                      <input type="text" className={inputCls} value={formData.booking_no} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.booking_no || '-'} />
                     </Field>
                     <Field label="วันทำสัญญา">
-                      <input type="text" className={inputCls} value={formData.contract_date} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.contract_date || '-'} />
                     </Field>
                   </div>
                 </div>
 
-                {/* Customer Info */}
-                <div className="space-y-4">
-                  <SectionTitle className="flex items-center gap-2">
-                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbUser className="w-5 h-5" />
-                    </div>
+                {/* Customer Info Card */}
+                <div className="space-y-4 pt-4 border-t border-slate-100">
+                  <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <TbUser className="text-slate-500" size={20} />
                     ข้อมูลลูกค้า
                   </SectionTitle>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Field label="รหัสลูกค้า">
-                      <input type="text" className={inputCls} value={formData.customer_code} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.customer_code || '-'} />
                     </Field>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="col-span-1">
-                        <Field label="คำนำหน้า">
-                          <input type="text" className={inputCls} value={formData.prefix} readOnly />
-                        </Field>
-                      </div>
-                      <div className="col-span-2">
-                        <Field label="ชื่อจริง">
-                          <input type="text" className={inputCls} value={formData.first_name} readOnly />
-                        </Field>
-                      </div>
-                    </div>
-                    <Field label="นามสกุล">
-                      <input type="text" className={inputCls} value={formData.last_name} readOnly />
+                    <Field label="คำนำหน้า">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.prefix || '-'} />
+                    </Field>
+                    <Field label="ชื่อจริง - นามสกุล">
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.first_name ? `${formData.first_name} ${formData.last_name || ''}`.trim() : '-'} />
                     </Field>
                   </div>
                 </div>
 
-                {/* Price Info */}
-                <div className="space-y-4">
-                  <SectionTitle className="flex items-center gap-2">
-                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
-                      <TbCurrencyBaht className="w-5 h-5" />
-                    </div>
-                    ข้อมูลราคา
+                {/* Price Info Card */}
+                <div className="space-y-4 pt-4 border-t border-slate-100">
+                  <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                    <TbCurrencyBaht className="text-slate-500" size={20} />
+                    ข้อมูลราคาและตัวรถ
                   </SectionTitle>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Field label="เลขตัวถัง">
-                      <input type="text" className={inputCls} value={formData.chassis_no} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.chassis_no || '-'} />
                     </Field>
                     <Field label="ชำระเงินแล้ว">
-                      <input type="text" className={inputCls} value={formData.paid_amount} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-emerald-50 text-emerald-700 px-4 py-2.5 text-[15px] font-bold outline-none" value={formData.paid_amount ? `฿${Number(formData.paid_amount).toLocaleString()}` : '-'} />
                     </Field>
                     <Field label="ราคาขาย">
-                      <input type="text" className={inputCls} value={formData.sale_price} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-primary-50 text-primary-700 px-4 py-2.5 text-[15px] font-bold outline-none" value={formData.sale_price ? `฿${Number(formData.sale_price).toLocaleString()}` : '-'} />
                     </Field>
                     <Field label="ราคาขายหน้าร้าน">
-                      <input type="text" className={inputCls} value={formData.shop_price} readOnly />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.shop_price ? `฿${Number(formData.shop_price).toLocaleString()}` : '-'} />
                     </Field>
                   </div>
                 </div>
@@ -297,7 +337,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           )}
 
           {activeTab === 'edit' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <LookupField 
                   id="contract_status" 
@@ -338,7 +378,7 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
 
-              <div className="h-px w-full bg-gray-200" />
+              <div className="h-px w-full bg-slate-100" />
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
@@ -365,8 +405,8 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+                <div>
                   <SectionTitle className="mb-4">
                     การคำนวณเบี้ยปรับ
                   </SectionTitle>
@@ -386,7 +426,7 @@ const SalesEditInstallmentPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+                <div>
                   <SectionTitle className="mb-4">
                     วิธีคำนวณส่วนลดตัดสด
                   </SectionTitle>
@@ -408,40 +448,49 @@ const SalesEditInstallmentPage: React.FC = () => {
                 </div>
               </div>
 
-              <Field label="หมายเหตุ" htmlFor="remark">
-                <textarea
-                  id="remark"
-                  rows={3}
-                  className={`${inputCls} resize-none leading-relaxed`}
-                  value={formData.remark}
-                  onChange={(e) => set('remark', e.target.value)}
-                  placeholder="กรอกหมายเหตุ (ถ้ามี)..."
-                />
-              </Field>
+              <div className="pt-4 border-t border-slate-100">
+                <Field label="หมายเหตุ" htmlFor="remark">
+                  <textarea
+                    id="remark"
+                    rows={3}
+                    className={`${inputCls} resize-none leading-relaxed`}
+                    value={formData.remark}
+                    onChange={(e) => set('remark', e.target.value)}
+                    placeholder="กรอกหมายเหตุ (ถ้ามี)..."
+                  />
+                </Field>
+              </div>
             </div>
           )}
 
           {activeTab === 'debtors' && (
-            <div>
-              <DashboardMainTable
-                title="ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)"
-                icon={TbCar}
-                columns={[
-                  { header: 'เลขที่ค้างหนี้', key: 'debtNo' },
-                  { header: 'วันที่ค้างหนี้', key: 'debtDate' },
-                  { header: 'เลขที่สัญญา', key: 'contractNo' },
-                  { header: 'รหัสลูกค้า', key: 'customerCode' },
-                  { header: 'ชำระค่า', key: 'paymentFor' },
-                  { header: 'จำนวนเงิน', key: 'amount', align: 'right' },
-                  { header: 'ค้างชำระ', key: 'outstandingAmount', align: 'right' },
-                ]}
-                data={[]}
-              />
+            <div className="space-y-4">
+              <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                <TbCar className="text-slate-500" size={20} />
+                ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
+              </SectionTitle>
+              <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      {['เลขที่ค้างหนี้', 'วันที่ค้างหนี้', 'เลขที่สัญญา', 'รหัสลูกค้า', 'ชำระค่า', 'จำนวนเงิน', 'ค้างชำระ'].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่มีข้อมูลลูกหนี้ค้างชำระ</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
+          </div>
         </div>
-      </div>
+      </StepFormLayout>
 
       {/* Contract Lookup Modal */}
       <LookupModal

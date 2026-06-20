@@ -37,7 +37,7 @@ const SelectField = React.forwardRef<HTMLSelectElement, SelectFieldProps>(
         {!hideLabel && label && (
           <BodyText
             as="label"
-            className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5"
+            className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5"
           >
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}
@@ -53,7 +53,7 @@ const SelectField = React.forwardRef<HTMLSelectElement, SelectFieldProps>(
             ref={ref}
             disabled={disabled}
             className={`
-              w-full h-[42px] rounded-xl border text-sm font-normal outline-none transition-all appearance-none
+              w-full h-[42px] rounded-xl border text-xs font-normal outline-none transition-all appearance-none
               ${Icon ? 'pl-10 pr-10' : 'px-4 pr-10'}
               ${!props.value ? 'text-gray-400' : 'text-gray-800'}
               ${error

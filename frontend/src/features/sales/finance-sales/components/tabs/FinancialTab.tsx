@@ -53,25 +53,25 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
   ]);
 
   return (
-    <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
+    <fieldset disabled={readOnly} className={`space-y-6 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       {/* Finance Price section */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ราคาขายส่งไฟแนนซ์</SectionTitle>
-        <div className="grid grid-cols-12 gap-4">
-          <Field label="ราคาก่อนภาษี" className="col-span-12 md:col-span-4" required>
+      <div className="space-y-4 pt-5 border-t border-slate-100 first:border-0 first:pt-0">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">ราคาขายส่งไฟแนนซ์</SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Field label="ราคาก่อนภาษี" required>
             <InputField hideLabel type="text" value={formData.financePriceBeforeTax || ''} onChange={(e) => setField('financePriceBeforeTax', e.target.value)} />
           </Field>
-          <Field label="ภาษี (VAT)" className="col-span-12 md:col-span-4">
+          <Field label="ภาษี (VAT)">
             <InputField hideLabel type="text" value={formData.financePriceTax || ''} onChange={(e) => setField('financePriceTax', e.target.value)} />
           </Field>
-          <Field label="ราคารวมภาษี" className="col-span-12 md:col-span-4">
+          <Field label="ราคารวมภาษี">
             <InputField hideLabel type="text" className="!bg-gray-50 !font-normal" value={formData.financePriceTotal || ''} readOnly />
           </Field>
         </div>
         
-        <div className="grid grid-cols-12 gap-4 mt-2">
-          <Field label="มีหน้าออกใบกำกับ" className="col-span-12 md:col-span-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+          <Field label="มีหน้าออกใบกำกับ">
             <div className="flex items-center gap-4 h-[42px] px-3">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500" 
@@ -83,7 +83,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
             </div>
           </Field>
           {formData.hasInvoice && (
-            <Field label="เลือกตามวันที่เปิดขาย" className="col-span-12 md:col-span-4">
+            <Field label="เลือกตามวันที่เปิดขาย">
               <DatePicker value={formData.invoiceDate} onChange={(val) => setField('invoiceDate', val)} />
             </Field>
           )}
@@ -91,46 +91,46 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       </div>
 
       {/* Down Payment & Discounts */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่วยดาวน์ / เงินดาวน์ (ขายส่งไฟแนนซ์)</SectionTitle>
+      <div className="space-y-4 pt-5 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">ช่วยดาวน์ / เงินดาวน์ (ขายส่งไฟแนนซ์)</SectionTitle>
         
-        <div className="grid grid-cols-12 gap-4 mb-4">
-          <Field label="ส่วนลดช่วยดาวน์" className="col-span-12 md:col-span-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <Field label="ส่วนลดช่วยดาวน์">
             <InputField hideLabel type="text" value={formData.downDiscount || ''} onChange={(e) => setField('downDiscount', e.target.value)} />
           </Field>
         </div>
 
-        <div className="grid grid-cols-12 gap-4">
-          <Field label="เงินดาวน์ก่อนภาษี" className="col-span-12 md:col-span-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Field label="เงินดาวน์ก่อนภาษี">
             <InputField hideLabel type="text" value={formData.downBeforeTax || ''} onChange={(e) => setField('downBeforeTax', e.target.value)} />
           </Field>
-          <Field label="ภาษีเงินดาวน์" className="col-span-12 md:col-span-4">
+          <Field label="ภาษีเงินดาวน์">
             <InputField hideLabel type="text" value={formData.downTax || ''} onChange={(e) => setField('downTax', e.target.value)} />
           </Field>
-          <Field label="เงินดาวน์รวมภาษี" className="col-span-12 md:col-span-4">
+          <Field label="เงินดาวน์รวมภาษี">
             <InputField hideLabel type="text" className="!bg-gray-50 !font-normal" value={formData.downTotal || ''} readOnly />
           </Field>
         </div>
       </div>
 
       {/* References & Payment */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">การจอง / เทิร์นรถ / ยอดจัด</SectionTitle>
+      <div className="space-y-4 pt-5 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2 flex items-center gap-2">การจอง / เทิร์นรถ / ยอดจัด</SectionTitle>
         
-        <div className="grid grid-cols-12 gap-4">
-          <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)" className="col-span-12 md:col-span-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)">
             <LookupField label="" value={formData.reservationNo} placeholder="เลือกเลขที่ใบจอง" onClick={() => setModalOpen?.('reservationNo', true)} />
           </Field>
-          <Field label="รถเทิร์น เลขทะเบียน (ที่ยังไม่ได้ใช้)" className="col-span-12 md:col-span-6">
+          <Field label="รถเทิร์น เลขทะเบียน (ที่ยังไม่ได้ใช้)">
             <LookupField label="" value={formData.tradeInCarNo} placeholder="เลือกเลขทะเบียนรถเทิร์น" onClick={() => setModalOpen?.('tradeInCarNo', true)} />
           </Field>
         </div>
 
-        <div className="grid grid-cols-12 gap-4 mt-4">
-          <Field label="จ่ายงวดล่วงหน้า" className="col-span-12 md:col-span-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <Field label="จ่ายงวดล่วงหน้า">
             <InputField hideLabel type="text" value={formData.advancePayment || ''} onChange={(e) => setField('advancePayment', e.target.value)} />
           </Field>
-          <Field label="ยอดจัดคงเหลือ" className="col-span-12 md:col-span-6">
+          <Field label="ยอดจัดคงเหลือ">
             <InputField hideLabel type="text" className="!bg-blue-50 !text-blue-700 !font-normal" value={formData.remainingBalance || ''} readOnly />
           </Field>
         </div>

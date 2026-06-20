@@ -1,6 +1,5 @@
 import React from 'react';
 import { TbClipboardCheck } from 'react-icons/tb';
-import { FaMagnifyingGlass } from 'react-icons/fa6';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { CREDIT_APPROVAL_TABS } from './constants';
@@ -25,7 +24,6 @@ export const CreditApprovalDetails = ({
   setFormData,
   activeTab,
   setActiveTab,
-  onBack,
   onSave
 }: any) => {
 
@@ -60,39 +58,11 @@ export const CreditApprovalDetails = ({
   };
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500 flex flex-col h-full bg-white">
-      <StickyFormHeader
-        title="บันทึกผลการพิจารณาสินเชื่อ"
-        icon={TbClipboardCheck}
-        onInquiry={() => {
-          alert('ค้นหาใบคำขอสินเชื่อ');
-        }}
-        topOffset="top-[97px]"
-        extraActions={
-          <button 
-            onClick={onSave} 
-            className="flex items-center gap-2 h-10 px-6 rounded-xl bg-green-500 text-white font-bold text-sm hover:bg-green-600 transition-colors shadow-sm shadow-green-500/20"
-          >
-            บันทึกผลการอนุมัติ
-          </button>
-        }
-      />
+    <div className="space-y-6">
+      <TopSection formState={formState} readOnly />
 
-      <div className="flex-1 flex flex-col min-h-0 bg-gray-50/30">
-        <TopSection formState={formState} readOnly />
-
-        <div className="mt-4 px-8 border-b border-gray-200">
-          <LineTabs
-            className="!static !top-0"
-            tabs={CREDIT_APPROVAL_TABS}
-            activeTab={activeTab}
-            onChange={(id) => setActiveTab(id as TabKey)}
-          />
-        </div>
-
-        <div className="flex-1 min-h-0 p-8 space-y-4 overflow-y-auto">
-          {renderActiveTab()}
-        </div>
+      <div className="space-y-4">
+        {renderActiveTab()}
       </div>
     </div>
   );

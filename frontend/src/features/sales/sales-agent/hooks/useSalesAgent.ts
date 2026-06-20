@@ -23,6 +23,7 @@ export const useSalesAgent = () => {
   const { items: branches } = useSetupBranch();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState<SalesAgentTab>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -69,10 +70,34 @@ export const useSalesAgent = () => {
     });
 
   const openNew = () => {
-    resetForm();
-    setEditingId(null);
-    setActiveTab('customer');
-    setIsFormOpen(true);
+    if (isTransactionActive) {
+      // ยกเลิกรายการ — ถามยืนยันก่อน
+      Swal.fire({
+        title: 'ยืนยันยกเลิกรายการ?',
+        text: 'ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+        cancelButtonColor: '#9ca3af',
+        confirmButtonText: 'ยืนยัน',
+        cancelButtonText: 'ไม่',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          resetForm();
+          setEditingId(null);
+          setActiveTab('customer');
+          setIsTransactionActive(false);
+          setIsFormOpen(false);
+        }
+      });
+    } else {
+      // เริ่มรายการใหม่
+      resetForm();
+      setEditingId(null);
+      setActiveTab('customer');
+      setIsTransactionActive(true);
+      setIsFormOpen(true);
+    }
   };
 
   const openEdit = (id: number) => {
@@ -313,6 +338,8 @@ export const useSalesAgent = () => {
     resetForm,
     isFormOpen,
     setIsFormOpen,
+    isTransactionActive,
+    setIsTransactionActive,
     activeTab,
     setActiveTab,
     editingId,

@@ -2,17 +2,27 @@ import { SectionTitle } from '@/components';
 import React from 'react';
 import { LookupField } from '../../../../../stock/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
+import { TbAlertTriangle, TbInfoCircle, TbReceipt } from 'react-icons/tb';
 
 export const PaymentTab = ({
   formData, setField, setModalOpen
 }: any) => {
   return (
     <div className="space-y-4">
-      <SectionTitle className="px-1">สรุปรายการเก็บเงิน</SectionTitle>
-
-      <SectionTitle className="text-xl font-medium text-blue-800 text-center mb-6">
-        บันทึกรายการที่ต้องเก็บเงินจากลูกค้า ให้ Cashier ทราบ
+      <SectionTitle className="px-1 flex items-center gap-2">
+        <TbReceipt className="text-blue-600" size={24} />
+        สรุปรายการเก็บเงิน
       </SectionTitle>
+
+      <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3 mb-6">
+        <TbInfoCircle className="text-blue-500 mt-0.5 flex-shrink-0" size={20} />
+        <div>
+          <h4 className="text-sm font-bold text-blue-900">แจ้งให้ Cashier ทราบ</h4>
+          <p className="text-sm text-blue-700 mt-1">
+            โปรดบันทึกรายการที่ต้องเก็บเงินจากลูกค้า เพื่อให้เจ้าหน้าที่การเงิน (Cashier) รับทราบและดำเนินการต่อ
+          </p>
+        </div>
+      </div>
 
       <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
         <table className="w-full text-sm">
@@ -92,9 +102,15 @@ export const PaymentTab = ({
         </button>
       </div>
 
-      <p className="mt-8 text-sm text-red-600 text-center font-bold">
-        โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าก่อนบันทึก หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้
-      </p>
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 mt-8">
+        <TbAlertTriangle className="text-amber-500 mt-0.5 flex-shrink-0" size={20} />
+        <div>
+          <h4 className="text-sm font-bold text-amber-900">ข้อควรระวังก่อนบันทึก</h4>
+          <p className="text-sm text-amber-700 mt-1">
+            โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าให้ครบถ้วนและถูกต้องก่อนยืนยัน <span className="font-bold underline text-amber-900">หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้</span>
+          </p>
+        </div>
+      </div>
     </div>
   );
-};
+};

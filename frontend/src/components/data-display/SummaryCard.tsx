@@ -15,47 +15,77 @@ interface SummaryCardProps {
   isLoading?: boolean;
 }
 
-// ─── Color Tokens ────────────────────────────────────────────────────────────
+// ─── HSL Tailored Color Tokens ───────────────────────────────────────────────
 const colorMap = {
   orange: {
-    iconText:     'text-primary-500',
-    valueText:    'text-primary-600',
+    bg:           'bg-gradient-to-br from-orange-50/50 to-white/90',
+    border:       'border-orange-150',
+    hoverBorder:  'hover:border-orange-300',
+    iconBg:       'bg-orange-50 text-orange-600 border-orange-200/50',
+    valueText:    'text-orange-650',
   },
   emerald: {
-    iconText:     'text-primary-500',
-    valueText:    'text-primary-700',
+    bg:           'bg-gradient-to-br from-emerald-50/50 to-white/90',
+    border:       'border-emerald-150',
+    hoverBorder:  'hover:border-emerald-300',
+    iconBg:       'bg-emerald-50 text-emerald-600 border-emerald-200/50',
+    valueText:    'text-emerald-650',
   },
   amber: {
-    iconText:     'text-amber-500',
-    valueText:    'text-amber-700',
+    bg:           'bg-gradient-to-br from-amber-50/50 to-white/90',
+    border:       'border-amber-150',
+    hoverBorder:  'hover:border-amber-300',
+    iconBg:       'bg-amber-50 text-amber-600 border-amber-200/50',
+    valueText:    'text-amber-650',
   },
   blue: {
-    iconText:     'text-blue-500',
-    valueText:    'text-blue-700',
+    bg:           'bg-gradient-to-br from-blue-50/50 to-white/90',
+    border:       'border-blue-150',
+    hoverBorder:  'hover:border-blue-300',
+    iconBg:       'bg-blue-50 text-blue-600 border-blue-200/50',
+    valueText:    'text-blue-650',
   },
   purple: {
-    iconText:     'text-purple-500',
-    valueText:    'text-purple-700',
+    bg:           'bg-gradient-to-br from-purple-50/50 to-white/90',
+    border:       'border-purple-150',
+    hoverBorder:  'hover:border-purple-300',
+    iconBg:       'bg-purple-50 text-purple-600 border-purple-200/50',
+    valueText:    'text-purple-650',
   },
   gray: {
-    iconText:     'text-gray-400',
-    valueText:    'text-gray-600',
+    bg:           'bg-gradient-to-br from-zinc-50/50 to-white/90',
+    border:       'border-zinc-200/55',
+    hoverBorder:  'hover:border-zinc-350',
+    iconBg:       'bg-zinc-100/50 text-zinc-500 border-zinc-250/50',
+    valueText:    'text-zinc-650',
   },
   red: {
-    iconText:     'text-red-500',
+    bg:           'bg-gradient-to-br from-red-50/50 to-white/90',
+    border:       'border-red-150',
+    hoverBorder:  'hover:border-red-300',
+    iconBg:       'bg-red-50 text-red-650 border-red-200/50',
     valueText:    'text-red-700',
   },
   indigo: {
-    iconText:     'text-indigo-500',
-    valueText:    'text-indigo-700',
+    bg:           'bg-gradient-to-br from-indigo-50/50 to-white/90',
+    border:       'border-indigo-150',
+    hoverBorder:  'hover:border-indigo-300',
+    iconBg:       'bg-indigo-50 text-indigo-600 border-indigo-200/50',
+    valueText:    'text-indigo-650',
   },
   cyan: {
-    iconText:     'text-cyan-500',
-    valueText:    'text-cyan-700',
+    bg:           'bg-gradient-to-br from-cyan-50/50 to-white/90',
+    border:       'border-cyan-150',
+    hoverBorder:  'hover:border-cyan-300',
+    iconBg:       'bg-cyan-50 text-cyan-600 border-cyan-200/50',
+    valueText:    'text-cyan-650',
   },
   rose: {
-    iconText:     'text-rose-500',
-    valueText:    'text-rose-700',
+    bg:           'bg-gradient-to-br from-rose-50/50 to-white/90',
+    border:       'border-rose-150',
+    hoverBorder:  'hover:border-rose-300',
+    iconBg:       'bg-rose-50 text-rose-600 border-rose-200/50',
+    valueText:    'text-rose-650',
   },
 };
 
@@ -77,41 +107,42 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       onClick={onClick}
       disabled={!onClick}
       className={`
-        relative w-full text-left bg-white rounded-xl px-6 py-5 flex items-center gap-5
-        transition-all duration-300 border-0 outline-none
+        relative w-full text-left rounded-2xl px-5 py-4.5 flex items-center gap-4.5
+        transition-all duration-300 border backdrop-blur-sm outline-none shadow-sm
+        ${c.bg} ${c.border} ${c.hoverBorder}
         ${isActive
-          ? 'shadow-md ring-1 ring-gray-100'
-          : 'hover:shadow-md hover:ring-1 hover:ring-gray-100/50'
+          ? 'shadow-md border-opacity-100 ring-2 ring-primary-500/10'
+          : 'hover:shadow-md'
         }
-        ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}
+        ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.985]'}
       `}
     >
-      {/* Icon Area - Clean raw outline layout matching user feature request */}
-      <div className={`shrink-0 flex items-center justify-center ${c.iconText}`}>
-        <Icon size={42} className="stroke-[1.6]" />
+      {/* Icon Area - Custom badge with shadow and border */}
+      <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center border shadow-sm ${c.iconBg}`}>
+        <Icon size={22} className="stroke-[2]" />
       </div>
 
       {/* Content Area */}
       <div className="flex-1 min-w-0">
         {isLoading ? (
           <div className="space-y-2">
-            <div className="h-6 w-16 bg-gray-100 rounded animate-pulse" />
-            <div className="h-4 w-28 bg-gray-50 rounded animate-pulse" />
+            <div className="h-6 w-16 bg-zinc-150 rounded animate-pulse" />
+            <div className="h-4 w-28 bg-zinc-100 rounded animate-pulse" />
           </div>
         ) : (
           <div className="flex flex-col">
             {/* Top Line: Metric Value + Unit */}
             <div className="flex items-baseline gap-1.5">
-              <span className={`text-2xl font-bold tabular-nums leading-none tracking-tight ${isActive ? c.valueText : 'text-gray-900'}`}>
+              <span className={`text-xl font-black tabular-nums tracking-tight leading-none ${c.valueText}`}>
                 {value}
               </span>
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                 {unit}
               </span>
             </div>
 
             {/* Bottom Line: Label / Description */}
-            <p className="text-sm font-medium text-gray-500 mt-1.5 leading-snug truncate">
+            <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mt-1 leading-snug truncate">
               {label}
             </p>
           </div>

@@ -2,7 +2,7 @@
  * รายการประวัติรับคืน — โครงอิง ReceiveList
  */
 import React, { useState } from 'react';
-import { TbArrowBackUp, TbFileText, TbFileInvoice } from 'react-icons/tb';
+import { TbArrowBackUp, TbFileText, TbFileInvoice, TbSearch, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 import { useNavigate } from 'react-router-dom';
@@ -89,10 +89,9 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                         onChange: (val) => setSearch(val),
                         placeholder: "ค้นหาเลขที่เอกสาร, รหัสสินค้า..."
                     }}
-                    onAsk={() => window.alert('สอบถามข้อมูล')}
                     dateFilter={{
                         value: dateFilter,
-                        onChange: (val) => setDateFilter(val),
+                        onChange: setDateFilter,
                         label: 'กรองวันที่'
                     }}
                     columns={[
@@ -156,6 +155,12 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                             width: '120px',
                         },
                     ]}
+                    headerActions={
+                        <button className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95" title="Export Excel">
+                            <TbDownload size={18} /> Export
+                        </button>
+                    }
+                    isWhiteHeader={true}
                     onRowClick={onRowClick}
                 />
             </div>

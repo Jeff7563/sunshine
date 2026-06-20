@@ -291,7 +291,7 @@ const ContractStatuses = () => {
                   });
                 }}
                 lookupColumns={contractStatusLookupColumns}
-                lookupData={CONTRACT_STATUS_LOOKUP_DATA}
+                lookupData={(CONTRACT_STATUS_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
                 lookupTitle="เลือกรหัสสถานะสัญญา"
                 displayValue={getContractStatusDisplay(formData.code, items)}
                 required

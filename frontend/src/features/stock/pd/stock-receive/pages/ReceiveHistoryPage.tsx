@@ -12,6 +12,7 @@ import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
 
 const getBadgeStatus = (status: string) => {
   if (status === 'received') return 'completed';
@@ -82,7 +83,7 @@ const ReceiveHistoryPage = () => {
 
   const handleFilterChange = (changes: Partial<SalesDashboardFilters>) => {
     if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
-    if (changes.status !== undefined) setStatusFilter(changes.status);
+    if (changes.status !== undefined) setStatusFilter(changes.status as any);
     if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
       setDateFilterVal({
         ...dateFilterVal,

@@ -130,103 +130,65 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
       </div>
 
       {/* ── Summary Cards ── */}
-      <div className="mt-8">
-        {isFinance ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 max-w-4xl">
-            {/* Column 1 */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">มูลค่าของแถม</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
+      {/* ── Summary Cards ── */}
+      <div className="mt-6 pt-6 border-t border-gray-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Column 1: Gift values */}
+          <div className="space-y-4">
+            <h4 className="text-sm font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปของแถม</h4>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600">มูลค่าของแถม</span>
+                <span className="font-semibold">{giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">ภาษีของแถม</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{giftVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600">ภาษีของแถม</span>
+                <span className="font-semibold">{giftVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">รวมของแถม</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{(giftTotal + giftVat).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Column 2 */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-primary-100 shadow-sm">
-                <span className="text-[13px] font-bold text-primary-600 pl-3">ยอดจ่ายแทนลูกค้า</span>
-                <input
-                  type="text"
-                  value={paidOnBehalf || ''}
-                  onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                  className="bg-primary-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-normal text-primary-700 border border-primary-200 outline-none focus:ring-2 focus:ring-primary-500/20"
-                  placeholder="0.00"
-                />
-              </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">ราคาอุปกรณ์</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-amber-100 shadow-sm">
-                <span className="text-[13px] font-bold text-amber-700 pl-3">ราคาขายรถรวมอุปกรณ์</span>
-                <input
-                  type="text"
-                  value={vehiclePriceWithAccessories !== undefined ? vehiclePriceWithAccessories : ((vehiclePrice || 0) + accessoryTotal)}
-                  onChange={(e) => setField('vehiclePriceWithAccessories', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                  className="bg-amber-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-normal text-amber-700 border border-amber-200 outline-none focus:ring-2 focus:ring-amber-500/20"
-                  placeholder="0.00"
-                />
+              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                <span className="font-bold text-gray-800">รวมของแถม</span>
+                <span className="font-black text-gray-900">{(giftTotal + giftVat).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               </div>
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 max-w-4xl">
-            {/* Column 1 */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">มูลค่าของแถม</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">ภาษีของแถม</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{giftVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">ราคาของแถม</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{(giftTotal + giftVat).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Column 2 */}
-            <div className="space-y-3">
-              <div className="h-[46px] hidden md:block"></div> {/* Spacer to align with 2nd row */}
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <span className="text-[13px] font-bold text-gray-800 pl-3">ราคาอุปกรณ์</span>
-                <div className="bg-gray-200 rounded-lg px-4 py-2 w-48 text-right">
-                  <span className="text-[15px] font-black text-gray-900">{nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+          {/* Column 2: Additional calculations */}
+          <div className="space-y-4">
+            <h4 className="text-sm font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปราคา</h4>
+            <div className="space-y-3 text-sm">
+              {isFinance && (
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">ยอดจ่ายแทนลูกค้า</span>
+                  <input
+                    type="text"
+                    value={paidOnBehalf || ''}
+                    onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
+                    className="w-32 bg-gray-50 border border-gray-200 rounded px-2 py-1 text-right outline-none focus:border-cyan-500 font-semibold"
+                    placeholder="0.00"
+                  />
                 </div>
+              )}
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600">ราคาอุปกรณ์</span>
+                <span className="font-semibold">{nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-amber-100 shadow-sm">
-                <span className="text-[13px] font-bold text-amber-700 pl-3">ราคาขายรถรวมอุปกรณ์</span>
-                <div className="bg-amber-50 rounded-lg px-4 py-2 w-48 text-right border border-amber-200">
-                  <span className="text-[15px] font-black text-amber-700">{((vehiclePrice || 0) + accessoryTotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                </div>
+              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                <span className="font-bold text-gray-800">ราคาขายรถรวมอุปกรณ์</span>
+                {isFinance ? (
+                  <input
+                    type="text"
+                    value={vehiclePriceWithAccessories !== undefined ? vehiclePriceWithAccessories : ((vehiclePrice || 0) + accessoryTotal)}
+                    onChange={(e) => setField('vehiclePriceWithAccessories', Number(e.target.value.replace(/[^0-9.]/g, '')))}
+                    className="w-32 bg-amber-50 border border-amber-200 text-amber-700 rounded px-2 py-1 text-right outline-none focus:border-amber-500 font-black"
+                    placeholder="0.00"
+                  />
+                ) : (
+                  <span className="font-black text-amber-700">{((vehiclePrice || 0) + accessoryTotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                )}
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
 
     </div>

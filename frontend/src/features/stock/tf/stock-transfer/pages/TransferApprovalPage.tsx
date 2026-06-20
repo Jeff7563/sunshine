@@ -1,15 +1,16 @@
 import DataGrid from '../../../../../components/data-display/DataGrid';
 import { StickyFormHeader, ScrollToTop, Button, StepFormLayout } from '@/components';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTruckDelivery, TbShieldCheck, TbX, TbFolder, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 
 import type { ColumnDefinition  } from '@/components';
 import { VoidModal } from '@/features/stock/components';
@@ -42,7 +43,7 @@ const formatMetaDate = (dateStr?: string) => {
   } catch { return dateStr; }
 };
 
-const getColumns = (branches: any[], warehouses: any[], activeTab: string): ColumnDefinition<any>[] => [
+const getColumns = (branches: any[], warehouses: any[]): ColumnDefinition<any>[] => [
   {
     header: 'เลขที่ใบโอนย้าย',
     render: (item) => <BodyText as="span" className="font-medium text-primary-600 tracking-tight text-sm">{item.transfer_no}</BodyText>
@@ -238,6 +239,7 @@ const TransferApprovalPage = () => {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
   const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
 
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
   const [searchTerm, setSearchTerm] = useState('');
@@ -245,25 +247,53 @@ const TransferApprovalPage = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const mockPendingItem = {
-    id: 9999,
-    transfer_no: 'TR-20260612-001',
-    transfer_date: today,
-    from_branch_id: 1,
-    to_branch_id: 2,
-    from_warehouse_id: 1,
-    to_warehouse_id: 2,
-    status: 'pending',
-    vehicles: [
-      { id: 1, brand: 'HONDA', model_desc: 'WAVE 110i', color: 'RED/BLK', engine_size: '110', chassis_no: 'MLHJA141414', engine_no: 'JA14E-141414', transfer_status: 'รอโอนย้าย', approved_status: 'Pending' },
-      { id: 2, brand: 'YAMAHA', model_desc: 'FINO', color: 'BLUE', engine_size: '125', chassis_no: 'MLHJB151515', engine_no: 'JB15E-151515', transfer_status: 'รอโอนย้าย', approved_status: 'Pending' }
-    ],
-    created_by: 'Mock User',
-    created_date: new Date().toISOString(),
-    approval_no: ''
+  const handleMockSearch = () => {
+    // Generate a mock pending approval item
+    const mockPendingItem = {
+      id: 999,
+      transfer_no: 'TRF-202405-MOCK',
+      transfer_date: today,
+      status: 'pending',
+      from_branch_id: branches[0]?.id || 1,
+      to_branch_id: branches[1]?.id || 2,
+      from_warehouse_id: warehouses[0]?.id || 1,
+      to_warehouse_id: warehouses[1]?.id || 2,
+      sender_staff_id: 'S001',
+      vehicles: [
+        {
+          id: 1001,
+          chassis_no: 'MOCK-CHASSIS-01',
+          brand: 'HONDA',
+          model_desc: 'WAVE 110i',
+          color: 'RED',
+          type_code: 'MC',
+          engine_size: '110',
+          engine_no: 'E-001',
+          transfer_status: 'รอโอนย้าย',
+          approved_status: 'Approved' // Pre-selected for convenience
+        },
+        {
+          id: 1002,
+          chassis_no: 'MOCK-CHASSIS-02',
+          brand: 'HONDA',
+          model_desc: 'CLICK 125i',
+          color: 'BLACK',
+          type_code: 'MC',
+          engine_size: '125',
+          engine_no: 'E-002',
+          transfer_status: 'รอโอนย้าย',
+          approved_status: 'Rejected' // Pre-selected for convenience
+        }
+      ]
+    };
+    
+    setFormData(mockPendingItem);
+    setVehicles(mockPendingItem.vehicles);
+    setViewMode('form');
+    Alert.toast('โหลดข้อมูลจำลองสำเร็จ', 'success');
   };
 
-  const pendingApprovals = [...savedItems.filter(i => i.status === 'pending'), mockPendingItem];
+  const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status !== 'pending');
 
   const approvedToday = historyApprovals.filter(i => i.status === 'approved' && i.created_date === today).length;
@@ -324,7 +354,7 @@ const TransferApprovalPage = () => {
 
     if (!confirmResult.isConfirmed) return;
 
-    approveItem(formData.id, vehicles);
+    approveItem(formData.id, userName, vehicles);
     Alert.success('อนุมัติสำเร็จ');
     setViewMode('list');
   };
@@ -342,12 +372,40 @@ const TransferApprovalPage = () => {
     {
       id: 'approve',
       title: 'ตรวจสอบและอนุมัติ',
-      subtitle: formData.transfer_no || 'กรุณาเลือกรายการก่อน',
+          subtitle: formData.transfer_no || 'กรุณาเลือกรายการก่อน',
       isActive: viewMode === 'form',
       disabled: !formData.id,
       onClick: () => { if (formData.id) setViewMode('form') }
     }
   ];
+
+  const filteredVehicles = React.useMemo(() => {
+    let result = vehicles;
+    if (vehicleFilters.searchTerm) {
+      const term = vehicleFilters.searchTerm.toLowerCase();
+      result = result.filter(v => 
+        v.brand?.toLowerCase().includes(term) || 
+        v.model_desc?.toLowerCase().includes(term) ||
+        v.chassis_no?.toLowerCase().includes(term) ||
+        v.engine_no?.toLowerCase().includes(term)
+      );
+    }
+    if (vehicleFilters.numericFilters) {
+      Object.entries(vehicleFilters.numericFilters).forEach(([key, filter]) => {
+        result = result.filter(v => {
+          let val = 0;
+          if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
+          else if (key === 'year') val = v.manufacture_year ? Number(v.manufacture_year) : 0;
+
+          if (filter.operator === 'gt') return val > filter.value;
+          if (filter.operator === 'lt') return val < filter.value;
+          if (filter.operator === 'eq') return val === filter.value;
+          return true;
+        });
+      });
+    }
+    return result;
+  }, [vehicles, vehicleFilters]);
 
   return (
     <StepFormLayout
@@ -378,16 +436,28 @@ const TransferApprovalPage = () => {
       }
       steps={steps}
       tools={
-        viewMode === 'form' ? (
-          <button 
-            type="button"
-            onClick={() => Alert.info('กำลังพิมพ์ใบอนุมัติ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-            className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-purple-50 border border-zinc-100 hover:border-purple-200 text-zinc-700 hover:text-purple-700 rounded-xl transition-all"
-          >
-            <TbPrinter className="w-5 h-5 text-purple-500" />
-            <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบอนุมัติ</BodyText>
-          </button>
-        ) : undefined
+        <div className="flex flex-col gap-2 w-full">
+          {viewMode === 'form' && (
+            <button 
+              type="button"
+              onClick={() => Alert.info('กำลังพิมพ์ใบอนุมัติ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+              className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-purple-50 border border-zinc-100 hover:border-purple-200 text-zinc-700 hover:text-purple-700 rounded-xl transition-all"
+            >
+              <TbPrinter className="w-5 h-5 text-purple-500" />
+              <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบอนุมัติ</BodyText>
+            </button>
+          )}
+          {viewMode === 'list' && (
+            <button
+              type="button"
+              onClick={handleMockSearch}
+              className="w-full py-2.5 border border-dashed border-slate-300 rounded-xl text-[10px] font-bold text-slate-400 hover:text-primary-500 hover:border-primary-300 hover:bg-primary-50 transition-all uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+            >
+              <TbClipboardList size={14} />
+              ทดสอบด้วยข้อมูลจำลอง (Mock Data)
+            </button>
+          )}
+        </div>
       }
     >
       {viewMode === 'list' ? (
@@ -432,7 +502,7 @@ const TransferApprovalPage = () => {
 
           <div className="flex flex-col gap-4">
             <FilterPanel
-              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter, openForSale: 'all' }}
+              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter as any, openForSale: 'all' }}
               onChange={(c) => { if (c.searchTerm !== undefined) setSearchTerm(c.searchTerm); if (c.status !== undefined) setStatusFilter(c.status); if (c.dateFrom !== undefined) setDateFrom(c.dateFrom); if (c.dateTo !== undefined) setDateTo(c.dateTo); }}
               onReset={() => { setSearchTerm(''); setStatusFilter('all'); setDateFrom(''); setDateTo(''); }}
               hideSource={true}
@@ -455,7 +525,7 @@ const TransferApprovalPage = () => {
                 subtitle={`Total: ${statusFilter === 'all' ? savedItems.length + 1 : statusFilter === 'pending' ? pendingApprovals.length : historyApprovals.length} Documents`}
                 icon={TbClipboardList}
                 isWhiteHeader={true}
-                columns={getColumns(branches, warehouses, 'all')}
+                columns={getColumns(branches, warehouses)}
                 data={(statusFilter === 'all' ? [...pendingApprovals, ...historyApprovals] : statusFilter === 'pending' ? pendingApprovals : historyApprovals.filter(i => statusFilter === 'approved' ? i.status === 'approved' : i.status === 'cancelled')).filter(i => {
                   const matchSearch = i.transfer_no.toLowerCase().includes(searchTerm.toLowerCase());
                   const matchDateFrom = dateFrom ? i.transfer_date >= dateFrom : true;
@@ -483,19 +553,33 @@ const TransferApprovalPage = () => {
 
           <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
-          <div className="mt-8">
-            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
-              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <SectionTitle as="h3" className="text-slate-800 font-bold tracking-wide">รายการรถที่โอนย้ายในเอกสารฉบับนี้</SectionTitle>
+          <div className="mt-8 flex flex-col gap-4">
+            <FilterPanel 
+              filters={vehicleFilters as SalesDashboardFilters}
+              onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+              onReset={() => setVehicleFilters({})}
+              searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+              hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+              numericFilterConfig={[
+                { key: 'cc', label: 'CC' },
+                { key: 'year', label: 'ปีผลิต' },
+              ]}
+            />
+            <DashboardMainTable
+              title="รายการรถที่โอนย้ายในเอกสารฉบับนี้"
+              icon={TbClipboardList}
+              isWhiteHeader={true}
+              columns={getVehiclesColumns(formData, vehicles, setVehicles)}
+              data={filteredVehicles}
+              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
+              emptyMessage="ไม่มีรายการรถ"
+              containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+              headerActions={
                 <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
                   <BodyText className="text-[11px] font-medium text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
                 </div>
-              </div>
-              <DataGrid
-                columns={getVehiclesColumns(formData, vehicles, setVehicles)}
-                data={vehicles}
-              />
-            </div>
+              }
+            />
           </div>
         </div>
       )}

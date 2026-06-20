@@ -15,6 +15,7 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import LookupModal from "@/components/forms/LookupModal";
+import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import { financeCompanySchema, validateForm } from "@/utils/validation";
 import {
   useFinanceCompanySetup,
@@ -23,8 +24,11 @@ import {
   type OgSetupFinanceCompanyRecord,
   type OgSetupFinanceCompanyUpsertPayload,
   type OgSetupCompanyRecord,
+  type OgSetupCompanyUpsertPayload,
   type OgVendorCompanyRecord,
 } from "@/regionAPI";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
+import IsActive from "@/features/parameters/shared/components/IsActive";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -54,7 +58,7 @@ const FinanceSetup = () => {
     deleteFinanceCompanySetup,
   } = useFinanceCompanySetup();
 
-  const { data: companyList } = useCompanySetup();
+  const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: vendorList } = useVendorCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
@@ -65,8 +69,39 @@ const FinanceSetup = () => {
   const [pageSize, setPageSize] = useState(10);
   const [showDebtorLookup, setShowDebtorLookup] = useState(false);
   const [debtorDisplayValue, setDebtorDisplayValue] = useState("");
-  const [showCompanyCodeLookup, setShowCompanyCodeLookup] = useState(false);
-  const [companyCodeDisplayValue, setCompanyCodeDisplayValue] = useState("");
+
+  const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
+  const [companyForm, setCompanyForm] = useState<OgSetupCompanyUpsertPayload>({
+    license_key: "",
+    company_name: "",
+    address_line: "",
+    phone_number: "",
+    tax_id: "",
+    email: "",
+    is_active: true,
+  });
+
+  const handleCompanySubmit = async () => {
+    if (!companyForm.license_key || !companyForm.company_name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสบริษัทและชื่อบริษัท");
+      return;
+    }
+    try {
+      await createCompanySetup(companyForm);
+      Alert.success(
+        "สำเร็จ",
+        `เพิ่มบริษัท "${companyForm.company_name}" เรียบร้อยแล้ว`,
+      );
+      setFormData((prev) => ({
+        ...prev,
+        company_code: companyForm.license_key,
+        company_name: companyForm.company_name,
+      }));
+      setIsCompanyModalOpen(false);
+    } catch (error) {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลบริษัทได้");
+    }
+  };
 
   const debtorLookupColumns = [
     { key: "account_code", label: "รหัสบัญชี", width: "30%" },
@@ -151,7 +186,6 @@ const FinanceSetup = () => {
     setFormData(defaultFormData);
     setEditingId(null);
     setDebtorDisplayValue("");
-    setCompanyCodeDisplayValue("");
   };
 
   const handleSubmit = async () => {
@@ -228,15 +262,6 @@ const FinanceSetup = () => {
         : item.debtor_account_code || "",
     );
 
-    const companyCode = companyList.find(
-      (c) => c.license_key === item.company_code,
-    );
-    setCompanyCodeDisplayValue(
-      companyCode
-        ? `${companyCode.license_key} - ${companyCode.company_name}`
-        : item.company_code,
-    );
-
     setFormData({
       company_code: item.company_code,
       company_name: item.company_name,
@@ -261,16 +286,6 @@ const FinanceSetup = () => {
     setFormData({ ...formData, debtor_account_code: item.account_code });
     setDebtorDisplayValue(`${item.account_code} - ${item.vendor_name}`);
     setShowDebtorLookup(false);
-  };
-
-  const handleCompanyCodeSelect = (item: OgSetupCompanyRecord) => {
-    setFormData({
-      ...formData,
-      company_code: item.license_key,
-      company_name: item.company_name,
-    });
-    setCompanyCodeDisplayValue(`${item.license_key} - ${item.company_name}`);
-    setShowCompanyCodeLookup(false);
   };
 
   const handleDelete = async (id: number) => {
@@ -332,27 +347,37 @@ const FinanceSetup = () => {
               ข้อมูลพื้นฐานบริษัท
             </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="space-y-1.5">
-                <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">
-                  รหัสบริษัท <span className="text-red-500 ml-0.5">*</span>
-                </BodyText>
-                <div className="flex w-full group">
-                  <input
-                    type="text"
-                    placeholder="เช่น FIN001"
-                    value={companyCodeDisplayValue}
-                    readOnly
-                    className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700 cursor-default"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCompanyCodeLookup(true)}
-                    className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
-                  >
-                    <TbFolder className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+              <InlineCreateSelect
+                label="รหัสบริษัท"
+                placeholder="เช่น FIN001"
+                value={formData.company_code}
+                options={(companyList || []).map((item) => ({
+                  value: item.license_key,
+                  label: `${item.license_key} - ${item.company_name}`,
+                }))}
+                onChange={(value) => {
+                  const code = String(value || "");
+                  const selectedItem = companyList?.find((i) => i.license_key === code);
+                  setFormData({
+                    ...formData,
+                    company_code: code,
+                    company_name: selectedItem ? selectedItem.company_name : formData.company_name,
+                  });
+                }}
+                onTriggerCreate={(searchTerm) => {
+                  setCompanyForm({
+                    license_key: searchTerm,
+                    company_name: "",
+                    address_line: "",
+                    phone_number: "",
+                    tax_id: "",
+                    email: "",
+                    is_active: true,
+                  });
+                  setIsCompanyModalOpen(true);
+                }}
+                required
+              />
               <FormInput
                 label="ชื่อบริษัท"
                 placeholder="ระบุชื่อบริษัท"
@@ -568,16 +593,91 @@ const FinanceSetup = () => {
         selectOnRowClick={true}
       />
 
-      <LookupModal
-        open={showCompanyCodeLookup}
-        title="ค้นหารหัสบริษัท"
-        columns={companyCodeLookupColumns}
-        data={companyList}
-        onSelect={handleCompanyCodeSelect}
-        onClose={() => setShowCompanyCodeLookup(false)}
-        lazy={false}
-        selectOnRowClick={true}
-      />
+      {isCompanyModalOpen && (
+        <ModalFrame
+          title="เพิ่มบริษัทใหม่"
+          maxWidth="md"
+          onClose={() => setIsCompanyModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="รหัสบริษัท"
+              placeholder="เช่น FIN001"
+              value={companyForm.license_key}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, license_key: v as string }))
+              }
+              required
+            />
+            <FormInput
+              label="ชื่อบริษัท"
+              placeholder="กรอกชื่อบริษัท"
+              value={companyForm.company_name}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, company_name: v as string }))
+              }
+              required
+            />
+            <FormInput
+              label="ที่อยู่"
+              placeholder="กรอกที่อยู่"
+              value={companyForm.address_line}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, address_line: v as string }))
+              }
+            />
+            <FormInput
+              label="เบอร์โทรศัพท์"
+              placeholder="กรอกเบอร์โทรศัพท์"
+              value={companyForm.phone_number}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, phone_number: v as string }))
+              }
+              allowDigitsOnly
+            />
+            <FormInput
+              label="อีเมล"
+              placeholder="กรอกอีเมล"
+              value={companyForm.email}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, email: v as string }))
+              }
+            />
+            <FormInput
+              label="เลขประจำตัวผู้เสียภาษี"
+              placeholder="กรอกเลขประจำตัวผู้เสียภาษี"
+              value={companyForm.tax_id}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, tax_id: v as string }))
+              }
+              allowDigitsOnly
+            />
+            <div className="space-y-4 w-full max-w-[420px] mx-auto">
+              <IsActive
+                value={companyForm.is_active}
+                onChange={(v) =>
+                  setCompanyForm((prev) => ({ ...prev, is_active: v }))
+                }
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsCompanyModalOpen(false)}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleCompanySubmit}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

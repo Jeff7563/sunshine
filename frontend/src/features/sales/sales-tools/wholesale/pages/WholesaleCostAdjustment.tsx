@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { FaHandshake, FaFileContract, FaMotorcycle } from "react-icons/fa6";
+import { FaHandshake } from "react-icons/fa6";
 import { FaSearch } from "react-icons/fa";
 import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+// FormSection removed (unused)
 import { Button, LookupInput, SegmentedControl, SectionTitle } from '@/components';
+import { StepFormLayout, StickyFormHeader } from '@/components/layout';
 import LookupModal from "@/components/forms/LookupModal";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import VehicleInvoiceTab from "../components/VehicleInvoiceTab";
 import type {
   WholesaleCostAdjustmentItem,
@@ -240,61 +239,60 @@ const WholesaleCostAdjustment = () => {
     }
   };
 
+  const stepItems = [
+    {
+      id: 'contract',
+      title: 'ข้อมูลสัญญา',
+      subtitle: 'ข้อมูลสัญญาและสาขา',
+      isActive: activeTab === 'contract',
+      onClick: () => setActiveTab('contract')
+    },
+    {
+      id: 'vehicle',
+      title: 'บันทึกเลขตัวถัง',
+      subtitle: 'บันทึกเลขตัวถังและราคาขาย',
+      isActive: activeTab === 'vehicle',
+      onClick: () => setActiveTab('vehicle')
+    }
+  ];
+
   return (
-    <div className="space-y-6">
-      <SetupPageHeader
-        title="แก้ไขต้นทุนขายส่ง"
-        subtitle="จัดการข้อมูลการแก้ไขต้นทุนขายส่ง"
-        icon={FaHandshake}
-      />
-
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-      >
-        {/* Tab Navigation */}
-        <div className="flex items-center justify-between border-b border-gray-200 mb-6 -mt-2">
-          <div className="flex">
-            <button
-              type="button"
-              onClick={() => setActiveTab("contract")}
-              className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold border-b-2 transition-all -mb-px ${
-                activeTab === "contract"
-                  ? "text-primary-600 border-primary-500"
-                  : "text-gray-400 border-transparent hover:text-gray-600"
-              }`}
+    <StepFormLayout
+      header={
+        <StickyFormHeader
+          title="แก้ไขต้นทุนขายส่ง"
+          icon={FaHandshake}
+          onBack={() => window.history.back()}
+          onSave={handleSubmit}
+          onNew={() => {
+            resetForm();
+            setContractVehicles(undefined);
+          }}
+          isNew={!editingId}
+          docNo={formData.contract_number || '--'}
+          docLabel="CONTRACT NO."
+          recorderName={formData.customer_name || '-'}
+          recordDate={formData.contract_date || '-'}
+          leftActions={
+            <Button
+              variant="outline"
+              onClick={() => setInquiryOpen(true)}
+              icon={FaSearch}
             >
-              <FaFileContract size={16} />
-              ข้อมูลสัญญา
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("vehicle")}
-              className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold border-b-2 transition-all -mb-px ${
-                activeTab === "vehicle"
-                  ? "text-primary-600 border-primary-500"
-                  : "text-gray-400 border-transparent hover:text-gray-600"
-              }`}
-            >
-              <FaMotorcycle size={16} />
-              บันทึกเลขตัวถังและราคาขาย
-            </button>
-          </div>
-          <Button
-            type="button"
-            onClick={() => setInquiryOpen(true)}
-            className="w-auto h-auto mb-1"
-          >
-            <FaSearch size={16} />
-            สอบถาม
-          </Button>
-        </div>
-
+              สอบถาม
+            </Button>
+          }
+        />
+      }
+      steps={stepItems}
+      tools={null}
+    >
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative min-h-[calc(100vh-140px)]">
+        <div className="p-8 h-full flex flex-col gap-6 overflow-y-auto custom-scrollbar">
         {activeTab === "contract" && (
           <>
             <div className="mb-6 pb-4 border-b border-gray-200">
               <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
                 ข้อมูลสัญญาและสาขา
               </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -354,7 +352,6 @@ const WholesaleCostAdjustment = () => {
 
             <div className="mb-6 pb-4 border-b border-gray-200">
               <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
                 ข้อมูลลูกค้า
               </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -420,7 +417,6 @@ const WholesaleCostAdjustment = () => {
             {/* ข้อมูลภาษีและการชำระเงิน */}
             <div className="mb-6 pb-4 border-b border-gray-200">
               <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
                 ข้อมูลภาษีและการชำระเงิน
               </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -494,7 +490,6 @@ const WholesaleCostAdjustment = () => {
             {/* ข้อมูลพนักงานขายและการปล่อยรถ */}
             <div className="mb-6">
               <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
                 ข้อมูลพนักงานขายและการปล่อยรถ
               </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -596,15 +591,6 @@ const WholesaleCostAdjustment = () => {
               </div>
             </div>
 
-            <SetupFormActions
-              editingId={editingId}
-              onCancel={() => {
-                resetForm();
-                setContractVehicles(undefined);
-              }}
-              onSubmit={handleSubmit}
-              formData={formData}
-            />
           </>
         )}
 
@@ -616,16 +602,18 @@ const WholesaleCostAdjustment = () => {
           />
         )}
 
-        <LookupModal
-          open={inquiryOpen}
-          title="สอบถามข้อมูลสัญญาขายส่ง"
-          columns={INQUIRY_COLUMNS}
-          data={INQUIRY_DATA}
-          onSelect={(row) => handleInquirySelect(row as ContractInquiryRecord)}
-          onClose={() => setInquiryOpen(false)}
-        />
-      </FormSection>
-    </div>
+        </div>
+      </div>
+
+      <LookupModal
+        open={inquiryOpen}
+        title="สอบถามข้อมูลสัญญาขายส่ง"
+        columns={INQUIRY_COLUMNS}
+        data={INQUIRY_DATA}
+        onSelect={(row) => handleInquirySelect(row as ContractInquiryRecord)}
+        onClose={() => setInquiryOpen(false)}
+      />
+    </StepFormLayout>
   );
 };
 

@@ -361,7 +361,7 @@ const DistrictPage = () => {
               onChange={handleProvinceChange}
               onSelect={handleProvinceSelect}
               lookupColumns={provinceLookupColumns}
-              lookupData={provinces as unknown as Record<string, unknown>[]}
+              lookupData={(provinces as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)}
               lookupTitle="ค้นหารหัสจังหวัด"
               required
             />
@@ -402,7 +402,7 @@ const DistrictPage = () => {
               }}
               lookupColumns={districtLookupColumns}
               lookupData={
-                lookupDistricts as unknown as Record<string, unknown>[]
+                (lookupDistricts as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="ค้นหารหัสอำเภอ"
               required

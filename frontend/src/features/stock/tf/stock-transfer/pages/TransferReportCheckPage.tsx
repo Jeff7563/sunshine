@@ -1,217 +1,387 @@
-import { LookupModal, LookupField, PageHeader, ScrollToTop, DatePicker } from '@/components';
-import { useState } from 'react';
-import { FaPrint } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
+import { 
+  LookupModal, PageHeader, ScrollToTop,
+  Button, DatePicker, LookupField, SegmentedControl,
+  BodyText, SectionTitle 
+} from '@/components';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { FaArrowLeft } from 'react-icons/fa6';
+import { 
+  TbArrowsTransferDown, TbFilter, TbPrinter, TbPlayerPlay,
+  TbDownload, TbRefresh, TbChevronDown, TbChevronUp, 
+  TbChecklist, TbBuildingWarehouse, TbCoins
+} from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import type { BranchItem } from '@/features/stock/types';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { DashboardMainTable } from '@/components/data-display';
+import { usePagination } from '@/features/stock/hooks/usePagination';
+import type { StockTransferItem } from '../types';
 
-import { Alert } from '@/utils/sweetalert';
-import { formatDate } from '@/utils/format';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+type DataTypeFilter = 'vehicle' | 'equipment';
+type PrintType = 'horizontal' | 'vertical';
+
+interface BranchTransferVehicle {
+  id: number;
+  transfer_no: string;
+  transfer_date: string;
+  from_branch_name: string;
+  to_branch_name: string;
+  brand: string;
+  model: string;
+  color: string;
+  chassis_no: string;
+  engine_no: string;
+  status: string;
+}
 
 const TransferReportCheckPage = () => {
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const [processedData, setProcessedData] = useState<BranchTransferVehicle[]>([]);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
+
   const { items } = useStockTransfer();
-  const { items: branches } = useSetupBranch();
+  const { items: branches } = useStockBranch();
 
   const [filters, setFilters] = useState({
-    from_branch_id: 0, to_branch_id: 0,
-    date_from: '', date_to: '',
-    data_type: 'vehicle' as 'vehicle' | 'equipment',
-  });
-  const [fromBranchModalOpen, setFromBranchModalOpen] = useState(false);
-  const [toBranchModalOpen, setToBranchModalOpen] = useState(false);
-
-  const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
-
-  const filteredItems = items.filter((item) => {
-    if (filters.from_branch_id && item.from_branch_id !== filters.from_branch_id) return false;
-    if (filters.to_branch_id && item.to_branch_id !== filters.to_branch_id) return false;
-    if (filters.date_from && item.transfer_date < filters.date_from) return false;
-    if (filters.date_to && item.transfer_date > filters.date_to) return false;
-    return true;
+    from_branch_id: '', from_branch_name: '',
+    to_branch_id: '', to_branch_name: '',
+    date_from: '',
+    date_to: '',
   });
 
-  const totalVehicles = filteredItems.reduce((s, i) => s + i.vehicles.length, 0);
+  const [dataType, setDataType] = useState<DataTypeFilter>('vehicle');
+  const [printType, setPrintType] = useState<PrintType>('horizontal');
+  const [shouldScroll, setShouldScroll] = useState(false);
 
-  const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all';
+  useEffect(() => {
+    if (shouldScroll) {
+      const timer = setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setShouldScroll(false);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldScroll]);
+
+  const [modals, setModals] = useState({
+    from_branch: false, to_branch: false,
+  });
+  const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
+
+  const memoizedData = useMemo(() => {
+    return items
+      .filter((item) => {
+        if (filters.from_branch_id && String(item.from_branch_id) !== filters.from_branch_id) return false;
+        if (filters.to_branch_id && String(item.to_branch_id) !== filters.to_branch_id) return false;
+        if (filters.date_from && item.transfer_date < filters.date_from) return false;
+        if (filters.date_to && item.transfer_date > filters.date_to) return false;
+        return true;
+      })
+      .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
+        ...v,
+        model: v.model_name || v.model || v.model_desc || '-',
+        transfer_no: item.transfer_no,
+        transfer_date: item.transfer_date,
+        from_branch_name: item.from_branch_name || '-',
+        to_branch_name: item.to_branch_name || '-',
+        status: item.status,
+      })));
+  }, [items, filters.from_branch_id, filters.to_branch_id, filters.date_from, filters.date_to]);
+
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
+
+  const handleResetFilters = () => {
+    setFilters({
+      from_branch_id: '', from_branch_name: '',
+      to_branch_id: '', to_branch_name: '',
+      date_from: '',
+      date_to: '',
+    });
+    setDataType('vehicle');
+    setPrintType('horizontal');
+    setProcessedData([]);
+  };
+
+  const completedCount = processedData.filter(v => v.status === 'completed').length;
+  const pendingCount = processedData.length - completedCount;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <PageHeader
-        icon={TbArrowsTransferDown}
-        title="รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปรายการโอน)"
-        breadcrumbs={[
-          { label: 'รายงานสต็อกสินค้า' },
-          { label: 'การโอนย้ายรถ' },
-          { label: 'รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปรายการโอน)', active: true },
-        ]}
-      />
-
-      {/* Filter Section - Premium V4 Style */}
-      <section className="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/30 border border-gray-100 p-10 relative overflow-hidden group/filter">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-        <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-8 relative z-10">
-          <div className="p-3.5 bg-primary-50 text-primary-500 rounded-2xl border border-primary-100 shadow-sm transition-transform group-hover/filter:rotate-3">
-             <TbFileDescription size={26} />
-          </div>
-          <div>
-            <SectionTitle as="h3" className="text-xl font-bold text-gray-900 tracking-tight leading-none">เงื่อนไขการออกรายงาน (Filter)</SectionTitle>
-            <BodyText as="p" className="text-[11px] font-medium text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Report Generation Criteria & Parameters</BodyText>
+    <div className="flex flex-col h-full bg-white overflow-hidden">
+      {/* Top Bar */}
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+        <div className="flex-1 flex items-center gap-3">
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
+          <div className="flex items-baseline gap-4">
+            <PageHeader
+              icon={TbArrowsTransferDown}
+              title="รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปรายการโอน)"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'รายงานการโอนย้ายสินค้าระหว่างสาขา', active: true }
+              ]}
+            />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
-          <div className="space-y-2">
-            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
-          </div>
-          <div className="space-y-2">
-            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
-          </div>
-          <div className="space-y-2">
-            <BodyText as="label" className="text-[13px] font-medium text-gray-600 ml-1 uppercase tracking-wide">ประเภทข้อมูล (Data Type)</BodyText>
-            <select value={filters.data_type} onChange={(e) => setFilters((p) => ({ ...p, data_type: e.target.value as 'vehicle' | 'equipment' }))}
-              className={`${inputClass} bg-white cursor-pointer font-normal text-gray-700`}>
-              <option value="vehicle">รถจักรยานยนต์ / Motorcycles</option>
-              <option value="equipment">อุปกรณ์/ของแถม / Accessories</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <BodyText as="label" className="text-[13px] font-medium text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</BodyText>
-            <DatePicker value={filters.date_from} onChange={(val: string) => setFilters((p) => ({ ...p, date_from: val }))} />
-          </div>
-          <div className="space-y-2">
-            <BodyText as="label" className="text-[13px] font-medium text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</BodyText>
-            <DatePicker value={filters.date_to} onChange={(val: string) => setFilters((p) => ({ ...p, date_to: val }))} />
-          </div>
-          <div className="flex items-end justify-end">
-            <button onClick={() => globalThis.print()}
-              className="w-full lg:w-auto bg-primary-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-xl shadow-primary-500/20 hover:bg-primary-600 transition-all flex items-center justify-center gap-3 active:scale-95 border border-primary-400">
-              <FaPrint size={18} /> พิมพ์รายงาน / บันทึก (Print Report)
+        <div className="flex items-center gap-3">
+          {processedData.length > 0 && (
+            <>
+              <Button 
+                variant="outline" 
+                size="md" 
+                icon={TbDownload} 
+                onClick={() => exportRawToExcel(processedData, 'TransferReportCheck.xlsx')}
+              >
+                Export Excel
+              </Button>
+              <Button 
+                variant="outline" 
+                size="md" 
+                icon={TbPrinter} 
+                onClick={() => globalThis.print()}
+              >
+                Print
+              </Button>
+            </>
+          )}
+          <Button
+            variant="primary"
+            size="md"
+            icon={TbPlayerPlay}
+            onClick={() => {
+              setProcessedData(memoizedData);
+              setShouldScroll(true);
+            }}
+          >
+            ประมวลผลหน้าจอ
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
+        
+        {/* Unified Filter Card */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+          <div 
+            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+            className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-slate-700">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการออกรายงาน</SectionTitle>
+            </div>
+            <button className="text-slate-400 hover:text-slate-600 transition-colors">
+              {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
             </button>
           </div>
-        </div>
-      </section>
 
-      {/* Report Table - Premium V4 Style */}
-      <section className="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/30 border border-gray-100 overflow-hidden mb-12">
-        <div className="bg-gray-950 px-10 py-6 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-primary-500">
-          <div className="flex items-center gap-4 text-white">
-             <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-primary-500 shadow-inner">
-                <TbArrowsTransferDown size={24} />
-             </div>
-             <div>
-                <SectionTitle as="h3" className="font-bold text-xl tracking-tight leading-none">รายละเอียดการโอนย้ายสินค้าระหว่างสาขา</SectionTitle>
-                <BodyText as="p" className="text-[10px] font-medium text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Detailed Audit Report</BodyText>
-             </div>
+          {isFilterExpanded && (
+            <div className="p-6 space-y-6">
+              {/* Lookup Parameters Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <LookupField label="สาขาต้นทาง" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
+                <LookupField label="สาขาปลายทาง" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
+                <DatePicker label="เริ่มต้นวันที่" value={filters.date_from} onChange={(val) => setFilters(p => ({ ...p, date_from: val }))} />
+                <DatePicker label="สิ้นสุดวันที่" value={filters.date_to} onChange={(val) => setFilters(p => ({ ...p, date_to: val }))} />
+              </div>
+
+              {/* Segmented Options */}
+              <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex flex-wrap items-center gap-6">
+                  <SegmentedControl
+                    label="ประเภทข้อมูล"
+                    value={dataType}
+                    onChange={(val) => setDataType(val as DataTypeFilter)}
+                    options={[
+                      { label: 'โอนย้ายรถ', value: 'vehicle' },
+                      { label: 'โอนย้ายอุปกรณ์', value: 'equipment' },
+                    ]}
+                  />
+
+                  <SegmentedControl
+                    label="การวางแนวเอกสาร"
+                    value={printType}
+                    onChange={(val) => setPrintType(val as PrintType)}
+                    options={[
+                      { label: 'แนวนอน', value: 'horizontal' },
+                      { label: 'แนวตั้ง', value: 'vertical' },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex items-center gap-3 self-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={TbRefresh}
+                    onClick={handleResetFilters}
+                  >
+                    ล้างเงื่อนไขทั้งหมด
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={TbPlayerPlay}
+                    onClick={() => {
+                      setProcessedData(memoizedData);
+                      setShouldScroll(true);
+                    }}
+                  >
+                    เริ่มประมวลผล
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Results Section */}
+        {processedData.length > 0 ? (
+          <div ref={resultRef} className="space-y-6 transition-all duration-500">
+            {/* Dashboard Metrics Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                  <TbChecklist size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">รายการโอนย้ายทั้งหมด</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">คัน</span></div>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-100">
+                  <TbCoins size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">โอนย้ายสำเร็จ</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{completedCount} <span className="text-sm font-medium text-slate-400">คัน</span></div>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0 border border-indigo-100">
+                  <TbBuildingWarehouse size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">อยู่ระหว่างจัดส่ง/รอรับ</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{pendingCount} <span className="text-sm font-medium text-slate-400">คัน</span></div>
+                </div>
+              </div>
+            </div>
+
+            {/* Dashboard Table wrapper */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <DashboardMainTable
+                title="รายการโอนย้ายสินค้าระหว่างสาขา"
+                subtitle={`ข้อมูล ณ วันที่ออกรายงาน | โอนย้ายสำเร็จ ${completedCount} คัน, รอรับ ${pendingCount} คัน`}
+                icon={TbArrowsTransferDown}
+                isWhiteHeader={true}
+                data={paginatedResults}
+                columns={[
+                  {
+                    header: '#',
+                    width: '60px',
+                    align: 'center',
+                    render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
+                  },
+                  {
+                    header: 'เลขที่ใบโอน',
+                    key: 'transfer_no',
+                    render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.transfer_no || '-'}</BodyText>
+                  },
+                  {
+                    header: 'วันที่โอน',
+                    render: (row) => <BodyText as="span" className="text-slate-600 font-medium font-mono text-xs">{row.transfer_date}</BodyText>
+                  },
+                  {
+                    header: 'สาขาต้นทาง',
+                    key: 'from_branch_name',
+                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.from_branch_name}</BodyText>
+                  },
+                  {
+                    header: 'สาขาปลายทาง',
+                    key: 'to_branch_name',
+                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.to_branch_name}</BodyText>
+                  },
+                  {
+                    header: 'รถ (ยี่ห้อ/รุ่น)',
+                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model}</BodyText>
+                  },
+                  {
+                    header: 'สีรถ',
+                    key: 'color',
+                    render: (row) => <BodyText as="span" className="text-slate-500 font-medium text-xs uppercase tracking-widest">{row.color}</BodyText>
+                  },
+                  {
+                    header: 'เลขตัวถัง (VIN)',
+                    key: 'chassis_no',
+                    render: (row) => <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-[13px]">{row.chassis_no}</BodyText>
+                  },
+                  {
+                    header: 'เลขเครื่องยนต์',
+                    key: 'engine_no',
+                    render: (row) => <BodyText as="span" className="text-slate-500 font-mono tracking-widest text-xs">{row.engine_no}</BodyText>
+                  },
+                  {
+                    header: 'สถานะ',
+                    align: 'center',
+                    render: (row) => row.status === 'completed' ? (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
+                        สำเร็จ
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
+                        ค้างส่ง
+                      </span>
+                    )
+                  }
+                ]}
+                pagination={{
+                  currentPage,
+                  totalItems: totalResults,
+                  pageSize,
+                  onPageChange: setCurrentPage,
+                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
+                }}
+                footer={
+                  <div className="bg-slate-50/70 px-8 py-5 border-t border-slate-200 flex items-center justify-end font-sans font-bold">
+                    <div className="flex items-center gap-3">
+                      <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">ยอดโอนรวมสะสม:</span>
+                      <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-inner">{processedData.length.toLocaleString()} คัน</span>
+                    </div>
+                  </div>
+                }
+              />
+            </div>
           </div>
-          <BodyText as="span" className="px-5 py-2.5 bg-primary-500/10 rounded-full border border-primary-500/20 text-[10px] text-primary-500 font-medium uppercase tracking-[0.2em] shadow-inner">รวมทั้งสิ้น {totalVehicles} คัน จาก {filteredItems.length} รายการ</BodyText>
-        </div>
+        ) : (
+          /* Empty / Placeholder State */
+          <div className="bg-white rounded-2xl border border-slate-200 py-28 text-center shadow-sm">
+            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50 shadow-inner">
+              <TbArrowsTransferDown className="w-10 h-10 text-slate-300" />
+            </div>
+            <SectionTitle as="h4" className="text-lg font-bold text-slate-700">กรุณาเลือกเงื่อนไขและเริ่มประมวลผล</SectionTitle>
+            <BodyText as="p" className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed">
+              กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม <span className="font-bold text-primary-500">"เริ่มประมวลผล"</span> หรือ <span className="font-bold text-primary-500">"ประมวลผลหน้าจอ"</span>
+            </BodyText>
+          </div>
+        )}
+      </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse min-w-[1200px]">
-            <thead>
-              <tr className="bg-gray-50 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                <th className="px-10 py-5">เลขที่ใบโอน</th>
-                <th className="px-4 py-5 text-center">วันที่โอน</th>
-                <th className="px-4 py-5 text-center">จากสาขา</th>
-                <th className="px-4 py-5 text-center">ไปสาขา</th>
-                <th className="px-4 py-5">ยี่ห้อ / รุ่น</th>
-                <th className="px-4 py-5">สีรถ</th>
-                <th className="px-4 py-5">เลขตัวถัง (VIN)</th>
-                <th className="px-4 py-5">เลขเครื่องยนต์</th>
-                <th className="px-10 py-5 text-center">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredItems.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="px-10 py-32 text-center">
-                     <div className="flex flex-col items-center gap-4 text-gray-200">
-                        <TbFileDescription size={64} />
-                        <BodyText as="p" className="text-lg font-medium italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายที่ระบุ</BodyText>
-                        <BodyText as="p" className="text-xs font-medium text-gray-300 uppercase tracking-widest opacity-50">Please adjust your search criteria</BodyText>
-                     </div>
-                  </td>
-                </tr>
-              ) : (
-                filteredItems.flatMap((item) =>
-                  item.vehicles.map((v, idx) => (
-                    <tr key={`${item.id}-${v.id}`} className="hover:bg-primary-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                      <td className="px-10 py-5 font-bold text-primary-600 tracking-tight text-[15px]">{idx === 0 ? item.transfer_no : ''}</td>
-                      <td className="px-4 py-5 font-bold text-gray-400 text-xs text-center tabular-nums">{idx === 0 ? formatDate(item.transfer_date) : ''}</td>
-                      <td className="px-4 py-5 text-center">
-                         {idx === 0 && (
-                            <div className="flex flex-col items-center">
-                               <BodyText as="span" className="text-[13px] font-medium text-gray-700">{item.from_branch_name}</BodyText>
-                               <BodyText as="span" className="text-[9px] font-medium text-gray-400 uppercase tracking-widest leading-none mt-0.5">Origin</BodyText>
-                            </div>
-                         )}
-                      </td>
-                      <td className="px-4 py-5 text-center">
-                         {idx === 0 && (
-                            <div className="flex flex-col items-center">
-                               <BodyText as="span" className="text-[13px] font-medium text-gray-700">{item.to_branch_name}</BodyText>
-                               <BodyText as="span" className="text-[9px] font-medium text-gray-400 uppercase tracking-widest leading-none mt-0.5">Destination</BodyText>
-                            </div>
-                         )}
-                      </td>
-                      <td className="px-4 py-5">
-                         <div className="flex flex-col leading-tight">
-                            <BodyText as="span" className="font-medium text-gray-900 uppercase tracking-tight">{v.brand}</BodyText>
-                            <BodyText as="span" className="text-[11px] font-medium text-gray-500">{v.model || v.model_name}</BodyText>
-                         </div>
-                      </td>
-                      <td className="px-4 py-5 font-bold text-gray-600 text-xs">{v.color}</td>
-                      <td className="px-4 py-5 font-bold text-gray-800 text-[14px] tracking-tight group-hover:text-primary-600 transition-colors uppercase">{v.chassis_no}</td>
-                      <td className="px-4 py-5 text-gray-400 font-bold text-[11px] tabular-nums uppercase">{v.engine_no}</td>
-                      <td className="px-10 py-5 text-center">
-                        {idx === 0 && (
-                          item.status === 'completed'
-                            ? <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-medium border border-primary-100 uppercase tracking-widest shadow-sm">✓ สำเร็จ</BodyText>
-                            : <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-medium border border-primary-100 uppercase tracking-widest shadow-sm">◷ ค้างส่ง</BodyText>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                )
-              )}
-            </tbody>
-            {filteredItems.length > 0 && (
-              <tfoot className="bg-gray-50 font-bold text-sm border-t-2 border-gray-100">
-                <tr>
-                  <td colSpan={4} className="px-10 py-6 text-right text-gray-400 uppercase tracking-[0.2em] text-[10px] font-bold border-r border-gray-100">Summary Totals</td>
-                  <td colSpan={6} className="px-10 py-6">
-                     <div className="flex items-center gap-10">
-                        <div className="flex items-baseline gap-2">
-                           <BodyText as="span" className="text-xl font-medium text-gray-900">{filteredItems.length}</BodyText>
-                           <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">รายการโอนย้าย (Docs)</BodyText>
-                        </div>
-                        <div className="w-px h-6 bg-gray-200" />
-                        <div className="flex items-baseline gap-2">
-                           <BodyText as="span" className="text-xl font-medium text-primary-600">{totalVehicles}</BodyText>
-                           <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">คัน (Units)</BodyText>
-                        </div>
-                     </div>
-                  </td>
-                </tr>
-              </tfoot>
-            )}
-          </table>
-        </div>
-      </section>
       {/* Lookup Modals */}
-      <LookupModal open={fromBranchModalOpen} title="เลือกสาขาต้นทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
-        data={activeBranches as any[]} onClose={() => setFromBranchModalOpen(false)}
-        onSelect={(b) => { setFilters((p) => ({ ...p, from_branch_id: Number(b.id) })); setFromBranchModalOpen(false); }} />
-      <LookupModal open={toBranchModalOpen} title="เลือกสาขาปลายทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
-        data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
-        onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
-      <ScrollToTop />
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
+      <ScrollToTop containerRef={scrollRef} />
     </div>
   );
 };

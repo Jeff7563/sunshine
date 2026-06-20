@@ -116,7 +116,7 @@ const BookingNoChassisReport = () => {
       tableTitle="รายงานการรับจองรถ"
       processedData={processedData}
       columns={columns}
-      onProcess={(filters) => {
+      onProcess={(_filters) => {
         setProcessedData(summaryRows);
       }}
       tableFooter={

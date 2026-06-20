@@ -26,6 +26,16 @@ import type {
 } from "@/regionAPI/pd/pd_product_price";
 import type { PdLookupItem } from "@/regionAPI/pd/pd_shared";
 import { Alert } from "@/utils/sweetalert";
+import {
+  ProductTypeModal,
+  BrandModal,
+  ModelModal,
+  ColorModal,
+  GradeModal,
+  ConditionModal,
+  SizeModal,
+  DesignStyleModal,
+} from "../components";
 
 // Local types for UI
 export interface PriceItem {
@@ -140,24 +150,52 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   } = usePdProductPrice();
 
   // Lookup data hooks
-  const { data: brandData = [], createBrand } = usePdProductBrand();
-  const { data: modelData = [], createModel } = usePdProductModel();
-  const { data: colorData = [], createColor } = usePdProductColor();
+  const { data: brandData = [] } = usePdProductBrand();
+  const { data: modelData = [] } = usePdProductModel();
+  const { data: colorData = [] } = usePdProductColor();
   const { data: sizeData = [] } = usePdProductSize();
   const { data: conditionData = [] } = usePdProductCondition();
   const { data: designData = [] } = usePdProductDesignStyle();
-  const { data: gradeData = [], createGrade } = usePdProductGrade();
-  const { data: productTypeData = [], createProductType } = usePdProductType();
+  const { data: gradeData = [] } = usePdProductGrade();
+  const { data: productTypeData = [] } = usePdProductType();
 
   // Transform lookup data for Select components
-  const brandOptions = useMemo(() => brandData.map(b => ({ value: b.id, label: b.name })), [brandData]);
-  const modelOptions = useMemo(() => modelData.map(m => ({ value: m.id, label: m.name })), [modelData]);
-  const colorOptions = useMemo(() => colorData.map(c => ({ value: c.id, label: c.name })), [colorData]);
-  const sizeOptions = useMemo(() => sizeData.map(s => ({ value: s.id, label: s.name })), [sizeData]);
-  const conditionOptions = useMemo(() => conditionData.map(c => ({ value: c.id, label: c.name })), [conditionData]);
-  const designOptions = useMemo(() => designData.map(d => ({ value: d.id, label: d.name })), [designData]);
-  const gradeOptions = useMemo(() => gradeData.map(g => ({ value: g.id, label: g.name })), [gradeData]);
-  const productTypeOptions = useMemo(() => productTypeData.map(t => ({ value: t.category_id, label: t.category_name })), [productTypeData]);
+  const brandOptions = useMemo(
+    () => brandData.filter(b => b.is_active !== false).map((b) => ({ value: b.id, label: b.name })),
+    [brandData],
+  );
+  const modelOptions = useMemo(
+    () => modelData.filter(m => m.is_active !== false).map((m) => ({ value: m.id, label: m.name })),
+    [modelData],
+  );
+  const colorOptions = useMemo(
+    () => colorData.filter(c => c.is_active !== false).map((c) => ({ value: c.id, label: c.name })),
+    [colorData],
+  );
+  const sizeOptions = useMemo(
+    () => sizeData.filter(s => s.is_active !== false).map((s) => ({ value: s.id, label: s.name })),
+    [sizeData],
+  );
+  const conditionOptions = useMemo(
+    () => conditionData.filter(c => c.is_active !== false).map((c) => ({ value: c.id, label: c.name })),
+    [conditionData],
+  );
+  const designOptions = useMemo(
+    () => designData.filter(d => d.is_active !== false).map((d) => ({ value: d.id, label: d.name })),
+    [designData],
+  );
+  const gradeOptions = useMemo(
+    () => gradeData.filter(g => g.is_active !== false).map((g) => ({ value: g.id, label: g.name })),
+    [gradeData],
+  );
+  const productTypeOptions = useMemo(
+    () =>
+      productTypeData.filter(t => t.is_active !== false).map((t) => ({
+        value: t.category_id,
+        label: t.category_name,
+      })),
+    [productTypeData],
+  );
 
   // UI State
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -165,6 +203,16 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const [formData, setFormData] = useState<PriceFormData>(INITIAL_PRICE_FORM);
   const [currentPage, setCurrentPage] = useState(1);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Modals state
+  const [productTypeModal, setProductTypeModal] = useState({ isOpen: false, initialName: "" });
+  const [brandModal, setBrandModal] = useState({ isOpen: false, initialName: "" });
+  const [modelModal, setModelModal] = useState({ isOpen: false, initialName: "" });
+  const [colorModal, setColorModal] = useState({ isOpen: false, initialName: "" });
+  const [gradeModal, setGradeModal] = useState({ isOpen: false, initialName: "" });
+  const [conditionModal, setConditionModal] = useState({ isOpen: false, initialName: "" });
+  const [sizeModal, setSizeModal] = useState({ isOpen: false, initialName: "" });
+  const [designStyleModal, setDesignStyleModal] = useState({ isOpen: false, initialName: "" });
 
   // Map API records to UI items (memoized)
   const priceItems = useMemo(() => {
@@ -181,7 +229,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       return (
         String(item.price_config_id).includes(searchLower) ||
         item.cond_name?.toLowerCase().includes(searchLower) ||
-        String(item.remark || "").toLowerCase().includes(searchLower)
+        String(item.remark || "")
+          .toLowerCase()
+          .includes(searchLower)
       );
     });
   }, [priceItems, searchTerm]);
@@ -246,7 +296,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       formData.cost_exclude_vat === "" ||
       formData.sale_include_vat === ""
     ) {
-      setSubmitError("กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)");
+      const errorMsg = "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)";
+      setSubmitError(errorMsg);
+      Alert.warning("ข้อมูลไม่ครบถ้วน", errorMsg);
       return;
     }
 
@@ -254,14 +306,17 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       const payload = mapFormDataToApiPayload(formData);
       if (editingId !== null) {
         await updatePrice(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "ตั้งค่าราคามาตรฐานถูกอัพเดตเรียบร้อยแล้ว");
       } else {
         await createPrice(payload);
+        Alert.success("บันทึกสำเร็จ", "ตั้งค่าราคามาตรฐานถูกบันทึกเรียบร้อยแล้ว");
       }
       resetForm();
       setCurrentPage(1);
     } catch (err) {
       console.error("Error saving price:", err);
       setSubmitError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
     }
   };
 
@@ -359,20 +414,20 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               options={productTypeOptions}
               value={formData.product_type_id}
               onChange={(val) => updateField("product_type_id", val as number)}
-              onCreate={async (name) => {
-                const res = await createProductType({ name, remark: "", is_active: true });
-                Alert.success("สำเร็จ", `เพิ่มประเภทสินค้า "${name}" เรียบร้อยแล้ว`);
-                return { id: res.category_id, name: res.category_name };
-              }}
+              onTriggerCreate={(name) =>
+                setProductTypeModal({ isOpen: true, initialName: name })
+              }
             />
-            
+
             <InlineCreateSelect
               label="สภาพรถ"
               placeholder="เลือกสภาพรถ..."
               options={conditionOptions}
               value={formData.condition_id}
               onChange={(val) => updateField("condition_id", val as number)}
-              noCreate
+              onTriggerCreate={(name) =>
+                setConditionModal({ isOpen: true, initialName: name })
+              }
               required
             />
 
@@ -382,11 +437,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               options={brandOptions}
               value={formData.brand_id}
               onChange={(val) => updateField("brand_id", val as number)}
-              onCreate={async (name) => {
-                const res = await createBrand({ name, remark: "", is_active: true });
-                Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
-                return { id: res.id, name: res.name };
-              }}
+              onTriggerCreate={(name) =>
+                setBrandModal({ isOpen: true, initialName: name })
+              }
               required
             />
 
@@ -396,14 +449,15 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               options={modelOptions}
               value={formData.model_id}
               onChange={(val) => updateField("model_id", val as number)}
-              onCreate={async (name) => {
+              onTriggerCreate={(name) => {
                 if (!formData.brand_id) {
-                  Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น");
-                  throw new Error("Brand required");
+                  Alert.warning(
+                    "ข้อมูลไม่ครบถ้วน",
+                    "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น",
+                  );
+                  return;
                 }
-                const res = await createModel({ brand_id: Number(formData.brand_id!), model_name: name, remark: "", is_active: true });
-                Alert.success("สำเร็จ", `เพิ่มรุ่น "${name}" เรียบร้อยแล้ว`);
-                return { id: res.id, name: res.name };
+                setModelModal({ isOpen: true, initialName: name });
               }}
               required
             />
@@ -414,11 +468,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               options={colorOptions}
               value={formData.color_id}
               onChange={(val) => updateField("color_id", val as number)}
-              onCreate={async (name) => {
-                const res = await createColor({ name, remark: "", is_active: true });
-                Alert.success("สำเร็จ", `เพิ่มสี "${name}" เรียบร้อยแล้ว`);
-                return { id: res.id, name: res.name };
-              }}
+              onTriggerCreate={(name) =>
+                setColorModal({ isOpen: true, initialName: name })
+              }
               required
             />
 
@@ -428,11 +480,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               options={gradeOptions}
               value={formData.grade_id}
               onChange={(val) => updateField("grade_id", val as number)}
-              onCreate={async (name) => {
-                const res = await createGrade({ name, remark: "", grade_direction: "inbound", is_active: true });
-                Alert.success("สำเร็จ", `เพิ่มเกรด "${name}" เรียบร้อยแล้ว`);
-                return { id: res.id, name: res.name };
-              }}
+              onTriggerCreate={(name) =>
+                setGradeModal({ isOpen: true, initialName: name })
+              }
             />
 
             <InlineCreateSelect
@@ -441,16 +491,20 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               options={designOptions}
               value={formData.design_id}
               onChange={(val) => updateField("design_id", val as number)}
-              noCreate
+              onTriggerCreate={(name) =>
+                setDesignStyleModal({ isOpen: true, initialName: name })
+              }
             />
 
             <InlineCreateSelect
               label="ขนาด (ซีซี)"
-              placeholder="ค้นหาขนาด..."
+              placeholder="ค้นหาหรือเพิ่มขนาด..."
               options={sizeOptions}
               value={formData.size_id}
               onChange={(val) => updateField("size_id", val as number)}
-              noCreate
+              onTriggerCreate={(name) =>
+                setSizeModal({ isOpen: true, initialName: name })
+              }
             />
 
             <FormInput
@@ -458,9 +512,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               type="number"
               placeholder="0.00"
               value={formData.cost_exclude_vat}
-              onChange={(v) =>
-                updateField("cost_exclude_vat", Number(v))
-              }
+              onChange={(v) => updateField("cost_exclude_vat", Number(v))}
               required
             />
             <FormInput
@@ -468,9 +520,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               type="number"
               placeholder="0.00"
               value={formData.sale_include_vat}
-              onChange={(v) =>
-                updateField("sale_include_vat", Number(v))
-              }
+              onChange={(v) => updateField("sale_include_vat", Number(v))}
               required
             />
             <div className="lg:col-span-2">
@@ -531,6 +581,62 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         />
       )}
 
+      <ProductTypeModal
+        isOpen={productTypeModal.isOpen}
+        onClose={() => setProductTypeModal((p) => ({ ...p, isOpen: false }))}
+        initialName={productTypeModal.initialName}
+        onSuccess={(id) => updateField("product_type_id", id)}
+      />
+
+      <BrandModal
+        isOpen={brandModal.isOpen}
+        onClose={() => setBrandModal((p) => ({ ...p, isOpen: false }))}
+        initialName={brandModal.initialName}
+        onSuccess={(id) => updateField("brand_id", id)}
+      />
+
+      <ModelModal
+        isOpen={modelModal.isOpen}
+        onClose={() => setModelModal((p) => ({ ...p, isOpen: false }))}
+        initialName={modelModal.initialName}
+        brandId={Number(formData.brand_id)}
+        onSuccess={(id) => updateField("model_id", id)}
+      />
+
+      <ColorModal
+        isOpen={colorModal.isOpen}
+        onClose={() => setColorModal((p) => ({ ...p, isOpen: false }))}
+        initialName={colorModal.initialName}
+        onSuccess={(id) => updateField("color_id", id)}
+      />
+
+      <GradeModal
+        isOpen={gradeModal.isOpen}
+        onClose={() => setGradeModal((p) => ({ ...p, isOpen: false }))}
+        initialName={gradeModal.initialName}
+        onSuccess={(id) => updateField("grade_id", id)}
+      />
+
+      <ConditionModal
+        isOpen={conditionModal.isOpen}
+        onClose={() => setConditionModal((p) => ({ ...p, isOpen: false }))}
+        initialName={conditionModal.initialName}
+        onSuccess={(id) => updateField("condition_id", id)}
+      />
+
+      <SizeModal
+        isOpen={sizeModal.isOpen}
+        onClose={() => setSizeModal((p) => ({ ...p, isOpen: false }))}
+        initialName={sizeModal.initialName}
+        onSuccess={(id) => updateField("size_id", id)}
+      />
+
+      <DesignStyleModal
+        isOpen={designStyleModal.isOpen}
+        onClose={() => setDesignStyleModal((p) => ({ ...p, isOpen: false }))}
+        initialName={designStyleModal.initialName}
+        onSuccess={(id) => updateField("design_id", id)}
+      />
     </div>
   );
 };

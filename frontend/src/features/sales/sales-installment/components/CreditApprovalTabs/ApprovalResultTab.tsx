@@ -9,8 +9,8 @@ export const ApprovalResultTab = ({ formState }: any) => {
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <SectionTitle as="h3" className="text-lg font-bold text-gray-800 border-b pb-2">บันทึกผลการพิจารณาสินเชื่อ</SectionTitle>
+      <div className="space-y-6 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-lg font-bold text-indigo-900 border-b border-indigo-100/50 pb-3 flex items-center gap-2">บันทึกผลการพิจารณาสินเชื่อ</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="ผลพิจารณา" className="col-span-12 md:col-span-4" required>
@@ -42,8 +42,8 @@ export const ApprovalResultTab = ({ formState }: any) => {
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <SectionTitle as="h3" className="text-lg font-bold text-gray-800 border-b pb-2">แยกคะแนนแต่ละประเภท</SectionTitle>
+      <div className="space-y-6 pt-6 border-t border-slate-100">
+        <SectionTitle as="h3" className="text-lg font-bold text-emerald-900 border-b border-emerald-100/50 pb-3 flex items-center gap-2">แยกคะแนนแต่ละประเภท</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="คะแนนเฉลี่ยของลูกค้า" className="col-span-12 md:col-span-4">

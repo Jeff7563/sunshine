@@ -158,7 +158,8 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
           </div>
         )}
       </div>
-    </ModalFrame>
+    </ModalFrame>,
+    document.body
   );
 
   return (

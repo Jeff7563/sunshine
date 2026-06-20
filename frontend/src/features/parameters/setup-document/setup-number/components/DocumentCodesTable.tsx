@@ -3,6 +3,7 @@ import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE } from '../constants/numbe
 import type { DocumentCode, FormatConfig } from '../types';
 import { buildRunningPreview } from '../utils/numberFormat';
 import { normalizeDocumentCode } from '../utils/validation';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface DocumentCodesTableProps {
   activeTabLabel: string;
@@ -19,6 +20,11 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
   onCodeChange,
   onToggleRun,
 }) => {
+  const { account } = useAuth();
+  
+  let resolvedBranch = account?.branch_code;
+  if (!resolvedBranch) resolvedBranch = 'BRANCH';
+
   return (
     <div className="bg-[#fdfdfd] p-6">
       <div className="mx-auto max-w-5xl rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -63,7 +69,7 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
                       }`}
                     >
                       {buildRunningPreview({
-                        branchCode: formatConfig.branchCode || FALLBACK_BRANCH_CODE,
+                        branchCode: resolvedBranch || FALLBACK_BRANCH_CODE,
                         docCode: item.code || FALLBACK_DOCUMENT_CODE,
                         separator: formatConfig.separator,
                         yearFormat: formatConfig.yearFormat,

@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { DashboardMainTable, SearchBar, PageTitle, BodyText } from '@/features/premiums/components';
 import { ProductMaster } from '../types';
 
 interface ProductMasterHistoryProps {

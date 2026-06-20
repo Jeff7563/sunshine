@@ -1,6 +1,15 @@
 /**
  * Sunshine Theme Color Generator and Manager
  * Generates Tailwind shades (50-900) dynamically using color mixing to preserve hue and brightness.
+ *
+ * TAILWIND v3 COLOR VARIABLE PATTERN:
+ * ─────────────────────────────────────────────────────────────────────────────
+ * tailwind.config.js uses: primary: { 600: 'var(--color-primary-600)' }
+ * Tailwind v3 generates:   .hover\:bg-primary-600:hover { background-color: var(--color-primary-600); }
+ * (No rgb() wrapping — the var() value is used as-is)
+ *
+ * So storing hex (#FF3838) in the CSS var works correctly.
+ * ─────────────────────────────────────────────────────────────────────────────
  */
 
 interface ThemeShades {
@@ -40,7 +49,7 @@ export const generateThemeShades = (hexColor: string): ThemeShades => {
   const black = { r: 15, g: 23, b: 42 }; // Rich dark slate/black to avoid muddy colors
 
   return {
-    50: mix(base, white, 0.08),
+    50:  mix(base, white, 0.08),
     100: mix(base, white, 0.2),
     200: mix(base, white, 0.4),
     300: mix(base, white, 0.6),
@@ -54,15 +63,49 @@ export const generateThemeShades = (hexColor: string): ThemeShades => {
 };
 
 /**
- * Generates and applies all theme shades to documentElement style variables
+ * Applies all theme shades to documentElement CSS variables.
+ * Stores hex values directly — works with Tailwind v3 which generates:
+ *   .bg-primary-600 { background-color: var(--color-primary-600); }
+ *
+ * Optionally overrides shade-600 (hover) with a custom hoverColor.
+ * Pass null/empty to use the auto-generated shade-600.
  */
-export const applyTheme = (hexColor: string | null) => {
+export const applyTheme = (hexColor: string | null, hoverColor?: string | null) => {
   const color = hexColor || '#f97316';
   const shades = generateThemeShades(color);
-  
-  Object.entries(shades).forEach(([shade, value]) => {
-    document.documentElement.style.setProperty(`--color-primary-${shade}`, value);
+
+  const hexToRgb = (hex: string) => {
+    const clean = hex.replace(/^#/, '');
+    const r = parseInt(clean.substring(0, 2), 16) || 0;
+    const g = parseInt(clean.substring(2, 4), 16) || 0;
+    const b = parseInt(clean.substring(4, 6), 16) || 0;
+    return `${r} ${g} ${b}`;
+  };
+
+  Object.entries(shades).forEach(([shade, hexValue]) => {
+    document.documentElement.style.setProperty(`--color-primary-${shade}`, hexValue);
+    document.documentElement.style.setProperty(`--color-primary-${shade}-rgb`, hexToRgb(hexValue));
   });
+
+  // Override shade-600 (used for hover states) with custom hover color if provided
+  if (hoverColor && hoverColor.trim() !== '' && /^#[0-9A-Fa-f]{6}$/.test(hoverColor)) {
+    document.documentElement.style.setProperty('--color-primary-600', hoverColor);
+    document.documentElement.style.setProperty('--color-primary-600-rgb', hexToRgb(hoverColor));
+  } else {
+      // Fallback to generated shade 600 if custom hover is invalid or empty
+      document.documentElement.style.setProperty('--color-primary-600', shades[600]);
+      document.documentElement.style.setProperty('--color-primary-600-rgb', hexToRgb(shades[600]));
+  }
+};
+
+/**
+ * Applies the primary button/text color as a CSS custom property.
+ * This controls the text color on primary-colored backgrounds (buttons, badges, etc.)
+ * Usage in CSS: color: var(--color-primary-text)
+ */
+export const applyTextColor = (textColor: string | null) => {
+  const color = textColor || '#ffffff';
+  document.documentElement.style.setProperty('--color-primary-text', color);
 };
 
 /**
@@ -84,7 +127,8 @@ export const loadGoogleFont = (fontFamily: string) => {
  * Applies typography settings globally by setting CSS custom properties and loading fonts.
  */
 export const applyFonts = (config: { family?: string; size?: string; weight?: string } | null) => {
-  if (!config) {
+  const hasFontConfig = config && (config.family || config.size || config.weight);
+  if (!hasFontConfig) {
     document.documentElement.style.removeProperty('--font-family-base');
     document.documentElement.style.removeProperty('--font-size-base');
     document.documentElement.style.removeProperty('--font-weight-base');
@@ -129,7 +173,7 @@ export const applyFavicon = (faviconUrl: string | null) => {
     document.head.appendChild(link);
   }
   link.type = 'image/x-icon';
-  link.href = faviconUrl || '/favicon.ico';
+  link.href = faviconUrl || '/branding/favicons/logo.ico';
 };
 
 /**
@@ -140,4 +184,3 @@ export const applyBrowserTitle = (title: string | null) => {
     document.title = title;
   }
 };
-

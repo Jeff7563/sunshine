@@ -1,7 +1,7 @@
-import { PageTitle } from '@/components';
 import { useNavigate } from 'react-router-dom';
-import { TbArrowLeft } from 'react-icons/tb';
+import { TbArrowLeft, TbRefresh } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
+import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
 import { mockTransaction } from '../mocks/mockTransactions';
 import type { SalesTransaction } from '../types';
@@ -29,49 +29,59 @@ const SalesTransactionDetailPage = () => {
   }
 
   return (
-    <div className="space-y-6 p-8">
-      {/* ── Header Section ──────────────────────────────────────────────────── */}
-      <section className="space-y-4">
-        {/* Back Button */}
-        <button
-          onClick={() => navigate('/sales/transaction')}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors"
-        >
-          <TbArrowLeft size={18} />
-          <span>กลับไปรายการธุรกรรม</span>
-        </button>
-
-        {/* Page Title */}
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
-            <FaMotorcycle size={22} />
+    <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+      {/* ── Header Section ────────────────────────────────────────────── */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate('/sales/transaction')}
+              className="p-2 -ml-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-full transition-colors"
+              title="กลับไปรายการธุรกรรม"
+            >
+              <TbArrowLeft size={24} />
+            </button>
+            <div>
+              <SectionTitle as="h1" className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
+                <BodyText as="span" className="p-1.5 bg-primary-100 text-primary-600 rounded-lg">
+                  <FaMotorcycle size={22} />
+                </BodyText>
+                รายละเอียดธุรกรรมการขาย
+              </SectionTitle>
+              <div className="flex items-center gap-2 mt-1">
+                <BodyText as="span" className="text-sm font-medium text-slate-500">เลขที่เอกสาร:</BodyText>
+                <BodyText as="span" className="text-sm font-bold text-primary-600">{transaction.invoice_no}</BodyText>
+              </div>
+            </div>
           </div>
-          <div>
-            <PageTitle className="text-2xl font-bold text-gray-900">รายละเอียดธุรกรรมการขาย</PageTitle>
-            <p className="text-sm text-gray-500 mt-1">Sales Transaction Detail</p>
+
+          <div className="flex items-center">
+            <button 
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+            >
+              <TbRefresh className="w-4 h-4" />
+              รีเฟรชข้อมูล
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* Transaction ID Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary-50 border border-primary-200 rounded-lg">
-          <span className="text-sm font-medium text-gray-600">เลขที่เอกสาร:</span>
-          <span className="text-lg font-bold text-primary-600">{transaction.invoice_no}</span>
-        </div>
-      </section>
+      {/* ── Scrollable Content ─────────────────────────────────────────────── */}
+      <div className="flex flex-col gap-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-10">
+            <div className="space-y-10">
+              <TransactionDataSection transaction={transaction} />
+              <VehicleDataSection transaction={transaction} />
+              <PremiumsDataSection transaction={transaction} />
+            </div>
 
-      {/* ── Detail Sections Grid ───────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Column */}
-        <div className="space-y-6">
-          <TransactionDataSection transaction={transaction} />
-          <VehicleDataSection transaction={transaction} />
-          <PremiumsDataSection transaction={transaction} />
-        </div>
-
-        {/* Right Column */}
-        <div className="space-y-6">
-          <FinancialDataSection transaction={transaction} />
-          <CRMDataSection transaction={transaction} />
+            <div className="space-y-10">
+              <FinancialDataSection transaction={transaction} />
+              <CRMDataSection transaction={transaction} />
+            </div>
+          </div>
         </div>
       </div>
     </div>

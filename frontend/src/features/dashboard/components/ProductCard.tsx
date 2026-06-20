@@ -23,7 +23,7 @@ export interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
-  category,
+  category: _category,
   title,
   stockText,
   stockStyle = 'bg-zinc-100 text-zinc-600',

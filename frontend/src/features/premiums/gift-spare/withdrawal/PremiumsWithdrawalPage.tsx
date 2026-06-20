@@ -1,20 +1,24 @@
 /**
- * หน้า "บันทึกใบเบิกสินค้าพรีเมียม / อะไหล่" (Picking Slip)
+ * หน้า "บันทึกเบิกอุปกรณ์ + ของแถม" (Picking Slip)
  * โครงหน้าอิง ProductSalesPage + LookupModal จาก components
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { TbClipboardList, TbFileText } from 'react-icons/tb';
 import { LookupModal, type LookupColumn } from '@/features/premiums/components';
 import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
+import { StepFormLayout } from '@/components';
 
 import WithdrawalHistory from './components/WithdrawalHistory';
 import WithdrawalForm from './components/WithdrawalForm';
 import WithdrawalSidebar from './components/WithdrawalSidebar';
 import WithdrawalItemsTable from './components/WithdrawalItemsTable';
 import WithdrawalInquiryModal from './components/WithdrawalInquiryModal';
+import { employeeApi } from '@/features/parameters/setup-organization/employees/services/employeeApi';
+import type { EmployeeResult } from '@/features/parameters/setup-organization/employees/types';
+import { useVatConfig } from '@/regionAPI/vat';
 
 const WITHDRAWAL_RECORDS = [
     { docNo: '01PK-260400265', date: '2026-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845, status: 'สำเร็จ' },
@@ -26,10 +30,7 @@ const BRANCHES = [
     { code: '02', name: 'สาขาเหนือ' },
 ];
 
-const EMPLOYEES = [
-    { code: 'SP137', name: 'แอดมิน' },
-    { code: 'SP102', name: 'พนักงานขาย' },
-];
+// EMPLOYEES จะถูกโหลดจาก API แทน mock data
 
 const CUSTOMERS = [
     { code: '01ARS0010716', name: 'นางสาว ดวงดาว ดาวค้างฟ้า', phone: '0812345678' },
@@ -87,6 +88,7 @@ const INITIAL_FORM = {
     date: '2026-04-22',
     branch: '01',
     salePerson: 'SP137',
+    salePersonName: '',
     customerCode: '01ARS0010716',
     customerName: 'นางสาว ดวงดาว ดาวค้างฟ้า',
     campaignCode: '',
@@ -143,6 +145,7 @@ type LookupState = {
 
 const PremiumsWithdrawalPage = () => {
     const navigate = useNavigate();
+    const { data: vatConfigs } = useVatConfig();
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [activeTab, setActiveTab] = useState<'form' | 'items'>('form');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
@@ -150,6 +153,12 @@ const PremiumsWithdrawalPage = () => {
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
+
+    // ดึงรายชื่อพนักงานจาก parameters/setup-organization/employees
+    const [employees, setEmployees] = useState<EmployeeResult[]>([]);
+    useEffect(() => {
+        employeeApi.getAll().then(setEmployees).catch(() => setEmployees([]));
+    }, []);
 
     const [lookup, setLookup] = useState<LookupState>({
         open: false,
@@ -303,59 +312,37 @@ const PremiumsWithdrawalPage = () => {
 
     return (
         <>
-            <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans">
-                <StickyFormHeader
-                    title="บันทึกใบเบิกสินค้า (Picking Slip)"
-                    icon={TbClipboardList}
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'ใบเบิกสินค้า', onClick: () => setView('list') },
-                        { label: 'แบบฟอร์มบันทึก', active: true },
-                    ]}
-                    onBack={() => setView('list')}
-                    onSave={submitWithdrawal}
-                    onExit={() => setView('list')}
-                    onNew={handleNew}
-                    onInquiry={() => setShowInquiryModal(true)}
-                    recorderName="SP137 (แอดมิน)"
-                    recordDate={form.date}
-                    docNo={form.docNo}
-                    docLabel="เลขที่เอกสารเบิก"
-                    newButtonClassName="px-4 py-2 bg-primary-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                    saveButtonClassName="px-5 py-2 bg-primary-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
-                    topOffset="top-[64px]"
-                />
-
-                <div className="flex gap-8 px-10 border-b border-gray-200 bg-white shrink-0">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setActiveTab('form');
-                            window.scrollTo(0, 0);
-                        }}
-                        className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'form' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                    >
-                        <TbClipboardList size={20} /> ฟอร์มการเบิก
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setActiveTab('items');
-                            window.scrollTo(0, 0);
-                        }}
-                        className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                    >
-                        <TbFileText size={20} /> รายการสินค้า ({withdrawalItems.length})
-                    </button>
-                </div>
-
-                <main className="flex-1 p-10 overflow-auto">
+            <StepFormLayout
+                header={
+                    <StickyFormHeader
+                        title="บันทึกเบิกอุปกรณ์ + ของแถม"
+                        icon={TbClipboardList}
+                        onBack={() => setView('list')}
+                        onSave={submitWithdrawal}
+                        onExit={() => setView('list')}
+                        onNew={handleNew}
+                        onInquiry={() => setShowInquiryModal(true)}
+                        recorderName="SP137 (แอดมิน)"
+                        recordDate={form.date}
+                        docNo={form.docNo}
+                        docLabel="เลขที่เอกสารเบิก"
+                        saveLabel="บันทึกข้อมูล"
+                        leftActions={null}
+                    />
+                }
+                steps={[
+                    { id: 'form', title: 'ฟอร์มการเบิก', subtitle: 'ข้อมูลใบเบิก', isActive: activeTab === 'form', onClick: () => setActiveTab('form') },
+                    { id: 'items', title: 'รายการสินค้า', subtitle: `${withdrawalItems.length} รายการ`, isActive: activeTab === 'items', onClick: () => setActiveTab('items') },
+                ]}
+            >
+                <main className="flex-1 p-6 overflow-auto">
                     {activeTab === 'form' ? (
                         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                            <div className="lg:col-span-8">
+                            <div className="lg:col-span-9">
                                 <WithdrawalForm
                                     form={form}
                                     setForm={setForm}
+                                    vatConfigs={vatConfigs}
                                     handleContractLookup={handleContractLookup}
                                     onLookupSaleType={() =>
                                         openLookup(
@@ -389,12 +376,18 @@ const PremiumsWithdrawalPage = () => {
                                         openLookup(
                                             'เลือกพนักงานขาย',
                                             [
-                                                { key: 'code', label: 'รหัส' },
-                                                { key: 'name', label: 'ชื่อพนักงาน' },
+                                                { key: 'employee_code', label: 'รหัสพนักงาน' },
+                                                { key: 'first_name', label: 'ชื่อ' },
+                                                { key: 'last_name', label: 'นามสกุล' },
+                                                { key: 'nick_name', label: 'ชื่อเล่น' },
                                             ],
-                                            EMPLOYEES,
+                                            employees.filter(e => e.is_active) as unknown as Record<string, unknown>[],
                                             item => {
-                                                setForm(f => ({ ...f, salePerson: String(item.code) }));
+                                                setForm(f => ({
+                                                    ...f,
+                                                    salePerson: String(item.employee_code),
+                                                    salePersonName: `${String(item.first_name)} ${String(item.last_name)}`,
+                                                }));
                                                 setLookup(l => ({ ...l, open: false }));
                                             }
                                         )
@@ -459,7 +452,7 @@ const PremiumsWithdrawalPage = () => {
                                     }
                                 />
                             </div>
-                            <div className="lg:col-span-4">
+                            <div className="lg:col-span-3">
                                 <WithdrawalSidebar
                                     form={form}
                                     setForm={setForm}
@@ -468,16 +461,18 @@ const PremiumsWithdrawalPage = () => {
                             </div>
                         </div>
                     ) : (
-                        <WithdrawalItemsTable
-                            withdrawalItems={withdrawalItems}
-                            showAddItem={showAddItem}
-                            setShowAddItem={setShowAddItem}
-                            handleSwapItem={handleSwapItem}
-                        />
+                        <div className="space-y-10">
+                            <WithdrawalItemsTable
+                                withdrawalItems={withdrawalItems}
+                                showAddItem={showAddItem}
+                                setShowAddItem={setShowAddItem}
+                                handleSwapItem={handleSwapItem}
+                            />
+                        </div>
                     )}
                 </main>
                 <ScrollToTop />
-            </div>
+            </StepFormLayout>
 
             <WithdrawalInquiryModal
                 isOpen={showInquiryModal}

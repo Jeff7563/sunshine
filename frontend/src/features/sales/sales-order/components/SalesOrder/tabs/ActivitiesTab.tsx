@@ -1,18 +1,14 @@
-import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
 import { LookupField } from '../../../../../stock/components';
 import { InputField } from '@/components/forms';
-import { TbUser, TbCar, TbInfoCircle, TbTool } from 'react-icons/tb';
-import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { SectionTitle } from '@/components/data-display/Typography';
-import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
 
 export const ActivitiesTab = ({
-  formData, setField, activeBranches, setModal, hasCustomer,
-  setCustomerDetailOpen, setChassisDetailOpen, navigate,
-  accessories, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
+  formData, setField, activeBranches: _activeBranches, setModal, hasCustomer: _hasCustomer,
+  setCustomerDetailOpen: _setCustomerDetailOpen, setChassisDetailOpen: _setChassisDetailOpen, navigate: _navigate,
+  accessories: _accessories, newAcc: _newAcc, setNewAcc: _setNewAcc, addAccessory: _addAccessory, removeAccessory: _removeAccessory, accessoryTotal: _accessoryTotal, giftTotal: _giftTotal, giftVat: _giftVat, nonGiftTotal: _nonGiftTotal, paidOnBehalf: _paidOnBehalf, totalWithGift: _totalWithGift,
+  setPricingDetailOpen: _setPricingDetailOpen, paymentItems: _paymentItems, setCashPaymentRowIdx: _setCashPaymentRowIdx, setCashPaymentOpen: _setCashPaymentOpen
 }: any) => {
   return (
     <>

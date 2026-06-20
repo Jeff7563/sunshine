@@ -8,7 +8,7 @@ import {
     TbTrendingDown, 
     TbFileText
 } from 'react-icons/tb';
-import { ScrollToTop, StickyFormHeader } from '@/features/stock/components';
+import { ScrollToTop, StickyFormHeader, StepFormLayout } from '@/components/layout';
 
 const DEPRECIATION_RECORDS = [
     { docNo: 'DP-260400042', date: '2026-04-29', staff: 'SP137', branch: 'RT', itemsCount: 2, totalValue: 5770, status: 'สำเร็จ' },
@@ -85,48 +85,53 @@ const InventoryDepreciationPage = () => {
     }
 
     // --- VIEW: ENTRY (FORM) ---
+    const steps = [
+        {
+            id: 'info',
+            title: 'ข้อมูลการตัดค่าเสื่อม',
+            subtitle: 'ระบุรายละเอียดเอกสาร',
+            isActive: entryTab === 'info',
+            onClick: () => { setEntryTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        },
+        {
+            id: 'items',
+            title: 'รายการสินค้า',
+            subtitle: 'ระบุสินค้าที่ต้องการตัดค่าเสื่อม',
+            isActive: entryTab === 'items',
+            onClick: () => { setEntryTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        }
+    ];
+
     return (
         <div className="bg-[#f8fafc] min-h-screen font-sans">
-            {/* 📍 Sticky Header Standard V4 */}
-            <StickyFormHeader 
-                title="บันทึกค่าเสื่อมสภาพสินค้า (Inventory Depreciation)"
-                icon={TbTrendingDown}
-                onBack={() => setView('list')}
-                onSave={submitDepreciation}
-                onInquiry={() => setShowInquiryModal(true)}
-                onNew={() => {}} 
-                recorderName="SP137 (แอดมิน)"
-                recordDate="29 เม.ย. 2569"
-                docNo="DP-2604XXXX"
-                docLabel="เลขที่เอกสาร"
-                topOffset="top-[64px]"
-            />
-
-            <div className="max-w-[1600px] mx-auto p-10 space-y-10 flex flex-col">
-                {/* Tabs Section Standard V4 */}
-                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex">
+            <StepFormLayout
+                header={
+                    <StickyFormHeader 
+                        title="บันทึกค่าเสื่อมสภาพสินค้า (Inventory Depreciation)"
+                        icon={TbTrendingDown}
+                        onBack={() => setView('list')}
+                        onSave={submitDepreciation}
+                        onInquiry={() => setShowInquiryModal(true)}
+                        onNew={() => {}} 
+                        recorderName="SP137 (แอดมิน)"
+                        recordDate="29 เม.ย. 2569"
+                        docNo="DP-2604XXXX"
+                        docLabel="เลขที่เอกสาร"
+                        topOffset="top-[64px]"
+                    />
+                }
+                steps={steps}
+                tools={
                     <button 
-                        onClick={() => {
-                            setEntryTab('info');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'info' ? 'border-primary-600 text-primary-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
+                        onClick={() => setShowInquiryModal(true)} 
+                        className="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:border-primary-500 hover:text-primary-600 transition-all flex items-center justify-center gap-2"
                     >
-                        <TbFileText size={22} /> ข้อมูลการตัดค่าเสื่อม
+                        <TbFileText size={18} />
+                        ค้นหาเอกสารอ้างอิง
                     </button>
-                    <button 
-                        onClick={() => {
-                            setEntryTab('items');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'items' ? 'border-primary-600 text-primary-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <TbTrendingDown size={22} /> รายการสินค้า
-                    </button>
-                </div>
-
-                {/* Body */}
-                <div className="p-8 flex-1 overflow-y-auto min-h-[500px]">
+                }
+            >
+                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-8 flex-1 animate-fadeIn">
                     {entryTab === 'info' ? (
                         <DepreciationForm 
                             form={form}
@@ -139,6 +144,7 @@ const InventoryDepreciationPage = () => {
                         <DepreciationItems />
                     )}
                 </div>
+            </StepFormLayout>
 
                 {/* Inquiry Modal */}
                 <InquiryModal 
@@ -155,7 +161,6 @@ const InventoryDepreciationPage = () => {
                     }}
                 />
             </div>
-        </div>
     );
 };
 

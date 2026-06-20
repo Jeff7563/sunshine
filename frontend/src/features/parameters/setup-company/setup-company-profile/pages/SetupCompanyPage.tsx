@@ -146,7 +146,9 @@ const SetupCompanyPage = () => {
   };
 
   const handleSubmit = async () => {
+      console.log("ข้อมูลที่กำลังจะบันทึก (Form Data):", formData);
     if (!validateFormData()) return;
+  
 
     setIsSaving(true);
     try {

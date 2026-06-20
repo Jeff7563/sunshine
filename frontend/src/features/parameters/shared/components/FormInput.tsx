@@ -5,7 +5,7 @@ import { BodyText } from '@/components';
 interface FormInputProps {
   label: string;
   placeholder?: string;
-  value: string | number | '';
+  value: string | number | '' | undefined;
   onChange: (value: string | number | '') => void;
   error?: string;
   required?: boolean;
@@ -57,11 +57,7 @@ const FormInput = ({
       inputValue = inputValue.slice(0, maxLength);
     }
 
-    if (type === 'number') {
-      onChange(inputValue === '' ? '' : Number(inputValue));
-    } else {
-      onChange(inputValue);
-    }
+    onChange(inputValue);
   };
 
   return (
@@ -114,6 +110,7 @@ const FormInput = ({
       ) : (
         <input
           type={type}
+          step={type === 'number' ? 'any' : undefined}
           value={value}
           onChange={handleChange}
           onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
