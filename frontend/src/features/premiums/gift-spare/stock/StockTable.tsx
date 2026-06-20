@@ -150,28 +150,29 @@ const StockTable: React.FC<StockTableProps> = ({
             ]}
             headerActions={
                 <div className="flex flex-col md:flex-row items-center gap-4">
-                    <label className="flex items-center gap-2 cursor-pointer group bg-gray-900/50 px-3 py-2 rounded-xl border border-gray-800 hover:bg-gray-900 transition-all shadow-inner">
-                        <input type="checkbox" checked={showDiscontinued} onChange={(e) => onToggleDiscontinued(e.target.checked)} className="w-4 h-4 text-primary-600 rounded border-gray-700 bg-gray-800 focus:ring-primary-500/20" />
-                        <span className="text-sm font-bold text-gray-400">แสดงสินค้าเลิกผลิต</span>
+                    <label className="flex items-center gap-2 cursor-pointer group bg-white px-3 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all shadow-sm">
+                        <input type="checkbox" checked={showDiscontinued} onChange={(e) => onToggleDiscontinued(e.target.checked)} className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500/20" />
+                        <span className="text-sm font-semibold text-gray-700">แสดงสินค้าเลิกผลิต</span>
                     </label>
 
                     <div className="relative group w-full md:w-64">
-                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary-500 transition-colors" size={18} />
+                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" size={18} />
                         <input
                             value={search}
                             onChange={(e) => onSearchChange(e.target.value)}
                             placeholder="ค้นหารหัส, ชื่อสินค้า..."
-                            className="text-sm font-normal w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none shadow-sm transition-all"
+                            className="text-sm font-normal w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-900 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none shadow-sm transition-all"
                         />
                     </div>
 
-                    <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
-                        <button onClick={onExport} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-primary-500 transition-all active:scale-90" title="Export Excel"><TbDownload size={20} /></button>
-                        <div className="w-px h-4 bg-gray-800 mx-1.5" />
-                        <button onClick={handlePrint} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-blue-500 transition-all active:scale-90" title="Print Report"><TbPrinter size={20} /></button>
+                    <div className="flex items-center bg-white rounded-xl p-1.5 border border-gray-200 shadow-sm shrink-0">
+                        <button onClick={onExport} className="p-2 hover:bg-gray-50 rounded-lg text-gray-500 hover:text-primary-600 transition-all active:scale-90" title="Export Excel"><TbDownload size={20} /></button>
+                        <div className="w-px h-4 bg-gray-200 mx-1.5" />
+                        <button onClick={handlePrint} className="p-2 hover:bg-gray-50 rounded-lg text-gray-500 hover:text-blue-600 transition-all active:scale-90" title="Print Report"><TbPrinter size={20} /></button>
                     </div>
                 </div>
             }
+            isWhiteHeader={true}
             pagination={{
                 currentPage: currentPage,
                 totalItems: data.length,
@@ -181,31 +182,31 @@ const StockTable: React.FC<StockTableProps> = ({
                 pageSizeOptions: [5, 10, 25, 50, 100]
             }}
             footer={
-                <div className="bg-[#0f172a] px-10 py-8 flex items-center justify-between text-white border-t border-slate-800">
-                    <div className="flex items-center gap-12">
-                        <div className="flex flex-col gap-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">รายการทั้งหมด</span>
+                <div className="bg-gray-50/80 px-8 py-6 flex flex-wrap gap-6 items-center justify-between border-t border-gray-200">
+                    <div className="flex items-center gap-8 md:gap-12 flex-wrap">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">รายการทั้งหมด</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-3xl font-black text-white">{data.length}</span>
-                                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">SKU</span>
+                                <span className="text-2xl md:text-3xl font-black text-gray-800">{data.length}</span>
+                                <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">SKU</span>
                             </div>
                         </div>
-                        <div className="w-px h-12 bg-slate-800" />
-                        <div className="flex flex-col gap-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">จำนวนสต๊อกรวม</span>
+                        <div className="hidden md:block w-px h-10 bg-gray-200" />
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">จำนวนสต๊อกรวม</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-3xl font-black text-primary-500">{data.reduce((s: number, i: GiftStockItem) => s + i.stock, 0)}</span>
-                                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">ชิ้น</span>
+                                <span className="text-2xl md:text-3xl font-black text-primary-600">{data.reduce((s: number, i: GiftStockItem) => s + i.stock, 0).toLocaleString()}</span>
+                                <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">ชิ้น</span>
                             </div>
                         </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">มูลค่ารวม (ราคาขาย)</span>
+                    <div className="flex flex-col items-end gap-1 w-full md:w-auto mt-4 md:mt-0">
+                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">มูลค่ารวม (ราคาขาย)</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black text-primary-500">
+                            <span className="text-2xl md:text-3xl font-black text-primary-600">
                                 {data.reduce((s: number, i: GiftStockItem) => s + (i.stock * i.sellPrice), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                             </span>
-                            <span className="text-xl font-bold text-primary-600">฿</span>
+                            <span className="text-lg md:text-xl font-bold text-primary-600">฿</span>
                         </div>
                     </div>
                 </div>

@@ -186,7 +186,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
         </div>
 
         {/* Menu Items */}
-        <ul ref={containerRef} className="flex items-center flex-1 px-2 min-w-0">
+        <ul ref={containerRef} className="flex items-center flex-1 px-4 min-w-0">
           {items.slice(0, visibleCount).map((item) => {
             const Icon = item.icon;
             const active = isMenuActive(item);
