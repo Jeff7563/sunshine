@@ -1,13 +1,13 @@
 // RegionAPI: API layer
-// File: og\og_setup_company\api.ts
+// File: og\og_main_company\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgSetupCompanyRecord, OgSetupCompanyUpsertPayload } from './types';
+import type { OgMainCompanyRecord, OgMainCompanyUpsertPayload } from './types';
 
-interface BackendOgSetupCompany {
-	OgSetupCompanyId?: number;
+interface BackendOgMainCompany {
+	OgMainCompanyId?: number;
 	OgCompanyName?: string;
 	OgAddressLine?: string;
 	OgPhoneNumber?: string;
@@ -16,8 +16,8 @@ interface BackendOgSetupCompany {
 	OgLicenseKey?: string;
 }
 
-const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyRecord => ({
-	id: item.OgSetupCompanyId,
+const toOgMainCompanyRecord = (item: BackendOgMainCompany): OgMainCompanyRecord => ({
+	id: item.OgMainCompanyId,
 	company_name: item.OgCompanyName ?? '',
 	address_line: item.OgAddressLine ?? '',
 	phone_number: item.OgPhoneNumber ?? '',
@@ -26,7 +26,7 @@ const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyReco
 	License_Key: item.OgLicenseKey ?? '',
 });
 
-const toOgSetupCompanyBackendPayload = (payload: OgSetupCompanyUpsertPayload) => ({
+const toOgMainCompanyBackendPayload = (payload: OgMainCompanyUpsertPayload) => ({
 	OgCompanyName: payload.company_name,
 	OgAddressLine: payload.address_line || '',
 	OgPhoneNumber: payload.phone_number,
@@ -36,46 +36,46 @@ const toOgSetupCompanyBackendPayload = (payload: OgSetupCompanyUpsertPayload) =>
 });
 
 export const companySetupAPI = {
-	listSetupCompany: async (): Promise<OgSetupCompanyRecord[]> => {
-		const res = await requestJson<ApiResponse<BackendOgSetupCompany[]> | BackendOgSetupCompany[]>(
-			'/api/og-setup-company',
+	listSetupCompany: async (): Promise<OgMainCompanyRecord[]> => {
+		const res = await requestJson<ApiResponse<BackendOgMainCompany[]> | BackendOgMainCompany[]>(
+			'/api/og-main-company',
 			{ method: 'GET' },
 			'Failed to fetch og setup company list'
 		);
-		return unwrapRows(res).map(toOgSetupCompanyRecord);
+		return unwrapRows(res).map(toOgMainCompanyRecord);
 	},
 
-	createSetupCompany: async (payload: OgSetupCompanyUpsertPayload): Promise<OgSetupCompanyRecord> => {
-		const res = await requestJson<ApiResponse<BackendOgSetupCompany> | BackendOgSetupCompany>(
-			'/api/og-setup-company',
+	createSetupCompany: async (payload: OgMainCompanyUpsertPayload): Promise<OgMainCompanyRecord> => {
+		const res = await requestJson<ApiResponse<BackendOgMainCompany> | BackendOgMainCompany>(
+			'/api/og-main-company',
 			{
 				method: 'POST',
-				body: JSON.stringify(toOgSetupCompanyBackendPayload(payload)),
+				body: JSON.stringify(toOgMainCompanyBackendPayload(payload)),
 			},
 			'Failed to create og setup company'
 		);
 		const row = unwrapRow(res);
 		if (!row) throw new Error('Failed to create company setup');
-		return toOgSetupCompanyRecord(row);
+		return toOgMainCompanyRecord(row);
 	},
 
-	updateSetupCompany: async (id: number, payload: OgSetupCompanyUpsertPayload): Promise<OgSetupCompanyRecord> => {
-		const res = await requestJson<ApiResponse<BackendOgSetupCompany> | BackendOgSetupCompany>(
-			`/api/og-setup-company/${id}`,
+	updateSetupCompany: async (id: number, payload: OgMainCompanyUpsertPayload): Promise<OgMainCompanyRecord> => {
+		const res = await requestJson<ApiResponse<BackendOgMainCompany> | BackendOgMainCompany>(
+			`/api/og-main-company/${id}`,
 			{
 				method: 'PUT',
-				body: JSON.stringify(toOgSetupCompanyBackendPayload(payload)),
+				body: JSON.stringify(toOgMainCompanyBackendPayload(payload)),
 			},
 			'Failed to update og setup company'
 		);
 		const row = unwrapRow(res);
 		if (!row) throw new Error('Failed to update company setup');
-		return toOgSetupCompanyRecord(row);
+		return toOgMainCompanyRecord(row);
 	},
 
 	deleteSetupCompany: async (id: number): Promise<void> => {
 		await requestJson<unknown>(
-			`/api/og-setup-company/${id}`,
+			`/api/og-main-company/${id}`,
 			{ method: 'DELETE' },
 			'Failed to delete og setup company'
 		);

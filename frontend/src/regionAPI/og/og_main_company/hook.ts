@@ -1,13 +1,13 @@
 // RegionAPI: Hook layer
-// File: og\og_setup_company\hook.ts
+// File: og\og_main_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 
 import { useEffect, useState } from 'react';
 import { companySetupAPI } from './api';
-import type { OgSetupCompanyRecord, OgSetupCompanyUpsertPayload } from './types';
+import type { OgMainCompanyRecord, OgMainCompanyUpsertPayload } from './types';
 
 export const useCompanySetup = () => {
-  const [data, setData] = useState<OgSetupCompanyRecord[]>([]);
+  const [data, setData] = useState<OgMainCompanyRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +25,7 @@ export const useCompanySetup = () => {
     }
   };
 
-  const createCompanySetup = async (formData: OgSetupCompanyUpsertPayload) => {
+  const createCompanySetup = async (formData: OgMainCompanyUpsertPayload) => {
     setError(null);
     try {
       await companySetupAPI.createSetupCompany(formData);
@@ -36,7 +36,7 @@ export const useCompanySetup = () => {
     }
   };
 
-  const updateCompanySetup = async (id: number, formData: OgSetupCompanyUpsertPayload) => {
+  const updateCompanySetup = async (id: number, formData: OgMainCompanyUpsertPayload) => {
     setError(null);
     try {
       await companySetupAPI.updateSetupCompany(id, formData);

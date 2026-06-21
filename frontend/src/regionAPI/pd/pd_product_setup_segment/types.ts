@@ -1,5 +1,5 @@
 // RegionAPI: Type definitions
-// File: pd\pd_product_setup_transmission\types.ts
+// File: pd\pd_product_setup_segment\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
 export interface PdProductTransmissionRecord {

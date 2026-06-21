@@ -9,7 +9,7 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import SearchFilter from "../../../shared/components/SearchFilter";
 import FormInput from "../../../shared/components/FormInput";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductTransmission } from "@/regionAPI/pd/pd_product_setup_transmission/hook";
+import { usePdProductTransmission } from "@/regionAPI/pd/pd_product_setup_segment/hook";
 import { useState, useMemo, useEffect } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import { filterItems } from "../../../shared/utils/filterUtils";

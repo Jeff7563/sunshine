@@ -17,7 +17,7 @@ export * from './pd_product_grade';
 export * from './pd_product_condition';
 export * from './pd_product_status';
 export * from './pd_product_price';
-export * from './pd_product_setup_transmission';
+export * from './pd_product_setup_segment';
 export * from './pd_product_unit_item';
 export * from './pd_product_consumable_types';
 export * from './pd_product_discontinued_types';

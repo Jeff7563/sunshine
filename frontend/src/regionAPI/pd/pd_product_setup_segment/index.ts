@@ -1,5 +1,5 @@
 // RegionAPI: Module exports
-// File: og\og_setup_company\index.ts
+// File: pd\pd_product_setup_segment\index.ts
 // Purpose: Re-export API, hooks, and types for convenient imports.
 
 export * from './types';

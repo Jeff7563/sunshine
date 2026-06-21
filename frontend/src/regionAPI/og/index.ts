@@ -2,7 +2,7 @@
 // File: og\index.ts
 // Purpose: Re-export API, hooks, and types for convenient imports.
 
-export * from './og_setup_company';
+export * from './og_main_company';
 export type { OgCompanyRecord, OgCompanyUpsertPayload } from './og_company/types';
 export { ogCompanyAPI } from './og_company/api';
 export { useOgCompany } from './og_company/hook';

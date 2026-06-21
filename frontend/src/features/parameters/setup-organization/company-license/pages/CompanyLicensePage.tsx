@@ -9,11 +9,11 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCompanySetup } from "@/regionAPI/og/og_setup_company/hook";
+import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
 import type {
-  OgSetupCompanyRecord,
-  OgSetupCompanyUpsertPayload,
-} from "@/regionAPI/og/og_setup_company/types";
+  OgMainCompanyRecord,
+  OgMainCompanyUpsertPayload,
+} from "@/regionAPI/og/og_main_company/types";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -30,7 +30,7 @@ const generateLicenseKey = () => {
   return `ENT-${year}-${s1}-${s2}-${s3}-${s4}`;
 };
 
-const getInitialFormData = (): OgSetupCompanyUpsertPayload => ({
+const getInitialFormData = (): OgMainCompanyUpsertPayload => ({
   License_Key: generateLicenseKey(),
   company_name: "",
   address_line: "",
@@ -50,7 +50,7 @@ const CompanyLicensePage = () => {
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
-    useState<OgSetupCompanyUpsertPayload>(getInitialFormData);
+    useState<OgMainCompanyUpsertPayload>(getInitialFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -76,7 +76,7 @@ const CompanyLicensePage = () => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  const columns: ColumnDefinition<OgSetupCompanyRecord>[] = [
+  const columns: ColumnDefinition<OgMainCompanyRecord>[] = [
     {
       header: "เลขที่ลิขสิทธิ์ซอฟต์แวร์",
       key: "License_Key",
@@ -147,7 +147,7 @@ const CompanyLicensePage = () => {
     }
   };
 
-  const handleEdit = (item: OgSetupCompanyRecord) => {
+  const handleEdit = (item: OgMainCompanyRecord) => {
     if (!item.id) return;
     setEditingId(item.id);
     setFormData({

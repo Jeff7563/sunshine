@@ -23,7 +23,7 @@ import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
-import type { OgSetupCompanyRecord } from "@/regionAPI/og/og_setup_company/types";
+import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
 import { vendorCompanySchema } from "../../../../../utils/validation";
 
@@ -272,7 +272,7 @@ const VendorPage = () => {
   };
 
   // Lookup handlers
-  const handleCompanySelect = (company: OgSetupCompanyRecord) => {
+  const handleCompanySelect = (company: OgMainCompanyRecord) => {
     setFormData({
       ...formData,
       vendor_name: company.company_name || "",

@@ -127,7 +127,7 @@ const Page = () => {
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og-setup-company');
+      const res = await api.get('/api/og-main-company');
       setCompanies(unwrapData<any[]>(res, []));
     } catch {
       setCompanies([]);

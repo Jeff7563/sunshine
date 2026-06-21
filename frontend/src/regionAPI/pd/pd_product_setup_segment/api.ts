@@ -1,5 +1,5 @@
 // RegionAPI: API layer
-// File: pd\pd_product_setup_transmission\api.ts
+// File: pd\pd_product_setup_segment\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data (เกียร์รถ).
 
 import { requestJson } from '../../shared';
@@ -33,7 +33,7 @@ export const pdProductTransmissionAPI = {
     const res = await requestJson<
       PdApiResponse<BackendPdProductTransmission[]> | BackendPdProductTransmission[]
     >(
-      '/api/pd/pd_product_setup_transmission/transmissions',
+      '/api/pd/pd_product_setup_segment/transmissions',
       { method: 'GET' },
       'Failed to fetch transmissions'
     );
@@ -46,7 +46,7 @@ export const pdProductTransmissionAPI = {
     const res = await requestJson<
       PdApiResponse<BackendPdProductTransmission> | BackendPdProductTransmission
     >(
-      '/api/pd/pd_product_setup_transmission/transmissions',
+      '/api/pd/pd_product_setup_segment/transmissions',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -65,7 +65,7 @@ export const pdProductTransmissionAPI = {
     const res = await requestJson<
       PdApiResponse<BackendPdProductTransmission> | BackendPdProductTransmission
     >(
-      `/api/pd/pd_product_setup_transmission/transmissions/${id}`,
+      `/api/pd/pd_product_setup_segment/transmissions/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -79,7 +79,7 @@ export const pdProductTransmissionAPI = {
 
   deleteTransmission: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_transmission/transmissions/${id}`,
+      `/api/pd/pd_product_setup_segment/transmissions/${id}`,
       { method: 'DELETE' },
       'Failed to delete transmission'
     );

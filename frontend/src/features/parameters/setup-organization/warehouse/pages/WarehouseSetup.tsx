@@ -17,7 +17,7 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 
 import type { WarehouseItem, WarehouseFormData } from "../types";
 import type { OgBranchRecord as BranchItem } from "@/regionAPI";
-import type { OgSetupCompanyRecord as CompanyItem } from "@/regionAPI";
+import type { OgMainCompanyRecord as CompanyItem } from "@/regionAPI";
 import { useOgBranch } from "@/regionAPI";
 import {
   MOCK_WAREHOUSES,

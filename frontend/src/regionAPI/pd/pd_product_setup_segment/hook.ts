@@ -1,5 +1,5 @@
 // RegionAPI: Hook layer
-// File: pd\pd_product_setup_transmission\hook.ts
+// File: pd\pd_product_setup_segment\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 
 import { useEffect, useState } from 'react';

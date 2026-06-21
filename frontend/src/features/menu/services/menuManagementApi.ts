@@ -1,4 +1,4 @@
-﻿import api from '@/regionAPI/http';
+import api from '@/regionAPI/http';
 import type { CreateMenuRequest, Menu, UpdateMenuRequest } from '../types';
 
 interface ApiResponse<T> {
@@ -55,7 +55,7 @@ const mapMenuCodeToPath = (code?: string | null): string => {
     ACC_ROLE_TEMPLATES: '/administration',
     ACC_ROLE_TEMPLATE_PERMISSIONS: '/administration',
     PRMT_PARAMETERS: '/setup-product',
-    OG_SETUP_COMPANY: '/setup-product',
+    og_main_company: '/setup-product',
   };
 
   return byCode[menuCode] || '/dashboard';
@@ -95,9 +95,9 @@ const toWriteMenuError = (error: unknown, actionLabel: string): Error => {
 
   if (status === 404) {
     return new Error(
-      'à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–' +
+      'ไม่สามารถ' +
         actionLabel +
-        'à¹€à¸¡à¸™à¸¹à¹„à¸”à¹‰: backend à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸­à¸¢à¸¹à¹ˆà¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¹€à¸›à¸´à¸” endpoint POST/PUT/DELETE /ac/menus (à¸«à¸£à¸·à¸­à¸¢à¸±à¸‡à¹„à¸¡à¹ˆ deploy à¹€à¸§à¸­à¸£à¹Œà¸Šà¸±à¸™à¸¥à¹ˆà¸²à¸ªà¸¸à¸”)'
+        'เมนูได้: backend ที่ใช้งานอยู่ยังไม่เปิด endpoint POST/PUT/DELETE /ac/menus (หรือยังไม่ deploy เวอร์ชันล่าสุด)'
     );
   }
 
@@ -105,12 +105,12 @@ const toWriteMenuError = (error: unknown, actionLabel: string): Error => {
     return new Error(String(backendMsg));
   }
 
-  return new Error(err?.message || `à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–${actionLabel}à¹€à¸¡à¸™à¸¹à¹„à¸”à¹‰`);
+  return new Error(err?.message || `ไม่สามารถ${actionLabel}เมนูได้`);
 };
 
 /**
- * API Service à¸ªà¸³à¸«à¸£à¸±à¸šà¸«à¸™à¹‰à¸² Menu Management
- * à¸­à¸´à¸‡à¹‚à¸„à¸£à¸‡à¸ªà¸£à¹‰à¸²à¸‡ backend à¸›à¸±à¸ˆà¸ˆà¸¸à¸šà¸±à¸™:
+ * API Service สำหรับหน้า Menu Management
+ * อิงโครงสร้าง backend ปัจจุบัน:
  * - GET /ac/menus => ApiResponse<MenuResponse[]>
  * - GET /ac/modules => ApiResponse<ModuleResponse[]>
  * - POST /ac/menus
@@ -139,7 +139,7 @@ export const menuManagementApi = {
       }
       return toMenu(row);
     } catch (error) {
-      throw toWriteMenuError(error, 'à¸ªà¸£à¹‰à¸²à¸‡');
+      throw toWriteMenuError(error, 'สร้าง');
     }
   },
 
@@ -152,7 +152,7 @@ export const menuManagementApi = {
       }
       return toMenu(row);
     } catch (error) {
-      throw toWriteMenuError(error, 'à¹à¸à¹‰à¹„à¸‚/à¸¢à¹‰à¸²à¸¢');
+      throw toWriteMenuError(error, 'แก้ไข/ย้าย');
     }
   },
 
@@ -160,7 +160,7 @@ export const menuManagementApi = {
     try {
       await api.delete<ApiResponse<string>>(`/ac/menus/${menuId}`);
     } catch (error) {
-      throw toWriteMenuError(error, 'à¸¥à¸š');
+      throw toWriteMenuError(error, 'ลบ');
     }
   },
 
@@ -184,7 +184,7 @@ export const menuManagementApi = {
       if (status === 404) {
         return Promise.reject(
           new Error(
-            'à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸ªà¸£à¹‰à¸²à¸‡ Module à¹„à¸”à¹‰: backend à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸­à¸¢à¸¹à¹ˆà¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¹€à¸›à¸´à¸” endpoint POST /ac/modules (à¸«à¸£à¸·à¸­à¸¢à¸±à¸‡à¹„à¸¡à¹ˆ deploy à¹€à¸§à¸­à¸£à¹Œà¸Šà¸±à¸™à¸¥à¹ˆà¸²à¸ªà¸¸à¸”)'
+            'ไม่สามารถสร้าง Module ได้: backend ที่ใช้งานอยู่ยังไม่เปิด endpoint POST /ac/modules (หรือยังไม่ deploy เวอร์ชันล่าสุด)'
           )
         );
       }
@@ -193,7 +193,7 @@ export const menuManagementApi = {
         return Promise.reject(new Error(String(backendMsg)));
       }
 
-      return Promise.reject(new Error(err?.message || 'à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¸ªà¸£à¹‰à¸²à¸‡ Module à¹„à¸”à¹‰'));
+      return Promise.reject(new Error(err?.message || 'ไม่สามารถสร้าง Module ได้'));
     }
   },
 };
