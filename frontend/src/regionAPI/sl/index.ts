@@ -12,3 +12,5 @@ export * from './sl_types_sell';
 export * from './sl_down_payment';
 export * from './sl_commission';
 export * from './sl_activity';
+export * from './sl_interest_rates';
+export * from './sl_penalty_rates';

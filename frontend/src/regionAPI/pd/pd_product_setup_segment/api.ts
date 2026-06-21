@@ -5,83 +5,83 @@
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type {
-  PdProductTransmissionRecord,
-  PdProductTransmissionUpsertPayload,
+  PdProductSegmentRecord,
+  PdProductSegmentUpsertPayload,
 } from './types';
 
-interface BackendPdProductTransmission {
+interface BackendPdProductSegment {
   id: number;
-  transmission_id?: number;
+  Segment_id?: number;
   code: string;
-  transmission_code?: string;
+  Segment_code?: string;
   name: string;
-  transmission_name?: string;
+  Segment_name?: string;
   is_active?: boolean;
 }
 
-const toPdProductTransmissionRecord = (
-  item: BackendPdProductTransmission,
-): PdProductTransmissionRecord => ({
-  id: item.id ?? item.transmission_id ?? 0,
-  code: item.code ?? item.transmission_code ?? "",
-  name: item.name ?? item.transmission_name ?? "",
+const toPdProductSegmentRecord = (
+  item: BackendPdProductSegment,
+): PdProductSegmentRecord => ({
+  id: item.id ?? item.Segment_id ?? 0,
+  code: item.code ?? item.Segment_code ?? "",
+  name: item.name ?? item.Segment_name ?? "",
   is_active: item.is_active,
 });
 
-export const pdProductTransmissionAPI = {
-  listTransmissions: async (): Promise<PdProductTransmissionRecord[]> => {
+export const pdProductSegmentAPI = {
+  listSegments: async (): Promise<PdProductSegmentRecord[]> => {
     const res = await requestJson<
-      PdApiResponse<BackendPdProductTransmission[]> | BackendPdProductTransmission[]
+      PdApiResponse<BackendPdProductSegment[]> | BackendPdProductSegment[]
     >(
-      '/api/pd/pd_product_setup_segment/transmissions',
+      '/api/pd/pd_product_setup_segment/Segments',
       { method: 'GET' },
-      'Failed to fetch transmissions'
+      'Failed to fetch Segments'
     );
-    return unwrapPdRows(res).map(toPdProductTransmissionRecord);
+    return unwrapPdRows(res).map(toPdProductSegmentRecord);
   },
 
-  createTransmission: async (
-    payload: PdProductTransmissionUpsertPayload,
-  ): Promise<PdProductTransmissionRecord> => {
+  createSegment: async (
+    payload: PdProductSegmentUpsertPayload,
+  ): Promise<PdProductSegmentRecord> => {
     const res = await requestJson<
-      PdApiResponse<BackendPdProductTransmission> | BackendPdProductTransmission
+      PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(
-      '/api/pd/pd_product_setup_segment/transmissions',
+      '/api/pd/pd_product_setup_segment/Segments',
       {
         method: 'POST',
         body: JSON.stringify(payload),
       },
-      'Failed to create transmission'
+      'Failed to create Segment'
     );
     const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to create transmission');
-    return toPdProductTransmissionRecord(row);
+    if (!row) throw new Error('Failed to create Segment');
+    return toPdProductSegmentRecord(row);
   },
 
-  updateTransmission: async (
+  updateSegment: async (
     id: number,
-    payload: PdProductTransmissionUpsertPayload,
-  ): Promise<PdProductTransmissionRecord> => {
+    payload: PdProductSegmentUpsertPayload,
+  ): Promise<PdProductSegmentRecord> => {
     const res = await requestJson<
-      PdApiResponse<BackendPdProductTransmission> | BackendPdProductTransmission
+      PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(
-      `/api/pd/pd_product_setup_segment/transmissions/${id}`,
+      `/api/pd/pd_product_setup_segment/Segments/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
       },
-      'Failed to update transmission'
+      'Failed to update Segment'
     );
     const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to update transmission');
-    return toPdProductTransmissionRecord(row);
+    if (!row) throw new Error('Failed to update Segment');
+    return toPdProductSegmentRecord(row);
   },
 
-  deleteTransmission: async (id: number): Promise<void> => {
+  deleteSegment: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_segment/transmissions/${id}`,
+      `/api/pd/pd_product_setup_segment/Segments/${id}`,
       { method: 'DELETE' },
-      'Failed to delete transmission'
+      'Failed to delete Segment'
     );
   },
 };

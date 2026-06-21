@@ -5,8 +5,8 @@ import {
 } from "@/components";
 import { FormSection } from "@/components/forms";
 import { FormInput } from "@/features/stock/components/FormElements";
-import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -139,7 +139,7 @@ const WarehousePage: React.FC = () => {
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

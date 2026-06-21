@@ -11,7 +11,7 @@ import type {
 } from "@/regionAPI/vat/vat_config/types";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 
@@ -155,7 +155,7 @@ const VatPage = () => {
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

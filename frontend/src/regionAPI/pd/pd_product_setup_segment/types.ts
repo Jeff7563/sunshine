@@ -2,22 +2,22 @@
 // File: pd\pd_product_setup_segment\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
-export interface PdProductTransmissionRecord {
+export interface PdProductSegmentRecord {
   id: number;
   code: string;
   name: string;
   is_active?: boolean;
 }
 
-export interface PdProductTransmissionViewModel {
+export interface PdProductSegmentViewModel {
   id: number;
-  transmission_id: number;
-  transmission_code: string;
-  transmission_name: string;
+  Segment_id: number;
+  Segment_code: string;
+  Segment_name: string;
   is_active: boolean;
 }
 
-export interface PdProductTransmissionUpsertPayload {
+export interface PdProductSegmentUpsertPayload {
   code: string;
   name: string;
   is_active?: boolean;

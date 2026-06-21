@@ -3,65 +3,65 @@
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 
 import { useEffect, useState } from 'react';
-import { pdProductTransmissionAPI } from './api';
+import { pdProductSegmentAPI } from './api';
 import type {
-  PdProductTransmissionRecord,
-  PdProductTransmissionUpsertPayload,
+  PdProductSegmentRecord,
+  PdProductSegmentUpsertPayload,
 } from './types';
 
-export const usePdProductTransmission = () => {
-  const [data, setData] = useState<PdProductTransmissionRecord[]>([]);
+export const usePdProductSegment = () => {
+  const [data, setData] = useState<PdProductSegmentRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchTransmissions = async () => {
+  const fetchSegments = async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await pdProductTransmissionAPI.listTransmissions();
+      const result = await pdProductSegmentAPI.listSegments();
       setData(result);
     } catch (err) {
-      console.error('Error fetching transmissions:', err);
-      setError('ไม่สามารถดึงข้อมูล transmission ได้');
+      console.error('Error fetching Segments:', err);
+      setError('ไม่สามารถดึงข้อมูล Segment ได้');
     } finally {
       setLoading(false);
     }
   };
 
-  const createTransmission = async (
-    payload: PdProductTransmissionUpsertPayload,
+  const createSegment = async (
+    payload: PdProductSegmentUpsertPayload,
   ) => {
     setError(null);
-    await pdProductTransmissionAPI.createTransmission(payload);
-    await fetchTransmissions();
+    await pdProductSegmentAPI.createSegment(payload);
+    await fetchSegments();
   };
 
-  const updateTransmission = async (
+  const updateSegment = async (
     id: number,
-    payload: PdProductTransmissionUpsertPayload,
+    payload: PdProductSegmentUpsertPayload,
   ) => {
     setError(null);
-    await pdProductTransmissionAPI.updateTransmission(id, payload);
-    await fetchTransmissions();
+    await pdProductSegmentAPI.updateSegment(id, payload);
+    await fetchSegments();
   };
 
-  const deleteTransmission = async (id: number) => {
+  const deleteSegment = async (id: number) => {
     setError(null);
-    await pdProductTransmissionAPI.deleteTransmission(id);
-    await fetchTransmissions();
+    await pdProductSegmentAPI.deleteSegment(id);
+    await fetchSegments();
   };
 
   useEffect(() => {
-    fetchTransmissions();
+    fetchSegments();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchTransmissions,
-    createTransmission,
-    updateTransmission,
-    deleteTransmission,
+    refetch: fetchSegments,
+    createSegment,
+    updateSegment,
+    deleteSegment,
   };
 };

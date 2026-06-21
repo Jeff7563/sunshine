@@ -8,7 +8,7 @@ import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import { useSlDownPayment } from "@/regionAPI/sl/sl_down_payment";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SegmentedControl from "@/components/forms/SegmentedControl";
@@ -339,7 +339,7 @@ const DownPaymentPage = () => {
             />
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={handleCancelForm}
             onSubmit={handleSubmit}

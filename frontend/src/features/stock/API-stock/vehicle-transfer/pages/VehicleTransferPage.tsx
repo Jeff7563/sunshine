@@ -4,7 +4,7 @@ import {
   DashboardMainTable 
 } from "@/components";
 import { FormInput } from "@/features/stock/components/FormElements";
-import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import { useVehicleTransfer } from "../hooks/useVehicleTransfer";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";

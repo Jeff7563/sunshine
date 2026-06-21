@@ -8,7 +8,7 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import type { BankItem, BankFormData } from "../types";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { useBkBankCompany } from "@/regionAPI/bk";
@@ -164,7 +164,7 @@ const BankPage = () => {
           </div>
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

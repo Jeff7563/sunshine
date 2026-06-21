@@ -12,12 +12,11 @@ export { ConditionsSetup } from "./product-conditions";
 export { GradesSetup } from "./product-grades";
 export { default as StatusSetup } from "@/features/parameters/setup-all-status/product-status/pages/StatusSetup";
 
-// Export shared UI primitives (internal to setup-product)
-export { default as StatusBadge } from "./shared/components/StatusBadge";
-export { default as ActionButtons } from "../shared/components/ActionButtons";
-export { default as SetupPageHeader } from "./shared/components/SetupPageHeader";
-export { default as SetupAddButton } from "../shared/components/SetupAddButton";
-export { default as SetupFormActions } from "./shared/components/SetupFormActions";
+// Export shared UI primitives
+export { default as ActionButtons } from "@/features/parameters/shared/components/ActionButtons";
+export { default as SetupPageHeader } from "@/features/parameters/shared/components/SetupPageHeader";
+export { default as SetupAddButton } from "@/features/parameters/shared/components/SetupAddButton";
+export { default as RHFNotifySave } from "@/components/notifysave/RHFNotifySave";
 
 // Export shared hook
 export { useSetupCrud } from "./shared/hooks/useSetupCrud";
@@ -27,19 +26,13 @@ export { useSetupProduct } from "./shared/hooks/useSetupProduct";
 // not via this feature barrel, to avoid cross-feature coupling.
 
 // Export types
-export type { BrandItem, BrandFormData } from "./product-brand/types";
-export type { ModelItem, ModelFormData } from "./product-model/types";
-export type { StyleItem, StyleFormData } from "./product-style/types";
-export type { ColorItem, ColorFormData } from "./product-color/types";
+export type { BrandItem, BrandFormData } from "./product-brand";
+export type { ModelItem, ModelFormData } from "./product-model";
+export type { StyleItem, StyleFormData } from "./product-style";
+export type { ColorItem, ColorFormData } from "./product-color";
 export type { SizeItem, SizeFormData } from "./product-size";
 export type { PriceItem, PriceFormData } from "@/features/parameters/setup-product/product-price/pages/PriceSetup";
-export type {
-  ConditionItem,
-  ConditionFormData,
-} from "./product-conditions/types";
-export type { GradeItem, GradeFormData } from "./product-grades/types";
+export type { ConditionItem, ConditionFormData } from "./product-conditions";
+export type { GradeItem, GradeFormData } from "./product-grades";
 export type { StatusItem, StatusFormData } from "@/features/parameters/setup-all-status/product-status/types";
-export type {
-  ProductTypeItem,
-  ProductTypeFormData,
-} from "./product-type/types";
+export type { ProductTypeItem, ProductTypeFormData } from "./product-type";

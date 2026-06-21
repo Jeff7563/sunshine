@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaMotorcycle, FaRotate, FaFilter } from "react-icons/fa6";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import { useVehicleBalance } from "../hooks/useVehicleBalance";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";

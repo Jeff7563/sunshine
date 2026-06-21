@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaWrench, FaRotate, FaBoxesStacked } from "react-icons/fa6";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import { useSparePartBalance } from "../hooks/useSparePartBalance";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";

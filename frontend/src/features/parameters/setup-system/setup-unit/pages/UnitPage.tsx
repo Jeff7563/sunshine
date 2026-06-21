@@ -7,7 +7,7 @@ import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
-import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { usePdProductUnitItem } from '@/regionAPI/pd/pd_product_unit_item';
@@ -175,7 +175,7 @@ const UnitPage = () => {
             <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
 
-          <SetupFormActions editingId={editingId} onCancel={handleCancelForm} onSubmit={handleSubmit}  formData={formData}/>
+          <NotifySave editingId={editingId} onCancel={handleCancelForm} onSubmit={handleSubmit}  formData={formData}/>
         </FormSection>
       )}
 

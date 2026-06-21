@@ -18,7 +18,7 @@ import type { ColumnDefinition } from "@/components";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import { validateForm, insuranceCompanySchema } from "@/utils/validation";
 
 type InsuranceCompany = OgSetInsurverseCompanyRecord;
@@ -457,7 +457,7 @@ const InsuranceSetup = () => {
           />
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

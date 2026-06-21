@@ -8,7 +8,7 @@ import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchBar from "@/components/forms/SearchBar";
 import SegmentedControl from "@/components/forms/SegmentedControl";
@@ -599,7 +599,7 @@ const ProductMasterList = ({
             </div>
           </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

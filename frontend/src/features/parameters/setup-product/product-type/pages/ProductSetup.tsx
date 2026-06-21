@@ -1,14 +1,14 @@
 import { FaPencil } from 'react-icons/fa6';
 import { useState } from 'react';
 import FormSection from '../../../../parameters/shared/components/FormSection';
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
+import FormInput from '@/features/parameters/shared/components/FormInput';
+import IsActive from '@/features/parameters/shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
+import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import SearchFilter from '../../../shared/components/SearchFilter';
+import NotifySave from "@/components/notifysave/NotifySave";
+import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import SearchFilter from '@/features/parameters/shared/components/SearchFilter';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
 import type { PdProductTypeUpsertPayload, PdProductTypeRecord } from '@/regionAPI/pd/pd_product_type/types';
 import type { ColumnDefinition } from '@/components';
@@ -199,7 +199,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
             <IsActive value={formData.is_active ?? true} onChange={(v) => updateField('is_active', v)} />
           </div>
 
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
+          <NotifySave editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
         </FormSection>
       )}
 

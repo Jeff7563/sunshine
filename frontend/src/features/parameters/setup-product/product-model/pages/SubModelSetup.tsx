@@ -1,15 +1,15 @@
 import { FaSitemap } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import NotifySave from "@/components/notifysave/NotifySave";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { InlineCreateSelect } from "@/components";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
@@ -362,7 +362,7 @@ const SubModelSetup = () => {
           />
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
