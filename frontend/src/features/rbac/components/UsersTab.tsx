@@ -83,7 +83,9 @@ export default function UsersTab({
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm font-bold truncate transition-colors ${isSelected ? 'text-primary-800' : 'text-slate-700'}`}>{u.username}</p>
-                        <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{u.department} • {u.branch}</p>
+                        <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">
+                          {u.department_key || 'No Department'} • {u.branch_name || 'No Branch'}
+                        </p>
                       </div>
                     </button>
                     <div className="shrink-0 flex items-center ml-2">
@@ -122,10 +124,10 @@ export default function UsersTab({
                     
                     <div className="flex flex-wrap gap-2">
                       <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">
-                        {selectedUser.department}
+                        {selectedUser.department_key || 'No Department'}
                       </span>
                       <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">
-                        {selectedUser.branch}
+                        {selectedUser.branch_name || 'No Branch'}
                       </span>
                       {selectedUser.is_active ? (
                         <span className="px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
