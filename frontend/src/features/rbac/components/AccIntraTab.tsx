@@ -94,8 +94,18 @@ const AccIntraTab: React.FC = () => {
                     <td className="px-4 py-2 font-mono text-indigo-600 font-medium">{user.username}</td>
                     <td className="px-4 py-2 font-medium text-slate-700">{user.first_name || '-'}</td>
                     <td className="px-4 py-2 text-slate-600">{user.last_name || '-'}</td>
-                    <td className="px-4 py-2 text-center text-slate-600 font-mono">{user.dep_id || '-'}</td>
-                    <td className="px-4 py-2 text-center text-slate-600 font-mono">{user.branch_id || '-'}</td>
+                    <td className="px-4 py-2 text-slate-600">
+                      <div className="flex flex-col">
+                        <span className="font-bold text-slate-700">{user.department_name || '-'}</span>
+                        <span className="text-[10px] text-slate-400 font-mono">ID: {user.dep_id || '-'}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-2 text-slate-600">
+                      <div className="flex flex-col">
+                        <span className="font-bold text-slate-700">{user.branch_name || '-'}</span>
+                        <span className="text-[10px] text-slate-400 font-mono">ID: {user.branch_id || '-'}</span>
+                      </div>
+                    </td>
                     <td className="px-4 py-2 text-center">
                       <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                         user.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
