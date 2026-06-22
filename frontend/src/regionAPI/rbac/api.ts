@@ -19,7 +19,6 @@ import type {
 
 export const rbacAPI = {
 
-
   listRoles: async (): Promise<RbacRole[]> => {
     const res = await requestJson<ApiResponse<RbacRole[]> | RbacRole[]>('/api/rbac/roles', { method: 'GET' }, 'Failed to fetch roles');
     return unwrapRows(res);
@@ -34,8 +33,6 @@ export const rbacAPI = {
   assignRolePermissions: async (payload: RbacAssignRolePermissionsRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/roles/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign role permissions');
   },
-
-
 
   listMatrix: async (): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');

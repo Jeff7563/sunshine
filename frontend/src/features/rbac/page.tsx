@@ -1,6 +1,7 @@
 import { PageTitle } from '@/components';
 import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
+import OverviewTab from './components/OverviewTab';
 import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
 import MatrixTab from './components/MatrixTab';
@@ -10,6 +11,7 @@ import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
+import { Users, Shield, Key, Activity, LogOut, Search } from 'lucide-react';
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
@@ -28,8 +30,8 @@ const getErrorMessage = (error: any, fallback: string) => {
 };
 
 const Page = () => {
-  const { roleCodes } = useAuth();
-  const [activeTab, setActiveTab] = useState('users');
+  const { roleCodes, logout, account } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<any[]>([]);
   const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
@@ -235,43 +237,92 @@ const Page = () => {
     }
   }, [canAccessDevopsTabs, activeTab]);
 
+  const activeUsersCount = useMemo(() => users.filter(u => u.is_active !== false).length, [users]);
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-primary-500 bg-white/95 backdrop-blur">
-        <div className="flex w-full items-center justify-between px-5 py-4 sm:px-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-600">Access Control</p>
-            <PageTitle className="text-2xl font-semibold tracking-tight">RBAC Management</PageTitle>
-          </div>
-          <div className="hidden items-center gap-3 md:flex">
-            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
-              Users {users.length}
-            </span>
-            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
-              Roles {roles.length}
-            </span>
-          </div>
-        </div>
-      </header>
+    <div className="h-screen bg-slate-50 text-slate-900 relative flex flex-col p-2 sm:p-4 overflow-hidden">
+      {/* Premium Background Mesh / Gradients */}
+      <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-br from-primary-100/40 via-purple-100/20 to-transparent -z-10" />
+      <div className="fixed top-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-primary-200/30 blur-[100px] -z-10" />
+      <div className="fixed bottom-[-10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-blue-200/30 blur-[100px] -z-10" />
 
-      <div className="grid w-full grid-cols-1 gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[280px,1fr] lg:py-8">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
+      {/* Main Unified Dashboard Container */}
+      <div className="w-full flex-1 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-[0_8px_40px_rgba(0,0,0,0.06)] rounded-xl sm:rounded-2xl flex flex-col overflow-hidden">
+        
+        {/* Unified Minimal Header */}
+        <header className="border-b border-slate-100 bg-white px-6 py-4 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col">
+            <h1 className="text-lg font-extrabold tracking-tight text-slate-800">Dashboard</h1>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project • {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
+          </div>
+          
+          {/* Central Search */}
+          <div className="flex-1 max-w-md hidden md:block">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input type="text" placeholder="Search..." className="w-full pl-9 pr-10 py-2 bg-slate-50 border border-slate-100 rounded-xl text-xs focus:ring-2 focus:ring-primary-100 outline-none transition-all" />
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
+                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">⌘</span>
+                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">F</span>
+              </div>
+            </div>
+          </div>
 
-        <div className="min-w-0">
-          <main>
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          {/* Right Actions */}
+          <div className="flex items-center gap-3">
+            <div className="flex -space-x-2">
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin1" alt="avatar" /></div>
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin2" alt="avatar" /></div>
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin3" alt="avatar" /></div>
+              <button className="w-8 h-8 rounded-full border border-dashed border-slate-300 bg-white flex items-center justify-center text-slate-400 hover:text-slate-600 z-10 text-xs">+</button>
+            </div>
+            <div className="h-6 w-px bg-slate-200 mx-1"></div>
+            <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+            </button>
+            <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors relative">
+              <div className="absolute top-0 right-0 w-2 h-2 bg-primary-500 rounded-full border-2 border-white"></div>
+              <Activity className="w-4 h-4" />
+            </button>
+            
+            <button 
+              onClick={() => logout()}
+              className="ml-2 flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)]"
+            >
+              Log out <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </header>
+
+        {/* Unified Layout Body */}
+        <div className="flex-1 flex flex-col lg:flex-row relative">
+          
+          {/* Internal Sidebar (No Background/Borders, part of unified flow) */}
+          <aside className="w-full lg:w-[280px] shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200/60 bg-white/20 p-4 sm:p-6 lg:p-8">
+            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
+          </aside>
+          
+          {/* Main Content Viewport */}
+          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-white/40">
+            <div className="transition-all duration-300 h-full">
+              {activeTab === 'overview' && (
+                <OverviewTab 
+                  users={users}
+                  roles={roles}
+                  activeUsersCount={activeUsersCount}
+                  rolePermissions={rolePermissions}
+                />
+              )}
+
               {activeTab === 'users' && (
                 <UsersTab
                   users={users}
                   roles={roles}
                   companies={companies}
-                  rolePermissions={rolePermissions}
                   selectedUser={selectedUser}
                   setSelectedUser={setSelectedUser}
                   handleSaveUserRoles={handleSaveUserRoles}
                   handleSaveUserCompanies={handleSaveUserCompanies}
-                  actions={actions}
-                  resources={resources}
                 />
               )}
 
@@ -300,8 +351,9 @@ const Page = () => {
                   handleMatrixUpdate={handleMatrixUpdate}
                 />
               )}
-            </section>
+            </div>
           </main>
+
         </div>
       </div>
     </div>
@@ -309,4 +361,3 @@ const Page = () => {
 };
 
 export default Page;
-
