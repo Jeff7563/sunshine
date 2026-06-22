@@ -66,6 +66,12 @@ export const rbacAPI = {
   createMenu: async (payload: Record<string, unknown>): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/menus', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create menu');
   },
+  updateMenu: async (id: number, payload: Record<string, unknown>): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/menus/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update menu');
+  },
+  deleteMenu: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/menus/${id}`, { method: 'DELETE' }, 'Failed to delete menu');
+  },
   assignMenuPermissions: async (payload: RbacAssignMenuPermissionsRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/menus/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign menu permissions');
   },

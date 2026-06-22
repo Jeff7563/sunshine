@@ -9,6 +9,23 @@ import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
+import { Alert } from '@/utils/sweetalert';
+
+const getErrorMessage = (error: any, fallback: string) => {
+  if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
+  if (error?.response?.status === 404) return `ไม่พบ API (404 Not Found): ${error?.config?.url || error?.request?.responseURL || 'ไม่ระบุ URL'}`;
+  
+  const data = error?.response?.data;
+  let detail = error?.message || fallback;
+  
+  if (typeof data === 'string') {
+    detail = data;
+  } else if (data && typeof data === 'object') {
+    detail = data.message || data.error || JSON.stringify(data);
+  }
+  
+  return `${fallback} \nรายละเอียด: ${detail}`;
+};
 
 const Page = () => {
   const { roleCodes } = useAuth();
@@ -36,9 +53,9 @@ const Page = () => {
     const parseLookup = (list: any[]): Record<number, string> => {
       const lookup: Record<number, string> = {};
       list.forEach((item) => {
-        const rawId = item?.branch_id ?? item?.id;
+        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId;
         const id = Number(rawId);
-        const name = String(item?.branch_name ?? item?.name ?? '').trim();
+        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? '').trim();
         if (Number.isFinite(id) && name) {
           lookup[id] = name;
         }
@@ -51,13 +68,15 @@ const Page = () => {
       const lookup = parseLookup(unwrapData<any[]>(res, []));
       setBranchNameById(lookup);
       return lookup;
-    } catch {
+    } catch (error: any) {
       try {
-        const res = await api.get('/api/parameters/branches');
+        const res = await api.get('/api/og-branch');
         const lookup = parseLookup(unwrapData<any[]>(res, []));
         setBranchNameById(lookup);
         return lookup;
-      } catch {
+      } catch (fallbackError: any) {
+        console.error("fetchBranchLookup error:", fallbackError);
+        Alert.error('ดึงข้อมูลสาขาไม่สำเร็จ', getErrorMessage(fallbackError, 'ไม่สามารถดึงข้อมูลสาขาได้'));
         setBranchNameById({});
         return {};
       }
@@ -84,7 +103,9 @@ const Page = () => {
             || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
         }))
       );
-    } catch {
+    } catch (error: any) {
+      console.error("fetchUsers error:", error);
+      Alert.error('ดึงข้อมูลผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลผู้ใช้งานได้'));
       setUsers([]);
     }
   };
@@ -93,16 +114,20 @@ const Page = () => {
     try {
       const list = await rbacAPI.listRoles();
       setRoles(list);
-    } catch {
+    } catch (error: any) {
+      console.error("fetchRoles error:", error);
+      Alert.error('ดึงข้อมูลบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลกลุ่มสิทธิ์ได้'));
       setRoles([]);
     }
   };
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og-main-company');
+      const res = await api.get('/api/og-setup-company');
       setCompanies(unwrapData<any[]>(res, []));
-    } catch {
+    } catch (error: any) {
+      console.error("fetchCompanies error:", error);
+      Alert.error('ดึงข้อมูลบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลบริษัทได้'));
       setCompanies([]);
     }
   };
@@ -113,7 +138,9 @@ const Page = () => {
       setRolePermissions(Array.isArray(matrix?.role_permissions) ? matrix.role_permissions : []);
       setActions(Array.isArray(matrix?.actions) ? matrix.actions : []);
       setResources(Array.isArray(matrix?.resources) ? matrix.resources : []);
-    } catch {
+    } catch (error: any) {
+      console.error("fetchMatrix error:", error);
+      Alert.error('ดึงข้อมูล Matrix ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงตารางสิทธิ์ได้'));
       setRolePermissions([]);
       setActions([]);
       setResources([]);
@@ -147,7 +174,10 @@ const Page = () => {
         await fetchRoles();
         toast.success('เพิ่มบทบาทสำเร็จ');
       })
-      .catch(() => toast.error('เพิ่มบทบาทไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleCreateRole error:", error);
+        Alert.error('เพิ่มบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกบทบาทใหม่ได้'));
+      });
   };
 
   const handleDeleteRole = (roleId: number) => {
@@ -156,7 +186,10 @@ const Page = () => {
         await fetchRoles();
         toast.success('ลบบทบาทสำเร็จ');
       })
-      .catch(() => toast.error('ลบบทบาทไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleDeleteRole error:", error);
+        Alert.error('ลบบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถลบบทบาทได้'));
+      });
   };
 
   const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
@@ -166,7 +199,10 @@ const Page = () => {
         await fetchUsers();
         toast.success('อัปเดตบทบาทผู้ใช้สำเร็จ');
       })
-      .catch(() => toast.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleSaveUserRoles error:", error);
+        Alert.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกสิทธิ์ผู้ใช้งานได้'));
+      });
   };
 
   const handleSaveUserCompanies = (userId: number, companyIds: number[]) => {
@@ -176,7 +212,10 @@ const Page = () => {
         await fetchUsers();
         toast.success('อัปเดตบริษัทสำเร็จ');
       })
-      .catch(() => toast.error('อัปเดตบริษัทไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleSaveUserCompanies error:", error);
+        Alert.error('อัปเดตบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกบริษัทของผู้ใช้งานได้'));
+      });
   };
 
 
