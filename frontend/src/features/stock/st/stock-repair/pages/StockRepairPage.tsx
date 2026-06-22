@@ -11,7 +11,7 @@ import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
 import type { BranchItem } from '@/features/stock/types';
 import { Alert } from '@/utils/sweetalert';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { FaPlus, FaTrash } from 'react-icons/fa6';

@@ -81,8 +81,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       setLoading(true);
 
-      // Removed `if (!token) return` check to allow HttpOnly cookies to restore session
-
+      if (!token) {
+        setLoading(false);
+        return;
+      }
       try {
         const [account, session] = await Promise.all([
           authRegionAPI.getProfile(),

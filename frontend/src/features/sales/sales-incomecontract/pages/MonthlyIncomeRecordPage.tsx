@@ -3,7 +3,7 @@ import { useIncomeContract } from '../hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
 import { TbReceipt, TbPlus, TbX } from 'react-icons/tb';
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { BranchPickerModal } from '../components/IncomeContract/IncomeLookupModals';
 import { LookupModal } from '@/components';
