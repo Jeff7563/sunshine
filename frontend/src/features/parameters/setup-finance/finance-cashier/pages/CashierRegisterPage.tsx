@@ -113,8 +113,8 @@ const CashierRegisterPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ทะเบียนแคชเชียร์"
-        subtitle="Setup ข้อมูลทะเบียนแคชเชียร์ - จัดการข้อมูลทะเบียนแคชเชียร์"
+        title="เครื่องเก็บเงิน แคชเชียร์"
+        subtitle="Setup ข้อมูลเครื่องเก็บเงิน แคชเชียร์ - จัดการข้อมูลเครื่องเก็บเงิน แคชเชียร์"
         icon={FaCashRegister}
       />
 
@@ -123,7 +123,7 @@ const CashierRegisterPage = () => {
         title={editingId !== null ? 'แก้ไขข้อมูลแคชเชียร์' : 'เพิ่มข้อมูลแคชเชียร์ใหม่'}
         icon={TbCash}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <LookupInput
             label="สาขา"
             placeholder="เลือกสาขา..."
@@ -184,7 +184,7 @@ const CashierRegisterPage = () => {
               placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
             />
             {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลแคชเชียร์ใหม่" />
+              <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลแคชเชียร์" />
             )}
           </>
         }

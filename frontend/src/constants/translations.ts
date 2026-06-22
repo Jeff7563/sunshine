@@ -124,4 +124,36 @@ export const FIELD_TRANSLATIONS: Record<string, string> = {
   vendor_company_types_id: 'ประเภทเจ้าหนี้',
   // typesell: 'ประเภทสินค้าที่จำหน่าย',
 
+  // Payment Type Setup
+  payment_code: 'รหัสการชำระเงิน',
+  payment_name: 'ชื่อวิธีชำระเงิน',
+  receiving_account_code: 'รหัสบัญชีรับเงิน',
+  receiving_account_name: 'ชื่อบัญชีรับเงิน',
+  payment_account_code: 'รหัสบัญชีจ่ายเงิน',
+  payment_account_name: 'ชื่อบัญชีจ่ายเงิน',
+  description: 'รายละเอียด',
+  issue_receipt_immediately: 'ออกใบเสร็จทันที',
+  send_to_payin: 'ส่งไป Pay-in',
+
+  // Payment Item Setup
+  payment_item_code: 'รหัสค่าชำระ',
+  payment_item_name: 'ค่าชำระ',
+  other_receivable_account_code: 'รหัสบัญชีลูกหนี้อื่น',
+  other_receivable_account_name: 'ชื่อบัญชีลูกหนี้อื่น',
+  wht_percentage: 'หัก ณ ที่จ่าย (%)',
+  includes_vat: 'มี VAT (รวมภาษี)',
+  is_expense_side: 'เป็นฝั่งค่าใช้จ่าย',
+  show_paid_on_behalf_of_finance: 'แสดงจ่ายแทนไฟแนนซ์',
+  is_registration_fee: 'เป็นค่าจดทะเบียน',
+
+  //ธนาคาร
+  bank_company_code: 'รหัสธนาคาร',
+  bank_company_name: 'ชื่อธนาคาร',
+
+  // Passbook Setup
+  account_number: 'เลขที่บัญชี',
+  bank_code: 'รหัสธนาคาร',
+  bank_name: 'ชื่อธนาคาร',
+  account_name: 'ชื่อบัญชี',
+  notes: 'หมายเหตุ',
 };

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbX } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaReceipt } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -372,8 +371,8 @@ const ReturnedCheckReasonPage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-          isSubmitting={isSaving}
-         formData={formData}/>
+          formData={formData}
+        />
       </FormSection>
 
       <DashboardMainTable

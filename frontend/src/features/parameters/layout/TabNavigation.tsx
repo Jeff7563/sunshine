@@ -123,6 +123,10 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-finance/interest-rates",
         label: "ดอกเบี้ย"
       },
+      {
+        path: "/parameters/setup-finance/penalty-rates",
+        label: "อัตราดอกเบี้ยปรับ"
+      }
     ],
   },
 

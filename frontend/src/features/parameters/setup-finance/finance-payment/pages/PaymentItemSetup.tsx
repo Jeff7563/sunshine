@@ -21,6 +21,7 @@ import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import NotifySave from "@/components/notifysave/NotifySave";
 
 const getPaymentItemCodeDisplay = (code: string): string => {
   if (!code) return "";
@@ -545,27 +546,12 @@ const PaymentItemSetup = () => {
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            disabled={isSaving}
-            className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSaving
-              ? "กำลังบันทึก..."
-              : editingId !== null
-                ? "บันทึกการแก้ไข"
-                : "บันทึกข้อมูล"}
-          </button>
-          <button
-            onClick={resetForm}
-            disabled={isSaving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <TbX className="w-4 h-4" />
-            ยกเลิก
-          </button>
-        </div>
+        <NotifySave
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+          formData={formData}
+        />
       </FormSection>
 
       <DashboardMainTable
