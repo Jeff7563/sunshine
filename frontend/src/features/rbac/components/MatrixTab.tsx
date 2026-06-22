@@ -1,10 +1,11 @@
 import { SectionTitle } from '@/components';
-﻿'use client';
+'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Grid, Save, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Grid, Save, Search, RefreshCw, XCircle, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import { rbacAPI } from '@/regionAPI/rbac/api';
+
 interface MatrixTabProps {
   matrixSelectedRole: number | null;
   setMatrixSelectedRole: React.Dispatch<React.SetStateAction<number | null>>;
@@ -41,7 +42,6 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedNodes, setExpandedNodes] = useState<Record<number, boolean>>({});
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
-  const pillClass = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] shadow-sm';
 
   const safeRoles = useMemo(
     () => (Array.isArray(roles) ? roles.filter((item) => item && typeof item === 'object') : []),
@@ -391,44 +391,46 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     const expanded = expandedNodes[res.resource_id] ?? true;
 
     const row = (
-      <tr key={res.resource_id} className="transition-colors">
-        <td className="py-2.5 px-5 font-semibold">
-          <div className="flex items-center justify-between gap-2" style={{ paddingLeft: `${res.level * 16}px` }}>
+      <tr key={res.resource_id} className="transition-colors hover:bg-slate-50/50">
+        <td className="py-3 px-5 font-semibold">
+          <div className="flex items-center justify-between gap-2" style={{ paddingLeft: `${res.level * 24}px` }}>
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => hasChildren && toggleNode(res.resource_id)}
-                className={`w-4 h-4 border border-zinc-300 rounded-md flex items-center justify-center ${
-                  hasChildren ? 'text-zinc-700' : 'text-transparent cursor-default'
+                className={`w-5 h-5 flex items-center justify-center transition-colors ${
+                  hasChildren ? 'text-slate-600 hover:text-primary-600 hover:bg-primary-50 rounded-md' : 'text-transparent cursor-default'
                 }`}
               >
                 {hasChildren ? (
-                  expanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />
+                  expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />
                 ) : (
-                  <span className="w-1 h-1 bg-zinc-300 rounded-full" />
+                  <span className="w-1.5 h-1.5 bg-slate-300 rounded-full" />
                 )}
               </button>
-              <span className={res.level === 0 ? 'text-zinc-950 font-semibold tracking-wide truncate' : 'text-zinc-600 font-medium truncate'}>
+              <span className={res.level === 0 ? 'text-slate-800 font-bold tracking-wide truncate text-sm' : 'text-slate-600 font-medium truncate text-[13px]'}>
                 {res.resource_name}
               </span>
-              <span className={`${pillClass} border-primary-500 bg-primary-500 text-white font-mono shrink-0`}>
+              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-500 font-mono shrink-0 shadow-sm border border-slate-200">
                 {res.resource_code}
               </span>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
               <button
                 type="button"
                 onClick={() => applyRow(res.resource_id, true)}
-                className="px-2 py-1 border border-zinc-200 rounded-full text-[9px] text-zinc-600"
+                className="px-2 py-0.5 border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 rounded text-[9px] font-bold text-slate-500 uppercase tracking-widest transition-all"
+                title="Select All Actions"
               >
-                all
+                All
               </button>
               <button
                 type="button"
                 onClick={() => applyRow(res.resource_id, false)}
-                className="px-2 py-1 border border-zinc-200 rounded-full text-[9px] text-zinc-600"
+                className="px-2 py-0.5 border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 rounded text-[9px] font-bold text-slate-500 uppercase tracking-widest transition-all"
+                title="Clear All Actions"
               >
-                none
+                None
               </button>
             </div>
           </div>
@@ -438,14 +440,16 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           const key = `${res.resource_id}-${actionId}`;
           const isActive = !!localGrants[key];
           return (
-            <td key={actionId} className="py-3 px-2 text-center select-none">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setMatrixCell(res.resource_id, actionId, e.target.checked)}
-                className="w-4 h-4 cursor-pointer appearance-none border border-zinc-300 bg-white checked:bg-primary-500 checked:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                aria-label={`${res.resource_code}-${String(action.action_code ?? actionId)}`}
-              />
+            <td key={actionId} className="py-3 px-2 text-center select-none border-l border-slate-100 bg-white/30 backdrop-blur-sm">
+              <label className="flex items-center justify-center cursor-pointer p-1">
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(e) => setMatrixCell(res.resource_id, actionId, e.target.checked)}
+                  className="w-4 h-4 cursor-pointer appearance-none border border-slate-300 rounded bg-white checked:bg-primary-500 checked:border-primary-500 hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all shadow-sm"
+                  aria-label={`${res.resource_code}-${String(action.action_code ?? actionId)}`}
+                />
+              </label>
             </td>
           );
         })}
@@ -453,41 +457,44 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     );
 
     if (!hasChildren || !expanded) {
-      return row;
+      return <React.Fragment key={res.resource_id}>{React.cloneElement(row as React.ReactElement, { className: `${row.props.className} group` })}</React.Fragment>;
     }
 
     return (
       <React.Fragment key={res.resource_id}>
-        {row}
+        {React.cloneElement(row as React.ReactElement, { className: `${row.props.className} group` })}
         {childNodes.map((child) => renderResourceRow(child))}
       </React.Fragment>
     );
   };
 
   return (
-    <div className="flex-1 flex flex-col gap-4">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
+    <div className="flex-1 flex flex-col gap-6 animate-in fade-in duration-500 pb-10">
+      <div className="flex items-center justify-between mb-2 border-b border-slate-100 pb-4">
+        <h2 className="text-xl font-bold tracking-tight text-slate-800">Permission Matrix</h2>
+        <span className="text-xs text-slate-500 font-medium">Configure detailed access rights</span>
+      </div>
+
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-2xl border border-slate-100 bg-white px-6 py-5 shadow-sm">
         <div>
-          <SectionTitle className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">ตารางสิทธิ์ระบบสากล (Permission Matrix)</SectionTitle>
-          <p className="mt-0.5 text-xs text-zinc-500">วิเคราะห์ความสัมพันธ์แบบสองมิติ (Resources/Modules vs Actions) โดยติ๊ก checkbox เพื่อกำหนดสิทธิ์</p>
+          <h3 className="text-sm font-bold text-slate-800">Select Role</h3>
+          <p className="mt-1 text-[10px] text-slate-500 font-medium uppercase tracking-wider">Choose a role to configure permissions</p>
         </div>
         
         {/* Select Active Role Selector */}
-        <div className="flex items-center gap-2">
-          <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-[0.12em]">บทบาท (Role):</label>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto relative z-10">
+          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Role Setup:</label>
           <select
             value={matrixSelectedRole || ''}
             onChange={e => setMatrixSelectedRole(Number(e.target.value))}
-            className="bg-white border border-zinc-300 rounded-full px-3 py-1.5 text-xs text-zinc-950 focus:border-slate-400 focus:outline-none font-normal uppercase tracking-[0.12em] shadow-sm"
+            className="w-full sm:w-64 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs text-slate-800 font-bold uppercase tracking-wider focus:border-primary-400 focus:ring focus:ring-primary-100 outline-none transition-all cursor-pointer"
           >
             {safeRoles.map((r) => {
               const roleId = Number(r.role_id);
-              if (!Number.isFinite(roleId)) {
-                return null;
-              }
+              if (!Number.isFinite(roleId)) return null;
               return (
                 <option key={roleId} value={roleId}>
-                  {String(r.role_name ?? '')} ({String(r.role_code ?? '')})
+                  {String(r.role_code ?? '')} — {String(r.role_name ?? '')}
                 </option>
               );
             })}
@@ -497,46 +504,55 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
 
       {matrixSelectedRole ? (
         <div className="flex-1 flex flex-col gap-4">
-          <div className="flex flex-col md:flex-row md:items-center gap-3">
-            <div className="relative w-full md:max-w-sm">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="relative w-full md:max-w-md">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="ค้นหา resource name/code"
-                className="w-full border border-zinc-300 rounded-full pl-8 pr-3 py-2 text-xs focus:border-slate-400 focus:outline-none shadow-sm"
+                placeholder="Search resources..."
+                className="w-full bg-slate-50 border border-slate-100 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-primary-400 focus:ring focus:ring-primary-100 outline-none transition-all"
               />
             </div>
-            <div className={`${pillClass} border-slate-200 bg-white text-slate-700 md:ml-auto`}>
-              เปลี่ยนแล้ว {changedCount} จุด
-            </div>
+            {changedCount > 0 && (
+              <div className="inline-flex items-center animate-in zoom-in duration-300 gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 shadow-sm text-amber-700">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-widest">
+                  Unsaved Changes: {changedCount}
+                </span>
+              </div>
+            )}
           </div>
 
-          <div className="flex-1 overflow-auto border border-zinc-200 rounded-md bg-white shadow-sm">
-            <table className="w-full text-left border-collapse min-w-[650px]">
-              <thead>
-                <tr className="border-b border-zinc-200 bg-slate-50 text-[10px] text-zinc-400 font-medium uppercase tracking-[0.12em] sticky top-0 z-10">
-                  <th className="py-3 px-5 w-80 font-semibold">Resource / ฟังก์ชันการทำงานย่อย</th>
+          {/* Matrix Table */}
+          <div className="flex-1 overflow-auto rounded-2xl border border-slate-100 bg-white shadow-sm custom-scrollbar max-h-[600px]">
+            <table className="w-full text-left border-collapse min-w-[800px]">
+              <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
+                <tr className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                  <th className="py-4 px-6 w-96">Resource & Hierarchy</th>
                   {actionColumns.map(({ action, actionId }) => {
                     return (
-                      <th key={actionId} className="py-1.5 px-1.5 text-center w-24 font-mono font-semibold">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <span>{String(action.action_code ?? '')}</span>
-                          <div className="flex items-center gap-0.5">
+                      <th key={actionId} className="py-2 px-2 text-center w-28 border-l border-slate-100">
+                        <div className="flex flex-col items-center gap-1.5 group">
+                          <span className="font-mono bg-slate-100 px-2 py-1 rounded text-[9px] shadow-sm tracking-widest">{String(action.action_code ?? '')}</span>
+                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
                               type="button"
                               onClick={() => applyColumn(actionId, true)}
-                              className="px-1.5 py-0.5 border border-zinc-200 rounded-full text-[8px] text-zinc-600"
+                              className="px-1.5 py-0.5 border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-600 rounded text-[8px] font-bold tracking-wider transition-colors"
                             >
-                              all
+                              ALL
                             </button>
                             <button
                               type="button"
                               onClick={() => applyColumn(actionId, false)}
-                              className="px-1.5 py-0.5 border border-zinc-200 rounded-full text-[8px] text-zinc-600"
+                              className="px-1.5 py-0.5 border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 rounded text-[8px] font-bold tracking-wider transition-colors"
                             >
-                              none
+                              NONE
                             </button>
                           </div>
                         </div>
@@ -545,21 +561,25 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-150 text-xs">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {moduleGroups.map((group) => {
                   const isExpanded = expandedModules[group.moduleKey] ?? true;
                   return (
                     <React.Fragment key={group.moduleKey}>
-                      <tr className="bg-zinc-100 border-y border-zinc-200">
-                        <td colSpan={actionColumns.length + 1} className="py-2 px-4">
+                      <tr className="bg-slate-100/50">
+                        <td colSpan={actionColumns.length + 1} className="py-3 px-5 border-y border-slate-200/60">
                           <button
                             type="button"
                             onClick={() => toggleModule(group.moduleKey)}
-                            className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-700"
+                            className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-slate-700 hover:text-primary-600 transition-colors w-full text-left"
                           >
-                            {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                            <span>{group.moduleName}</span>
-                            <span className="text-zinc-400">({group.roots.length})</span>
+                            <span className="w-5 h-5 bg-white rounded shadow-sm flex items-center justify-center border border-slate-200">
+                              {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                            </span>
+                            <span className="flex items-center gap-2">
+                              {group.moduleName} 
+                              <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[9px] shadow-inner">{group.roots.length}</span>
+                            </span>
                           </button>
                         </td>
                       </tr>
@@ -569,8 +589,11 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                 })}
                 {visibleResources.length === 0 && (
                   <tr>
-                    <td colSpan={actionColumns.length + 1} className="py-8 text-center text-xs text-zinc-400">
-                      ไม่พบ resource ตามเงื่อนไขที่เลือก
+                    <td colSpan={actionColumns.length + 1} className="py-16 text-center">
+                      <div className="flex flex-col items-center justify-center text-slate-400">
+                        <Search className="w-8 h-8 mb-3 opacity-50" />
+                        <span className="text-xs font-bold uppercase tracking-widest">ไม่พบข้อมูลที่ค้นหา</span>
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -579,39 +602,44 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           </div>
 
           {/* Floating Save Matrix Buttons */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-3 pt-2">
             <button
               onClick={selectAllMatrixCells}
-              className="px-4 py-2 border border-zinc-200 rounded-md text-zinc-650 text-xs font-medium uppercase tracking-[0.16em] transition-all"
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 shadow-sm"
             >
-              เลือกทั้งหมด
+              <CheckSquare className="w-3.5 h-3.5" /> Select All
             </button>
             <button
               onClick={clearAllMatrixCells}
-              className="px-4 py-2 border border-zinc-200 rounded-md text-zinc-650 text-xs font-medium uppercase tracking-[0.16em] transition-all"
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 shadow-sm"
             >
-              ยกเลิกทั้งหมด
+              <XCircle className="w-3.5 h-3.5" /> Clear All
             </button>
             <button
               onClick={resetMatrixDraft}
-              className="px-4 py-2 border border-zinc-200 rounded-md text-zinc-650 text-xs font-medium uppercase tracking-[0.16em] transition-all"
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 shadow-sm"
             >
-              ยกเลิกการแก้ไข
+              <RefreshCw className="w-3.5 h-3.5" /> Discard
             </button>
             <button
               onClick={handleSaveMatrix}
-              disabled={saving}
-              className="px-5 py-2 bg-primary-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
+              disabled={saving || changedCount === 0}
+              className={`px-6 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                changedCount > 0 
+                ? 'bg-primary-500 hover:bg-primary-600 text-white shadow-sm' 
+                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }`}
             >
               <Save className="w-4 h-4" />
-              {saving ? 'กำลังบันทึก...' : 'บันทึก Matrix สิทธิ์'}
+              {saving ? 'Saving...' : 'Save Matrix'}
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-16 text-zinc-400">
-          <Grid className="w-12 h-12 text-zinc-200 stroke-1 mb-3" />
-          <p className="font-medium text-xs uppercase tracking-[0.16em]">ไม่พบบทบาทในฐานข้อมูล</p>
+        <div className="flex flex-col items-center justify-center py-24 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+          <Grid className="w-16 h-16 text-slate-300 mb-4 opacity-50" />
+          <p className="font-bold text-sm">Please select a role</p>
+          <p className="text-xs mt-2 text-slate-500">Choose a role above to configure permissions</p>
         </div>
       )}
     </div>
@@ -619,4 +647,3 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
 };
 
 export default MatrixTab;
-

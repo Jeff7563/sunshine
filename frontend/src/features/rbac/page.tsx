@@ -1,20 +1,37 @@
 import { PageTitle } from '@/components';
 import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
+import OverviewTab from './components/OverviewTab';
 import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
-import ModulesTab from './components/ModulesTab';
-import ResourcesTab from './components/ResourcesTab';
-import ActionsTab from './components/ActionsTab';
 import MatrixTab from './components/MatrixTab';
+import MenusTab from './components/MenusTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
+import { Alert } from '@/utils/sweetalert';
+import { Users, Shield, Key, Activity, LogOut, Search } from 'lucide-react';
+
+const getErrorMessage = (error: any, fallback: string) => {
+  if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
+  if (error?.response?.status === 404) return `ไม่พบ API (404 Not Found): ${error?.config?.url || error?.request?.responseURL || 'ไม่ระบุ URL'}`;
+  
+  const data = error?.response?.data;
+  let detail = error?.message || fallback;
+  
+  if (typeof data === 'string') {
+    detail = data;
+  } else if (data && typeof data === 'object') {
+    detail = data.message || data.error || JSON.stringify(data);
+  }
+  
+  return `${fallback} \nรายละเอียด: ${detail}`;
+};
 
 const Page = () => {
-  const { roleCodes } = useAuth();
-  const [activeTab, setActiveTab] = useState('users');
+  const { roleCodes, logout, account } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<any[]>([]);
   const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
@@ -26,34 +43,9 @@ const Page = () => {
     role_name: '',
     description: '',
   });
-  const [modules, setModules] = useState<any[]>([]);
-  const [newModule, setNewModule] = useState({
-    module_code: '',
-    module_name: '',
-    icon: '',
-    sort_order: 0,
-    description: '',
-    is_active: true,
-  });
-  const [resources, setResources] = useState<any[]>([]);
-  const [newResource, setNewResource] = useState({
-    module_id: 0,
-    resource_code: '',
-    resource_name: '',
-    parent_resource_id: null as number | null,
-    resource_type: 'PAGE',
-    route_path: '',
-    icon: '',
-    sort_order: 0,
-    description: '',
-  });
   const [actions, setActions] = useState<any[]>([]);
+  const [resources, setResources] = useState<any[]>([]);
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
-  const [newAction, setNewAction] = useState({
-    action_code: '',
-    action_name: '',
-    description: '',
-  });
 
   const unwrapData = <T,>(response: any, fallback: T): T => {
     return (response?.data?.data ?? fallback) as T;
@@ -63,9 +55,9 @@ const Page = () => {
     const parseLookup = (list: any[]): Record<number, string> => {
       const lookup: Record<number, string> = {};
       list.forEach((item) => {
-        const rawId = item?.branch_id ?? item?.id;
+        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId;
         const id = Number(rawId);
-        const name = String(item?.branch_name ?? item?.name ?? '').trim();
+        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? '').trim();
         if (Number.isFinite(id) && name) {
           lookup[id] = name;
         }
@@ -78,13 +70,15 @@ const Page = () => {
       const lookup = parseLookup(unwrapData<any[]>(res, []));
       setBranchNameById(lookup);
       return lookup;
-    } catch {
+    } catch (error: any) {
       try {
-        const res = await api.get('/api/parameters/branches');
+        const res = await api.get('/api/og-branch');
         const lookup = parseLookup(unwrapData<any[]>(res, []));
         setBranchNameById(lookup);
         return lookup;
-      } catch {
+      } catch (fallbackError: any) {
+        console.error("fetchBranchLookup error:", fallbackError);
+        Alert.error('ดึงข้อมูลสาขาไม่สำเร็จ', getErrorMessage(fallbackError, 'ไม่สามารถดึงข้อมูลสาขาได้'));
         setBranchNameById({});
         return {};
       }
@@ -111,7 +105,9 @@ const Page = () => {
             || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
         }))
       );
-    } catch {
+    } catch (error: any) {
+      console.error("fetchUsers error:", error);
+      Alert.error('ดึงข้อมูลผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลผู้ใช้งานได้'));
       setUsers([]);
     }
   };
@@ -120,44 +116,21 @@ const Page = () => {
     try {
       const list = await rbacAPI.listRoles();
       setRoles(list);
-    } catch {
+    } catch (error: any) {
+      console.error("fetchRoles error:", error);
+      Alert.error('ดึงข้อมูลบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลกลุ่มสิทธิ์ได้'));
       setRoles([]);
     }
   };
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og-main-company');
+      const res = await api.get('/api/og-setup-company');
       setCompanies(unwrapData<any[]>(res, []));
-    } catch {
+    } catch (error: any) {
+      console.error("fetchCompanies error:", error);
+      Alert.error('ดึงข้อมูลบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลบริษัทได้'));
       setCompanies([]);
-    }
-  };
-
-  const fetchModules = async () => {
-    try {
-      const list = await rbacAPI.listModules();
-      setModules(list);
-    } catch {
-      setModules([]);
-    }
-  };
-
-  const fetchResources = async () => {
-    try {
-      const list = await rbacAPI.listResources();
-      setResources(list);
-    } catch {
-      setResources([]);
-    }
-  };
-
-  const fetchActions = async () => {
-    try {
-      const list = await rbacAPI.listActions();
-      setActions(list);
-    } catch {
-      setActions([]);
     }
   };
 
@@ -165,14 +138,20 @@ const Page = () => {
     try {
       const matrix: any = await rbacAPI.listMatrix();
       setRolePermissions(Array.isArray(matrix?.role_permissions) ? matrix.role_permissions : []);
-    } catch {
+      setActions(Array.isArray(matrix?.actions) ? matrix.actions : []);
+      setResources(Array.isArray(matrix?.resources) ? matrix.resources : []);
+    } catch (error: any) {
+      console.error("fetchMatrix error:", error);
+      Alert.error('ดึงข้อมูล Matrix ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงตารางสิทธิ์ได้'));
       setRolePermissions([]);
+      setActions([]);
+      setResources([]);
     }
   };
 
   const fetchBootstrap = async () => {
     const lookup = await fetchBranchLookup();
-    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchModules(), fetchResources(), fetchActions(), fetchMatrix()]);
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchMatrix()]);
   };
 
   useEffect(() => {
@@ -180,17 +159,8 @@ const Page = () => {
   }, []);
 
   const matrixData = useMemo(
-    () => ({ actions, resources, modules, role_permissions: rolePermissions }),
-    [actions, resources, modules, rolePermissions]
-  );
-
-  const resourceTree = useMemo(
-    () =>
-      resources.map((node: any) => ({
-        ...node,
-        level: Number(node.level ?? 0),
-      })),
-    [resources]
+    () => ({ actions, resources, modules: [], role_permissions: rolePermissions }),
+    [actions, resources, rolePermissions]
   );
 
   const handleCreateRole = (e: React.FormEvent) => {
@@ -206,7 +176,10 @@ const Page = () => {
         await fetchRoles();
         toast.success('เพิ่มบทบาทสำเร็จ');
       })
-      .catch(() => toast.error('เพิ่มบทบาทไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleCreateRole error:", error);
+        Alert.error('เพิ่มบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกบทบาทใหม่ได้'));
+      });
   };
 
   const handleDeleteRole = (roleId: number) => {
@@ -215,7 +188,10 @@ const Page = () => {
         await fetchRoles();
         toast.success('ลบบทบาทสำเร็จ');
       })
-      .catch(() => toast.error('ลบบทบาทไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleDeleteRole error:", error);
+        Alert.error('ลบบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถลบบทบาทได้'));
+      });
   };
 
   const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
@@ -225,7 +201,10 @@ const Page = () => {
         await fetchUsers();
         toast.success('อัปเดตบทบาทผู้ใช้สำเร็จ');
       })
-      .catch(() => toast.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleSaveUserRoles error:", error);
+        Alert.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกสิทธิ์ผู้ใช้งานได้'));
+      });
   };
 
   const handleSaveUserCompanies = (userId: number, companyIds: number[]) => {
@@ -235,91 +214,13 @@ const Page = () => {
         await fetchUsers();
         toast.success('อัปเดตบริษัทสำเร็จ');
       })
-      .catch(() => toast.error('อัปเดตบริษัทไม่สำเร็จ'));
+      .catch((error: any) => {
+        console.error("handleSaveUserCompanies error:", error);
+        Alert.error('อัปเดตบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกบริษัทของผู้ใช้งานได้'));
+      });
   };
 
-  const handleCreateModule = (e: React.FormEvent) => {
-    e.preventDefault();
-    void rbacAPI.upsertModule(newModule)
-      .then(async () => {
-        setNewModule({
-          module_code: '',
-          module_name: '',
-          icon: '',
-          sort_order: 0,
-          description: '',
-          is_active: true,
-        });
-        await fetchModules();
-        toast.success('เพิ่มโมดูลสำเร็จ');
-      })
-      .catch(() => toast.error('เพิ่มโมดูลไม่สำเร็จ'));
-  };
 
-  const handleDeleteModule = (moduleId: number) => {
-    void rbacAPI.deleteModule(moduleId)
-      .then(async () => {
-        await fetchModules();
-        toast.success('ลบโมดูลสำเร็จ');
-      })
-      .catch(() => toast.error('ลบโมดูลไม่สำเร็จ'));
-  };
-
-  const handleCreateResource = (e: React.FormEvent) => {
-    e.preventDefault();
-    void rbacAPI.createResource({
-      ...newResource,
-      is_active: true,
-    })
-      .then(async () => {
-        setNewResource({
-          module_id: 0,
-          resource_code: '',
-          resource_name: '',
-          parent_resource_id: null,
-          resource_type: 'PAGE',
-          route_path: '',
-          icon: '',
-          sort_order: 0,
-          description: '',
-        });
-        await fetchResources();
-        toast.success('เพิ่ม resource สำเร็จ');
-      })
-      .catch(() => toast.error('เพิ่ม resource ไม่สำเร็จ'));
-  };
-
-  const handleDeleteResource = (resourceId: number) => {
-    void rbacAPI.deleteResource(resourceId)
-      .then(async () => {
-        await fetchResources();
-        toast.success('ลบ resource สำเร็จ');
-      })
-      .catch(() => toast.error('ลบ resource ไม่สำเร็จ'));
-  };
-
-  const handleCreateAction = (e: React.FormEvent) => {
-    e.preventDefault();
-    void rbacAPI.createAction({
-      ...newAction,
-      is_active: true,
-    })
-      .then(async () => {
-        setNewAction({ action_code: '', action_name: '', description: '' });
-        await fetchActions();
-        toast.success('เพิ่ม action สำเร็จ');
-      })
-      .catch(() => toast.error('เพิ่ม action ไม่สำเร็จ'));
-  };
-
-  const handleDeleteAction = (actionId: number) => {
-    void rbacAPI.deleteAction(actionId)
-      .then(async () => {
-        await fetchActions();
-        toast.success('ลบ action สำเร็จ');
-      })
-      .catch(() => toast.error('ลบ action ไม่สำเร็จ'));
-  };
 
   const handleMatrixUpdate = () => {
     void fetchMatrix();
@@ -336,47 +237,92 @@ const Page = () => {
     }
   }, [canAccessDevopsTabs, activeTab]);
 
+  const activeUsersCount = useMemo(() => users.filter(u => u.is_active !== false).length, [users]);
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-primary-500 bg-white/95 backdrop-blur">
-        <div className="flex w-full items-center justify-between px-5 py-4 sm:px-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-600">Access Control</p>
-            <PageTitle className="text-2xl font-semibold tracking-tight">RBAC Management</PageTitle>
-          </div>
-          <div className="hidden items-center gap-3 md:flex">
-            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
-              Users {users.length}
-            </span>
-            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
-              Roles {roles.length}
-            </span>
-            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
-              Modules {modules.length}
-            </span>
-          </div>
-        </div>
-      </header>
+    <div className="h-screen bg-slate-50 text-slate-900 relative flex flex-col p-2 sm:p-4 overflow-hidden">
+      {/* Premium Background Mesh / Gradients */}
+      <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-br from-primary-100/40 via-purple-100/20 to-transparent -z-10" />
+      <div className="fixed top-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-primary-200/30 blur-[100px] -z-10" />
+      <div className="fixed bottom-[-10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-blue-200/30 blur-[100px] -z-10" />
 
-      <div className="grid w-full grid-cols-1 gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[280px,1fr] lg:py-8">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
+      {/* Main Unified Dashboard Container */}
+      <div className="w-full flex-1 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-[0_8px_40px_rgba(0,0,0,0.06)] rounded-xl sm:rounded-2xl flex flex-col overflow-hidden">
+        
+        {/* Unified Minimal Header */}
+        <header className="border-b border-slate-100 bg-white px-6 py-4 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col">
+            <h1 className="text-lg font-extrabold tracking-tight text-slate-800">Dashboard</h1>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project • {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
+          </div>
+          
+          {/* Central Search */}
+          <div className="flex-1 max-w-md hidden md:block">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input type="text" placeholder="Search..." className="w-full pl-9 pr-10 py-2 bg-slate-50 border border-slate-100 rounded-xl text-xs focus:ring-2 focus:ring-primary-100 outline-none transition-all" />
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
+                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">⌘</span>
+                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">F</span>
+              </div>
+            </div>
+          </div>
 
-        <div className="min-w-0">
-          <main>
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          {/* Right Actions */}
+          <div className="flex items-center gap-3">
+            <div className="flex -space-x-2">
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin1" alt="avatar" /></div>
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin2" alt="avatar" /></div>
+              <div className="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin3" alt="avatar" /></div>
+              <button className="w-8 h-8 rounded-full border border-dashed border-slate-300 bg-white flex items-center justify-center text-slate-400 hover:text-slate-600 z-10 text-xs">+</button>
+            </div>
+            <div className="h-6 w-px bg-slate-200 mx-1"></div>
+            <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+            </button>
+            <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors relative">
+              <div className="absolute top-0 right-0 w-2 h-2 bg-primary-500 rounded-full border-2 border-white"></div>
+              <Activity className="w-4 h-4" />
+            </button>
+            
+            <button 
+              onClick={() => logout()}
+              className="ml-2 flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)]"
+            >
+              Log out <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </header>
+
+        {/* Unified Layout Body */}
+        <div className="flex-1 flex flex-col lg:flex-row relative">
+          
+          {/* Internal Sidebar (No Background/Borders, part of unified flow) */}
+          <aside className="w-full lg:w-[280px] shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200/60 bg-white/20 p-4 sm:p-6 lg:p-8">
+            <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
+          </aside>
+          
+          {/* Main Content Viewport */}
+          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-white/40">
+            <div className="transition-all duration-300 h-full">
+              {activeTab === 'overview' && (
+                <OverviewTab 
+                  users={users}
+                  roles={roles}
+                  activeUsersCount={activeUsersCount}
+                  rolePermissions={rolePermissions}
+                />
+              )}
+
               {activeTab === 'users' && (
                 <UsersTab
                   users={users}
                   roles={roles}
                   companies={companies}
-                  rolePermissions={rolePermissions}
                   selectedUser={selectedUser}
                   setSelectedUser={setSelectedUser}
                   handleSaveUserRoles={handleSaveUserRoles}
                   handleSaveUserCompanies={handleSaveUserCompanies}
-                  actions={actions}
-                  modules={modules}
-                  resources={resources}
                 />
               )}
 
@@ -392,36 +338,8 @@ const Page = () => {
                 />
               )}
 
-              {activeTab === 'modules' && canAccessDevopsTabs && (
-                <ModulesTab
-                  modules={modules}
-                  newModule={newModule}
-                  setNewModule={setNewModule}
-                  handleCreateModule={handleCreateModule}
-                  handleDeleteModule={handleDeleteModule}
-                />
-              )}
-
-              {activeTab === 'resources' && canAccessDevopsTabs && (
-                <ResourcesTab
-                  modules={modules}
-                  resources={resources}
-                  resourceTree={resourceTree}
-                  newResource={newResource}
-                  setNewResource={setNewResource}
-                  handleCreateResource={handleCreateResource}
-                  handleDeleteResource={handleDeleteResource}
-                />
-              )}
-
-              {activeTab === 'actions' && canAccessDevopsTabs && (
-                <ActionsTab
-                  actions={actions}
-                  newAction={newAction}
-                  setNewAction={setNewAction}
-                  handleCreateAction={handleCreateAction}
-                  handleDeleteAction={handleDeleteAction}
-                />
+              {activeTab === 'menus' && (
+                <MenusTab />
               )}
 
               {activeTab === 'matrix' && (
@@ -433,8 +351,9 @@ const Page = () => {
                   handleMatrixUpdate={handleMatrixUpdate}
                 />
               )}
-            </section>
+            </div>
           </main>
+
         </div>
       </div>
     </div>
@@ -442,4 +361,3 @@ const Page = () => {
 };
 
 export default Page;
-
