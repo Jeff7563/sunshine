@@ -107,5 +107,21 @@ export const FIELD_TRANSLATIONS: Record<string, string> = {
   insurverse_commission_insurance_sales_pct: 'คอมมิชชันพนักงานขาย %',
   insurverse_commission_compulsory_sales_pct: 'คอมมิชชัน พ.ร.บ. พนักงานขาย %',
   insurverse_is_active:'สถาะการใช้งาน',
+  address_line1: 'ที่อยู่ 1',
+  address_line2: 'ที่อยู่ 2',
+  fix_term_years: 'อายุสัญญา',
+
+  // Vendor Company Fields (VendorPage.tsx)
+  phone_no: 'เบอร์โทรศัพท์',
+  credit_term_days: 'เครดิต (วัน)',
+  customer_ref_id: 'รหัสด้านลูกหนี้',
+  org_type: 'ประเภทองค์กร',
+  default_payment_method: 'วิธีการชำระเงิน',
+  bank_id: 'ชื่อธนาคาร',
+  bank_account_no: 'เลขที่บัญชี',
+  bank_account_name: 'ชื่อบัญชี',
+  bank_branch: 'สาขาธนาคาร',
+  vendor_company_types_id: 'ประเภทเจ้าหนี้',
+  // typesell: 'ประเภทสินค้าที่จำหน่าย',
 
 };

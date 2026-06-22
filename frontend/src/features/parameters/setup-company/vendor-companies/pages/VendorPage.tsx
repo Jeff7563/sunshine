@@ -13,7 +13,7 @@ import FormInput from "../../../shared/components/FormInput";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import RHFNotifySave from "@/components/notifysave/RHFNotifySave";
+import NotifySave from "@/components/notifysave/NotifySave";
 import { useVendorCompany, useCompanySetup } from "@/regionAPI";
 import { useBkBankCompany, useBkBankPaymentType } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
@@ -364,7 +364,7 @@ const VendorPage = () => {
                   onChange={(value) =>
                     setFormData({ ...formData, phone_no: String(value) })
                   }
-                  required
+                  // required
                   allowDigitsOnly
                   maxLength={10}
                 />
@@ -705,10 +705,23 @@ const VendorPage = () => {
             />
           </div>
 
-          <RHFNotifySave
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
-            onSubmit={rhfSubmit((data: any) => onValidSubmit(data as VendorCompanyFormData))}
+            formData={formData}
+            onBeforeSubmit={async () => {
+              const isValid = await methods.trigger();
+              if (!isValid) {
+                const errors = methods.formState.errors;
+                const firstError = Object.values(errors).find((err: any) => err?.message)?.message as string;
+                await Alert.warning(
+                  "ข้อมูลไม่ครบถ้วน",
+                  firstError || "กรุณาตรวจสอบข้อมูลที่กรอกให้ถูกต้อง"
+                );
+              }
+              return isValid;
+            }}
+            onSubmit={() => rhfSubmit((data: any) => onValidSubmit(data as VendorCompanyFormData))()}
           />
         </FormSection>
       </FormProvider>
