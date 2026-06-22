@@ -25,7 +25,7 @@ export interface ProductSalesRequest {
   lng?: number;                // ลองจิจูดเริ่มต้น
   phone: string;
   productType: string;
-  requestAmount: number;
+  DownPayment: number;
   branch: string;
   status: CaseStatus;
   riskLevel?: RiskLevel;

@@ -67,8 +67,8 @@ export default function PendingReviewPage() {
     list = [...list].sort((a, b) => {
       if (sort === 'date_desc')   return new Date(b.requestDate).getTime() - new Date(a.requestDate).getTime();
       if (sort === 'date_asc')    return new Date(a.requestDate).getTime() - new Date(b.requestDate).getTime();
-      if (sort === 'amount_desc') return b.requestAmount - a.requestAmount;
-      if (sort === 'amount_asc')  return a.requestAmount - b.requestAmount;
+      if (sort === 'amount_desc') return b.DownPayment - a.DownPayment;
+      if (sort === 'amount_asc')  return a.DownPayment - b.DownPayment;
       return 0;
     });
     return list;
@@ -137,13 +137,13 @@ export default function PendingReviewPage() {
       ),
     },
     {
-      header: 'วงเงิน',
-      key: 'requestAmount',
+      header: 'เงินดาวน์',
+      key: 'DownPayment',
       align: 'right' as const,
       width: '10%',
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs font-medium text-emerald-600 tabular-nums">
-          ฿{item.requestAmount.toLocaleString()}
+          ฿{item.DownPayment.toLocaleString()}
         </BodyText>
       ),
     },
