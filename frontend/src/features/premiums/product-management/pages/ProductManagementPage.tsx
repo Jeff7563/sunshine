@@ -6,6 +6,8 @@ import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 
 import { Product } from '../types';
+import { StickyFormHeader, StepFormLayout, ScrollToTop } from '@/components/layout';
+import { BodyText } from '@/components/data-display/Typography';
 
 const INITIAL_PRODUCTS: Product[] = [
     {
@@ -42,38 +44,38 @@ const INITIAL_PRODUCTS: Product[] = [
     }
 ];
 
-import { 
-    PremiumsPageHeader, 
-    FeatureCard, 
-    ScrollToTop 
+import {
+    PremiumsPageHeader,
+    FeatureCard,
 } from '@/features/premiums/components';
 import { TbPackage, TbUserCheck, TbPlus } from 'react-icons/tb';
 
 // Import Modular Components
 import ProductTable from '../components/ProductTable';
-import ProductModal from '../components/ProductModal';
+import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
 
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---
+    const [view, setView] = useState<'list' | 'entry'>('list');
     const [role, setRole] = useState<'Admin' | 'Staff'>('Admin');
     const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
     const [search, setSearch] = useState('');
     const [filterCategory, setFilterCategory] = useState('All');
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+    const onBackAction = onBack ?? (() => window.history.back());
 
     // --- Filter Logic ---
     const filteredProducts = useMemo(() => {
         return products.filter(p => {
             const term = search.toLowerCase();
-            const matchSearch = p.name.toLowerCase().includes(term) || 
+            const matchSearch = p.name.toLowerCase().includes(term) ||
                                 p.sku.toLowerCase().includes(term) ||
                                 p.color.toLowerCase().includes(term) ||
                                 p.size.toLowerCase().includes(term);
             const matchCategory = filterCategory === 'All' || p.category === filterCategory;
-            
-            // Search by price (if input is a number)
-            const priceSearch = !Number.isNaN(Number(search)) && search !== '' ? 
+
+            const priceSearch = !Number.isNaN(Number(search)) && search !== '' ?
                                 p.retailPrice <= Number(search) || p.salesPrice <= Number(search) : true;
 
             return matchSearch && matchCategory && priceSearch;
@@ -100,91 +102,148 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
         }
     };
 
-    const handleSave = (product: Product) => {
-        if (product.id && products.some(p => p.id === product.id)) {
-            // update
-            setProducts(prev => prev.map(p => p.id === product.id ? product : p));
-        } else {
-            // add new (assign new id)
-            const nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-            setProducts(prev => [{ ...product, id: nextId }, ...prev]);
-        }
-
-        void Swal.fire('สำเร็จ', 'บันทึกข้อมูลสินค้าเรียบร้อย', 'success');
-        setIsModalOpen(false);
+    const handleNewProduct = () => {
+        setEditingProduct(null);
+        setView('entry');
     };
 
-    return (
-        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-            <div className="max-w-[1600px] mx-auto space-y-8">
-                {/* Standardized Header Card */}
-                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
-                    <PremiumsPageHeader
-                        icon={TbPackage}
-                        title="จัดการข้อมูลสินค้า"
-                        onBack={onBack}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'จัดการข้อมูลสินค้า', active: true }
-                        ]}
-                    >
-                        <div className="flex items-center gap-3 bg-gray-50 p-1.5 rounded-2xl border border-gray-100 shadow-inner">
-                            <button 
-                                onClick={() => setRole('Admin')}
-                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${role === 'Admin' ? 'bg-primary-600 text-white shadow-md' : 'text-gray-500 hover:bg-white'}`}
-                            >
-                                <TbUserCheck size={18} /> Admin Mode
-                            </button>
-                            <button 
-                                onClick={() => setRole('Staff')}
-                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${role === 'Staff' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500 hover:bg-white'}`}
-                            >
-                                <TbUserCheck size={18} /> Staff Mode
-                            </button>
-                        </div>
-                    </PremiumsPageHeader>
-                </div>
+    const steps = view === 'list' ? [
+        {
+            id: 'products',
+            title: 'รายการสินค้า',
+            subtitle: `${filteredProducts.length} รายการ`,
+            isActive: true,
+            onClick: () => undefined,
+        },
+    ] : [
+        {
+            id: 'entry',
+            title: 'ข้อมูลสินค้า',
+            subtitle: editingProduct ? 'แก้ไขข้อมูล' : 'เพิ่มสินค้าใหม่',
+            isActive: true,
+            onClick: () => undefined,
+        }
+    ];
 
-                {/* Feature Card Section */}
-                <div className="max-w-md">
-                    <FeatureCard 
-                        variant="accent"
-                        icon={TbPlus}
-                        title="เพิ่มข้อมูลสินค้าใหม่"
-                        description="ลงทะเบียนสินค้าพรีเมียมหรืออะไหล่ใหม่เข้าสู่ระบบ"
-                        onClick={() => {
-                            setEditingProduct(null);
-                            setIsModalOpen(true);
-                        }}
-                    />
+    const tools = (
+        <>
+            <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
+                <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-lg">
+                        <TbPackage />
+                    </div>
+                    <div className="min-w-0">
+                        <BodyText className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">จัดการสินค้า</BodyText>
+                        <BodyText className="mt-2 text-sm font-semibold text-slate-900">ควบคุมสินค้าพรีเมียมและอะไหล่</BodyText>
+                        <BodyText className="mt-2 text-xs text-zinc-500">เพิ่ม แก้ไข หรือดูรายการข้อมูลสินค้าในสต๊อกของแถม</BodyText>
+                    </div>
                 </div>
-
-                {/* Product Table */}
-                <ProductTable 
-                    products={filteredProducts}
-                    onEdit={(p) => {
-                        setEditingProduct(p);
-                        setIsModalOpen(true);
-                    }}
-                    onDelete={handleDelete}
-                    search={search}
-                    setSearch={setSearch}
-                    filterCategory={filterCategory}
-                    setFilterCategory={setFilterCategory}
-                    onAddNew={() => {
-                        setEditingProduct(null);
-                        setIsModalOpen(true);
-                    }}
-                />
             </div>
 
-            {/* Add/Edit Product Modal */}
-            <ProductModal 
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                editingProduct={editingProduct}
-                onSave={handleSave}
-            />
+            {view === 'list' && (
+                <FeatureCard
+                    variant="accent"
+                    icon={TbPlus}
+                    title="เพิ่มข้อมูลสินค้าใหม่"
+                    description="ลงทะเบียนสินค้าพรีเมียมหรืออะไหล่ใหม่เข้าสู่ระบบ"
+                    onClick={handleNewProduct}
+                />
+            )}
+        </>
+    );
+
+    return (
+        <div className="min-h-screen bg-slate-50 font-sans">
+            <StepFormLayout
+                header={
+                    <StickyFormHeader
+                        title={view === 'list' ? "จัดการข้อมูลสินค้า" : (editingProduct ? "แก้ไขข้อมูลสินค้า" : "เพิ่มสินค้าใหม่")}
+                        icon={TbPackage}
+                        onBack={view === 'list' ? onBackAction : () => setView('list')}
+                        onNew={view === 'list' ? handleNewProduct : undefined}
+                        newLabel="เพิ่มสินค้าใหม่"
+                        leftActions={
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setRole('Admin')}
+                                    className={`px-4 py-2 rounded-2xl text-xs font-semibold transition ${role === 'Admin' ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                                >
+                                    Admin
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setRole('Staff')}
+                                    className={`px-4 py-2 rounded-2xl text-xs font-semibold transition ${role === 'Staff' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                                >
+                                    Staff
+                                </button>
+                            </div>
+                        }
+                        topOffset="top-[64px]"
+                    />
+                }
+                steps={steps}
+                tools={tools}
+            >
+                <div className="space-y-6">
+                    {view === 'list' ? (
+                        <>
+                            <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-6">
+                                <PremiumsPageHeader
+                                    icon={TbPackage}
+                                    title="จัดการข้อมูลสินค้า"
+                                    onBack={onBackAction}
+                                    breadcrumbs={[
+                                        { label: 'พรีเมียม / ของแถม' },
+                                        { label: 'จัดการข้อมูลสินค้า', active: true }
+                                    ]}
+                                >
+                                    <div className="flex items-center gap-3 bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                                        <button
+                                            type="button"
+                                            onClick={() => setRole('Admin')}
+                                            className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${role === 'Admin' ? 'bg-primary-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
+                                        >
+                                            Admin Mode
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setRole('Staff')}
+                                            className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${role === 'Staff' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
+                                        >
+                                            Staff Mode
+                                        </button>
+                                    </div>
+                                </PremiumsPageHeader>
+                            </div>
+
+                            <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-6">
+                                <ProductTable
+                                    products={filteredProducts}
+                                    onEdit={(p) => {
+                                        setEditingProduct(p);
+                                        setView('entry');
+                                    }}
+                                    onDelete={handleDelete}
+                                    search={search}
+                                    setSearch={setSearch}
+                                    filterCategory={filterCategory}
+                                    setFilterCategory={setFilterCategory}
+                                    onAddNew={handleNewProduct}
+                                />
+                            </div>
+                        </>
+                    ) : (
+                        <div>
+                            <ProductMasterList 
+                                hideTable={true} 
+                                onBack={() => setView('list')}
+                            />
+                        </div>
+                    )}
+                </div>
+            </StepFormLayout>
 
             <ScrollToTop />
         </div>

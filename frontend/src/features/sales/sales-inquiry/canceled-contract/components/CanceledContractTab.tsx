@@ -51,6 +51,7 @@ export const CanceledContractTab: React.FC<CanceledContractTabProps> = ({ isLoad
       columns={columns}
       data={isLoading ? [] : mockData}
       emptyMessage={isLoading ? "กำลังค้นหาข้อมูล..." : "ไม่พบข้อมูลสัญญาที่ถูกยกเลิก"}
+      isWhiteHeader={true}
     />
   );
 };

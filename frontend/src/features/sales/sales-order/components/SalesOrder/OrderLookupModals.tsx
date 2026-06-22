@@ -1,8 +1,7 @@
-import React from 'react';
 import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
 
-import { TbUser, TbCar, TbX, TbPhoto, TbReportMoney } from 'react-icons/tb';
+import { TbX, TbReportMoney } from 'react-icons/tb';
 import { CustomerDetailModal, VehicleDetailModal, SectionTitle } from '@/components';
 
 
@@ -79,7 +78,7 @@ export const OrderLookupModals = ({
   modals, setModal, formData, setField,
   branchLookupData, customerLookupData, bookingLookupData, quotationLookupData,
   chassisLookupData, paymentMethodLookupData, salespersonLookupData,
-  salesActivityLookupData, referrerLookupData, prefixLookupData,
+  salesActivityLookupData, referrerLookupData, prefixLookupData: _prefixLookupData,
   customerDetailOpen, setCustomerDetailOpen,
   chassisDetailOpen, setChassisDetailOpen,
   pricingDetailOpen, setPricingDetailOpen,
@@ -91,7 +90,7 @@ export const OrderLookupModals = ({
   return (
     <>
       <LookupModal
-        isOpen={modals.branch}
+        open={modals.branch}
         onClose={() => close('branch')}
         title="เลือกสาขา"
         data={branchLookupData}
@@ -100,7 +99,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.customer}
+        open={modals.customer}
         onClose={() => close('customer')}
         title="เลือกลูกค้า"
         data={customerLookupData}
@@ -113,7 +112,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.booking}
+        open={modals.booking}
         onClose={() => close('booking')}
         title="เลือกใบจอง"
         data={bookingLookupData}
@@ -122,7 +121,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.quotation}
+        open={modals.quotation}
         onClose={() => close('quotation')}
         title="เลือกใบเสนอราคา"
         data={quotationLookupData}
@@ -131,7 +130,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.chassis}
+        open={modals.chassis}
         onClose={() => close('chassis')}
         title="เลือกเลขตัวถัง"
         data={chassisLookupData}
@@ -140,7 +139,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.paymentMethod}
+        open={modals.paymentMethod}
         onClose={() => close('paymentMethod')}
         title="เลือกวิธีการชำระเงิน"
         data={paymentMethodLookupData}
@@ -149,7 +148,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.salesperson}
+        open={modals.salesperson}
         onClose={() => close('salesperson')}
         title="เลือกพนักงานขาย"
         data={salespersonLookupData}
@@ -158,7 +157,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.salesActivity}
+        open={modals.salesActivity}
         onClose={() => close('salesActivity')}
         title="เลือกกิจกรรมการขาย"
         data={salesActivityLookupData}
@@ -167,7 +166,7 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
-        isOpen={modals.referrer}
+        open={modals.referrer}
         onClose={() => close('referrer')}
         title="เลือกผู้แนะนำ"
         data={referrerLookupData}

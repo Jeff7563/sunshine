@@ -200,16 +200,36 @@ const SalesEditInstallmentPage: React.FC = () => {
     backUrl: '/sales/installment/dashboard'
   });
 
-  const handleStartNew = () => {
-    handleNew();
-    setIsTransactionActive(true);
+  const handleToggleNew = () => {
+    if (isTransactionActive) {
+      // กำลัง active → ยกเลิกรายการ
+      Swal.fire({
+        title: 'ยืนยันยกเลิกรายการ?',
+        text: 'ข้อมูลที่กรอกหรือแก้ไขไว้จะถูกล้างทั้งหมด',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+        cancelButtonColor: '#9ca3af',
+        confirmButtonText: 'ยืนยันยกเลิก',
+        cancelButtonText: 'ไม่',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          setFormData(emptyForm);
+          setIsTransactionActive(false);
+        }
+      });
+    } else {
+      // ยังไม่ active → เริ่มรายการใหม่
+      setFormData(emptyForm);
+      setIsTransactionActive(true);
+    }
   };
 
   const header = (
     <StickyFormHeader 
       title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
       icon={TbEdit}
-      onNew={handleStartNew}
+      onNew={handleToggleNew}
       onInquiry={handleInquiry}
       onSave={handleSave}
       saveLabel="บันทึก"

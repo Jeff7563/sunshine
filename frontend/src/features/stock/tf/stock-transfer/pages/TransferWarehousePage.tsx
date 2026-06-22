@@ -19,6 +19,10 @@ import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../typ
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
 import { BodyText } from '@/components/data-display/Typography';
+import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -47,29 +51,6 @@ const formatMetaDate = (dateStr?: string) => {
   } catch { return dateStr; }
 };
 
-const calculateCurrentInventory = (masterVehicles: TransferWarehouseVehicle[], savedItems: any[]) => {
-  return masterVehicles.map(v => {
-    let currentStatus = 'PS';
-    let currentWarehouse = v.from_warehouse_id;
-
-    savedItems.forEach(item => {
-      const vehicleInDoc = item.vehicles?.find((iv: any) => iv.id === v.id);
-      if (vehicleInDoc) {
-        if (item.status === 'pending' || item.status === 'approved') {
-          currentStatus = 'รอโอนย้าย';
-        } else if (item.status === 'completed') {
-          currentWarehouse = item.to_warehouse_id;
-          currentStatus = 'PS';
-        } else if (item.status === 'cancelled') {
-          currentStatus = 'PS';
-        }
-      }
-    });
-
-    return { ...v, from_warehouse_id: currentWarehouse, transfer_status: currentStatus };
-  });
-};
-
 const TransferWarehousePage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
@@ -83,6 +64,11 @@ const TransferWarehousePage = () => {
   const { items: savedItems, addItem } = useStockTransfer();
   const { generateDocumentNumber } = useDocumentGenerator();
 
+  const { data: stockBalances, loadData: fetchStock, loading: loadingStock } = useStVehicleStockBalance();
+  const { data: brands } = usePdProductBrand();
+  const { data: models } = usePdProductModel();
+  const { data: colors } = usePdProductColor();
+
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
 
   const {
@@ -94,29 +80,39 @@ const TransferWarehousePage = () => {
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferWarehouseVehicle>([]);
 
   useEffect(() => {
+    fetchStock();
+  }, [fetchStock]);
+
+  useEffect(() => {
     if (formData.from_warehouse_id > 0) {
-      const currentInventory = calculateCurrentInventory(MASTER_VEHICLES, savedItems);
+      const availableInWarehouse = stockBalances
+        .filter(s => s.warehouse_id === formData.from_warehouse_id && s.quantity > 0)
+        .map(s => {
+          const brand = brands.find(b => b.id === (s as any).brand_id);
+          const model = models.find(m => m.id === (s as any).model_id);
+          const color = colors.find(c => c.id === (s as any).color_id);
 
-      const availableInWarehouse = currentInventory.filter(v => v.from_warehouse_id === formData.from_warehouse_id);
-
-      if (availableInWarehouse.length === 0) {
-        // เพิ่มข้อมูลจำลอง (Mock Data) สำหรับใช้เทสเมื่อไม่มีรถในคลังจริง
-        availableInWarehouse.push(
-          { id: 9901, chassis_no: 'MOCK-VIN-1001', brand: 'HONDA', model_desc: 'WAVE 110i', color: 'แดง-ดำ', engine_size: '110', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'CUB' } as any,
-          { id: 9902, chassis_no: 'MOCK-VIN-1002', brand: 'YAMAHA', model_desc: 'FINO 125', color: 'ฟ้า-ขาว', engine_size: '125', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9903, chassis_no: 'MOCK-VIN-1003', brand: 'HONDA', model_desc: 'PCX 160', color: 'เทา', engine_size: '160', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9904, chassis_no: 'MOCK-VIN-1004', brand: 'HONDA', model_desc: 'CLICK 160', color: 'ดำ', engine_size: '160', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9905, chassis_no: 'MOCK-VIN-1005', brand: 'YAMAHA', model_desc: 'NMAX 155', color: 'เทา-ดำ', engine_size: '155', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any,
-          { id: 9906, chassis_no: 'MOCK-VIN-1006', brand: 'VESPA', model_desc: 'SPRINT 150', color: 'เหลือง', engine_size: '150', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any
-        );
-      }
+          return {
+            id: s.st_vehicle_stock_balance_id,
+            brand: brand?.name || 'Unknown',
+            model_name: model?.name || 'Unknown',
+            model_desc: model?.name || 'Unknown',
+            color: color?.name || '-',
+            type_code: (s as any).type_code || '',
+            engine_size: String((s as any).engine_size || '0'),
+            chassis_no: s.chassis_number || 'N/A',
+            condition: (s as any).condition || 'รถใหม่',
+            from_warehouse_id: s.warehouse_id,
+            transfer_status: 'PS'
+          } as TransferWarehouseVehicle;
+        });
 
       setSourceVehicles(availableInWarehouse);
       setTargetVehicles([]);
     } else {
       setSourceVehicles([]);
     }
-  }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
+  }, [formData.from_warehouse_id, stockBalances, brands, models, colors, setSourceVehicles, setTargetVehicles]);
 
   const isTransactionActive = Boolean(formData.transfer_no);
 

@@ -45,14 +45,41 @@ export const useCreditApprovalForm = () => {
     startNew();
   };
 
-  const handleSave = () => {
-    if (!formData.customerCode) {
+  const handleSave = async () => {
+    if (!formData.customerCode && !formData.customerId) {
       Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุรหัสลูกค้า');
       return;
     }
-    Alert.success('สำเร็จ', 'บันทึกผลการพิจารณาสินเชื่อเรียบร้อยแล้ว');
-    resetForm();
-    navigate('/sales/installment/dashboard');
+
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'สาขา', value: formData.branchName || formData.branchCode || '-' },
+      { label: 'เลขที่อนุมัติ', value: formData.creditApprovalNo || '-' },
+      { label: 'ชื่อ-นามสกุลลูกค้า', value: formData.firstName ? `${formData.firstName} ${formData.lastName}` : formData.customerName || '-' },
+      { label: 'พนักงานผู้พิจารณา', value: formData.creditApproverName || formData.creditApproverId || '-' },
+      { label: 'สถานะอนุมัติ', value: formData.approvalStatus === 'W' ? 'รออนุมัติ' : formData.approvalStatus === 'P' ? 'อนุมัติ' : formData.approvalStatus === 'R' ? 'ไม่อนุมัติ' : formData.approvalStatus === 'C' ? 'ยกเลิก' : '-' },
+    ];
+
+    const summaryItems = [
+      { label: 'ยอดจัดไฟแนนซ์ (รวมภาษี)', value: Number(formData.principalWithVat || 0) },
+      { label: 'คะแนนเครดิต (Credit Score)', value: Number(formData.creditScore || 0) },
+      { label: 'ยอดรวมสัญญาเช่าซื้อ', value: Number(formData.contractTotal || 0), isTotal: true, colorClass: 'text-purple-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกผลการพิจารณาสินเชื่อ',
+      headerTitle: 'ข้อมูลการพิจารณาสินเชื่อ',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของผลการพิจารณาและข้อมูลโครงสร้างสินเชื่อก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      Alert.success('สำเร็จ', 'บันทึกผลการพิจารณาสินเชื่อเรียบร้อยแล้ว');
+      resetForm();
+      navigate('/sales/installment/dashboard');
+    }
   };
 
   return {

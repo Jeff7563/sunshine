@@ -84,10 +84,35 @@ export const useFinanceSalesForm = () => {
     startNew();
   };
 
-  const handleSave = () => {
-    Alert.success('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว');
-    resetForm();
-    navigate('/sales/finance/dashboard'); // Mock return URL
+  const handleSave = async () => {
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'อ้างอิงเลขที่จอง', value: formData.reservationNo || '-' },
+      { label: 'เลขตัวถัง', value: formData.chassisNo || '-' },
+      { label: 'รุ่นรถ', value: formData.model || '-' },
+      { label: 'สีรถ', value: formData.color || '-' },
+    ];
+
+    const summaryItems = [
+      { label: 'ยอดจัดไฟแนนซ์สุทธิ', value: Number(formData.financePriceTotal || 0) },
+      { label: 'เงินดาวน์สุทธิ', value: Number(formData.downTotal || 0) },
+      { label: 'ยอดที่ต้องชำระสุทธิ', value: Number(formData.netPayable || 0), isTotal: true, colorClass: 'text-primary-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกการซื้อไฟแนนซ์',
+      headerTitle: 'ข้อมูลการชำระเงิน',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลการจัดไฟแนนซ์และเงินดาวน์ก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      Alert.success('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว');
+      resetForm();
+      navigate('/sales/finance/dashboard'); // Mock return URL
+    }
   };
 
   return {

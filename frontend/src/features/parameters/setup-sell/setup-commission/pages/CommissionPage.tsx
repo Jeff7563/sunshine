@@ -8,7 +8,7 @@ import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import { useSlCommission } from "@/regionAPI/sl/sl_commission";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { CommissionItem, CommissionFormData } from "../types";
@@ -310,7 +310,7 @@ const CommissionPage = () => {
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={handleCancelForm}
             onSubmit={handleSubmit}

@@ -15,7 +15,7 @@ const SetupPageHeader = ({
   icon: Icon = FaPencil,
 }: SetupPageHeaderProps) => (
   <div className="flex items-center gap-3">
-    <div className="p-3 bg-primary-50 rounded-xl text-primary-500 border border-primary-100">
+    <div className="p-3 bg-primary-600/10 rounded-xl text-primary-600 border border-primary-600/20 shadow-sm">
       <Icon className="w-5 h-5" />
     </div>
     <div>

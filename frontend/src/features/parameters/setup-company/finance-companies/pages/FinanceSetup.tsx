@@ -23,8 +23,8 @@ import {
   useVendorCompany,
   type OgSetupFinanceCompanyRecord,
   type OgSetupFinanceCompanyUpsertPayload,
-  type OgSetupCompanyRecord,
-  type OgSetupCompanyUpsertPayload,
+  type OgMainCompanyRecord,
+  type OgMainCompanyUpsertPayload,
   type OgVendorCompanyRecord,
 } from "@/regionAPI";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
@@ -71,7 +71,7 @@ const FinanceSetup = () => {
   const [debtorDisplayValue, setDebtorDisplayValue] = useState("");
 
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
-  const [companyForm, setCompanyForm] = useState<OgSetupCompanyUpsertPayload>({
+  const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertPayload>({
     license_key: "",
     company_name: "",
     address_line: "",

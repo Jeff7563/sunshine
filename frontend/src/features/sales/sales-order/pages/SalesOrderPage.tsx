@@ -1,21 +1,20 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useSalesOrder } from '../hooks/useSalesOrder';
 import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
-import { usePagination } from '../../../stock/hooks/usePagination';
-import SalesOrderDashboard from '../components/SalesOrderDashboard';
 import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { formatDate } from '../../../stock/utils/formatDate';
-
 import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbPlus, TbX } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
+import { createPortal } from 'react-dom';
+import { ModalFrame } from '@/components/ui/Modal';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 
 const SalesOrderPage = () => {
   const navigate = useNavigate();
@@ -24,7 +23,6 @@ const SalesOrderPage = () => {
     setField,
     resetForm,
     items,
-    addItem,
   } = useSalesOrder();
 
   const {
@@ -57,6 +55,7 @@ const SalesOrderPage = () => {
   });
 
   const [newAcc, setNewAcc] = React.useState({ ...emptyAccessory });
+  const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = React.useState(false);
   
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
@@ -85,14 +84,61 @@ const SalesOrderPage = () => {
     setIsTransactionActive(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formData.contractDate) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณาระบุวันทำสัญญา', 'warning'); return; }
     if (!formData.firstName || !formData.lastName) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return; }
     
-    // Fake save
-    fireOnTop('สำเร็จ', 'บันทึกรายการขายเรียบร้อย', 'success');
-    resetAndGoForm();
-    navigate('/sales/order');
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'สาขา', value: '-' },
+      { label: 'วันที่ทำสัญญา', value: formData.contractDate || '-' },
+      { label: 'พนักงานขาย', value: formData.salespersonName || formData.salespersonId || '-' },
+      { label: 'อ้างอิงใบจอง', value: formData.bookingNo || '-' },
+      { label: 'ชื่อ-นามสกุลลูกค้า', value: `${formData.firstName || ''} ${formData.lastName || ''}` },
+      { label: 'เบอร์โทรศัพท์', value: formData.customerPhone || '-' },
+      { label: 'เลขตัวถัง', value: formData.chassisNo || '-' },
+      { label: 'ประเภทการขาย', value: formData.paymentMethod || '-' }
+    ];
+
+    const tables = [];
+    if (formData.accessories && formData.accessories.length > 0) {
+      tables.push({
+        title: 'รายการอุปกรณ์/ของแถม',
+        columns: [
+          { header: 'ชื่ออุปกรณ์', accessor: 'name' },
+          { header: 'ประเภท', accessor: 'is_gift_text' },
+          { header: 'จำนวน', accessor: 'quantity', align: 'right' as const },
+          { header: 'ราคารวม', accessor: 'total_price', align: 'right' as const }
+        ],
+        data: formData.accessories.map((a: any) => ({
+          ...a,
+          is_gift_text: a.is_gift === 'Y' ? 'ของแถม' : 'ซื้อเพิ่ม',
+          total_price: ((a.unit_price || 0) * (a.quantity || 1) - (a.discount || 0)).toLocaleString('th-TH')
+        }))
+      });
+    }
+
+    const summaryItems = [
+      { label: 'มูลค่าของแถม', value: giftTotal },
+      { label: 'ยอดรวมอุปกรณ์ (ซื้อเพิ่ม)', value: nonGiftTotal },
+      { label: 'ยอดรวมทั้งสิ้น', value: accessoryTotal, isTotal: true, colorClass: 'text-primary-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกใบสั่งขาย',
+      headerTitle: 'ข้อมูลใบสั่งขาย',
+      headerFields,
+      tables,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและการสั่งซื้อก่อนยืนยันบันทึก'
+    });
+
+    if ((result as any).isConfirmed) {
+      fireOnTop('สำเร็จ', 'บันทึกรายการขายเรียบร้อย', 'success');
+      resetAndGoForm();
+      navigate('/sales/order');
+    }
   };
 
   const addAccessory = (source: 'internal' | 'external') => {
@@ -168,7 +214,7 @@ const SalesOrderPage = () => {
         data={[]}
         selectedRowId={editingId}
         selectOnRowClick
-        onSelect={(row) => {}}
+        onSelect={(_row) => {}}
         customTrigger={(onClick) => (
           <button
             type="button"
@@ -197,7 +243,7 @@ const SalesOrderPage = () => {
           saveLabel="บันทึกข้อมูล"
           docNo={formData.saleDocumentNo || '--'}
           docLabel="เลขที่เอกสาร"
-          recorderName={formData.created_by || '-'}
+          recorderName={'-'}
           recordDate={formData.booking_date || '-'}
           leftActions={null}
         />
@@ -256,6 +302,7 @@ const SalesOrderPage = () => {
             paymentItems={paymentItems}
             setCashPaymentRowIdx={setCashPaymentRowIdx}
             setCashPaymentOpen={setCashPaymentOpen}
+            onNewCustomerClick={() => setIsNewCustomerModalOpen(true)}
           />
         </div>
       </div>
@@ -273,6 +320,18 @@ const SalesOrderPage = () => {
         cashPaymentOpen={cashPaymentOpen} setCashPaymentOpen={setCashPaymentOpen}
         cashPaymentRowIdx={cashPaymentRowIdx} paymentItems={paymentItems}
       />
+
+      {isNewCustomerModalOpen && createPortal(
+        <ModalFrame
+          title="บันทึกโปรไฟล์ลูกค้าใหม่"
+          subtitle="กรอกข้อมูลลูกค้าใหม่ เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับมายังหน้าขาย"
+          maxWidth="full"
+          onClose={() => setIsNewCustomerModalOpen(false)}
+        >
+          <CustomerProfilePage isModal={true} />
+        </ModalFrame>,
+        document.body
+      )}
     </StepFormLayout>
   );
 };

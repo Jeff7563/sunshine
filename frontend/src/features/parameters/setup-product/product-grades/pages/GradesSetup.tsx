@@ -2,13 +2,13 @@ import { FaLayerGroup, FaEye } from "react-icons/fa6";
 import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
-import SearchFilter from "../../../shared/components/SearchFilter";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
+import NotifySave from "@/components/notifysave/NotifySave";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
 import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from "@/regionAPI/pd/pd_product_grade/types";
 
@@ -278,7 +278,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

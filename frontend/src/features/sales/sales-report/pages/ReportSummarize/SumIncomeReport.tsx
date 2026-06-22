@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TbBookmarkPlus, TbFolder, TbSortAscending } from 'react-icons/tb';
+import { TbBookmarkPlus, TbFolder } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { SidebarToggle } from '../../../components/ReportUI';
 
@@ -138,7 +138,7 @@ const SumIncomeReport = () => {
         <div className="space-y-8 mt-2">
           <div className="space-y-3">
             <div className="text-sm font-bold text-gray-700 ml-1">เครื่องพิมพ์</div>
-            <SidebarToggle value={printerType} options={printerOptions} onChange={setPrinterType} />
+            <SidebarToggle value={printerType} options={printerOptions} onChange={(v: string) => setPrinterType(v as 'dot_matrix' | 'laser')} />
           </div>
           <div className="text-sm text-gray-500">กระดาษ Set ตาม Default Printer</div>
         </div>

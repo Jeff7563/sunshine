@@ -68,7 +68,7 @@ export function useDepositReceiptForm() {
     startNew();
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!data.branch_code) {
       Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุสาขา');
       return;
@@ -78,9 +78,37 @@ export function useDepositReceiptForm() {
       return;
     }
 
-    Alert.success('สำเร็จ', 'บันทึกข้อมูลรับเงินมัดจำเรียบร้อยแล้ว');
-    resetForm();
-    navigate('/sales/booking/history');
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'สาขา', value: data.branch_name || data.branch_code || '-' },
+      { label: 'วันที่รับมัดจำ', value: data.deposit_date || '-' },
+      { label: 'ชื่อลูกค้า', value: data.customer_name || '-' },
+      { label: 'พนักงานขาย', value: data.salesperson_name || '-' },
+      { label: 'ประเภทมัดจำ', value: data.deposit_type === 'spare_part' ? 'อะไหล่' : data.deposit_type === 'vehicle' ? 'รถยนต์' : data.deposit_type === 'repair' ? 'ซ่อมบำรุง' : data.deposit_type || '-' },
+      { label: 'อ้างอิงเอกสาร', value: data.ref_doc_no || '-' },
+      { label: 'ประเภทการชำระ', value: data.payment_method || '-' }
+    ];
+
+    const summaryItems = [
+      { label: 'มูลค่าก่อนภาษี', value: data.amount_before_tax },
+      { label: `ภาษีมูลค่าเพิ่ม (${data.tax_rate}%)`, value: data.vat_amount },
+      { label: 'ยอดรวมรับมัดจำทั้งสิ้น', value: data.total_amount, isTotal: true, colorClass: 'text-primary-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกรับเงินมัดจำ',
+      headerTitle: 'ข้อมูลใบรับเงินมัดจำ',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและยอดเงินรับมัดจำก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      Alert.success('สำเร็จ', 'บันทึกข้อมูลรับเงินมัดจำเรียบร้อยแล้ว');
+      resetForm();
+      navigate('/sales/booking/history');
+    }
   };
 
   return {

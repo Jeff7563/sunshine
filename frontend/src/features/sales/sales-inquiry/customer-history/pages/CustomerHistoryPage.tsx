@@ -117,25 +117,10 @@ export const CustomerHistoryPage: React.FC = () => {
         </div>
 
         {/* Results Section */}
-        <div ref={resultRef} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[500px]">
-          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-800 font-bold">
-              <TbUser className="text-primary-600" size={20} />
-              ผลลัพธ์การค้นหา: {tabs.find(t => t.id === activeTab)?.label}
-            </div>
-            <button
-              onClick={() => { setIsFilterExpanded(true); scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1"
-            >
-              <TbRefresh size={14} /> เปลี่ยนเงื่อนไข
-            </button>
-          </div>
-          
-          <div className="p-0">
-            {activeTab === 'profile' && <CustomerProfileTab isLoading={isSearching} />}
-            {activeTab === 'purchased' && <PurchasedAccountTab isLoading={isSearching} />}
-            {activeTab === 'canceled' && <CanceledAccountTab isLoading={isSearching} />}
-          </div>
+        <div ref={resultRef} className="flex flex-col gap-4">
+          {activeTab === 'profile' && <CustomerProfileTab isLoading={isSearching} />}
+          {activeTab === 'purchased' && <PurchasedAccountTab isLoading={isSearching} />}
+          {activeTab === 'canceled' && <CanceledAccountTab isLoading={isSearching} />}
         </div>
 
       </div>

@@ -1,19 +1,17 @@
-import React from 'react';
 import { CustomerTab } from './SalesOrder/tabs/CustomerTab';
 import { AccessoriesTab } from './SalesOrder/tabs/AccessoriesTab';
 import { PricingTab } from './SalesOrder/tabs/PricingTab';
 import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
 import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
-import { ActivitiesTab } from './SalesOrder/tabs/ActivitiesTab';
+
 
 export const SalesOrderForm = ({
   formData, setField, accessories,
-  editingId, handleNew, handleSave, handleEdit, setViewMode,
-  activeTab, setActiveTab, inquiryRows, selectedOrderId,
+  activeTab, 
   activeBranches, setModal, hasCustomer,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
   newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen
+  setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen, onNewCustomerClick
 }: any) => {
 
   return (
@@ -24,6 +22,7 @@ export const SalesOrderForm = ({
           setModal={setModal} hasCustomer={hasCustomer}
           setCustomerDetailOpen={setCustomerDetailOpen} setChassisDetailOpen={setChassisDetailOpen} 
           navigate={navigate}
+          onNewCustomerClick={onNewCustomerClick}
         />
       )}
 

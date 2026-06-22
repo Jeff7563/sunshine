@@ -8,7 +8,7 @@ import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
 import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
-import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
 import SearchBar from '@/components/forms/SearchBar';
 import type { BranchProductItem, BranchProductFormData } from '../types';
@@ -346,7 +346,7 @@ const BranchProductPage = () => {
           <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
         </div>
 
-        <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
+        <NotifySave editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<BranchProductItem>

@@ -27,7 +27,9 @@ export const INITIAL_FORM = {
     discountItemBaht: false,
     warehouseCode: 'RT',
     warehouseName: 'คลังหน้าร้าน (Main)',
-    remark: ''
+    remark: '',
+    recordedBy: '',
+    recordedAt: ''
 };
 
 export const BRANCHES_UI_ONLY: any[] = [];

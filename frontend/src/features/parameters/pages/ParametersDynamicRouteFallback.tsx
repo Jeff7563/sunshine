@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useMenu } from '../../../hooks';
+import { useMyMenus } from '@/regionAPI/rbac';
 import { CompanySetupPage } from '../setup-company';
 
 const normalizePath = (path: string): string => {
@@ -9,7 +9,7 @@ const normalizePath = (path: string): string => {
 
 const ParametersDynamicRouteFallback = () => {
   const location = useLocation();
-  const { menus } = useMenu();
+  const { menus } = useMyMenus();
 
   const currentPath = normalizePath(location.pathname);
   const accessiblePaths = new Set(

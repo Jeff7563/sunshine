@@ -99,21 +99,21 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
           <LookupField
             label="สาขา"
             value={formData.branch}
-            onLookup={() => openLookup('branch')}
+            onClick={() => openLookup('branch')}
             placeholder="เลือกสาขา"
             required
           />
           <LookupField
             label="ผู้ประเมินราคา"
             value={formData.evaluator}
-            onLookup={() => openLookup('evaluator')}
+            onClick={() => openLookup('evaluator')}
             placeholder="เลือกผู้ประเมิน"
             required
           />
           <LookupField
             label="ชื่อลูกค้า"
             value={formData.customer}
-            onLookup={() => openLookup('customer')}
+            onClick={() => openLookup('customer')}
             placeholder="เลือกลูกค้า"
             required
           />

@@ -62,16 +62,11 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({
                     }}
                     onAsk={onAsk}
                     headerActions={
-                        <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
-                            <button 
-                                onClick={() => {}} 
-                                className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" 
-                                title="Export Excel"
-                            >
-                                <TbDownload size={20} />
-                            </button>
-                        </div>
+                        <button className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95" title="Export Excel" onClick={() => {}}>
+                            <TbDownload size={18} /> Export
+                        </button>
                     }
+                    isWhiteHeader={true}
                     columns={[
                         { header: 'วันที่', key: 'date', width: '120px', className: 'text-slate-700' },
                         { 

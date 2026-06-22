@@ -59,7 +59,7 @@ const SalesInstallmentContractPage = () => {
     items, addItem, updateItem, deleteItem, completeItem, 
     (title, text, icon) => Swal.fire({ title, text, icon }),
     Swal.fire,
-    () => navigate('/sales/order/dashboard'), setActiveTab
+    (mode) => { if (mode === 'dashboard') navigate('/sales/installment/dashboard'); }, setActiveTab
   );
 
   const customerLookupData = Array.from(new Map(items.filter((i) => i.customer_id).map((i) => [i.customer_id, { customer_id: i.customer_id, full_name: `${i.prefix}${i.first_name} ${i.last_name}`, phone: i.phone }])).values());
@@ -73,9 +73,9 @@ const SalesInstallmentContractPage = () => {
     shouldConfirm: formMethods.isTransactionActive || Boolean(formMethods.editingId),
     onConfirmLeave: () => {
       formMethods.setIsTransactionActive(false);
-      navigate('/sales/order/dashboard');
+      navigate('/sales/installment/dashboard');
     },
-    backUrl: '/sales/order/dashboard'
+    backUrl: '/sales/installment/dashboard'
   });
 
   const stepItems = [
@@ -103,7 +103,23 @@ const SalesInstallmentContractPage = () => {
             icon={TbFileText}
             onBack={handleGoBack}
             onSave={formMethods.handleSubmit}
-            onNew={formMethods.openNew}
+            onNew={() => {
+              if (formMethods.isTransactionActive || formMethods.editingId) {
+                import('@/utils/sweetalert').then(({ Alert }) => {
+                  Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่?', 'warning').then(r => {
+                    if (r.isConfirmed) {
+                      formMethods.resetForm();
+                      formMethods.setIsTransactionActive(false);
+                      setActiveTab('customer');
+                    }
+                  });
+                });
+              } else {
+                formMethods.resetForm();
+                setActiveTab('customer');
+                formMethods.setIsTransactionActive(true);
+              }
+            }}
             isNew={!formMethods.editingId}
             newLabel={(formMethods.isTransactionActive || formMethods.editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
             newIcon={(formMethods.isTransactionActive || formMethods.editingId) ? TbX : TbPlus}
@@ -128,7 +144,7 @@ const SalesInstallmentContractPage = () => {
               emptyAccessory={emptyAccessory}
               activeTab={activeTab}
               setActiveTab={setActiveTab}
-              setViewMode={() => navigate('/sales/order/dashboard')}
+              setViewMode={() => navigate('/sales/installment/dashboard')}
             />
           </div>
         </div>

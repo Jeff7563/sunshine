@@ -12,7 +12,7 @@ import { LookupInput } from "@/components";
 import type { ColumnDefinition } from "@/components";
 
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 import { useOgBranch } from "@/regionAPI/og/og_branch/hook";
@@ -284,7 +284,7 @@ const BranchSetup = () => {
             onChange={(v: boolean) => updateField("og_branch_status", v)}
           />
         </div>
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

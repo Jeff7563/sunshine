@@ -37,7 +37,6 @@ import {
   TbLayersIntersect,
   TbPlayerPlay,
   TbCloudDownload,
-  TbTable,
   TbSearch
 } from 'react-icons/tb';
 

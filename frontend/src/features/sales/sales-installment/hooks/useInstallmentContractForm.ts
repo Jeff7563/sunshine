@@ -210,21 +210,49 @@ export function useInstallmentContractForm(
     setIsTransactionActive(true);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!formData.contract_no || !formData.contract_date || !formData.branch_id) {
       fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลให้ครบถ้วน', 'warning'); return;
     }
     if (!formData.first_name || !formData.last_name) {
       fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return;
     }
-    if (editingId) {
-      updateItem(editingId, formData);
-      fireOnTop('สำเร็จ', 'แก้ไขสัญญาเช่าซื้อเรียบร้อย', 'success');
-    } else {
-      addItem(formData);
-      fireOnTop('สำเร็จ', 'บันทึกสัญญาเช่าซื้อเรียบร้อย', 'success');
+
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const headerFields = [
+      { label: 'สาขา', value: String(formData.branch_id) || '-' },
+      { label: 'เลขที่สัญญา', value: formData.contract_no || '-' },
+      { label: 'วันที่ทำสัญญา', value: formData.contract_date || '-' },
+      { label: 'ชื่อ-นามสกุลลูกค้า', value: `${formData.first_name} ${formData.last_name}` || '-' },
+      { label: 'พนักงานขาย', value: formData.salesperson_code || '-' },
+    ];
+
+    const summaryItems = [
+      { label: 'จำนวนงวด (เดือน)', value: Number(formData.lease_term_months || 0) },
+      { label: 'ยอดผ่อนต่องวด', value: Number(formData.monthly_installment || 0) },
+      { label: 'เงินดาวน์', value: Number(formData.down_payment || 0) },
+      { label: 'ยอดจัดไฟแนนซ์ทั้งหมด', value: Number(grandTotal || 0), isTotal: true, colorClass: 'text-indigo-600' }
+    ];
+
+    const result = await showSalesConfirmAlert({
+      title: editingId ? 'ยืนยันแก้ไขสัญญาเช่าซื้อ' : 'ยืนยันบันทึกสัญญาเช่าซื้อ',
+      headerTitle: 'ข้อมูลสัญญาเช่าซื้อ',
+      headerFields,
+      summaryItems,
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและรายละเอียดสัญญาก่อนยืนยันบันทึก'
+    });
+
+    if (result.isConfirmed) {
+      if (editingId) {
+        updateItem(editingId, formData);
+        fireOnTop('สำเร็จ', 'แก้ไขสัญญาเช่าซื้อเรียบร้อย', 'success');
+      } else {
+        addItem(formData);
+        fireOnTop('สำเร็จ', 'บันทึกสัญญาเช่าซื้อเรียบร้อย', 'success');
+      }
+      setViewMode('dashboard');
     }
-    setViewMode('dashboard');
   };
 
   const handleDelete = async (id: number) => {

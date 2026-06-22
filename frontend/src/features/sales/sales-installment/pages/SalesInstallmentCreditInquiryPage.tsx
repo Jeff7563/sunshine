@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { TbSearch, TbFileSearch, TbFilter, TbRefresh, TbChevronUp, TbChevronDown } from 'react-icons/tb';
 import { Button, SectionTitle, PageHeader } from '@/components';
 import { InputField, DatePicker } from '@/components/forms';
-import { LookupInput } from '@/features/stock/components';
+import { LookupField } from '@/features/stock/components';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -151,7 +151,6 @@ export default function SalesInstallmentCreditInquiryPage() {
                 { label: 'สอบถามข้อมูล' },
                 { label: 'สอบถามใบคำขอ', active: true }
               ]}
-              className="border-b-0 pb-0"
             />
           </div>
         </div>
@@ -198,7 +197,7 @@ export default function SalesInstallmentCreditInquiryPage() {
           {isFilterExpanded && (
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                <LookupInput
+                <LookupField
                   label="สาขา"
                   value={filter.branch}
                   onClick={() => {}}
@@ -260,6 +259,7 @@ export default function SalesInstallmentCreditInquiryPage() {
             columns={columns}
             data={isSearching ? [] : MOCK_DATA}
             emptyMessage="ไม่พบข้อมูลใบคำขอที่ตรงกับเงื่อนไข"
+            isWhiteHeader={true}
           />
         </div>
 

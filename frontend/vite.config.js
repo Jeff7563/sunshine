@@ -55,6 +55,16 @@ export default defineConfig(({ mode }) => {
     },
     css: {
       postcss: './postcss.config.js',
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vendor: ['react', 'react-dom', 'react-router-dom'],
+            xlsx: ['xlsx']
+          }
+        }
+      }
     }
   }
 })

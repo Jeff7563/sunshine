@@ -6,19 +6,25 @@ interface ApiResponse<T> {
   message?: string | null;
 }
 
-interface AccessibleMenuItem {
+interface BackendMenu {
+  menu_id: number;
+  parent_id: number | null;
+  module_id: number | null;
   menu_code: string;
   menu_name: string;
-  permissions: string[];
-  parent_menu_code?: string | null;
-  module_name?: string | null;
-  sort_order?: number | null;
+  resource_type: string | null;
+  route_path: string | null;
+  icon: string | null;
+  sort_order: number;
+  description: string | null;
+  is_active: boolean;
+  role_ids: number[] | null;
+  actions: string[] | null;
 }
 
-interface AccessibleMenusPayload {
-  ukh_id: number;
+interface MyMenusResponse {
+  menus: BackendMenu[];
   role_codes: string[];
-  menus: AccessibleMenuItem[];
 }
 
 export interface AccessibleSession {
@@ -68,38 +74,33 @@ const toPermissions = (codes: string[]): UserMenu['permissions'] => {
   };
 };
 
-const buildUserMenus = (menus: AccessibleMenuItem[]): UserMenu[] => {
-  const codeToIndex = new Map<string, number>();
-  menus.forEach((m, i) => codeToIndex.set(m.menu_code, i));
-
-  return menus
-    .filter((m) => toPermissions(m.permissions).view)
-    .map((m, i) => {
-      const parentIndex = m.parent_menu_code ? codeToIndex.get(m.parent_menu_code) : undefined;
-      return {
-        id: i + 1,
-        module_id: null,
-        module_name: m.module_name ?? undefined,
-        name: m.menu_name,
-        code: m.menu_code,
-        path: mapMenuToPath(m.menu_code, m.menu_name),
-        icon: 'TbLayoutGrid',
-        order_num: m.sort_order ?? i + 1,
-        parent_id: parentIndex !== undefined ? parentIndex + 1 : null,
-        menu_level: m.parent_menu_code ? 2 : 1,
-        show_in_navbar: true,
-        is_active: true,
-        permissions: toPermissions(m.permissions),
-      };
-    });
+const buildUserMenus = (menus: BackendMenu[]): UserMenu[] => {
+  return menus.map((m, i) => {
+    const acts = m.actions || [];
+    return {
+      id: m.menu_id,
+      module_id: m.module_id,
+      module_name: undefined,
+      name: m.menu_name,
+      code: m.menu_code,
+      path: m.route_path || mapMenuToPath(m.menu_code, m.menu_name),
+      icon: m.icon || 'TbLayoutGrid',
+      order_num: m.sort_order ?? i + 1,
+      parent_id: m.parent_id,
+      menu_level: m.parent_id ? 2 : 1,
+      show_in_navbar: true,
+      is_active: m.is_active,
+      permissions: toPermissions(acts),
+    };
+  });
 };
 
 export const menuApi = {
   getAccessibleSession: async (): Promise<AccessibleSession> => {
     try {
-      const res = await api.get<ApiResponse<AccessibleMenusPayload>>('/auth/accessible-menus');
+      const res = await api.get<ApiResponse<MyMenusResponse>>('/rbac/my-menus');
       const payload = res.data?.data;
-      const menus: AccessibleMenuItem[] = payload?.menus ?? [];
+      const menus: BackendMenu[] = payload?.menus ?? [];
       const roleCodes = Array.isArray(payload?.role_codes)
         ? payload.role_codes.map((code) => String(code).trim().toUpperCase()).filter(Boolean)
         : [];

@@ -7,9 +7,10 @@ import type { UserCompanyDto } from '../../../regionAPI/auth/types';
 import { FaEye, FaEyeSlash, FaSpinner, FaChevronDown, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useOnClickOutside } from 'usehooks-ts';
 import { toast } from 'sonner';
-import loginCover from '../../../assets/logo/image.jpg';
-import defaultLogo from '../../../assets/logo/logoukhblack2.png';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '../../../utils';
+// Static paths from public branding folder
+const loginCover = '/branding/backgrounds/default-login-bg.jpg';
+const defaultLogo = '/branding/logos/default-logo.png';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '../../../utils';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -80,13 +81,17 @@ const Login = () => {
       const font_family = (selectedCompany as any).font_family || 'Prompt';
       const font_size = (selectedCompany as any).font_size || '14px';
       const font_weight = (selectedCompany as any).font_weight || 'font-normal';
+      const hover_color = (selectedCompany as any).company_hover_color || null;
+      const text_color = (selectedCompany as any).company_text_color || '#ffffff';
 
-      applyTheme(selectedCompany.company_color || null);
+      applyTheme(selectedCompany.company_color || null, hover_color);
+      applyTextColor(text_color);
       applyFonts({ family: font_family, size: font_size, weight: font_weight });
       applyFavicon((selectedCompany as any).company_favicon || null);
       applyBrowserTitle(browser_title);
     } else {
       applyTheme(null);
+      applyTextColor(null);
       applyFonts(null);
       applyFavicon(null);
       applyBrowserTitle('Sunshine ERP');
@@ -104,7 +109,7 @@ const Login = () => {
       const result = await login({ 
         username, 
         password,
-        web_setting_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
+        company_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
       });
       if (result.success) {
         if (selectedCompany) {

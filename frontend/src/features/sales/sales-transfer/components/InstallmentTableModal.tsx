@@ -1,7 +1,7 @@
 import React from 'react';
 import { TbX, TbTable } from 'react-icons/tb';
 import Button from '@/components/forms/Button';
-import DashboardMainTable, { ColumnDefinition } from '@/components/data-display/DashboardMainTable';
+import DashboardMainTable, {} from '@/components/data-display/DashboardMainTable';
 
 interface InstallmentTableModalProps {
   isOpen: boolean;

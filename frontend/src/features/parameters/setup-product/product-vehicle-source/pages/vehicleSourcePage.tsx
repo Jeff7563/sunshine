@@ -3,12 +3,12 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import IsActive from "../../../shared/components/IsActive";
+import NotifySave from "@/components/notifysave/NotifySave";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import IsActive from "@/features/parameters/shared/components/IsActive";
 import type { VehicleSourceItem, VehicleSourceFormData } from "../types";
 import type { ColumnDefinition } from "@/components";
 
@@ -143,7 +143,7 @@ const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourc
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

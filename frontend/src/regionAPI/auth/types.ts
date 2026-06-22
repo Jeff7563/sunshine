@@ -5,7 +5,7 @@
 export interface LoginCredentials {
   username: string;
   password: string;
-  web_setting_id?: number;
+  company_id?: number;
 }
 
 export interface UserCompanyDto {
@@ -59,6 +59,7 @@ export interface Account {
   acc_id?: number | null;
   ukh_id?: number | null;
   dep_id?: number | null;
+  company_id?: number | null;
   acc_user?: string | null;
   acc_fname?: string | null;
   acc_lname?: string | null;
@@ -141,6 +142,7 @@ export interface BackendProfileResponse {
   acc_id?: number | null;
   ukh_id?: number | null;
   dep_id?: number | null;
+  company_id?: number | null;
   branch_id?: number | null;
   branch_code?: string | null;
   branch_name?: string | null;

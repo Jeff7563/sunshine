@@ -121,7 +121,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
     return (
         <>
             <nav 
-                className={`fixed left-0 top-0 h-screen z-[200] flex flex-col bg-white border-r border-zinc-200/80 transition-all duration-300 ease-in-out w-[72px] hover:w-[280px] group`}
+                className="fixed left-0 top-0 h-screen z-[200] flex flex-col bg-white border-r border-zinc-200/80 transition-all duration-300 ease-in-out w-[72px] hover:w-[280px] group shadow-xl"
             >
                 {/* Logo Area */}
                 <div className="h-16 flex items-center shrink-0 border-b border-zinc-200/80 px-3">
@@ -135,7 +135,10 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                             {localStorage.getItem('logoUrl') ? (
                                 <img src={localStorage.getItem('logoUrl')!} alt="Logo" className="h-10 w-10 object-contain rounded-xl shadow-sm" />
                             ) : (
-                                <div className="h-10 w-10 rounded-xl bg-primary-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-primary-500/20 shrink-0">
+                                <div 
+                                    className="h-10 w-10 rounded-xl text-[color:var(--color-primary-text,#fff)] font-black text-lg flex items-center justify-center shadow-sm shadow-primary-600/20 shrink-0"
+                                    style={{ backgroundColor: 'var(--color-primary-500)' }}
+                                >
                                     {(localStorage.getItem('browserTitle') || 'UIUKH').charAt(0)}
                                 </div>
                             )}
@@ -162,8 +165,8 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
 
                         const itemClassName = `flex items-center min-h-[44px] rounded-xl transition-all w-full ${
                             isActive
-                                ? 'bg-primary-50 text-primary-600'
-                                : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'
+                                ? 'bg-primary-600/10 text-primary-600'
+                                : 'text-zinc-600 hover:bg-primary-600/5 hover:text-primary-600'
                         }`;
 
                         return (
@@ -189,7 +192,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 {hasDropdown ? (
                                     <div className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
-                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-500' : 'text-zinc-400'}`} />
+                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />
                                         </div>
                                         <div className="flex-1 overflow-hidden min-w-0">
                                             <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
@@ -198,7 +201,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                 </span>
                                                 <div className="flex items-center gap-1 shrink-0">
                                                     {renderPermissionBadges(module.permissions, true)}
-                                                    <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-primary-500' : ''}`} />
+                                                    <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-primary-600' : ''}`} />
                                                 </div>
                                             </div>
                                         </div>
@@ -206,7 +209,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 ) : (
                                     <Link to={module.path || '/dashboard'} className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
-                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-500' : 'text-zinc-400'}`} />
+                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />
                                         </div>
                                         <div className="flex-1 overflow-hidden min-w-0">
                                             <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
@@ -224,7 +227,9 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 {/* Floating Submenu */}
                                 {hasDropdown && isDropdownOpen && (
                                     <div className={`absolute left-full z-[210] pl-2 w-max py-2 ${dropdownPosition === 'bottom' ? 'bottom-0' : 'top-0 -mt-2'}`}>
-                                        <div className="min-w-[200px] border border-zinc-200 bg-white/95 backdrop-blur-xl p-2 shadow-xl rounded-xl animate-in fade-in slide-in-from-left-2">
+                                        <div 
+                                            className="min-w-[200px] border border-zinc-200 bg-white/95 backdrop-blur-xl p-2 shadow-xl rounded-xl animate-in fade-in slide-in-from-left-2"
+                                        >
                                             <div className="bg-white/95 backdrop-blur-xl z-10 -mt-2 -mx-2 px-4 py-2 mb-2 border-b border-zinc-100 rounded-t-xl">
                                                 <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                                                     {module.name}
@@ -246,8 +251,8 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                         }}
                                                         className={`flex items-center justify-between gap-6 px-3 py-2 rounded-lg text-[12px] font-semibold transition-colors whitespace-nowrap ${
                                                             (location.pathname === child.path || location.pathname.startsWith(`${child.path}/`))
-                                                                ? 'bg-primary-50 text-primary-600'
-                                                                : 'text-zinc-600 hover:text-primary-500 hover:bg-zinc-50'
+                                                                ? 'bg-primary-600/10 text-primary-600'
+                                                                : 'text-zinc-600 hover:text-primary-600 hover:bg-primary-600/5'
                                                         }`}
                                                     >
                                                         <span>{child.name}</span>
@@ -269,7 +274,10 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                 <div className="p-3 border-t border-zinc-200/80 shrink-0">
                     <div className="flex items-center min-w-0 w-full">
                         <div className="w-[48px] flex items-center justify-center shrink-0">
-                            <div className="h-10 w-10 shrink-0 rounded-full bg-primary-500 text-white shadow-sm shadow-primary-500/20 text-[18px] font-extrabold flex items-center justify-center">
+                            <div 
+                                className="h-10 w-10 shrink-0 rounded-full text-[color:var(--color-primary-text,#fff)] shadow-sm shadow-primary-600/20 text-[18px] font-extrabold flex items-center justify-center"
+                                style={{ backgroundColor: 'var(--color-primary-500)' }}
+                            >
                                 {String(account?.acc_fname || 'U').charAt(0).toUpperCase()}
                             </div>
                         </div>
@@ -296,7 +304,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                         {displayRoleCodes.length > 0 && (
                                             <div className="flex items-center gap-1 shrink-0">
                                                 {displayRoleCodes.slice(0, 2).map((code) => (
-                                                    <span key={code} className="bg-primary-500 rounded px-2 py-0.5 text-[9px] font-bold uppercase text-white tracking-wide shadow-sm shadow-primary-500/20">
+                                                    <span key={code} className="bg-primary-500 rounded px-2 py-0.5 text-[9px] font-bold uppercase text-[color:var(--color-primary-text,#fff)] tracking-wide shadow-sm shadow-primary-600/20">
                                                         {code}
                                                     </span>
                                                 ))}

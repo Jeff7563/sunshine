@@ -1,52 +1,122 @@
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 
 import type { MasterVehicle, StockStatus } from '../types';
 import { vehicleApi } from '../services/vehicleApi';
-
-
+import { usePdMasterVehicle } from '@/regionAPI/pd/pd_master_vehicle/hook';
+import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
 
 /**
  * 🛰️ useVehicleMaster
  * ทำหน้าที่เป็นหัวใจหลักในการจัดการข้อมูลรถ (Single Source of Truth)
- * ใช้สำหรับจัดการข้อมูลรถแบบ Real-time ข้าม Module (Receive -> Cost -> Repair -> Edit)
+ * Refactored to use regionAPI for Master Data (Phase 1)
  */
 export const useVehicleMaster = () => {
-  const [vehicles, setVehicles] = useState<MasterVehicle[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  // ดึงข้อมูล Master Data จาก regionAPI
+  const { data: masterVehiclesRaw = [], loading: loadingMaster } = usePdMasterVehicle();
+  const { data: stockBalances = [], loading: loadingStock, loadData: fetchStockBalances } = useStVehicleStockBalance();
+  const { data: warehouses = [] } = useStWarehouses();
+  const { data: brands = [] } = usePdProductBrand();
+  const { data: models = [] } = usePdProductModel();
+  const { data: colors = [] } = usePdProductColor();
+  const { data: branches = [] } = useOgBranch();
+
+  // สำรองข้อมูลเก่าจาก legacy API ไว้เผื่อการทำ fallback/mutation
+  const [legacyVehicles, setLegacyVehicles] = useState<MasterVehicle[]>([]);
+  const [isLegacyLoading, setIsLegacyLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchVehicles = useCallback(async () => {
-    setIsLoading(true);
+  const fetchLegacyVehicles = useCallback(async () => {
+    setIsLegacyLoading(true);
     try {
       const data = await vehicleApi.getAll();
-      setVehicles(data);
+      setLegacyVehicles(data);
     } catch (err: any) {
-      setError(err.message || 'ไม่สามารถดึงข้อมูลรถได้');
+      console.warn('Legacy API fetch failed, relying on regionAPI exclusively');
     } finally {
-      setIsLoading(false);
+      setIsLegacyLoading(false);
     }
-  }, [setVehicles]);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    fetchStockBalances();
+    fetchLegacyVehicles();
+  }, [fetchStockBalances, fetchLegacyVehicles]);
 
   useEffect(() => {
-    void fetchVehicles();
-  }, [fetchVehicles]);
+    void fetchLegacyVehicles();
+  }, [fetchLegacyVehicles]);
 
-  /**
-   * 🔎 ค้นหารถด้วยเลขตัวถัง
-   */
+  // แมปข้อมูลจาก regionAPI ให้ตรงกับ MasterVehicle interface เพื่อให้ UI เดิมทำงานได้
+  const mappedVehicles = useMemo(() => {
+    if (!stockBalances.length && legacyVehicles.length > 0) {
+      return legacyVehicles;
+    }
+
+    return stockBalances.map(stock => {
+      // 1. หา Master Vehicle (รหัสสินค้า)
+      const pdMaster = masterVehiclesRaw.find(m => m.vehicle_id === stock.vehicle_id);
+      
+      // 2. หาข้อมูล Parameter
+      const brand = brands.find(b => b.id === pdMaster?.brand_id);
+      const model = models.find(m => m.id === pdMaster?.model_id);
+      const color = colors.find(c => c.id === pdMaster?.color_id);
+      const warehouse = warehouses.find(w => w.id === stock.warehouse_id);
+      const branch = branches.find(b => b.og_branch_code === warehouse?.branch_code || b.og_branch_id === warehouse?.branch_id);
+
+      // 3. Fallback ไปหา legacy record เผื่อมีฟิลด์ contract_no, cost_price ที่ยังไม่ได้ย้ายไป regionAPI
+      const legacy = legacyVehicles.find(l => l.chassis_no === stock.chassis_number);
+
+      return {
+        vehicle_id: String(stock.st_vehicle_stock_balance_id),
+        chassis_no: stock.chassis_number || 'N/A',
+        engine_no: stock.engine_number || 'N/A',
+        brand_name: brand?.name || legacy?.brand_name || 'Unknown',
+        model_name: model?.name || legacy?.model_name || 'Unknown',
+        sub_model: legacy?.sub_model,
+        color_name: color?.name || legacy?.color_name || '-',
+        engine_size: legacy?.engine_size || 0,
+        manufacture_year: legacy?.manufacture_year || new Date().getFullYear(),
+        license_plate: legacy?.license_plate || '',
+        
+        branch_id: branch?.og_branch_id || legacy?.branch_id || 0,
+        branch_name: branch?.og_branch_name || legacy?.branch_name || '-',
+        warehouse_id: stock.warehouse_id || legacy?.warehouse_id || 0,
+        warehouse_name: warehouse?.warehouse_name || legacy?.warehouse_name || '-',
+        
+        stock_status: (legacy?.stock_status || (stock.status === 'AVAILABLE' ? 'พร้อมขาย' : stock.status)) as StockStatus,
+        condition: legacy?.condition || 'รถใหม่',
+        
+        cost_price: legacy?.cost_price,
+        vat_amount: legacy?.vat_amount,
+        total_cost: legacy?.total_cost,
+        sale_price_vat: legacy?.sale_price_vat,
+        contract_no: legacy?.contract_no,
+        receive_id: legacy?.receive_id,
+        receive_date: legacy?.receive_date,
+        
+        created_by: legacy?.created_by || 'system',
+        created_at: stock.created_at || legacy?.created_at || new Date().toISOString(),
+        updated_at: stock.updated_at || legacy?.updated_at || new Date().toISOString(),
+      } as MasterVehicle;
+    });
+  }, [stockBalances, masterVehiclesRaw, brands, models, colors, warehouses, branches, legacyVehicles]);
+
+  const vehicles = mappedVehicles.length > 0 ? mappedVehicles : legacyVehicles;
+  const isLoading = loadingMaster || loadingStock || isLegacyLoading;
+
   const findByChassis = useCallback((chassisNo: string) => {
     return vehicles.find(v => v.chassis_no === chassisNo);
   }, [vehicles]);
 
-  /**
-   * 🆙 Upsert (Update or Insert) ข้อมูลรถ
-   * ใช้เมื่อมีการรับรถใหม่, แก้ไขรายละเอียด, หรืออัปเดตต้นทุน
-   */
+  // Mutators ยังคงใช้ legacy API ชั่วคราวจนกว่า Phase 2 (Core Operations) จะเสร็จสิ้น
   const upsertVehicle = useCallback(async (vehicleData: Partial<MasterVehicle> & { chassis_no: string, vehicle_id?: string }) => {
-    setIsLoading(true);
     try {
-      // 🔍 ค้นหาคันเดิม: หาจาก id ก่อน ถ้าไม่มีค่อยหาจากเลขตัวถัง
-      const existing = vehicles.find(v => 
+      const existing = legacyVehicles.find(v => 
         (vehicleData.vehicle_id && v.vehicle_id === vehicleData.vehicle_id) || 
         v.chassis_no === vehicleData.chassis_no
       );
@@ -55,92 +125,69 @@ export const useVehicleMaster = () => {
       if (existing) {
         updated = await vehicleApi.update(existing.vehicle_id, vehicleData);
       } else {
-        // กรณีสร้างใหม่จริงๆ
         const newId = vehicleData.vehicle_id || `VEH-NEW-${Date.now()}`;
         updated = await vehicleApi.update(newId, vehicleData);
       }
-      
-      await fetchVehicles();
+      await refresh();
       return updated;
     } catch (err: any) {
       setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถได้');
       throw err;
-    } finally {
-      setIsLoading(false);
     }
-  }, [vehicles, fetchVehicles]);
+  }, [legacyVehicles, refresh]);
 
-  /**
-   * 🆙 บันทึกข้อมูลรถแบบกลุ่ม (Bulk Upsert)
-   * 🚩 รองรับ Excel และการรับรถหลายคันพร้อมกัน
-   */
   const bulkUpsertVehicles = useCallback(async (vehiclesData: (Partial<MasterVehicle> & { chassis_no: string })[]) => {
-    setIsLoading(true);
     try {
       const results = await vehicleApi.bulkUpdate(vehiclesData);
-      await fetchVehicles();
+      await refresh();
       return results;
     } catch (err: any) {
       setError(err.message || 'ไม่สามารถบันทึกข้อมูลรถแบบกลุ่มได้');
       throw err;
-    } finally {
-      setIsLoading(false);
     }
-  }, [fetchVehicles]);
+  }, [refresh]);
 
-  /**
-   * 🏷️ อัปเดตสถานะสต็อก (เช่น เมื่อมีการโอนย้าย หรือจอง)
-   */
   const updateStockStatus = useCallback(async (chassisNo: string, status: StockStatus, branchInfo?: { id: number, name: string }, warehouseInfo?: { id: number, name: string }) => {
     try {
-      const existing = vehicles.find(v => v.chassis_no === chassisNo);
+      const existing = legacyVehicles.find(v => v.chassis_no === chassisNo);
       if (!existing) return;
       await vehicleApi.update(existing.vehicle_id, {
         stock_status: status,
         ...(branchInfo && { branch_id: branchInfo.id, branch_name: branchInfo.name }),
         ...(warehouseInfo && { warehouse_id: warehouseInfo.id, warehouse_name: warehouseInfo.name })
       });
-      await fetchVehicles();
+      await refresh();
     } catch (err) {
       console.error('Failed to update stock status', err);
     }
-  }, [vehicles, fetchVehicles]);
+  }, [legacyVehicles, refresh]);
 
-  /**
-   * 💰 อัปเดตราคาต้นทุน (Synced from Stock Cost)
-   */
   const updateCost = useCallback(async (chassisNo: string, costData: { cost_price: number, vat_amount: number, total_cost: number }) => {
     try {
-      const existing = vehicles.find(v => v.chassis_no === chassisNo);
+      const existing = legacyVehicles.find(v => v.chassis_no === chassisNo);
       if (!existing) return;
       await vehicleApi.update(existing.vehicle_id, costData);
-      await fetchVehicles();
+      await refresh();
     } catch (err) {
       console.error('Failed to update cost', err);
     }
-  }, [vehicles, fetchVehicles]);
+  }, [legacyVehicles, refresh]);
 
-  /**
-   * ❌ ลบข้อมูลรถ (ใช้ด้วยความระมัดระวัง)
-   */
   const deleteVehicle = useCallback(async (chassisNo: string) => {
-    setIsLoading(true);
     try {
       await vehicleApi.delete(chassisNo);
-      await fetchVehicles();
+      await refresh();
     } catch (err: any) {
       setError('ลบข้อมูลรถไม่สำเร็จ');
-    } finally {
-      setIsLoading(false);
     }
-  }, [fetchVehicles]);
+  }, [refresh]);
 
   return {
     vehicles,
     isLoading,
     error,
-    refresh: fetchVehicles,
-    fetchVehicles,
+    refresh,
+    fetchVehicles: refresh,
     findByChassis,
     upsertVehicle,
     bulkUpsertVehicles,

@@ -2,13 +2,13 @@ import { FaPencil, FaEye } from "react-icons/fa6";
 import { useEffect, useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import IsActive from "@/features/parameters/shared/components/IsActive";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import NotifySave from "@/components/notifysave/NotifySave";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
@@ -327,7 +327,7 @@ const BrandSetup = ({
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

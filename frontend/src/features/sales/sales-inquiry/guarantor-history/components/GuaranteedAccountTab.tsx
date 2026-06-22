@@ -33,6 +33,7 @@ export const GuaranteedAccountTab: React.FC<GuaranteedAccountTabProps> = ({ isLo
         ]}
         data={mockData}
         emptyMessage="ไม่พบบัญชีที่ค้ำประกัน"
+      isWhiteHeader={true}
       />
     </div>
   );

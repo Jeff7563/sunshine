@@ -5,7 +5,7 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import { useCtmMaritalStatus } from "@/regionAPI/ctm/ctm_marital_status/hook";
-import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from "@/regionAPI/ctm/ctm_marital_status/types";

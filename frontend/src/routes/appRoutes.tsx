@@ -67,6 +67,13 @@ import {
   StockExtrasHubPage,
   StockDashboardPage,
   ReceiveHistoryPage,
+  VehicleBalancePage,
+  VehicleMovementPage,
+  VehicleReceivePage,
+  VehicleTransferPage,
+  WarehousePage,
+  SparePartBalancePage,
+  AccessoryBalancePage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -98,6 +105,8 @@ import { SystemStatusPage, ModuleHealthPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
+import InterestRatesPage from '@/features/parameters/setup-finance/interest-rates/pages/InterestRatesPage';
+import PenaltyRatesPage from '@/features/parameters/setup-finance/penalty-rates/pages/PenaltyRatesPage';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
 import { WebSetupPage, WebSetupListPage } from '@/features/parameters/setup-web';
 
@@ -172,6 +181,7 @@ import ReturnExchangePage from '@/features/premiums/product/return/return-exchan
 import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
 import ServiceReturnPage from '@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
+import EquipmentGiftWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/pages/EquipmentGiftWithdrawalPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
@@ -201,7 +211,7 @@ import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
 import GiftStockPage from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
 import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
-import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
+import SegmentPage from '@/features/parameters/setup-product/setup-segment/pages/SegmentPage';
 import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
 import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
 import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
@@ -340,6 +350,8 @@ const AppRoutes = () => {
           <Route path="setup-finance/passbook" element={<PassBookPage />} />
           <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
           <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
+          <Route path="setup-finance/interest-rates" element={<InterestRatesPage />} />
+          <Route path="setup-finance/penalty-rates" element={<PenaltyRatesPage />} />
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
@@ -349,7 +361,7 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
-          <Route path="setup-product/transmission" element={<TransmissionPage />} />
+          <Route path="setup-product/transmission" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
@@ -403,6 +415,13 @@ const AppRoutes = () => {
           <Route path="recall" element={<RecallHQPage />} />
           <Route path="recall/history" element={<RecallHQPage />} />
           <Route path="report" element={<StockReportHubPage />} />
+          <Route path="balance" element={<VehicleBalancePage />} />
+          <Route path="movement" element={<VehicleMovementPage />} />
+          <Route path="vehicle-receive" element={<VehicleReceivePage />} />
+          <Route path="vehicle-transfer" element={<VehicleTransferPage />} />
+          <Route path="warehouse-setup" element={<WarehousePage />} />
+          <Route path="spare-part-balance" element={<SparePartBalancePage />} />
+          <Route path="accessory-balance" element={<AccessoryBalancePage />} />
           <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
           <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
           <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
@@ -581,7 +600,7 @@ const AppRoutes = () => {
           <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-          <Route path="quotation" element={<QuotationPage />} />
+          <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
           <Route path="picking-slip" element={<PickingSlipPage />} />
           <Route path="service-return" element={<ServiceReturnPage />} />
@@ -590,6 +609,7 @@ const AppRoutes = () => {
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
           <Route path="quotation" element={<PremiumsQuotationPage />} />
+          <Route path="setup/brands" element={<BrandSetupPage />} />
           <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
           <Route path="setup/product-master" element={<ProductMasterPage />} />
           <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />

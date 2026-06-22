@@ -1,5 +1,5 @@
 /**
- * หน้า "บันทึกใบเบิกสินค้าพรีเมียม / อะไหล่" (Picking Slip)
+ * หน้า "บันทึกเบิกอุปกรณ์ + ของแถม" (Picking Slip)
  * โครงหน้าอิง ProductSalesPage + LookupModal จาก components
  */
 import { useState, useEffect } from 'react';
@@ -18,6 +18,7 @@ import WithdrawalItemsTable from './components/WithdrawalItemsTable';
 import WithdrawalInquiryModal from './components/WithdrawalInquiryModal';
 import { employeeApi } from '@/features/parameters/setup-organization/employees/services/employeeApi';
 import type { EmployeeResult } from '@/features/parameters/setup-organization/employees/types';
+import { useVatConfig } from '@/regionAPI/vat';
 
 const WITHDRAWAL_RECORDS = [
     { docNo: '01PK-260400265', date: '2026-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845, status: 'สำเร็จ' },
@@ -144,6 +145,7 @@ type LookupState = {
 
 const PremiumsWithdrawalPage = () => {
     const navigate = useNavigate();
+    const { data: vatConfigs } = useVatConfig();
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [activeTab, setActiveTab] = useState<'form' | 'items'>('form');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
@@ -313,7 +315,7 @@ const PremiumsWithdrawalPage = () => {
             <StepFormLayout
                 header={
                     <StickyFormHeader
-                        title="บันทึกใบเบิกสินค้า (Picking Slip)"
+                        title="บันทึกเบิกอุปกรณ์ + ของแถม"
                         icon={TbClipboardList}
                         onBack={() => setView('list')}
                         onSave={submitWithdrawal}
@@ -336,10 +338,11 @@ const PremiumsWithdrawalPage = () => {
                 <main className="flex-1 p-6 overflow-auto">
                     {activeTab === 'form' ? (
                         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                            <div className="lg:col-span-8">
+                            <div className="lg:col-span-9">
                                 <WithdrawalForm
                                     form={form}
                                     setForm={setForm}
+                                    vatConfigs={vatConfigs}
                                     handleContractLookup={handleContractLookup}
                                     onLookupSaleType={() =>
                                         openLookup(
@@ -449,7 +452,7 @@ const PremiumsWithdrawalPage = () => {
                                     }
                                 />
                             </div>
-                            <div className="lg:col-span-4">
+                            <div className="lg:col-span-3">
                                 <WithdrawalSidebar
                                     form={form}
                                     setForm={setForm}

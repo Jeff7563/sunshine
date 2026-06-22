@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '@/features/stock/pd/stock-receive';

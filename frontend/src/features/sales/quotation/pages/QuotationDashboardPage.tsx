@@ -143,6 +143,7 @@ const QuotationDashboardPage = () => {
       <DashboardMainTable
         title="รายการใบเสนอราคา"
         subtitle="ประวัติการเสนอราคาทั้งหมด"
+        icon={TbFileText}
         loading={loading}
         error={error}
         data={pagedItems}
