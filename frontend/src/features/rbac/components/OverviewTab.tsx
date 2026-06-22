@@ -1,6 +1,5 @@
-import { AlertCircle, CheckCircle2, Search, ArrowUpRight, Clock, Monitor, Command, MoreHorizontal, User, Filter, Shield, Key, Activity } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { auditAPI, type LoginHistorySummary } from '@/regionAPI/audit/api';
+import { Clock, Monitor, Command, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
+import { useLoginHistorySummary } from '@/regionAPI/audit';
 
 interface OverviewTabProps {
   users: any[];
@@ -10,23 +9,7 @@ interface OverviewTabProps {
 }
 
 export default function OverviewTab({ users = [], roles = [], activeUsersCount = 0, rolePermissions = [] }: OverviewTabProps) {
-  const [loginHistory, setLoginHistory] = useState<LoginHistorySummary[]>([]);
-  const [loadingHistory, setLoadingHistory] = useState(true);
-
-  useEffect(() => {
-    const fetchHistory = async () => {
-      try {
-        setLoadingHistory(true);
-        const data = await auditAPI.getLoginHistorySummary();
-        setLoginHistory(data);
-      } catch (err) {
-        console.error('Failed to fetch login history', err);
-      } finally {
-        setLoadingHistory(false);
-      }
-    };
-    fetchHistory();
-  }, []);
+  const { data: loginHistory, loading: loadingHistory } = useLoginHistorySummary();
 
   // Use real data for lists
   const recentRoles = roles.slice(0, 5);

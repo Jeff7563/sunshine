@@ -1,4 +1,3 @@
-import { SectionTitle } from '@/components';
 import { useEffect, useState, useMemo } from 'react';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { Alert } from '@/utils/sweetalert';
@@ -11,6 +10,7 @@ export default function MenusTab() {
   const [loading, setLoading] = useState(false);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [iconSearch, setIconSearch] = useState('');
+  const [pickerCoords, setPickerCoords] = useState({ top: 0, left: 0 });
   
   // Edit State
   const [isEditing, setIsEditing] = useState(false);
@@ -194,16 +194,29 @@ export default function MenusTab() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowIconPicker(!showIconPicker)}
+                  onClick={(e) => {
+                    const rect = (e.currentTarget as HTMLButtonElement).getBoundingClientRect();
+                    setPickerCoords({ top: rect.bottom + 8, left: rect.left - 260 });
+                    setShowIconPicker(!showIconPicker);
+                  }}
                   className="shrink-0 flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white rounded-xl w-10 h-10 transition-colors shadow-sm"
                   title="Search Icon"
                 >
                   <Search className="w-4 h-4" />
                 </button>
               </div>
-              
+
+              {/* Click outside to close icon picker */}
               {showIconPicker && (
-                <div className="absolute z-20 top-[calc(100%+8px)] left-0 w-[300px] sm:w-[350px] bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_10px_40px_rgba(0,0,0,0.1)] rounded-xl flex flex-col h-[350px] overflow-hidden animate-in fade-in slide-in-from-top-2">
+                <div className="fixed inset-0 z-[9998]" onClick={() => { setShowIconPicker(false); setIconSearch(''); }} />
+              )}
+
+              {/* Icon Picker Popup — fixed position to escape overflow:hidden */}
+              {showIconPicker && (
+                <div
+                  className="fixed z-[9999] w-[300px] sm:w-[350px] bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_10px_40px_rgba(0,0,0,0.15)] rounded-xl flex flex-col h-[350px] overflow-hidden animate-in fade-in slide-in-from-top-2"
+                  style={{ top: pickerCoords.top, left: pickerCoords.left }}
+                >
                   <div className="p-3 border-b border-slate-100 bg-slate-50/80">
                     <div className="relative">
                       <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -236,9 +249,9 @@ export default function MenusTab() {
                                 setIconSearch('');
                               }}
                               className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-200 group ${
-                                isSelected 
-                                ? 'bg-primary-500 text-white shadow-md transform scale-110 z-10 relative' 
-                                : 'hover:bg-primary-50 text-slate-600 hover:text-primary-600 border border-transparent hover:border-primary-100'
+                                isSelected
+                                  ? 'bg-primary-500 text-white shadow-md transform scale-110 z-10 relative'
+                                  : 'hover:bg-primary-50 text-slate-600 hover:text-primary-600 border border-transparent hover:border-primary-100'
                               }`}
                               title={iconName}
                             >
