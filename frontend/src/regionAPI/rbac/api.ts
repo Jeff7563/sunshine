@@ -52,8 +52,8 @@ export const rbacAPI = {
   updateUserRoles: async (id: number, payload: RbacUpdateUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${id}/roles`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to update user roles');
   },
-  toggleUserStatus: async (id: number, isActive: boolean): Promise<unknown> => {
-    return await requestJson<unknown>(`/api/rbac/users/${id}/toggle-status`, { method: 'PUT', body: JSON.stringify({ is_active: isActive }) }, 'Failed to toggle user status');
+  toggleUserStatus: async (id: number, _isActive: boolean): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/users/${id}/toggle`, { method: 'POST' }, 'Failed to toggle user status');
   },
   addIntraUser: async (payload: any): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/users/add-intra', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to add intra user');
