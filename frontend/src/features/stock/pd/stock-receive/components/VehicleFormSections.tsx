@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { TbPlus, TbCheck, TbFolder } from 'react-icons/tb';
-import { Button, FormField, DashboardGridLayout, DashboardGridColumn } from '@/components';
+import { Button, FormField, FormSection } from '@/components';
 import { DatePicker } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '../types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
@@ -53,11 +53,7 @@ const VehicleFormSections = ({
   return (
     <div className="relative z-10">
       <div className="pt-4">
-        {/* Dashboard 3-Column Layout */}
-        <DashboardGridLayout>
-
-          {/* Column 1: สเปกและรายละเอียด (Specs) */}
-          <DashboardGridColumn title="สเปกและรายละเอียด">
+        <FormSection title="สเปกและรายละเอียด" cols={3}>
               <FormField label="ยี่ห้อรถ" required>
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
@@ -135,10 +131,9 @@ const VehicleFormSections = ({
                   <option value="750" />
                 </datalist>
               </FormField>
-          </DashboardGridColumn>
+        </FormSection>
 
-          {/* Column 2: ข้อมูลตัวรถ (Identification) & หมายเหตุ */}
-          <DashboardGridColumn title="ข้อมูลตัวรถ">
+        <FormSection title="ข้อมูลตัวรถ" cols={3} className="mt-8">
               <FormField label="เลขตัวถัง" required error={chassisStatus === 'duplicate-unsold' ? '⚠️ เลขตัวถังนี้มีอยู่ในระบบและยังไม่ได้ขาย' : undefined}>
                 <input
                   type="text"
@@ -177,32 +172,7 @@ const VehicleFormSections = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none transition-all text-sm font-normal bg-slate-50 text-slate-500 cursor-default"
                 />
               </FormField>
-
-              <FormField label="หมายเหตุรายละเอียดเพิ่มเติม">
-                <textarea
-                  rows={3}
-                  value={vehicleForm.remark}
-                  onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all resize-none h-20"
-                  placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับตัวรถ..."
-                />
-              </FormField>
-          </DashboardGridColumn>
-
-          {/* Column 3: สถานะรถและราคา (Finance & Logistics) */}
-          <DashboardGridColumn title="สถานะรถและราคา" titleColor="text-primary-700">
-              <FormField label="คลังหลัก">
-                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                  <input
-                    type="text" readOnly value={vehicleForm.location} placeholder="เลือกคลังหลัก..." onClick={onOpenStorageModal}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
-                  />
-                  <button type="button" onClick={onOpenStorageModal} className="w-10 bg-primary-600 text-white flex items-center justify-center shrink-0 hover:bg-primary-700">
-                    <TbFolder size={16} />
-                  </button>
-                </div>
-              </FormField>
-
+              
               <FormField label="เลขไมล์">
                 <input
                   type="text" inputMode="numeric"
@@ -213,13 +183,31 @@ const VehicleFormSections = ({
                 />
               </FormField>
 
-              <FormField label="วันสิ้นสุดภาษี">
-                <DatePicker
-                  value={vehicleForm.Tax_Expire_Dat || ''}
-                  onChange={(val: string) => setVehicleForm((p) => ({ ...p, Tax_Expire_Dat: val }))}
-                  disabled={true}
+              <FormField label="หมายเหตุรายละเอียดเพิ่มเติม" colSpan={2}>
+                <textarea
+                  rows={2}
+                  value={vehicleForm.remark}
+                  onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all resize-none h-[42px]"
+                  placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับตัวรถ..."
                 />
               </FormField>
+        </FormSection>
+
+        <FormSection title="สถานะรถและราคา" cols={3} className="mt-8">
+              <FormField label="สถานที่เก็บรถ">
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+                  <input
+                    type="text" readOnly value={vehicleForm.location} placeholder="เลือกสถานที่เก็บ..." onClick={onOpenStorageModal}
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
+                  />
+                  <button type="button" onClick={onOpenStorageModal} className="w-10 bg-primary-600 text-white flex items-center justify-center shrink-0 hover:bg-primary-700">
+                    <TbFolder size={16} />
+                  </button>
+                </div>
+              </FormField>
+
+
 
               <FormField label="ประเภทที่มาของสินค้า">
                 <select
@@ -250,10 +238,11 @@ const VehicleFormSections = ({
                 </div>
               </FormField>
 
+
+              
               {condition === 'รถมือสอง' && (
-                <div className="space-y-3 mt-4 p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                  <BodyText as="span" className="text-[11px] font-medium text-indigo-700 uppercase tracking-widest block mb-1">การประเมินสภาพ (Grade)</BodyText>
-                  <div className="grid grid-cols-2 gap-3">
+                <FormField label="การประเมินสภาพ (Grade)" colSpan={2}>
+                  <div className="grid grid-cols-2 gap-3 p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
                     <FormField label="สภาพรับเข้า (IN)">
                       <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:border-indigo-500 outline-none bg-white font-normal transition-all cursor-pointer appearance-none">
                         <option value="">-</option>
@@ -273,54 +262,9 @@ const VehicleFormSections = ({
                       </select>
                     </FormField>
                   </div>
-                </div>
+                </FormField>
               )}
-
-              <div className="pt-2">
-                <div className="h-px w-full bg-slate-100 mb-2"></div>
-              </div>
-
-              <FormField label="เลขที่ใบกำกับภาษี">
-                <input
-                  type="text"
-                  value={vehicleForm.tax_invoice_no || ''}
-                  onChange={(e) => setVehicleForm(p => ({ ...p, tax_invoice_no: e.target.value.replace(/[\/-]/g, '') }))}
-                  placeholder="เลขที่ใบกำกับภาษี..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white"
-                />
-              </FormField>
-
-              <FormField label="วันที่ใบกำกับภาษี">
-                <DatePicker
-                  value={vehicleForm.tax_invoice_date || ''}
-                  onChange={(val: string) => setVehicleForm((p) => ({ ...p, tax_invoice_date: val }))}
-                  yearMode="ce"
-                  displayFormat="DD/MM/YYYY"
-                />
-              </FormField>
-
-              <FormField label="ผู้ออกใบกำกับภาษี">
-                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                  <input
-                    type="text"
-                    readOnly
-                    value={vehicleForm.invoice_issuer_name || ''}
-                    placeholder="เลือกผู้ออกใบกำกับภาษี..."
-                    onClick={onOpenInvoiceIssuerModal}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
-                  />
-                  <button
-                    type="button"
-                    onClick={onOpenInvoiceIssuerModal}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                  >
-                    <TbFolder size={16} />
-                  </button>
-                </div>
-              </FormField>
-
-          </DashboardGridColumn>
-        </DashboardGridLayout>
+        </FormSection>
 
         <div className="mt-8 pt-4 z-10 border-t border-slate-200 flex items-center justify-end gap-4 shrink-0 w-full">
           {editingVehicleId && (

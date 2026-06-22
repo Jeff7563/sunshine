@@ -425,37 +425,64 @@ const StockReceivePage = () => {
               พบรถทั้งหมด <strong>{previewImportData.items.length}</strong> คัน จากไฟล์ {previewImportData.fileInfo.fileName}
             </div>
             
-            <div className="overflow-x-auto border border-zinc-200 rounded-lg max-h-[500px]">
-              <table className="w-full text-sm text-left">
-                <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase sticky top-0 z-10">
-                  <tr>
-                    <th className="px-4 py-3">#</th>
-                    <th className="px-4 py-3">เลขตัวถัง</th>
-                    <th className="px-4 py-3">เลขเครื่อง</th>
-                    <th className="px-4 py-3">ยี่ห้อ/รุ่น</th>
-                    <th className="px-4 py-3">สี</th>
-                    <th className="px-4 py-3">สถานะตรวจพบ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200 bg-white">
-                  {previewImportData.items.map((item, idx) => (
-                    <tr key={idx} className={item.importError ? "bg-red-50" : "hover:bg-zinc-50"}>
-                      <td className="px-4 py-3">{idx + 1}</td>
-                      <td className="px-4 py-3 font-medium">{item.chassis_no || '-'}</td>
-                      <td className="px-4 py-3">{item.engine_no || '-'}</td>
-                      <td className="px-4 py-3">{item.brand} {item.model_desc}</td>
-                      <td className="px-4 py-3">{item.color}</td>
-                      <td className="px-4 py-3">
-                        {item.importError ? (
-                          <span className="text-red-600 font-medium">❌ {item.importError}</span>
-                        ) : (
-                          <span className="text-green-600 font-medium">✅ พร้อมนำเข้า</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-2">
+              {Object.entries(
+                previewImportData.items.reduce((acc, item) => {
+                  const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขใบกำกับ';
+                  if (!acc[key]) acc[key] = [];
+                  acc[key].push(item);
+                  return acc;
+                }, {} as Record<string, typeof previewImportData.items>)
+              ).map(([invoiceNo, items]) => (
+                <details key={invoiceNo} className="group border border-zinc-200 rounded-xl bg-white overflow-hidden" open>
+                  <summary className="px-5 py-3.5 bg-zinc-50 flex items-center justify-between cursor-pointer hover:bg-zinc-100 transition-colors select-none outline-none">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <TbReceiptTax size={18} />
+                      </div>
+                      <div>
+                        <div className="text-sm font-bold text-zinc-800">เลขใบกำกับ: {invoiceNo}</div>
+                        <div className="text-xs text-zinc-500 mt-0.5">จำนวนรถ: {items.length} คัน</div>
+                      </div>
+                    </div>
+                    <div className="text-zinc-400 group-open:rotate-180 transition-transform">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </summary>
+                  <div className="border-t border-zinc-200 overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase">
+                        <tr>
+                          <th className="px-4 py-3">#</th>
+                          <th className="px-4 py-3">เลขตัวถัง</th>
+                          <th className="px-4 py-3">เลขเครื่อง</th>
+                          <th className="px-4 py-3">ยี่ห้อ/รุ่น</th>
+                          <th className="px-4 py-3">สี</th>
+                          <th className="px-4 py-3">สถานะตรวจพบ</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200">
+                        {items.map((item, idx) => (
+                          <tr key={idx} className={item.importError ? "bg-red-50" : "hover:bg-zinc-50"}>
+                            <td className="px-4 py-3">{idx + 1}</td>
+                            <td className="px-4 py-3 font-medium">{item.chassis_no || '-'}</td>
+                            <td className="px-4 py-3">{item.engine_no || '-'}</td>
+                            <td className="px-4 py-3">{item.brand} {item.model_desc} {item.sub_model}</td>
+                            <td className="px-4 py-3">{item.color}</td>
+                            <td className="px-4 py-3">
+                              {item.importError ? (
+                                <span className="text-red-600 font-medium">❌ {item.importError}</span>
+                              ) : (
+                                <span className="text-green-600 font-medium">✅ พร้อมนำเข้า</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              ))}
             </div>
 
             <div className="flex justify-end gap-3 mt-4">
