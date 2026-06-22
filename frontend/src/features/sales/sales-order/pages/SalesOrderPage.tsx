@@ -7,7 +7,7 @@ import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbPlus, TbX } from 'react-icons/tb';

@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronDown, TbLayoutGrid, TbLogout, TbMenu2, TbX } from 'react-icons/tb';
-import { useModule } from '../../hooks/useModule';
+import { useModule } from '@/regionAPI/hooks/useModule';
 
 interface NavbarProps {
     account: any;

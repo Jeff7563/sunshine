@@ -2,7 +2,7 @@ import React from 'react';
 import { TbReceiptRefund, TbFileDescription, TbCashBanknote, TbPhoto, TbPlus, TbX } from 'react-icons/tb';
 import { BookingRefundForm } from '../components/BookingRefundForm';
 import { useBookingRefundForm } from '../hooks/useBookingRefundForm';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 

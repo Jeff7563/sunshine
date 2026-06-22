@@ -1,4 +1,4 @@
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { TbClipboardCheck, TbPlus, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';

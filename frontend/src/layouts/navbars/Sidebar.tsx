@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
 import * as LucideIcons from 'lucide-react';
-import { useModule } from '../../hooks/useModule';
+import { useModule } from '@/regionAPI/hooks/useModule';
 import { healthAPI } from '../../regionAPI/health';
 
 interface SidebarProps {
