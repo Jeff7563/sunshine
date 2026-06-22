@@ -14,72 +14,18 @@ import { useWarehouseSetup } from "../hooks/useWarehouseSetup";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 
 const WarehousePage: React.FC = () => {
-  const {
-    warehouses,
-    loading,
-    formData,
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    isFormOpen,
-    setIsFormOpen,
-    updateField,
-    handleEdit,
-    handleSubmit,
-    handleDelete,
-    resetForm,
-    refetch
-  } = useWarehouseSetup();
-
   const columns: ColumnDefinition<any>[] = [
-    {
-      header: "รหัสคลัง",
-      key: "warehouse_code",
-      width: "15%",
-    },
-    {
-      header: "ชื่อคลังสินค้า",
-      key: "warehouse_name",
-    },
-    {
-      header: "ประเภท",
-      key: "warehouse_type",
-      render: (item) => (
-        <span className="px-2 py-1 rounded-md bg-slate-100 text-xs font-bold">
-          {item.warehouse_type}
-        </span>
-      )
-    },
-    {
-        header: "รหัสสาขา",
-        key: "branch_code",
-    },
-    {
-      header: "สถานะ",
-      align: "center",
-      width: "10%",
-      render: (item) => (
-        <span className={item.is_active ? "text-green-600" : "text-red-600"}>
-          {item.is_active ? "เปิดใช้งาน" : "ปิดใช้งาน"}
-        </span>
-      ),
-    },
-    {
-      header: "จัดการ",
-      align: "center",
-      width: "120px",
-      render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
-      ),
-    },
+    { header: "รหัสคลัง", key: "warehouse_code", width: "12%" },
+    { header: "ชื่อคลังสินค้า", key: "warehouse_name" },
+    { header: "สาขา", key: "branch_name" },
+    { header: "ที่อยู่", key: "address" },
+    { header: "ประเภท", key: "type", align: "center" },
+    { header: "สถานะ", key: "is_active", align: "center" },
   ];
 
   return (
     <div className="space-y-6 p-4">
-      <SetupPageHeader
+      <DashboardMainTable
         title="จัดการคลังสินค้า"
         subtitle="ตั้งค่าและบริหารจัดการคลังสินค้าในระบบ"
         icon={FaWarehouse}
@@ -152,33 +98,9 @@ const WarehousePage: React.FC = () => {
       <DashboardMainTable
         title="รายการคลังสินค้าทั้งหมด"
         columns={columns}
-        data={warehouses}
-        loading={loading}
-        headerActions={
-          <div className="flex gap-2">
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส หรือ ชื่อคลัง..."
-            />
-            <button
-              onClick={refetch}
-              className="p-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all shadow-sm"
-              title="รีเฟรชข้อมูล"
-            >
-              <FaRotate className={loading ? "animate-spin" : ""} />
-            </button>
-            {!isFormOpen && editingId === null && (
-              <button
-                onClick={() => setIsFormOpen(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-bold transition-all shadow-lg shadow-primary-200/50"
-              >
-                <FaPlus />
-                เพิ่มคลังสินค้า
-              </button>
-            )}
-          </div>
-        }
+        data={[]}
+        loading={false}
+        emptyMessage="ยังไม่มีข้อมูลคลังสินค้า"
       />
     </div>
   );

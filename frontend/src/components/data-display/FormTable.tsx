@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from './Typography';
 import React from 'react';
 import { IconType } from 'react-icons';
 

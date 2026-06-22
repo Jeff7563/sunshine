@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from '../../data-display/Typography';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck, TbAlertTriangle } from 'react-icons/tb';

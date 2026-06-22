@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from '../data-display/Typography';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { TbUser, TbX, TbPhoto } from 'react-icons/tb';
