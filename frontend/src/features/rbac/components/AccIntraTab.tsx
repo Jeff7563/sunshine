@@ -73,19 +73,20 @@ const AccIntraTab: React.FC = () => {
                 <th className="px-4 py-3 font-bold tracking-wider text-center">Department ID</th>
                 <th className="px-4 py-3 font-bold tracking-wider text-center">Branch ID</th>
                 <th className="px-4 py-3 font-bold tracking-wider text-center">Status</th>
+                <th className="px-4 py-3 font-bold tracking-wider text-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center">
+                  <td colSpan={7} className="px-4 py-12 text-center">
                     <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mx-auto mb-3" />
                     <p className="text-slate-500 font-medium text-sm">กำลังเชื่อมต่อและดึงข้อมูลจากตาราง account...</p>
                   </td>
                 </tr>
               ) : users.length === 0 && !errorMsg ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400 font-medium">ไม่พบข้อมูลผู้ใช้งานในตาราง Account</td>
+                  <td colSpan={7} className="px-4 py-8 text-center text-slate-400 font-medium">ไม่พบข้อมูลผู้ใช้งานในตาราง Account</td>
                 </tr>
               ) : (
                 users.map((user, idx) => (
@@ -101,6 +102,32 @@ const AccIntraTab: React.FC = () => {
                       }`}>
                         {user.is_active ? 'Active' : 'Inactive'}
                       </span>
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      <button
+                        onClick={async () => {
+                          try {
+                            // Call the new frontend API for adding intra user
+                            const { rbacAPI } = await import('@/regionAPI/rbac/api');
+                            await rbacAPI.addIntraUser({
+                              username: user.username,
+                              first_name: user.first_name,
+                              last_name: user.last_name,
+                              dep_id: user.dep_id,
+                              branch_id: user.branch_id,
+                              department_name: user.department_name,
+                              branch_name: user.branch_name,
+                            });
+                            toast.success(`เพิ่มผู้ใช้ ${user.username} เข้าสู่ระบบหลักเรียบร้อยแล้ว`);
+                          } catch (error: any) {
+                            console.error(error);
+                            toast.error(`ไม่สามารถเพิ่มผู้ใช้ได้: ${error.message || 'Unknown error'}`);
+                          }
+                        }}
+                        className="px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-xs font-bold transition-colors"
+                      >
+                        เพิ่มเข้าสู่ระบบ
+                      </button>
                     </td>
                   </tr>
                 ))

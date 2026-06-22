@@ -12,6 +12,7 @@ interface UsersTabProps {
   setSelectedUser: (user: any | null) => void;
   handleSaveUserRoles: (userId: number, roleCodes: string[]) => void;
   handleSaveUserCompanies?: (userId: number, companyIds: number[]) => void;
+  handleToggleUserStatus?: (userId: number, isActive: boolean) => void;
   matrixData?: any;
 }
 
@@ -23,6 +24,7 @@ export default function UsersTab({
   setSelectedUser,
   handleSaveUserRoles,
   handleSaveUserCompanies,
+  handleToggleUserStatus,
   matrixData,
 }: UsersTabProps) {
   const [editedRoles, setEditedRoles] = useState<string[]>([]);
@@ -62,17 +64,19 @@ export default function UsersTab({
               {users.map((u: any) => {
                 const isSelected = selectedUser?.user_id === u.user_id;
                 return (
-                  <button
+                  <div
                     key={u.user_id}
-                    onClick={() => setSelectedUser(u)}
-                    className={`text-left p-3 rounded-xl transition-all duration-300 border ${
+                    className={`flex items-center justify-between p-3 rounded-xl transition-all duration-300 border ${
                       isSelected 
                       ? 'bg-primary-50 border-primary-500 shadow-[0_2px_10px_rgba(249,115,22,0.15)]' 
                       : 'bg-white border-slate-100 hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
+                    <button
+                      onClick={() => setSelectedUser(u)}
+                      className="flex-1 flex items-center gap-3 text-left min-w-0"
+                    >
+                      <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
                         isSelected ? 'bg-primary-500 text-white shadow-[0_0_10px_rgba(249,115,22,0.4)]' : 'bg-slate-100 text-slate-500'
                       }`}>
                         {u.username.substring(0, 2).toUpperCase()}
@@ -81,9 +85,21 @@ export default function UsersTab({
                         <p className={`text-sm font-bold truncate transition-colors ${isSelected ? 'text-primary-800' : 'text-slate-700'}`}>{u.username}</p>
                         <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{u.department} • {u.branch}</p>
                       </div>
-                      <div className={`w-2 h-2 rounded-full ${u.is_active ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-red-400'}`}></div>
+                    </button>
+                    <div className="shrink-0 flex items-center ml-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (handleToggleUserStatus) {
+                            handleToggleUserStatus(u.user_id, !u.is_active);
+                          }
+                        }}
+                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${u.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                      >
+                        <span aria-hidden="true" className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${u.is_active ? 'translate-x-2' : '-translate-x-2'}`} />
+                      </button>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>

@@ -221,7 +221,17 @@ const Page = () => {
       });
   };
 
-
+  const handleToggleUserStatus = (userId: number, isActive: boolean) => {
+    void rbacAPI.toggleUserStatus(userId, isActive)
+      .then(async () => {
+        await fetchUsers();
+        toast.success(`อัปเดตสถานะผู้ใช้งานสำเร็จ`);
+      })
+      .catch((error: any) => {
+        console.error("handleToggleUserStatus error:", error);
+        Alert.error('เปลี่ยนสถานะไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถเปิด/ปิดสถานะผู้ใช้งานได้'));
+      });
+  };
 
   const handleMatrixUpdate = () => {
     void fetchMatrix();
@@ -317,15 +327,16 @@ const Page = () => {
 
               {activeTab === 'users' && (
                 <UsersTab
-                  users={users}
-                  roles={roles}
-                  companies={companies}
-                  selectedUser={selectedUser}
-                  setSelectedUser={setSelectedUser}
-                  handleSaveUserRoles={handleSaveUserRoles}
-                  handleSaveUserCompanies={handleSaveUserCompanies}
-                  matrixData={matrixData}
-                />
+                users={users}
+                roles={roles}
+                companies={companies}
+                selectedUser={selectedUser}
+                setSelectedUser={setSelectedUser}
+                handleSaveUserRoles={handleSaveUserRoles}
+                handleSaveUserCompanies={handleSaveUserCompanies}
+                handleToggleUserStatus={handleToggleUserStatus}
+                matrixData={{ role_permissions: rolePermissions, actions, resources }}
+              />
               )}
 
               {activeTab === 'intra-sync' && (
