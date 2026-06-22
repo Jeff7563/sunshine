@@ -20,7 +20,7 @@ import type {
 import type { ColumnDefinition  } from '@/components';
 import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
@@ -368,7 +368,7 @@ const ReturnedCheckReasonPage = () => {
           </div>
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

@@ -4,9 +4,9 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { InlineCreateSelect } from "@/components/forms";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -539,7 +539,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

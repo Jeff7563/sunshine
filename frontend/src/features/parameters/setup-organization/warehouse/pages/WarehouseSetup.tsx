@@ -12,12 +12,12 @@ import type { ColumnDefinition  } from '@/components';
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 import type { WarehouseItem, WarehouseFormData } from "../types";
 import type { OgBranchRecord as BranchItem } from "@/regionAPI";
-import type { OgSetupCompanyRecord as CompanyItem } from "@/regionAPI";
+import type { OgMainCompanyRecord as CompanyItem } from "@/regionAPI";
 import { useOgBranch } from "@/regionAPI";
 import {
   MOCK_WAREHOUSES,
@@ -244,7 +244,7 @@ const WarehouseSetup = () => {
             onChange={(v: boolean) => updateField("is_active", v)}
           />
         </div>
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

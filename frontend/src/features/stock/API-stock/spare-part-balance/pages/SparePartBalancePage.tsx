@@ -1,6 +1,9 @@
 import React from "react";
 import { TbTool } from "react-icons/tb";
 import { DashboardMainTable } from "@/components";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import { useSparePartBalance } from "../hooks/useSparePartBalance";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 
 const SparePartBalancePage: React.FC = () => {

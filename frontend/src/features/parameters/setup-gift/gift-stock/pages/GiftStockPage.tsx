@@ -7,7 +7,7 @@ import type { ColumnDefinition } from '@/components';
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
-import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
 import SearchFilter from '@/components/forms/SearchBar';
 import SegmentedControl from '@/components/forms/SegmentedControl';
@@ -169,7 +169,7 @@ const GiftStockPage = () => {
           <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
         </div>
 
-        <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
+        <NotifySave editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<any>

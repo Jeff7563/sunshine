@@ -270,7 +270,7 @@ export default function UsersTab({
               <div className="grid grid-flow-col grid-rows-6 auto-cols-[minmax(240px,1fr)] gap-1.5 max-h-[52vh] overflow-auto pr-1">
                 {companies.map((c) => {
                   const selectedCompanies = Array.isArray(companyUser?.company_ids) ? companyUser.company_ids : [];
-                  const cId = c.OgSetupCompanyId || c.company_id || c.id;
+                  const cId = c.OgMainCompanyId || c.company_id || c.id;
                   const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
                   const isAssigned = selectedCompanies.includes(cId);
                   return (

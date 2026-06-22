@@ -21,7 +21,7 @@ import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 
 const getPaymentCodeDisplay = (code: string): string => {
   if (!code) return "";
@@ -482,7 +482,7 @@ const PaymentTypeSetup = () => {
           </div>
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

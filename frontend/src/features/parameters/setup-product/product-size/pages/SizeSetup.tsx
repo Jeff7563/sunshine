@@ -2,13 +2,13 @@ import { FaRulerCombined } from "react-icons/fa6";
 import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import NotifySave from "@/components/notifysave/NotifySave";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
 import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from "@/regionAPI/pd/pd_product_size/types";
@@ -239,7 +239,7 @@ const SizeSetup = ({ hideTable = false, hideForm = false }: SizeSetupProps) => {
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

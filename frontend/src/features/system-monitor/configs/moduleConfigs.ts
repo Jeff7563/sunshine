@@ -507,8 +507,8 @@ export const MODULE_CONFIGS: AppModule[] = [
                   },
                   {
                         method: 'GET',
-                        url: "/api/og-setup-company",
-                        description: "ดึงข้อมูล og-setup-company"
+                        url: "/api/og-main-company",
+                        description: "ดึงข้อมูล og-main-company"
                   },
                   {
                         method: 'GET',

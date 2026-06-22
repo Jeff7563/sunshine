@@ -80,7 +80,7 @@ export interface RbacAssignRolePermissionsRequest {
 
 export interface RbacAssignMenuPermissionsRequest {
   menu_id: number;
-  permission_ids: number[];
+  role_ids: number[];
 }
 
 export interface RbacAssignUserRolesRequest {
@@ -112,4 +112,5 @@ export interface RbacUser {
   role_names?: string | null;
   role_ids?: number[] | null;
   company_ids?: number[] | null;
+  company_name?: string | null;
 }

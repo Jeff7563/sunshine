@@ -2,14 +2,14 @@ import { FaCar } from "react-icons/fa6";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import FormInput from "../../../shared/components/FormInput";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import FormInput from "@/features/parameters/shared/components/FormInput";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductTransmission } from "@/regionAPI/pd/pd_product_setup_transmission/hook";
+import { usePdProductTransmission } from "@/regionAPI/pd/pd_product_setup_segment/hook";
 import { useState, useMemo, useEffect } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import { filterItems } from "../../../shared/utils/filterUtils";
@@ -223,7 +223,7 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
             </div>
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

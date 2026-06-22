@@ -11,7 +11,7 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useBkPassbook } from "@/regionAPI/bk";
@@ -409,7 +409,7 @@ const PassBookPage = () => {
           </div>
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

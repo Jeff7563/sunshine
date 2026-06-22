@@ -13,7 +13,7 @@ import FormInput from "../../../shared/components/FormInput";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import RHFSetupFormActions from "@/features/parameters/setup-product/shared/components/RHFSetupFormActions";
+import RHFNotifySave from "@/components/notifysave/RHFNotifySave";
 import { useVendorCompany, useCompanySetup } from "@/regionAPI";
 import { useBkBankCompany, useBkBankPaymentType } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
@@ -23,7 +23,7 @@ import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
-import type { OgSetupCompanyRecord } from "@/regionAPI/og/og_setup_company/types";
+import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
 import { vendorCompanySchema } from "../../../../../utils/validation";
 
@@ -272,7 +272,7 @@ const VendorPage = () => {
   };
 
   // Lookup handlers
-  const handleCompanySelect = (company: OgSetupCompanyRecord) => {
+  const handleCompanySelect = (company: OgMainCompanyRecord) => {
     setFormData({
       ...formData,
       vendor_name: company.company_name || "",
@@ -705,7 +705,7 @@ const VendorPage = () => {
             />
           </div>
 
-          <RHFSetupFormActions
+          <RHFNotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={rhfSubmit((data: any) => onValidSubmit(data as VendorCompanyFormData))}

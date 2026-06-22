@@ -1,6 +1,9 @@
 import React from "react";
 import { TbCar } from "react-icons/tb";
 import { DashboardMainTable } from "@/components";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import { useVehicleBalance } from "../hooks/useVehicleBalance";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 
 const VehicleBalancePage: React.FC = () => {

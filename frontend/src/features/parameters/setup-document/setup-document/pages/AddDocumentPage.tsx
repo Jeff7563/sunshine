@@ -11,7 +11,7 @@ import type { ColumnDefinition } from "../../../../../components";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../../../components/forms/SearchBar";
 import type {
@@ -259,7 +259,7 @@ const DocumentCategoryForm = () => {
           />
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
@@ -499,7 +499,7 @@ const DocumentForm = () => {
           />
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

@@ -1,0 +1,22 @@
+// RegionAPI: Types
+// File: sl\sl_penalty_rates\types.ts
+
+export interface SlPenaltyRateRecord {
+  id: number;
+  rate_value: number;
+  effective_start_date: string;
+  effective_end_date?: string | null;
+  is_active: boolean;
+  company_id?: number | null;
+  created_at?: string;
+  updated_at?: string;
+  created_by?: string | null;
+  updated_by?: string | null;
+}
+
+export interface SlPenaltyRateUpsertPayload {
+  rate_value: number;
+  effective_start_date: string;
+  effective_end_date?: string | null;
+  is_active: boolean;
+}

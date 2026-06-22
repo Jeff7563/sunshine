@@ -8,7 +8,7 @@ import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import { useSlTypesSell } from "@/regionAPI/sl/sl_types_sell";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SalesTypeItem, SalesTypeFormData } from "../types";
@@ -209,7 +209,7 @@ const SalesTypePage = () => {
             />
           </div>
 
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={handleCancelForm}
             onSubmit={handleSubmit}

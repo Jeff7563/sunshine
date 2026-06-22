@@ -8,7 +8,7 @@ import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/u
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { DocumentStatusItem, DocumentStatusFormData, DocumentItemType } from "../types";
@@ -228,7 +228,7 @@ const DocumentStatusPage = () => {
           </div>
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

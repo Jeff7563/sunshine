@@ -1,7 +1,11 @@
-import React from "react";
-import { TbPackageImport } from "react-icons/tb";
-import { DashboardMainTable } from "@/components";
-import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
+import React, { useState, useMemo } from "react";
+import { FaTruckMoving, FaPlus, FaTrash, FaFloppyDisk } from "react-icons/fa6";
+import { FormSection } from "@/components/forms";
+import { FormInput } from "@/features/stock/components/FormElements";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useVehicleReceive } from "../hooks/useVehicleReceive";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
 
 const VehicleReceivePage: React.FC = () => {
   const columns: ColumnDefinition<any>[] = [

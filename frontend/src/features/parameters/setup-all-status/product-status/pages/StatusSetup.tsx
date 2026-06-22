@@ -6,7 +6,7 @@ import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { StatusItem, StatusFormData } from "../types";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
@@ -188,7 +188,7 @@ const StatusSetup = () => {
           </div>
         </div>
 
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}

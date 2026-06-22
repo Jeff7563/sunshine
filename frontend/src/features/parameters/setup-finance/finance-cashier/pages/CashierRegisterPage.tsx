@@ -9,7 +9,7 @@ import { DashboardMainTable } from '@/components';
 import { LookupInput } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
-import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
 import SetupAddButton from '../../../shared/components/SetupAddButton';
@@ -161,7 +161,7 @@ const CashierRegisterPage = () => {
             value={!!formData.is_active}
             onChange={(v) => updateField("is_active", v)}
           />
-          <SetupFormActions
+          <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}

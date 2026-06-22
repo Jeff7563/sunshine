@@ -104,6 +104,10 @@ export const rbacAPI = {
     const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/menus', { method: 'GET' }, 'Failed to fetch menus');
     return unwrapRows(res);
   },
+  getMyMenus: async (): Promise<unknown[]> => {
+    const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/my-menus', { method: 'GET' }, 'Failed to fetch my menus');
+    return unwrapRows(res);
+  },
   createMenu: async (payload: Record<string, unknown>): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/menus', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create menu');
   },

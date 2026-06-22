@@ -7,7 +7,7 @@ import IsActive from "../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import { useSetupCrud } from "../../setup-product/shared/hooks/useSetupCrud";
-import SetupFormActions from "../../setup-product/shared/components/SetupFormActions";
+import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../shared/components/ActionButtons";
 import type { RejectionReasonItem, RejectionReasonFormData } from "../types";
 import { INITIAL_REJECTION_REASON_FORM } from "../../../../mocks";
@@ -192,7 +192,7 @@ const RejectionReasonPage = () => {
             onChange={(v) => updateField("is_active", v)}
           />
         </div>
-        <SetupFormActions
+        <NotifySave
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={onSave}
