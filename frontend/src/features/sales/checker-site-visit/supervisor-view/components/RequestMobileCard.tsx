@@ -40,7 +40,7 @@ export const RequestMobileCard = ({ item, onSelect }: RequestMobileCardProps) =>
         {item.phone}
       </BodyText>
       <BodyText as="span" className="text-xs font-medium text-emerald-600">
-        ฿{item.requestAmount.toLocaleString()}
+        ฿{item.DownPayment.toLocaleString()}
       </BodyText>
       <BodyText as="span" className="text-xs text-gray-400 truncate">{item.branch}</BodyText>
     </div>
