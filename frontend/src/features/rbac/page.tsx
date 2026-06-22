@@ -7,6 +7,7 @@ import MatrixTab from './components/MatrixTab';
 import MenusTab from './components/MenusTab';
 import ActionsTab from './components/ActionsTab';
 import AccIntraTab from './components/AccIntraTab';
+import { CompaniesTab } from './components/CompaniesTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -126,7 +127,7 @@ const Page = () => {
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og-setup-company');
+      const res = await api.get('/api/og_main_company');
       setCompanies(unwrapData<any[]>(res, []));
     } catch (error: any) {
       console.error("fetchCompanies error:", error);
@@ -341,6 +342,10 @@ const Page = () => {
 
               {activeTab === 'intra-sync' && (
                 <AccIntraTab />
+              )}
+
+              {activeTab === 'companies' && (
+                <CompaniesTab />
               )}
 
               {activeTab === 'roles' && (
