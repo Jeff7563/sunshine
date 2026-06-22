@@ -43,15 +43,7 @@ const CreditNoteList: React.FC<CreditNoteListProps> = ({
                     />
                 </div>
 
-                {/* Summary Cards */}
                 <div className="w-full max-w-full space-y-8">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                        <SummaryCard label="ใบลดหนี้ทั้งหมด" value={records.length.toString()} unit="รายการ" icon={TbFileText} color="blue" />
-                        <SummaryCard label="ยอดคืนรวม" value="฿0" unit="บาท" icon={TbTruckReturn} color="orange" />
-                        <SummaryCard label="รอดำเนินการ" value="0" unit="รายการ" icon={TbFileText} color="amber" />
-                        <SummaryCard label="อนุมัติแล้ว" value="0" unit="รายการ" icon={TbFileText} color="emerald" />
-                    </div>
-
                     <DashboardMainTable
                         containerClassName="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm w-full overflow-hidden"
                         title="รายการใบลดหนี้ล่าสุด"

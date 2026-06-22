@@ -11,14 +11,17 @@
 import { useState, useCallback } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus } from 'react-icons/tb';
+import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus, TbSearch } from 'react-icons/tb';
 import { PageTitle, StickyFormHeader, StepFormLayout } from '@/components';
 import { BodyText } from '@/components/data-display/Typography';
+import { usePresence } from '../hooks/usePresence';
+import ActiveUserPresence from './ActiveUserPresence';
 
 // Sub-components
 import ReceiveList from './ReceiveList';
 import ReceiveForm from './ReceiveForm';
 import ProductMasterList from '@/features/parameters/setup-gift/product-master-list';
+import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import {
     ReceiveInquiryModal,
     SupplierModal,
@@ -48,6 +51,10 @@ import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
 import { useVatConfig } from '@/regionAPI/vat';
 
 const PremiumsReceivePage = () => {
+    // Presence System — real-time active user tracking
+    const currentUser = (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+    const { users: presenceUsers, myStatus, setMyStatus, myId } = usePresence(currentUser, 'premiums-receive');
+
     // API Data
     const { items: apiBranches } = useSetupBranch();
     const { data: apiEmployees } = useEmployee();
@@ -73,6 +80,7 @@ const PremiumsReceivePage = () => {
     const [showPOModal, setShowPOModal] = useState(false);
     const [showProductTypeModal, setShowProductTypeModal] = useState(false);
     const [showProductMasterModal, setShowProductMasterModal] = useState(false);
+    const [showVendorSetupModal, setShowVendorSetupModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');
@@ -207,6 +215,7 @@ const PremiumsReceivePage = () => {
     };
 
     const submitReceive = () => {
+        setMyStatus('saving');
         const requiredFields = [
             { key: 'branch', label: 'สาขาที่รับสินค้า' },
             { key: 'poNo', label: 'เลขที่ P/O' },
@@ -222,6 +231,7 @@ const PremiumsReceivePage = () => {
             .map((field) => field.label);
 
         if (missingFields.length > 0) {
+            setMyStatus('editing');
             setReceiveTab('receive');
             void Swal.fire({
                 title: 'กรอกข้อมูลไม่ครบ',
@@ -234,6 +244,7 @@ const PremiumsReceivePage = () => {
         }
 
         if (items.length === 0) {
+            setMyStatus('editing');
             void Swal.fire('คำเตือน', 'กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการ', 'warning');
             return;
         }
@@ -243,6 +254,7 @@ const PremiumsReceivePage = () => {
 
     const handleConfirmSubmit = () => {
         setShowReviewModal(false);
+        setMyStatus('approving');
         // Business logic to save the data...
         if (editingId) {
             setRecords(records.map(r => r.id === editingId ? {
@@ -256,7 +268,7 @@ const PremiumsReceivePage = () => {
                 updatedBy: 'SP137 (แอดมิน)',
                 updatedAt: new Date().toLocaleString('th-TH')
             } : r));
-            void Swal.fire('สำเร็จ', 'แก้ไขรายการเรียบร้อยแล้ว', 'success');
+            void Swal.fire('สำเร็จ', 'แก้ไขรายการเรียบร้อยแล้ว', 'success').then(() => setMyStatus('viewing'));
         } else {
             const newRecord = {
                 id: Date.now(),
@@ -271,7 +283,7 @@ const PremiumsReceivePage = () => {
                 recordedAt: new Date().toLocaleString('th-TH')
             };
             setRecords([newRecord, ...records]);
-            void Swal.fire('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว', 'success');
+            void Swal.fire('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว', 'success').then(() => setMyStatus('viewing'));
         }
         setView('list');
         setEditingId(null);
@@ -333,7 +345,7 @@ const PremiumsReceivePage = () => {
 
     // --- Render Component ---
     const stepItems = [
-        { id: 'receive', title: 'บันทึกข้อมูลเอกสารรับสินค้า', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: receiveTab === 'receive', onClick: () => setReceiveTab('receive') },
+        { id: 'receive', title: 'บันทึกรับสินค้าเข้าสต็อกปกติ', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: receiveTab === 'receive', onClick: () => setReceiveTab('receive') },
         { id: 'items', title: 'รายการสินค้า', subtitle: `${items.length} รายการ`, isActive: receiveTab === 'items', onClick: () => setReceiveTab('items') }
     ];
 
@@ -395,7 +407,7 @@ const PremiumsReceivePage = () => {
                 <StepFormLayout
                     header={
                         <StickyFormHeader
-                            title="บันทึกรับสินค้าพรีเมียม/อะไหล่"
+                            title="บันทึกรับสินค้าเข้าสต็อกปกติ"
                             icon={TbTruckDelivery}
                             onBack={() => setView('list')}
                             onSave={submitReceive}
@@ -405,7 +417,15 @@ const PremiumsReceivePage = () => {
                             docNo={form.receiveNo || '--'}
                             docLabel="Receive No"
                             saveLabel="บันทึกข้อมูล"
-                            leftActions={null}
+                            leftActions={
+                                <button
+                                    type="button"
+                                    onClick={() => setShowInquiryModal(true)}
+                                    className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[13px] font-bold transition-all flex items-center gap-2"
+                                >
+                                    <TbSearch size={16} /> สอบถาม
+                                </button>
+                            }
                         />
                     }
                     steps={stepItems}
@@ -415,20 +435,23 @@ const PremiumsReceivePage = () => {
                         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
                             <div className="flex items-center gap-2 text-zinc-800">
                                 {receiveTab === 'receive' ? (
-                                    <><TbTruckDelivery className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกข้อมูลเอกสารรับสินค้า</PageTitle></>
+                                    <><TbTruckDelivery className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกรับสินค้าเข้าสต็อกปกติ</PageTitle></>
                                 ) : (
                                     <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้า</PageTitle></>
                                 )}
                             </div>
-                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                                {editingId ? `View Mode / ${form.receiveNo}` : 'รายการใหม่'}
-                            </BodyText>
+                            <div className="flex items-center gap-4">
+                                <ActiveUserPresence users={presenceUsers} myId={myId} />
+                                <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                    {editingId ? `View Mode / ${form.receiveNo}` : 'รายการใหม่'}
+                                </BodyText>
+                            </div>
                         </div>
 
                         <div className="p-6">
                             <ReceiveForm
                                 form={form}
-                                setForm={setForm}
+                                setForm={(f) => { setForm(f); setMyStatus('editing'); }}
                                 receiveTab={receiveTab}
                                 setReceiveTab={setReceiveTab}
                                 items={items}
@@ -438,6 +461,7 @@ const PremiumsReceivePage = () => {
                                 onNew={handleNewTransaction}
                                 onInquiry={() => setShowInquiryModal(true)}
                                 onLookupSupplier={() => { setSupplierSearch(''); setShowSupplierModal(true); }}
+                                onSetupVendor={() => setShowVendorSetupModal(true)}
                                 onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
                                 onLookupBranch={() => { setBranchSearch(''); setShowBranchModal(true); }}
                                 onLookupEmployee={() => { setEmployeeSearch(''); setShowEmployeeModal(true); }}
@@ -452,7 +476,7 @@ const PremiumsReceivePage = () => {
                                 onAddNewItem={() => {
                                     setPendingLineProduct(null);
                                     setEditingItem(null);
-                                    setShowProductMasterModal(true);
+                                    setShowItemModal(true);
                                 }}
                                 onLoadDemo={loadDemoItems}
                                 onDownloadSample={downloadSampleExcel}
@@ -633,6 +657,28 @@ const PremiumsReceivePage = () => {
                         </div>
                         <div className="flex-1 overflow-auto bg-slate-50 relative">
                             <ProductMasterList />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showVendorSetupModal && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8">
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowVendorSetupModal(false)} />
+                    <div className="relative w-full max-w-7xl h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
+                        <div className="flex items-center justify-between px-8 py-4 bg-white border-b border-zinc-200 shrink-0">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600">
+                                    <TbPlus size={20} />
+                                </div>
+                                <h3 className="text-lg font-bold text-slate-800">จัดการข้อมูลเจ้าหนี้</h3>
+                            </div>
+                            <button onClick={() => setShowVendorSetupModal(false)} className="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-full transition-colors">
+                                <TbX size={20} />
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-auto bg-slate-50 relative p-6">
+                            <VendorPage />
                         </div>
                     </div>
                 </div>

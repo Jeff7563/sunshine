@@ -448,6 +448,8 @@ export const ItemModal: React.FC<ItemModalProps> = ({
         productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode, productType: ''
     });
 
+    const productInputRef = React.useRef<HTMLInputElement | null>(null);
+
     React.useEffect(() => {
         if (editingItem) {
             setLocalItem(editingItem);
@@ -455,6 +457,13 @@ export const ItemModal: React.FC<ItemModalProps> = ({
             setLocalItem({ productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode, productType: '' });
         }
     }, [editingItem, form.warehouseCode, show]);
+
+    React.useEffect(() => {
+        if (show) {
+            // small timeout for animation/modal mount
+            setTimeout(() => productInputRef.current?.focus(), 60);
+        }
+    }, [show]);
 
     React.useEffect(() => {
         if (!pendingLineProduct) return;
@@ -509,6 +518,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                             <label htmlFor="receive-item-product-code" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
                             <div className="flex gap-2">
                                 <input
+                                    ref={productInputRef}
                                     id="receive-item-product-code"
                                     className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     placeholder="เลือกจากระบบ..."
@@ -824,4 +834,4 @@ export const POModal: React.FC<POModalProps> = ({
             </div>
         </div>
     );
-};
+};
