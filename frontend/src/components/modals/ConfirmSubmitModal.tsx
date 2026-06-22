@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck } from 'react-icons/tb';
+import { FIELD_TRANSLATIONS } from '@/constants/translations';
 
 export interface ConfirmSubmitModalProps {
   isOpen: boolean;
@@ -52,7 +53,7 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
               {Object.entries(data || {}).map(([key, value]) => (
                 <div key={key} className="grid grid-cols-3 p-4 hover:bg-orange-50/50 transition-colors">
                   <div className="col-span-1 text-sm font-semibold text-gray-600 flex items-center">
-                    {key}
+                    {FIELD_TRANSLATIONS[key] || key}
                   </div>
                   <div className="col-span-2 text-sm text-gray-800 break-all font-mono bg-slate-50 p-2 rounded-lg border border-gray-100">
                     {value === null || value === undefined ? (
