@@ -271,8 +271,6 @@ const StockTransferPage = () => {
             icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
             onBack={handleGoBack} 
             onSave={isCancelled ? undefined : () => { handleSubmit(); }}
-            onNew={() => handleNew(false)}
-            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
             onVoid={(!editingId || isCancelled) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -299,12 +297,6 @@ const StockTransferPage = () => {
         }
       >
         <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-           {(!isTransactionActive && !editingId) && (
-              <div 
-                 className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-                 onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
-              />
-           )}
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
               <TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลและรายการรถที่โอนย้าย</PageTitle>

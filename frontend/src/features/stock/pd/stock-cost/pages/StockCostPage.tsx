@@ -169,8 +169,6 @@ const StockCostPage = () => {
           title="บันทึกต้นทุนรถ" icon={TbCurrencyBaht}
           onBack={handleGoBack} 
           onSave={isCancelled ? undefined : handleSaveRedirect}
-          onNew={() => handleNew(false)}
-          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -184,13 +182,7 @@ const StockCostPage = () => {
       }
       steps={[]} // Remove tabs
     >
-      <div className="relative flex-1 flex flex-col min-w-0 space-y-6">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
-           />
-        )}
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
 
         {isCancelled && savedItem && (
           <div className="mb-2">

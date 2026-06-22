@@ -266,9 +266,6 @@ const StockReceivePage = () => {
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}
           onSave={formData.status === 'pending' ? handleSave : undefined}
-          onNew={() => handleNew(false)}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.receive_id || '--'}
@@ -283,12 +280,6 @@ const StockReceivePage = () => {
       {/* Right Column (Main Form Content) - Handled by activeTab */}
       {/* Right Column (Main Form) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบรับรถ')}
-           />
-        )}
                 <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-zinc-800">
                         {activeTab === 'receive' ? (

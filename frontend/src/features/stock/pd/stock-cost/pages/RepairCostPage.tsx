@@ -164,8 +164,7 @@ const RepairCostPage = () => {
           <StickyFormHeader
             title="บันทึกต้นทุนค่าซ่อมรถ" icon={TbTools}
             onBack={handleGoBack}
-            onNew={() => handleNewRepairEntry(false)}
-            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+            onSave={handleSubmit}
             recorderName={formData.staff_id || userName || '-'}
             recordDate={formData.record_date || '-'}
             docNo={formData.job_no || '--'} docLabel="Job No." saveLabel="บันทึกข้อมูลงานซ่อม"
@@ -173,13 +172,6 @@ const RepairCostPage = () => {
               <InquiryButton title="สอบถามงานซ่อม" columns={[{ key: 'job_no', label: 'เลขที่ JOB' }, { key: 'chassis_no', label: 'เลขตัวถัง' }]} data={items} onSelect={handleEdit} />
             }
           />
-
-          {(!isTransactionActive && !editingId) && (
-             <div 
-                className="absolute inset-0 top-[145px] z-50 bg-white/30 cursor-pointer"
-                onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
-             />
-          )}
 
           <div className="flex-1 p-8 max-w-[1600px] w-full mx-auto">
               <div className="space-y-6">

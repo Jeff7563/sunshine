@@ -282,8 +282,6 @@ const VehicleEditDetailPage = () => {
           icon={TbEdit}
           onBack={handleGoBack}
           onSave={handleSubmit}
-          onNew={handleNew}
-          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={userName} 
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
@@ -380,12 +378,6 @@ const VehicleEditDetailPage = () => {
       }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเลือกข้อมูลรถที่ต้องการแก้ไข')}
-           />
-        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
            <div className="flex items-center gap-2 text-zinc-800">
                <TbEdit className="text-primary-500 w-6 h-6" /> <PageTitle>แก้ไขรายละเอียดรถ</PageTitle>
