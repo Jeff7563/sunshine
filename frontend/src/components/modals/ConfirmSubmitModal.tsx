@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { TbX, TbCheck } from 'react-icons/tb';
 
 export interface ConfirmSubmitModalProps {
@@ -20,8 +21,8 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
       <div 
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
         onClick={onClose}
@@ -94,7 +95,8 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
