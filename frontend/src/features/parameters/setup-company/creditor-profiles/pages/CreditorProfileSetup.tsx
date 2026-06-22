@@ -13,6 +13,7 @@ import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';
+import NotifySave from '@/components/notifysave/NotifySave';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
 
@@ -344,23 +345,12 @@ const CreditorProfileSetup = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
-          </button>
-          {editingId && (
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          )}
-        </div>
+        <NotifySave
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+          formData={formData}
+        />
       </FormSection>
 
       <DashboardMainTable
