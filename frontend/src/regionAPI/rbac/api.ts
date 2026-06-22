@@ -90,4 +90,23 @@ export const rbacAPI = {
   toggleUserStatus: async (id: number): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${id}/toggle`, { method: 'POST' }, 'Failed to toggle user status');
   },
+
+  listActions: async (): Promise<any[]> => {
+    const res = await requestJson<ApiResponse<any[]> | any[]>('/api/rbac/actions', { method: 'GET' }, 'Failed to fetch actions');
+    return unwrapRows(res);
+  },
+  createAction: async (payload: any): Promise<any> => {
+    const res = await requestJson<ApiResponse<any> | any>('/api/rbac/actions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create action');
+    return unwrapRow(res);
+  },
+  updateAction: async (id: number, payload: any): Promise<any> => {
+    const res = await requestJson<ApiResponse<any> | any>(`/api/rbac/actions/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update action');
+    return unwrapRow(res);
+  },
+  deleteAction: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/actions/${id}`, { method: 'DELETE' }, 'Failed to delete action');
+  },
+  toggleActionStatus: async (id: number): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/actions/${id}/toggle`, { method: 'POST' }, 'Failed to toggle action status');
+  },
 };

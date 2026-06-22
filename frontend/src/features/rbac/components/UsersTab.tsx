@@ -1,4 +1,3 @@
-import { SectionTitle } from '@/components';
 'use client';
 
 import { useMemo, useState } from 'react';

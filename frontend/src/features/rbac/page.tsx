@@ -1,4 +1,3 @@
-import { PageTitle } from '@/components';
 import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import OverviewTab from './components/OverviewTab';
@@ -6,12 +5,13 @@ import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
 import MatrixTab from './components/MatrixTab';
 import MenusTab from './components/MenusTab';
+import ActionsTab from './components/ActionsTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
-import { Users, Shield, Key, Activity, LogOut, Search } from 'lucide-react';
+import { Activity, LogOut, Search } from 'lucide-react';
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
@@ -30,7 +30,7 @@ const getErrorMessage = (error: any, fallback: string) => {
 };
 
 const Page = () => {
-  const { roleCodes, logout, account } = useAuth();
+  const { roleCodes, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<any[]>([]);
   const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
@@ -341,6 +341,10 @@ const Page = () => {
 
               {activeTab === 'menus' && (
                 <MenusTab />
+              )}
+
+              {activeTab === 'actions' && (
+                <ActionsTab />
               )}
 
               {activeTab === 'matrix' && (
