@@ -55,26 +55,6 @@ export default function UsersTab({
               <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-500">เลือกผู้ใช้งาน</h3>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{users.length} Users</span>
-                <button
-                  onClick={async () => {
-                    try {
-                      const { accintraAPI } = await import('@/regionAPI/accintra/api');
-                      const { toast } = await import('sonner');
-                      const count = await accintraAPI.syncIntraUsers();
-                      toast.success(`ดึงข้อมูลพนักงานสำเร็จ: ${count} คน`);
-                      // Assume the parent component passed a refresh function, but we can't easily call fetchUsers here if it's not a prop.
-                      // Since we don't have fetchUsers, we'll ask the user to reload or we can add fetchUsers prop later.
-                      window.location.reload();
-                    } catch (error) {
-                      console.error("Sync error:", error);
-                      const { toast } = await import('sonner');
-                      toast.error('ดึงข้อมูลพนักงานไม่สำเร็จ');
-                    }
-                  }}
-                  className="px-2 py-1 bg-teal-50 hover:bg-teal-100 text-teal-600 rounded-lg text-[10px] font-bold transition-colors border border-teal-200"
-                >
-                  🔄 ดึงข้อมูล Intra
-                </button>
               </div>
             </div>
             

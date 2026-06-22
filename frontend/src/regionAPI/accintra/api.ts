@@ -2,11 +2,11 @@ import { requestJson } from '../shared';
 import { type ApiResponse } from '../og/shared';
 
 export const accintraAPI = {
-  syncIntraUsers: async (): Promise<number> => {
-    const res = await requestJson<ApiResponse<number> | number>(
+  listIntraUsers: async (): Promise<any[]> => {
+    const res = await requestJson<ApiResponse<any[]> | any[]>(
       '/api/accintra/sync-users',
-      { method: 'POST' },
-      'Failed to sync intra users'
+      { method: 'GET' },
+      'Failed to fetch intra users'
     );
     // @ts-ignore
     return res?.data ?? res;

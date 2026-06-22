@@ -6,6 +6,7 @@ import RolesTab from './components/RolesTab';
 import MatrixTab from './components/MatrixTab';
 import MenusTab from './components/MenusTab';
 import ActionsTab from './components/ActionsTab';
+import AccIntraTab from './components/AccIntraTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -325,6 +326,10 @@ const Page = () => {
                   handleSaveUserCompanies={handleSaveUserCompanies}
                   matrixData={matrixData}
                 />
+              )}
+
+              {activeTab === 'intra-sync' && (
+                <AccIntraTab />
               )}
 
               {activeTab === 'roles' && (

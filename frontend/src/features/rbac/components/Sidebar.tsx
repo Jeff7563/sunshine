@@ -1,4 +1,4 @@
-import { Users, Shield, Box, Grid, Activity } from 'lucide-react';
+import { Users, Shield, Box, Grid, Activity, Database } from 'lucide-react';
 
 export default function Sidebar({
   activeTab,
@@ -12,6 +12,7 @@ export default function Sidebar({
   const tabs = [
     { id: 'overview', label: 'Overview', desc: 'หน้าปัดและประวัติการล็อกอิน', icon: Grid, show: true },
     { id: 'users', label: 'Users', desc: 'จัดการผู้ใช้งาน', icon: Users, show: true },
+    { id: 'intra-sync', label: 'Intra Sync', desc: 'ดึงข้อมูลพนักงาน', icon: Database, show: true },
     { id: 'roles', label: 'Roles', desc: 'กลุ่มบทบาทสิทธิ์', icon: Shield, show: true },
     { id: 'menus', label: 'Menus', desc: 'จัดการหน้าจอเมนู', icon: Box, show: canAccessDevopsTabs },
     { id: 'actions', label: 'Actions', desc: 'จัดการประเภทสิทธิ์', icon: Activity, show: canAccessDevopsTabs },
