@@ -1,17 +1,25 @@
 import { useEffect, useState, useMemo } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { Alert } from '@/utils/sweetalert';
 import { toast } from 'sonner';
 import * as LucideIcons from 'lucide-react';
-import { Search, Save, X, Edit, Trash2, Box } from 'lucide-react';
+import { Search, Save, X, Edit, Trash2, Box, Shield, ChevronDown, ToggleLeft, ToggleRight, Users } from 'lucide-react';
 
 export default function MenusTab() {
+  const { refreshUser } = useAuth();
   const [menus, setMenus] = useState<any[]>([]);
+  const [roles, setRoles] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [iconSearch, setIconSearch] = useState('');
   const [pickerCoords, setPickerCoords] = useState({ top: 0, left: 0 });
-  
+
+  // Assign Roles Modal
+  const [assignModal, setAssignModal] = useState<{ open: boolean; menu: any | null }>({ open: false, menu: null });
+  const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
+  const [savingAssign, setSavingAssign] = useState(false);
+
   // Edit State
   const [isEditing, setIsEditing] = useState(false);
   const [editMenuId, setEditMenuId] = useState<number | null>(null);
@@ -19,12 +27,10 @@ export default function MenusTab() {
   const [newMenu, setNewMenu] = useState({
     menu_code: '',
     menu_name: '',
-    parent_id: null as number | null,
-    resource_type: 'MENU',
+    module_id: null as number | null,
     route_path: '',
     icon: '',
     sort_order: 0,
-    description: '',
     is_active: true,
   });
 
@@ -46,18 +52,27 @@ export default function MenusTab() {
   const fetchMenus = async () => {
     try {
       setLoading(true);
-      const list = await rbacAPI.listMenus();
-      setMenus(list);
+      const data = await rbacAPI.listMenus();
+      setMenus(data);
     } catch (error) {
-      console.error('Failed to fetch menus', error);
-      toast.error('ไม่สามารถดึงข้อมูลเมนูได้');
+      toast.error('โหลดข้อมูลเมนูไม่สำเร็จ');
     } finally {
       setLoading(false);
     }
   };
 
+  const fetchRoles = async () => {
+    try {
+      const data = await rbacAPI.listRoles();
+      setRoles(data);
+    } catch (error) {
+      console.error('Failed to load roles', error);
+    }
+  };
+
   useEffect(() => {
     fetchMenus();
+    fetchRoles();
   }, []);
 
   const handleSaveMenu = async () => {
@@ -74,10 +89,9 @@ export default function MenusTab() {
         await rbacAPI.createMenu(newMenu);
         toast.success('สร้างเมนูสำเร็จ (ระบบจะเพิ่มสิทธิ์ VIEW ให้อัตโนมัติ)');
       }
-      
-      // Reset form
       handleCancelEdit();
       fetchMenus();
+      await refreshUser(); // Refresh user session to update sidebar icons immediately
     } catch (error) {
       toast.error(isEditing ? 'อัปเดตเมนูไม่สำเร็จ' : 'สร้างเมนูไม่สำเร็จ');
     } finally {
@@ -91,12 +105,10 @@ export default function MenusTab() {
     setNewMenu({
       menu_code: menu.menu_code || '',
       menu_name: menu.menu_name || '',
-      parent_id: menu.parent_id || null,
-      resource_type: menu.resource_type || 'MENU',
+      module_id: menu.module_id || null,
       route_path: menu.route_path || '',
       icon: menu.icon || '',
       sort_order: menu.sort_order || 0,
-      description: menu.description || '',
       is_active: menu.is_active !== false,
     });
   };
@@ -104,13 +116,12 @@ export default function MenusTab() {
   const handleCancelEdit = () => {
     setIsEditing(false);
     setEditMenuId(null);
-    setNewMenu({ menu_code: '', menu_name: '', parent_id: null, resource_type: 'MENU', route_path: '', icon: '', sort_order: 0, description: '', is_active: true });
+    setNewMenu({ menu_code: '', menu_name: '', module_id: null, route_path: '', icon: '', sort_order: 0, is_active: true });
   };
 
   const handleDeleteClick = async (menuId: number, menuName: string) => {
     const isConfirmed = await Alert.confirm('ยืนยันการลบ', `คุณต้องการลบเมนู "${menuName}" ใช่หรือไม่?`);
     if (!isConfirmed) return;
-
     try {
       setLoading(true);
       await rbacAPI.deleteMenu(menuId);
@@ -118,11 +129,55 @@ export default function MenusTab() {
       if (editMenuId === menuId) handleCancelEdit();
       fetchMenus();
     } catch (error) {
-      console.error('Delete menu error:', error);
       toast.error('ลบเมนูไม่สำเร็จ');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleToggleMenu = async (menuId: number, menuName: string, currentActive: boolean) => {
+    try {
+      await rbacAPI.toggleMenuStatus(menuId);
+      toast.success(`${currentActive ? 'ปิด' : 'เปิด'}เมนู "${menuName}" สำเร็จ`);
+      fetchMenus();
+    } catch (error) {
+      toast.error('เปลี่ยนสถานะเมนูไม่สำเร็จ');
+    }
+  };
+
+  const handleOpenAssign = (menu: any) => {
+    setAssignModal({ open: true, menu });
+    // Pre-select roles already assigned to this menu
+    setSelectedRoleIds(Array.isArray(menu.role_ids) ? menu.role_ids.filter(Boolean) : []);
+  };
+
+  const handleCloseAssign = () => {
+    setAssignModal({ open: false, menu: null });
+    setSelectedRoleIds([]);
+  };
+
+  const handleSaveAssign = async () => {
+    if (!assignModal.menu) return;
+    try {
+      setSavingAssign(true);
+      await rbacAPI.assignMenuPermissions({
+        menu_id: assignModal.menu.menu_id,
+        role_ids: selectedRoleIds,
+      });
+      toast.success(`กำหนด Role ให้เมนู "${assignModal.menu.menu_name}" สำเร็จ`);
+      handleCloseAssign();
+      fetchMenus();
+    } catch (error) {
+      toast.error('กำหนด Role ไม่สำเร็จ');
+    } finally {
+      setSavingAssign(false);
+    }
+  };
+
+  const toggleRoleSelection = (roleId: number) => {
+    setSelectedRoleIds(prev =>
+      prev.includes(roleId) ? prev.filter(id => id !== roleId) : [...prev, roleId]
+    );
   };
 
   return (
@@ -150,7 +205,7 @@ export default function MenusTab() {
               </span>
             )}
           </div>
-          
+
           <div className="flex flex-col gap-4 relative z-10">
             <div>
               <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Menu Code <span className="text-red-500">*</span></label>
@@ -182,6 +237,16 @@ export default function MenusTab() {
                 placeholder="e.g. /dashboard"
               />
             </div>
+            <div>
+              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Sort Order</label>
+              <input
+                type="number"
+                value={newMenu.sort_order}
+                onChange={(e) => setNewMenu({ ...newMenu, sort_order: Number(e.target.value) })}
+                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none"
+                placeholder="0"
+              />
+            </div>
             <div className="relative">
               <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Icon</label>
               <div className="flex gap-2 items-center">
@@ -206,12 +271,10 @@ export default function MenusTab() {
                 </button>
               </div>
 
-              {/* Click outside to close icon picker */}
               {showIconPicker && (
                 <div className="fixed inset-0 z-[9998]" onClick={() => { setShowIconPicker(false); setIconSearch(''); }} />
               )}
 
-              {/* Icon Picker Popup — fixed position to escape overflow:hidden */}
               {showIconPicker && (
                 <div
                   className="fixed z-[9999] w-[300px] sm:w-[350px] bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_10px_40px_rgba(0,0,0,0.15)] rounded-xl flex flex-col h-[350px] overflow-hidden animate-in fade-in slide-in-from-top-2"
@@ -265,7 +328,22 @@ export default function MenusTab() {
                 </div>
               )}
             </div>
-            
+
+            {/* Active toggle */}
+            <div className="flex items-center justify-between pt-1">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Active</label>
+              <button
+                type="button"
+                onClick={() => setNewMenu({ ...newMenu, is_active: !newMenu.is_active })}
+                className={`flex items-center gap-2 text-xs font-bold transition-colors ${newMenu.is_active ? 'text-emerald-600' : 'text-slate-400'}`}
+              >
+                {newMenu.is_active
+                  ? <ToggleRight className="w-7 h-7" />
+                  : <ToggleLeft className="w-7 h-7" />}
+                {newMenu.is_active ? 'Enabled' : 'Disabled'}
+              </button>
+            </div>
+
             {/* Action Buttons */}
             <div className="mt-4 flex gap-2 pt-4 border-t border-slate-100">
               <button
@@ -291,7 +369,7 @@ export default function MenusTab() {
         </div>
 
         {/* List Menus */}
-        <div className="lg:col-span-2 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm flex flex-col h-[600px]">
+        <div className="lg:col-span-2 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm flex flex-col h-[680px]">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-800">All Menus</h3>
@@ -301,7 +379,7 @@ export default function MenusTab() {
               {menus.length} Menus
             </span>
           </div>
-          
+
           <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar flex flex-col gap-3">
             {menus.length === 0 && !loading && (
               <div className="flex h-full flex-col items-center justify-center border border-dashed border-slate-200 rounded-2xl bg-slate-50">
@@ -310,25 +388,25 @@ export default function MenusTab() {
                 <p className="mt-2 text-xs text-slate-400">Create your first menu from the form on the left.</p>
               </div>
             )}
-            
+
             {menus.map((m: any) => {
               const FoundIcon = getIconComponent(m.icon);
               const isActiveEdit = editMenuId === m.menu_id;
-              
+
               return (
-                <div 
-                  key={m.menu_id} 
+                <div
+                  key={m.menu_id}
                   className={`group relative flex justify-between items-center border rounded-2xl p-4 transition-all duration-300 ${
-                    isActiveEdit 
-                    ? 'border-primary-500 bg-primary-50 shadow-[0_2px_10px_rgba(249,115,22,0.15)]' 
-                    : 'border-slate-100 bg-white hover:border-slate-300'
+                    isActiveEdit
+                      ? 'border-primary-500 bg-primary-50 shadow-[0_2px_10px_rgba(249,115,22,0.15)]'
+                      : 'border-slate-100 bg-white hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
-                      isActiveEdit 
-                      ? 'bg-primary-500 text-white shadow-[0_4px_10px_rgba(249,115,22,0.4)]' 
-                      : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
+                      isActiveEdit
+                        ? 'bg-primary-500 text-white shadow-[0_4px_10px_rgba(249,115,22,0.4)]'
+                        : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
                     }`}>
                       {FoundIcon ? <FoundIcon strokeWidth={2} className="w-6 h-6" /> : <Box className="w-6 h-6 opacity-50" />}
                     </div>
@@ -340,6 +418,14 @@ export default function MenusTab() {
                         <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded-md font-mono text-[9px] uppercase font-bold tracking-widest shadow-sm">
                           {m.menu_code}
                         </span>
+                        {/* Active badge */}
+                        <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
+                          m.is_active
+                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                            : 'bg-red-50 text-red-400 border border-red-100'
+                        }`}>
+                          {m.is_active ? 'Active' : 'Inactive'}
+                        </span>
                       </div>
                       <p className="text-[10px] text-slate-500 font-mono flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
@@ -347,17 +433,39 @@ export default function MenusTab() {
                       </p>
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-col items-end gap-3">
                     <div className="flex gap-1.5">
-                      <button 
+                      {/* Assign Roles Button */}
+                      <button
+                        onClick={() => handleOpenAssign(m)}
+                        className="flex items-center justify-center w-8 h-8 bg-slate-50 border border-slate-200 text-slate-500 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 rounded-full transition-all"
+                        title="กำหนด Role ที่เข้าถึงได้"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                      </button>
+                      {/* Toggle Active */}
+                      <button
+                        onClick={() => handleToggleMenu(m.menu_id, m.menu_name, m.is_active)}
+                        className={`flex items-center justify-center w-8 h-8 border rounded-full transition-all ${
+                          m.is_active
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-red-50 hover:text-red-500 hover:border-red-200'
+                            : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200'
+                        }`}
+                        title={m.is_active ? 'ปิดการใช้งานเมนู' : 'เปิดการใช้งานเมนู'}
+                      >
+                        {m.is_active ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
+                      </button>
+                      {/* Edit */}
+                      <button
                         onClick={() => handleEditClick(m)}
                         className="flex items-center justify-center w-8 h-8 bg-slate-50 border border-slate-200 text-slate-500 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-200 rounded-full transition-all"
                         title="แก้ไขเมนู"
                       >
                         <Edit className="w-3.5 h-3.5" />
                       </button>
-                      <button 
+                      {/* Delete */}
+                      <button
                         onClick={() => handleDeleteClick(m.menu_id, m.menu_name)}
                         className="flex items-center justify-center w-8 h-8 bg-slate-50 border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 rounded-full transition-all"
                         title="ลบเมนู"
@@ -365,7 +473,8 @@ export default function MenusTab() {
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    
+
+                    {/* Actions chips */}
                     <div className="flex flex-wrap gap-1 justify-end max-w-[200px]">
                       {m.actions?.map((act: string) => (
                         <span key={act} className="px-1.5 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[8px] uppercase font-bold tracking-wider">
@@ -380,6 +489,108 @@ export default function MenusTab() {
           </div>
         </div>
       </div>
+
+      {/* ===== Assign Roles Modal ===== */}
+      {assignModal.open && assignModal.menu && (
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={handleCloseAssign}
+          />
+          {/* Modal */}
+          <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+              {/* Header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center shadow-md">
+                    <Shield className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">Assign Roles</p>
+                    <p className="text-[10px] text-slate-500 font-medium">
+                      เมนู: <span className="text-primary-600 font-bold">{assignModal.menu.menu_name}</span>
+                    </p>
+                  </div>
+                </div>
+                <button onClick={handleCloseAssign} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="px-6 py-4 max-h-[400px] overflow-y-auto custom-scrollbar">
+                <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+                  เลือก Role ที่จะสามารถเห็นและเข้าถึงเมนูนี้ได้ใน Sidebar
+                </p>
+                {roles.length === 0 ? (
+                  <div className="text-center text-sm text-slate-400 py-8">ยังไม่มี Role ในระบบ</div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {roles.map((role: any) => {
+                      const isSelected = selectedRoleIds.includes(role.role_id);
+                      return (
+                        <button
+                          key={role.role_id}
+                          type="button"
+                          onClick={() => toggleRoleSelection(role.role_id)}
+                          className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all duration-200 ${
+                            isSelected
+                              ? 'bg-primary-50 border-primary-300 shadow-sm'
+                              : 'bg-slate-50 border-slate-100 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                              isSelected ? 'bg-primary-500 text-white' : 'bg-white border border-slate-200 text-slate-400'
+                            }`}>
+                              <Shield className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <p className={`text-xs font-bold ${isSelected ? 'text-primary-700' : 'text-slate-700'}`}>
+                                {role.role_name}
+                              </p>
+                              <p className="text-[10px] text-slate-400 font-mono">{role.role_code}</p>
+                            </div>
+                          </div>
+                          <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${
+                            isSelected ? 'bg-primary-500 border-primary-500' : 'border-slate-300'
+                          }`}>
+                            {isSelected && (
+                              <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="flex gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50">
+                <button
+                  onClick={handleCloseAssign}
+                  className="flex-1 bg-white border border-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-50 transition-colors"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  onClick={handleSaveAssign}
+                  disabled={savingAssign}
+                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md shadow-primary-200"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {savingAssign ? 'กำลังบันทึก...' : `บันทึก (${selectedRoleIds.length} Role)`}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

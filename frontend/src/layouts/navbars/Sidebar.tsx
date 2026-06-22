@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
+import * as LucideIcons from 'lucide-react';
 import { useModule } from '../../hooks/useModule';
 import { healthAPI } from '../../regionAPI/health';
 
@@ -192,7 +193,13 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 {hasDropdown ? (
                                     <div className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
-                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />
+                                            {(() => {
+                                                if (module.icon && (LucideIcons as any)[module.icon]) {
+                                                    const IconComp = (LucideIcons as any)[module.icon];
+                                                    return <IconComp className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />;
+                                                }
+                                                return <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />;
+                                            })()}
                                         </div>
                                         <div className="flex-1 overflow-hidden min-w-0">
                                             <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
@@ -209,7 +216,13 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 ) : (
                                     <Link to={module.path || '/dashboard'} className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
-                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />
+                                            {(() => {
+                                                if (module.icon && (LucideIcons as any)[module.icon]) {
+                                                    const IconComp = (LucideIcons as any)[module.icon];
+                                                    return <IconComp className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />;
+                                                }
+                                                return <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-600' : 'text-zinc-400 group-hover/item:text-primary-600'}`} />;
+                                            })()}
                                         </div>
                                         <div className="flex-1 overflow-hidden min-w-0">
                                             <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
