@@ -16,7 +16,7 @@ import {
   DashboardGridColumn,
   FormField
 } from '@/components';
-import { ContractPreviewModal } from '../../../components';
+import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -382,6 +382,34 @@ const VehicleEditChassisPage = () => {
                </div>
             </div>
          </div>
+
+         {/* Chassis Edit History (Pipeline UI) */}
+         {formData.chassis_no_old && (
+            <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                     <TbInfoCircle className="text-primary-500" size={20} />
+                     <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ประวัติการแก้ไขหมายเลขตัวถัง (Chassis Edit History)</SectionTitle>
+                  </div>
+                  <AuditLogTimeline 
+                     logs={[
+                        {
+                           log_id: '1',
+                           action_type: 'UPDATE',
+                           module_name: 'vehicle-edit-chassis',
+                           ref_no: formData.chassis_no_old,
+                           performed_by: userName,
+                           performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), 
+                           reason: 'ระบุเลขตัวถังผิดพลาดจากเอกสารรับเข้า',
+                           changes: [
+                              { field_name: 'chassis_no', field_label: 'หมายเลขตัวถัง (VIN)', old_value: 'MROAB44D20054321', new_value: formData.chassis_no_old }
+                           ]
+                        }
+                     ]} 
+                  />
+               </div>
+            </div>
+         )}
       </StepFormLayout>
 
             {/* Lookup Modal */}

@@ -65,6 +65,7 @@ import {
   ReportTransferExcelPage,
   StockDesignStandardV4,
   StockExtrasHubPage,
+  VehicleShiftPage,
   StockDashboardPage,
   ReceiveHistoryPage,
   VehicleBalancePage,
@@ -414,6 +415,7 @@ const AppRoutes = () => {
           <Route path="transfer/inquiry" element={<TransferInquiryPage />} />
           <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
           <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
+          <Route path="vehicle-shift" element={<VehicleShiftPage />} />
           <Route path="recall" element={<RecallHQPage />} />
           <Route path="recall/history" element={<RecallHQPage />} />
           <Route path="report" element={<StockReportHubPage />} />

@@ -399,8 +399,8 @@ const VehicleEditDetailPage = () => {
                 {/* Column 1: ข้อมูลหลักและสถานะ */}
                 <DashboardGridColumn title="ข้อมูลหลักของรถ">
                   <LookupField
-                    label="ค้นหารถ (เลขตัวถัง/เลขสัญญา)"
-                    value={formData.chassis_no || formData.contract_no}
+                    label="ค้นหารถจากเลขตัวถัง (VIN)"
+                    value={formData.chassis_no}
                     onClick={() => setModal('chassis', true)}
                     required
                   />
@@ -415,7 +415,7 @@ const VehicleEditDetailPage = () => {
                     onClick={() => setModal('brand', true)} 
                   />
                   <LookupField 
-                    label="รุ่น (Model)" 
+                    label="รุ่นย่อย (Submodel)" 
                     value={formData.model} 
                     onClick={() => setModal('model', true)} 
                   />
@@ -449,6 +449,8 @@ const VehicleEditDetailPage = () => {
                     label="เลขที่สัญญา" 
                     value={formData.contract_no} 
                     onChange={handleChange('contract_no')} 
+                    disabled={!!originalData}
+                    readOnly={!!originalData}
                     onBlur={(e: any) => handleSearchByField('contract_no', e.target.value)} 
                   />
                   <LookupField 
@@ -462,34 +464,11 @@ const VehicleEditDetailPage = () => {
                     onChange={handleChange('product_group')} 
                   />
 
-                  <div className="mt-6 mb-2 border-b border-dashed border-slate-200"></div>
 
-                  <InputField 
-                    label="เลขที่แจ้งย้าย" 
-                    value={formData.transfer_no} 
-                    onChange={handleChange('transfer_no')} 
-                    onBlur={(e) => handleSearchByField('transfer_no' as any, e.target.value)} 
-                  />
-                  <InputField 
-                    label="เลขอ้างอิง" 
-                    value={formData.ref_no} 
-                    onChange={handleChange('ref_no')} 
-                    onBlur={(e) => handleSearchByField('ref_no' as any, e.target.value)} 
-                  />
-                  <DatePicker 
-                    label="วันที่แจ้งย้าย" 
-                    value={formData.transfer_date} 
-                    onChange={(val) => setFormData(p => ({ ...p, transfer_date: val }))} 
-                  />
                 </DashboardGridColumn>
 
                 {/* Column 3: ข้อมูลทางเทคนิค & เหตุผลการแก้ไข */}
                 <DashboardGridColumn title="ข้อมูลเทคนิคและสาเหตุการแก้ไข">
-                  <InputField 
-                    label="VIN NO." 
-                    value={formData.vin_no} 
-                    onChange={handleChange('vin_no')} 
-                  />
                   <InputField 
                     label="เลขทะเบียนรถ" 
                     value={formData.vehicle_registration} 
@@ -502,18 +481,21 @@ const VehicleEditDetailPage = () => {
                     value={formData.mileage} 
                     onChange={handleChange('mileage')} 
                   />
-                  <div className="grid grid-cols-2 gap-4">
-                    <InputField 
-                      label="ขนาดเครื่องยนต์" 
-                      value={formData.engine_size} 
-                      onChange={handleChange('engine_size')} 
-                    />
-                    <InputField 
-                      label="เลขเครื่องยนต์ใหม่" 
-                      value={formData.new_engine_no} 
-                      onChange={handleChange('new_engine_no')} 
-                    />
-                  </div>
+                  <SelectField 
+                    label="CC" 
+                    value={formData.engine_size} 
+                    onChange={handleChange('engine_size')} 
+                    options={[
+                      { value: '110', label: '110' },
+                      { value: '125', label: '125' },
+                      { value: '150', label: '150' },
+                      { value: '160', label: '160' },
+                      { value: '300', label: '300' },
+                      { value: '350', label: '350' },
+                      { value: '500', label: '500' },
+                      { value: '750', label: '750' }
+                    ]}
+                  />
 
                   <div className="mt-6 mb-2 border-b border-dashed border-slate-200"></div>
 

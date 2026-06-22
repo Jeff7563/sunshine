@@ -99,6 +99,22 @@ const getColumns = (branches: any[], warehouses: any[]): ColumnDefinition<any>[]
         )}
       </div>
     )
+  },
+  {
+    header: 'ปริ้น',
+    align: 'center',
+    render: (item) => (
+      item.status === 'approved' ? (
+        <button 
+          type="button" 
+          onClick={(e) => { e.stopPropagation(); Alert.info('กำลังพิมพ์...', 'เตรียมไฟล์เพื่อดาวน์โหลด'); }}
+          className="p-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors border border-purple-200"
+          title="พิมพ์ใบโอน"
+        >
+          <TbPrinter size={18} />
+        </button>
+      ) : <span className="text-gray-300">-</span>
+    )
   }
 ];
 
@@ -240,8 +256,6 @@ const TransferApprovalPage = () => {
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
-
-  const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
@@ -365,7 +379,7 @@ const TransferApprovalPage = () => {
     {
       id: 'select',
       title: 'เลือกรายการโอนย้าย',
-      subtitle: activeTab === 'pending' ? 'รออนุมัติ' : 'ประวัติการอนุมัติ',
+      subtitle: statusFilter === 'pending' ? 'รออนุมัติ' : 'ประวัติการอนุมัติ',
       isActive: viewMode === 'list',
       onClick: () => setViewMode('list')
     },
