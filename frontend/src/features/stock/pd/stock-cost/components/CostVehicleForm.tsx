@@ -128,48 +128,36 @@ const CostVehicleForm = ({
       )
     },
     {
-      header: 'รายละเอียดสินค้า (ยี่ห้อ / รุ่น / สี)',
+      header: 'ยี่ห้อ',
+      render: (row) => <BodyText as="span" className="font-semibold text-gray-905 uppercase">{row.brand || '-'}</BodyText>
+    },
+    {
+      header: 'รุ่น',
+      render: (row) => <BodyText className="text-gray-800 uppercase truncate max-w-[150px] font-medium">{row.model_desc || (row as any).model || '-'}</BodyText>
+    },
+    {
+      header: 'สี / สเปก',
       render: (row) => (
-        <div className="flex flex-col py-1 gap-1">
-          <div className="flex items-center gap-2">
-            <BodyText as="span" className="font-semibold text-gray-905 uppercase">{row.brand}</BodyText>
-            <BodyText as="span" className="text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 font-medium">
-              {row.cc ? `${row.cc} CC` : '-'}
-            </BodyText>
-          </div>
-          <BodyText className="text-gray-800 uppercase truncate max-w-[280px] font-medium">
-            {row.model_desc || (row as any).model || '-'}
-          </BodyText>
-          <div className="flex items-center gap-1.5 text-xs text-gray-500">
-            <BodyText as="span" className="text-gray-400 text-xs">สี:</BodyText>
-            <BodyText as="span" className="font-medium text-gray-750 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded-md uppercase text-xs">
-              {row.color || '-'}
-            </BodyText>
-            <span className="text-gray-300">|</span>
-            <BodyText as="span" className="text-gray-500 text-xs">{row.product_type || 'รถจักรยานยนต์'}</BodyText>
-          </div>
+        <div className="flex flex-col gap-0.5">
+          <BodyText as="span" className="text-gray-750 uppercase text-xs font-medium">{row.color || '-'}</BodyText>
+          <BodyText as="span" className="text-gray-500 text-[10px]">{row.cc ? `${row.cc} CC` : '-'}</BodyText>
         </div>
       )
     },
     {
-      header: 'เลขตัวถัง / เลขเครื่อง',
+      header: 'เลขตัวถัง',
+      render: (row) => <BodyText as="span" className="font-mono text-gray-905 tracking-tight uppercase font-semibold">{row.chassis_no || '-'}</BodyText>
+    },
+    {
+      header: 'เลขเครื่อง',
+      render: (row) => <BodyText as="span" className="font-mono text-gray-700 tracking-tight uppercase font-medium">{row.engine_no || '-'}</BodyText>
+    },
+    {
+      header: 'ปีผลิต/จดทะเบียน',
       render: (row) => (
-        <div className="flex flex-col py-1 gap-1">
-          <div className="flex items-center gap-2">
-            <BodyText as="span" className="text-xs text-gray-400 uppercase tracking-wider shrink-0 w-16">เลขตัวถัง:</BodyText>
-            <BodyText as="span" className="font-mono text-gray-905 tracking-tight uppercase select-all font-semibold">
-              {row.chassis_no}
-            </BodyText>
-          </div>
-          {row.engine_no && (
-            <div className="flex items-center gap-2">
-              <BodyText as="span" className="text-xs text-gray-400 uppercase tracking-wider shrink-0 w-16">เลขเครื่อง:</BodyText>
-              <BodyText as="span" className="font-mono text-gray-700 tracking-tight uppercase select-all font-medium">
-                {row.engine_no}
-              </BodyText>
-            </div>
-          )}
-        </div>
+        <BodyText as="span" className="text-xs text-gray-600 font-medium">
+          {row.manufacture_year || '-'} {row.registration_date ? ` / ${new Date(row.registration_date).toLocaleDateString('th-TH')}` : ''}
+        </BodyText>
       )
     },
     {

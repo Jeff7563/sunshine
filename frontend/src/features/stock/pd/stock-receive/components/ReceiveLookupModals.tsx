@@ -16,6 +16,10 @@ interface ReceiveLookupModalsProps {
   onCloseCreditor: () => void;
   creditorOptions: Record<string, any>[];
   onSelectCreditor: (row: Record<string, any>) => void;
+  // Invoice Issuer
+  invoiceIssuerModalOpen?: boolean;
+  onCloseInvoiceIssuer?: () => void;
+  onSelectInvoiceIssuer?: (row: Record<string, any>) => void;
   // Brand
   brandModalOpen: boolean;
   onCloseBrand: () => void;
@@ -51,6 +55,9 @@ const ReceiveLookupModals = ({
   onCloseCreditor,
   creditorOptions,
   onSelectCreditor,
+  invoiceIssuerModalOpen = false,
+  onCloseInvoiceIssuer,
+  onSelectInvoiceIssuer,
   brandModalOpen,
   onCloseBrand,
   brands,
@@ -105,6 +112,19 @@ const ReceiveLookupModals = ({
         onSelect={onSelectCreditor}
         onClose={onCloseCreditor}
       />
+      {invoiceIssuerModalOpen && onCloseInvoiceIssuer && onSelectInvoiceIssuer && (
+        <LookupModal
+          open={invoiceIssuerModalOpen}
+          title="เลือกผู้ออกใบกำกับภาษี"
+          columns={[
+            { key: 'creditor_code', label: 'รหัสเจ้าหนี้', width: '140px' },
+            { key: 'creditor_name', label: 'ชื่อผู้ออกใบกำกับภาษี' },
+          ]}
+          data={creditorOptions}
+          onSelect={onSelectInvoiceIssuer}
+          onClose={onCloseInvoiceIssuer}
+        />
+      )}
       <LookupModal
         open={brandModalOpen}
         title="เลือกยี่ห้อ"

@@ -12,9 +12,10 @@ interface DatePickerProps {
   disabled?: boolean;
   viewMode?: 'date' | 'monthYear';
   yearMode?: 'be' | 'ce'; // 'be' = พ.ศ. (add 543), 'ce' = ค.ศ. (no conversion)
+  displayFormat?: 'text' | 'DD/MM/YYYY';
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be', placeholder }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be', displayFormat = 'text', placeholder }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -165,8 +166,16 @@ const formatDisplayDate = (dateStr: string) => {
     if (!dateStr) return (viewMode === 'monthYear' ? 'เลือกเดือน/ปี...' : 'เลือกวันที่...');
     // If value is YYYY-MM, adding -01 prevents timezone issues
     const d = new Date(dateStr.length === 7 ? `${dateStr}-01` : dateStr);
-    const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const displayY = yearMode === 'ce' ? d.getFullYear() : d.getFullYear() + 543;
+
+    if (displayFormat === 'DD/MM/YYYY') {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      if (viewMode === 'monthYear') return `${mm}/${displayY}`;
+      return `${dd}/${mm}/${displayY}`;
+    }
+
+    const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     if (viewMode === 'monthYear') {
       return `${monthsShortTh[d.getMonth()]} ${displayY}`;
     }
