@@ -1,4 +1,4 @@
-import { Users, ShieldAlert, FolderTree, Play, LayoutGrid, Grid3X3 } from 'lucide-react';
+import { Users, ShieldAlert, FolderTree, Grid3X3 } from 'lucide-react';
 
 interface SidebarProps {
   activeTab: string;
@@ -6,17 +6,15 @@ interface SidebarProps {
   canAccessDevopsTabs: boolean;
 }
 
-export default function Sidebar({ activeTab, setActiveTab, canAccessDevopsTabs }: SidebarProps) {
+export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
   const tabs = [
     { id: 'users', label: 'USERS', icon: Users, desc: 'บัญชีและการจัดกลุ่ม' },
     { id: 'roles', label: 'ROLES', icon: ShieldAlert, desc: 'กลุ่มบทบาทสิทธิ์' },
-    { id: 'modules', label: 'MODULES', icon: LayoutGrid, desc: 'โมดูลหลักของระบบ', devopsOnly: true },
-    { id: 'resources', label: 'RESOURCES', icon: FolderTree, desc: 'โครงสร้างต้นไม้ย่อย', devopsOnly: true },
-    { id: 'actions', label: 'ACTIONS', icon: Play, desc: 'คำสั่งและการกระทำ', devopsOnly: true },
+    { id: 'menus', label: 'MENUS', icon: FolderTree, desc: 'จัดการหน้าจอเมนู' },
     { id: 'matrix', label: 'MATRIX', icon: Grid3X3, desc: 'ตารางสิทธิ์แบบสองมิติ' },
   ];
 
-  const visibleTabs = tabs.filter((tab) => !tab.devopsOnly || canAccessDevopsTabs);
+  const visibleTabs = tabs;
 
   return (
     <aside className="w-full shrink-0 lg:sticky lg:top-24">

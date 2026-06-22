@@ -3,10 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
-import ModulesTab from './components/ModulesTab';
-import ResourcesTab from './components/ResourcesTab';
-import ActionsTab from './components/ActionsTab';
 import MatrixTab from './components/MatrixTab';
+import MenusTab from './components/MenusTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -26,34 +24,9 @@ const Page = () => {
     role_name: '',
     description: '',
   });
-  const [modules, setModules] = useState<any[]>([]);
-  const [newModule, setNewModule] = useState({
-    module_code: '',
-    module_name: '',
-    icon: '',
-    sort_order: 0,
-    description: '',
-    is_active: true,
-  });
-  const [resources, setResources] = useState<any[]>([]);
-  const [newResource, setNewResource] = useState({
-    module_id: 0,
-    resource_code: '',
-    resource_name: '',
-    parent_resource_id: null as number | null,
-    resource_type: 'PAGE',
-    route_path: '',
-    icon: '',
-    sort_order: 0,
-    description: '',
-  });
   const [actions, setActions] = useState<any[]>([]);
+  const [resources, setResources] = useState<any[]>([]);
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
-  const [newAction, setNewAction] = useState({
-    action_code: '',
-    action_name: '',
-    description: '',
-  });
 
   const unwrapData = <T,>(response: any, fallback: T): T => {
     return (response?.data?.data ?? fallback) as T;
@@ -134,45 +107,22 @@ const Page = () => {
     }
   };
 
-  const fetchModules = async () => {
-    try {
-      const list = await rbacAPI.listModules();
-      setModules(list);
-    } catch {
-      setModules([]);
-    }
-  };
-
-  const fetchResources = async () => {
-    try {
-      const list = await rbacAPI.listResources();
-      setResources(list);
-    } catch {
-      setResources([]);
-    }
-  };
-
-  const fetchActions = async () => {
-    try {
-      const list = await rbacAPI.listActions();
-      setActions(list);
-    } catch {
-      setActions([]);
-    }
-  };
-
   const fetchMatrix = async () => {
     try {
       const matrix: any = await rbacAPI.listMatrix();
       setRolePermissions(Array.isArray(matrix?.role_permissions) ? matrix.role_permissions : []);
+      setActions(Array.isArray(matrix?.actions) ? matrix.actions : []);
+      setResources(Array.isArray(matrix?.resources) ? matrix.resources : []);
     } catch {
       setRolePermissions([]);
+      setActions([]);
+      setResources([]);
     }
   };
 
   const fetchBootstrap = async () => {
     const lookup = await fetchBranchLookup();
-    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchModules(), fetchResources(), fetchActions(), fetchMatrix()]);
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchMatrix()]);
   };
 
   useEffect(() => {
@@ -180,17 +130,8 @@ const Page = () => {
   }, []);
 
   const matrixData = useMemo(
-    () => ({ actions, resources, modules, role_permissions: rolePermissions }),
-    [actions, resources, modules, rolePermissions]
-  );
-
-  const resourceTree = useMemo(
-    () =>
-      resources.map((node: any) => ({
-        ...node,
-        level: Number(node.level ?? 0),
-      })),
-    [resources]
+    () => ({ actions, resources, modules: [], role_permissions: rolePermissions }),
+    [actions, resources, rolePermissions]
   );
 
   const handleCreateRole = (e: React.FormEvent) => {
@@ -238,88 +179,7 @@ const Page = () => {
       .catch(() => toast.error('อัปเดตบริษัทไม่สำเร็จ'));
   };
 
-  const handleCreateModule = (e: React.FormEvent) => {
-    e.preventDefault();
-    void rbacAPI.upsertModule(newModule)
-      .then(async () => {
-        setNewModule({
-          module_code: '',
-          module_name: '',
-          icon: '',
-          sort_order: 0,
-          description: '',
-          is_active: true,
-        });
-        await fetchModules();
-        toast.success('เพิ่มโมดูลสำเร็จ');
-      })
-      .catch(() => toast.error('เพิ่มโมดูลไม่สำเร็จ'));
-  };
 
-  const handleDeleteModule = (moduleId: number) => {
-    void rbacAPI.deleteModule(moduleId)
-      .then(async () => {
-        await fetchModules();
-        toast.success('ลบโมดูลสำเร็จ');
-      })
-      .catch(() => toast.error('ลบโมดูลไม่สำเร็จ'));
-  };
-
-  const handleCreateResource = (e: React.FormEvent) => {
-    e.preventDefault();
-    void rbacAPI.createResource({
-      ...newResource,
-      is_active: true,
-    })
-      .then(async () => {
-        setNewResource({
-          module_id: 0,
-          resource_code: '',
-          resource_name: '',
-          parent_resource_id: null,
-          resource_type: 'PAGE',
-          route_path: '',
-          icon: '',
-          sort_order: 0,
-          description: '',
-        });
-        await fetchResources();
-        toast.success('เพิ่ม resource สำเร็จ');
-      })
-      .catch(() => toast.error('เพิ่ม resource ไม่สำเร็จ'));
-  };
-
-  const handleDeleteResource = (resourceId: number) => {
-    void rbacAPI.deleteResource(resourceId)
-      .then(async () => {
-        await fetchResources();
-        toast.success('ลบ resource สำเร็จ');
-      })
-      .catch(() => toast.error('ลบ resource ไม่สำเร็จ'));
-  };
-
-  const handleCreateAction = (e: React.FormEvent) => {
-    e.preventDefault();
-    void rbacAPI.createAction({
-      ...newAction,
-      is_active: true,
-    })
-      .then(async () => {
-        setNewAction({ action_code: '', action_name: '', description: '' });
-        await fetchActions();
-        toast.success('เพิ่ม action สำเร็จ');
-      })
-      .catch(() => toast.error('เพิ่ม action ไม่สำเร็จ'));
-  };
-
-  const handleDeleteAction = (actionId: number) => {
-    void rbacAPI.deleteAction(actionId)
-      .then(async () => {
-        await fetchActions();
-        toast.success('ลบ action สำเร็จ');
-      })
-      .catch(() => toast.error('ลบ action ไม่สำเร็จ'));
-  };
 
   const handleMatrixUpdate = () => {
     void fetchMatrix();
@@ -351,9 +211,6 @@ const Page = () => {
             <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
               Roles {roles.length}
             </span>
-            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
-              Modules {modules.length}
-            </span>
           </div>
         </div>
       </header>
@@ -375,7 +232,6 @@ const Page = () => {
                   handleSaveUserRoles={handleSaveUserRoles}
                   handleSaveUserCompanies={handleSaveUserCompanies}
                   actions={actions}
-                  modules={modules}
                   resources={resources}
                 />
               )}
@@ -392,36 +248,8 @@ const Page = () => {
                 />
               )}
 
-              {activeTab === 'modules' && canAccessDevopsTabs && (
-                <ModulesTab
-                  modules={modules}
-                  newModule={newModule}
-                  setNewModule={setNewModule}
-                  handleCreateModule={handleCreateModule}
-                  handleDeleteModule={handleDeleteModule}
-                />
-              )}
-
-              {activeTab === 'resources' && canAccessDevopsTabs && (
-                <ResourcesTab
-                  modules={modules}
-                  resources={resources}
-                  resourceTree={resourceTree}
-                  newResource={newResource}
-                  setNewResource={setNewResource}
-                  handleCreateResource={handleCreateResource}
-                  handleDeleteResource={handleDeleteResource}
-                />
-              )}
-
-              {activeTab === 'actions' && canAccessDevopsTabs && (
-                <ActionsTab
-                  actions={actions}
-                  newAction={newAction}
-                  setNewAction={setNewAction}
-                  handleCreateAction={handleCreateAction}
-                  handleDeleteAction={handleDeleteAction}
-                />
+              {activeTab === 'menus' && (
+                <MenusTab />
               )}
 
               {activeTab === 'matrix' && (
