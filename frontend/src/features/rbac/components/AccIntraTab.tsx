@@ -70,20 +70,22 @@ const AccIntraTab: React.FC = () => {
                 <th className="px-4 py-3 font-bold tracking-wider">Username</th>
                 <th className="px-4 py-3 font-bold tracking-wider">First Name</th>
                 <th className="px-4 py-3 font-bold tracking-wider">Last Name</th>
+                <th className="px-4 py-3 font-bold tracking-wider text-center">Department ID</th>
+                <th className="px-4 py-3 font-bold tracking-wider text-center">Branch ID</th>
                 <th className="px-4 py-3 font-bold tracking-wider text-center">Status</th>
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center">
+                  <td colSpan={6} className="px-4 py-12 text-center">
                     <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mx-auto mb-3" />
                     <p className="text-slate-500 font-medium text-sm">กำลังเชื่อมต่อและดึงข้อมูลจากตาราง account...</p>
                   </td>
                 </tr>
               ) : users.length === 0 && !errorMsg ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-slate-400 font-medium">ไม่พบข้อมูลผู้ใช้งานในตาราง Account</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400 font-medium">ไม่พบข้อมูลผู้ใช้งานในตาราง Account</td>
                 </tr>
               ) : (
                 users.map((user, idx) => (
@@ -91,6 +93,8 @@ const AccIntraTab: React.FC = () => {
                     <td className="px-4 py-2 font-mono text-indigo-600 font-medium">{user.username}</td>
                     <td className="px-4 py-2 font-medium text-slate-700">{user.first_name || '-'}</td>
                     <td className="px-4 py-2 text-slate-600">{user.last_name || '-'}</td>
+                    <td className="px-4 py-2 text-center text-slate-600 font-mono">{user.dep_id || '-'}</td>
+                    <td className="px-4 py-2 text-center text-slate-600 font-mono">{user.branch_id || '-'}</td>
                     <td className="px-4 py-2 text-center">
                       <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                         user.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
