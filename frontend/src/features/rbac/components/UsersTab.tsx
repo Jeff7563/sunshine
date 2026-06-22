@@ -2,7 +2,8 @@ import { SectionTitle } from '@/components';
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Save, Settings2 } from 'lucide-react';
+import UserPermissionMatrixModal from './UserPermissionMatrixModal';
 
 interface UsersTabProps {
   users: any[];
@@ -12,6 +13,7 @@ interface UsersTabProps {
   setSelectedUser: (user: any | null) => void;
   handleSaveUserRoles: (userId: number, roleCodes: string[]) => void;
   handleSaveUserCompanies?: (userId: number, companyIds: number[]) => void;
+  matrixData?: any;
 }
 
 export default function UsersTab({
@@ -22,9 +24,11 @@ export default function UsersTab({
   setSelectedUser,
   handleSaveUserRoles,
   handleSaveUserCompanies,
+  matrixData,
 }: UsersTabProps) {
   const [editedRoles, setEditedRoles] = useState<string[]>([]);
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
+  const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
 
   // Update local edit state when selected user changes
   useMemo(() => {
@@ -124,12 +128,22 @@ export default function UsersTab({
               <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
                   <h3 className="text-sm font-bold text-slate-800">Assigned Roles</h3>
-                  <button
-                    onClick={() => handleSaveUserRoles(selectedUser.user_id, editedRoles)}
-                    className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)] flex items-center gap-2"
-                  >
-                    <Save className="w-3.5 h-3.5" /> Save Roles
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {matrixData && (
+                      <button
+                        onClick={() => setShowUserPermissionsModal(true)}
+                        className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 border border-indigo-200"
+                      >
+                        <Settings2 className="w-3.5 h-3.5" /> กำหนดสิทธิ์รายบุคคล
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleSaveUserRoles(selectedUser.user_id, editedRoles)}
+                      className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)] flex items-center gap-2"
+                    >
+                      <Save className="w-3.5 h-3.5" /> Save Roles
+                    </button>
+                  </div>
                 </div>
                 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -240,6 +254,16 @@ export default function UsersTab({
           )}
         </div>
       </div>
+
+      {showUserPermissionsModal && selectedUser && matrixData && (
+        <UserPermissionMatrixModal
+          user={selectedUser}
+          actions={matrixData.actions}
+          resources={matrixData.resources}
+          modules={matrixData.modules}
+          onClose={() => setShowUserPermissionsModal(false)}
+        />
+      )}
     </div>
   );
 }

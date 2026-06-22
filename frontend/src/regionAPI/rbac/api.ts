@@ -35,7 +35,8 @@ export const rbacAPI = {
   },
 
   listMatrix: async (): Promise<unknown> => {
-    return await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');
+    const res = await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');
+    return unwrapRow(res) || (res as any)?.data || res;
   },
   saveMatrix: async (payload: RbacSaveMatrixRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/matrix', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save matrix');

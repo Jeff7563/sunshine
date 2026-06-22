@@ -323,6 +323,7 @@ const Page = () => {
                   setSelectedUser={setSelectedUser}
                   handleSaveUserRoles={handleSaveUserRoles}
                   handleSaveUserCompanies={handleSaveUserCompanies}
+                  matrixData={matrixData}
                 />
               )}
 
