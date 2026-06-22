@@ -119,14 +119,24 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             onChange={val => setForm({ ...form, receiveDate: val })}
                                         />
                                     </FormRow>
-                                    <FormRow label="รหัสเจ้าหนี้" required btnIcon={undefined}>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={form.supplierCode} 
-                                            onBtnClick={onLookupSupplier}
-                                            placeholder="ระบุรหัสเจ้าหนี้..." 
-                                        />
+                                    <FormRow label="รหัสเจ้าหนี้" required>
+                                        <div className="flex flex-col gap-2 w-full">
+                                            <InputNew 
+                                                hasBtn
+                                                readOnly 
+                                                value={form.supplierCode} 
+                                                onBtnClick={onLookupSupplier}
+                                                placeholder="ระบุรหัสเจ้าหนี้..." 
+                                                className="w-full"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={onLookupSupplier}
+                                                className="w-full md:w-auto px-3 py-1.5 rounded-xl bg-primary-600 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-primary-700 transition-all"
+                                            >
+                                                เจ้าหนี้
+                                            </button>
+                                        </div>
                                     </FormRow>
                                     <FormRow label="บริษัท">
                                         <InputNew value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
