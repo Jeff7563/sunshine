@@ -15,7 +15,7 @@ import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery
 import { PageTitle, StepFormLayout } from '@/components';
 import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
-import { usePresence } from '../hooks/usePresence';
+import { usePresence } from '@/regionAPI/presence/hook';
 import ActiveUserPresence from '@/features/premiums/ActiveUserPresence';
 
 // Sub-components
