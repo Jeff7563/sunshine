@@ -294,7 +294,7 @@ export default function TemplatePermissionMatrixModal({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white/72 backdrop-blur-sm p-3 md:p-4">
-      <div className="w-full max-w-[96vw] xl:max-w-[1280px] h-[90vh] bg-white border border-zinc-200 rounded-2xl shadow-[0_18px_50px_rgba(24,24,27,0.14)] flex flex-col overflow-hidden">
+      <div className="w-full max-w-[96vw] xl:max-w-[1280px] h-[90vh] bg-white border border-zinc-200 rounded-2xl flex flex-col overflow-hidden">
         <div className="shrink-0 border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between bg-slate-50">
           <div>
             <SectionTitle as="h3" className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-900">
@@ -345,7 +345,7 @@ export default function TemplatePermissionMatrixModal({
                 </div>
               </div>
 
-              <div className="overflow-auto border border-zinc-200 rounded-md bg-white shadow-sm">
+              <div className="overflow-auto border border-zinc-200 rounded-md bg-white">
                 <table className="w-full min-w-[860px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 text-[10px] text-slate-500 font-medium uppercase tracking-[0.14em] bg-slate-50 sticky top-0 z-10">
@@ -426,7 +426,7 @@ export default function TemplatePermissionMatrixModal({
                                     onClick={() => handleToggle(Number(res.resource_id), Number(a.action_id))}
                                     className={`w-8 h-8 rounded-md border font-bold transition-all ${
                                       active
-                                        ? 'bg-primary-500 border-primary-500 text-white shadow-sm'
+                                        ? 'bg-primary-500 border-primary-500 text-white'
                                         : 'bg-white border-zinc-300 text-zinc-400'
                                     }`}
                                     aria-label={`toggle-${res.resource_id}-${a.action_id}`}
@@ -494,7 +494,7 @@ export default function TemplatePermissionMatrixModal({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2 bg-primary-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-wider shadow transition-all flex items-center gap-2"
+            className="px-5 py-2 bg-primary-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-wider transition-all flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
             {saving ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์ Template'}

@@ -300,7 +300,7 @@ const Page = () => {
       <div className="fixed bottom-[-10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-blue-200/30 blur-[100px] -z-10" />
 
       {/* Main Unified Dashboard Container */}
-      <div className="w-full flex-1 bg-white/70 backdrop-blur-2xl border border-white/60 shadow-[0_8px_40px_rgba(0,0,0,0.06)] rounded-xl sm:rounded-2xl flex flex-col overflow-hidden">
+      <div className="w-full flex-1 bg-white/70 backdrop-blur-2xl border border-white/60 rounded-xl sm:rounded-2xl flex flex-col overflow-hidden">
         
         {/* Unified Minimal Header */}
         <header className="border-b border-slate-100 bg-white px-6 py-4 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -340,7 +340,7 @@ const Page = () => {
             
             <button 
               onClick={() => logout()}
-              className="ml-2 flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)]"
+              className="ml-2 flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors"
             >
               Log out <LogOut className="w-3.5 h-3.5" />
             </button>

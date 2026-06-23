@@ -411,7 +411,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               <span className={res.level === 0 ? 'text-slate-800 font-bold tracking-wide truncate text-sm' : 'text-slate-600 font-medium truncate text-[13px]'}>
                 {res.resource_name}
               </span>
-              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-500 font-mono shrink-0 shadow-sm border border-slate-200">
+              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-500 font-mono shrink-0 border border-slate-200">
                 {res.resource_code}
               </span>
             </div>
@@ -446,7 +446,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setMatrixCell(res.resource_id, actionId, e.target.checked)}
-                  className="w-4 h-4 cursor-pointer appearance-none border border-slate-300 rounded bg-white checked:bg-primary-500 checked:border-primary-500 hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all shadow-sm"
+                  className="w-4 h-4 cursor-pointer appearance-none border border-slate-300 rounded bg-white checked:bg-primary-500 checked:border-primary-500 hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all"
                   aria-label={`${res.resource_code}-${String(action.action_code ?? actionId)}`}
                 />
               </label>
@@ -475,7 +475,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
         <span className="text-xs text-slate-500 font-medium">Configure detailed access rights</span>
       </div>
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-2xl border border-slate-100 bg-white px-6 py-5 shadow-sm">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-2xl border border-slate-100 bg-white px-6 py-5">
         <div>
           <h3 className="text-sm font-bold text-slate-800">Select Role</h3>
           <p className="mt-1 text-[10px] text-slate-500 font-medium uppercase tracking-wider">Choose a role to configure permissions</p>
@@ -516,7 +516,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               />
             </div>
             {changedCount > 0 && (
-              <div className="inline-flex items-center animate-in zoom-in duration-300 gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 shadow-sm text-amber-700">
+              <div className="inline-flex items-center animate-in zoom-in duration-300 gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 text-amber-700">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
@@ -529,7 +529,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           </div>
 
           {/* Matrix Table */}
-          <div className="flex-1 overflow-auto rounded-2xl border border-slate-100 bg-white shadow-sm custom-scrollbar max-h-[600px]">
+          <div className="flex-1 overflow-auto rounded-2xl border border-slate-100 bg-white custom-scrollbar max-h-[600px]">
             <table className="w-full text-left border-collapse min-w-[800px]">
               <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
                 <tr className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
@@ -538,7 +538,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                     return (
                       <th key={actionId} className="py-2 px-2 text-center w-28 border-l border-slate-100">
                         <div className="flex flex-col items-center gap-1.5 group">
-                          <span className="font-mono bg-slate-100 px-2 py-1 rounded text-[9px] shadow-sm tracking-widest">{String(action.action_code ?? '')}</span>
+                          <span className="font-mono bg-slate-100 px-2 py-1 rounded text-[9px] tracking-widest">{String(action.action_code ?? '')}</span>
                           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
                               type="button"
@@ -573,12 +573,12 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                             onClick={() => toggleModule(group.moduleKey)}
                             className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-slate-700 hover:text-primary-600 transition-colors w-full text-left"
                           >
-                            <span className="w-5 h-5 bg-white rounded shadow-sm flex items-center justify-center border border-slate-200">
+                            <span className="w-5 h-5 bg-white rounded flex items-center justify-center border border-slate-200">
                               {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                             </span>
                             <span className="flex items-center gap-2">
                               {group.moduleName} 
-                              <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[9px] shadow-inner">{group.roots.length}</span>
+                              <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[9px]">{group.roots.length}</span>
                             </span>
                           </button>
                         </td>
@@ -605,19 +605,19 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           <div className="flex flex-wrap justify-end gap-3 pt-2">
             <button
               onClick={selectAllMatrixCells}
-              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 shadow-sm"
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5"
             >
               <CheckSquare className="w-3.5 h-3.5" /> Select All
             </button>
             <button
               onClick={clearAllMatrixCells}
-              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 shadow-sm"
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5"
             >
               <XCircle className="w-3.5 h-3.5" /> Clear All
             </button>
             <button
               onClick={resetMatrixDraft}
-              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 shadow-sm"
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Discard
             </button>
@@ -626,7 +626,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               disabled={saving || changedCount === 0}
               className={`px-6 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 changedCount > 0 
-                ? 'bg-primary-500 hover:bg-primary-600 text-white shadow-sm' 
+                ? 'bg-primary-500 hover:bg-primary-600 text-white' 
                 : 'bg-slate-200 text-slate-400 cursor-not-allowed'
               }`}
             >

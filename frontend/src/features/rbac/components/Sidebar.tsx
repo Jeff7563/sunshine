@@ -24,7 +24,7 @@ export default function Sidebar({
   return (
     <aside className="w-full h-full flex flex-col gap-1">
       <div className="mb-6 px-4 py-2 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold shadow-md">
+        <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold">
           <Shield className="w-4 h-4" />
         </div>
         <div>
@@ -48,7 +48,7 @@ export default function Sidebar({
                 onClick={() => setActiveTab(tab.id)}
                 className={`group relative flex items-center gap-3 rounded-xl p-3 w-full text-left transition-all duration-200 ${
                   isActive
-                    ? 'bg-primary-500 shadow-[0_4px_10px_rgba(249,115,22,0.3)]'
+                    ? 'bg-primary-500'
                     : 'bg-transparent hover:bg-slate-50'
                 }`}
               >
