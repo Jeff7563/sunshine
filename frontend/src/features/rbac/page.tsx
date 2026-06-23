@@ -8,6 +8,7 @@ import MenusTab from './components/MenusTab';
 import ActionsTab from './components/ActionsTab';
 import AccIntraTab from './components/AccIntraTab';
 import { CompaniesTab } from './components/CompaniesTab';
+import { TemplatesTab } from './components/TemplatesTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -39,6 +40,7 @@ const Page = () => {
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [roles, setRoles] = useState<any[]>([]);
   const [companies, setCompanies] = useState<any[]>([]);
+  const [departments, setDepartments] = useState<any[]>([]);
   const [matrixSelectedRole, setMatrixSelectedRole] = useState<number | null>(null);
   const [newRole, setNewRole] = useState({
     role_code: '',
@@ -48,18 +50,20 @@ const Page = () => {
   const [actions, setActions] = useState<any[]>([]);
   const [resources, setResources] = useState<any[]>([]);
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
+  const [modules, setModules] = useState<any[]>([]);
 
   const unwrapData = <T,>(response: any, fallback: T): T => {
-    return (response?.data?.data ?? fallback) as T;
+    if (Array.isArray(response?.data)) return response.data as T;
+    return (response?.data?.data ?? response?.data ?? fallback) as T;
   };
 
   const fetchBranchLookup = async (): Promise<Record<number, string>> => {
     const parseLookup = (list: any[]): Record<number, string> => {
       const lookup: Record<number, string> = {};
       list.forEach((item) => {
-        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId;
+        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId ?? item?.og_branch_id;
         const id = Number(rawId);
-        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? '').trim();
+        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? item?.og_branch_name ?? '').trim();
         if (Number.isFinite(id) && name) {
           lookup[id] = name;
         }
@@ -90,23 +94,24 @@ const Page = () => {
   const fetchUsers = async (branchLookup: Record<number, string> = branchNameById) => {
     try {
       const list = await rbacAPI.listUsers();
-      setUsers(
-        list.map((user: any) => ({
-          ...user,
-          roles: Array.isArray(user?.roles)
-            ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
-            : String(user?.role_codes ?? '')
-                .split(',')
-                .map((role: string) => role.trim())
-                .filter(Boolean),
-          department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
-          branch:
-            user?.branch
-            || user?.branch_name
-            || branchLookup[Number(user?.branch_id)]
-            || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
-        }))
-      );
+      
+      const mappedUsers = list.map((user: any) => ({
+        ...user,
+        roles: Array.isArray(user?.roles)
+          ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
+          : String(user?.role_codes ?? '')
+              .split(',')
+              .map((role: string) => role.trim())
+              .filter(Boolean),
+        department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
+        branch:
+          user?.branch
+          || user?.branch_name
+          || branchLookup[Number(user?.branch_id)]
+          || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
+      }));
+      
+      setUsers(mappedUsers);
     } catch (error: any) {
       console.error("fetchUsers error:", error);
       Alert.error('ดึงข้อมูลผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลผู้ใช้งานได้'));
@@ -136,6 +141,16 @@ const Page = () => {
     }
   };
 
+  const fetchDepartments = async () => {
+    try {
+      const res = await api.get('/api/accintra/departments');
+      setDepartments(unwrapData<any[]>(res, []));
+    } catch (error: any) {
+      console.error("fetchDepartments error:", error);
+      setDepartments([]);
+    }
+  };
+
   const fetchMatrix = async () => {
     try {
       const matrix: any = await rbacAPI.listMatrix();
@@ -151,9 +166,19 @@ const Page = () => {
     }
   };
 
+  const fetchModules = async () => {
+    try {
+      const list = await rbacAPI.listModules();
+      setModules(list);
+    } catch (error: any) {
+      console.error("fetchModules error:", error);
+      setModules([]);
+    }
+  };
+
   const fetchBootstrap = async () => {
     const lookup = await fetchBranchLookup();
-    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchMatrix()]);
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchDepartments(), fetchMatrix(), fetchModules()]);
   };
 
   useEffect(() => {
@@ -161,8 +186,8 @@ const Page = () => {
   }, []);
 
   const matrixData = useMemo(
-    () => ({ actions, resources, modules: [], role_permissions: rolePermissions }),
-    [actions, resources, rolePermissions]
+    () => ({ actions, resources, modules, role_permissions: rolePermissions }),
+    [actions, resources, modules, rolePermissions]
   );
 
   const handleCreateRole = (e: React.FormEvent) => {
@@ -222,6 +247,19 @@ const Page = () => {
       });
   };
 
+  const handleSaveUserBranches = (userId: number, branchIds: number[]) => {
+    void rbacAPI.assignUserBranches({ user_id: userId, branch_ids: branchIds })
+      .then(async () => {
+        setSelectedUser(null);
+        await fetchUsers();
+        toast.success('อัปเดตสาขาสำเร็จ');
+      })
+      .catch((error: any) => {
+        console.error("handleSaveUserBranches error:", error);
+        Alert.error('อัปเดตสาขาไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกสาขาของผู้ใช้งานได้'));
+      });
+  };
+
   const handleToggleUserStatus = (userId: number, isActive: boolean) => {
     void rbacAPI.toggleUserStatus(userId, isActive)
       .then(async () => {
@@ -247,12 +285,15 @@ const Page = () => {
     if (!canAccessDevopsTabs && ['modules', 'resources', 'actions'].includes(activeTab)) {
       setActiveTab('users');
     }
+    if (activeTab === 'matrix') {
+      void fetchMatrix();
+    }
   }, [canAccessDevopsTabs, activeTab]);
 
   const activeUsersCount = useMemo(() => users.filter(u => u.is_active !== false).length, [users]);
 
   return (
-    <div className="h-screen bg-slate-50 text-slate-900 relative flex flex-col p-2 sm:p-4 overflow-hidden">
+    <div className="min-h-screen bg-slate-50 text-slate-900 relative flex flex-col p-2 sm:p-4 pb-16">
       {/* Premium Background Mesh / Gradients */}
       <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-br from-primary-100/40 via-purple-100/20 to-transparent -z-10" />
       <div className="fixed top-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-primary-200/30 blur-[100px] -z-10" />
@@ -331,10 +372,12 @@ const Page = () => {
                 users={users}
                 roles={roles}
                 companies={companies}
+                branchesList={Object.entries(branchNameById).map(([id, name]) => ({ branch_id: Number(id), branch_name: name }))}
                 selectedUser={selectedUser}
                 setSelectedUser={setSelectedUser}
                 handleSaveUserRoles={handleSaveUserRoles}
                 handleSaveUserCompanies={handleSaveUserCompanies}
+                handleSaveUserBranches={handleSaveUserBranches}
                 handleToggleUserStatus={handleToggleUserStatus}
                 matrixData={{ role_permissions: rolePermissions, actions, resources }}
               />
@@ -346,6 +389,15 @@ const Page = () => {
 
               {activeTab === 'companies' && (
                 <CompaniesTab />
+              )}
+              {activeTab === 'templates' && (
+                <TemplatesTab 
+                  companies={companies}
+                  departments={departments}
+                  actions={actions}
+                  modules={[]}
+                  resources={resources}
+                />
               )}
 
               {activeTab === 'roles' && (
