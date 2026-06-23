@@ -137,8 +137,6 @@ export interface RbacPermissionTemplate {
   dep_id?: number | null;
   department_key?: string | null;
   is_active: boolean;
-  role_ids?: number[] | null;
-  role_names?: string | null;
 }
 
 export interface RbacCreateTemplateRequest {
@@ -146,7 +144,6 @@ export interface RbacCreateTemplateRequest {
   company_id: number;
   dep_id?: number | null;
   department_key?: string | null;
-  role_ids: number[];
 }
 
 export interface RbacUpdateTemplateRequest {
@@ -155,5 +152,16 @@ export interface RbacUpdateTemplateRequest {
   dep_id?: number | null;
   department_key?: string | null;
   is_active?: boolean;
-  role_ids?: number[];
+}
+
+export interface RbacTemplatePermissionModel {
+  template_id: number;
+  resource_id: number;
+  action_id: number;
+  is_active: boolean;
+}
+
+export interface RbacBulkTemplatePermissionsRequest {
+  template_id: number;
+  permissions: RbacTemplatePermissionModel[];
 }

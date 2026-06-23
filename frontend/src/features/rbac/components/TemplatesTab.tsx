@@ -1,17 +1,36 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import { Alert } from '@/utils/sweetalert';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import type { RbacPermissionTemplate } from '@/regionAPI/rbac/types';
 
+import TemplatePermissionMatrixModal from './TemplatePermissionMatrixModal';
+import { Shield } from 'lucide-react';
+
 interface TemplatesTabProps {
-  companies: { id: number; name: string }[];
-  departments: { dep_id: number; name: string }[];
+  companies: any[];
+  departments: any[];
+  actions: any[];
+  modules: any[];
+  resources: any[];
 }
 
-export function TemplatesTab({ companies, departments }: TemplatesTabProps) {
+export function TemplatesTab({ companies, departments, actions, modules, resources }: TemplatesTabProps) {
   const [templates, setTemplates] = useState<RbacPermissionTemplate[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<RbacPermissionTemplate | null>(null);
+
+  // Form State
+  const [formData, setFormData] = useState({
+    template_name: '',
+    company_id: '',
+    dep_id: '',
+  });
+
+  const [selectedTemplateForMatrix, setSelectedTemplateForMatrix] = useState<RbacPermissionTemplate | null>(null);
 
   const fetchTemplates = async () => {
     try {
@@ -27,6 +46,59 @@ export function TemplatesTab({ companies, departments }: TemplatesTabProps) {
   useEffect(() => {
     fetchTemplates();
   }, []);
+
+  const handleOpenModal = (template?: RbacPermissionTemplate) => {
+    if (template) {
+      setEditingTemplate(template);
+      setFormData({
+        template_name: template.template_name,
+        company_id: template.company_id.toString(),
+        dep_id: template.dep_id ? template.dep_id.toString() : '',
+      });
+    } else {
+      setEditingTemplate(null);
+      setFormData({
+        template_name: '',
+        company_id: '',
+        dep_id: '',
+      });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingTemplate(null);
+  };
+
+
+
+  const handleSave = async () => {
+    if (!formData.template_name || !formData.company_id) {
+      Alert.error('Validation Error', 'Template Name and Company are required.');
+      return;
+    }
+
+    const payload = {
+      template_name: formData.template_name,
+      company_id: Number(formData.company_id),
+      dep_id: formData.dep_id ? Number(formData.dep_id) : null,
+    };
+
+    try {
+      if (editingTemplate) {
+        await rbacAPI.updateTemplate(editingTemplate.template_id, payload);
+        Alert.success('Success', 'Template updated successfully');
+      } else {
+        await rbacAPI.createTemplate(payload);
+        Alert.success('Success', 'Template created successfully');
+      }
+      handleCloseModal();
+      fetchTemplates();
+    } catch (err: any) {
+      Alert.error('Error saving template', err.message);
+    }
+  };
 
   const handleDelete = async (id: number) => {
     if (confirm('Are you sure you want to delete this template?')) {
@@ -51,7 +123,7 @@ export function TemplatesTab({ companies, departments }: TemplatesTabProps) {
         </div>
         <button
           className="flex items-center space-x-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
-          onClick={() => Alert.info('New Template', 'Modal coming soon!')}
+          onClick={() => handleOpenModal()}
         >
           <Plus className="w-4 h-4" />
           <span>New Template</span>
@@ -66,25 +138,35 @@ export function TemplatesTab({ companies, departments }: TemplatesTabProps) {
                 <th className="px-6 py-4 font-medium">Template Name</th>
                 <th className="px-6 py-4 font-medium">Company</th>
                 <th className="px-6 py-4 font-medium">Department</th>
-                <th className="px-6 py-4 font-medium">Roles</th>
                 <th className="px-6 py-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {templates.map(template => {
-                const comp = companies.find(c => c.id === template.company_id);
-                const dep = departments.find(d => d.dep_id === template.dep_id);
+                const comp = companies.find(c => (c.OgMainCompanyId || c.company_id || c.id) === template.company_id);
+                const compName = comp ? (comp.OgCompanyName || comp.company_name || comp.name) : template.company_id;
+                
+                const dep = departments.find(d => (d.OgMainDepartmentId || d.dep_id || d.id) === template.dep_id);
+                const depName = dep ? (dep.OgDepartmentName || dep.department_name || dep.name) : template.department_key || 'All Departments';
+                
                 return (
                   <tr key={template.template_id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 font-medium text-gray-900">{template.template_name}</td>
-                    <td className="px-6 py-4 text-gray-600">{comp ? comp.name : template.company_id}</td>
-                    <td className="px-6 py-4 text-gray-600">{dep ? dep.name : template.department_key || 'All'}</td>
-                    <td className="px-6 py-4 text-gray-600">{template.role_names || 'None'}</td>
+                    <td className="px-6 py-4 text-gray-600">{compName}</td>
+                    <td className="px-6 py-4 text-gray-600">{depName}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end space-x-2">
                         <button
+                          className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                          title="Manage Permissions"
+                          onClick={() => setSelectedTemplateForMatrix(template)}
+                        >
+                          <Shield className="w-4 h-4" />
+                        </button>
+                        <button
                           className="p-2 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"
                           title="Edit"
+                          onClick={() => handleOpenModal(template)}
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -111,6 +193,102 @@ export function TemplatesTab({ companies, departments }: TemplatesTabProps) {
           </table>
         </div>
       </div>
+
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="flex justify-between items-center p-6 border-b border-gray-100">
+              <h3 className="text-lg font-bold text-gray-900">
+                {editingTemplate ? 'Edit Template' : 'New Template'}
+              </h3>
+              <button
+                onClick={handleCloseModal}
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Template Name *</label>
+                <input
+                  type="text"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  value={formData.template_name}
+                  onChange={(e) => setFormData({ ...formData, template_name: e.target.value })}
+                  placeholder="e.g. Default IT Template"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Company *</label>
+                <select
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  value={formData.company_id}
+                  onChange={(e) => setFormData({ ...formData, company_id: e.target.value })}
+                >
+                  <option value="">Select Company...</option>
+                  {companies.map((c) => {
+                    const cId = c.OgMainCompanyId || c.company_id || c.id;
+                    const cName = c.OgCompanyName || c.company_name || c.name || `Company ${cId}`;
+                    return (
+                      <option key={cId} value={cId}>
+                        {cName}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                <select
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                  value={formData.dep_id}
+                  onChange={(e) => setFormData({ ...formData, dep_id: e.target.value })}
+                >
+                  <option value="">All Departments / None</option>
+                  {departments.map((d) => {
+                    const dId = d.OgMainDepartmentId || d.dep_id || d.id;
+                    const dName = d.OgDepartmentName || d.department_name || d.name || `Department ${dId}`;
+                    return (
+                      <option key={dId} value={dId}>
+                        {dName}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end space-x-3">
+              <button
+                onClick={handleCloseModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                className="px-4 py-2 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600"
+              >
+                Save Template
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedTemplateForMatrix && (
+        <TemplatePermissionMatrixModal
+          template={selectedTemplateForMatrix}
+          actions={actions}
+          modules={modules}
+          resources={resources}
+          onClose={() => setSelectedTemplateForMatrix(null)}
+        />
+      )}
     </div>
   );
 }

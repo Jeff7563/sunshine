@@ -93,23 +93,24 @@ const Page = () => {
   const fetchUsers = async (branchLookup: Record<number, string> = branchNameById) => {
     try {
       const list = await rbacAPI.listUsers();
-      setUsers(
-        list.map((user: any) => ({
-          ...user,
-          roles: Array.isArray(user?.roles)
-            ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
-            : String(user?.role_codes ?? '')
-                .split(',')
-                .map((role: string) => role.trim())
-                .filter(Boolean),
-          department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
-          branch:
-            user?.branch
-            || user?.branch_name
-            || branchLookup[Number(user?.branch_id)]
-            || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
-        }))
-      );
+      
+      const mappedUsers = list.map((user: any) => ({
+        ...user,
+        roles: Array.isArray(user?.roles)
+          ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
+          : String(user?.role_codes ?? '')
+              .split(',')
+              .map((role: string) => role.trim())
+              .filter(Boolean),
+        department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
+        branch:
+          user?.branch
+          || user?.branch_name
+          || branchLookup[Number(user?.branch_id)]
+          || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
+      }));
+      
+      setUsers(mappedUsers);
     } catch (error: any) {
       console.error("fetchUsers error:", error);
       Alert.error('ดึงข้อมูลผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลผู้ใช้งานได้'));
@@ -141,7 +142,7 @@ const Page = () => {
 
   const fetchDepartments = async () => {
     try {
-      const res = await api.get('/api/og_main_department');
+      const res = await api.get('/api/accintra/departments');
       setDepartments(unwrapData<any[]>(res, []));
     } catch (error: any) {
       console.error("fetchDepartments error:", error);
@@ -382,6 +383,9 @@ const Page = () => {
                 <TemplatesTab 
                   companies={companies}
                   departments={departments}
+                  actions={actions}
+                  modules={[]}
+                  resources={resources}
                 />
               )}
 

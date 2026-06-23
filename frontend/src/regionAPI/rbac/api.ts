@@ -134,4 +134,11 @@ export const rbacAPI = {
   applyTemplate: async (userId: number): Promise<void> => {
     await requestJson<void>(`/api/rbac/users/${userId}/apply-template`, { method: 'POST' }, 'Failed to apply template');
   },
+  getTemplatePermissions: async (id: number): Promise<any[]> => {
+    const res = await requestJson<ApiResponse<any[]> | any[]>(`/api/rbac/templates/${id}/permissions`, { method: 'GET' }, 'Failed to fetch template permissions');
+    return unwrapRows(res);
+  },
+  saveTemplatePermissionsBulk: async (payload: any): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/templates/permissions/bulk', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save template permissions');
+  },
 };

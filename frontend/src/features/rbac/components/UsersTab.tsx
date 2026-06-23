@@ -1,8 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Save, Settings2, Search, User as UserIcon, Shield, Building2 } from 'lucide-react';
+import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy } from 'lucide-react';
 import UserPermissionMatrixModal from './UserPermissionMatrixModal';
+import { rbacAPI } from '@/regionAPI/rbac/api';
+import { toast } from 'sonner';
 
 interface UsersTabProps {
   users: any[];
@@ -37,6 +39,10 @@ export default function UsersTab({
   const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<number | ''>('');
+  const [applyingTemplate, setApplyingTemplate] = useState(false);
+
   useMemo(() => {
     if (selectedUser) {
       setEditedRoles(Array.isArray(selectedUser.roles) ? selectedUser.roles : []);
@@ -48,6 +54,36 @@ export default function UsersTab({
       setEditedBranches([]);
     }
   }, [selectedUser]);
+
+  useMemo(() => {
+    rbacAPI.listTemplates().then(setTemplates).catch(console.error);
+  }, []);
+
+  const handleApplyTemplate = async () => {
+    if (!selectedTemplateId || !selectedUser) return;
+    setApplyingTemplate(true);
+    try {
+      const perms = await rbacAPI.getTemplatePermissions(Number(selectedTemplateId));
+      if (!perms || perms.length === 0) {
+        toast.info('Template นี้ยังไม่มีการตั้งค่าสิทธิ์ใดๆ');
+        return;
+      }
+      
+      const payload = perms.map((p: any) => ({
+        user_id: selectedUser.user_id,
+        resource_id: p.resource_id,
+        action_id: p.action_id,
+        is_active: p.is_active
+      }));
+
+      await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
+      toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
+    } catch (err: any) {
+      toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');
+    } finally {
+      setApplyingTemplate(false);
+    }
+  };
 
   const filteredUsers = useMemo(() => {
     if (!searchTerm) return users;
@@ -212,6 +248,27 @@ export default function UsersTab({
                       <Settings2 className="w-4 h-4" /> สิทธิ์รายบุคคล
                     </button>
                   )}
+                  
+                  <div className="flex items-center gap-2 border-l border-slate-200 pl-4 ml-2">
+                    <select
+                      value={selectedTemplateId}
+                      onChange={(e) => setSelectedTemplateId(e.target.value ? Number(e.target.value) : '')}
+                      className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+                    >
+                      <option value="">-- เลือก Template --</option>
+                      {templates.map(t => (
+                        <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={handleApplyTemplate}
+                      disabled={!selectedTemplateId || applyingTemplate}
+                      className="px-3 py-2 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
+                      title="คัดลอกสิทธิ์จาก Template ลงพนักงานคนนี้"
+                    >
+                      <Copy className="w-4 h-4" /> {applyingTemplate ? 'Applying...' : 'Apply Template'}
+                    </button>
+                  </div>
                   <button
                     onClick={handleSaveAll}
                     className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-bold transition-colors flex items-center gap-2"
