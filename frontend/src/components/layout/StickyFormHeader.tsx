@@ -146,6 +146,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
       {/* ── Right: Action Buttons ─────────────────────────────────────────────── */}
       <div className="flex items-center gap-2 shrink-0">
+        {/* Presence (show on md+) */}
+        <div className="hidden md:flex mr-2">
+          <ActiveUserPresence users={presenceUsers} myId={presenceMyId} />
+        </div>
         {/* Inquiry button — Moved to Left */}
         {onInquiry && (
           <Button

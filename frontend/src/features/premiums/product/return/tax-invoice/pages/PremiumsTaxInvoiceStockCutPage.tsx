@@ -1,4 +1,4 @@
-import React from 'react';
+/**\n * หน้าการจัดการโมดูล PremiumsTaxInvoiceStockCut\n */\nimport React from 'react';
 import TaxInvoicePageTemplate from '../TaxInvoicePageTemplate';
 
 export default function PremiumsTaxInvoiceStockCutPage() {

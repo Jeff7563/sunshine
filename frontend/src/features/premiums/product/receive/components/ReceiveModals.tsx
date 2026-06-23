@@ -271,163 +271,12 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
     );
 };
 
-// --- 4. Product Lookup Modal ---
-interface ProductLookupModalProps extends ModalProps {
-    search: string;
-    setSearch: (val: string) => void;
-    products: any[];
-    onSelect: (product: any) => void;
-}
-
-export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
-    show, onClose, search, setSearch, products, onSelect
-}) => {
-    if (!show) return null;
-    return (
-        <div className="fixed inset-0 z-[155] flex items-center justify-center p-8">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
-                            <TbSearch size={20} />
-                        </div>
-                        ค้นหารายการสินค้าพรีเมียม / อะไหล่
-                    </SectionTitle>
-                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
-                        <TbX size={20} />
-                    </button>
-                </div>
-                <div className="p-8 space-y-6">
-                    <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
-                        <input
-                            autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
-                            placeholder="ระบุรหัส หรือชื่อสินค้าเพื่อค้นหา..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                    </div>
-                    <div className="max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
-                        <table className="w-full text-left border-separate border-spacing-y-2">
-                            <thead className="sticky top-0 bg-white z-10">
-                                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    <th className="px-6 py-2">รหัสสินค้า</th>
-                                    <th className="px-6 py-2">ชื่อรายการสินค้า</th>
-                                    <th className="px-6 py-2">หน่วยนับ</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {products.filter(p => p.code.toLowerCase().includes(search.toLowerCase()) || p.name.toLowerCase().includes(search.toLowerCase())).map((p, i) => (
-                                    <tr
-                                        key={i}
-                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
-                                        onClick={() => onSelect(p)}
-                                    >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">{p.code}</td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">{p.name}</td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400 text-center">{p.unit}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-// --- 5. Product Type Modal ---
-interface ProductTypeModalProps extends ModalProps {
-    search: string;
-    setSearch: (val: string) => void;
-    productTypes: any[];
-    onSelect: (type: any) => void;
-}
-
-export const ProductTypeModal: React.FC<ProductTypeModalProps> = ({
-    show, onClose, search, setSearch, productTypes, onSelect
-}) => {
-    if (!show) return null;
-    return (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center p-8">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
-                            <TbFolder size={20} />
-                        </div>
-                        เลือกประเภทสินค้า (Product Type)
-                    </SectionTitle>
-                    <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
-                        <TbX size={20} />
-                    </button>
-                </div>
-                <div className="p-8 space-y-6">
-                    <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
-                        <input
-                            autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
-                            placeholder="ค้นหาประเภทสินค้า..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                    </div>
-                    <div className="max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
-                        <table className="w-full text-left border-separate border-spacing-y-2">
-                            <thead className="sticky top-0 bg-white z-10">
-                                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    <th className="px-6 py-2">ชื่อประเภทสินค้า</th>
-                                    <th className="px-6 py-2">หมายเหตุ</th>
-                                    <th className="px-6 py-2">สถานะ</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {productTypes.filter(t => t.category_name.toLowerCase().includes(search.toLowerCase())).map((t, i) => (
-                                    <tr
-                                        key={i}
-                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
-                                        onClick={() => onSelect(t)}
-                                    >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
-                                            {t.category_name}
-                                        </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
-                                            {t.remark || '-'}
-                                        </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-center">
-                                            <span className={t.is_active ? 'text-green-600' : 'text-red-600'}>
-                                                {t.is_active ? 'เปิด' : 'ปิด'}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
 // --- 6. Item Modal (Add/Edit Item) ---
 interface ItemModalProps extends ModalProps {
     editingItem: any;
     onSave: (item: any) => void;
-    onLookupProduct: () => void;
     onLookupWarehouse: () => void;
-    onLookupProductType: () => void;
     form: any;
-    /** เลือกสินค้าจาก ProductLookup ตอนเพิ่มรายการใหม่ (editingItem เป็น null) */
-    pendingLineProduct?: { productCode: string; productName: string } | null;
-    onPendingLineProductConsumed?: () => void;
-    pendingProductType?: string | null;
-    onPendingProductTypeConsumed?: () => void;
 }
 
 export const ItemModal: React.FC<ItemModalProps> = ({
@@ -435,14 +284,8 @@ export const ItemModal: React.FC<ItemModalProps> = ({
     onClose,
     editingItem,
     onSave,
-    onLookupProduct,
     onLookupWarehouse,
-    onLookupProductType,
     form,
-    pendingLineProduct,
-    onPendingLineProductConsumed,
-    pendingProductType,
-    onPendingProductTypeConsumed,
 }) => {
     const [localItem, setLocalItem] = React.useState<any>({
         productCode: '', productName: '', qty: 1, unitPrice: 0, totalPrice: 0, warehouse: form.warehouseCode, productType: ''
@@ -464,25 +307,6 @@ export const ItemModal: React.FC<ItemModalProps> = ({
             setTimeout(() => productInputRef.current?.focus(), 60);
         }
     }, [show]);
-
-    React.useEffect(() => {
-        if (!pendingLineProduct) return;
-        setLocalItem((li: any) => ({
-            ...li,
-            productCode: pendingLineProduct.productCode,
-            productName: pendingLineProduct.productName,
-        }));
-        onPendingLineProductConsumed?.();
-    }, [pendingLineProduct, onPendingLineProductConsumed]);
-
-    React.useEffect(() => {
-        if (!pendingProductType) return;
-        setLocalItem((li: any) => ({
-            ...li,
-            productType: pendingProductType,
-        }));
-        onPendingProductTypeConsumed?.();
-    }, [pendingProductType, onPendingProductTypeConsumed]);
 
     if (!show) return null;
 

@@ -1,4 +1,4 @@
-import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
+/**\n * หน้าตั้งค่าสินค้าสำหรับแต่ละสาขา\n */\nimport BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 
 const ProductBranchSetupPage = () => {
     return (

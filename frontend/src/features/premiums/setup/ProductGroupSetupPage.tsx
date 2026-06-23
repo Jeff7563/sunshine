@@ -1,4 +1,4 @@
-import ProductGroupPage from '@/features/parameters/setup-product/product-group/pages/ProductGroupPage';
+/**\n * หน้าตั้งค่ากลุ่มสินค้า (Product Group)\n */\nimport ProductGroupPage from '@/features/parameters/setup-product/product-group/pages/ProductGroupPage';
 
 const ProductGroupSetupPage = () => {
     return (
