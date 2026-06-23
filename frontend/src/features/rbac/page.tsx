@@ -247,6 +247,9 @@ const Page = () => {
     if (!canAccessDevopsTabs && ['modules', 'resources', 'actions'].includes(activeTab)) {
       setActiveTab('users');
     }
+    if (activeTab === 'matrix') {
+      void fetchMatrix();
+    }
   }, [canAccessDevopsTabs, activeTab]);
 
   const activeUsersCount = useMemo(() => users.filter(u => u.is_active !== false).length, [users]);

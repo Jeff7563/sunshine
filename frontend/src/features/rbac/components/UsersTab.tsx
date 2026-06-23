@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Save, Settings2 } from 'lucide-react';
+import { Save, Settings2, Search, User as UserIcon, Shield, Building2 } from 'lucide-react';
 import UserPermissionMatrixModal from './UserPermissionMatrixModal';
 
 interface UsersTabProps {
@@ -30,8 +30,8 @@ export default function UsersTab({
   const [editedRoles, setEditedRoles] = useState<string[]>([]);
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
   const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  // Update local edit state when selected user changes
   useMemo(() => {
     if (selectedUser) {
       setEditedRoles(Array.isArray(selectedUser.roles) ? selectedUser.roles : []);
@@ -42,52 +42,90 @@ export default function UsersTab({
     }
   }, [selectedUser]);
 
+  const filteredUsers = useMemo(() => {
+    if (!searchTerm) return users;
+    const lowerSearch = searchTerm.toLowerCase();
+    return users.filter((u) => 
+      u.username?.toLowerCase().includes(lowerSearch) ||
+      u.first_name?.toLowerCase().includes(lowerSearch) ||
+      u.last_name?.toLowerCase().includes(lowerSearch) ||
+      u.department_key?.toLowerCase().includes(lowerSearch) ||
+      u.branch_name?.toLowerCase().includes(lowerSearch)
+    );
+  }, [users, searchTerm]);
+
+  const handleSaveAll = () => {
+    if (!selectedUser) return;
+    handleSaveUserRoles(selectedUser.user_id, editedRoles);
+    if (handleSaveUserCompanies) {
+      handleSaveUserCompanies(selectedUser.user_id, editedCompanies);
+    }
+  };
+
   return (
-    <div className="flex-1 flex flex-col gap-6 animate-in fade-in duration-500 pb-10">
+    <div className="flex-1 flex flex-col gap-6 pb-10">
       <div className="flex items-center justify-between mb-2 border-b border-slate-100 pb-4">
-        <h2 className="text-xl font-bold tracking-tight text-slate-800">User Management</h2>
-        <span className="text-xs text-slate-500 font-medium">Manage user roles and company access</span>
+        <div>
+          <h2 className="text-lg font-bold text-slate-800">User Management</h2>
+          <p className="text-sm text-slate-500 mt-1">Manage user roles and company access.</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* User Selection List */}
-        <div className="lg:col-span-1 flex flex-col gap-4">
-          <div className="sticky top-[100px]">
-            <div className="flex items-center justify-between mb-2 px-1">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-500">เลือกผู้ใช้งาน</h3>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{users.length} Users</span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* User Selection List (Left Column) */}
+        <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+          <div className="sticky top-[100px] flex flex-col gap-4">
+            
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="h-4 w-4 text-slate-400" />
               </div>
+              <input
+                type="text"
+                placeholder="Search users..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="block w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 transition-all text-sm"
+              />
+            </div>
+
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-xs font-semibold text-slate-500">Users Directory</h3>
+              <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{filteredUsers.length} Found</span>
             </div>
             
-            <div className="flex flex-col gap-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-              {users.map((u: any) => {
+            <div className="flex flex-col gap-1.5 max-h-[calc(100vh-280px)] overflow-y-auto pr-1 custom-scrollbar">
+              {filteredUsers.map((u: any) => {
                 const isSelected = selectedUser?.user_id === u.user_id;
                 return (
                   <div
                     key={u.user_id}
-                    className={`flex items-center justify-between p-3 rounded-xl transition-all duration-300 border ${
+                    onClick={() => setSelectedUser(u)}
+                    className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all border-2 ${
                       isSelected 
-                      ? 'bg-primary-50 border-primary-500 shadow-[0_2px_10px_rgba(249,115,22,0.15)]' 
-                      : 'bg-white border-slate-100 hover:border-slate-300'
+                      ? 'border-primary-500 bg-white shadow-sm' 
+                      : 'border-transparent bg-white hover:bg-slate-50 hover:border-slate-200'
                     }`}
                   >
-                    <button
-                      onClick={() => setSelectedUser(u)}
-                      className="flex-1 flex items-center gap-3 text-left min-w-0"
-                    >
-                      <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
-                        isSelected ? 'bg-primary-500 text-white shadow-[0_0_10px_rgba(249,115,22,0.4)]' : 'bg-slate-100 text-slate-500'
+                    <div className="flex-1 flex items-center gap-3 text-left min-w-0">
+                      <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
+                        isSelected 
+                        ? 'bg-primary-100 text-primary-700' 
+                        : 'bg-slate-100 text-slate-600'
                       }`}>
                         {u.username.substring(0, 2).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-bold truncate transition-colors ${isSelected ? 'text-primary-800' : 'text-slate-700'}`}>{u.username}</p>
-                        <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">
-                          {u.department_key || 'No Department'} • {u.branch_name || 'No Branch'}
+                        <p className={`text-sm font-bold truncate transition-colors ${
+                          isSelected ? 'text-primary-800' : 'text-slate-700'
+                        }`}>{u.username}</p>
+                        <p className={`text-[10px] mt-0.5 truncate transition-colors ${
+                          isSelected ? 'text-primary-600' : 'text-slate-500'
+                        }`}>
+                          {u.department_key || 'No Dept'} • {u.branch_name || 'No Branch'}
                         </p>
                       </div>
-                    </button>
+                    </div>
                     <div className="shrink-0 flex items-center ml-2">
                       <button
                         onClick={(e) => {
@@ -96,88 +134,100 @@ export default function UsersTab({
                             handleToggleUserStatus(u.user_id, !u.is_active);
                           }
                         }}
-                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${u.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                        className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none ${
+                          u.is_active ? 'bg-emerald-500' : 'bg-slate-300'
+                        }`}
                       >
-                        <span aria-hidden="true" className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${u.is_active ? 'translate-x-2' : '-translate-x-2'}`} />
+                        <span className={`inline-block h-3 w-3 transform rounded-full transition-all bg-white ${
+                          u.is_active ? 'translate-x-1.5' : '-translate-x-1.5'
+                        }`} />
                       </button>
                     </div>
                   </div>
                 );
               })}
+              
+              {filteredUsers.length === 0 && (
+                <div className="text-center py-8 text-sm text-slate-500">
+                  No users found
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* User Details & Permissions */}
-        <div className="lg:col-span-2">
+        {/* User Details & Permissions (Right Column) */}
+        <div className="lg:col-span-8 xl:col-span-9 flex flex-col h-full">
           {selectedUser ? (
-            <div className="flex flex-col gap-6 animate-in slide-in-from-right-4 duration-500">
-              {/* Profile Card */}
-              <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col relative">
-                <div className="flex items-start gap-5">
-                  <div className="w-16 h-16 rounded-2xl bg-primary-500 text-white flex items-center justify-center text-2xl font-black shadow-[0_4px_15px_rgba(249,115,22,0.4)]">
+            <div className="flex flex-col gap-4">
+              
+              {/* Profile Header and Global Save */}
+              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center text-lg font-bold shadow-sm">
                     {selectedUser.username.substring(0, 2).toUpperCase()}
                   </div>
-                  <div className="flex-1">
-                    <h2 className="text-xl font-bold text-slate-800">{selectedUser.first_name} {selectedUser.last_name}</h2>
-                    <p className="text-sm font-medium text-slate-500 mb-3">@{selectedUser.username}</p>
+                  
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-bold text-slate-800 leading-none">
+                        {selectedUser.first_name} {selectedUser.last_name}
+                      </h2>
+                      <div 
+                        className={`w-2.5 h-2.5 rounded-full ${selectedUser.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`} 
+                        title={selectedUser.is_active ? 'Active' : 'Inactive'}
+                      ></div>
+                    </div>
                     
-                    <div className="flex flex-wrap gap-2">
-                      <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <span className="text-xs text-slate-500 font-medium">@{selectedUser.username}</span>
+                      <span className="text-slate-300">•</span>
+                      <span className="text-xs text-slate-600">
                         {selectedUser.department_key || 'No Department'}
                       </span>
-                      <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                      <span className="text-slate-300">•</span>
+                      <span className="text-xs text-slate-600">
                         {selectedUser.branch_name || 'No Branch'}
                       </span>
-                      {selectedUser.is_active ? (
-                        <span className="px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-1 bg-red-50 border border-red-200 text-red-600 rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span> Inactive
-                        </span>
-                      )}
                     </div>
                   </div>
                 </div>
+
+                <div className="flex items-center gap-2">
+                  {matrixData && (
+                    <button
+                      onClick={() => setShowUserPermissionsModal(true)}
+                      className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+                    >
+                      <Settings2 className="w-4 h-4" /> สิทธิ์รายบุคคล
+                    </button>
+                  )}
+                  <button
+                    onClick={handleSaveAll}
+                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-bold transition-colors flex items-center gap-2"
+                  >
+                    <Save className="w-4 h-4" /> Save All
+                  </button>
+                </div>
               </div>
 
-              {/* Roles Management */}
-              <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col">
-                <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-800">Assigned Roles</h3>
-                  <div className="flex items-center gap-2">
-                    {matrixData && (
-                      <button
-                        onClick={() => setShowUserPermissionsModal(true)}
-                        className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 border border-indigo-200"
-                      >
-                        <Settings2 className="w-3.5 h-3.5" /> กำหนดสิทธิ์รายบุคคล
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleSaveUserRoles(selectedUser.user_id, editedRoles)}
-                      className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)] flex items-center gap-2"
-                    >
-                      <Save className="w-3.5 h-3.5" /> Save Roles
-                    </button>
-                  </div>
-                </div>
+              {/* Two Column Grid for Roles & Companies */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {roles.map((r: any) => {
-                    const hasRole = editedRoles.includes(r.role_code);
-                    return (
-                      <label
-                        key={r.role_code}
-                        className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-all duration-200 ${
-                          hasRole 
-                          ? 'border-primary-400 bg-primary-50/50 shadow-sm' 
-                          : 'border-slate-200 bg-white hover:border-primary-200 hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="relative flex items-center justify-center mt-0.5">
+                {/* Roles Management */}
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
+                    <Shield className="w-4 h-4 text-slate-400" /> Assigned Roles
+                  </h3>
+                  
+                  <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+                    {roles.map((r: any) => {
+                      const hasRole = editedRoles.includes(r.role_code);
+                      return (
+                        <label
+                          key={r.role_code}
+                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
+                        >
                           <input
                             type="checkbox"
                             checked={hasRole}
@@ -188,48 +238,33 @@ export default function UsersTab({
                                 setEditedRoles(editedRoles.filter((code) => code !== r.role_code));
                               }
                             }}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all"
+                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
                           />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-xs font-bold uppercase tracking-wider truncate ${hasRole ? 'text-primary-800' : 'text-slate-700'}`}>
+                          <span className={`text-sm ${hasRole ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
                             {r.role_code}
-                          </p>
-                          <p className="text-[10px] text-slate-500 mt-0.5 truncate">{r.role_name}</p>
-                        </div>
-                      </label>
-                    );
-                  })}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              {/* Companies Management */}
-              <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col">
-                <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-800">Assigned Companies</h3>
-                  <button
-                    onClick={() => handleSaveUserCompanies && handleSaveUserCompanies(selectedUser.user_id, editedCompanies)}
-                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
-                  >
-                    <Save className="w-3.5 h-3.5" /> Save Companies
-                  </button>
-                </div>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {companies.map((c: any) => {
-                    const cId = c.OgMainCompanyId || c.company_id || c.id;
-                    const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
-                    const hasCompany = editedCompanies.includes(cId);
-                    return (
-                      <label
-                        key={cId}
-                        className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-all duration-200 ${
-                          hasCompany 
-                          ? 'border-indigo-400 bg-indigo-50/50 shadow-sm' 
-                          : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="relative flex items-center justify-center mt-0.5">
+                {/* Companies Management */}
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
+                    <Building2 className="w-4 h-4 text-slate-400" /> Assigned Companies
+                  </h3>
+                  
+                  <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+                    {companies.map((c: any) => {
+                      const cId = c.OgMainCompanyId || c.company_id || c.id;
+                      const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
+                      const hasCompany = editedCompanies.includes(cId);
+                      return (
+                        <label
+                          key={cId}
+                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
+                        >
                           <input
                             type="checkbox"
                             checked={hasCompany}
@@ -240,35 +275,30 @@ export default function UsersTab({
                                 setEditedCompanies(editedCompanies.filter((id) => id !== cId));
                               }
                             }}
-                            className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-all"
+                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
                           />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-xs font-bold uppercase tracking-wider truncate ${hasCompany ? 'text-indigo-800' : 'text-slate-700'}`}>
-                            {c.tax_id || 'NO TAX ID'}
-                          </p>
-                          <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-2">{cName}</p>
-                        </div>
-                      </label>
-                    );
-                  })}
-                  {companies.length === 0 && (
-                    <div className="col-span-full text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                      ไม่พบข้อมูลบริษัท (หรือยังไม่ได้ดึงข้อมูล)
-                    </div>
-                  )}
+                          <span className={`text-sm ${hasCompany ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
+                            {cName}
+                          </span>
+                        </label>
+                      );
+                    })}
+                    {companies.length === 0 && (
+                      <div className="text-center py-6 text-sm text-slate-500">
+                        No companies found
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-dashed border-slate-200 rounded-2xl bg-white p-8">
-              <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300 mb-4 shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </div>
-              <p className="text-sm font-bold text-slate-500">Select a user to manage</p>
-              <p className="text-xs text-slate-400 mt-1">Choose a user from the list on the left to view and edit their roles.</p>
+            <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-slate-200 rounded-xl bg-slate-50/50 p-8">
+              <UserIcon className="w-12 h-12 text-slate-300 mb-4" />
+              <h3 className="text-lg font-bold text-slate-700">Select a user</h3>
+              <p className="text-sm text-slate-500 mt-1">
+                Choose a user from the directory to manage their access.
+              </p>
             </div>
           )}
         </div>
