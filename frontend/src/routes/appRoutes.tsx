@@ -18,6 +18,7 @@ import GradesSetup from '@/features/parameters/setup-product/product-grades/page
 import ProductSetupWizard from '@/features/parameters/setup-product/pages/ProductSetupWizard';
 import StatusSetup from '@/features/parameters/setup-all-status/product-status/pages/StatusSetup';
 import InsuranceSetup from '@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
+import { InsuranceTypesPage } from '@/features/parameters/setup-company';
 import FinanceSetup from '@/features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
 import NamePrefixSetup from '@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
@@ -311,6 +312,7 @@ const AppRoutes = () => {
           <Route path="setup-product/grades" element={<GradesSetup />} />
           <Route path="setup-product/status" element={<StatusSetup />} />
           <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
+          <Route path="setup-company/insurance-types" element={<InsuranceTypesPage />} />
           <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
           <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
           <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />

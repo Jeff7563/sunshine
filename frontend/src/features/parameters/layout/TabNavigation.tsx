@@ -75,6 +75,10 @@ const parametersMenuItems: SubNavbarItem[] = [
         label: "บริษัทประกันภัย",
       },
       {
+        path: "/parameters/setup-company/insurance-types",
+        label: "ประเภทประกันภัย",
+      },
+      {
         path: "/parameters/setup-company/finance-companies",
         label: "บริษัทไฟแนนซ์",
       },
