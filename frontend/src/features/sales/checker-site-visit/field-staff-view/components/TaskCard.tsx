@@ -1,6 +1,6 @@
 import { 
   TbCalendar, TbMapPin, TbBuildingStore, TbCircleCheck, 
-  TbCircleX, TbArrowRight 
+  TbCircleX, TbArrowRight, TbEye, TbDownload 
 } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { formatDate } from '@/utils/format';
@@ -78,22 +78,43 @@ export function TaskCard({ task, onStart }: TaskCardProps) {
 
         {/* Action Button */}
         <div className="mt-4 pt-4 border-t border-gray-100">
-          {isDone ? (
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-normal ${task.status === 'visit_approved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
-              {task.status === 'visit_approved' ? <TbCircleCheck size={16} /> : <TbCircleX size={16} />}
-              {task.status === 'visit_approved' ? 'ลงพื้นที่สำเร็จ – อนุมัติ' : 'ลงพื้นที่สำเร็จ – ไม่ผ่าน'}
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); }}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-normal text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              >
+                <TbEye size={16} />
+                ดูใบคำขอ
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); }}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-normal text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              >
+                <TbDownload size={16} />
+                ดาวน์โหลด
+              </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onStart(task)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 text-sm font-normal text-white shadow-md shadow-primary-200/60 hover:bg-primary-600 active:scale-[0.98] transition-all"
-            >
-              <TbMapPin size={16} />
-              เริ่มบันทึกผลการลงพื้นที่
-              <TbArrowRight size={14} />
-            </button>
-          )}
+
+            {isDone ? (
+              <div className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-normal ${task.status === 'visit_approved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
+                {task.status === 'visit_approved' ? <TbCircleCheck size={16} /> : <TbCircleX size={16} />}
+                {task.status === 'visit_approved' ? 'ลงพื้นที่สำเร็จ – อนุมัติ' : 'ลงพื้นที่สำเร็จ – ไม่ผ่าน'}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onStart(task)}
+                className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 text-sm font-normal text-white shadow-md shadow-primary-200/60 hover:bg-primary-600 active:scale-[0.98] transition-all"
+              >
+                <TbMapPin size={16} />
+                เริ่มบันทึกผลการลงพื้นที่
+                <TbArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
