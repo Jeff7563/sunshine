@@ -277,43 +277,43 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                     render: (_item: any, index: number) => (
                                         <span className="text-slate-400">{index + 1}</span>
                                     ),
-                                    width: '64px',
+                                    width: '50px',
                                     align: 'center'
                                 },
                                 {
                                     header: 'รหัสสินค้า',
                                     key: 'productCode',
                                     className: 'text-primary-600 font-bold group-hover:underline',
-                                    width: '160px'
+                                    width: '120px'
                                 },
                                 {
                                     header: 'ชื่อรายการสินค้า',
                                     key: 'productName',
-                                    width: '360px'
+                                    width: 'minmax(200px, 1fr)'
                                 },
                                 {
                                     header: 'จำนวนสั่ง',
                                     render: (item: any) => <span className="text-right font-semibold">{Number(item.orderQty || 0).toLocaleString()}</span>,
                                     align: 'right',
-                                    width: '110px'
+                                    width: '90px'
                                 },
                                 {
                                     header: 'จำนวนรับ',
                                     render: (item: any) => <span className="font-black text-slate-900 text-right">{Number(item.qty || 0).toLocaleString()}</span>,
                                     align: 'right',
-                                    width: '110px'
+                                    width: '90px'
                                 },
                                 {
                                     header: 'ราคาทุน/หน่วย',
                                     render: (item: any) => <span className="text-slate-500 text-right">฿{Number(item.unitPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
                                     align: 'right',
-                                    width: '140px'
+                                    width: '110px'
                                 },
                                 {
                                     header: 'ส่วนลด (บาท)',
                                     render: (item: any) => <span className="text-right">{Number(item.discountBaht || item.discount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
                                     align: 'right',
-                                    width: '120px'
+                                    width: '100px'
                                 },
                                 {
                                     header: 'ยอดสุทธิ',
@@ -326,13 +326,13 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                         return <span className="font-black text-primary-600 text-right">฿{net.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>;
                                     },
                                     align: 'right',
-                                    width: '140px'
+                                    width: '110px'
                                 },
                                 {
                                     header: 'จำนวนเงิน',
                                     render: (item: any) => <span className="text-right">฿{Number((item.qty || 0) * (item.unitPrice || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
                                     align: 'right',
-                                    width: '140px'
+                                    width: '110px'
                                 },
                                 {
                                     header: 'คลัง',
@@ -342,7 +342,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                         </span>
                                     ),
                                     align: 'center',
-                                    width: '120px'
+                                    width: '80px'
                                 },
                                 {
                                     header: 'จัดการ',
@@ -367,7 +367,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                         </div>
                                     ),
                                     align: 'center',
-                                    width: '100px'
+                                    width: '90px'
                                 }
                             ]}
                             headerActions={
