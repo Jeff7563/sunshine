@@ -112,7 +112,7 @@ export default function PendingReviewPage() {
     {
       header: 'ชื่อลูกค้า / ร้านค้า',
       key: 'customerName',
-      width: '20%',
+      width: '18%',
       render: (item: ProductSalesRequest) => (
         <div className="min-w-0">
           <SectionTitle as="p" className="text-xs text-gray-900 truncate">{item.customerName}</SectionTitle>
@@ -131,7 +131,7 @@ export default function PendingReviewPage() {
     {
       header: 'ประเภท',
       key: 'productType',
-      width: '14%',
+      width: '12%',
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">{item.productType}</BodyText>
       ),
@@ -150,10 +150,39 @@ export default function PendingReviewPage() {
     {
       header: 'สาขา',
       key: 'branch',
-      width: '16%',
+      width: '10%',
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-500">{item.branch}</BodyText>
       ),
+    },
+    {
+      header: 'สถานะ',
+      key: 'status',
+      width: '11%',
+      render: (item: ProductSalesRequest) => {
+        let label = item.status as string;
+        let colorClass = 'bg-gray-50 text-gray-600 border-gray-200';
+        
+        if (item.status === 'pending_review') {
+          label = 'รอตรวจสอบ';
+          colorClass = 'bg-amber-50 text-amber-600 border-amber-200';
+        } else if (item.status === 'pending_visit') {
+          label = 'รอลงพื้นที่';
+          colorClass = 'bg-blue-50 text-blue-600 border-blue-200';
+        } else if (item.status === 'visit_approved') {
+          label = 'ลงพื้นที่ (อนุมัติ)';
+          colorClass = 'bg-emerald-50 text-emerald-600 border-emerald-200';
+        } else if (item.status === 'visit_rejected') {
+          label = 'ลงพื้นที่ (ไม่ผ่าน)';
+          colorClass = 'bg-red-50 text-red-600 border-red-200';
+        }
+        
+        return (
+          <span className={`px-2 py-1 text-[10px] rounded-full border whitespace-nowrap ${colorClass}`}>
+            {label}
+          </span>
+        );
+      },
     },
     {
       header: 'ดำเนินการ',
@@ -194,7 +223,7 @@ export default function PendingReviewPage() {
             </BodyText>
           </div>
           <BodyText as="p" className="text-sm text-gray-500">
-            รายการใบคำขอขายผลิตภัณฑ์ที่ยื่นเข้ามาใหม่ รอการตรวจสอบและประเมินความเสี่ยง
+            รายการใบคำขอที่ยื่นเข้ามาใหม่ รอการตรวจสอบและประเมินความเสี่ยง
           </BodyText>
         </div>
         <button
