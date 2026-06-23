@@ -39,7 +39,7 @@ const parametersMenuItems: SubNavbarItem[] = [
           { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
           { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
           {
-            path: "/parameters/setup-product/transmission",
+            path: "/parameters/setup-product/segment",
             label: "ระบบเกียร์/ออโต้",
           },
           {

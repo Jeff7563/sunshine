@@ -364,7 +364,7 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
-          <Route path="setup-product/transmission" element={<SegmentPage />} />
+          <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
