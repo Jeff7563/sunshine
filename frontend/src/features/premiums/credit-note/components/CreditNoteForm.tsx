@@ -2,13 +2,13 @@
  * แบบฟอร์มบันทึกรับของคืนจากลูกค้า/ออกใบลดหนี้
  * โครงและสไตล์อิง ReturnVendorForm
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks';
+import { useSystemUsers } from '@/regionAPI/ac/users';
 
 interface CreditNoteFormProps {
     form: any;
@@ -24,7 +24,8 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
     const [branchModalOpen, setBranchModalOpen] = useState(false);
 
     // Employee lookup
-    const { data: employees, loading: employeeLoading } = useEmployee();
+    const { data: employees, loading: employeeLoading, fetchUsers } = useSystemUsers();
+    useEffect(() => { void fetchUsers(); }, [fetchUsers]);
     const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
 
     return (
@@ -161,16 +162,17 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
             open={employeeModalOpen}
             title="เลือกพนักงาน"
             columns={[
-                { key: 'employee_code', label: 'รหัสพนักงาน' },
-                { key: 'first_name',    label: 'ชื่อ' },
-                { key: 'last_name',     label: 'นามสกุล' },
-                { key: 'nick_name',     label: 'ชื่อเล่น' },
+                { key: 'username',    label: 'Username' },
+                { key: 'first_name',  label: 'ชื่อ' },
+                { key: 'last_name',   label: 'นามสกุล' },
+                { key: 'branch_name', label: 'สาขา' },
+                { key: 'role_names',  label: 'สิทธิ์' },
             ]}
-            data={(employees || []).filter(e => e.is_active !== false)}
+            data={(employees || []).filter(u => u.is_active !== false)}
             onSelect={(row) => {
                 patch({
-                    employeeCode: row.employee_code,
-                    employeeName: `${row.first_name} ${row.last_name}`.trim(),
+                    employeeCode: row.username,
+                    employeeName: [row.first_name, row.last_name].filter(Boolean).join(' ') || row.username,
                 });
                 setEmployeeModalOpen(false);
             }}

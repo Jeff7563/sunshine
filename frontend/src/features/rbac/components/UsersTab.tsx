@@ -149,7 +149,7 @@ export default function UsersTab({
                     onClick={() => setSelectedUser(u)}
                     className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all border-2 ${
                       isSelected 
-                      ? 'border-primary-500 bg-white shadow-sm' 
+                      ? 'border-primary-500 bg-white' 
                       : 'border-transparent bg-white hover:bg-slate-50 hover:border-slate-200'
                     }`}
                   >
@@ -208,9 +208,9 @@ export default function UsersTab({
             <div className="flex flex-col gap-4">
               
               {/* Profile Header and Global Save */}
-              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center text-lg font-bold shadow-sm">
+                  <div className="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center text-lg font-bold">
                     {selectedUser.username.substring(0, 2).toUpperCase()}
                   </div>
                   
@@ -282,7 +282,7 @@ export default function UsersTab({
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 
                 {/* Roles Management */}
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
                     <Shield className="w-4 h-4 text-slate-400" /> Assigned Roles
                   </h3>
@@ -317,7 +317,7 @@ export default function UsersTab({
                 </div>
 
                 {/* Companies Management */}
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
                     <Building2 className="w-4 h-4 text-slate-400" /> Assigned Companies
                   </h3>
@@ -359,7 +359,7 @@ export default function UsersTab({
                 </div>
 
                 {/* Branches Management */}
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm xl:col-span-2">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 xl:col-span-2">
                   <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
                     <Building2 className="w-4 h-4 text-slate-400" /> Assigned Branches
                   </h3>

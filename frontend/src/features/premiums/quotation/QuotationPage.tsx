@@ -13,8 +13,8 @@ import {
     TbEdit,
     TbSearch,
 } from 'react-icons/tb';
-import { StepFormLayout } from '@/components/layout';
-import { StickyFormHeader, ScrollToTop } from '@/components/layout';
+import { StepFormLayout, ScrollToTop } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText, PageTitle } from '@/components/data-display/Typography';
 import QuotationHistory from './components/QuotationHistory';
 

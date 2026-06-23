@@ -15,6 +15,7 @@ interface TaxInvoiceFormProps {
   vatConfigs?: VatConfigRecord[];
   onLookupWarehouse: () => void;
   onLookupCustomer: () => void;
+  onLookupSalesPerson?: () => void;
   readOnly?: boolean;
 }
 
@@ -24,6 +25,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
   vatConfigs,
   onLookupWarehouse,
   onLookupCustomer,
+  onLookupSalesPerson,
   readOnly = false,
 }) => {
   const patch = (updates: Partial<TaxInvoiceFormType>) => setForm(updates);
@@ -56,9 +58,10 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
           <FormRow label="พนักงานขาย">
             <InputNew 
               hasBtn 
+              readOnly
               value={form.salesPerson} 
-              onBtnClick={() => {}}
-              placeholder="ระบุชื่อพนักงาน..."
+              onBtnClick={onLookupSalesPerson ?? (() => {})}
+              placeholder="เลือกพนักงานขาย..."
             />
           </FormRow>
 

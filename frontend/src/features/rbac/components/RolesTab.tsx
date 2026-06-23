@@ -32,7 +32,7 @@ export default function RolesTab({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         {/* Create Role Form */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm flex flex-col">
+        <div className="rounded-2xl border border-slate-100 bg-white p-6 flex flex-col">
           <div className="flex items-start justify-between gap-3 mb-6">
             <div>
               <h3 className="text-sm font-bold text-slate-800">Create New Role</h3>
@@ -77,7 +77,7 @@ export default function RolesTab({
             </div>
             <button
               type="submit"
-              className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 mt-2"
+              className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl py-3 text-xs font-bold transition-all flex items-center justify-center gap-2 mt-2"
             >
               <Plus className="w-4 h-4" />
               Create Role
@@ -86,7 +86,7 @@ export default function RolesTab({
         </div>
 
         {/* Roles List */}
-        <div className="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden flex flex-col">
+        <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden flex flex-col">
           <div className="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
             <div>
               <h3 className="text-sm font-bold text-slate-800">All Roles</h3>
@@ -107,7 +107,7 @@ export default function RolesTab({
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {roles.map((r) => (
-                  <div key={r.role_id} className="group relative rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:shadow-md hover:border-slate-200">
+                  <div key={r.role_id} className="group relative rounded-2xl border border-slate-100 bg-white p-5 transition-all hover:shadow-md hover:border-slate-200">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-2">

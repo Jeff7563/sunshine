@@ -19,8 +19,8 @@ import { useVendorCompany } from "@/regionAPI";
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { ReceiveVehicleItem, StockReceiveItem } from '../types';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
-import { BodyText } from '@/components/data-display/Typography';
-import { usePresence, useGlobalPresence } from '@/hooks/usePresence';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
 
 const StockReceivePage = () => {

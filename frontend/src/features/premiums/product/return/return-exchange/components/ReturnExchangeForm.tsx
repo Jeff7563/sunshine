@@ -7,7 +7,8 @@ import {
     TbArrowBackUp, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit, TbSearch
 } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText, DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
-import { StickyFormHeader, StepFormLayout } from '@/components/layout';
+import { StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 import InputField from '@/components/forms/InputField';
 import { SALES_LEVELS, RETURN_REASONS } from './constants';
 import type { VatConfigRecord } from '@/regionAPI/vat';

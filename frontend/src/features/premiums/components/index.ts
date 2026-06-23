@@ -15,7 +15,7 @@ export { default as Pagination } from '@/components/navigation/Pagination';
 export { default as ScrollToTop } from '@/components/layout/ScrollToTop';
 export { StepFormLayout } from '@/components/layout/StepFormLayout';
 export { default as EmptyState } from '@/components/feedback/EmptyState';
-export { default as StickyFormHeader } from '@/components/layout/StickyFormHeader';
+export { default as StickyFormHeader } from './StickyFormHeader';
 export { default as InquiryButton } from '@/components/forms/InquiryButton';
 export { default as SearchBar } from '@/components/forms/SearchBar';
 export { default as ActionSpeedDial } from '@/components/navigation/ActionSpeedDial';

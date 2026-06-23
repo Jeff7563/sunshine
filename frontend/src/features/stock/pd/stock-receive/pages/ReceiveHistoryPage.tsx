@@ -12,7 +12,8 @@ import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { useGlobalPresence } from '@/hooks/usePresence';
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useGlobalPresence } from '@/regionAPI/presence/hook';
 
 const getBadgeStatus = (status: string) => {
   if (status === 'received') return 'completed';

@@ -8,13 +8,12 @@ import { TbFileInvoice, TbFileText, TbPlus, TbAlertTriangle } from 'react-icons/
 // V4 Standard Components
 import { 
     LookupModal, 
-    PageHeader,
-    DashboardMainTable,
     BodyText,
     PageTitle,
     type LookupColumn 
 } from '@/features/premiums/components';
-import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 
 // Sub-components
 import ReturnHistory from './ReturnHistory';
@@ -22,6 +21,7 @@ import ReturnForm from './ReturnForm';
 import ReturnItemsView, { type ReturnLineItem } from './ReturnItemsView';
 import ReturnInquiryModal from './ReturnInquiryModal';
 import { useVatConfig } from '@/regionAPI/vat';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 // Shared
 import {
@@ -31,7 +31,7 @@ import {
     type ReturnRecord,
     type ReturnFormType,
 } from '../constants';
-import { MOCK_BRANCHES, MOCK_EMPLOYEES } from '@/features/premiums/mockData';
+import { MOCK_BRANCHES } from '@/features/premiums/mockData';
 
 const MOCK_CUSTOMERS = [
     { code: 'CUS001', name: 'บริษัท ABC จำกัด', taxId: '0123456789012', address: 'อ.เมือง จ.กรุงเทพ', level: '1' },
@@ -46,6 +46,10 @@ interface ReturnPageTemplateProps {
 const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' }) => {
     // API Data
     const { data: vatConfigs } = useVatConfig();
+    const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+    // Load users on mount
+    useState(() => { fetchUsers(); });
 
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
@@ -73,7 +77,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
     });
 
     const isApproveMode = mode === 'approve';
-    const isReadOnly = isApproveMode;
+    const _isReadOnly = isApproveMode;
 
     const openLookup = (title: string, columns: LookupColumn[], data: any[], onSelect: (row: any) => void) => {
         setLookupState({ open: true, title, columns, data, onSelect });
@@ -212,7 +216,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                             setForm={patch => setForm(f => ({ ...f, ...patch }))}
                             vatConfigs={vatConfigs}
                             onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }], MOCK_BRANCHES, row => setForm(f => ({ ...f, branchCode: row.code })))}
-                            onLookupStaff={() => openLookup('เลือกพนักงาน', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }], MOCK_EMPLOYEES, row => setForm(f => ({ ...f, staffCode: row.code })))}
+                            onLookupStaff={() => { fetchUsers(); openLookup('เลือกพนักงาน', [{ key: 'username', label: 'รหัสพนักงาน' }, { key: 'first_name', label: 'ชื่อ' }, { key: 'last_name', label: 'นามสกุล' }, { key: 'branch_name', label: 'สาขา' }], systemUsers, row => setForm(f => ({ ...f, staffCode: row.username }))); }}
                             onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], MOCK_CUSTOMERS, row => setForm(f => ({ ...f, customerCode: row.code, customerName: row.name, salesLevel: row.level || '0' })))}
                             onLookupInvoice={() => openLookup('เลือกใบกำกับเดิม', [{ key: 'invoiceNo', label: 'เลขที่ใบกำกับ' }], [], row => setForm(f => ({ ...f, taxInvoiceNo: row.invoiceNo })))}
                         />

@@ -10,7 +10,8 @@ import { TbFileText, TbPlus, TbDownload, TbFileInvoice } from 'react-icons/tb';
 import {
     SectionTitle, BodyText, PageTitle
 } from '@/features/premiums/components';
-import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 import TaxInvoiceList from './components/TaxInvoiceList';
 import {
     TaxInvoiceForm,
@@ -19,6 +20,7 @@ import {
     LookupModal,
 } from './components';
 import { useVatConfig } from '@/regionAPI/vat';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 // Types & Constants
 import {
@@ -46,6 +48,10 @@ const MOCK_CUSTOMERS = [
 export default function TaxInvoicePageTemplate() {
     // API Data
     const { data: vatConfigs } = useVatConfig();
+    const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+    // Load users on mount
+    useState(() => { fetchUsers(); });
 
     // View States
     const [view, setView] = useState<TaxInvoiceView>('list');
@@ -62,6 +68,7 @@ export default function TaxInvoicePageTemplate() {
     const [showAddItemModal, setShowAddItemModal] = useState(false);
     const [showWarehouseLookup, setShowWarehouseLookup] = useState(false);
     const [showCustomerLookup, setShowCustomerLookup] = useState(false);
+    const [showSalesPersonLookup, setShowSalesPersonLookup] = useState(false);
     const [editingItem, setEditingItem] = useState<TaxInvoiceLineItem | null>(null);
 
     // Form state setter
@@ -237,6 +244,13 @@ export default function TaxInvoicePageTemplate() {
         setShowCustomerLookup(false);
     };
 
+    const handleSelectSalesPerson = (user: any) => {
+        updateForm({
+            salesPerson: `${user.username}${user.first_name ? ' - ' + user.first_name : ''}${user.last_name ? ' ' + user.last_name : ''}`.trim(),
+        });
+        setShowSalesPersonLookup(false);
+    };
+
     const handleImportExcel = () => {
         Swal.fire('สำเร็จ', 'นำเข้าข้อมูลจาก Excel เรียบร้อยแล้ว (Mock)', 'success');
     };
@@ -323,6 +337,7 @@ export default function TaxInvoicePageTemplate() {
                                     vatConfigs={vatConfigs}
                                     onLookupWarehouse={() => setShowWarehouseLookup(true)}
                                     onLookupCustomer={() => setShowCustomerLookup(true)}
+                                    onLookupSalesPerson={() => { fetchUsers(); setShowSalesPersonLookup(true); }}
                                 />
 
                             </div>
@@ -370,6 +385,20 @@ export default function TaxInvoicePageTemplate() {
                 data={MOCK_CUSTOMERS}
                 onSelect={handleSelectCustomer}
                 onClose={() => setShowCustomerLookup(false)}
+            />
+
+            <LookupModal
+                open={showSalesPersonLookup}
+                title="เลือกพนักงานขาย"
+                columns={[
+                    { key: 'username', label: 'รหัสพนักงาน' },
+                    { key: 'first_name', label: 'ชื่อ' },
+                    { key: 'last_name', label: 'นามสกุล' },
+                    { key: 'branch_name', label: 'สาขา' },
+                ]}
+                data={systemUsers}
+                onSelect={handleSelectSalesPerson}
+                onClose={() => setShowSalesPersonLookup(false)}
             />
 
             <ScrollToTop />

@@ -8,7 +8,8 @@ import {
     TbTrendingDown, 
     TbFileText
 } from 'react-icons/tb';
-import { ScrollToTop, StickyFormHeader, StepFormLayout } from '@/components/layout';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 
 const DEPRECIATION_RECORDS = [
     { docNo: 'DP-260400042', date: '2026-04-29', staff: 'SP137', branch: 'RT', itemsCount: 2, totalValue: 5770, status: 'สำเร็จ' },

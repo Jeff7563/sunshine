@@ -18,3 +18,18 @@ export interface AuditLoginHistorySummary {
   year: number;
   count: number;
 }
+
+export interface AuditLoginHistoryDailySummary {
+  day: number;
+  month: number;
+  year: number;
+  count: number;
+}
+
+export interface AuditLoginHistoryHourlySummary {
+  hour: number;
+  day: number;
+  month: number;
+  year: number;
+  count: number;
+}
