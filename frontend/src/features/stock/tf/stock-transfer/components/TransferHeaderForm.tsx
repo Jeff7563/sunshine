@@ -88,13 +88,14 @@ const TransferHeaderForm = ({
 
             {/* Column 2: เจ้าหน้าที่ที่เกี่ยวข้อง */}
             <DashboardGridColumn title="เจ้าหน้าที่ที่เกี่ยวข้อง">
-              <LookupInput
-                label="พนักงานส่งมอบ"
-                value={formData.transfer_staff_id}
-                onClick={handleModal('staff')}
-                placeholder="เลือกพนักงานส่ง..."
-                disabled={isReadOnly}
-              />
+              <FormField label="พนักงานส่งมอบ">
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
+                  value={formData.transfer_staff_id || '-'}
+                  readOnly
+                />
+              </FormField>
 
               <LookupInput
                 label="พนักงานผู้รับรถ"
@@ -104,13 +105,14 @@ const TransferHeaderForm = ({
                 disabled={isReadOnly}
               />
 
-              <LookupInput
-                label="ผู้อนุมัติโอนย้าย"
-                value={formData.approver_id}
-                onClick={handleModal('approver')}
-                placeholder="เลือกผู้อนุมัติ..."
-                disabled={isReadOnly}
-              />
+              <FormField label="ผู้อนุมัติโอนย้าย">
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
+                  value={formData.approver_id || '-'}
+                  readOnly
+                />
+              </FormField>
 
               <FormField label="วันที่อนุมัติ">
                 <input

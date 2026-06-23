@@ -2,7 +2,7 @@ import React from 'react';
 import { TbReceipt, TbUser, TbCashBanknote, TbReceiptTax, TbPlus, TbX } from 'react-icons/tb';
 import { DepositReceiptForm } from '../components/DepositReceiptForm';
 import { useDepositReceiptForm } from '../hooks/useDepositReceiptForm';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 

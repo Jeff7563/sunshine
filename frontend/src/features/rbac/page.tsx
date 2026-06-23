@@ -1,4 +1,3 @@
-import { PageTitle } from '@/components';
 import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import OverviewTab from './components/OverviewTab';
@@ -6,12 +5,15 @@ import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
 import MatrixTab from './components/MatrixTab';
 import MenusTab from './components/MenusTab';
+import ActionsTab from './components/ActionsTab';
+import AccIntraTab from './components/AccIntraTab';
+import { CompaniesTab } from './components/CompaniesTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
-import { Users, Shield, Key, Activity, LogOut, Search } from 'lucide-react';
+import { Activity, LogOut, Search } from 'lucide-react';
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
@@ -30,7 +32,7 @@ const getErrorMessage = (error: any, fallback: string) => {
 };
 
 const Page = () => {
-  const { roleCodes, logout, account } = useAuth();
+  const { roleCodes, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<any[]>([]);
   const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
@@ -125,7 +127,7 @@ const Page = () => {
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og-setup-company');
+      const res = await api.get('/api/og_main_company');
       setCompanies(unwrapData<any[]>(res, []));
     } catch (error: any) {
       console.error("fetchCompanies error:", error);
@@ -220,7 +222,17 @@ const Page = () => {
       });
   };
 
-
+  const handleToggleUserStatus = (userId: number, isActive: boolean) => {
+    void rbacAPI.toggleUserStatus(userId, isActive)
+      .then(async () => {
+        await fetchUsers();
+        toast.success(`อัปเดตสถานะผู้ใช้งานสำเร็จ`);
+      })
+      .catch((error: any) => {
+        console.error("handleToggleUserStatus error:", error);
+        Alert.error('เปลี่ยนสถานะไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถเปิด/ปิดสถานะผู้ใช้งานได้'));
+      });
+  };
 
   const handleMatrixUpdate = () => {
     void fetchMatrix();
@@ -316,14 +328,24 @@ const Page = () => {
 
               {activeTab === 'users' && (
                 <UsersTab
-                  users={users}
-                  roles={roles}
-                  companies={companies}
-                  selectedUser={selectedUser}
-                  setSelectedUser={setSelectedUser}
-                  handleSaveUserRoles={handleSaveUserRoles}
-                  handleSaveUserCompanies={handleSaveUserCompanies}
-                />
+                users={users}
+                roles={roles}
+                companies={companies}
+                selectedUser={selectedUser}
+                setSelectedUser={setSelectedUser}
+                handleSaveUserRoles={handleSaveUserRoles}
+                handleSaveUserCompanies={handleSaveUserCompanies}
+                handleToggleUserStatus={handleToggleUserStatus}
+                matrixData={{ role_permissions: rolePermissions, actions, resources }}
+              />
+              )}
+
+              {activeTab === 'intra-sync' && (
+                <AccIntraTab />
+              )}
+
+              {activeTab === 'companies' && (
+                <CompaniesTab />
               )}
 
               {activeTab === 'roles' && (
@@ -340,6 +362,10 @@ const Page = () => {
 
               {activeTab === 'menus' && (
                 <MenusTab />
+              )}
+
+              {activeTab === 'actions' && (
+                <ActionsTab />
               )}
 
               {activeTab === 'matrix' && (

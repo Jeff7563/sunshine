@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbFileCheck, TbInfoCircle, TbLock } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
@@ -282,8 +282,6 @@ const VehicleEditDetailPage = () => {
           icon={TbEdit}
           onBack={handleGoBack}
           onSave={handleSubmit}
-          onNew={handleNew}
-          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={userName} 
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
@@ -380,12 +378,6 @@ const VehicleEditDetailPage = () => {
       }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเลือกข้อมูลรถที่ต้องการแก้ไข')}
-           />
-        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
            <div className="flex items-center gap-2 text-zinc-800">
                <TbEdit className="text-primary-500 w-6 h-6" /> <PageTitle>แก้ไขรายละเอียดรถ</PageTitle>
@@ -399,8 +391,8 @@ const VehicleEditDetailPage = () => {
                 {/* Column 1: ข้อมูลหลักและสถานะ */}
                 <DashboardGridColumn title="ข้อมูลหลักของรถ">
                   <LookupField
-                    label="ค้นหารถ (เลขตัวถัง/เลขสัญญา)"
-                    value={formData.chassis_no || formData.contract_no}
+                    label="ค้นหารถจากเลขตัวถัง (VIN)"
+                    value={formData.chassis_no}
                     onClick={() => setModal('chassis', true)}
                     required
                   />
@@ -415,7 +407,7 @@ const VehicleEditDetailPage = () => {
                     onClick={() => setModal('brand', true)} 
                   />
                   <LookupField 
-                    label="รุ่น (Model)" 
+                    label="รุ่นย่อย (Submodel)" 
                     value={formData.model} 
                     onClick={() => setModal('model', true)} 
                   />
@@ -449,6 +441,8 @@ const VehicleEditDetailPage = () => {
                     label="เลขที่สัญญา" 
                     value={formData.contract_no} 
                     onChange={handleChange('contract_no')} 
+                    disabled={!!originalData}
+                    readOnly={!!originalData}
                     onBlur={(e: any) => handleSearchByField('contract_no', e.target.value)} 
                   />
                   <LookupField 
@@ -462,34 +456,11 @@ const VehicleEditDetailPage = () => {
                     onChange={handleChange('product_group')} 
                   />
 
-                  <div className="mt-6 mb-2 border-b border-dashed border-slate-200"></div>
 
-                  <InputField 
-                    label="เลขที่แจ้งย้าย" 
-                    value={formData.transfer_no} 
-                    onChange={handleChange('transfer_no')} 
-                    onBlur={(e) => handleSearchByField('transfer_no' as any, e.target.value)} 
-                  />
-                  <InputField 
-                    label="เลขอ้างอิง" 
-                    value={formData.ref_no} 
-                    onChange={handleChange('ref_no')} 
-                    onBlur={(e) => handleSearchByField('ref_no' as any, e.target.value)} 
-                  />
-                  <DatePicker 
-                    label="วันที่แจ้งย้าย" 
-                    value={formData.transfer_date} 
-                    onChange={(val) => setFormData(p => ({ ...p, transfer_date: val }))} 
-                  />
                 </DashboardGridColumn>
 
                 {/* Column 3: ข้อมูลทางเทคนิค & เหตุผลการแก้ไข */}
                 <DashboardGridColumn title="ข้อมูลเทคนิคและสาเหตุการแก้ไข">
-                  <InputField 
-                    label="VIN NO." 
-                    value={formData.vin_no} 
-                    onChange={handleChange('vin_no')} 
-                  />
                   <InputField 
                     label="เลขทะเบียนรถ" 
                     value={formData.vehicle_registration} 
@@ -502,18 +473,21 @@ const VehicleEditDetailPage = () => {
                     value={formData.mileage} 
                     onChange={handleChange('mileage')} 
                   />
-                  <div className="grid grid-cols-2 gap-4">
-                    <InputField 
-                      label="ขนาดเครื่องยนต์" 
-                      value={formData.engine_size} 
-                      onChange={handleChange('engine_size')} 
-                    />
-                    <InputField 
-                      label="เลขเครื่องยนต์ใหม่" 
-                      value={formData.new_engine_no} 
-                      onChange={handleChange('new_engine_no')} 
-                    />
-                  </div>
+                  <SelectField 
+                    label="CC" 
+                    value={formData.engine_size} 
+                    onChange={handleChange('engine_size')} 
+                    options={[
+                      { value: '110', label: '110' },
+                      { value: '125', label: '125' },
+                      { value: '150', label: '150' },
+                      { value: '160', label: '160' },
+                      { value: '300', label: '300' },
+                      { value: '350', label: '350' },
+                      { value: '500', label: '500' },
+                      { value: '750', label: '750' }
+                    ]}
+                  />
 
                   <div className="mt-6 mb-2 border-b border-dashed border-slate-200"></div>
 

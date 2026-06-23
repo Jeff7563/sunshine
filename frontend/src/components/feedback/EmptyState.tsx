@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from '../data-display/Typography';
 //// Empty State Component
 //// ใช้แสดงหน้าว่างเมื่อไม่มีข้อมูลในระบบ
 //// รองรับ:

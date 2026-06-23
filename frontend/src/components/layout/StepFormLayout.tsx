@@ -29,23 +29,21 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
       <div className="flex flex-col h-full bg-white">
         {header}
 
-        <div className="flex-1 p-6 flex gap-6 max-w-[1600px] mx-auto w-full">
-          {/* Left Column (Steps & Tools) */}
+        <div className="flex-1 p-6 flex flex-col gap-6 max-w-[1600px] mx-auto w-full">
+          {/* Top Bar (Steps & Tools) */}
           {(steps.length > 0 || tools) && (
-            <div className="w-[300px] shrink-0 flex flex-col gap-6 sticky top-24 h-max pb-6 pr-2">
+            <div className="flex flex-col xl:flex-row items-start gap-4 w-full">
               
               {/* Step Card */}
               {steps.length > 0 && (
-                <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
-                  <BodyText as="h3" className="text-xs font-bold text-zinc-800 mb-4 uppercase tracking-wider">ขั้นตอนการทำงาน</BodyText>
-                  
+                <div className="flex-1 w-full bg-white rounded-xl shadow-sm border border-zinc-200 p-2 flex items-center overflow-x-auto">
                   {steps.map((step, idx) => (
                     <React.Fragment key={step.id}>
                       <button 
                         type="button"
                         disabled={step.disabled}
                         onClick={step.disabled ? undefined : step.onClick}
-                        className={`w-full text-left p-3 rounded-xl border-2 transition-all duration-300 ${step.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50/50 border-transparent' : step.isActive ? 'border-primary-500 bg-primary-50/50 shadow-sm' : 'border-transparent hover:bg-zinc-50'}`}
+                        className={`flex-1 min-w-[180px] text-left p-2 rounded-xl border-2 transition-all duration-300 ${step.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50/50 border-transparent' : step.isActive ? 'border-primary-500 bg-primary-50/50 shadow-sm' : 'border-transparent hover:bg-zinc-50'}`}
                       >
                         <div className="flex items-center gap-3">
                           <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm transition-colors duration-300 ${step.disabled ? 'bg-gray-200 text-gray-400' : step.isActive ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20' : 'bg-zinc-100 text-zinc-400'}`}>
@@ -56,7 +54,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
                               {step.title}
                             </BodyText>
                             {(step.subtitle || step.badge) && (
-                              <BodyText className={`text-xs truncate mt-1 transition-colors duration-300 ${step.disabled ? 'text-gray-300' : 'text-zinc-500'}`}>
+                              <BodyText className={`text-[10px] truncate mt-0.5 transition-colors duration-300 ${step.disabled ? 'text-gray-300' : 'text-zinc-500'}`}>
                                 {step.subtitle} {step.badge}
                               </BodyText>
                             )}
@@ -66,7 +64,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
 
                       {/* Line connector */}
                       {idx < steps.length - 1 && (
-                        <div className="w-0.5 h-4 bg-zinc-200 ml-7 my-1"></div>
+                        <div className="w-4 h-0.5 bg-zinc-200 shrink-0 mx-1"></div>
                       )}
                     </React.Fragment>
                   ))}
@@ -75,18 +73,15 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
 
               {/* Tools Card */}
               {tools && (
-                <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
-                  <BodyText as="h3" className="text-xs font-bold text-zinc-800 mb-4 uppercase tracking-wider">เครื่องมือ (Tools)</BodyText>
-                  <div className="flex flex-col gap-2">
-                    {tools}
-                  </div>
+                <div className="w-full xl:w-auto xl:min-w-[300px] shrink-0 bg-white rounded-xl shadow-sm border border-zinc-200 p-2 flex flex-col sm:flex-row xl:flex-col gap-2">
+                  {tools}
                 </div>
               )}
             </div>
           )}
 
-          {/* Right Column (Main Form Content) */}
-          <div className="flex-1 flex flex-col gap-6 min-w-0 pb-20">
+          {/* Main Form Content */}
+          <div className="flex-1 flex flex-col gap-6 min-w-0 pb-20 w-full">
             {children}
           </div>
 

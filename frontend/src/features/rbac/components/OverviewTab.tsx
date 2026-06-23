@@ -1,6 +1,5 @@
-import { AlertCircle, CheckCircle2, Search, ArrowUpRight, Clock, Monitor, Command, MoreHorizontal, User, Filter, Shield, Key, Activity } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { auditAPI, type LoginHistorySummary } from '@/regionAPI/audit/api';
+import { Clock, Monitor, Command, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
+import { useLoginHistorySummary, useLoginHistory } from '@/regionAPI/audit';
 
 interface OverviewTabProps {
   users: any[];
@@ -10,23 +9,8 @@ interface OverviewTabProps {
 }
 
 export default function OverviewTab({ users = [], roles = [], activeUsersCount = 0, rolePermissions = [] }: OverviewTabProps) {
-  const [loginHistory, setLoginHistory] = useState<LoginHistorySummary[]>([]);
-  const [loadingHistory, setLoadingHistory] = useState(true);
-
-  useEffect(() => {
-    const fetchHistory = async () => {
-      try {
-        setLoadingHistory(true);
-        const data = await auditAPI.getLoginHistorySummary();
-        setLoginHistory(data);
-      } catch (err) {
-        console.error('Failed to fetch login history', err);
-      } finally {
-        setLoadingHistory(false);
-      }
-    };
-    fetchHistory();
-  }, []);
+  const { data: loginHistory, loading: loadingHistory } = useLoginHistorySummary();
+  const { data: recentLogins, loading: loadingRecentLogins } = useLoginHistory(10);
 
   // Use real data for lists
   const recentRoles = roles.slice(0, 5);
@@ -230,40 +214,47 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         {/* Project History (List) */}
         <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-sm font-bold text-slate-800">Admin History</h3>
+            <h3 className="text-sm font-bold text-slate-800">Recent Login History</h3>
             <div className="flex bg-slate-50 p-1 rounded-xl">
-              <button className="px-3 py-1 bg-slate-800 text-white text-[10px] font-bold rounded-lg shadow-sm">Completed</button>
-              <button className="px-3 py-1 text-slate-500 text-[10px] font-bold rounded-lg hover:text-slate-800">Pending</button>
+              <button className="px-3 py-1 bg-slate-800 text-white text-[10px] font-bold rounded-lg shadow-sm">All Logs</button>
             </div>
           </div>
           
           <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4 px-2">
-            <span className="flex items-center gap-1"><User className="w-3 h-3 text-primary-400" /> Admin</span>
-            <span className="flex items-center gap-1"><Monitor className="w-3 h-3 text-primary-400" /> Location</span>
-            <span className="flex items-center gap-1"><Command className="w-3 h-3 text-primary-400" /> Area</span>
+            <span className="flex items-center gap-1 w-1/3"><User className="w-3 h-3 text-primary-400" /> User</span>
+            <span className="flex items-center gap-1 w-1/3 justify-center"><Monitor className="w-3 h-3 text-primary-400" /> IP & Status</span>
+            <span className="flex items-center gap-1 w-1/3 justify-end"><Clock className="w-3 h-3 text-primary-400" /> Date</span>
           </div>
           
-          <div className="flex flex-col gap-0">
-            {adminUsers.length > 0 ? adminUsers.map((admin: any, idx: number) => (
-              <div key={admin.user_id} className={`flex items-center justify-between py-3 px-2 hover:bg-slate-50 rounded-xl transition-colors ${idx !== adminUsers.length - 1 ? 'border-b border-slate-50' : ''}`}>
+          <div className="flex flex-col gap-0 overflow-y-auto max-h-[300px] pr-2">
+            {loadingRecentLogins ? (
+              <div className="py-6 text-center text-xs text-slate-500">Loading...</div>
+            ) : recentLogins && recentLogins.length > 0 ? recentLogins.map((log: any, idx: number) => (
+              <div key={log.id} className={`flex items-center justify-between py-3 px-2 hover:bg-slate-50 rounded-xl transition-colors ${idx !== recentLogins.length - 1 ? 'border-b border-slate-50' : ''}`}>
                 <div className="flex items-center gap-3 w-1/3">
                   <div className="w-8 h-8 rounded-full bg-slate-200 overflow-hidden flex-shrink-0">
-                    <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${admin.username}`} alt="avatar" className="w-full h-full object-cover" />
+                    <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${log.username}`} alt="avatar" className="w-full h-full object-cover" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-800 truncate">{admin.username}</p>
-                    <p className="text-[10px] text-slate-400 truncate">{admin.roles?.join(', ')}</p>
+                    <p className="text-xs font-bold text-slate-800 truncate">{log.username}</p>
+                    <p className="text-[10px] text-slate-400 truncate">ID: {log.user_id}</p>
                   </div>
                 </div>
                 <div className="w-1/3 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">{admin.branch}</p>
+                  <p className="text-[10px] font-medium text-slate-500">{log.ip_address || 'Unknown IP'}</p>
+                  <p className={`text-[10px] font-bold ${log.status === 'SUCCESS' ? 'text-emerald-500' : 'text-rose-500'}`}>{log.status}</p>
                 </div>
                 <div className="w-1/3 text-right">
-                  <p className="text-[10px] font-medium text-slate-500">{admin.department}</p>
+                  <p className="text-[10px] font-medium text-slate-500">
+                    {new Date(log.created_at).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    {new Date(log.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                  </p>
                 </div>
               </div>
             )) : (
-              <div className="py-6 text-center text-xs text-slate-500">No admins found</div>
+              <div className="py-6 text-center text-xs text-slate-500">No recent logins</div>
             )}
           </div>
         </div>

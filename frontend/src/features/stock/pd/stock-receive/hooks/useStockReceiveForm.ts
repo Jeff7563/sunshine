@@ -23,11 +23,11 @@ const currentYear = new Date().getFullYear();
 
 const emptyReceiveForm: StockReceiveFormData = {
   receive_id: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 0, supplier_id: '', creditor_name: '',
+  branch_id: 1, supplier_id: '', creditor_name: '',
   delivery_no: '', delivery_date: '', warehouse_id: 0,
   invoice_no: '', invoice_date: '', invoice_issuer_name: '',
   condition: 'รถใหม่',
-  source_from: '',
+  source_from: 'พร้อมขาย',
   status: 'pending', remark: '',
   created_by: 'ผู้ดูแลระบบ',
   created_date: new Date().toISOString().split('T')[0],
@@ -90,17 +90,19 @@ export const useStockReceiveForm = () => {
   const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
 
   // Lookup Modals State
-  const [modals, setModals] = useState({
+  const [modals, setModals] = useState<ModalsState>({
     branch: false,
     warehouse: false,
     creditor: false,
+    invoice_issuer: false,
     brand: false,
     model: false,
     color: false,
     storage: false,
+    vehicle: false
   });
 
-  const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
+  const setModalOpen = (key: keyof ModalsState, isOpen: boolean) => {
     setModals(prev => ({ ...prev, [key]: isOpen }));
   };
 
@@ -113,6 +115,10 @@ export const useStockReceiveForm = () => {
 
   // ── Excel Import State ──
   const [importedFile, setImportedFile] = useState<ImportedFileInfo | null>(null);
+  const [previewImportData, setPreviewImportData] = useState<{ 
+    items: (ReceiveVehicleItem & { importError?: string })[]; 
+    fileInfo: ImportedFileInfo; 
+  } | null>(null);
 
   // ── Chassis & Engine Real-time Check State ──
   const { vehicles: masterVehicles, refresh: refreshMasterVehicles } = useVehicleMaster();
@@ -136,9 +142,24 @@ export const useStockReceiveForm = () => {
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
       const newId = generateDocumentNumber('SR', branchCode);
       
-      setFormData(prev => ({ ...prev, receive_id: newId, branch_id: defaultBranchId || 0 }));
+      let defaultWarehouseId = 0;
+      if (formData.condition === 'รถใหม่') {
+        const wh = warehouses.find(w => w.warehouse_name === 'คลังรถใหม่' && w.branch_id === defaultBranchId);
+        if (wh) defaultWarehouseId = wh.id;
+      } else {
+        const wh = warehouses.find(w => w.warehouse_name === 'คลังมือสอง' && w.branch_id === defaultBranchId);
+        if (wh) defaultWarehouseId = wh.id;
+      }
+      
+      setFormData(prev => ({ 
+        ...prev, 
+        receive_id: newId, 
+        branch_id: defaultBranchId || 0,
+        warehouse_id: defaultWarehouseId,
+        source_from: formData.condition === 'รถใหม่' ? 'พร้อมขาย' : prev.source_from
+      }));
     }
-  }, [isFormOpen, editingId, formData.receive_id, isTransactionActive, formData.branch_id, branches, generateDocumentNumber]);
+  }, [isFormOpen, editingId, formData.receive_id, isTransactionActive, formData.branch_id, branches, warehouses, formData.condition, account?.branch_id, account?.branch_code, generateDocumentNumber]);
 
   // === Effects ===
   useEffect(() => {
@@ -664,118 +685,64 @@ export const useStockReceiveForm = () => {
   const handleImportExcel = (importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
     if (importedItems.length === 0) return;
 
-    // กรองเอาเฉพาะรายการที่ตรงกับประเภทที่มาที่เลือกไว้ใน Header
     const selectedSource = formData.source_from || 'พร้อมขาย';
-    const filteredSourceItems = importedItems.filter(item => {
-      return item.stock_status === selectedSource || item.source_from === selectedSource;
-    });
-
-    if (filteredSourceItems.length === 0) {
-      Alert.warning('ไม่พบข้อมูลที่ตรงกัน', `ในไฟล์ Excel ไม่มีรายการรถที่มีสถานะเป็น "${selectedSource}"`);
-      return;
-    }
-
-    // ดึงคลังสินค้าเริ่มต้นจาก Tab 1 หากมีการเลือกไว้
     const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
     const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
 
-    // รายการรถที่ผ่านการคัดกรองความซ้ำซ้อน
-    const validItems: ReceiveVehicleItem[] = [];
-    const duplicateChassis: string[] = [];
-    const duplicateEngine: string[] = [];
-    const internalDuplicates: string[] = [];
-
-    // เก็บค่าตัวสแกนหาตัวซ้ำภายในเซ็ต Excel เดียวกัน
-    const seenChassis = new Set<string>();
-    const seenEngine = new Set<string>();
-
-    for (const item of filteredSourceItems) {
+    const previewItems = importedItems.map((item, idx) => {
       const chassis = (item.chassis_no || '').trim().toUpperCase();
       const engine = (item.engine_no || '').trim().toUpperCase();
+      let error = '';
 
-      if (!chassis) continue;
-
-      // 1. ตรวจสอบซ้ำภายในไฟล์ Excel เดียวกัน
-      if (seenChassis.has(chassis) || (engine && seenEngine.has(engine))) {
-        internalDuplicates.push(chassis);
-        continue;
+      if (!chassis) {
+        error = 'ไม่มีเลขตัวถัง';
+      } else if (item.stock_status !== selectedSource && item.source_from !== selectedSource) {
+        error = `สถานะไม่ตรงกับ "${selectedSource}"`;
+      } else {
+        // Check current list
+        const isChassisDupInList = vehicleList.some(v => v.chassis_no.toUpperCase() === chassis);
+        if (isChassisDupInList) error = 'เลขตัวถังซ้ำกับในรายการที่คีย์อยู่';
+        
+        // Check master
+        if (!error) {
+          const masterDup = masterVehicles.find(mv => mv.chassis_no.toUpperCase() === chassis);
+          const assocChassisBill = masterDup ? allItems.find(i => i.receive_id === masterDup.receive_id) : null;
+          const isChassisBillCancelled = assocChassisBill && assocChassisBill.status === 'cancelled';
+          const isMasterUnsold = masterDup && !masterDup.contract_no && !isChassisBillCancelled;
+          if (isMasterUnsold) {
+            error = 'เลขตัวถังซ้ำกับในสต็อกปัจจุบัน (ยังไม่ขาย)';
+          }
+        }
       }
 
-      // 2. ตรวจสอบซ้ำกับรถในตาราง (Current List)
-      const isChassisDupInList = vehicleList.some(v => v.chassis_no.toUpperCase() === chassis);
-      const isEngineDupInList = engine ? vehicleList.some(v => v.engine_no.toUpperCase() === engine) : false;
-
-      if (isChassisDupInList || isEngineDupInList) {
-        if (isChassisDupInList) duplicateChassis.push(chassis);
-        else duplicateEngine.push(engine);
-        continue;
-      }
-
-      // 3. ตรวจสอบซ้ำกับฐานข้อมูลรถยนต์หลัก (Master Vehicles) เฉพาะคันที่ยังไม่ได้ขาย
-      const masterDup = masterVehicles.find(mv => mv.chassis_no.toUpperCase() === chassis);
-      const masterEngineDup = engine ? masterVehicles.find(mv => mv.engine_no?.toUpperCase() === engine) : null;
-
-      const assocChassisBill = masterDup ? allItems.find(item => item.receive_id === masterDup.receive_id) : null;
-      const isChassisBillCancelled = assocChassisBill && assocChassisBill.status === 'cancelled';
-
-      const assocEngineBill = masterEngineDup ? allItems.find(item => item.receive_id === masterEngineDup.receive_id) : null;
-      const isEngineBillCancelled = assocEngineBill && assocEngineBill.status === 'cancelled';
-
-      const isMasterUnsold = masterDup && !masterDup.contract_no && !isChassisBillCancelled;
-      const isMasterEngineUnsold = masterEngineDup && !masterEngineDup.contract_no && !isEngineBillCancelled;
-
-      if (isMasterUnsold || isMasterEngineUnsold) {
-        if (isMasterUnsold) duplicateChassis.push(chassis);
-        else duplicateEngine.push(engine);
-        continue;
-      }
-
-      // ผ่านเกณฑ์ความปลอดภัย -> เพิ่มลงในรายการนำเข้า
-      seenChassis.add(chassis);
-      if (engine) seenEngine.add(engine);
-
-      validItems.push({
+      return {
         ...item,
-        id: item.id || (Date.now() + Math.random()),
-        location: defaultLocation || item.location || ''
-      });
-    }
-
-    const totalDuplicates = duplicateChassis.length + duplicateEngine.length + internalDuplicates.length;
-    const sourceSkippedCount = importedItems.length - filteredSourceItems.length;
-
-    if (validItems.length === 0) {
-      // 🚨 บล็อกทั้งหมดหากไม่มีรายการใดผ่านเกณฑ์เลย
-      Alert.error(
-        'นำเข้าข้อมูลล้มเหลว', 
-        `รายการรถทั้งหมดจำนวน ${filteredSourceItems.length} รายการ ซ้ำกับสต็อกหลักที่มีอยู่ในระบบ หรือซ้ำกับในรายการรับเข้าปัจจุบัน!`
-      );
-      return;
-    }
-
-    setVehicleList(prev => [...prev, ...validItems]);
-    setImportedFile({
-      ...fileInfo,
-      vehicleCount: validItems.length
+        id: item.id || (Date.now() + idx),
+        location: defaultLocation || item.location || '',
+        importError: error
+      };
     });
 
-    // 📣 สรุปผลการนำเข้าอย่างสวยงามเป็นระเบียบ
-    if (totalDuplicates > 0 || sourceSkippedCount > 0) {
-      let msg = `นำเข้าข้อมูลรถสำเร็จ ${validItems.length} รายการ`;
-      let subMsg = '';
-      
-      if (totalDuplicates > 0) {
-        subMsg += `ข้ามรายการซ้ำในระบบ ${totalDuplicates} รายการ\n`;
-      }
-      if (sourceSkippedCount > 0) {
-        subMsg += `ข้ามรายการที่สถานะไม่ตรงกับ "${selectedSource}" ${sourceSkippedCount} รายการ`;
-      }
+    setPreviewImportData({ items: previewItems, fileInfo });
+  };
 
-      Alert.warning(msg, subMsg.trim());
-    } else {
+  const confirmImportExcel = () => {
+    if (!previewImportData) return;
+    const validItems = previewImportData.items.filter(i => !i.importError).map(i => {
+      const { importError, ...rest } = i;
+      return rest;
+    });
+
+    if (validItems.length > 0) {
+      setVehicleList(prev => [...prev, ...validItems]);
+      setImportedFile({
+        ...previewImportData.fileInfo,
+        vehicleCount: validItems.length
+      });
       Alert.success(`นำเข้าข้อมูลรถจำนวน ${validItems.length} รายการเรียบร้อยแล้ว`);
+      setActiveTab('vehicle_list');
     }
-    setActiveTab('vehicle_list');
+    setPreviewImportData(null);
   };
 
   const handleCancelImport = () => {
@@ -787,6 +754,8 @@ export const useStockReceiveForm = () => {
       }
     });
   };
+
+  const closePreviewModal = () => setPreviewImportData(null);
 
   /** onBlur เลขตัวถัง: ตรวจกับ DB ว่าซ้ำไหม และตรวจใน List ปัจจุบันด้วย */
   const handleChassisBlur = () => {
@@ -954,9 +923,14 @@ export const useStockReceiveForm = () => {
     importedFile, setImportedFile,
     chassisStatus, setChassisStatus,
     engineStatus, setEngineStatus,
+    previewImportData,
     // Handlers
     resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave,
-    handleImportExcel, handleCancelImport, handleExportExcel,
+    handleImportExcel,
+    confirmImportExcel,
+    closePreviewModal,
+    handleCancelImport,
+    handleExportExcel,
     handleChassisBlur, handleEngineBlur,
     validateForm, onAddVehicle, fetchItems,
     isTransactionActive, setIsTransactionActive

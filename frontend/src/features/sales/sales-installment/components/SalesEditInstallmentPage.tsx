@@ -10,7 +10,7 @@ import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
 import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
 import { StepFormLayout, StickyFormHeader } from '@/components';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { FeatureCard, SummaryCard } from '@/components/data-display';
 import { MdOutlinePostAdd } from 'react-icons/md';

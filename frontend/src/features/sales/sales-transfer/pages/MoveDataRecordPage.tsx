@@ -11,7 +11,7 @@ import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 // DashboardMainTable import removed (unused)
 import Swal from 'sweetalert2';
 import { Alert } from '@/utils/sweetalert';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
 

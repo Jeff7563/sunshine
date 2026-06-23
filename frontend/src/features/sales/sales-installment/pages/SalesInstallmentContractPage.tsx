@@ -7,7 +7,7 @@ import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContrac
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { StepFormLayout, StickyFormHeader } from '@/components';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
 import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallmentContractForm';
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';

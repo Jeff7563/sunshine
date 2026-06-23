@@ -48,24 +48,12 @@ const WarehouseTransferHeaderForm = ({
               </FormField>
 
               <FormField label="พนักงานที่โอน">
-                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                  <input
-                    type="text"
-                    readOnly
-                    value={formData.transfer_staff_id}
-                    placeholder="เลือกเจ้าหน้าที่ผู้โอน..."
-                    onClick={isReadOnly ? undefined : () => setModal('staff', true)}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setModal('staff', true)}
-                    disabled={isReadOnly}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors disabled:opacity-50"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                  </button>
-                </div>
+                <input
+                  type="text"
+                  readOnly
+                  value={formData.transfer_staff_id}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
+                />
               </FormField>
             </DashboardGridColumn>
 

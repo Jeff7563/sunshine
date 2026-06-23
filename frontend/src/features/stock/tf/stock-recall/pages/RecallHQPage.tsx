@@ -40,7 +40,9 @@ const formatMetaDate = (dateStr?: string) => {
 
 const docStatusBadge = (status: string) => {
   const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase shadow-sm border whitespace-nowrap";
-  if (status === 'completed') return <BodyText as="span" className={`${base} bg-primary-50 text-primary-600 border-primary-200 px-4 py-1.5`}>✓ เสร็จสิ้น</BodyText>;
+  if (status === 'completed') return <BodyText as="span" className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5`}>✓ ปิดงาน (HQ)</BodyText>;
+  if (status === 'branch_acknowledged') return <BodyText as="span" className={`${base} bg-blue-50 text-blue-600 border-blue-200 px-4 py-1.5`}>สาขารับทราบแล้ว</BodyText>;
+  if (status === 'hq_requested') return <BodyText as="span" className={`${base} bg-amber-50 text-amber-600 border-amber-200 px-4 py-1.5`}>HQ เรียกเก็บ</BodyText>;
   return <BodyText as="span" className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5`}>ยกเลิก</BodyText>;
 };
 
@@ -68,7 +70,6 @@ const RecallHQPage = () => {
   const { data: colors } = usePdProductColor();
 
   // ── View & Form State ──────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilterVal, setDateFilterVal] = useState<{ from: string | null; to: string | null; mode: 'all' | 'custom' }>({ from: null, to: null, mode: 'all' });
@@ -80,7 +81,7 @@ const RecallHQPage = () => {
     from_branch_id: '', 
     created_by: '', 
     remark: '',
-    status: 'completed'
+    status: 'hq_requested'
   });
 
   const [modals, setModals] = useState({ branch: false, staff: false, void: false });
@@ -111,7 +112,6 @@ const RecallHQPage = () => {
   }, [fetchStock]);
 
   useEffect(() => {
-    setActiveTab('header');
     if (location.state?.editItem) {
       const item = location.state.editItem;
       setForm({
@@ -120,7 +120,7 @@ const RecallHQPage = () => {
         from_branch_id: String(item.from_branch_id || ''),
         created_by: item.created_by,
         remark: item.remark || '',
-        status: item.status || 'completed',
+        status: item.status || 'hq_requested',
         cancelled_by: item.cancelled_by,
         cancelled_date: item.cancelled_date
       });
@@ -138,7 +138,7 @@ const RecallHQPage = () => {
         from_branch_id: '',
         created_by: '',
         remark: '',
-        status: 'completed'
+        status: 'hq_requested'
       });
       setSelectedIds(new Set());
       setIsNew(true);
@@ -251,7 +251,7 @@ const RecallHQPage = () => {
   const setModal = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
 
   const handleNewRecall = () => {
-    setForm({ recall_no: generateRecallNo(''), recall_date: today, from_branch_id: '', created_by: '', remark: '', status: 'completed' });
+    setForm({ recall_no: generateRecallNo(''), recall_date: today, from_branch_id: '', created_by: '', remark: '', status: 'hq_requested' });
     setSelectedIds(new Set());
     setIsNew(true); 
     setEditingId(null);
@@ -308,7 +308,7 @@ const RecallHQPage = () => {
         from_branch_name: branchName,
         created_by: form.created_by || userName,
         total_vehicles: selectedVehicles.length,
-        status: 'completed',
+        status: form.status || 'hq_requested',
         remark: form.remark,
         vehicles: selectedVehicles
       };
@@ -428,7 +428,9 @@ const RecallHQPage = () => {
             customDocumentOptions={['ใบเรียกเก็บรถ', 'อื่นๆ']}
             customStatusOptions={[
               { value: 'all', label: 'ทั้งหมด' },
-              { value: 'completed', label: 'เสร็จสิ้น' },
+              { value: 'hq_requested', label: 'HQ เรียกเก็บ' },
+              { value: 'branch_acknowledged', label: 'สาขารับทราบแล้ว' },
+              { value: 'completed', label: 'ปิดงาน (HQ)' },
               { value: 'cancelled', label: 'ยกเลิก' },
             ]}
             searchPlaceholder="ค้นหาเลขที่ใบเรียกเก็บ..."
@@ -494,7 +496,7 @@ const RecallHQPage = () => {
                     align: 'center', 
                     width: '10%', 
                     headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                    render: (item) => <StatusBadge status={item.status} /> 
+                    render: (item) => docStatusBadge(item.status) 
                   },
                   {
                     header: 'เครื่องมือ', 
@@ -552,24 +554,35 @@ const RecallHQPage = () => {
   // ── FORM VIEW ──────────────────────────────────────────────────────────────
   const stepItems = [
     {
-      id: 'header',
-      title: 'ข้อมูลเอกสารเรียกเก็บ',
-      subtitle: 'ระบุข้อมูลใบเรียกเก็บรถ',
-      isActive: activeTab === 'header',
-      onClick: () => setActiveTab('header')
-    },
-    {
-      id: 'vehicles',
-      title: 'เลือกรายการรถ',
-      subtitle: `${selectedIds.size} คันที่เลือก`,
-      isActive: activeTab === 'vehicles',
-      onClick: () => setActiveTab('vehicles')
+      id: 'info',
+      title: 'ข้อมูลเอกสารและรถที่เรียกเก็บ',
+      subtitle: `เรียกเก็บ ${selectedIds.size} คัน`,
+      isActive: true,
     }
   ];
 
   const tools = (
     <div className="space-y-3">
-      {activeTab === 'vehicles' && !isCancelled && (
+      {/* Search or Add action could go here */}
+      {!isCancelled && (
+        <button
+          type="button"
+          onClick={handleNewRecall}
+          className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+              <FaPlus size={16} />
+            </div>
+            <div>
+              <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">เพิ่มรายการใหม่</BodyText>
+              <BodyText as="p" className="text-[11px] text-zinc-500">สร้างใบเรียกเก็บใหม่</BodyText>
+            </div>
+          </div>
+        </button>
+      )}
+
+      {!isCancelled && (
         <button
           type="button"
           onClick={handleSelectDeadStock}
@@ -633,11 +646,8 @@ const RecallHQPage = () => {
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
-              {activeTab === 'header' ? (
-                <><TbArrowBackUp className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลใบเรียกเก็บรถ</PageTitle></>
-              ) : (
-                <><TbChecklist className="text-primary-500 w-6 h-6" /> <PageTitle>เลือกรายการรถ</PageTitle></>
-              )}
+              <TbArrowBackUp className="text-primary-500 w-6 h-6" /> 
+              <PageTitle>ข้อมูลใบเรียกเก็บและรายการรถ</PageTitle>
             </div>
             <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
               {editingId ? `View Mode / ${form.recall_no}` : 'รายการใหม่'}
@@ -651,7 +661,7 @@ const RecallHQPage = () => {
               </div>
             )}
 
-            {activeTab === 'header' ? (
+            <div className="space-y-6">
               <RecallFormHeader
                 form={form}
                 setForm={setForm}
@@ -661,31 +671,34 @@ const RecallHQPage = () => {
                 onOpenBranchModal={() => setModal('branch', true)}
                 onOpenStaffModal={() => setModal('staff', true)}
               />
-            ) : (
-              <RecallStockTable
-                vehicles={vehicles}
-                filteredVehicles={filteredVehicles}
-                paginatedVehicles={paginatedVehicles}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                selectionSummary={selectionSummary}
-                whFilter={whFilter}
-                setWhFilter={setWhFilter}
-                vehicleSearch={vehicleSearch}
-                setVehicleSearch={setVehicleSearch}
-                agingSort={agingSort}
-                setAgingSort={setAgingSort}
-                dateSort={dateSort}
-                setDateSort={setDateSort}
-                vehiclePage={vehiclePage}
-                setVehiclePage={setVehiclePage}
-                vehiclePageSize={vehiclePageSize}
-                setVehiclePageSize={setVehiclePageSize}
-                isReadOnly={isCancelled}
-                onSelectDeadStock={handleSelectDeadStock}
-                onConfirmSelection={handleSave}
-              />
-            )}
+              
+              <div className="border-t border-slate-100 pt-6">
+                <SectionTitle as="h3" className="text-gray-800 font-bold mb-4">เลือกรายการรถที่ต้องการเรียกเก็บ</SectionTitle>
+                <RecallStockTable
+                  vehicles={vehicles}
+                  filteredVehicles={filteredVehicles}
+                  paginatedVehicles={paginatedVehicles}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  selectionSummary={selectionSummary}
+                  whFilter={whFilter}
+                  setWhFilter={setWhFilter}
+                  vehicleSearch={vehicleSearch}
+                  setVehicleSearch={setVehicleSearch}
+                  agingSort={agingSort}
+                  setAgingSort={setAgingSort}
+                  dateSort={dateSort}
+                  setDateSort={setDateSort}
+                  vehiclePage={vehiclePage}
+                  setVehiclePage={setVehiclePage}
+                  vehiclePageSize={vehiclePageSize}
+                  setVehiclePageSize={setVehiclePageSize}
+                  isReadOnly={isCancelled}
+                  onSelectDeadStock={handleSelectDeadStock}
+                  onConfirmSelection={handleSave}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </StepFormLayout>

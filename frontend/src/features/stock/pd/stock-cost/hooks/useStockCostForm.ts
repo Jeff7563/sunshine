@@ -53,7 +53,7 @@ export const useStockCostForm = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedCostId, setSelectedCostId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('recorded');
 
   // Modals
   const [modals, setModals] = useState({
@@ -103,13 +103,22 @@ export const useStockCostForm = () => {
       delivery_date: found.delivery_date || '',
     }));
 
+    const availableVehicles = found.vehicles.filter(
+      (v) => v.stock_status === 'พร้อมขาย' || !v.stock_status // fallback if empty
+    );
+
+    if (availableVehicles.length === 0) {
+      Alert.warning('ไม่พบรถพร้อมขาย', 'ไม่พบรถที่มีสถานะ "พร้อมขาย" ในเอกสารใบรับนี้');
+      return;
+    }
+
     setVehicleList(
-      found.vehicles.map((v) => ({
+      availableVehicles.map((v) => ({
         id: v.id,
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model: (v as Record<string, any>).model || v.model_desc || '',
+        model_desc: (v as Record<string, any>).model || v.model_desc || '',
         variant: (v as Record<string, any>).variant ?? '',
         product_type: (v as Record<string, any>).product_type ?? '',
         color: v.color,
@@ -117,6 +126,8 @@ export const useStockCostForm = () => {
         quantity: 1,
         cost_price: (v as Record<string, any>).cost_price || 0,
         sell_price_vat: v.sale_price_vat,
+        registration_date: v.registration_date,
+        manufacture_year: v.manufacture_year,
       }))
     );
     
@@ -220,9 +231,10 @@ export const useStockCostForm = () => {
     if (!confirmResult.isConfirmed) return;
 
     const vehicleFormList: CostVehicleFormData[] = activeVehicles.map(v => ({
-      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model: v.model,
+      chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
+      registration_date: v.registration_date, manufacture_year: v.manufacture_year,
     }));
 
     const finalData = {
@@ -261,6 +273,10 @@ export const useStockCostForm = () => {
       ].map((i) => [`${i.creditor_code}-${i.creditor_name}`, i])
     ).values()
   );
+
+  const availableReceiveItems = receiveItems.filter(r => {
+    return !items.some(cost => cost.receive_ref_no === r.receive_id && cost.status !== 'cancelled');
+  });
   const uiEmployees = employees || [];
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => {
     if ((v as any)._isSelected === false) return sum;
@@ -290,7 +306,7 @@ export const useStockCostForm = () => {
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
   return {
-    items, filteredItems, branches, receiveItems, creditorOptions, uiEmployees,
+    items, filteredItems, branches, receiveItems: availableReceiveItems, creditorOptions, uiEmployees,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedCostId, setSelectedCostId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,

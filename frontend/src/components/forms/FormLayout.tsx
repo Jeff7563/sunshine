@@ -1,6 +1,5 @@
-import { SectionTitle } from '@/components';
 import React from 'react';
-import { PageTitle, BodyText } from '../data-display/Typography';
+import { PageTitle, SectionTitle, BodyText } from '../data-display/Typography';
 
 // ============================================================================
 // 1. FormCard

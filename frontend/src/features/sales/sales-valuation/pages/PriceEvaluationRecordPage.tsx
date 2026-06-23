@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import ValuationRecordForm, { ValuationRecordFormRef } from '../components/ValuationRecordForm';
 import { TbPlus, TbClipboardCheck, TbX, TbFileDescription } from 'react-icons/tb';
 import { useValuationRecordForm } from '../hooks/useValuationRecordForm';

@@ -5,7 +5,7 @@ import { useSetupBranch } from '../../../parameters/setup-organization/branch/ho
 import { useSalesBookingForm } from '../hooks/useSalesBookingForm';
 import { SalesBookingForm } from '../components/SalesBooking/SalesBookingForm';
 import { BookingLookupModals } from '../components/SalesBooking/BookingLookupModals';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export {

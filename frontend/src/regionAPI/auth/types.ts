@@ -53,6 +53,7 @@ export interface AccessibleMenuItem {
   parent_menu_code?: string | null;
   module_name?: string | null;
   sort_order?: number | null;
+  icon?: string | null;
 }
 
 export interface Account {

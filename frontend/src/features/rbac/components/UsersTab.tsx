@@ -1,8 +1,8 @@
-import { SectionTitle } from '@/components';
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Save, Settings2 } from 'lucide-react';
+import UserPermissionMatrixModal from './UserPermissionMatrixModal';
 
 interface UsersTabProps {
   users: any[];
@@ -12,6 +12,8 @@ interface UsersTabProps {
   setSelectedUser: (user: any | null) => void;
   handleSaveUserRoles: (userId: number, roleCodes: string[]) => void;
   handleSaveUserCompanies?: (userId: number, companyIds: number[]) => void;
+  handleToggleUserStatus?: (userId: number, isActive: boolean) => void;
+  matrixData?: any;
 }
 
 export default function UsersTab({
@@ -22,9 +24,12 @@ export default function UsersTab({
   setSelectedUser,
   handleSaveUserRoles,
   handleSaveUserCompanies,
+  handleToggleUserStatus,
+  matrixData,
 }: UsersTabProps) {
   const [editedRoles, setEditedRoles] = useState<string[]>([]);
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
+  const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
 
   // Update local edit state when selected user changes
   useMemo(() => {
@@ -50,35 +55,53 @@ export default function UsersTab({
           <div className="sticky top-[100px]">
             <div className="flex items-center justify-between mb-2 px-1">
               <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-500">เลือกผู้ใช้งาน</h3>
-              <span className="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{users.length} Users</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{users.length} Users</span>
+              </div>
             </div>
             
             <div className="flex flex-col gap-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
               {users.map((u: any) => {
                 const isSelected = selectedUser?.user_id === u.user_id;
                 return (
-                  <button
+                  <div
                     key={u.user_id}
-                    onClick={() => setSelectedUser(u)}
-                    className={`text-left p-3 rounded-xl transition-all duration-300 border ${
+                    className={`flex items-center justify-between p-3 rounded-xl transition-all duration-300 border ${
                       isSelected 
                       ? 'bg-primary-50 border-primary-500 shadow-[0_2px_10px_rgba(249,115,22,0.15)]' 
                       : 'bg-white border-slate-100 hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
+                    <button
+                      onClick={() => setSelectedUser(u)}
+                      className="flex-1 flex items-center gap-3 text-left min-w-0"
+                    >
+                      <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors ${
                         isSelected ? 'bg-primary-500 text-white shadow-[0_0_10px_rgba(249,115,22,0.4)]' : 'bg-slate-100 text-slate-500'
                       }`}>
                         {u.username.substring(0, 2).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm font-bold truncate transition-colors ${isSelected ? 'text-primary-800' : 'text-slate-700'}`}>{u.username}</p>
-                        <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{u.department} • {u.branch}</p>
+                        <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">
+                          {u.department_key || 'No Department'} • {u.branch_name || 'No Branch'}
+                        </p>
                       </div>
-                      <div className={`w-2 h-2 rounded-full ${u.is_active ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-red-400'}`}></div>
+                    </button>
+                    <div className="shrink-0 flex items-center ml-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (handleToggleUserStatus) {
+                            handleToggleUserStatus(u.user_id, !u.is_active);
+                          }
+                        }}
+                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${u.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                      >
+                        <span aria-hidden="true" className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${u.is_active ? 'translate-x-2' : '-translate-x-2'}`} />
+                      </button>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -101,10 +124,10 @@ export default function UsersTab({
                     
                     <div className="flex flex-wrap gap-2">
                       <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">
-                        {selectedUser.department}
+                        {selectedUser.department_key || 'No Department'}
                       </span>
                       <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider">
-                        {selectedUser.branch}
+                        {selectedUser.branch_name || 'No Branch'}
                       </span>
                       {selectedUser.is_active ? (
                         <span className="px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
@@ -124,12 +147,22 @@ export default function UsersTab({
               <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col">
                 <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
                   <h3 className="text-sm font-bold text-slate-800">Assigned Roles</h3>
-                  <button
-                    onClick={() => handleSaveUserRoles(selectedUser.user_id, editedRoles)}
-                    className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)] flex items-center gap-2"
-                  >
-                    <Save className="w-3.5 h-3.5" /> Save Roles
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {matrixData && (
+                      <button
+                        onClick={() => setShowUserPermissionsModal(true)}
+                        className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 border border-indigo-200"
+                      >
+                        <Settings2 className="w-3.5 h-3.5" /> กำหนดสิทธิ์รายบุคคล
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleSaveUserRoles(selectedUser.user_id, editedRoles)}
+                      className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold transition-colors shadow-[0_4px_10px_rgba(249,115,22,0.3)] flex items-center gap-2"
+                    >
+                      <Save className="w-3.5 h-3.5" /> Save Roles
+                    </button>
+                  </div>
                 </div>
                 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -240,6 +273,16 @@ export default function UsersTab({
           )}
         </div>
       </div>
+
+      {showUserPermissionsModal && selectedUser && matrixData && (
+        <UserPermissionMatrixModal
+          user={selectedUser}
+          actions={matrixData.actions}
+          resources={matrixData.resources}
+          modules={matrixData.modules}
+          onClose={() => setShowUserPermissionsModal(false)}
+        />
+      )}
     </div>
   );
 }
