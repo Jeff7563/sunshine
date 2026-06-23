@@ -39,7 +39,7 @@ const parametersMenuItems: SubNavbarItem[] = [
           { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
           { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
           {
-            path: "/parameters/setup-product/transmission",
+            path: "/parameters/setup-product/segment",
             label: "ระบบเกียร์/ออโต้",
           },
           {
@@ -141,6 +141,7 @@ const parametersMenuItems: SubNavbarItem[] = [
     children: [
       { path: "/parameters/setup-organization/branch", label: "สาขา" },
       { path: "/parameters/setup-organization/warehouse", label: "คลังสินค้า" },
+
       {
         path: "/parameters/setup-organization/company-license",
         label: "บริษัทลิขสิทธิ์",

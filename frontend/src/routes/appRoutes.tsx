@@ -28,6 +28,7 @@ import { CompanySetupPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from '@/features/menu';
+
 import CompanyLicensePage from '@/features/parameters/setup-organization/company-license';
 
 import {
@@ -319,6 +320,7 @@ const AppRoutes = () => {
 
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
+
           <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
@@ -356,7 +358,7 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
-          <Route path="setup-product/transmission" element={<SegmentPage />} />
+          <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
