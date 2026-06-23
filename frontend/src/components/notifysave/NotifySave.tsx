@@ -21,11 +21,7 @@ const NotifySave = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }:
       (c) => c.company_id === account?.company_id
     )?.company_name;
 
-    const branchName = account?.branch_name;
-
-    if (companyFromAccount && branchName) return `${companyFromAccount} • ${branchName}`;
     if (companyFromAccount) return companyFromAccount;
-    if (branchName) return branchName;
 
     if (typeof window !== 'undefined') {
       const storedCompanyName = localStorage.getItem('browserTitle');
