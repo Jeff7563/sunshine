@@ -231,6 +231,7 @@ import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-stat
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -273,6 +274,8 @@ const AppRoutes = () => {
             // </ProtectedModuleRoute>
           }
         />
+
+
 
         {/* Motorcycles */}
         <Route

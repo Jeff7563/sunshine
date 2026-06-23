@@ -129,3 +129,39 @@ export interface RbacUpdateActionRequest {
   description?: string;
   is_active?: boolean;
 }
+
+export interface RbacPermissionTemplate {
+  template_id: number;
+  template_name: string;
+  company_id: number;
+  dep_id?: number | null;
+  department_key?: string | null;
+  is_active: boolean;
+}
+
+export interface RbacCreateTemplateRequest {
+  template_name: string;
+  company_id: number;
+  dep_id?: number | null;
+  department_key?: string | null;
+}
+
+export interface RbacUpdateTemplateRequest {
+  template_name?: string;
+  company_id?: number;
+  dep_id?: number | null;
+  department_key?: string | null;
+  is_active?: boolean;
+}
+
+export interface RbacTemplatePermissionModel {
+  template_id: number;
+  resource_id: number;
+  action_id: number;
+  is_active: boolean;
+}
+
+export interface RbacBulkTemplatePermissionsRequest {
+  template_id: number;
+  permissions: RbacTemplatePermissionModel[];
+}
