@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { TbFolder, TbPlus } from 'react-icons/tb';
+import { useState } from 'react';
+import { TbFolder } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
 import { DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
-import { ModalFrame } from '@/components/ui/Modal';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -115,11 +114,6 @@ const ReceiveTabContent = ({
 
   const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
   const warehouseValue = currentWarehouse ? `[${currentWarehouse.warehouse_code}] ${currentWarehouse.warehouse_name}` : '';
-
-  let supplierValue = '';
-  if (formData.supplier_id) {
-    supplierValue = formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id;
-  }
 
   return (
     <div className="bg-transparent flex flex-col gap-6">

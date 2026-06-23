@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { TbTrash, TbPlus, TbSearch, TbTools } from 'react-icons/tb';
 import { FaCheck } from 'react-icons/fa6';
 import { DataGrid, Button } from '@/components';
@@ -53,7 +53,7 @@ const RepairPartsTable = ({
     }));
 
     if (filterMode === 'selected') {
-      result = result.filter(line => line._isSelected !== false);
+      result = result.filter(line => (line as any)._isSelected !== false);
     }
 
     if (searchTerm.trim()) {

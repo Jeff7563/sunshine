@@ -1,9 +1,8 @@
-import DataGrid from '../../../../../components/data-display/DataGrid';
 import { StickyFormHeader, ScrollToTop, Button, StepFormLayout } from '@/components';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbTruckDelivery, TbShieldCheck, TbX, TbFolder, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
+import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -261,51 +260,7 @@ const TransferApprovalPage = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const handleMockSearch = () => {
-    // Generate a mock pending approval item
-    const mockPendingItem = {
-      id: 999,
-      transfer_no: 'TRF-202405-MOCK',
-      transfer_date: today,
-      status: 'pending',
-      from_branch_id: branches[0]?.id || 1,
-      to_branch_id: branches[1]?.id || 2,
-      from_warehouse_id: warehouses[0]?.id || 1,
-      to_warehouse_id: warehouses[1]?.id || 2,
-      sender_staff_id: 'S001',
-      vehicles: [
-        {
-          id: 1001,
-          chassis_no: 'MOCK-CHASSIS-01',
-          brand: 'HONDA',
-          model_desc: 'WAVE 110i',
-          color: 'RED',
-          type_code: 'MC',
-          engine_size: '110',
-          engine_no: 'E-001',
-          transfer_status: 'รอโอนย้าย',
-          approved_status: 'Approved' // Pre-selected for convenience
-        },
-        {
-          id: 1002,
-          chassis_no: 'MOCK-CHASSIS-02',
-          brand: 'HONDA',
-          model_desc: 'CLICK 125i',
-          color: 'BLACK',
-          type_code: 'MC',
-          engine_size: '125',
-          engine_no: 'E-002',
-          transfer_status: 'รอโอนย้าย',
-          approved_status: 'Rejected' // Pre-selected for convenience
-        }
-      ]
-    };
-    
-    setFormData(mockPendingItem);
-    setVehicles(mockPendingItem.vehicles);
-    setViewMode('form');
-    Alert.toast('โหลดข้อมูลจำลองสำเร็จ', 'success');
-  };
+
 
   const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status !== 'pending');
@@ -359,12 +314,12 @@ const TransferApprovalPage = () => {
     }));
 
     // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-    const confirmResult = await showVehicleConfirmAlert({
+    const confirmResult = (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการอนุมัติโอนย้าย',
       headerTitle: 'อนุมัติการโอนย้ายสินค้า',
-    });
+    })) as any;
 
     if (!confirmResult.isConfirmed) return;
 
@@ -461,16 +416,7 @@ const TransferApprovalPage = () => {
               <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบอนุมัติ</BodyText>
             </button>
           )}
-          {viewMode === 'list' && (
-            <button
-              type="button"
-              onClick={handleMockSearch}
-              className="w-full py-2.5 border border-dashed border-slate-300 rounded-xl text-[10px] font-bold text-slate-400 hover:text-primary-500 hover:border-primary-300 hover:bg-primary-50 transition-all uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-            >
-              <TbClipboardList size={14} />
-              ทดสอบด้วยข้อมูลจำลอง (Mock Data)
-            </button>
-          )}
+
         </div>
       }
     >
@@ -585,7 +531,6 @@ const TransferApprovalPage = () => {
               isWhiteHeader={true}
               columns={getVehiclesColumns(formData, vehicles, setVehicles)}
               data={filteredVehicles}
-              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
               emptyMessage="ไม่มีรายการรถ"
               containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
               headerActions={

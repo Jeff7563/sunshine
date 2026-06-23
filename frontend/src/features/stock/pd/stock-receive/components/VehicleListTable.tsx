@@ -1,10 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight, FaCar } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '../types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 import { DashboardMainTable, type ColumnDefinition } from '@/components';
-import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 
 type Props = {
   vehicleList: ReceiveVehicleItem[];
@@ -30,7 +28,6 @@ const getStatusClass = (status: string | undefined) => {
 
 const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false, defaultCondition = 'รถใหม่' }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState<Partial<SalesDashboardFilters>>({});
   const itemsPerPage = 10;
 
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
@@ -61,7 +58,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       id: 'index',
       header: 'อันดับ',
       className: 'text-center w-12',
-      accessor: (item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
+      accessor: (_item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
     },
     {
       id: 'brand',
@@ -250,9 +247,8 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
         isWhiteHeader={true}
         columns={columns}
         data={currentItems}
-        keyExtractor={(item) => item.id.toString()}
         emptyMessage="ยังไม่มีข้อมูลรถในรายการ"
-        getRowClassName={(item) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
+        rowClassName={(item: ReceiveVehicleItem) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
         containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
       />
 

@@ -1,17 +1,15 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbFileCheck, TbInfoCircle, TbLock } from 'react-icons/tb';
+import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   StickyFormHeader, 
   LookupModal, 
-  ScrollToTop, 
   InputField, 
   SelectField, 
   LookupField, 
   DatePicker,
   SegmentedControl,
-  BodyText, 
   SectionTitle,
   StepFormLayout,
   PageTitle,
@@ -69,8 +67,7 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const VehicleEditDetailPage = () => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
+  const { vehicles, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useSetupProduct();
   const { data: employees } = useEmployee();
   const auth = useAuth();
@@ -97,42 +94,6 @@ const VehicleEditDetailPage = () => {
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
 
-  const [isTransactionActive, setIsTransactionActive] = useState(false);
-
-  const handleNew = useCallback((isQuickAction = false) => {
-    const startNew = () => {
-      setFormData({
-        ...emptyForm,
-        status: 'N',
-        grade_in: 'A',
-        grade_out: 'B',
-        sale_type: 'C'
-      });
-      setOriginalData(null);
-      setIsTransactionActive(true);
-    };
-
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกการแก้ไข?', 'คุณต้องการยกเลิกการแก้ไขนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) {
-          setFormData({
-            ...emptyForm,
-            status: 'N',
-            grade_in: 'A',
-            grade_out: 'B',
-            sale_type: 'C'
-          });
-          setOriginalData(null);
-          setIsTransactionActive(false);
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction === true) { startNew(); return; }
-    startNew();
-  }, [isTransactionActive]);
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(originalData || formData.chassis_no),
     onConfirmLeave: () => {
@@ -145,7 +106,7 @@ const VehicleEditDetailPage = () => {
       });
       setOriginalData(null);
     },
-    backUrl: -1
+    backUrl: '/stock/extras'
   });
 
   const handleSubmit = useCallback(() => {
@@ -510,7 +471,6 @@ const VehicleEditDetailPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
-          isLoading={isVehiclesLoading}
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
           columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

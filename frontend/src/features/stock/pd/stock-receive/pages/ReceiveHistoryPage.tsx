@@ -12,7 +12,6 @@ import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
 import { useGlobalPresence } from '@/hooks/usePresence';
 
 const getBadgeStatus = (status: string) => {
@@ -102,7 +101,7 @@ const ReceiveHistoryPage = () => {
         ...dateFilterVal,
         from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
         to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
-        mode: 'custom'
+        mode: 'range'
       });
     }
   };
@@ -110,7 +109,7 @@ const ReceiveHistoryPage = () => {
   const handleResetFilters = () => {
     setSearchTerm('');
     setStatusFilter('all');
-    setDateFilterVal({ from: null, to: null, mode: 'all' });
+    setDateFilterVal({ from: undefined, to: undefined, mode: 'all' });
   };
 
   return (

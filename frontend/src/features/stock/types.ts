@@ -27,7 +27,7 @@ export interface AuditFieldChange {
  */
 export interface AuditActionLog {
   log_id: string;
-  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID' | 'RECEIVE' | 'TRANSFER_INT' | 'TRANSFER_EXT';
+  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID' | 'RECEIVE' | 'TRANSFER_INT' | 'TRANSFER_EXT' | 'EXPORT';
   module_name: string;     // เช่น 'stock-receive', 'vehicle-edit'
   ref_no: string;          // เลขที่เอกสารหรือเลขตัวถังที่อ้างอิง
   vehicle_id?: string;     // Requirement #52: Single Source of Truth
@@ -115,6 +115,7 @@ export interface MasterVehicle {
   engine_size: number;
   manufacture_year: number;
   license_plate?: string;
+  type_code?: string;
   
   // Stock Status
   branch_id: number;

@@ -5,6 +5,7 @@ import { stockReceiveApi } from '../services/receiveApi';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
+import type { StockStatus } from '@/features/stock/types';
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
@@ -88,7 +89,7 @@ export const useStockReceive = () => {
           manufacture_year: v.manufacture_year,
           license_plate: v.license_plate,
           branch_id: data.branch_id,
-          stock_status: data.status === 'received' ? 'เธžเธฃเน‰เธญเธกเธ‚เธฒเธข' : 'In Stock',
+          stock_status: (data.status === 'received' ? 'พร้อมขาย' : 'In Stock') as StockStatus,
           receive_id: data.receive_id,
           receive_date: data.receive_date,
           sale_price_vat: v.sale_price_vat,
@@ -103,7 +104,7 @@ export const useStockReceive = () => {
         vehicles,
       };
 
-      await stockReceiveApi.create(newItem);
+      await stockReceiveApi.create(newItem as any);
 
       Alert.success('บันทึกการรับรถสำเร็จ');
       await fetchItems();
@@ -121,7 +122,7 @@ export const useStockReceive = () => {
     try {
       const payload = {
         ...data,
-        vehicles: vehicleList.map((v, idx) => ({ ...v, id: v.id ?? Date.now() + idx }))
+        vehicles: vehicleList.map((v, idx) => ({ ...v, id: (v as any).id ?? Date.now() + idx }))
       };
       await stockReceiveApi.update(id, payload as any);
 

@@ -1,7 +1,6 @@
-import { TbTools } from 'react-icons/tb';
 import { InputField, FormSection, LookupField } from '@/components';
-
-import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
+import type { StockRepairFormData, VehicleGrade } from '../types';
+import type { BranchItem } from '../../../types';
 import { BodyText } from '@/components/data-display/Typography';
 
 interface RepairInfoFormProps {

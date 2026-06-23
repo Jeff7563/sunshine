@@ -24,7 +24,7 @@ const ImportSelectionForm = ({
       id: 'index',
       header: '#',
       className: 'text-center w-16',
-      accessor: (item, index) => <span className="text-gray-300 font-bold">{index + 1}</span>,
+      accessor: (_, index) => <span className="text-gray-300 font-bold">{index + 1}</span>,
     },
     {
       id: 'brand_model',
@@ -118,7 +118,6 @@ const ImportSelectionForm = ({
               isWhiteHeader={true}
               columns={columns}
               data={selectedTransfer.vehicles}
-              keyExtractor={(item) => item.id.toString()}
               emptyMessage="ไม่มีรายการรถ"
               containerClassName="bg-white border border-gray-100 rounded-[2rem] shadow-sm"
               headerActions={

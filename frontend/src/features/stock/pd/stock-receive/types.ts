@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { StockStatus } from '../../types';
 
 // === รายการเลขถัง (Tab รายการเลขถัง) ===
@@ -47,6 +48,7 @@ export interface ReceiveVehicleItem {
   current_status?: string | null;
   invoice_no?: string;
   invoice_date?: string;
+  contract_no?: string;
   invoice_issuer_name?: string;
   source_from?: string;
   remark?: string;
@@ -152,4 +154,41 @@ export interface ReceiveVehicleFormData {
   aging_days?: number;
   created_by?: string;
   created_date?: string;
+  contract_no?: string;
 }
+
+export const stockReceiveFormSchema = z.object({
+  receive_id: z.string().min(1, 'กรุณาระบุเลขรับ'),
+  receive_date: z.string().min(1, 'กรุณาระบุวันรับ')
+    .refine((dateStr) => {
+      const receiveDate = new Date(dateStr);
+      receiveDate.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffTime = today.getTime() - receiveDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays <= 3;
+    }, { message: 'ไม่อนุญาตให้รับรถย้อนหลังเกิน 3 วัน' })
+    .refine((dateStr) => {
+      const receiveDate = new Date(dateStr);
+      receiveDate.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return receiveDate.getTime() <= today.getTime();
+    }, { message: 'ไม่อนุญาตให้บันทึกรับรถล่วงหน้า' }),
+  branch_id: z.number().min(1, 'กรุณาเลือกสาขาที่รับสินค้า'),
+  source_from: z.string().min(1, 'กรุณาเลือกประเภทที่มา'),
+  supplier_id: z.string().optional().nullable(),
+  creditor_name: z.string().optional().nullable(),
+  delivery_no: z.string().optional().nullable(),
+  delivery_date: z.string().optional().nullable(),
+  warehouse_id: z.number().optional().nullable(),
+  invoice_no: z.string().optional().nullable(),
+  invoice_date: z.string().optional().nullable(),
+  invoice_issuer_name: z.string().optional().nullable(),
+  condition: z.string().optional().nullable(),
+  status: z.enum(['pending', 'received', 'cancelled']).optional().nullable(),
+  remark: z.string().optional().nullable(),
+  created_by: z.string().optional().nullable(),
+  created_date: z.string().optional().nullable(),
+});

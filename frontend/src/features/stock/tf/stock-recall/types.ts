@@ -37,7 +37,7 @@ export interface RecallHistoryItem {
   from_branch_name: string;
   created_by: string;
   total_vehicles: number;
-  status: 'pending' | 'completed' | 'cancelled';
+  status: 'pending' | 'completed' | 'cancelled' | 'hq_requested' | 'branch_acknowledged';
   remark?: string;
   vehicles?: RecallVehicle[];
   cancelled_by?: string;

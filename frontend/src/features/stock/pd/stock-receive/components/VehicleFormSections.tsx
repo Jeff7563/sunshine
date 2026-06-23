@@ -1,9 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { TbPlus, TbCheck, TbFolder } from 'react-icons/tb';
 import { Button, FormField, FormSection } from '@/components';
-import { DatePicker } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '../types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
@@ -37,7 +36,7 @@ type Props = {
 
 const VehicleFormSections = ({
   condition, vehicleForm, setVehicleForm, editingVehicleId,
-  onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal, onOpenInvoiceIssuerModal,
+  onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal, onOpenInvoiceIssuerModal: _onOpenInvoiceIssuerModal,
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
   onEngineBlur, engineStatus,
 }: Props) => {

@@ -1,4 +1,4 @@
-import { FaMagnifyingGlass, FaListUl, FaRegFileExcel, FaDatabase } from 'react-icons/fa6';
+import { FaMagnifyingGlass, FaListUl, FaRegFileExcel } from 'react-icons/fa6';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RetroactiveSearchProps {
@@ -9,7 +9,6 @@ interface RetroactiveSearchProps {
   onSearch: () => void;
   onLookup?: () => void;
   onImportExcel?: () => void;
-  onMockData?: () => void;
 }
 
 const RetroactiveSearch = ({
@@ -19,8 +18,7 @@ const RetroactiveSearch = ({
   setSearchValue,
   onSearch,
   onLookup,
-  onImportExcel,
-  onMockData
+  onImportExcel
 }: RetroactiveSearchProps) => {
   return (
     <div className="flex flex-col gap-2">
@@ -81,17 +79,7 @@ const RetroactiveSearch = ({
           </div>
         </div>
 
-        {/* Mock Button for testing */}
-        {onMockData && (
-          <button
-            type="button"
-            onClick={onMockData}
-            className="w-full py-2 bg-white border border-dashed border-slate-300 rounded-xl text-[10px] font-bold text-slate-400 hover:text-primary-500 hover:border-primary-300 hover:bg-primary-50 transition-all uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-sm mt-1"
-          >
-            <FaDatabase size={14} className="text-primary-400" />
-            <BodyText as="span">ข้อมูลจำลอง (Mock Data)</BodyText>
-          </button>
-        )}
+
 
         {onImportExcel && (
           <button

@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaPencil, FaRegFileExcel } from 'react-icons/fa6';
-import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbRefresh, TbCalendarSearch, TbBan, TbSearch, TbHistory } from 'react-icons/tb';
+import { FaPencil } from 'react-icons/fa6';
+import { TbTools, TbFileCheck, TbCurrencyBaht, TbBan, TbSearch, TbHistory } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
@@ -43,7 +43,7 @@ const statusBadge = (status: string) => (
 const RepairHistoryPage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
-  const { allItems, addItem, requestCancel, deleteItem, fetchItems } = useStockRepair();
+  const { allItems, addItem, requestCancel, deleteItem } = useStockRepair();
   const { items: branches } = useSetupBranch();
   
   const account = auth?.account;

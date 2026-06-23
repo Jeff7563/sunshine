@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { TbArrowsRightLeft, TbCar, TbInfoCircle } from 'react-icons/tb';
+import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   StickyFormHeader, 
@@ -19,7 +19,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 
 const VehicleShiftPage = () => {
-  const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
+  const { vehicles, upsertVehicle } = useVehicleMaster();
   const auth = useAuth();
   const account = auth?.account;
 
@@ -48,7 +48,7 @@ const VehicleShiftPage = () => {
 
   const [isTransactionActive, setIsTransactionActive] = useState(true);
 
-  const handleNew = (isQuickAction = false) => {
+  const handleNew = () => {
     const startNew = () => {
       setFormData({
         transfer_no: '', from_branch: 'สาขาสำนักงานใหญ่', to_branch: '',
@@ -73,8 +73,8 @@ const VehicleShiftPage = () => {
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.chassis_no || formData.to_warehouse),
-    onConfirmLeave: () => handleNew(true),
-    backUrl: -1
+    onConfirmLeave: () => handleNew(),
+    backUrl: '/stock/extras'
   });
 
   const handleSubmit = () => {
@@ -118,7 +118,7 @@ const VehicleShiftPage = () => {
           }
 
           Alert.success('บันทึกข้อมูลเรียบร้อย', 'โยกรถสำเร็จ');
-          handleNew(true);
+          handleNew();
         } catch (e) {
           Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโยกรถได้');
         }
@@ -244,7 +244,6 @@ const VehicleShiftPage = () => {
       <LookupModal
          open={modals.chassis}
          title="ค้นหาเลขตัวถัง"
-         isLoading={isVehiclesLoading}
          data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, warehouse_name: v.warehouse_name || 'W01 - คลังกลาง' }))}
          columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

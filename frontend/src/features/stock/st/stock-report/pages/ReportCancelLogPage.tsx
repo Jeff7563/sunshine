@@ -3,7 +3,7 @@ import {
   Button, DatePicker, SelectField,
   BodyText, SectionTitle 
 } from '@/components';
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { 
@@ -131,7 +131,6 @@ const ReportCancelLogPage = () => {
               { label: backLabel, onClick: () => navigate(parentPath) },
               { label: 'รายงานการยกเลิก', active: true }
             ]}
-            className="border-b-0 pb-0"
           />
         </div>
         <div className="flex items-center gap-2 shrink-0">

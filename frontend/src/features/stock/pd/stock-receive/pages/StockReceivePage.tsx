@@ -1,14 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
 import { ModalFrame } from '@/components/ui/Modal';
 
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbPlus, TbDeviceFloppy, TbFileImport, TbPrinter, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbFileDescription, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { Button } from '@/components';
-import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
@@ -16,19 +15,15 @@ import VendorPage from '@/features/parameters/setup-company/vendor-companies/pag
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import { useVendorCompany } from "@/regionAPI";
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
-import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { ReceiveVehicleItem, StockReceiveItem, ReceiveVehicleFormData } from '../types';
+import { ReceiveVehicleItem, StockReceiveItem } from '../types';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 import { usePresence, useGlobalPresence } from '@/hooks/usePresence';
 import InquiryButton from '@/components/forms/InquiryButton';
 
 const StockReceivePage = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const [filterInvoice, setFilterInvoice] = useState<string>('all');
-  
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
@@ -42,9 +37,13 @@ const StockReceivePage = () => {
     handleChassisBlur, handleEngineBlur,
     importedFile, chassisStatus, engineStatus,
     previewImportData,
-    userName, fetchItems, setIsFormOpen,
+    userName, setIsFormOpen,
     isTransactionActive, setIsTransactionActive
   } = useStockReceiveForm();
+
+  const handlePrintBarcode = () => {
+    Alert.info('พิมพ์บาร์โค้ด', 'กำลังส่งข้อมูลไปที่เครื่องพิมพ์บาร์โค้ด...');
+  };
 
   const { account } = useAuth();
 
@@ -134,14 +133,28 @@ const StockReceivePage = () => {
     startNew();
   };
 
-  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
-  const activeWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  const activeBranches = branches.map((b: any) => ({
+    id: b.og_branch_id,
+    branch_code: b.og_branch_code,
+    branch_name: b.og_branch_name,
+    is_active: b.is_active
+  })).filter((b: any) => b.is_active);
+
+  const activeWarehouses = warehouses
+    .map((w: any) => ({
+      id: w.id,
+      warehouse_code: w.warehouse_code,
+      warehouse_name: w.warehouse_name,
+      branch_id: branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
+      is_active: w.is_active
+    }))
+    .filter((w: any) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
   const modelLookupData = models.map((m: any) => ({
     model_id: m.model_id,
     model_code: `M-${m.model_id}`,
     model_name: m.model_name,
-    brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
+    brand_name: brands.find((b: any) => b.id === m.brand_id)?.name ?? '',
   }));
 
   const { data: vendors } = useVendorCompany();
@@ -296,7 +309,7 @@ const StockReceivePage = () => {
         </div>
       </button>
 
-      {formData.status === 'completed' && (
+      {formData.status === 'received' && (
         <button 
           onClick={handlePrintBarcode}
           className="flex-1 xl:w-full text-left p-2 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"

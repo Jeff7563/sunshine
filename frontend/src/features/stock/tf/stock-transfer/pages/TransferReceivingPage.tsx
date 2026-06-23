@@ -1,4 +1,3 @@
-import DataGrid from '../../../../../components/data-display/DataGrid';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -22,7 +21,7 @@ import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
 import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -65,29 +64,6 @@ const TransferReceivingPage = () => {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
 
-  const [isTransactionActive, setIsTransactionActive] = useState(false);
-
-  const handleNew = (isQuickAction = false) => {
-    const startNew = () => {
-      resetForm();
-      setVehicles([]);
-      setIsTransactionActive(true);
-    };
-
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
-        if (result.isConfirmed) {
-          resetForm();
-          setVehicles([]);
-          setIsTransactionActive(false);
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction) { startNew(); return; }
-    startNew();
-  };
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.transfer_no),
@@ -135,7 +111,7 @@ const TransferReceivingPage = () => {
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการรับโอนย้าย',
       headerTitle: 'รับสินค้าโอนย้ายเข้าคลัง',
-    });
+    }) as any;
 
     if (!confirmResult.isConfirmed) return;
 
@@ -356,7 +332,6 @@ const TransferReceivingPage = () => {
               isWhiteHeader={true}
               columns={vehiclesColumns}
               data={filteredVehicles}
-              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
               emptyMessage="ไม่มีรายการรถ"
               containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
             />

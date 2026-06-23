@@ -66,7 +66,7 @@ export const useVehicleMaster = () => {
       const model = models.find(m => m.id === pdMaster?.model_id);
       const color = colors.find(c => c.id === pdMaster?.color_id);
       const warehouse = warehouses.find(w => w.id === stock.warehouse_id);
-      const branch = branches.find(b => b.og_branch_code === warehouse?.branch_code || b.og_branch_id === warehouse?.branch_id);
+      const branch = branches.find(b => b.og_branch_code === warehouse?.branch_code);
 
       // 3. Fallback ไปหา legacy record เผื่อมีฟิลด์ contract_no, cost_price ที่ยังไม่ได้ย้ายไป regionAPI
       const legacy = legacyVehicles.find(l => l.chassis_no === stock.chassis_number);

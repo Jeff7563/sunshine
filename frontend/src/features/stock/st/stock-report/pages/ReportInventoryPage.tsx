@@ -1,27 +1,24 @@
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle, PageTitle 
+  BodyText, SectionTitle 
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { 
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
-  TbDownload, TbFolder, TbX, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse, TbCalendarStats
+  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
+  TbDownload, TbRefresh, 
+  TbChevronDown, TbChevronUp, TbChecklist, TbCalendarStats
 } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '../../../hooks/usePagination';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
-import type { Account } from '@/features/auth/types';
-import type { WarehouseItem as StockWarehouse } from '@/features/stock/types';
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -53,12 +50,9 @@ const ReportInventoryPage = () => {
   const { items } = useStockReceive();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
-  const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
-    date_as_of: new Date().toISOString().split('T')[0],
+    date_as_of: new Date().toISOString().split('T')[0] || '',
     brand: '', brand_name: '',
     model: '', model_name: '',
     type_code: '', type_code_name: '',
@@ -130,7 +124,7 @@ const ReportInventoryPage = () => {
 
   const handleResetFilters = () => {
     setFilters({
-      date_as_of: new Date().toISOString().split('T')[0],
+      date_as_of: new Date().toISOString().split('T')[0] || '',
       brand: '', brand_name: '',
       model: '', model_name: '',
       type_code: '', type_code_name: '',
@@ -229,7 +223,7 @@ const ReportInventoryPage = () => {
             <div className="p-6 space-y-6">
               {/* Lookup Parameters Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val }))} />
+                <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val || '' }))} />
                 <LookupField label="ยี่ห้อรถ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
                 <LookupField label="รุ่นรถ" value={filters.model_name} onClick={() => setModal('model', true)} />
                 <LookupField label="แบบรถ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />

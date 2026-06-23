@@ -11,9 +11,8 @@
 
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from './PageHeader';
-import { BodyText } from '../data-display/Typography';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import Button from '../forms/Button';
 import ActiveUserPresence from '../data-display/ActiveUserPresence';
@@ -58,10 +57,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   onPrintTaxInvoice,
   voidLabel = 'ปิดใบงาน',
   isNew = true,
-  recorderName: propRecorderName = '-',
-  recordDate: propRecordDate = '-',
-  docNo = '--',
-  docLabel = 'DOC NO.',
+  recorderName: _recorderName = '-',
+  recordDate: _recordDate = '-',
+  docNo: _docNo = '--',
+  docLabel: _docLabel = 'DOC NO.',
   saveLabel = 'บันทึกข้อมูล',
   newLabel = 'เริ่มรายการใหม่',
   newIcon = TbPlus,
@@ -74,7 +73,6 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   activeUsers,
 }) => {
   const { account } = useAuth();
-  const currentUserName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() : '-';
 
   return (
     <div 
@@ -114,7 +112,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Active Users Presence */}
         {activeUsers && activeUsers.length > 0 && (
           <div className="pr-4 mr-2 border-r border-gray-200">
-            <ActiveUserPresence users={activeUsers} myId={account?.acc_id || ''} />
+            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
           </div>
         )}
 

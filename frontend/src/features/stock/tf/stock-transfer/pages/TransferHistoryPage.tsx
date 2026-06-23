@@ -1,7 +1,6 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { FaListUl } from 'react-icons/fa6';
 import { 
-  TbArrowsTransferDown, 
   TbFileCheck, 
   TbBuildingWarehouse, 
   TbFileDescription, 
@@ -16,12 +15,6 @@ import { formatDate } from '@/features/stock/utils/formatDate';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import type { StockTransferItem } from '../types';
-
-const getBadgeStatus = (status: string) => {
-  if (status === 'completed') return 'completed';
-  if (status === 'pending') return 'pending';
-  return 'cancelled';
-};
 
 const TransferHistoryPage = () => {
   const { items, fetchItems } = useStockTransfer();

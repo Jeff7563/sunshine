@@ -1,7 +1,7 @@
 import { 
-  LookupModal, PageHeader, ScrollToTop,
-  Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle, PageTitle 
+  PageHeader, ScrollToTop,
+  Button, 
+  BodyText, SectionTitle 
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,8 +9,8 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft, FaMagnifyingGlass } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
-  TbDownload, TbFolder, TbX, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse, TbCalendarStats, TbHistory
+  TbDownload, TbRefresh, 
+  TbChevronDown, TbChevronUp, TbChecklist, TbCalendarStats, TbHistory
 } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -72,7 +72,7 @@ const ReportTransferByChassisPage = () => {
   }, [vehicleTransfers, searchTerm]);
 
   const {
-    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    currentPage, pageSize, paginatedItems: paginatedResults,
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
 
@@ -89,7 +89,6 @@ const ReportTransferByChassisPage = () => {
   };
 
   const completedCount = processedData.filter(v => v.current_status === 'transferred').length;
-  const pendingCount = processedData.length - completedCount;
 
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">

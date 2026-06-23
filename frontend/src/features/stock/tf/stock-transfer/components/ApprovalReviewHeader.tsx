@@ -1,4 +1,4 @@
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 import { TbFileCheck, TbCalendar, TbUser, TbBuildingWarehouse, TbArrowRight, TbMapPin } from 'react-icons/tb';
 import type { TransferApprovalItem } from '../types';
 

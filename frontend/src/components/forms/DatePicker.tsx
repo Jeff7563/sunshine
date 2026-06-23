@@ -15,7 +15,7 @@ interface DatePickerProps {
   displayFormat?: 'text' | 'DD/MM/YYYY';
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be', displayFormat = 'text', placeholder }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be', displayFormat = 'text' }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);

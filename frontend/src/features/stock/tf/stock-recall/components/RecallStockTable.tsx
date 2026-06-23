@@ -30,7 +30,6 @@ interface RecallStockTableProps {
   setVehiclePage: (page: number) => void;
   vehiclePageSize: number;
   setVehiclePageSize: (size: number) => void;
-  onSelectDeadStock: () => void;
   onConfirmSelection: () => void;
   isReadOnly?: boolean;
 }
@@ -64,7 +63,7 @@ const RecallStockTable = ({
   whFilter, setWhFilter, vehicleSearch, setVehicleSearch,
   agingSort, setAgingSort, dateSort, setDateSort,
   vehiclePage, setVehiclePage, vehiclePageSize, setVehiclePageSize,
-  onSelectDeadStock, onConfirmSelection,
+  onConfirmSelection,
   isReadOnly = false,
 }: RecallStockTableProps) => {
   return (
