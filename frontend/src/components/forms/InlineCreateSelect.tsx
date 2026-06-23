@@ -20,6 +20,7 @@ interface InlineCreateSelectProps {
   error?: string;
   disabled?: boolean;
   className?: string;
+  triggerClassName?: string;
   noCreate?: boolean;
 }
 
@@ -35,6 +36,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
   error,
   disabled,
   className = "",
+  triggerClassName = "",
   noCreate = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -191,14 +193,12 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
           </div>
         ) : null}
 
-        {searchTerm &&
-          !exactMatch &&
-          !noCreate &&
+        {!noCreate &&
           (onCreate || onTriggerCreate) && (
             <div
               onClick={() => {
                 if (onTriggerCreate) {
-                  onTriggerCreate(searchTerm);
+                  onTriggerCreate(searchTerm || "");
                   setIsOpen(false);
                   setSearchTerm("");
                 } else {
@@ -206,7 +206,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
                 }
               }}
               className={`
-              px-4 py-3 text-sm cursor-pointer border-t border-gray-50 bg-primary-50/30 hover:bg-primary-50 transition-colors flex items-center gap-3 text-primary-600 font-semibold
+              px-4 py-3 text-sm cursor-pointer border-t border-gray-50 bg-primary-50/30 hover:bg-primary-50 transition-colors flex items-center gap-3 text-primary-600 font-semibold sticky bottom-0
               ${isCreating ? "opacity-50 pointer-events-none" : ""}
             `}
             >
@@ -218,7 +218,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
                 )}
               </div>
               <div className="flex flex-col">
-                <span>เพิ่มข้อมูลใหม่: "{searchTerm}"</span>
+                <span>{searchTerm ? `เพิ่มข้อมูลใหม่: "${searchTerm}"` : "เพิ่มข้อมูลใหม่ (Add New)"}</span>
               </div>
             </div>
           )}
@@ -256,6 +256,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
             ${isOpen ? "border-primary-500 ring-2 ring-primary-500/10" : "border-gray-200 hover:border-gray-300"}
             ${disabled ? "bg-gray-50 cursor-not-allowed text-gray-400 border-gray-100" : "bg-white"}
             ${error ? "border-red-300 ring-2 ring-red-500/10" : ""}
+            ${triggerClassName}
           `}
         >
           <span

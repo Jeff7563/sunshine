@@ -1,4 +1,5 @@
 import { LookupModal } from '@/components';
+import { TbPlus } from 'react-icons/tb';
 
 interface ReceiveLookupModalsProps {
   // Branch
@@ -16,6 +17,7 @@ interface ReceiveLookupModalsProps {
   onCloseCreditor: () => void;
   creditorOptions: Record<string, any>[];
   onSelectCreditor: (row: Record<string, any>) => void;
+  onAddNewCreditor?: () => void;
   // Invoice Issuer
   invoiceIssuerModalOpen?: boolean;
   onCloseInvoiceIssuer?: () => void;
@@ -55,6 +57,7 @@ const ReceiveLookupModals = ({
   onCloseCreditor,
   creditorOptions,
   onSelectCreditor,
+  onAddNewCreditor,
   invoiceIssuerModalOpen = false,
   onCloseInvoiceIssuer,
   onSelectInvoiceIssuer,
@@ -111,6 +114,16 @@ const ReceiveLookupModals = ({
         data={creditorOptions}
         onSelect={onSelectCreditor}
         onClose={onCloseCreditor}
+        headerActions={
+          onAddNewCreditor && (
+            <button
+              onClick={onAddNewCreditor}
+              className="flex items-center gap-1.5 text-[13px] font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition-colors border border-primary-200"
+            >
+              <TbPlus size={14} /> เพิ่มเจ้าหนี้ใหม่
+            </button>
+          )
+        }
       />
       {invoiceIssuerModalOpen && onCloseInvoiceIssuer && onSelectInvoiceIssuer && (
         <LookupModal
@@ -123,6 +136,16 @@ const ReceiveLookupModals = ({
           data={creditorOptions}
           onSelect={onSelectInvoiceIssuer}
           onClose={onCloseInvoiceIssuer}
+          headerActions={
+            onAddNewCreditor && (
+              <button
+                onClick={onAddNewCreditor}
+                className="flex items-center gap-1.5 text-[13px] font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition-colors border border-primary-200"
+              >
+                <TbPlus size={14} /> เพิ่มเจ้าหนี้ใหม่
+              </button>
+            )
+          }
         />
       )}
       <LookupModal

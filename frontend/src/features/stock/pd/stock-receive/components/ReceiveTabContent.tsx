@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { TbFolder, TbPlus } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
-import { DatePicker, SegmentedControl } from '@/components/forms';
+import { DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
 import { ModalFrame } from '@/components/ui/Modal';
-import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -35,15 +34,40 @@ type Props = {
   existingItems?: { id: number; invoice_no?: string; ref_id?: string; }[];
   editingItemId?: number | null;
   isReadOnly?: boolean;
+  onOpenNewCreditor: () => void;
 };
 
 const sourceOptions = [
-  { value: '', label: '-- โปรดเลือกประเภท --' },
-  { value: 'พร้อมขาย', label: 'พร้อมขาย' },
-  { value: 'รับเทิร์น', label: 'รับเทิร์น' },
-  { value: 'ประมูล', label: 'ประมูล' },
-  { value: 'รับซื้อ', label: 'รับซื้อ' },
-  { value: 'รถคืน', label: 'รถคืน' }
+  { value: '100', label: '100 - รถรอผลิต' },
+  { value: '101', label: '101 - รอประมูลเรียกค่าเสียหาย' },
+  { value: '102', label: '102 - รอผลิตแฮนด์เหลือง-A+' },
+  { value: '103', label: '103 - รอผลิตแฮนด์ส้ม-A+' },
+  { value: '104', label: '104 - รอผลิตแฮนด์แดง-A+' },
+  { value: '105', label: '105 - รถซาก' },
+  { value: '106', label: '106 - รอขายส่ง(P)' },
+  { value: '107', label: '107 - รอผลิตแฮนด์เขียว-A+' },
+  { value: '108', label: '108 - รถรอผลิตแฮนด์ฟ้า' },
+  { value: '109', label: '109 - รอผลิตแฮนด์เหลือง-A' },
+  { value: '110', label: '110 - รอผลิตแฮนด์แดง-A' },
+  { value: '111', label: '111 - รอผลิตแฮนด์เหลือง-B' },
+  { value: '113', label: '113 - รอผลิตแฮนด์ส้ม-B' },
+  { value: '114', label: '114 - รอผลิตแฮนด์แดง-B' },
+  { value: '200', label: '200 - รถแลกเปลี่ยน' },
+  { value: '201', label: '201 - รถยนต์ส่วนบุคคลไม่เกิน 7 ที่นั่ง' },
+  { value: '300', label: '300 - รถมือสองเกรดA' },
+  { value: '301', label: '301 - รถมือสองเกรดAพรีเมี่ยม' },
+  { value: '302', label: '302 - รถมือสองเกรดB' },
+  { value: '303', label: '303 - รถมือสองเกรดC' },
+  { value: '304', label: '304 - รถใช้งาน' },
+  { value: '305', label: '305 - รถมือสองแฮนด์ฟ้า' },
+  { value: '307', label: '307 - รถล้างขายตามสภาพ' },
+  { value: '400', label: '400 - เปลี่ยนสภาพลูกหนี้กฎหมาย' },
+  { value: '500', label: '500 - รถรอซ่อมจากสาขา' },
+  { value: '600', label: '600 - รถติดคดีห้ามบิ้ว' },
+  { value: '800', label: '800 - จำนำทะเบียน' },
+  { value: '900', label: '900 - รถจักรยานยนต์ใหม่' },
+  { value: '901', label: '901 - รถจักรยานยนต์ใหม่และปล่อยเงินกู้' },
+  { value: '902', label: '902 - รถใหม่ขายเป็นรถมือสอง' },
 ];
 
 const ReceiveTabContent = ({
@@ -52,6 +76,7 @@ const ReceiveTabContent = ({
   onOpenCreditorModal, onOpenInvoiceIssuerModal, onClearError,
   existingItems = [], editingItemId,
   isReadOnly = false,
+  onOpenNewCreditor,
 }: Props) => {
 
   // ── Invoice No ซ้ำ ──
@@ -96,8 +121,6 @@ const ReceiveTabContent = ({
     supplierValue = formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id;
   }
 
-  const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
-
   return (
     <div className="bg-transparent flex flex-col gap-6">
 
@@ -106,48 +129,6 @@ const ReceiveTabContent = ({
           <div className={`pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
 
             <FormSection title="ข้อมูลทั่วไป" cols={3}>
-                  <FormField label="เลขที่ใบรับ">
-                    <input
-                      type="text"
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-                      value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'}
-                      readOnly
-                    />
-                  </FormField>
-
-                  <FormField label="วันที่รับรถ" required error={errors.receive_date}>
-                    <DatePicker
-                      value={formData.receive_date || ''}
-                      onChange={(val: string) => {
-                        setFormData((p) => ({ ...p, receive_date: val }));
-                        onClearError('receive_date');
-                      }}
-                      disabled={isReadOnly}
-                    />
-                  </FormField>
-
-                  <FormField label="ประเภทรถ">
-                    <SegmentedControl<string>
-                      options={[
-                        { value: 'รถใหม่', label: 'รถใหม่' },
-                        { value: 'รถมือสอง', label: 'รถมือสอง' },
-                      ]}
-                      value={formData.condition || 'รถใหม่'}
-                      onChange={(val) => {
-                        const newWarehouse = val === 'รถใหม่' 
-                          ? activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id
-                          : activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
-                        
-                        setFormData((p) => ({ 
-                          ...p, 
-                          condition: val,
-                          source_from: val === 'รถใหม่' ? 'พร้อมขาย' : p.source_from,
-                          warehouse_id: newWarehouse
-                        }));
-                      }}
-                    />
-                  </FormField>
-
                   <FormField label="สาขาที่รับ" required error={errors.branch_id}>
                     <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                       <input
@@ -166,6 +147,26 @@ const ReceiveTabContent = ({
                         <TbFolder size={16} />
                       </button>
                     </div>
+                  </FormField>
+
+                  <FormField label="วันที่รับรถ" required error={errors.receive_date}>
+                    <DatePicker
+                      value={formData.receive_date || ''}
+                      onChange={(val: string) => {
+                        setFormData((p) => ({ ...p, receive_date: val }));
+                        onClearError('receive_date');
+                      }}
+                      disabled={isReadOnly}
+                    />
+                  </FormField>
+
+                  <FormField label="เลขที่ใบรับ">
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
+                      value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'}
+                      readOnly
+                    />
                   </FormField>
 
                   <FormField label="คลังหลัก">
@@ -191,18 +192,38 @@ const ReceiveTabContent = ({
                   </FormField>
 
                   <FormField label="ประเภทสินค้า" required error={errors.source_from}>
-                      <select
-                      value={formData.source_from || ''}
-                      onChange={(e) => {
-                        setFormData({ ...formData, source_from: e.target.value });
-                        onClearError('source_from');
+                      <InlineCreateSelect
+                        options={sourceOptions}
+                        value={formData.source_from || ''}
+                        onChange={(val) => {
+                          setFormData({ ...formData, source_from: String(val) });
+                          onClearError('source_from');
+                        }}
+                        placeholder="-- โปรดเลือกประเภท --"
+                        noCreate={true}
+                      />
+                  </FormField>
+
+                  <FormField label="ประเภทรถ">
+                    <SegmentedControl<string>
+                      options={[
+                        { value: 'รถใหม่', label: 'รถใหม่' },
+                        { value: 'รถมือสอง', label: 'รถมือสอง' },
+                      ]}
+                      value={formData.condition || 'รถใหม่'}
+                      onChange={(val) => {
+                        const newWarehouse = val === 'รถใหม่' 
+                          ? activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id
+                          : activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
+                        
+                        setFormData((p) => ({ 
+                          ...p, 
+                          condition: val,
+                          source_from: val === 'รถใหม่' ? 'พร้อมขาย' : p.source_from,
+                          warehouse_id: newWarehouse
+                        }));
                       }}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white cursor-pointer"
-                    >
-                      {sourceOptions.map(opt => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
+                    />
                   </FormField>
             </FormSection>
 
@@ -210,29 +231,30 @@ const ReceiveTabContent = ({
                   <FormField 
                     label="รหัสเจ้าหนี้" 
                     error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}
-                    labelRight={
-                      <button
-                        type="button"
-                        onClick={() => setIsNewCreditorModalOpen(true)}
-                        className="flex items-center gap-1 text-[10px] font-bold text-primary-500 hover:text-primary-600 bg-primary-50 hover:bg-primary-100 px-2 py-0.5 rounded transition-colors"
-                        title="เพิ่มข้อมูลเจ้าหนี้ใหม่"
-                      >
-                        <TbPlus size={12} /> เพิ่มเจ้าหนี้ใหม่
-                      </button>
-                    }
                   >
                     <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                      <input
-                        type="text"
-                        value={supplierValue}
-                        placeholder="ค้นหารหัสเจ้าหนี้..."
-                        onChange={(e) => {
-                          const code = e.target.value;
-                          const matched = creditorOptions.find(c => (c.supplier_id || '').toLowerCase() === (code || '').trim().toLowerCase());
-                          setFormData(p => ({ ...p, supplier_id: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
-                        }}
-                        className="w-full px-3 py-2 text-sm font-normal outline-none bg-white"
-                      />
+                      <div className="flex-1 w-0">
+                        <InlineCreateSelect
+                          options={creditorOptions.map(c => ({ 
+                            value: c.supplier_id, 
+                            label: `[${c.supplier_id}] ${c.creditor_name}` 
+                          }))}
+                          value={formData.supplier_id || ''}
+                          onChange={(val) => {
+                            const code = String(val);
+                            const matched = creditorOptions.find(c => c.supplier_id === code);
+                            setFormData(p => ({ 
+                              ...p, 
+                              supplier_id: code, 
+                              creditor_name: matched?.creditor_name ?? p.creditor_name 
+                            }));
+                          }}
+                          placeholder="พิมพ์ค้นหาหรือเลือกเจ้าหนี้..."
+                          onTriggerCreate={onOpenNewCreditor}
+                          className="w-full"
+                          triggerClassName="!border-none !rounded-none !bg-transparent !shadow-none"
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={onOpenCreditorModal}
@@ -241,16 +263,6 @@ const ReceiveTabContent = ({
                         <TbFolder size={16} />
                       </button>
                     </div>
-                  </FormField>
-
-                  <FormField label="เจ้าหนี้ (VENDOR)">
-                    <input
-                      type="text"
-                      value={formData.creditor_name}
-                      onChange={(e) => setFormData((p) => ({ ...p, creditor_name: e.target.value }))}
-                      placeholder="ระบุชื่อเจ้าหนี้..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white"
-                    />
                   </FormField>
 
                   <FormField label="เลขที่ใบส่งสินค้า">
@@ -333,7 +345,7 @@ const ReceiveTabContent = ({
                   <FormField label="" colSpan={3}>
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center gap-2">
-                          <BodyText as="span" className="text-[11px] font-medium text-slate-400 uppercase tracking-widest">สถานะเอกสารภาษี:</BodyText>
+
                           {invoiceDuplicate ? (
                             <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-1 rounded-md w-fit border border-rose-200 shadow-sm">
                               <BodyText as="span" className="relative flex h-2 w-2">
@@ -367,19 +379,6 @@ const ReceiveTabContent = ({
             </FormSection>
           </div>
       </div>
-
-      {/* New Creditor Modal */}
-      {isNewCreditorModalOpen && (
-        <ModalFrame
-          onClose={() => setIsNewCreditorModalOpen(false)}
-          title="จัดการข้อมูลเจ้าหนี้ (Creditor Setup)"
-          maxWidth="6xl"
-        >
-          <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
-             <VendorPage />
-          </div>
-        </ModalFrame>
-      )}
     </div>
   );
 };

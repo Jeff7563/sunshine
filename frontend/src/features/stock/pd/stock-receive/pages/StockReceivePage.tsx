@@ -12,16 +12,19 @@ import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
+import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import { useVendorCompany } from "@/regionAPI";
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
+import { ReceiveVehicleItem, StockReceiveItem, ReceiveVehicleFormData } from '../types';
+import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const StockReceivePage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [filterInvoice, setFilterInvoice] = useState<string>('all');
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
@@ -105,6 +108,7 @@ const StockReceivePage = () => {
   }));
 
   const { data: vendors } = useVendorCompany();
+  const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
 
   const creditorOptions = Array.from(
     new Map(
@@ -360,6 +364,7 @@ const StockReceivePage = () => {
                                 return invoices;
                             })}
                             editingItemId={editingId}
+                            onOpenNewCreditor={() => setIsNewCreditorModalOpen(true)}
                         />
                     ) : (
                         <VehicleTabContent
@@ -400,6 +405,7 @@ const StockReceivePage = () => {
         activeWarehouses={activeWarehouses} onSelectWarehouse={(row) => { setFormData((p) => ({ ...p, warehouse_id: Number(row.id) })); setModalOpen('warehouse', false); }}
         creditorOptions={creditorOptions} creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
         onSelectCreditor={(row) => { setFormData((p) => ({ ...p, supplier_id: String(row.creditor_code ?? row.supplier_id ?? ''), creditor_name: String(row.creditor_name ?? '') })); setModalOpen('creditor', false); }}
+        onAddNewCreditor={() => { setModalOpen('creditor', false); setIsNewCreditorModalOpen(true); }}
         invoiceIssuerModalOpen={modals.invoice_issuer} onCloseInvoiceIssuer={() => setModalOpen('invoice_issuer', false)}
         onSelectInvoiceIssuer={(row) => { 
           if (activeTab === 'receive') {
@@ -419,73 +425,33 @@ const StockReceivePage = () => {
         onSelectStorage={(row) => { setVehicleForm((p) => ({ ...p, location: String(row.warehouse_code ?? row.warehouse_name ?? '') })); setModalOpen('storage', false); }}
       />
       {previewImportData && (
-        <ModalFrame title="ตัวอย่างข้อมูลนำเข้า (Preview)" onClose={closePreviewModal} maxWidth="5xl">
-          <div className="p-6 flex flex-col gap-4">
-            <div className="bg-primary-50 border border-primary-200 text-primary-700 p-3 rounded-lg text-sm">
-              พบรถทั้งหมด <strong>{previewImportData.items.length}</strong> คัน จากไฟล์ {previewImportData.fileInfo.fileName}
+        <ModalFrame 
+          title="ตัวอย่างข้อมูลนำเข้า (Preview)" 
+          subtitle={`พบรถทั้งหมด ${previewImportData.items.length} คัน จากไฟล์ ${previewImportData.fileInfo.fileName}`}
+          onClose={closePreviewModal} 
+          maxWidth="7xl"
+          headerContent={
+            <div className="flex items-center gap-3 text-sm mr-4">
+              <label className="font-semibold text-slate-700 whitespace-nowrap">กรองเลขใบกำกับ:</label>
+              <div className="w-56">
+                <InlineCreateSelect
+                  placeholder="พิมพ์ค้นหาใบกำกับ..."
+                  options={[
+                    { value: 'all', label: 'แสดงทั้งหมด' },
+                    ...Array.from(new Set(previewImportData.items.map(i => i.tax_invoice_no || i.invoice_no || 'ไม่ระบุเลขใบกำกับ'))).map(inv => ({
+                      value: inv,
+                      label: inv
+                    }))
+                  ]}
+                  value={filterInvoice}
+                  onChange={(val) => setFilterInvoice(String(val))}
+                  noCreate={true}
+                />
+              </div>
             </div>
-            
-            <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-2">
-              {Object.entries(
-                previewImportData.items.reduce((acc, item) => {
-                  const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขใบกำกับ';
-                  if (!acc[key]) acc[key] = [];
-                  acc[key].push(item);
-                  return acc;
-                }, {} as Record<string, typeof previewImportData.items>)
-              ).map(([invoiceNo, items]) => (
-                <details key={invoiceNo} className="group border border-zinc-200 rounded-xl bg-white overflow-hidden" open>
-                  <summary className="px-5 py-3.5 bg-zinc-50 flex items-center justify-between cursor-pointer hover:bg-zinc-100 transition-colors select-none outline-none">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-                        <TbReceiptTax size={18} />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-zinc-800">เลขใบกำกับ: {invoiceNo}</div>
-                        <div className="text-xs text-zinc-500 mt-0.5">จำนวนรถ: {items.length} คัน</div>
-                      </div>
-                    </div>
-                    <div className="text-zinc-400 group-open:rotate-180 transition-transform">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                    </div>
-                  </summary>
-                  <div className="border-t border-zinc-200 overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                      <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase">
-                        <tr>
-                          <th className="px-4 py-3">#</th>
-                          <th className="px-4 py-3">เลขตัวถัง</th>
-                          <th className="px-4 py-3">เลขเครื่อง</th>
-                          <th className="px-4 py-3">ยี่ห้อ/รุ่น</th>
-                          <th className="px-4 py-3">สี</th>
-                          <th className="px-4 py-3">สถานะตรวจพบ</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-200">
-                        {items.map((item, idx) => (
-                          <tr key={idx} className={item.importError ? "bg-red-50" : "hover:bg-zinc-50"}>
-                            <td className="px-4 py-3">{idx + 1}</td>
-                            <td className="px-4 py-3 font-medium">{item.chassis_no || '-'}</td>
-                            <td className="px-4 py-3">{item.engine_no || '-'}</td>
-                            <td className="px-4 py-3">{item.brand} {item.model_desc} {item.sub_model}</td>
-                            <td className="px-4 py-3">{item.color}</td>
-                            <td className="px-4 py-3">
-                              {item.importError ? (
-                                <span className="text-red-600 font-medium">❌ {item.importError}</span>
-                              ) : (
-                                <span className="text-green-600 font-medium">✅ พร้อมนำเข้า</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </details>
-              ))}
-            </div>
-
-            <div className="flex justify-end gap-3 mt-4">
+          }
+          footerContent={
+            <div className="flex justify-end gap-3">
               <Button variant="outline" onClick={closePreviewModal}>
                 ยกเลิก
               </Button>
@@ -497,9 +463,83 @@ const StockReceivePage = () => {
                 ยืนยันนำเข้ารถ {previewImportData.items.filter((i: any) => !i.importError).length} คัน
               </Button>
             </div>
+          }
+        >
+          <div className="p-2 sm:p-4 flex flex-col gap-4">
+            <div className="overflow-x-auto border border-zinc-300 bg-white relative w-full">
+              <table className="w-full text-[13px] text-left border-collapse" style={{ minWidth: 'max-content' }}>
+                <thead className="bg-[#f3f4f6] text-zinc-700 font-semibold sticky top-0 z-10 shadow-sm outline outline-1 outline-zinc-300">
+                  <tr>
+                    <th className="px-3 py-2 border border-zinc-300 text-center bg-[#e5e7eb]">#</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่ใบรับ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่ Invoice</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขใบกำกับ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขตัวถัง</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขเครื่อง</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">ยี่ห้อ/รุ่น</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">แบบ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">สี</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">สถานะตรวจพบ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewImportData.items
+                    .filter(item => {
+                      if (filterInvoice === 'all') return true;
+                      const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขใบกำกับ';
+                      return key === filterInvoice;
+                    })
+                    .map((item, idx) => (
+                    <tr key={idx} className={item.importError ? "bg-red-50 hover:bg-red-100" : "hover:bg-[#f1f5f9]"}>
+                      <td className="px-3 py-1.5 border border-zinc-300 text-zinc-500 text-center bg-[#f9fafb]">{idx + 1}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 text-zinc-600">{formData.receive_id || 'รอสร้าง'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 font-medium">{item.invoice_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 font-semibold text-indigo-700">{item.tax_invoice_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 font-medium">{item.chassis_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.engine_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.brand} {item.model_desc}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.type_code || item.sub_model || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.color}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">
+                        {item.importError ? (
+                          <span className="text-red-600 font-bold flex items-center gap-1">❌ {item.importError}</span>
+                        ) : (
+                          <span className="text-green-600 font-bold flex items-center gap-1">✅ พร้อมนำเข้า</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {previewImportData.items.filter(item => {
+                      if (filterInvoice === 'all') return true;
+                      const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขใบกำกับ';
+                      return key === filterInvoice;
+                    }).length === 0 && (
+                      <tr>
+                        <td colSpan={10} className="px-4 py-8 text-center text-zinc-500 border border-zinc-300">
+                          ไม่พบข้อมูลสำหรับเลขใบกำกับนี้
+                        </td>
+                      </tr>
+                    )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </ModalFrame>
       )}
+
+      {/* New Creditor Modal */}
+      {isNewCreditorModalOpen && (
+        <ModalFrame
+          onClose={() => setIsNewCreditorModalOpen(false)}
+          title="จัดการข้อมูลเจ้าหนี้ (Creditor Setup)"
+          maxWidth="6xl"
+        >
+          <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
+             <VendorPage />
+          </div>
+        </ModalFrame>
+      )}
+
       <ScrollToTop />
     </StepFormLayout>
   );
