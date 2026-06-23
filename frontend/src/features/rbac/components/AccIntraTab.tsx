@@ -12,7 +12,7 @@ const AccIntraTab: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' } | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 20;
+  const itemsPerPage = 15;
 
   const fetchIntraUsers = async () => {
     setIsLoading(true);
@@ -114,8 +114,8 @@ const AccIntraTab: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col gap-6 h-full pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 border-b border-slate-100 pb-4 gap-4">
+    <div className="flex-1 flex flex-col gap-4 min-h-[500px]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-4 shrink-0">
         <div>
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <Database className="w-5 h-5 text-primary-500" />
@@ -163,7 +163,7 @@ const AccIntraTab: React.FC = () => {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[500px]">
+      <div className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-auto custom-scrollbar flex-1">
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 select-none">

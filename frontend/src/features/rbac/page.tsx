@@ -50,16 +50,17 @@ const Page = () => {
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
 
   const unwrapData = <T,>(response: any, fallback: T): T => {
-    return (response?.data?.data ?? fallback) as T;
+    if (Array.isArray(response?.data)) return response.data as T;
+    return (response?.data?.data ?? response?.data ?? fallback) as T;
   };
 
   const fetchBranchLookup = async (): Promise<Record<number, string>> => {
     const parseLookup = (list: any[]): Record<number, string> => {
       const lookup: Record<number, string> = {};
       list.forEach((item) => {
-        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId;
+        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId ?? item?.og_branch_id;
         const id = Number(rawId);
-        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? '').trim();
+        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? item?.og_branch_name ?? '').trim();
         if (Number.isFinite(id) && name) {
           lookup[id] = name;
         }
@@ -222,6 +223,19 @@ const Page = () => {
       });
   };
 
+  const handleSaveUserBranches = (userId: number, branchIds: number[]) => {
+    void rbacAPI.assignUserBranches({ user_id: userId, branch_ids: branchIds })
+      .then(async () => {
+        setSelectedUser(null);
+        await fetchUsers();
+        toast.success('อัปเดตสาขาสำเร็จ');
+      })
+      .catch((error: any) => {
+        console.error("handleSaveUserBranches error:", error);
+        Alert.error('อัปเดตสาขาไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกสาขาของผู้ใช้งานได้'));
+      });
+  };
+
   const handleToggleUserStatus = (userId: number, isActive: boolean) => {
     void rbacAPI.toggleUserStatus(userId, isActive)
       .then(async () => {
@@ -255,7 +269,7 @@ const Page = () => {
   const activeUsersCount = useMemo(() => users.filter(u => u.is_active !== false).length, [users]);
 
   return (
-    <div className="h-screen bg-slate-50 text-slate-900 relative flex flex-col p-2 sm:p-4 overflow-hidden">
+    <div className="min-h-screen bg-slate-50 text-slate-900 relative flex flex-col p-2 sm:p-4 pb-16">
       {/* Premium Background Mesh / Gradients */}
       <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-br from-primary-100/40 via-purple-100/20 to-transparent -z-10" />
       <div className="fixed top-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-primary-200/30 blur-[100px] -z-10" />
@@ -334,10 +348,12 @@ const Page = () => {
                 users={users}
                 roles={roles}
                 companies={companies}
+                branchesList={Object.entries(branchNameById).map(([id, name]) => ({ branch_id: Number(id), branch_name: name }))}
                 selectedUser={selectedUser}
                 setSelectedUser={setSelectedUser}
                 handleSaveUserRoles={handleSaveUserRoles}
                 handleSaveUserCompanies={handleSaveUserCompanies}
+                handleSaveUserBranches={handleSaveUserBranches}
                 handleToggleUserStatus={handleToggleUserStatus}
                 matrixData={{ role_permissions: rolePermissions, actions, resources }}
               />

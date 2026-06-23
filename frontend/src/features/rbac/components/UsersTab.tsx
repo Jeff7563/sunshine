@@ -8,10 +8,12 @@ interface UsersTabProps {
   users: any[];
   roles: any[];
   companies?: any[];
+  branchesList?: any[];
   selectedUser: any | null;
   setSelectedUser: (user: any | null) => void;
   handleSaveUserRoles: (userId: number, roleCodes: string[]) => void;
   handleSaveUserCompanies?: (userId: number, companyIds: number[]) => void;
+  handleSaveUserBranches?: (userId: number, branchIds: number[]) => void;
   handleToggleUserStatus?: (userId: number, isActive: boolean) => void;
   matrixData?: any;
 }
@@ -20,15 +22,18 @@ export default function UsersTab({
   users,
   roles,
   companies = [],
+  branchesList = [],
   selectedUser,
   setSelectedUser,
   handleSaveUserRoles,
   handleSaveUserCompanies,
+  handleSaveUserBranches,
   handleToggleUserStatus,
   matrixData,
 }: UsersTabProps) {
   const [editedRoles, setEditedRoles] = useState<string[]>([]);
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
+  const [editedBranches, setEditedBranches] = useState<number[]>([]);
   const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -36,9 +41,11 @@ export default function UsersTab({
     if (selectedUser) {
       setEditedRoles(Array.isArray(selectedUser.roles) ? selectedUser.roles : []);
       setEditedCompanies(Array.isArray(selectedUser.company_ids) ? selectedUser.company_ids : []);
+      setEditedBranches(Array.isArray(selectedUser.branch_ids) ? selectedUser.branch_ids : []);
     } else {
       setEditedRoles([]);
       setEditedCompanies([]);
+      setEditedBranches([]);
     }
   }, [selectedUser]);
 
@@ -59,6 +66,9 @@ export default function UsersTab({
     handleSaveUserRoles(selectedUser.user_id, editedRoles);
     if (handleSaveUserCompanies) {
       handleSaveUserCompanies(selectedUser.user_id, editedCompanies);
+    }
+    if (handleSaveUserBranches) {
+      handleSaveUserBranches(selectedUser.user_id, editedBranches);
     }
   };
 
@@ -286,6 +296,48 @@ export default function UsersTab({
                     {companies.length === 0 && (
                       <div className="text-center py-6 text-sm text-slate-500">
                         No companies found
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Branches Management */}
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm xl:col-span-2">
+                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
+                    <Building2 className="w-4 h-4 text-slate-400" /> Assigned Branches
+                  </h3>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+                    {branchesList.map((b: any) => {
+                      const bId = b.branch_id;
+                      const bName = b.branch_name;
+                      const hasBranch = editedBranches.includes(bId);
+                      return (
+                        <label
+                          key={bId}
+                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={hasBranch}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setEditedBranches([...editedBranches, bId]);
+                              } else {
+                                setEditedBranches(editedBranches.filter((id) => id !== bId));
+                              }
+                            }}
+                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
+                          />
+                          <span className={`text-sm truncate ${hasBranch ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
+                            {bName}
+                          </span>
+                        </label>
+                      );
+                    })}
+                    {branchesList.length === 0 && (
+                      <div className="text-center py-6 text-sm text-slate-500 col-span-full">
+                        No branches found
                       </div>
                     )}
                   </div>

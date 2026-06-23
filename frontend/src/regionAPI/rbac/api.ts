@@ -93,6 +93,9 @@ export const rbacAPI = {
   assignUserCompanies: async (payload: RbacAssignUserCompaniesRequest): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${payload.user_id}/companies`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user companies');
   },
+  assignUserBranches: async (payload: { user_id: number; branch_ids: number[] }): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/users/${payload.user_id}/branches`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user branches');
+  },
 
   listActions: async (): Promise<any[]> => {
     const res = await requestJson<ApiResponse<any[]> | any[]>('/api/rbac/actions', { method: 'GET' }, 'Failed to fetch actions');
