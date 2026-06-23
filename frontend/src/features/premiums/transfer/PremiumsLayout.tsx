@@ -121,6 +121,7 @@ const PremiumsLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+
   // อ่าน query string เพื่อรองรับการแสดงมุมมองพิเศษ เช่น ?view=management
   const query = new URLSearchParams(location.search);
   const viewMode = query.get('view') || '';

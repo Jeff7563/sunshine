@@ -1,4 +1,4 @@
-import { TbPhone, TbArrowRight } from 'react-icons/tb';
+import { TbPhone, TbArrowRight, TbEye, TbDownload } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { formatDate } from '@/utils/format';
 import type { ProductSalesRequest } from '../../types';
@@ -73,7 +73,27 @@ export const RequestMobileCard = ({ item, onSelect }: RequestMobileCardProps) =>
 
     <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
       <BodyText as="span" className="text-xs text-gray-500 truncate">{item.productType}</BodyText>
-      <TbArrowRight size={16} className="text-gray-300 group-hover:text-primary-400 transition-colors shrink-0" />
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); }}
+          className="p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 active:scale-95"
+          title="ดูใบคำขอ"
+        >
+          <TbEye size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); }}
+          className="p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 active:scale-95"
+          title="ดาวน์โหลดใบคำขอ"
+        >
+          <TbDownload size={15} />
+        </button>
+        <div className="ml-1 flex items-center justify-center p-1 group-hover:text-primary-400 transition-colors">
+          <TbArrowRight size={16} className="text-gray-300 group-hover:text-primary-400 transition-colors shrink-0" />
+        </div>
+      </div>
     </div>
   </div>
 );

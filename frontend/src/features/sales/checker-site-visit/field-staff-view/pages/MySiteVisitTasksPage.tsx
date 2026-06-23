@@ -5,8 +5,8 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  TbSearch, TbMapPin, TbCalendar, TbClipboardList, 
-  TbCircleCheck, TbCircleX, TbArrowRight, TbRefresh, TbBuildingStore,
+  TbSearch, TbMapPin, TbClipboardList, 
+  TbCircleCheck, TbCircleX, TbArrowRight, TbRefresh, TbEye, TbDownload
 } from 'react-icons/tb';
 import type { SiteVisitTask } from '../../types';
 import { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
@@ -136,25 +136,42 @@ export default function MySiteVisitTasksPage() {
       header: 'ดำเนินการ',
       key: 'action',
       align: 'center' as const,
-      width: '6%',
+      width: '12%',
       render: (item: SiteVisitTask) => {
         const isDone = item.status === 'visit_approved' || item.status === 'visit_rejected';
-        if (isDone) {
-          return (
-            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-normal ${item.status === 'visit_approved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-150' : 'bg-red-50 text-red-600 border border-red-150'}`}>
-              เสร็จสิ้น
-            </span>
-          );
-        }
         return (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); handleStartVisit(item); }}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary-50 border border-primary-200 text-xs font-normal text-primary-600 hover:bg-primary-100 transition-all active:scale-95"
-          >
-            ลงพื้นที่
-            <TbArrowRight size={13} />
-          </button>
+          <div className="flex items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); }}
+              className="inline-flex items-center justify-center p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
+              title="ดูใบคำขอ"
+            >
+              <TbEye size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); }}
+              className="inline-flex items-center justify-center p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
+              title="ดาวน์โหลดใบคำขอ"
+            >
+              <TbDownload size={15} />
+            </button>
+            {isDone ? (
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-normal ${item.status === 'visit_approved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-150' : 'bg-red-50 text-red-600 border border-red-150'}`}>
+                เสร็จสิ้น
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); handleStartVisit(item); }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary-50 border border-primary-200 text-xs font-normal text-primary-600 hover:bg-primary-100 transition-all active:scale-95"
+              >
+                ลงพื้นที่
+                <TbArrowRight size={13} />
+              </button>
+            )}
+          </div>
         );
       },
     },
@@ -289,21 +306,20 @@ export default function MySiteVisitTasksPage() {
       {/* ── Mobile Cards (< md) ── */}
       <div className="block md:hidden">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-gray-400 bg-white rounded-2xl border border-gray-200">
-            <TbClipboardList size={48} className="mb-3 opacity-40" />
-            <BodyText as="p" className="text-base">ไม่มีรายการ</BodyText>
-            <BodyText as="p" className="text-sm text-gray-400">ไม่พบงานที่ตรงกับเงื่อนไขที่เลือก</BodyText>
+          <div className="flex flex-col items-center justify-center py-16 text-gray-400 bg-white rounded-2xl border border-gray-200">
+            <TbClipboardList size={40} className="mb-3 opacity-40" />
+            <BodyText as="p" className="text-sm">ไม่มีรายการงานลงพื้นที่</BodyText>
           </div>
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {paginated.map((task) => (
                 <TaskCard key={task.id} task={task} onStart={handleStartVisit} />
               ))}
             </div>
 
             {/* Mobile Pagination */}
-            <div className="flex items-center justify-between mt-5 px-1">
+            <div className="flex items-center justify-between mt-4 px-1">
               <BodyText as="span" className="text-xs text-gray-400">
                 หน้า {currentPage} / {Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))}
               </BodyText>

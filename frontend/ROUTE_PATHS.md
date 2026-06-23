@@ -40,6 +40,7 @@
 
 ### Setup บริษัท
 - /parameters/setup-company/insurance-companies
+- /parameters/setup-company/insurance-types
 - /parameters/setup-company/finance-companies
 - /parameters/setup-company/creditor-profiles
 - /parameters/setup-company/name-prefixes

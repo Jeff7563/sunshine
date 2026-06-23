@@ -73,6 +73,7 @@ const MOCK_DEV_MODULES = [
     { name: 'เกรดสินค้า', path: '/parameters/setup-product/grades' },
     { name: 'สถานะสินค้า', path: '/parameters/setup-product/status' },
     { name: 'บริษัทประกัน', path: '/parameters/setup-company/insurance-companies' },
+    { name: 'ประเภทประกันภัย', path: '/parameters/setup-company/insurance-types' },
     { name: 'บริษัทไฟแนนซ์', path: '/parameters/setup-company/finance-companies' },
     { name: 'เจ้าหนี้', path: '/parameters/setup-company/creditor-profiles' },
     { name: 'คำนำหน้าชื่อ', path: '/parameters/setup-company/name-prefixes' },
