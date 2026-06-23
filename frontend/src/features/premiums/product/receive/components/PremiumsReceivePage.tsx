@@ -22,6 +22,7 @@ import ReceiveList from './ReceiveList';
 import ReceiveForm from './ReceiveForm';
 import ProductMasterList from '@/features/parameters/setup-gift/product-master-list';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
+import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
 import {
     ReceiveInquiryModal,
     SupplierModal,
@@ -80,6 +81,7 @@ const PremiumsReceivePage = () => {
     const [showPOModal, setShowPOModal] = useState(false);
     const [showProductTypeModal, setShowProductTypeModal] = useState(false);
     const [showProductMasterModal, setShowProductMasterModal] = useState(false);
+    const [showProductManagementModal, setShowProductManagementModal] = useState(false);
     const [showVendorSetupModal, setShowVendorSetupModal] = useState(false);
 
     // Search States
@@ -418,13 +420,22 @@ const PremiumsReceivePage = () => {
                             docLabel="Receive No"
                             saveLabel="บันทึกข้อมูล"
                             leftActions={
-                                <button
-                                    type="button"
-                                    onClick={() => setShowInquiryModal(true)}
-                                    className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[13px] font-bold transition-all flex items-center gap-2"
-                                >
-                                    <TbSearch size={16} /> สอบถาม
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowInquiryModal(true)}
+                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[13px] font-bold transition-all flex items-center gap-2"
+                                    >
+                                        <TbSearch size={16} /> สอบถาม
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setPOSearch(''); setShowPOModal(true); }}
+                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[13px] font-bold transition-all flex items-center gap-2"
+                                    >
+                                        <TbSearch size={16} /> ค้นหาใบ P/O
+                                    </button>
+                                </div>
                             }
                         />
                     }
@@ -476,8 +487,9 @@ const PremiumsReceivePage = () => {
                                 onAddNewItem={() => {
                                     setPendingLineProduct(null);
                                     setEditingItem(null);
-                                    setShowItemModal(true);
+                                    setShowProductManagementModal(true);
                                 }}
+                                onOpenProductManagement={() => setShowProductManagementModal(true)}
                                 onLoadDemo={loadDemoItems}
                                 onDownloadSample={downloadSampleExcel}
                                 editingId={editingId}
@@ -679,6 +691,28 @@ const PremiumsReceivePage = () => {
                         </div>
                         <div className="flex-1 overflow-auto bg-slate-50 relative p-6">
                             <VendorPage />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showProductManagementModal && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8">
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowProductManagementModal(false)} />
+                    <div className="relative w-full max-w-7xl h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
+                        <div className="flex items-center justify-between px-8 py-4 bg-white border-b border-zinc-200 shrink-0">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600">
+                                    <TbPlus size={20} />
+                                </div>
+                                <h3 className="text-lg font-bold text-slate-800">เพิ่มรายการสินค้าด้วยตนเอง</h3>
+                            </div>
+                            <button onClick={() => setShowProductManagementModal(false)} className="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-full transition-colors">
+                                <TbX size={20} />
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-auto bg-slate-50 relative p-6">
+                            <ProductMasterList hideTable={true} onBack={() => setShowProductManagementModal(false)} />
                         </div>
                     </div>
                 </div>

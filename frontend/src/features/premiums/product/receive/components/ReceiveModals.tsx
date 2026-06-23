@@ -514,38 +514,38 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                             <SectionTitle as="h4" className="text-sm font-black text-slate-800 uppercase tracking-widest">Setup สินค้า</SectionTitle>
                         </div>
                         
-                        <div className="space-y-3">
-                            <label htmlFor="receive-item-product-code" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
-                            <div className="flex gap-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-3">
+                                <label htmlFor="receive-item-product-code" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า</label>
                                 <input
-                                    ref={productInputRef}
                                     id="receive-item-product-code"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
-                                    placeholder="เลือกจากระบบ..."
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    placeholder="ระบุรหัสสินค้า..."
                                     value={localItem.productCode}
-                                    readOnly
+                                    onChange={(e) => setLocalItem({ ...localItem, productCode: e.target.value })}
                                 />
-                                <button type="button" onClick={onLookupProduct} aria-label="ค้นหาสินค้า" className="px-5 bg-primary-600 text-white rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
-                                    <TbSearch size={20} aria-hidden />
-                                </button>
                             </div>
-                            <BodyText className="text-sm font-medium text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</BodyText>
+                            <div className="space-y-3">
+                                <label htmlFor="receive-item-product-name" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ชื่อสินค้า</label>
+                                <input
+                                    id="receive-item-product-name"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    placeholder="ระบุชื่อสินค้า..."
+                                    value={localItem.productName}
+                                    onChange={(e) => setLocalItem({ ...localItem, productName: e.target.value })}
+                                />
+                            </div>
                         </div>
 
                         <div className="space-y-3">
                             <label htmlFor="receive-item-product-type" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ประเภทสินค้า (Product Type)</label>
-                            <div className="flex gap-2">
-                                <input
-                                    id="receive-item-product-type"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
-                                    placeholder="เลือกประเภทสินค้า..."
-                                    value={localItem.productType}
-                                    readOnly
-                                />
-                                <button type="button" onClick={onLookupProductType} aria-label="ค้นหาประเภทสินค้า" className="px-5 bg-primary-600 text-white rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
-                                    <TbSearch size={20} aria-hidden />
-                                </button>
-                            </div>
+                            <input
+                                id="receive-item-product-type"
+                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                placeholder="ระบุประเภทสินค้า..."
+                                value={localItem.productType}
+                                onChange={(e) => setLocalItem({ ...localItem, productType: e.target.value })}
+                            />
                         </div>
                     </div>
 

@@ -13,7 +13,7 @@ interface ActiveUserPresenceProps {
 const STATUS_CONFIG: Record<UserStatus, { label: string; color: string; pulse: boolean }> = {
     viewing:   { label: 'กำลังดูข้อมูล',     color: '#22c55e', pulse: false },
     editing:   { label: 'กำลังแก้ไข...',     color: '#f59e0b', pulse: true  },
-    saving:    { label: 'กำลังบันทึก...',    color: '#3b82f6', pulse: true  },
+    saving:    { label: 'กำลังบันทึก...',    color: '# ', pulse: true  },
     approving: { label: 'กำลังกดอนุมัติ...', color: '#8b5cf6', pulse: true  },
 };
 
