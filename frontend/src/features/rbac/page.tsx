@@ -8,6 +8,7 @@ import MenusTab from './components/MenusTab';
 import ActionsTab from './components/ActionsTab';
 import AccIntraTab from './components/AccIntraTab';
 import { CompaniesTab } from './components/CompaniesTab';
+import { TemplatesTab } from './components/TemplatesTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -39,6 +40,7 @@ const Page = () => {
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [roles, setRoles] = useState<any[]>([]);
   const [companies, setCompanies] = useState<any[]>([]);
+  const [departments, setDepartments] = useState<any[]>([]);
   const [matrixSelectedRole, setMatrixSelectedRole] = useState<number | null>(null);
   const [newRole, setNewRole] = useState({
     role_code: '',
@@ -137,6 +139,16 @@ const Page = () => {
     }
   };
 
+  const fetchDepartments = async () => {
+    try {
+      const res = await api.get('/api/og_main_department');
+      setDepartments(unwrapData<any[]>(res, []));
+    } catch (error: any) {
+      console.error("fetchDepartments error:", error);
+      setDepartments([]);
+    }
+  };
+
   const fetchMatrix = async () => {
     try {
       const matrix: any = await rbacAPI.listMatrix();
@@ -154,7 +166,7 @@ const Page = () => {
 
   const fetchBootstrap = async () => {
     const lookup = await fetchBranchLookup();
-    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchMatrix()]);
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchDepartments(), fetchMatrix()]);
   };
 
   useEffect(() => {
@@ -365,6 +377,12 @@ const Page = () => {
 
               {activeTab === 'companies' && (
                 <CompaniesTab />
+              )}
+              {activeTab === 'templates' && (
+                <TemplatesTab 
+                  companies={companies}
+                  departments={departments}
+                />
               )}
 
               {activeTab === 'roles' && (

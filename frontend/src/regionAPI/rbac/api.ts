@@ -110,9 +110,28 @@ export const rbacAPI = {
     return unwrapRow(res);
   },
   deleteAction: async (id: number): Promise<void> => {
-    await requestJson<unknown>(`/api/rbac/actions/${id}`, { method: 'DELETE' }, 'Failed to delete action');
+    await requestJson<void>(`/api/rbac/actions/${id}`, { method: 'DELETE' }, 'Failed to delete action');
   },
-  toggleActionStatus: async (id: number): Promise<unknown> => {
-    return await requestJson<unknown>(`/api/rbac/actions/${id}/toggle`, { method: 'POST' }, 'Failed to toggle action status');
+  toggleActionStatus: async (id: number): Promise<void> => {
+    await requestJson<void>(`/api/rbac/actions/${id}/toggle`, { method: 'POST' }, 'Failed to toggle action status');
+  },
+
+  listTemplates: async (): Promise<any[]> => {
+    const res = await requestJson<ApiResponse<any[]> | any[]>('/api/rbac/templates', { method: 'GET' }, 'Failed to fetch templates');
+    return unwrapRows(res);
+  },
+  createTemplate: async (payload: any): Promise<any> => {
+    const res = await requestJson<ApiResponse<any> | any>('/api/rbac/templates', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create template');
+    return unwrapRow(res);
+  },
+  updateTemplate: async (id: number, payload: any): Promise<any> => {
+    const res = await requestJson<ApiResponse<any> | any>(`/api/rbac/templates/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update template');
+    return unwrapRow(res);
+  },
+  deleteTemplate: async (id: number): Promise<void> => {
+    await requestJson<void>(`/api/rbac/templates/${id}`, { method: 'DELETE' }, 'Failed to delete template');
+  },
+  applyTemplate: async (userId: number): Promise<void> => {
+    await requestJson<void>(`/api/rbac/users/${userId}/apply-template`, { method: 'POST' }, 'Failed to apply template');
   },
 };
