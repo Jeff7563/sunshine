@@ -9,7 +9,7 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductTransmission } from "@/regionAPI/pd/pd_product_setup_segment/hook";
+import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
 import { useState, useMemo, useEffect } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import { filterItems } from "../../../shared/utils/filterUtils";
@@ -36,36 +36,15 @@ interface TransmissionPageProps {
 }
 
 const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionPageProps) => {
-  const { data: brandRows = [], createBrand } = usePdProductBrand();
-  const { data: modelRows = [], createModel } = usePdProductModel();
-
-  const [isSubmittingModal, setIsSubmittingModal] = useState(false);
-
-  const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
-  const [brandForm, setBrandForm] = useState<PdProductBrandUpsertPayload>({
-    name: "",
-    product_type_id: null,
-    remark: "",
-    is_active: true,
-  });
-
-  const [isModelModalOpen, setIsModelModalOpen] = useState(false);
-  const [modelForm, setModelForm] = useState<PdProductModelUpsertPayload>({
-    model_name: "",
-    brand_id: 0,
-    remark: "",
-    is_active: true,
-  });
-
   // 1. First, initialize the CRUD hook
   const {
     data: items,
     loading,
     error,
-    createTransmission,
-    updateTransmission,
-    deleteTransmission,
-  } = usePdProductTransmission();
+    createSegment,
+    updateSegment,
+    deleteSegment,
+  } = usePdProductSegment();
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<TransmissionFormData>(INITIAL_FORM);
@@ -104,14 +83,14 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
     }
     try {
       if (editingId !== null) {
-        await updateTransmission(editingId, {
+        await updateSegment(editingId, {
           code: formData.code.trim(),
           name: formData.name.trim(),
           is_active: formData.is_active,
         });
         await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
       } else {
-        await createTransmission({
+        await createSegment({
           code: formData.code.trim(),
           name: formData.name.trim(),
           is_active: formData.is_active,
@@ -139,7 +118,7 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
     const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?");
     if (!result.isConfirmed) return;
     try {
-      await deleteTransmission(id);
+      await deleteSegment(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       await Alert.error("ลบไม่สำเร็จ", err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
@@ -262,94 +241,6 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
             pageSizeOptions: [10, 20, 50],
           }}
         />
-      )}
-
-      {isBrandModalOpen && (
-        <ModalFrame
-          title="เพิ่มยี่ห้อรถใหม่"
-          maxWidth="md"
-          onClose={() => setIsBrandModalOpen(false)}
-        >
-          <div className="w-full max-w-md mx-auto space-y-5">
-            <FormInput
-              label="ชื่อยี่ห้อ"
-              placeholder="กรอกชื่อยี่ห้อ"
-              value={brandForm.name}
-              onChange={(v) => setBrandForm((prev) => ({ ...prev, name: v as string }))}
-              required
-            />
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="ระบุรายละเอียดเพิ่มเติม..."
-              value={brandForm.remark || ""}
-              onChange={(v) => setBrandForm((prev) => ({ ...prev, remark: v as string }))}
-            />
-            <IsActive
-              value={brandForm.is_active ?? true}
-              onChange={(v) => setBrandForm((prev) => ({ ...prev, is_active: v }))}
-            />
-            <div className="flex justify-end gap-3 pt-4">
-              <button
-                onClick={() => setIsBrandModalOpen(false)}
-                disabled={isSubmittingModal}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
-              >
-                ยกเลิก
-              </button>
-              <button
-                onClick={handleBrandSubmit}
-                disabled={isSubmittingModal}
-                className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
-              >
-                บันทึก
-              </button>
-            </div>
-          </div>
-        </ModalFrame>
-      )}
-
-      {isModelModalOpen && (
-        <ModalFrame
-          title="เพิ่มรุ่นรถใหม่"
-          maxWidth="md"
-          onClose={() => setIsModelModalOpen(false)}
-        >
-          <div className="w-full max-w-md mx-auto space-y-5">
-            <FormInput
-              label="ชื่อรุ่นรถ"
-              placeholder="กรอกชื่อรุ่นรถ"
-              value={modelForm.model_name}
-              onChange={(v) => setModelForm((prev) => ({ ...prev, model_name: v as string }))}
-              required
-            />
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="ระบุรายละเอียดเพิ่มเติม..."
-              value={modelForm.remark || ""}
-              onChange={(v) => setModelForm((prev) => ({ ...prev, remark: v as string }))}
-            />
-            <IsActive
-              value={modelForm.is_active ?? true}
-              onChange={(v) => setModelForm((prev) => ({ ...prev, is_active: v }))}
-            />
-            <div className="flex justify-end gap-3 pt-4">
-              <button
-                onClick={() => setIsModelModalOpen(false)}
-                disabled={isSubmittingModal}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
-              >
-                ยกเลิก
-              </button>
-              <button
-                onClick={handleModelSubmit}
-                disabled={isSubmittingModal}
-                className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
-              >
-                บันทึก
-              </button>
-            </div>
-          </div>
-        </ModalFrame>
       )}
     </div>
   );
