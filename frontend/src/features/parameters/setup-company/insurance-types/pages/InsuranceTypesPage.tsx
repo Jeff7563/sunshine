@@ -241,7 +241,7 @@ const InsuranceTypesPage = () => {
       <FormSection
         id="form-section"
         title={editingId !== null ? "แก้ไขประเภทประกันภัย" : "เพิ่มประเภทประกันภัยใหม่"}
-        icon={FaPencil}
+        
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
           <FormInput
