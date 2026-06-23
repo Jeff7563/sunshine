@@ -11,6 +11,7 @@ type Props = {
   onDeleteVehicle: (id: number) => void;
   isReadOnly?: boolean;
   defaultCondition?: string;
+  isModal?: boolean;
 };
 
 const getConditionClass = (condition: string | undefined, defaultCondition: string) => {
@@ -26,7 +27,15 @@ const getStatusClass = (status: string | undefined) => {
   return 'bg-gray-50 text-gray-500 border-gray-100';
 };
 
-const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false, defaultCondition = 'รถใหม่' }: Props) => {
+const VehicleListTable = ({
+  vehicleList = [],
+  editingVehicleId,
+  onEditVehicle,
+  onDeleteVehicle,
+  isReadOnly = false,
+  defaultCondition = 'รถใหม่',
+  isModal = false
+}: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -242,14 +251,14 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       </div>
 
       <DashboardMainTable
-        title={`รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
-        icon={FaCar}
+        title={isModal ? undefined : `รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
+        icon={isModal ? undefined : FaCar}
         isWhiteHeader={true}
         columns={columns}
         data={currentItems}
         emptyMessage="ยังไม่มีข้อมูลรถในรายการ"
         rowClassName={(item: ReceiveVehicleItem) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
-        containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+        containerClassName={isModal ? 'bg-transparent' : 'bg-white rounded-xl border border-slate-200 shadow-sm'}
       />
 
       {/* Pagination Footer */}
