@@ -306,21 +306,20 @@ export default function MySiteVisitTasksPage() {
       {/* ── Mobile Cards (< md) ── */}
       <div className="block md:hidden">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-gray-400 bg-white rounded-2xl border border-gray-200">
-            <TbClipboardList size={48} className="mb-3 opacity-40" />
-            <BodyText as="p" className="text-base">ไม่มีรายการ</BodyText>
-            <BodyText as="p" className="text-sm text-gray-400">ไม่พบงานที่ตรงกับเงื่อนไขที่เลือก</BodyText>
+          <div className="flex flex-col items-center justify-center py-16 text-gray-400 bg-white rounded-2xl border border-gray-200">
+            <TbClipboardList size={40} className="mb-3 opacity-40" />
+            <BodyText as="p" className="text-sm">ไม่มีรายการงานลงพื้นที่</BodyText>
           </div>
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {paginated.map((task) => (
                 <TaskCard key={task.id} task={task} onStart={handleStartVisit} />
               ))}
             </div>
 
             {/* Mobile Pagination */}
-            <div className="flex items-center justify-between mt-5 px-1">
+            <div className="flex items-center justify-between mt-4 px-1">
               <BodyText as="span" className="text-xs text-gray-400">
                 หน้า {currentPage} / {Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))}
               </BodyText>
