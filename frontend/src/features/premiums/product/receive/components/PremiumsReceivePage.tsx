@@ -15,25 +15,23 @@ import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery
 import { PageTitle, StickyFormHeader, StepFormLayout } from '@/components';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePresence } from '../hooks/usePresence';
-import ActiveUserPresence from './ActiveUserPresence';
+import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 
 // Sub-components
 import ReceiveList from './ReceiveList';
 import ReceiveForm from './ReceiveForm';
 import ProductMasterList from '@/features/parameters/setup-gift/product-master-list';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
-import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
+
 import {
     ReceiveInquiryModal,
     SupplierModal,
     WarehouseModal,
-    ProductLookupModal,
     ItemModal,
     BranchModal,
     EmployeeModal,
     POModal,
-    ReceiveReviewModal,
-    ProductTypeModal
+    ReceiveReviewModal
 } from './ReceiveModals';
 
 // Constants & uis
@@ -48,13 +46,13 @@ import { useEmployee } from '@/features/parameters/setup-organization/employees'
 import { useVendorCompany } from '@/regionAPI';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
-import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
+
 import { useVatConfig } from '@/regionAPI/vat';
 
 const PremiumsReceivePage = () => {
     // Presence System — real-time active user tracking
     const currentUser = (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
-    const { users: presenceUsers, myStatus, setMyStatus, myId } = usePresence(currentUser, 'premiums-receive');
+    const { users: presenceUsers, setMyStatus, myId } = usePresence(currentUser, 'premiums-receive');
 
     // API Data
     const { items: apiBranches } = useSetupBranch();
@@ -62,7 +60,7 @@ const PremiumsReceivePage = () => {
     const { data: apiVendors } = useVendorCompany();
     const { items: apiWarehouses } = useSetupWarehouse();
     const { activeDocumentCodes: taxPrefixes } = useNumberSetup(); // Defaults to 'tax' tab
-    const { data: apiProductTypes } = usePdProductType();
+
     const { data: vatConfigs } = useVatConfig();
 
     // Navigation & View States
@@ -74,13 +72,8 @@ const PremiumsReceivePage = () => {
     const [showReviewModal, setShowReviewModal] = useState(false);
     const [showSupplierModal, setShowSupplierModal] = useState(false);
     const [showWarehouseModal, setShowWarehouseModal] = useState(false);
-    const [showProductLookup, setShowProductLookup] = useState(false);
-    const [showItemModal, setShowItemModal] = useState(false);
-    const [showBranchModal, setShowBranchModal] = useState(false);
-    const [showEmployeeModal, setShowEmployeeModal] = useState(false);
-    const [showPOModal, setShowPOModal] = useState(false);
-    const [showProductTypeModal, setShowProductTypeModal] = useState(false);
-    const [showProductMasterModal, setShowProductMasterModal] = useState(false);
+
+
     const [showProductManagementModal, setShowProductManagementModal] = useState(false);
     const [showVendorSetupModal, setShowVendorSetupModal] = useState(false);
 
@@ -90,11 +83,9 @@ const PremiumsReceivePage = () => {
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [supplierSearch, setSupplierSearch] = useState('');
     const [warehouseSearch, setWarehouseSearch] = useState('');
-    const [productSearch, setProductSearch] = useState('');
     const [branchSearch, setBranchSearch] = useState('');
     const [employeeSearch, setEmployeeSearch] = useState('');
     const [poSearch, setPOSearch] = useState('');
-    const [productTypeSearch, setProductTypeSearch] = useState('');
 
     // Data States
     const [records, setRecords] = useState<any[]>([
@@ -105,10 +96,7 @@ const PremiumsReceivePage = () => {
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<any[]>([]);
     const [editingItem, setEditingItem] = useState<any>(null);
-    const [pendingLineProduct, setPendingLineProduct] = useState<{ productCode: string; productName: string } | null>(null);
-    const [pendingProductType, setPendingProductType] = useState<string | null>(null);
 
-    const clearPendingLineProduct = useCallback(() => setPendingLineProduct(null), []);
     const filteredSuppliers = (apiVendors || []).filter((s: any) =>
         String(s.vendor_id || '').toLowerCase().includes(supplierSearch.toLowerCase()) ||
         s.vendor_name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
@@ -146,10 +134,7 @@ const PremiumsReceivePage = () => {
         (emp.employee_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
     );
 
-    const filteredProductTypes = (apiProductTypes || []).filter((type: any) =>
-        type.category_name.toLowerCase().includes(productTypeSearch.toLowerCase()) ||
-        (type.remark || '').toLowerCase().includes(productTypeSearch.toLowerCase())
-    );
+
 
     // --- Business Logic & Handlers ---
     const exportToExcel = () => {
@@ -452,7 +437,6 @@ const PremiumsReceivePage = () => {
                                 )}
                             </div>
                             <div className="flex items-center gap-4">
-                                <ActiveUserPresence users={presenceUsers} myId={myId} />
                                 <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
                                     {editingId ? `View Mode / ${form.receiveNo}` : 'รายการใหม่'}
                                 </BodyText>
@@ -479,17 +463,14 @@ const PremiumsReceivePage = () => {
                                 onLookupPO={() => { setPOSearch(''); setShowPOModal(true); }}
                                 onImportExcel={handleImportExcel}
                                 onEditItem={(item) => {
-                                    setPendingLineProduct(null);
                                     setEditingItem(item);
                                     setShowItemModal(true);
                                 }}
                                 onDeleteItem={(id) => setItems(items.filter(it => it.id !== id))}
                                 onAddNewItem={() => {
-                                    setPendingLineProduct(null);
                                     setEditingItem(null);
                                     setShowProductManagementModal(true);
                                 }}
-                                onOpenProductManagement={() => setShowProductManagementModal(true)}
                                 onLoadDemo={loadDemoItems}
                                 onDownloadSample={downloadSampleExcel}
                                 editingId={editingId}
@@ -545,54 +526,15 @@ const PremiumsReceivePage = () => {
                 }}
             />
 
-            <ProductLookupModal
-                show={showProductLookup}
-                onClose={() => setShowProductLookup(false)}
-                search={productSearch}
-                setSearch={setProductSearch}
-                products={PRODUCTS_UI_ONLY}
-                onSelect={(p: any) => {
-                    if (editingItem) {
-                        setEditingItem({ ...editingItem, productCode: p.code, productName: p.name });
-                    } else {
-                        setPendingLineProduct({ productCode: p.code, productName: p.name });
-                    }
-                    setShowProductLookup(false);
-                }}
-            />
 
-            <ProductTypeModal
-                show={showProductTypeModal}
-                onClose={() => setShowProductTypeModal(false)}
-                search={productTypeSearch}
-                setSearch={setProductTypeSearch}
-                productTypes={filteredProductTypes}
-                onSelect={(type: any) => {
-                    if (editingItem) {
-                        setEditingItem({ ...editingItem, productType: type.category_name });
-                    } else {
-                        // For manual add, we need to update the local state in ItemModal.
-                        // However, ItemModal currently manages its own local state.
-                        // We'll pass a pending selection to ItemModal similar to pendingLineProduct.
-                        setPendingProductType(type.category_name);
-                    }
-                    setShowProductTypeModal(false);
-                }}
-            />
 
             <ItemModal
                 show={showItemModal}
                 onClose={() => {
                     setShowItemModal(false);
-                    setPendingLineProduct(null);
-                    setPendingProductType(null);
                 }}
                 editingItem={editingItem}
                 form={form}
-                pendingLineProduct={pendingLineProduct}
-                onPendingLineProductConsumed={clearPendingLineProduct}
-                pendingProductType={pendingProductType}
-                onPendingProductTypeConsumed={() => setPendingProductType(null)}
                 onSave={(item: any) => {
                     if (editingItem) {
                         setItems(items.map(it => it.id === item.id ? item : it));
@@ -601,12 +543,8 @@ const PremiumsReceivePage = () => {
                     }
                     setShowItemModal(false);
                     setEditingItem(null);
-                    setPendingLineProduct(null);
-                    setPendingProductType(null);
                 }}
-                onLookupProduct={() => setShowProductLookup(true)}
                 onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
-                onLookupProductType={() => setShowProductTypeModal(true)}
             />
 
             <BranchModal
@@ -652,27 +590,7 @@ const PremiumsReceivePage = () => {
                 }}
             />
 
-            {showProductMasterModal && (
-                <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8">
-                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowProductMasterModal(false)} />
-                    <div className="relative w-full max-w-7xl h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col">
-                        <div className="flex items-center justify-between px-8 py-4 bg-white border-b border-zinc-200 shrink-0">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600">
-                                    <TbPlus size={20} />
-                                </div>
-                                <h3 className="text-lg font-bold text-slate-800">เลือกสินค้าจากรายการ (Master List)</h3>
-                            </div>
-                            <button onClick={() => setShowProductMasterModal(false)} className="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-full transition-colors">
-                                <TbX size={20} />
-                            </button>
-                        </div>
-                        <div className="flex-1 overflow-auto bg-slate-50 relative">
-                            <ProductMasterList />
-                        </div>
-                    </div>
-                </div>
-            )}
+
 
             {showVendorSetupModal && (
                 <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8">

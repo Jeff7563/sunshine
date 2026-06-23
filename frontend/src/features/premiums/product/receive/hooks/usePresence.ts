@@ -15,8 +15,7 @@ export interface PresenceUser {
     avatarColor: string;
 }
 
-const CHANNEL_NAME = 'premiums-receive-presence';
-const STORAGE_KEY = 'premiums-receive-presence-users';
+// Note: channel/storage are created per-pageKey inside the hook
 const HEARTBEAT_MS = 4000;
 const TIMEOUT_MS = 12000;
 
@@ -28,20 +27,10 @@ const AVATAR_COLORS = [
 function getAvatarColor(id: string): string {
     let hash = 0;
     for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
-    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] || AVATAR_COLORS[0];
 }
 
-function getCurrentUsers(): PresenceUser[] {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    } catch {
-        return [];
-    }
-}
-
-function setCurrentUsers(users: PresenceUser[]) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
-}
+// get/set moved into the hook so they can use page-scoped storage keys
 
 // Generate a stable session ID per tab
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -53,6 +42,21 @@ export function usePresence(userName: string, pageKey: string = 'receive') {
     const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const myId = useRef(`${pageKey}-${SESSION_ID}`);
     const myColor = useRef(getAvatarColor(myId.current));
+
+    const CHANNEL_NAME = `premiums-presence-${pageKey}`;
+    const STORAGE_KEY = `premiums-presence-users-${pageKey}`;
+
+    function getCurrentUsers(): PresenceUser[] {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch {
+            return [];
+        }
+    }
+
+    function setCurrentUsers(users: PresenceUser[]) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
 
     const broadcast = useCallback((status: UserStatus) => {
         const msg: PresenceUser = {
@@ -82,7 +86,7 @@ export function usePresence(userName: string, pageKey: string = 'receive') {
     }, [broadcast]);
 
     useEffect(() => {
-        // Setup BroadcastChannel
+        // Setup BroadcastChannel (scoped by pageKey)
         try {
             channelRef.current = new BroadcastChannel(CHANNEL_NAME);
             channelRef.current.onmessage = (e) => {
@@ -107,7 +111,7 @@ export function usePresence(userName: string, pageKey: string = 'receive') {
         // Cleanup on unmount
         return () => {
             if (heartbeatRef.current) clearInterval(heartbeatRef.current);
-            // Remove self from users
+            // Remove self from users (scoped)
             const remaining = getCurrentUsers().filter(u => u.id !== myId.current);
             setCurrentUsers(remaining);
             channelRef.current?.postMessage({ type: 'LEAVE', id: myId.current });

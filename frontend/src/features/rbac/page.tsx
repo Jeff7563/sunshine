@@ -50,6 +50,7 @@ const Page = () => {
   const [actions, setActions] = useState<any[]>([]);
   const [resources, setResources] = useState<any[]>([]);
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
+  const [modules, setModules] = useState<any[]>([]);
 
   const unwrapData = <T,>(response: any, fallback: T): T => {
     if (Array.isArray(response?.data)) return response.data as T;
@@ -165,9 +166,19 @@ const Page = () => {
     }
   };
 
+  const fetchModules = async () => {
+    try {
+      const list = await rbacAPI.listModules();
+      setModules(list);
+    } catch (error: any) {
+      console.error("fetchModules error:", error);
+      setModules([]);
+    }
+  };
+
   const fetchBootstrap = async () => {
     const lookup = await fetchBranchLookup();
-    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchDepartments(), fetchMatrix()]);
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchCompanies(), fetchDepartments(), fetchMatrix(), fetchModules()]);
   };
 
   useEffect(() => {
@@ -175,8 +186,8 @@ const Page = () => {
   }, []);
 
   const matrixData = useMemo(
-    () => ({ actions, resources, modules: [], role_permissions: rolePermissions }),
-    [actions, resources, rolePermissions]
+    () => ({ actions, resources, modules, role_permissions: rolePermissions }),
+    [actions, resources, modules, rolePermissions]
   );
 
   const handleCreateRole = (e: React.FormEvent) => {

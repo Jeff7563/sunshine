@@ -1,3 +1,6 @@
+/**
+ * หน้าการจัดการโมดูล PremiumsTaxInvoiceStockCut
+ */
 import React from 'react';
 import TaxInvoicePageTemplate from '../TaxInvoicePageTemplate';
 

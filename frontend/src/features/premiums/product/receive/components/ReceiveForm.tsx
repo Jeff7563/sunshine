@@ -40,7 +40,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
     const {
         form, setForm, receiveTab, items, vatConfigs,
         onLookupSupplier, onSetupVendor, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO,
-        onImportExcel, onEditItem, onDeleteItem, onAddNewItem, onOpenProductManagement, onLoadDemo, onDownloadSample
+        onImportExcel, onEditItem, onDeleteItem, onAddNewItem, onLoadDemo, onDownloadSample
     } = props;
     return (
         <div className="w-full h-full">
@@ -264,7 +264,65 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                             </div>
                         </div>
                     ) : (
-                    <div className="w-full space-y-8">
+                    <div className="w-full space-y-6">
+                        {items.length > 0 && (() => {
+                            const totalQty = items.reduce((sum, it) => sum + Number(it.qty || 0), 0);
+                            const totalBeforeDiscount = items.reduce((sum, it) => sum + (Number(it.qty || 0) * Number(it.unitPrice || 0)), 0);
+                            const totalDiscount = items.reduce((sum, it) => sum + Number(it.discountBaht || it.discount || 0), 0);
+                            const netBalance = totalBeforeDiscount - totalDiscount;
+                            
+                            const vatRate = form.vatRate || 0;
+                            let goodsValue = netBalance;
+                            let vatAmount = 0;
+                            let totalPriceWithTax = netBalance;
+                            
+                            if (form.vatType === 'include') {
+                                goodsValue = netBalance * 100 / (100 + vatRate);
+                                vatAmount = netBalance - goodsValue;
+                                totalPriceWithTax = netBalance;
+                            } else if (form.vatType === 'exclude') {
+                                vatAmount = netBalance * vatRate / 100;
+                                totalPriceWithTax = netBalance + vatAmount;
+                                goodsValue = netBalance;
+                            }
+
+                            return (
+                                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-8 py-5">
+                                    <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8">
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>
+                                            <span className="text-xl font-black text-slate-800">{totalQty.toLocaleString()} ชิ้น</span>
+                                        </div>
+                                        <div className="w-px h-10 bg-slate-200 hidden lg:block"></div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมก่อนลด</span>
+                                            <span className="text-lg font-bold text-slate-700">฿{totalBeforeDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ส่วนลดรวม</span>
+                                            <span className="text-lg font-bold text-rose-500">-฿{totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดคงเหลือ</span>
+                                            <span className="text-lg font-bold text-slate-700">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">มูลค่าสินค้า</span>
+                                            <span className="text-lg font-bold text-slate-700">฿{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">VAT ({vatRate}%)</span>
+                                            <span className="text-lg font-bold text-slate-700">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="w-px h-10 bg-slate-200 hidden xl:block"></div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ราคารวมภาษี</span>
+                                            <span className="text-2xl font-black text-primary-600">฿{totalPriceWithTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })()}
                         <DashboardMainTable
                             title="รายการสินค้าในใบรับ"
                             subtitle="ITEMS MANAGEMENT & EXCEL IMPORT"
@@ -387,64 +445,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                 </div>
                             }
                             onRowClick={(item: any) => onEditItem(item)}
-                            footer={
-                                items.length > 0 ? (() => {
-                                    const totalQty = items.reduce((sum, it) => sum + Number(it.qty || 0), 0);
-                                    const totalBeforeDiscount = items.reduce((sum, it) => sum + (Number(it.qty || 0) * Number(it.unitPrice || 0)), 0);
-                                    const totalDiscount = items.reduce((sum, it) => sum + Number(it.discountBaht || it.discount || 0), 0);
-                                    const netBalance = totalBeforeDiscount - totalDiscount;
-                                    
-                                    const vatRate = form.vatRate || 0;
-                                    let goodsValue = netBalance;
-                                    let vatAmount = 0;
-                                    let totalPriceWithTax = netBalance;
-                                    
-                                    if (form.vatType === 'include') {
-                                        goodsValue = netBalance * 100 / (100 + vatRate);
-                                        vatAmount = netBalance - goodsValue;
-                                        totalPriceWithTax = netBalance;
-                                    } else if (form.vatType === 'exclude') {
-                                        vatAmount = netBalance * vatRate / 100;
-                                        totalPriceWithTax = netBalance + vatAmount;
-                                        goodsValue = netBalance;
-                                    }
-
-                                    return (
-                                        <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-6 flex justify-end">
-                                            <div className="w-full max-w-sm space-y-3 text-sm bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                                                <div className="flex justify-between items-center text-slate-600">
-                                                    <span className="font-bold">ยอดรวมจำนวน:</span>
-                                                    <span className="font-black text-slate-800">{totalQty.toLocaleString()} ชิ้น</span>
-                                                </div>
-                                                <div className="flex justify-between items-center text-slate-600">
-                                                    <span className="font-bold">ยอดรวมก่อนลด:</span>
-                                                    <span className="font-semibold text-slate-800">฿{totalBeforeDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                                </div>
-                                                <div className="flex justify-between items-center text-slate-600">
-                                                    <span className="font-bold">ส่วนลดรวม:</span>
-                                                    <span className="font-semibold text-rose-500">-฿{totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                                </div>
-                                                <div className="flex justify-between items-center text-slate-600">
-                                                    <span className="font-bold">ยอดคงเหลือ:</span>
-                                                    <span className="font-semibold text-slate-800">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                                </div>
-                                                <div className="flex justify-between items-center text-slate-600">
-                                                    <span className="font-bold">มูลค่าสินค้า:</span>
-                                                    <span className="font-semibold text-slate-800">฿{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                                </div>
-                                                <div className="flex justify-between items-center text-slate-600">
-                                                    <span className="font-bold">ภาษีมูลค่าเพิ่ม ({vatRate}%):</span>
-                                                    <span className="font-semibold text-slate-800">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                                </div>
-                                                <div className="pt-4 mt-4 border-t border-slate-100 flex justify-between items-center">
-                                                    <span className="text-base font-black text-slate-800">ราคารวมภาษี:</span>
-                                                    <span className="text-2xl font-black text-primary-600">฿{totalPriceWithTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })() : null
-                            }
+                            footer={null}
                         />
 
                         {items.length === 0 && (

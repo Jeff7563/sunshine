@@ -13,16 +13,13 @@ import type { StockReceiveItem } from '../types';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useGlobalPresence } from '@/hooks/usePresence';
 
 const getBadgeStatus = (status: string) => {
   if (status === 'received') return 'completed';
   if (status === 'pending') return 'pending';
   return 'cancelled';
 };
-
-const statusBadge = (status: string) => (
-  <StatusBadge status={getBadgeStatus(status)} />
-);
 
 const ReceiveHistoryPage = () => {
   const navigate = useNavigate();
@@ -31,6 +28,22 @@ const ReceiveHistoryPage = () => {
     statusFilter, setStatusFilter, dateFilterVal, setDateFilterVal,
     handleDelete, handleCancelRequest, userName, fetchItems
   } = useStockReceiveForm();
+
+  const globalActive = useGlobalPresence();
+
+  const statusBadge = (item: StockReceiveItem) => {
+    const activeUsersOnItem = globalActive[item.receive_id] || [];
+    const editingUser = activeUsersOnItem.find(u => u.status === 'editing');
+    
+    if (editingUser) {
+      return <StatusBadge status="pending" label={`กำลังแก้ไขโดย [${editingUser.name}]`} />;
+    }
+
+    const label = item.status === 'pending' ? 'รอดำเนินการ' :
+                  item.status === 'received' ? 'รับเข้าสต็อกแล้ว' :
+                  item.status === 'cancelled' ? 'ยกเลิก' : item.status;
+    return <StatusBadge status={getBadgeStatus(item.status)} label={label} />;
+  };
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -173,7 +186,7 @@ const ReceiveHistoryPage = () => {
                 { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
                 { header: 'ผู้จำหน่าย', width: '25%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
                 { header: 'จำนวนรถ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
-                { header: 'สถานะ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => statusBadge(item.status) },
+                { header: 'สถานะ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => statusBadge(item) },
                 {
                   header: 'เครื่องมือ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
                   render: (item) => (

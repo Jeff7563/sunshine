@@ -4,13 +4,14 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbFileText, TbFileInvoice, TbList, TbTruckReturn } from 'react-icons/tb';
+import { TbList, TbTruckReturn } from 'react-icons/tb';
 
 // Components
 import {
-    PageTitle, SectionTitle, BodyText
+    PageTitle, BodyText
 } from '@/features/premiums/components';
 import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
+// Removed usePresence and ActiveUserPresence imports
 import CreditNoteList from '../components/CreditNoteList';
 import CreditNoteForm from '../components/CreditNoteForm';
 import CreditNoteSidebar from '../components/CreditNoteSidebar';
@@ -43,6 +44,7 @@ const INITIAL_FORM = {
 };
 
 export default function CreditNotePage() {
+    const currentUser = (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
     // API Data
     const { data: vatConfigs } = useVatConfig();
 
@@ -51,7 +53,7 @@ export default function CreditNotePage() {
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
 
     // Data States
-    const [records, setRecords] = useState<any[]>([
+    const [records] = useState<any[]>([
         { id: 1, docNo: 'CN-26050001', returnDate: '2026-05-15', customerName: 'นายสมชาย ใจดี', reason: 'สินค้าชำรุด' }
     ]);
     const [form, setForm] = useState(INITIAL_FORM);
@@ -118,9 +120,11 @@ export default function CreditNotePage() {
                                     <><TbList className="text-primary-500 w-6 h-6" /> <PageTitle>รายการรับคืน</PageTitle></>
                                 )}
                             </div>
-                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                                รายการใหม่
-                            </BodyText>
+                            <div className="flex items-center gap-3">
+                                <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                    รายการใหม่
+                                </BodyText>
+                            </div>
                         </div>
                         <div className="p-6">
                             {entryTab === 'info' ? (

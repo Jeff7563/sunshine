@@ -6,7 +6,6 @@ import { Toaster } from 'sonner';
 import { useEffect } from 'react';
 import { AuthProvider } from './features/auth';
 import { AlertProvider } from './features/system-monitor/components/AlertProvider';
-import ErrorBoundary from './components/ErrorBoundary';
 import AppRoutes from './routes/appRoutes';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from './utils';
 
@@ -43,12 +42,10 @@ function App() {
   return (
     <AlertProvider>
       <AuthProvider>
-        <ErrorBoundary>
           <Router>
             <AppRoutes />
             <Toaster richColors position="top-right" />
           </Router>
-        </ErrorBoundary>
       </AuthProvider>
     </AlertProvider>
   );

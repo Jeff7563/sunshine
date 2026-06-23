@@ -15,6 +15,7 @@ import type {
   RbacUserPermissionModel,
   RbacAssignUserCompaniesRequest,
   RbacUser,
+  RbacModule,
 } from './types';
 
 export const rbacAPI = {
@@ -59,6 +60,14 @@ export const rbacAPI = {
     return await requestJson<unknown>('/api/rbac/users/add-intra', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to add intra user');
   },
 
+  listModules: async (): Promise<RbacModule[]> => {
+    const res = await requestJson<ApiResponse<RbacModule[]> | RbacModule[]>('/api/rbac/modules', { method: 'GET' }, 'Failed to fetch modules');
+    return unwrapRows(res);
+  },
+  createModule: async (payload: Record<string, unknown>): Promise<RbacModule> => {
+    const res = await requestJson<ApiResponse<RbacModule> | RbacModule>('/api/rbac/modules', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create module');
+    return unwrapRow(res) as RbacModule;
+  },
   listMenus: async (): Promise<unknown[]> => {
     const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/menus', { method: 'GET' }, 'Failed to fetch menus');
     return unwrapRows(res);
