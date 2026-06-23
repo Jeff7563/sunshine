@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { TbX, TbSearch } from 'react-icons/tb';
 
 interface LookupModalProps {
-  isOpen: boolean;
+  open: boolean;
   title: string;
   columns: Array<{ key: string; label: string }>;
   data: Array<Record<string, any>>;
@@ -12,7 +12,7 @@ interface LookupModalProps {
 }
 
 export default function LookupModal({
-  isOpen,
+  open,
   title,
   columns,
   data,
@@ -27,7 +27,7 @@ export default function LookupModal({
     )
   );
 
-  if (!isOpen) return null;
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">

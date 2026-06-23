@@ -2,7 +2,7 @@
  * หน้า "บันทึกรับคืนสินค้าพรีเมียม / อะไหล่" (Return Exchange Page)
  * ทำหน้าที่จัดการการรับคืนสินค้าจากลูกค้า
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 
 // Sub-components
@@ -11,6 +11,9 @@ import ReturnExchangeForm from './ReturnExchangeForm';
 import { ItemModal } from './ReturnExchangeModals';
 import { INITIAL_FORM } from './constants';
 import { useVatConfig } from '@/regionAPI/vat';
+import { useSystemUsers } from '@/regionAPI/ac/users';
+import { LookupModal } from '@/features/premiums/components';
+import type { LookupColumn } from '@/features/premiums/components';
 
 const ReturnExchangePage = () => {
     // API Data
@@ -30,6 +33,16 @@ const ReturnExchangePage = () => {
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editingItem, setEditingItem] = useState<any>(null);
     const [search, setSearch] = useState('');
+
+    // ดึง System Users จาก regionAPI/ac
+    const { data: systemUsers, fetchUsers } = useSystemUsers();
+    useEffect(() => { void fetchUsers(); }, [fetchUsers]);
+
+    // Lookup Modal State
+    type LookupState = { open: boolean; title: string; columns: LookupColumn[]; data: Record<string, unknown>[]; onSelect: (row: Record<string, unknown>) => void; };
+    const [lookup, setLookup] = useState<LookupState>({ open: false, title: '', columns: [], data: [], onSelect: () => {} });
+    const openLookup = (title: string, columns: LookupColumn[], data: Record<string, unknown>[], onSelect: (row: Record<string, unknown>) => void) =>
+        setLookup({ open: true, title, columns, data, onSelect });
 
     // --- Handlers ---
     const handleNewTransaction = () => {
@@ -130,7 +143,7 @@ const ReturnExchangePage = () => {
         });
     };
 
-    const handleImportExcel = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImportExcel = (_e: React.ChangeEvent<HTMLInputElement>) => {
         void Swal.fire('สำเร็จ', 'นำเข้าข้อมูลจาก Excel เรียบร้อยแล้ว (Mock)', 'success');
     };
 
@@ -160,7 +173,25 @@ const ReturnExchangePage = () => {
                     onNew={handleNewTransaction}
                     onInquiry={() => void Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
                     onLookupBranch={() => void Swal.fire('Lookup', 'ค้นหาสาขา (Mock)', 'info')}
-                    onLookupStaff={() => void Swal.fire('Lookup', 'ค้นหาพนักงาน (Mock)', 'info')}
+                    onLookupStaff={() =>
+                        openLookup(
+                            'เลือกพนักงานเบิก',
+                            [
+                                { key: 'username',    label: 'Username' },
+                                { key: 'first_name',  label: 'ชื่อ' },
+                                { key: 'last_name',   label: 'นามสกุล' },
+                                { key: 'branch_name', label: 'สาขา' },
+                            ],
+                            systemUsers.filter(u => u.is_active !== false) as unknown as Record<string, unknown>[],
+                            item => {
+                                setForm((f: typeof INITIAL_FORM) => ({
+                                    ...f,
+                                    requisitionStaff: String(item.username),
+                                }));
+                                setLookup(l => ({ ...l, open: false }));
+                            }
+                        )
+                    }
                     onLookupCustomer={() => {
                         setForm({ ...form, customerId: 'CUST-001', customerName: 'นายมั่งมี ศรีสุข' });
                     }}
@@ -192,6 +223,16 @@ const ReturnExchangePage = () => {
                     }
                     setShowItemModal(false);
                 }}
+            />
+
+            <LookupModal
+                open={lookup.open}
+                title={lookup.title}
+                columns={lookup.columns}
+                data={lookup.data}
+                onSelect={lookup.onSelect}
+                onClose={() => setLookup(l => ({ ...l, open: false }))}
+                selectOnRowClick
             />
         </>
     );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbFolder, TbArrowBackUp } from 'react-icons/tb';
+import { TbArrowBackUp } from 'react-icons/tb';
 import { SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 import { ServiceReturnFormType } from '../constants';
@@ -42,11 +42,11 @@ const ServiceReturnForm: React.FC<ServiceReturnFormProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                <FormRow label="สาขาที่คืน" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
+                <FormRow label="สาขาที่คืน" onBtnClick={onLookupBranch} required>
                     <InputNew hasBtn value={form.branch} readOnly placeholder="เลือกสาขาที่คืน..." />
                 </FormRow>
 
-                <FormRow label="พนักงานเบิก" btnIcon={TbFolder} onBtnClick={onLookupStaff} required>
+                <FormRow label="พนักงานเบิก" onBtnClick={onLookupStaff} required>
                     <InputNew hasBtn value={form.employee} readOnly placeholder="เลือกพนักงาน..." />
                 </FormRow>
 
@@ -74,15 +74,15 @@ const ServiceReturnForm: React.FC<ServiceReturnFormProps> = ({
                     <DatePicker value={form.date} onChange={val => patch({ date: val })} />
                 </FormRow>
 
-                <FormRow label="อ้างถึงใบเบิก" btnIcon={TbFolder} onBtnClick={onLookupRefReq}>
+                <FormRow label="อ้างถึงใบเบิก" onBtnClick={onLookupRefReq}>
                     <InputNew hasBtn value={form.refRequisitionNo} placeholder="ระบุเลขที่ใบเบิก..." onChange={e => patch({ refRequisitionNo: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="เลขที่ใบคืน" btnIcon={TbFolder} onBtnClick={onLookupReturnNo}>
+                <FormRow label="เลขที่ใบคืน" onBtnClick={onLookupReturnNo}>
                     <InputNew hasBtn value={form.returnNo} placeholder="ระบุเลขที่ใบคืน..." onChange={e => patch({ returnNo: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="เลขที่ Job" btnIcon={TbFolder} onBtnClick={onLookupJob}>
+                <FormRow label="เลขที่ Job" onBtnClick={onLookupJob}>
                     <InputNew hasBtn value={form.jobNo} placeholder="เลือก Job..." onChange={e => patch({ jobNo: e.target.value })} />
                 </FormRow>
 

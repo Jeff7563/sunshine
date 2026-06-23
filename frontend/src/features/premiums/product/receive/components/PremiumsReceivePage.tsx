@@ -8,7 +8,7 @@
  * 4. จัดการรายการสินค้าย่อย (Receive Items) พร้อมคำนวณยอดรวมจำนวนและมูลค่าอัตโนมัติ
  * 5. ฟังก์ชันสอบถามประวัติการรับเข้า (Inquiry) และการพิมพ์ใบสำคัญรับสินค้า
  */
-import { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus, TbSearch } from 'react-icons/tb';
@@ -43,7 +43,7 @@ import {
 
 // Region API Hooks
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
-import { useEmployee } from '@/features/parameters/setup-organization/employees';
+import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVendorCompany } from '@/regionAPI';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
@@ -57,7 +57,8 @@ const PremiumsReceivePage = () => {
 
     // API Data
     const { items: apiBranches } = useSetupBranch();
-    const { data: apiEmployees } = useEmployee();
+    const { data: apiEmployees, fetchUsers: fetchSystemUsers } = useSystemUsers();
+    useEffect(() => { void fetchSystemUsers(); }, [fetchSystemUsers]);
     const { data: apiVendors } = useVendorCompany();
     const { items: apiWarehouses } = useSetupWarehouse();
     const { activeDocumentCodes: taxPrefixes } = useNumberSetup(); // Defaults to 'tax' tab
@@ -131,12 +132,11 @@ const PremiumsReceivePage = () => {
         (b.province_name || '').toLowerCase().includes(branchSearch.toLowerCase())
     );
 
-    const filteredEmployees = (apiEmployees || []).filter((emp: any) =>
-        (emp.employee_code || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.first_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.last_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.employee_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
+    const filteredEmployees = (apiEmployees || []).filter((u: any) =>
+        (u.username || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (u.first_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (u.last_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (u.branch_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
     );
 
 
@@ -571,7 +571,8 @@ const PremiumsReceivePage = () => {
                 setSearch={setEmployeeSearch}
                 employees={filteredEmployees}
                 onSelect={(emp: any) => {
-                    setForm({ ...form, employee: emp.employee_code });
+                    const fullName = [emp.first_name, emp.last_name].filter(Boolean).join(' ') || emp.username;
+                    setForm({ ...form, employee: fullName });
                     setShowEmployeeModal(false);
                 }}
             />

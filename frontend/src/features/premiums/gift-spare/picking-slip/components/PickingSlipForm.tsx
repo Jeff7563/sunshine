@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { TbFolder, TbClipboardList, TbInfoCircle } from 'react-icons/tb';
+import { TbClipboardList, TbInfoCircle } from 'react-icons/tb';
 import { SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 import InputField from '@/components/forms/InputField';
@@ -49,15 +49,15 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                <FormRow label="สาขาที่เบิก" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
+                <FormRow label="สาขาที่เบิก" onBtnClick={onLookupBranch} required>
                     <InputNew hasBtn value={form.branch} readOnly placeholder="เลือกสาขาที่เบิก..." />
                 </FormRow>
 
-                <FormRow label="พนักงานเบิก" btnIcon={TbFolder} onBtnClick={onLookupStaff} required>
+                <FormRow label="พนักงานเบิก" onBtnClick={onLookupStaff} required>
                     <InputNew hasBtn value={form.employee} readOnly placeholder="เลือกพนักงาน..." />
                 </FormRow>
 
-                <FormRow label="รหัสลูกค้า" btnIcon={TbFolder} onBtnClick={onLookupCustomer} required>
+                <FormRow label="รหัสลูกค้า" onBtnClick={onLookupCustomer} required>
                     <InputNew hasBtn value={form.customerCode} placeholder="ระบุรหัสลูกค้า..." onChange={e => patch({ customerCode: e.target.value })} />
                 </FormRow>
 
@@ -85,15 +85,15 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
                     <DatePicker value={form.date} onChange={val => patch({ date: val })} />
                 </FormRow>
 
-                <FormRow label="อ้างใบขอเบิก" btnIcon={TbFolder} onBtnClick={onLookupRefReq}>
+                <FormRow label="อ้างใบขอเบิก" onBtnClick={onLookupRefReq}>
                     <InputNew hasBtn value={form.refRequisitionNo} placeholder="ระบุเลขที่อ้างอิง..." onChange={e => patch({ refRequisitionNo: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="เลขที่ใบเบิก" btnIcon={TbFolder} onBtnClick={onLookupReq}>
+                <FormRow label="เลขที่ใบเบิก" onBtnClick={onLookupReq}>
                     <InputNew hasBtn value={form.requisitionNo} placeholder="เลขที่ใบเบิก..." onChange={e => patch({ requisitionNo: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="เบิกเข้า Job" btnIcon={TbFolder} onBtnClick={onLookupJob}>
+                <FormRow label="เบิกเข้า Job" onBtnClick={onLookupJob}>
                     <InputNew hasBtn value={form.jobNo} placeholder="เลือก Job..." onChange={e => patch({ jobNo: e.target.value })} />
                 </FormRow>
 
