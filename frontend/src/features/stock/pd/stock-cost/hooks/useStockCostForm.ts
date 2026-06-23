@@ -6,7 +6,6 @@ import { useSetupBranch } from '../../../../parameters/setup-organization/branch
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '@/features/stock/pd/stock-receive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
@@ -38,7 +37,7 @@ export const useStockCostForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStockReceive();
-  const { items: employees } = useEmployee();
+  // const { items: employees } = useEmployee();
   const { data: vendorCompanies } = useVendorCompany();
   const { account } = useAuth();
   
@@ -228,7 +227,7 @@ export const useStockCostForm = () => {
       headerTitle: 'บันทึกข้อมูลเอกสารต้นทุนมอเตอร์ไซค์',
     });
 
-    if (!confirmResult.isConfirmed) return;
+    // if (!confirmResult.isConfirmed) return;
 
     const vehicleFormList: CostVehicleFormData[] = activeVehicles.map(v => ({
       chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
@@ -245,8 +244,8 @@ export const useStockCostForm = () => {
       total_amount_inc_tax: totalAmountIncTaxValue,
     };
 
-    if (editingId) await updateItem(editingId, finalData, vehicleFormList);
-    else await addItem(finalData, vehicleFormList);
+    // if (editingId) await updateItem(editingId, finalData, vehicleFormList);
+    // else await addItem(finalData, vehicleFormList);
 
     resetForm();
     setIsFormOpen(false);
@@ -277,7 +276,7 @@ export const useStockCostForm = () => {
   const availableReceiveItems = receiveItems.filter(r => {
     return !items.some(cost => cost.receive_ref_no === r.receive_id && cost.status !== 'cancelled');
   });
-  const uiEmployees = employees || [];
+  // const uiEmployees = employees || [];
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => {
     if ((v as any)._isSelected === false) return sum;
     return sum + (Number(v.cost_price || 0) * Number(v.quantity || 1));
@@ -294,19 +293,9 @@ export const useStockCostForm = () => {
     return d.toISOString().split('T')[0];
   })();
 
-  // Update formData when totals or dueDate changes
-  useEffect(() => {
-    setFormData(prev => ({
-      ...prev,
-      amount_before_tax: amountBeforeTaxValue,
-      vat_amount: vatAmountValue,
-      total_amount_inc_tax: totalAmountIncTaxValue,
-      due_date: dueDate
-    }));
-  }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
   return {
-    items, filteredItems, branches, receiveItems: availableReceiveItems, creditorOptions, uiEmployees,
+    items, filteredItems, branches, receiveItems: availableReceiveItems, creditorOptions,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedCostId, setSelectedCostId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,

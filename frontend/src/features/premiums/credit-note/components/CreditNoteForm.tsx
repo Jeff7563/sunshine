@@ -8,7 +8,7 @@ import DatePicker from '@/components/forms/DatePicker';
 import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks';
+// import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks';
 
 interface CreditNoteFormProps {
     form: any;
@@ -24,7 +24,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
     const [branchModalOpen, setBranchModalOpen] = useState(false);
 
     // Employee lookup
-    const { data: employees, loading: employeeLoading } = useEmployee();
+    // const { data: employees, loading: employeeLoading } = useEmployee();
     const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
 
     return (
@@ -51,7 +51,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
             <FormRow layout="vertical" label="วันที่ Invoice">
                 <DatePicker value={form.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
             </FormRow>
-            <FormRow layout="vertical" label="รหัสพนักงาน" required>
+            {/* <FormRow layout="vertical" label="รหัสพนักงาน" required>
                 <InputNew
                     hasBtn
                     readOnly
@@ -61,7 +61,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
                     placeholder={employeeLoading ? 'กำลังโหลด...' : 'เลือกพนักงาน...'}
                     onBtnClick={() => setEmployeeModalOpen(true)}
                 />
-            </FormRow>
+            </FormRow> */}
             <FormRow layout="vertical" label="เลขที่ JOB">
                 <InputNew 
                     hasBtn 
@@ -157,7 +157,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
         />
 
         {/* Employee Lookup Modal */}
-        <LookupModal
+        {/* <LookupModal
             open={employeeModalOpen}
             title="เลือกพนักงาน"
             columns={[
@@ -175,7 +175,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
                 setEmployeeModalOpen(false);
             }}
             onClose={() => setEmployeeModalOpen(false)}
-        />
+        /> */}
         </>
     );
 };

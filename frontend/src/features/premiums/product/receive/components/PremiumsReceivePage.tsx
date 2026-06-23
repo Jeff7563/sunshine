@@ -42,7 +42,7 @@ import {
 
 // Region API Hooks
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
-import { useEmployee } from '@/features/parameters/setup-organization/employees';
+// import { useEmployee } from '@/features/parameters/setup-organization/employees';
 import { useVendorCompany } from '@/regionAPI';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
@@ -56,7 +56,7 @@ const PremiumsReceivePage = () => {
 
     // API Data
     const { items: apiBranches } = useSetupBranch();
-    const { data: apiEmployees } = useEmployee();
+    // const { data: apiEmployees } = useEmployee();
     const { data: apiVendors } = useVendorCompany();
     const { items: apiWarehouses } = useSetupWarehouse();
     const { activeDocumentCodes: taxPrefixes } = useNumberSetup(); // Defaults to 'tax' tab
@@ -126,13 +126,13 @@ const PremiumsReceivePage = () => {
         (b.province_name || '').toLowerCase().includes(branchSearch.toLowerCase())
     );
 
-    const filteredEmployees = (apiEmployees || []).filter((emp: any) =>
-        (emp.employee_code || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.first_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.last_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (emp.employee_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
-    );
+    // const filteredEmployees = (apiEmployees || []).filter((emp: any) =>
+    //     (emp.employee_code || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+    //     (emp.first_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+    //     (emp.last_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+    //     (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
+    //     (emp.employee_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
+    // );
 
 
 

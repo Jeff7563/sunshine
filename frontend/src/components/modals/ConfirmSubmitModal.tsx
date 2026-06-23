@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck } from 'react-icons/tb';
 import { FIELD_TRANSLATIONS } from '@/constants/translations';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export interface ConfirmSubmitModalProps {
   isOpen: boolean;
@@ -20,6 +21,27 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
   title = "ยืนยันข้อมูลก่อนบันทึก",
   description = "กรุณาตรวจสอบความถูกต้องของข้อมูลทั้งหมดก่อนทำการบันทึก",
 }) => {
+  const { account } = useAuth();
+
+  const companyDisplayName = useMemo(() => {
+    const companyFromAccount = account?.companies?.find(
+      (c) => c.company_id === account?.company_id
+    )?.company_name;
+
+    const branchName = account?.branch_name;
+
+    if (companyFromAccount && branchName) return `${companyFromAccount} • ${branchName}`;
+    if (companyFromAccount) return companyFromAccount;
+    if (branchName) return branchName;
+
+    if (typeof window !== 'undefined') {
+      const storedCompanyName = localStorage.getItem('browserTitle');
+      if (storedCompanyName) return storedCompanyName;
+    }
+
+    return null;
+  }, [account]);
+
   if (!isOpen) return null;
 
   return createPortal(
@@ -48,6 +70,13 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
         </div>
         
         <div className="p-6 overflow-y-auto flex-1 bg-slate-50/50">
+          <div className="mb-3 rounded-xl border border-primary-100 bg-primary-50 px-4 py-3 text-sm text-primary-800 shadow-sm">
+            <p className="font-semibold text-primary-900">คุณกำลังจะบันทึกข้อมูลไปที่</p>
+            <p className="text-base font-bold text-primary-900">
+              {companyDisplayName || 'ไม่พบข้อมูลบริษัท/สาขา'}
+            </p>
+          </div>
+
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
             <div className="grid grid-cols-1 divide-y divide-gray-100">
               {Object.entries(data || {}).map(([key, value]) => (
@@ -57,9 +86,9 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
                   </div>
                   <div className="col-span-2 text-sm text-gray-800 break-all font-mono bg-slate-50 p-2 rounded-lg border border-gray-100">
                     {value === null || value === undefined ? (
-                      <span className="text-gray-400 italic">null</span>
+                      <span className="text-gray-400 italic">-</span>
                     ) : value === '' ? (
-                      <span className="text-gray-400 italic">empty</span>
+                      <span className="text-gray-400 italic">-</span>
                     ) : typeof value === 'boolean' ? (
                       value ? (
                         <span className="text-green-700 bg-green-100 border border-green-200 px-2 py-0.5 rounded-md font-bold text-xs">TRUE</span>

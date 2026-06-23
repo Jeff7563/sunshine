@@ -46,7 +46,6 @@ import CustomerSearchModal from './components/sales/CustomerSearchModal';
 import InquiryModal from './components/sales/InquiryModal';
 import SalesHistory from './components/sales/SalesHistory';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
-import { useEmployee } from '@/features/parameters/setup-organization/employees';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
 import { BranchModal, StaffModal, POModal } from './components/sales/BranchStaffPOModals';
 
@@ -85,7 +84,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     
     // API Data Hooks
     const { items: warehouses } = useSetupWarehouse();
-    const { data: employees } = useEmployee();
+    // const { data: employees } = useEmployee();
     const { activeDocumentCodes: setupDocumentCodes } = useNumberSetup();
 
     // Modal States
@@ -110,12 +109,12 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
             original: w
         })), [warehouses]);
 
-    const staffOptions = useMemo(() => 
-        (employees || []).map(emp => ({
-            code: emp.employee_code,
-            name: `${emp.first_name} ${emp.last_name}`,
-            original: emp
-        })), [employees]);
+    // const staffOptions = useMemo(() => 
+    //     (employees || []).map(emp => ({
+    //         code: emp.employee_code,
+    //         name: `${emp.first_name} ${emp.last_name}`,
+    //         original: emp
+    //     })), [employees]);
 
     // Map Setup Document Codes to PO Modal format
     const poOptions = useMemo(() => 
@@ -377,14 +376,14 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 onSelect={(b) => setHeaderForm({ ...headerForm, branch: b.code })}
             />
 
-            <StaffModal
+            {/* <StaffModal
                 isOpen={isStaffModalOpen}
                 onClose={() => setIsStaffModalOpen(false)}
                 searchQuery={staffSearchQuery}
                 setSearchQuery={setStaffSearchQuery}
                 staffs={staffOptions}
                 onSelect={(s) => setHeaderForm({ ...headerForm, salesPerson: s.code })}
-            />
+            /> */}
 
             <POModal
                 isOpen={isPOModalOpen}

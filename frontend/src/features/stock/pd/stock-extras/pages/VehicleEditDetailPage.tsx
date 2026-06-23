@@ -21,7 +21,7 @@ import {
 } from '@/components';
 import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+// import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
@@ -72,7 +72,7 @@ const VehicleEditDetailPage = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useSetupProduct();
-  const { data: employees } = useEmployee();
+  // const { data: employees } = useEmployee();
   const auth = useAuth();
   const account = auth?.account;
   let userName = 'แอดมินระบบ';
@@ -145,7 +145,7 @@ const VehicleEditDetailPage = () => {
       });
       setOriginalData(null);
     },
-    backUrl: -1
+    // backUrl: -1
   });
 
   const handleSubmit = useCallback(() => {
@@ -265,14 +265,14 @@ const VehicleEditDetailPage = () => {
   }
 
   let receiverDisplay = '';
-  if (formData.receiver_code) {
-    const emp = employees?.find(e => e.employee_code === formData.receiver_code);
-    if (emp) {
-      receiverDisplay = `${formData.receiver_code} - ${emp.first_name} ${emp.last_name}`;
-    } else {
-      receiverDisplay = formData.receiver_code;
-    }
-  }
+  // if (formData.receiver_code) {
+  //   const emp = employees?.find(e => e.employee_code === formData.receiver_code);
+  //   if (emp) {
+  //     receiverDisplay = `${formData.receiver_code} - ${emp.first_name} ${emp.last_name}`;
+  //   } else {
+  //     receiverDisplay = formData.receiver_code;
+  //   }
+  // }
 
   return (
     <StepFormLayout
@@ -510,7 +510,7 @@ const VehicleEditDetailPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
-          isLoading={isVehiclesLoading}
+          // isLoading={isVehiclesLoading}
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
           columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
@@ -568,7 +568,7 @@ const VehicleEditDetailPage = () => {
           onClose={() => setModal('type', false)} 
         />
         <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
-        <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+        {/* <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} /> */}
 
         <ContractPreviewModal 
           open={modals.contract} 

@@ -17,7 +17,7 @@ import RepairPartsTable from '../components/RepairPartsTable';
 
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+// import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { BodyText } from '@/components/data-display/Typography';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -57,7 +57,7 @@ const StockRepairPage = () => {
   const { items: branches } = useSetupBranch();
   const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
   const { generateDocumentNumber } = useDocumentGenerator();
-  const { data: employees } = useEmployee();
+  // const { data: employees } = useEmployee();
 
   // Handle vehicle master error
   useEffect(() => {
@@ -124,9 +124,9 @@ const StockRepairPage = () => {
       resetForm();
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
       const defaultBranch = branches.find(b => b.id === defaultBranchId);
-      const branchCode = defaultBranch?.branch_code || account?.branch_code || 'B01';
-      const newJobNo = generateDocumentNumber('JOB', branchCode);
-      setFormData({ ...emptyForm, job_no: newJobNo, branch_id: defaultBranchId || 0 });
+      // const branchCode = defaultBranch?.branch_code || account?.branch_code || 'B01';
+      // const newJobNo = generateDocumentNumber('JOB', branchCode);
+      // setFormData({ ...emptyForm, job_no: newJobNo, branch_id: defaultBranchId || 0 });
       setViewMode('repair_form'); setActiveTab('info');
     };
 
@@ -134,7 +134,7 @@ const StockRepairPage = () => {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
         if (r.isConfirmed) {
           resetForm();
-          setViewMode('dashboard');
+          // setViewMode('dashboard');
         }
       });
       return;
@@ -213,7 +213,7 @@ const StockRepairPage = () => {
         branchName,
       });
 
-      if (!confirmResult.isConfirmed) return;
+      // if (!confirmResult.isConfirmed) return;
 
       Alert.loading('กำลังบันทึกข้อมูล...');
       const cleanedLines = activeLines
@@ -229,13 +229,13 @@ const StockRepairPage = () => {
       if (formData.chassis_no) {
         await upsertVehicle({
           chassis_no: formData.chassis_no,
-          contract_no: formData.contract_no,
+          // contract_no: formData.contract_no,
           license_plate: formData.license_plate,
           brand_name: formData.brand,
           model_name: formData.model_desc,
           color_name: formData.color,
           // If it has a contract, it's 'Reserved' (จองแล้ว)
-          stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
+          // stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
         } as any);
       }
 
