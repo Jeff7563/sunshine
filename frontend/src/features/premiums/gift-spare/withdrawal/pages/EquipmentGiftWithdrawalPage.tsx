@@ -1,1 +1,4 @@
-/**\n * หน้าเบิกอุปกรณ์และของแถม\n */\nexport { default } from '../PremiumsWithdrawalPage';
+/**
+ * หน้าเบิกอุปกรณ์และของแถม
+ */
+export { default } from '../PremiumsWithdrawalPage';
