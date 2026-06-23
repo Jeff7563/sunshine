@@ -22,11 +22,13 @@ export const useStockReceive = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { upsertVehicle, bulkUpsertVehicles, deleteVehicle } = useVehicleMaster(); // ๐€ เนเธเนเธฃเธฐเธเธเธเธฑเธเธ—เธถเธเนเธฅเธฐเธฅเธเธเนเธญเธกเธนเธฅเธฃเธ–เนเธ Master
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'เนเธญเธ”เธกเธดเธเธฃเธฐเธเธ';
+  const { upsertVehicle, bulkUpsertVehicles, deleteVehicle } = useVehicleMaster(); // ๐Ÿš€ เนƒเธŠเน‰เธฃเธฐเธšเธšเธšเธฑเธ™เธ—เธถเธ เน เธฅเธฐเธฅเธšเธ‚เน‰เธญเธกเธนเธฅเธฃเธ–เนƒเธ™ Master
+  const empId = account?.acc_user || account?.acc_id || '';
+  const fullName = account?.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account?.display_name || account?.acc_user || 'User');
+  const userName = account ? `[${empId}] ${fullName}` : 'แอดมินระบบ';
 
   /**
-   * ๐“ก Fetch Items (Simulated Server-side Pagination & Filtering)
+   * ๐Ÿ“ก Fetch Items (Simulated Server-side Pagination & Filtering)
    */
   const fetchItems = useCallback(async (status?: string, page = 1, limit = 10) => {
     setLoading(true);
@@ -42,6 +44,8 @@ export const useStockReceive = () => {
 
       const startIndex = (page - 1) * limit;
       const paginatedData = filtered.slice(startIndex, startIndex + limit);
+
+      setItems(filtered);
 
       setPagination({
         data: paginatedData,

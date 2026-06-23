@@ -13,7 +13,7 @@
 import React from 'react';
 import { IconType } from 'react-icons';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'outline' | 'danger' | 'danger-solid' | 'success';
+export type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'outline' | 'danger' | 'danger-solid' | 'dark-danger' | 'success';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -57,6 +57,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       danger:
         'border border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-gray-500 focus:ring-red-200',
       'danger-solid': 'bg-red-500 hover:bg-gray-950 text-white shadow-sm focus:ring-red-500',
+      'dark-danger': 'bg-gray-950 hover:bg-red-600 text-white shadow-sm focus:ring-red-600',
     };
 
     // ─── Size Classes ────────────────────────────────────────────────────────

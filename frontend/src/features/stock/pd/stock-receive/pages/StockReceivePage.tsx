@@ -5,7 +5,7 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
 import { ModalFrame } from '@/components/ui/Modal';
 
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbPlus, TbDeviceFloppy, TbFileImport, TbPrinter, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbPlus, TbDeviceFloppy, TbFileImport, TbPrinter, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { Button } from '@/components';
 import { formatDate } from '@/utils/format';
@@ -15,16 +15,20 @@ import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import { useVendorCompany } from "@/regionAPI";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
 import { ReceiveVehicleItem, StockReceiveItem, ReceiveVehicleFormData } from '../types';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { usePresence, useGlobalPresence } from '@/hooks/usePresence';
+import InquiryButton from '@/components/forms/InquiryButton';
 
 const StockReceivePage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [filterInvoice, setFilterInvoice] = useState<string>('all');
+  
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
@@ -41,6 +45,39 @@ const StockReceivePage = () => {
     userName, fetchItems, setIsFormOpen,
     isTransactionActive, setIsTransactionActive
   } = useStockReceiveForm();
+
+  const { account } = useAuth();
+
+  // Connect to Global Presence Channel
+  const { users: activeUsers, setMyStatus, myId } = usePresence(
+    userName || 'พนักงาน',
+    formData?.receive_id || 'stock-receive-new',
+    account?.branch_name || 'Sunshine',
+    account?.department || 'ไม่ระบุแผนก'
+  );
+
+  // Sync myStatus with isTransactionActive (Hard Lock Mode)
+  useEffect(() => {
+    setMyStatus(isTransactionActive ? 'editing' : 'viewing');
+  }, [isTransactionActive, setMyStatus]);
+
+  const globalActive = useGlobalPresence();
+
+  // Check if someone else is currently editing THIS exact record
+  const isLockedByOthers = formData?.receive_id 
+    ? activeUsers.some(u => u.id !== myId && u.status === 'editing')
+    : false;
+
+  // Alert and optionally block if user tries to edit while locked
+  useEffect(() => {
+    if (isLockedByOthers && isTransactionActive) {
+      Alert.warning('ไม่สามารถเข้าถึงได้', 'มีผู้ใช้งานคนอื่นกำลังใช้งานรายการนี้อยู่ กรุณารอสักครู่');
+      // Kick user out completely
+      resetForm();
+      setIsTransactionActive(false);
+      setActiveTab('receive');
+    }
+  }, [isLockedByOthers, isTransactionActive, setIsTransactionActive, resetForm, setActiveTab]);
 
   // On mount, check if there is an editItem in state
   useEffect(() => {
@@ -172,7 +209,23 @@ const StockReceivePage = () => {
     } catch { return dateStr; }
   };
 
+  const inquiryColumns = [
+    { key: 'receive_id', label: 'เลขที่รับ', width: '25%' },
+    { key: 'receive_date', label: 'วันที่รับ', width: '20%' },
+    { key: 'creditor_name', label: 'ผู้จำหน่าย/สาขา', width: '35%' },
+    { key: 'status', label: 'สถานะ', width: '20%' },
+  ];
 
+  const handleSelectInquiry = (row: StockReceiveItem & { _originalStatus?: string }) => {
+    const finalRow = { ...row };
+    if (finalRow._originalStatus) {
+      finalRow.status = finalRow._originalStatus as any;
+      delete finalRow._originalStatus;
+    }
+    originalHandleEdit(finalRow);
+    setIsTransactionActive(true);
+    setActiveTab('receive');
+  };
 
   const stepItems = [
     {
@@ -270,12 +323,44 @@ const StockReceivePage = () => {
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}
           onSave={formData.status === 'pending' ? handleSave : undefined}
+          onNew={() => handleNew(true)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.receive_id || '--'}
           docLabel="Receive ID"
           saveLabel="บันทึกข้อมูล"
-          leftActions={null}
+          newLabel="เพิ่มรายการใหม่"
+          leftActions={
+            <InquiryButton
+              title="ค้นหาเอกสารรับรถ"
+              columns={inquiryColumns}
+              data={(allItems || []).map(item => {
+                const activeUsersOnItem = globalActive[item.receive_id] || [];
+                const editingUser = activeUsersOnItem.find(u => u.status === 'editing');
+                
+                let displayStatus = item.status === 'pending' ? 'รอดำเนินการ' :
+                                    item.status === 'received' ? 'รับเข้าสต็อกแล้ว' :
+                                    item.status === 'cancelled' ? 'ยกเลิก' : item.status;
+                                    
+                if (editingUser) {
+                  displayStatus = `กำลังแก้ไขโดย [${editingUser.name}]`;
+                }
+
+                return {
+                  ...item,
+                  _originalStatus: item.status,
+                  status: displayStatus
+                };
+              })}
+              onSelect={handleSelectInquiry}
+              lazy={false}
+              customTrigger={(onClick) => (
+                <Button variant="outline" onClick={onClick} icon={TbSearch}>สอบถาม</Button>
+              )}
+            />
+          }
+          onCancel={handleGoBack}
+          activeUsers={activeUsers}
         />
       }
       steps={stepItems}
