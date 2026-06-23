@@ -29,6 +29,8 @@ const NationalityPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CtmNationalityUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filteredItems = useMemo(
     () =>
@@ -39,6 +41,16 @@ const NationalityPage = () => {
       }),
     [items, searchTerm],
   );
+
+  // Reset to page 1 whenever the search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const pagedItems = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredItems.slice(start, start + pageSize);
+  }, [filteredItems, currentPage, pageSize]);
 
   useEffect(() => {
     setItems(data);
@@ -234,7 +246,7 @@ const NationalityPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={pagedItems}
         loading={loading}
         error={error}
         headerActions={
@@ -249,6 +261,16 @@ const NationalityPage = () => {
             )}
           </>
         }
+        pagination={{
+          currentPage,
+          totalItems: filteredItems.length,
+          pageSize,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          },
+        }}
       />
     </div>
   );
