@@ -27,8 +27,7 @@ import { CompanySetupPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from '@/features/menu';
-import DepartmentSetup from '@/features/parameters/setup-organization/departments/pages/department';
-import EmployeePage from '@/features/parameters/setup-organization/employees/pages/EmployeePage';
+
 import CompanyLicensePage from '@/features/parameters/setup-organization/company-license';
 
 import {
@@ -325,8 +324,7 @@ const AppRoutes = () => {
 
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
-          <Route path="setup-organization/departments" element={<DepartmentSetup />} />
-          <Route path="setup-organization/employees" element={<EmployeePage />} />
+
           <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
