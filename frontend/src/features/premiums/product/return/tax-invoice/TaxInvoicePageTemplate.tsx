@@ -10,7 +10,8 @@ import { TbFileText, TbPlus, TbDownload, TbFileInvoice } from 'react-icons/tb';
 import {
     SectionTitle, BodyText, PageTitle
 } from '@/features/premiums/components';
-import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 import TaxInvoiceList from './components/TaxInvoiceList';
 import {
     TaxInvoiceForm,

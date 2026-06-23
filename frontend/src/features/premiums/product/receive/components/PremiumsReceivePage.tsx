@@ -12,10 +12,11 @@ import { useState, useCallback } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus, TbSearch } from 'react-icons/tb';
-import { PageTitle, StickyFormHeader, StepFormLayout } from '@/components';
+import { PageTitle, StepFormLayout } from '@/components';
+import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePresence } from '../hooks/usePresence';
-import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
+import ActiveUserPresence from '@/features/premiums/ActiveUserPresence';
 
 // Sub-components
 import ReceiveList from './ReceiveList';
@@ -76,6 +77,10 @@ const PremiumsReceivePage = () => {
 
     const [showProductManagementModal, setShowProductManagementModal] = useState(false);
     const [showVendorSetupModal, setShowVendorSetupModal] = useState(false);
+    const [showPOModal, setShowPOModal] = useState(false);
+    const [showBranchModal, setShowBranchModal] = useState(false);
+    const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+    const [showItemModal, setShowItemModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');

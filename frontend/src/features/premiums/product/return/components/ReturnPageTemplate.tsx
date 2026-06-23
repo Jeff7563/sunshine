@@ -14,7 +14,8 @@ import {
     PageTitle,
     type LookupColumn 
 } from '@/features/premiums/components';
-import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 
 // Sub-components
 import ReturnHistory from './ReturnHistory';

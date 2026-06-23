@@ -1,5 +1,8 @@
 import type { IconType } from 'react-icons';
 import { PageHeader } from '@/components/layout';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/hooks/usePresence';
+import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 interface BreadcrumbItem {
   label: string;
   active?: boolean;
@@ -23,10 +26,21 @@ export const PremiumsPageHeader = ({ icon, title, breadcrumbs, onBack, children 
       breadcrumbs={breadcrumbs}
       onBack={onBack}
     />
-    {children && (
-      <div className="flex items-center gap-3">
-        {children}
-      </div>
-    )}
+    <div className="flex items-center gap-3">
+      {/* Active presence for the current page */}
+      <PresenceSlot />
+      {children}
+    </div>
   </div>
 );
+
+function PresenceSlot() {
+  const { account } = useAuth();
+  const currentUser = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+  const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'premiums';
+  const { users } = usePresence(currentUser, pageKey);
+
+  if (!users || users.length === 0) return null;
+
+  return <ActiveUserPresence users={users} myId={account?.acc_id || ''} />;
+}

@@ -1,4 +1,7 @@
-/**\n * หน้าจัดการใบจัดสินค้า (Picking Slip) สำหรับเตรียมจัดส่ง\n */\n
+/**
+ * หน้าจัดการใบจัดสินค้า (Picking Slip) สำหรับเตรียมจัดส่ง
+ */
+
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { TbClipboardList, TbFileText, TbList } from 'react-icons/tb';
