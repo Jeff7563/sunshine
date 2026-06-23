@@ -11,11 +11,12 @@
 
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar, TbCreditCard, TbPrinter } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from './PageHeader';
 import { BodyText } from '../data-display/Typography';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import Button from '../forms/Button';
+import ActiveUserPresence from '../data-display/ActiveUserPresence';
 
 interface StickyFormHeaderProps {
   title: string;
@@ -41,6 +42,8 @@ interface StickyFormHeaderProps {
   topOffset?: string;
   sticky?: boolean;
   fullWidth?: boolean;
+  onCancel?: () => void;
+  activeUsers?: any[];
 }
 
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -67,18 +70,21 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   topOffset = 'top-[97px]',
   sticky = true,
   fullWidth = false,
+  onCancel,
+  activeUsers,
 }) => {
   const { account } = useAuth();
   const currentUserName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() : '-';
 
-  // Format today's date in Thai (e.g. 27 พ.ค. 2569)
-  const todayStr = new Date().toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' });
-
-  const recorderName = (propRecorderName === '-' || !propRecorderName) ? currentUserName || '-' : propRecorderName;
-  const recordDate = (propRecordDate === '-' || !propRecordDate) && isNew ? todayStr : propRecordDate || '-';
-
   return (
-    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-white/90 backdrop-blur-xl border border-zinc-200 shadow-sm ${fullWidth ? 'w-full px-6 rounded-none' : 'max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 rounded-2xl'} py-3.5 flex items-center justify-between gap-4 shrink-0 transition-all duration-300`}>
+    <div 
+      className={`
+        ${sticky ? `sticky ${topOffset}` : 'relative'} 
+        z-30 bg-white/90 backdrop-blur-xl border border-zinc-200 shadow-sm 
+        ${fullWidth ? 'w-full px-6 rounded-none' : 'max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 rounded-2xl'} 
+        py-3.5 flex items-center justify-between gap-4 shrink-0 transition-all duration-300
+      `}
+    >
 
       {/* ── Left: Back + Header + Meta ───────────────────────────────────────── */}
       <div className="flex items-center gap-4 min-w-0">
@@ -96,61 +102,23 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           <TbArrowLeft size={16} />
         </button>
 
-        {/* Divider */}
         <div className="h-5 w-px bg-gray-200 shrink-0" />
 
         {/* Page header (breadcrumbs removed as requested) */}
         <PageHeader icon={icon} title={title} />
-
-        {/* Meta: recorder + date + doc no (sizes swapped as requested) */}
-        <div className="hidden xl:flex items-center gap-5 ml-4 pl-4 border-l border-gray-100">
-          {/* Recorder */}
-          <div className="flex items-center gap-2">
-            <TbUserCircle size={18} className="text-gray-400 shrink-0" />
-            <div className="flex flex-col">
-              <BodyText as="span" className="text-xs font-medium text-gray-400 leading-tight">
-                ผู้บันทึก
-              </BodyText>
-              <BodyText as="span" className="text-sm font-medium text-gray-700 uppercase tracking-wide leading-none mt-1">
-                {recorderName}
-              </BodyText>
-            </div>
-          </div>
-
-          {/* Date */}
-          <div className="flex items-center gap-2">
-            <TbCalendar size={18} className="text-gray-400 shrink-0" />
-            <div className="flex flex-col">
-              <BodyText as="span" className="text-xs font-medium text-gray-400 leading-tight">
-                วันที่บันทึก
-              </BodyText>
-              <BodyText as="span" className="text-sm font-medium text-gray-700 uppercase tracking-wide leading-none mt-1">
-                {recordDate}
-              </BodyText>
-            </div>
-          </div>
-
-          {/* Doc No */}
-          {(docNo || docLabel) && (
-            <div className="hidden lg:flex flex-col">
-              <BodyText as="span" className="text-xs font-medium text-gray-400 leading-tight">
-                {docLabel}
-              </BodyText>
-              <BodyText as="span" className="text-sm font-medium text-primary-600 uppercase tracking-wide leading-none mt-1">
-                {docNo || '--'}
-              </BodyText>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* ── Right: Action Buttons ─────────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 shrink-0">
-        {/* Presence (show on md+) */}
-        <div className="hidden md:flex mr-2">
-          <ActiveUserPresence users={presenceUsers} myId={presenceMyId} />
-        </div>
-        {/* Inquiry button — Moved to Left */}
+      <div className="flex items-center gap-3 shrink-0">
+        
+        {/* Active Users Presence */}
+        {activeUsers && activeUsers.length > 0 && (
+          <div className="pr-4 mr-2 border-r border-gray-200">
+            <ActiveUserPresence users={activeUsers} myId={account?.acc_id || ''} />
+          </div>
+        )}
+
+        {/* Inquiry button */}
         {onInquiry && (
           <Button
             variant="outline"
@@ -163,6 +131,17 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
         {/* Left actions (custom, e.g. InquiryButton) */}
         {leftActions}
+
+        {/* Cancel button */}
+        {onCancel && (
+          <Button
+            variant="dark-danger"
+            onClick={onCancel}
+            icon={TbX}
+          >
+            ยกเลิก
+          </Button>
+        )}
 
         {/* Void / Close button */}
         {onVoid && !isNew && (

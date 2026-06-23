@@ -1,9 +1,11 @@
 /**
  * ActiveUserPresence — UI Component
  * แสดงรายชื่อผู้ใช้งานที่ active ในหน้านี้แบบ real-time
+ * 💡 คู่มือการนำไปใช้: โปรดอ่านที่ md/USE_PRESENCE_GUIDE.md
  */
 import React, { useState } from 'react';
-import type { PresenceUser, UserStatus } from '../hooks/usePresence';
+import type { PresenceUser, UserStatus } from '../../hooks/usePresence';
+import { BodyText } from './Typography';
 
 interface ActiveUserPresenceProps {
     users: PresenceUser[];
@@ -74,9 +76,9 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                 {/* Label */}
                 <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-[11px] font-semibold text-slate-500 group-hover:text-slate-700 transition-colors">
+                    <BodyText as="span" className="text-[11px] font-medium text-slate-500 group-hover:text-slate-700 transition-colors">
                         {allUsers.length} ออนไลน์
-                    </span>
+                    </BodyText>
                 </div>
             </button>
 
@@ -89,12 +91,12 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                         {/* Header */}
                         <div className="px-4 py-3 bg-slate-900 flex items-center justify-between">
                             <div>
-                                <p className="text-xs font-black text-white uppercase tracking-widest">ผู้ใช้งานในหน้านี้</p>
-                                <p className="text-[10px] text-slate-400 mt-0.5">อัปเดตแบบ real-time</p>
+                                <BodyText as="span" className="text-xs font-medium text-white uppercase tracking-widest block">ผู้ใช้งานในหน้านี้</BodyText>
+                                <BodyText as="span" className="text-[10px] text-slate-400 mt-0.5 block">อัปเดตแบบ real-time</BodyText>
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                                <span className="text-[11px] font-bold text-green-400">{allUsers.length} online</span>
+                                <BodyText as="span" className="text-[11px] font-medium text-green-400">{allUsers.length} online</BodyText>
                             </div>
                         </div>
 
@@ -122,19 +124,24 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                                         {/* Info */}
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-1.5">
-                                                <p className="text-sm font-bold text-slate-800 truncate">{u.name}</p>
+                                                <BodyText as="span" className="text-sm font-medium text-slate-800 truncate">{u.name}</BodyText>
                                                 {isMe && (
-                                                    <span className="text-[9px] font-black text-primary-500 bg-primary-50 px-1.5 py-0.5 rounded-full uppercase tracking-widest shrink-0">
+                                                    <span className="text-[9px] font-medium text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded-full uppercase tracking-widest shrink-0">
                                                         คุณ
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="flex items-center gap-1.5 mt-0.5">
+                                            {(u.companyName || u.departmentName) && (
+                                                <BodyText as="p" className="text-[10px] text-slate-400 truncate mt-0.5">
+                                                    {[u.departmentName, u.companyName].filter(Boolean).join(' • ')}
+                                                </BodyText>
+                                            )}
+                                            <div className="flex items-center gap-1.5 mt-1">
                                                 <span
                                                     className="w-1.5 h-1.5 rounded-full shrink-0"
                                                     style={{ backgroundColor: cfg.color }}
                                                 />
-                                                <p className="text-[11px] text-slate-500 truncate">{cfg.label}</p>
+                                                <BodyText as="span" className="text-[11px] text-slate-500 truncate">{cfg.label}</BodyText>
                                             </div>
                                         </div>
 
@@ -149,9 +156,9 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
 
                         {/* Footer */}
                         <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100">
-                            <p className="text-[10px] text-slate-400 text-center">
-                                ข้อมูลอัปเดตทุก 4 วินาที ผ่าน BroadcastChannel
-                            </p>
+                            <BodyText as="p" className="text-[10px] text-slate-400 text-center font-medium">
+                                ข้อมูลอัปเดตทุก 4 วินาที
+                            </BodyText>
                         </div>
                     </div>
                 </>

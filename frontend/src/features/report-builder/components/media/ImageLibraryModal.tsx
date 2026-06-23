@@ -1,4 +1,4 @@
-﻿import { useRef } from 'react';
+import { useRef } from 'react';
 import { activeButtonStyle, buttonStyle } from '../../pages/builderStyles';
 
 interface ImageLibraryItem {
@@ -68,7 +68,7 @@ const ImageLibraryModal = ({
         onClick={(event) => event.stopPropagation()}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid #d4dbe6' }}>
-          <strong style={{ fontSize: 14, color: '#1f2a37' }}>เธเธฅเธฑเธเธ เธฒเธ</strong>
+          <strong style={{ fontSize: 14, color: '#1f2a37' }}>คลังภาพ</strong>
           <div style={{ display: 'flex', gap: 6 }}>
             <button style={buttonStyle} onClick={onRefresh}>Refresh</button>
             <button style={activeButtonStyle} onClick={onClose}>Close</button>
@@ -99,11 +99,11 @@ const ImageLibraryModal = ({
             />
           </div>
 
-          {imageLibraryLoading ? <p style={{ margin: 0, fontSize: 13, color: '#526075' }}>เธเธณเธฅเธฑเธเนเธซเธฅเธ”เธฃเธนเธเธเธฒเธ backend...</p> : null}
+          {imageLibraryLoading ? <p style={{ margin: 0, fontSize: 13, color: '#526075' }}>กำลังโหลดรูปจาก backend...</p> : null}
           {imageLibraryError ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#8f1e1e' }}>{imageLibraryError}</p> : null}
           {imageLibraryUploadError ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#8f1e1e' }}>{imageLibraryUploadError}</p> : null}
           {!imageLibraryLoading && !imageLibraryError && imageLibrary.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: '#526075' }}>เธขเธฑเธเนเธกเนเธกเธตเธฃเธนเธเนเธเธเธฅเธฑเธเธ เธฒเธ</p>
+            <p style={{ margin: 0, fontSize: 13, color: '#526075' }}>ยังไม่มีรูปในคลังภาพ</p>
           ) : null}
 
           <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
@@ -124,7 +124,7 @@ const ImageLibraryModal = ({
                     onClose();
                   }}
                 >
-                  เนเธ—เธฃเธเธฃเธนเธ
+                  แทรกรูป
                 </button>
               </div>
             ))}
