@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
-import { FaFloppyDisk } from 'react-icons/fa6';
-import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useState } from "react";
+import { FaFloppyDisk } from "react-icons/fa6";
+import ConfirmSubmitModal from "@/components/modals/ConfirmSubmitModal";
 
 interface NotifySaveProps {
   editingId: number | null;
@@ -11,35 +10,25 @@ interface NotifySaveProps {
   onBeforeSubmit?: () => Promise<any> | any;
 }
 
-const NotifySave = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }: NotifySaveProps) => {
-  const { account } = useAuth();
+const NotifySave = ({
+  editingId,
+  onCancel,
+  onSubmit,
+  formData,
+  onBeforeSubmit,
+}: NotifySaveProps) => {
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState<any>(null);
 
-  const companyDisplayName = useMemo(() => {
-    const companyFromAccount = account?.companies?.find(
-      (c) => c.company_id === account?.company_id
-    )?.company_name;
-
-    if (companyFromAccount) return companyFromAccount;
-
-    if (typeof window !== 'undefined') {
-      const storedCompanyName = localStorage.getItem('browserTitle');
-      if (storedCompanyName) return storedCompanyName;
-    }
-
-    return null;
-  }, [account]);
-
   const handleInitialSubmit = async () => {
     let currentData = formData;
-    
+
     if (onBeforeSubmit) {
       const result = await onBeforeSubmit();
       if (!result) return;
-      
+
       // If onBeforeSubmit returns an object, use it as the data for confirmation
-      if (typeof result === 'object' && result !== null) {
+      if (typeof result === "object" && result !== null) {
         currentData = result;
       }
     }
@@ -61,13 +50,6 @@ const NotifySave = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }:
     <>
       <div className="mt-6 border-t border-gray-100 pt-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs text-gray-600">
-            <p className="font-semibold text-gray-800">คุณกำลังจะบันทึกข้อมูลไปที่</p>
-            <p className="text-sm font-bold text-gray-900">
-              {companyDisplayName || 'ไม่พบข้อมูลบริษัท/สาขา'}
-            </p>
-          </div>
-
           <div className="flex items-center justify-end gap-3">
             <button
               onClick={onCancel}
@@ -82,7 +64,7 @@ const NotifySave = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }:
               className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
             >
               <FaFloppyDisk className="w-4 h-4" />
-              {editingId !== null ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+              {editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล"}
             </button>
           </div>
         </div>

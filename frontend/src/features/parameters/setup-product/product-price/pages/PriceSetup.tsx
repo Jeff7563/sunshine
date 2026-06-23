@@ -1,5 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { FaMoneyBillWave } from "react-icons/fa6";
+import { TbUpload, TbAlertTriangle, TbDownload } from "react-icons/tb";
+import * as XLSX from "xlsx";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -30,36 +32,11 @@ import {
   ColorModal,
   SizeModal,
   DesignStyleModal,
+  ExcelTemplatePreviewModal,
+  ImportPreviewModal,
 } from "../components";
-
-// Local types for UI
-export interface PriceItem {
-  id: number;
-  price_config_id: number;
-  brand_id: number;
-  model_id: number;
-  design_id: number;
-  color_id: number;
-  size_id: number;
-  cost_exclude_vat: number;
-  sale_include_vat: number;
-  remark?: string;
-  is_active: boolean;
-  product_type_id: number;
-}
-
-export interface PriceFormData {
-  brand_id: number | "";
-  model_id: number | "";
-  design_id: number | "";
-  color_id: number[];
-  size_id: number | "";
-  cost_exclude_vat: number | "";
-  sale_include_vat: number | "";
-  remark: string;
-  is_active: boolean;
-  product_type_id: number | "";
-}
+import type { ImportPreviewRow, PriceFormData, PriceItem } from "../types";
+import { downloadExcelTemplate } from "../utils/excelTemplates";
 
 const INITIAL_PRICE_FORM: PriceFormData = {
   brand_id: "",
@@ -199,6 +176,11 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const [formData, setFormData] = useState<PriceFormData>(INITIAL_PRICE_FORM);
   const [currentPage, setCurrentPage] = useState(1);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [importPreview, setImportPreview] = useState<ImportPreviewRow[]>([]);
+  const [importFileName, setImportFileName] = useState("");
+  const [showTemplatePreview, setShowTemplatePreview] = useState(false);
+  const [showImportPreview, setShowImportPreview] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const costIncludeVat = useMemo(() => {
     const base = Number(formData.cost_exclude_vat);
     return base ? base * (1 + VAT_RATE) : 0;
@@ -360,6 +342,152 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     if (submitError) setSubmitError(null);
   };
 
+  const parseNumber = (value: any) => {
+    const num = Number(value);
+    return Number.isFinite(num) ? num : NaN;
+  };
+
+  const normalizeColorIds = (value: any): number[] => {
+    if (Array.isArray(value)) {
+      return value
+        .map((v) => parseNumber(v))
+        .filter((n) => Number.isFinite(n) && n > 0);
+    }
+    if (typeof value === "string") {
+      return value
+        .split(",")
+        .map((v) => parseNumber(v.trim()))
+        .filter((n) => Number.isFinite(n) && n > 0);
+    }
+    const single = parseNumber(value);
+    return Number.isFinite(single) && single > 0 ? [single] : [];
+  };
+
+  const parseBoolean = (value: any) => {
+    if (typeof value === "string") {
+      const normalized = value.trim().toLowerCase();
+      if (["true", "1", "yes", "y", "ใช่"].includes(normalized)) return true;
+      if (["false", "0", "no", "n", "ไม่"].includes(normalized)) return false;
+    }
+    if (value === undefined || value === null || value === "") return true;
+    return Boolean(value);
+  };
+
+  const buildImportPreview = (rows: any[]): ImportPreviewRow[] => {
+    return rows.map((row, idx) => {
+      const brandId = parseNumber(row.brand_id);
+      const modelId = parseNumber(row.model_id);
+      const designId = parseNumber(row.design_id);
+      const colorIds = normalizeColorIds(row.color_id);
+      const sizeId = parseNumber(row.size_id);
+      const costExcludeVat = parseNumber(row.cost_exclude_vat);
+      const saleIncludeVat = parseNumber(row.sale_include_vat);
+      const productTypeId = parseNumber(row.product_type_id);
+      const remark = (row.remark ?? "").toString();
+      const isActive = parseBoolean(row.is_active);
+
+      const errors: string[] = [];
+      if (!Number.isFinite(brandId) || brandId <= 0)
+        errors.push("brand_id ว่างหรือไม่ถูกต้อง");
+      if (!Number.isFinite(modelId) || modelId <= 0)
+        errors.push("model_id ว่างหรือไม่ถูกต้อง");
+      if (colorIds.length === 0) errors.push("color_id ว่างหรือไม่ถูกต้อง");
+      if (!Number.isFinite(costExcludeVat) || costExcludeVat <= 0)
+        errors.push("cost_exclude_vat ว่างหรือไม่ถูกต้อง");
+      if (!Number.isFinite(saleIncludeVat) || saleIncludeVat <= 0)
+        errors.push("sale_include_vat ว่างหรือไม่ถูกต้อง");
+
+      return {
+        id: idx + 1,
+        excelRow: idx + 2, // include header row
+        errors,
+        data: {
+          brand_id: Number.isFinite(brandId) ? brandId : "",
+          model_id: Number.isFinite(modelId) ? modelId : "",
+          design_id: Number.isFinite(designId) ? designId : "",
+          color_id: colorIds,
+          size_id: Number.isFinite(sizeId) ? sizeId : "",
+          cost_exclude_vat: Number.isFinite(costExcludeVat)
+            ? costExcludeVat
+            : "",
+          sale_include_vat: Number.isFinite(saleIncludeVat)
+            ? saleIncludeVat
+            : "",
+          remark,
+          is_active: isActive,
+          product_type_id: Number.isFinite(productTypeId) ? productTypeId : "",
+        },
+      };
+    });
+  };
+
+  const handleImportExcel = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      const firstSheet = workbook.SheetNames[0];
+      if (!firstSheet) {
+        Alert.warning("ไม่พบข้อมูล", "ไฟล์ไม่มีชีตสำหรับอ่านข้อมูล");
+        return;
+      }
+      const worksheet = workbook.Sheets[firstSheet];
+      if (!worksheet) {
+        Alert.warning("ไม่พบข้อมูล", "ไฟล์ไม่มีข้อมูลในชีตแรก");
+        return;
+      }
+      const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+      const preview = buildImportPreview(jsonRows);
+      setImportPreview(preview);
+      setImportFileName(file.name);
+      setShowImportPreview(true);
+    } catch (err) {
+      console.error("Import excel failed", err);
+      Alert.error("นำเข้าไฟล์ไม่สำเร็จ", "ไม่สามารถอ่านไฟล์ Excel ได้");
+    } finally {
+      if (event.target) event.target.value = "";
+    }
+  };
+
+  const removeImportRow = (id: number) => {
+    setImportPreview((prev) => prev.filter((row) => row.id !== id));
+  };
+
+  const resetImportPreview = () => {
+    setImportPreview([]);
+    setImportFileName("");
+    setShowImportPreview(false);
+  };
+
+  const hasImportErrors = importPreview.some((row) => row.errors.length > 0);
+
+  const handleImportSubmit = async () => {
+    if (!importPreview.length || hasImportErrors) return;
+    try {
+      const payloads: PdProductPriceUpsertPayload[] = [];
+      importPreview.forEach((row) => {
+        row.data.color_id.forEach((cid) => {
+          payloads.push(
+            mapFormDataToApiPayload({
+              ...row.data,
+              color_id: cid,
+            }),
+          );
+        });
+      });
+      await Promise.all(payloads.map((payload) => createPrice(payload)));
+      Alert.success("บันทึกสำเร็จ", "บันทึกข้อมูลจากไฟล์ Excel แล้ว");
+      resetImportPreview();
+      setCurrentPage(1);
+    } catch (err) {
+      console.error("Save import failed", err);
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลที่นำเข้าได้");
+    }
+  };
+
   const columns: ColumnDefinition<PriceItem>[] = [
     {
       header: "รหัส",
@@ -414,10 +542,68 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader
-        title="ตั้งค่าราคามาตรฐาน"
-        subtitle="จัดการข้อมูลการตั้งค่าราคามาตรฐานสินค้า"
-        icon={FaMoneyBillWave}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <SetupPageHeader
+          title="ตั้งค่าราคามาตรฐาน"
+          subtitle="จัดการข้อมูลการตั้งค่าราคามาตรฐานสินค้า"
+          icon={FaMoneyBillWave}
+        />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowTemplatePreview(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+          >
+            <TbDownload className="h-4 w-4" />
+            Excel Template (Preview)
+          </button>
+          {importPreview.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowImportPreview(true)}
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
+                hasImportErrors
+                  ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              <TbAlertTriangle className="h-4 w-4" />
+              ดูตัวอย่างนำเข้า
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100 transition"
+          >
+            <TbUpload className="h-4 w-4" />
+            นำเข้า Excel
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            className="hidden"
+            onChange={handleImportExcel}
+          />
+        </div>
+      </div>
+
+      <ExcelTemplatePreviewModal
+        isOpen={showTemplatePreview}
+        onClose={() => setShowTemplatePreview(false)}
+        onDownload={(mode) => downloadExcelTemplate(mode)}
+      />
+
+      <ImportPreviewModal
+        isOpen={showImportPreview}
+        onClose={() => setShowImportPreview(false)}
+        fileName={importFileName}
+        previewRows={importPreview}
+        hasErrors={hasImportErrors}
+        onClear={resetImportPreview}
+        onRemoveRow={removeImportRow}
+        onSubmit={handleImportSubmit}
       />
 
       {!hideForm && (

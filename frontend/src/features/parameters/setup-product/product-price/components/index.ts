@@ -6,3 +6,5 @@ export { GradeModal } from "./GradeModal";
 export { ConditionModal } from "./ConditionModal";
 export { SizeModal } from "./SizeModal";
 export { DesignStyleModal } from "./DesignStyleModal";
+export { default as ExcelTemplatePreviewModal } from "./ExcelTemplatePreviewModal";
+export { default as ImportPreviewModal } from "./ImportPreviewModal";
