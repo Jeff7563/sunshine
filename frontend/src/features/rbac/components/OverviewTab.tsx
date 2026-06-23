@@ -1,5 +1,6 @@
-import { Clock, Monitor, Command, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
-import { useLoginHistorySummary, useLoginHistory } from '@/regionAPI/audit';
+import { Clock, Monitor, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
+import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit';
+import { useState } from 'react';
 
 interface OverviewTabProps {
   users: any[];
@@ -9,37 +10,85 @@ interface OverviewTabProps {
 }
 
 export default function OverviewTab({ users = [], roles = [], activeUsersCount = 0, rolePermissions = [] }: OverviewTabProps) {
-  const { data: loginHistory, loading: loadingHistory } = useLoginHistorySummary();
+  const [chartMode, setChartMode] = useState<'monthly' | 'daily' | 'hourly'>('monthly');
+  const [selectedUserId, setSelectedUserId] = useState<number | undefined>(undefined);
+
+  const { data: loginHistory, loading: loadingHistory } = useLoginHistorySummary(selectedUserId);
+  const { data: loginHistoryDaily, loading: loadingDaily } = useLoginHistoryDailySummary(selectedUserId);
+  const { data: loginHistoryHourly, loading: loadingHourly } = useLoginHistoryHourlySummary(selectedUserId);
   const { data: recentLogins, loading: loadingRecentLogins } = useLoginHistory(10);
 
   // Use real data for lists
   const recentRoles = roles.slice(0, 5);
-  const adminUsers = users.filter((u) => u.roles && u.roles.length > 0).slice(0, 5);
 
-  // Prepare chart data (last 12 months)
+  // Prepare chart data
   const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const chartData = [];
   const now = new Date();
   
-  // Create last 12 months buckets
   let maxCount = 10; // Default max to scale
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const m = d.getMonth() + 1; // 1-12
-    const y = d.getFullYear();
-    
-    const found = loginHistory.find(h => h.month === m && h.year === y);
-    const count = found ? found.count : 0;
-    if (count > maxCount) maxCount = count;
-    
-    chartData.push({
-      label: monthNames[m - 1],
-      count,
-      year: y,
-      // Calculate dot count for visual representation (max 15 dots)
-      dots: Math.ceil((count / Math.max(maxCount, 1)) * 12) || (count > 0 ? 1 : 0)
-    });
+  
+  if (chartMode === 'monthly') {
+    // Create last 12 months buckets
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const m = d.getMonth() + 1; // 1-12
+      const y = d.getFullYear();
+      
+      const found = loginHistory.find(h => h.month === m && h.year === y);
+      const count = found ? found.count : 0;
+      if (count > maxCount) maxCount = count;
+      
+      chartData.push({
+        label: monthNames[m - 1],
+        count,
+        year: y,
+        dots: Math.ceil((count / Math.max(maxCount, 1)) * 12) || (count > 0 ? 1 : 0)
+      });
+    }
+  } else if (chartMode === 'daily') {
+    // Create last 12 days buckets
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const day = d.getDate();
+      const m = d.getMonth() + 1;
+      const y = d.getFullYear();
+      
+      const found = loginHistoryDaily.find(h => h.day === day && h.month === m && h.year === y);
+      const count = found ? found.count : 0;
+      if (count > maxCount) maxCount = count;
+      
+      chartData.push({
+        label: `${day} ${monthNames[m - 1]}`,
+        count,
+        year: y,
+        dots: Math.ceil((count / Math.max(maxCount, 1)) * 12) || (count > 0 ? 1 : 0)
+      });
+    }
+  } else if (chartMode === 'hourly') {
+    // Create last 24 hours buckets (skip every other hour label if needed, or show all 24)
+    // Actually, showing 12 buckets of 2-hours or just 24 hourly buckets. Let's do 12 hours to fit the UI.
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 60 * 60 * 1000);
+      const hour = d.getHours();
+      const day = d.getDate();
+      const m = d.getMonth() + 1;
+      const y = d.getFullYear();
+      
+      const found = loginHistoryHourly.find(h => h.hour === hour && h.day === day && h.month === m && h.year === y);
+      const count = found ? found.count : 0;
+      if (count > maxCount) maxCount = count;
+      
+      chartData.push({
+        label: `${hour}:00`,
+        count,
+        year: y,
+        dots: Math.ceil((count / Math.max(maxCount, 1)) * 12) || (count > 0 ? 1 : 0)
+      });
+    }
   }
+
+  const isChartLoading = chartMode === 'monthly' ? loadingHistory : chartMode === 'daily' ? loadingDaily : loadingHourly;
 
   return (
     <div className="flex-1 flex flex-col gap-6 animate-in fade-in duration-700 pb-10">
@@ -138,10 +187,23 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         {/* Analytics History (Dot Chart) */}
         <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-8">
-            <h3 className="text-sm font-bold text-slate-800">Authentication History</h3>
+            <h3 className="text-sm font-bold text-slate-800">
+              Authentication History {selectedUserId && <span className="text-primary-500">(Filtered)</span>}
+            </h3>
             <div className="flex items-center gap-2">
-              <button className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                This year <span className="text-[10px]">˅</span>
+              {selectedUserId && (
+                <button 
+                  onClick={() => setSelectedUserId(undefined)}
+                  className="flex items-center gap-2 text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 hover:bg-red-100 transition-colors mr-2"
+                >
+                  Clear Filter ✖
+                </button>
+              )}
+              <button 
+                onClick={() => setChartMode(chartMode === 'monthly' ? 'daily' : chartMode === 'daily' ? 'hourly' : 'monthly')}
+                className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 hover:bg-slate-100 transition-colors"
+              >
+                {chartMode === 'monthly' ? 'This year' : chartMode === 'daily' ? 'Last 12 days' : 'Last 12 hours'} <span className="text-[10px]">🔄</span>
               </button>
               <button className="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
                 <Clock className="w-3.5 h-3.5" />
@@ -173,7 +235,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
 
             {/* Dot columns */}
             <div className="ml-8 flex-1 flex justify-between items-end pb-6 z-10 h-[200px]">
-              {loadingHistory ? (
+              {isChartLoading ? (
                 <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 font-bold">Loading Data...</div>
               ) : (
                 chartData.map((item, i) => (
@@ -230,11 +292,14 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
             {loadingRecentLogins ? (
               <div className="py-6 text-center text-xs text-slate-500">Loading...</div>
             ) : recentLogins && recentLogins.length > 0 ? recentLogins.map((log: any, idx: number) => (
-              <div key={log.id} className={`flex items-center justify-between py-3 px-2 hover:bg-slate-50 rounded-xl transition-colors ${idx !== recentLogins.length - 1 ? 'border-b border-slate-50' : ''}`}>
+              <div 
+                key={log.id} 
+                onClick={() => setSelectedUserId(log.user_id)}
+                className={`flex items-center justify-between py-3 px-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer ${
+                  selectedUserId === log.user_id ? 'bg-primary-50 border-primary-100' : ''
+                } ${idx !== recentLogins.length - 1 ? 'border-b border-slate-50' : ''}`}
+              >
                 <div className="flex items-center gap-3 w-1/3">
-                  <div className="w-8 h-8 rounded-full bg-slate-200 overflow-hidden flex-shrink-0">
-                    <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${log.username}`} alt="avatar" className="w-full h-full object-cover" />
-                  </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">{log.username}</p>
                     <p className="text-[10px] text-slate-400 truncate">ID: {log.user_id}</p>
