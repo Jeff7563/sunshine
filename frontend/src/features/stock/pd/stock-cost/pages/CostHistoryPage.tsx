@@ -107,7 +107,9 @@ const CostHistoryPage = () => {
       const matchesSearch = item.cost_code.toLowerCase().includes(sTerm) ||
         item.receive_ref_no.toLowerCase().includes(sTerm) ||
         item.creditor_name.toLowerCase().includes(sTerm) ||
-        (item.tax_invoice_no || '').toLowerCase().includes(sTerm);
+        (item.tax_invoice_no || '').toLowerCase().includes(sTerm) ||
+        (item.delivery_no || '').toLowerCase().includes(sTerm) ||
+        (item.vehicles?.some(v => v.chassis_no.toLowerCase().includes(sTerm)) ?? false);
 
       // 2. Status filter
       const matchesStatus = statusFilter === 'all' || item.status === statusFilter;

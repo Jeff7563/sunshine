@@ -8,6 +8,7 @@ import {
   TbArrowBackUp,
   TbFileReport,
   TbGridDots,
+  TbActivity,
 } from 'react-icons/tb';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import type { IconType } from 'react-icons';
@@ -84,7 +85,6 @@ const stockMenuItems: SubNavbarItem[] = [
         children: [
           { label: 'รายงานสรุปการรับเข้า', path: '/stock/report/receive-summary' },
           { label: 'รายงานต้นทุนสินค้ารับ', path: '/stock/report/receive-cost' },
-          { label: 'รายงานรับเข้า (Excel)', path: '/stock/report/receive-excel' },
         ]
       },
       {
@@ -96,14 +96,12 @@ const stockMenuItems: SubNavbarItem[] = [
           { label: 'รายงานโอนย้ายรายคัน', path: '/stock/report/transfer-chassis' },
           { label: 'รายงานโอนย้ายระหว่างคลัง', path: '/stock/report/transfer-warehouse' },
           { label: 'รายงานสินค้าระหว่างทาง', path: '/stock/report/in-transit' },
-          { label: 'รายงานโอนย้าย (Excel)', path: '/stock/report/transfer-excel' },
         ]
       },
       {
         label: 'รายงานคงคลัง',
         children: [
           { label: 'รายงานสินค้าคงเหลือ', path: '/stock/report/inventory' },
-          { label: 'รายงานสินค้าคงเหลือ (Excel)', path: '/stock/report/inventory-excel' },
         ]
       },
       { label: 'รายงานยกเลิกเอกสาร', path: '/stock/report/cancel-log' },

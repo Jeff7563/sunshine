@@ -4,16 +4,22 @@ export interface RepairCostItem {
   record_date: string; // วันที่บันทึก
   branch_id: number;   // รหัสสาขา
   staff_id: string;    // รหัสพนักงาน
-  mechanic_id: string; // รหัสช่างซ่อม
   vat_rate: number;    // ภาษี (%)
   
   // Vehicle Info
   chassis_no: string;  // หมายเลขตัวถัง
+  engine_no: string;   // เลขเครื่อง
   brand: string;       // ยี่ห้อ
   model: string;       // รุ่น
   sub_model: string;   // แบบ (variant)
   color: string;       // สี
   license_plate: string; // ทะเบียน
+  manufacture_year?: number; // ปีผลิต
+  assessment_date?: string;  // วันที่ประเมิน
+  purchase_price?: number;   // ราคารับซื้อ
+  vehicle_condition: 'new' | 'used'; // มือใหม่ / มือสอง
+  contract_no: string;       // เลขที่สัญญาขาย
+  grade?: string;            // เกรด (ขาออก)
   
   // Cost Items (Parts/Labor)
   items: RepairPartItem[];
@@ -36,6 +42,7 @@ export interface RepairPartItem {
   unit_cost: number;   // ราคาทุน/หน่วย
   item_vat: number;    // ภาษีมูลค่าเพิ่ม
   total_inc_vat: number; // ราคารวมภาษี
+  ref_job_no?: string; // เลขที่ Job (อ้างอิง)
 }
 
 // ✅ [FIXED P0] ลบ 'branch_name' ออกจาก Omit เพราะ RepairCostItem ไม่มีฟิลด์นี้ (ทำให้เกิด TS2344)

@@ -113,7 +113,7 @@ const buildUserModules = (menus: AccessibleMenuItem[]): UserModule[] => {
       name: m.menu_name,
       code: m.menu_code,
       path: normalizeRoutePath(m.route_path, m.menu_name, m.menu_code),
-      icon: 'TbLayoutGrid',
+      icon: m.icon || 'TbLayoutGrid',
       order_num: m.sort_order ?? i + 1,
       parent_id: parentIndex !== undefined ? parentIndex + 1 : null,
       module_level: m.parent_menu_code ? 2 : 1,

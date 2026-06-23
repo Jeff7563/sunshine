@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconType } from 'react-icons';
-import { BodyText } from '@/components';
+import { BodyText } from '../data-display/Typography';
 
 export interface TabItem {
   id: string;

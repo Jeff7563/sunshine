@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbCar, TbFileText, TbNotes, TbArrowDown, TbInfoCircle, TbLock } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
@@ -16,7 +16,7 @@ import {
   DashboardGridColumn,
   FormField
 } from '@/components';
-import { ContractPreviewModal } from '../../../components';
+import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -199,8 +199,6 @@ const VehicleEditChassisPage = () => {
                icon={TbReplace}
                onBack={handleGoBack}
                onSave={handleSubmit}
-               onNew={handleNew}
-               newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
                recorderName={userName}
                recordDate="11 พ.ค. 2569 07:00"
                docNo={formData.chassis_no_old || '--'}
@@ -294,12 +292,6 @@ const VehicleEditChassisPage = () => {
          }
       >
          <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-            {(!isTransactionActive) && (
-               <div 
-                  className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-                  onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเลือกข้อมูลรถ')}
-               />
-            )}
             <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
                <div className="flex items-center gap-2 text-zinc-800">
                   <TbReplace className="text-primary-500 w-6 h-6" /> <PageTitle>ดำเนินการแก้ไขเลขตัวถัง</PageTitle>
@@ -382,6 +374,34 @@ const VehicleEditChassisPage = () => {
                </div>
             </div>
          </div>
+
+         {/* Chassis Edit History (Pipeline UI) */}
+         {formData.chassis_no_old && (
+            <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                     <TbInfoCircle className="text-primary-500" size={20} />
+                     <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ประวัติการแก้ไขหมายเลขตัวถัง (Chassis Edit History)</SectionTitle>
+                  </div>
+                  <AuditLogTimeline 
+                     logs={[
+                        {
+                           log_id: '1',
+                           action_type: 'UPDATE',
+                           module_name: 'vehicle-edit-chassis',
+                           ref_no: formData.chassis_no_old,
+                           performed_by: userName,
+                           performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), 
+                           reason: 'ระบุเลขตัวถังผิดพลาดจากเอกสารรับเข้า',
+                           changes: [
+                              { field_name: 'chassis_no', field_label: 'หมายเลขตัวถัง (VIN)', old_value: 'MROAB44D20054321', new_value: formData.chassis_no_old }
+                           ]
+                        }
+                     ]} 
+                  />
+               </div>
+            </div>
+         )}
       </StepFormLayout>
 
             {/* Lookup Modal */}

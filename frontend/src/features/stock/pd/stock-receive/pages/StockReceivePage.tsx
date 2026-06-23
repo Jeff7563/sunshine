@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { ModalFrame } from '@/components/ui/Modal';
 
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbPlus, TbDeviceFloppy, TbFileImport, TbPrinter, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
@@ -11,16 +12,19 @@ import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
+import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import { useVendorCompany } from "@/regionAPI";
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
+import { ReceiveVehicleItem, StockReceiveItem, ReceiveVehicleFormData } from '../types';
+import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const StockReceivePage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [filterInvoice, setFilterInvoice] = useState<string>('all');
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
@@ -30,9 +34,10 @@ const StockReceivePage = () => {
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
     receiveErrors, setReceiveErrors,
     resetForm, handleEdit: originalHandleEdit, handleSave,
-    handleImportExcel, handleCancelImport,
+    handleImportExcel, confirmImportExcel, closePreviewModal, handleCancelImport,
     handleChassisBlur, handleEngineBlur,
     importedFile, chassisStatus, engineStatus,
+    previewImportData,
     userName, fetchItems, setIsFormOpen,
     isTransactionActive, setIsTransactionActive
   } = useStockReceiveForm();
@@ -103,6 +108,7 @@ const StockReceivePage = () => {
   }));
 
   const { data: vendors } = useVendorCompany();
+  const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
 
   const creditorOptions = Array.from(
     new Map(
@@ -185,7 +191,7 @@ const StockReceivePage = () => {
     },
     {
       id: 'vehicle_list',
-      title: 'รายการรถที่บันทึกไว้',
+      title: 'รายการรับรถรวม',
       subtitle: `${vehicleList.length} รายการที่บันทึกแล้ว`,
       isActive: activeTab === 'vehicle_list',
       onClick: () => setActiveTab('vehicle_list')
@@ -195,7 +201,7 @@ const StockReceivePage = () => {
   const tools = (
     <>
       {!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) && formData.status === 'pending' && (
-        <div className="flex items-start gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 mb-2">
+        <div className="flex items-start gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 flex-1 xl:w-full">
           <TbInfoCircle size={14} className="shrink-0 mt-0.5" />
           <BodyText as="span" className="text-[11px] font-medium leading-tight">กรุณาเลือกสาขาและประเภทที่มาก่อนนำเข้า Excel</BodyText>
         </div>
@@ -224,15 +230,15 @@ const StockReceivePage = () => {
         type="button"
         onClick={() => document.getElementById('excel-import-input')?.click()}
         disabled={!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) || formData.status !== 'pending'}
-        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-zinc-200 disabled:hover:bg-transparent"
+        className="flex-1 xl:w-full text-left p-2 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-zinc-200 disabled:hover:bg-transparent"
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+          <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors shrink-0">
             <TbFileExcel size={18} />
           </div>
-          <div>
-            <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">นำเข้าจาก Excel</BodyText>
-            <BodyText as="p" className="text-[11px] text-zinc-500">อัปโหลดไฟล์ (.xlsx)</BodyText>
+          <div className="min-w-0">
+            <BodyText as="p" className="text-[12px] font-medium text-zinc-700 group-hover:text-primary-700 truncate">นำเข้า Excel</BodyText>
+            <BodyText as="p" className="text-[10px] text-zinc-500 truncate">อัปโหลดไฟล์ (.xlsx)</BodyText>
           </div>
         </div>
       </button>
@@ -240,15 +246,15 @@ const StockReceivePage = () => {
       {formData.status === 'completed' && (
         <button 
           onClick={handlePrintBarcode}
-          className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+          className="flex-1 xl:w-full text-left p-2 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors shrink-0">
               <TbBarcode size={18} />
             </div>
-            <div>
-              <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700">พิมพ์บาร์โค้ด</BodyText>
-              <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์บาร์โค้ดรถทุกคัน</BodyText>
+            <div className="min-w-0">
+              <BodyText as="p" className="text-[12px] font-medium text-zinc-700 group-hover:text-blue-700 truncate">พิมพ์บาร์โค้ด</BodyText>
+              <BodyText as="p" className="text-[10px] text-zinc-500 truncate">พิมพ์บาร์โค้ดรถทุกคัน</BodyText>
             </div>
           </div>
         </button>
@@ -264,9 +270,6 @@ const StockReceivePage = () => {
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}
           onSave={formData.status === 'pending' ? handleSave : undefined}
-          onNew={() => handleNew(false)}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.receive_id || '--'}
@@ -281,12 +284,6 @@ const StockReceivePage = () => {
       {/* Right Column (Main Form Content) - Handled by activeTab */}
       {/* Right Column (Main Form) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบรับรถ')}
-           />
-        )}
                 <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-zinc-800">
                         {activeTab === 'receive' ? (
@@ -350,6 +347,7 @@ const StockReceivePage = () => {
                             activeBranches={activeBranches} activeWarehouses={activeWarehouses} creditorOptions={creditorOptions}
                             onOpenBranchModal={() => setModalOpen('branch', true)}
                             onOpenCreditorModal={() => setModalOpen('creditor', true)}
+                            onOpenInvoiceIssuerModal={() => setModalOpen('invoice_issuer', true)}
                             onOpenWarehouseModal={() => setModalOpen('warehouse', true)}
                             errors={receiveErrors}
                             onClearError={(field: string) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
@@ -366,6 +364,7 @@ const StockReceivePage = () => {
                                 return invoices;
                             })}
                             editingItemId={editingId}
+                            onOpenNewCreditor={() => setIsNewCreditorModalOpen(true)}
                         />
                     ) : (
                         <VehicleTabContent
@@ -375,6 +374,7 @@ const StockReceivePage = () => {
                             isReadOnly={formData.status !== 'pending'}
                             onOpenBrandModal={() => setModalOpen('brand', true)} onOpenModelModal={() => setModalOpen('model', true)}
                             onOpenColorModal={() => setModalOpen('color', true)} onOpenStorageModal={() => setModalOpen('storage', true)}
+                            onOpenInvoiceIssuerModal={() => setModalOpen('invoice_issuer', true)}
                             onChassisBlur={handleChassisBlur}
                             chassisStatus={chassisStatus}
                             onEngineBlur={handleEngineBlur}
@@ -405,6 +405,16 @@ const StockReceivePage = () => {
         activeWarehouses={activeWarehouses} onSelectWarehouse={(row) => { setFormData((p) => ({ ...p, warehouse_id: Number(row.id) })); setModalOpen('warehouse', false); }}
         creditorOptions={creditorOptions} creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
         onSelectCreditor={(row) => { setFormData((p) => ({ ...p, supplier_id: String(row.creditor_code ?? row.supplier_id ?? ''), creditor_name: String(row.creditor_name ?? '') })); setModalOpen('creditor', false); }}
+        onAddNewCreditor={() => { setModalOpen('creditor', false); setIsNewCreditorModalOpen(true); }}
+        invoiceIssuerModalOpen={modals.invoice_issuer} onCloseInvoiceIssuer={() => setModalOpen('invoice_issuer', false)}
+        onSelectInvoiceIssuer={(row) => { 
+          if (activeTab === 'receive') {
+            setFormData((p) => ({ ...p, invoice_issuer_name: String(row.creditor_name ?? '') })); 
+          } else {
+            setVehicleForm((p) => ({ ...p, invoice_issuer_name: String(row.creditor_name ?? '') }));
+          }
+          setModalOpen('invoice_issuer', false); 
+        }}
         brandModalOpen={modals.brand} onCloseBrand={() => setModalOpen('brand', false)} brands={brands}
         onSelectBrand={(row) => { setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') })); setModalOpen('brand', false); }}
         modelModalOpen={modals.model} onCloseModel={() => setModalOpen('model', false)} modelLookupData={modelLookupData}
@@ -414,6 +424,122 @@ const StockReceivePage = () => {
         storageModalOpen={modals.storage} onCloseStorage={() => setModalOpen('storage', false)}
         onSelectStorage={(row) => { setVehicleForm((p) => ({ ...p, location: String(row.warehouse_code ?? row.warehouse_name ?? '') })); setModalOpen('storage', false); }}
       />
+      {previewImportData && (
+        <ModalFrame 
+          title="ตัวอย่างข้อมูลนำเข้า (Preview)" 
+          subtitle={`พบรถทั้งหมด ${previewImportData.items.length} คัน จากไฟล์ ${previewImportData.fileInfo.fileName}`}
+          onClose={closePreviewModal} 
+          maxWidth="7xl"
+          headerContent={
+            <div className="flex items-center gap-3 text-sm mr-4">
+              <label className="font-semibold text-slate-700 whitespace-nowrap">กรองเลขใบกำกับ:</label>
+              <div className="w-56">
+                <InlineCreateSelect
+                  placeholder="พิมพ์ค้นหาใบกำกับ..."
+                  options={[
+                    { value: 'all', label: 'แสดงทั้งหมด' },
+                    ...Array.from(new Set(previewImportData.items.map(i => i.tax_invoice_no || i.invoice_no || 'ไม่ระบุเลขใบกำกับ'))).map(inv => ({
+                      value: inv,
+                      label: inv
+                    }))
+                  ]}
+                  value={filterInvoice}
+                  onChange={(val) => setFilterInvoice(String(val))}
+                  noCreate={true}
+                />
+              </div>
+            </div>
+          }
+          footerContent={
+            <div className="flex justify-end gap-3">
+              <Button variant="outline" onClick={closePreviewModal}>
+                ยกเลิก
+              </Button>
+              <Button 
+                variant="primary" 
+                onClick={confirmImportExcel}
+                disabled={previewImportData.items.some((i: any) => i.importError) || previewImportData.items.length === 0}
+              >
+                ยืนยันนำเข้ารถ {previewImportData.items.filter((i: any) => !i.importError).length} คัน
+              </Button>
+            </div>
+          }
+        >
+          <div className="p-2 sm:p-4 flex flex-col gap-4">
+            <div className="overflow-x-auto border border-zinc-300 bg-white relative w-full">
+              <table className="w-full text-[13px] text-left border-collapse" style={{ minWidth: 'max-content' }}>
+                <thead className="bg-[#f3f4f6] text-zinc-700 font-semibold sticky top-0 z-10 shadow-sm outline outline-1 outline-zinc-300">
+                  <tr>
+                    <th className="px-3 py-2 border border-zinc-300 text-center bg-[#e5e7eb]">#</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่ใบรับ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่ Invoice</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขใบกำกับ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขตัวถัง</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขเครื่อง</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">ยี่ห้อ/รุ่น</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">แบบ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">สี</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">สถานะตรวจพบ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewImportData.items
+                    .filter(item => {
+                      if (filterInvoice === 'all') return true;
+                      const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขใบกำกับ';
+                      return key === filterInvoice;
+                    })
+                    .map((item, idx) => (
+                    <tr key={idx} className={item.importError ? "bg-red-50 hover:bg-red-100" : "hover:bg-[#f1f5f9]"}>
+                      <td className="px-3 py-1.5 border border-zinc-300 text-zinc-500 text-center bg-[#f9fafb]">{idx + 1}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 text-zinc-600">{formData.receive_id || 'รอสร้าง'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 font-medium">{item.invoice_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 font-semibold text-indigo-700">{item.tax_invoice_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300 font-medium">{item.chassis_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.engine_no || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.brand} {item.model_desc}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.type_code || item.sub_model || '-'}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">{item.color}</td>
+                      <td className="px-3 py-1.5 border border-zinc-300">
+                        {item.importError ? (
+                          <span className="text-red-600 font-bold flex items-center gap-1">❌ {item.importError}</span>
+                        ) : (
+                          <span className="text-green-600 font-bold flex items-center gap-1">✅ พร้อมนำเข้า</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {previewImportData.items.filter(item => {
+                      if (filterInvoice === 'all') return true;
+                      const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขใบกำกับ';
+                      return key === filterInvoice;
+                    }).length === 0 && (
+                      <tr>
+                        <td colSpan={10} className="px-4 py-8 text-center text-zinc-500 border border-zinc-300">
+                          ไม่พบข้อมูลสำหรับเลขใบกำกับนี้
+                        </td>
+                      </tr>
+                    )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {/* New Creditor Modal */}
+      {isNewCreditorModalOpen && (
+        <ModalFrame
+          onClose={() => setIsNewCreditorModalOpen(false)}
+          title="จัดการข้อมูลเจ้าหนี้ (Creditor Setup)"
+          maxWidth="6xl"
+        >
+          <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
+             <VendorPage />
+          </div>
+        </ModalFrame>
+      )}
+
       <ScrollToTop />
     </StepFormLayout>
   );

@@ -33,36 +33,13 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
   const [filters, setFilters] = useState<Partial<SalesDashboardFilters>>({});
   const itemsPerPage = 10;
 
-  const filteredVehicles = useMemo(() => {
-    let result = vehicleList;
-    if (filters.searchTerm) {
-      const term = filters.searchTerm.toLowerCase();
-      result = result.filter(v => 
-        v.brand?.toLowerCase().includes(term) || 
-        v.model_desc?.toLowerCase().includes(term) ||
-        v.sub_model?.toLowerCase().includes(term) ||
-        v.chassis_no?.toLowerCase().includes(term) ||
-        v.engine_no?.toLowerCase().includes(term)
-      );
-    }
-    if (filters.numericFilters) {
-      Object.entries(filters.numericFilters).forEach(([key, filter]) => {
-        result = result.filter(v => {
-          let val = 0;
-          if (key === 'price') val = v.sale_price_vat ?? 0;
-          else if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
-          else if (key === 'year') val = v.manufacture_year ? Number(v.manufacture_year) : 0;
-          else if (key === 'mileage') val = v.mileage ?? 0;
+  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
+    index: true, brand: true, model: true, color: true, chassis_no: true, engine_no: true, engine_size: true,
+    invoice: true, invoice_date: true, invoice_issuer: true, year: true, location: true, mileage: true, condition: true, status: true, aging_days: true, receive_condition: true, current_status: true, price: true, actions: true
+  });
+  const [isColumnDropdownOpen, setIsColumnDropdownOpen] = useState(false);
 
-          if (filter.operator === 'gt') return val > filter.value;
-          if (filter.operator === 'lt') return val < filter.value;
-          if (filter.operator === 'eq') return val === filter.value;
-          return true;
-        });
-      });
-    }
-    return result;
-  }, [vehicleList, filters]);
+  const filteredVehicles = vehicleList;
 
   // Reset to page 1 if list length significantly changes or becomes shorter than current range
   useEffect(() => {
@@ -79,10 +56,10 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
   const handlePrevPage = () => setCurrentPage(p => Math.max(1, p - 1));
   const handleNextPage = () => setCurrentPage(p => Math.min(totalPages, p + 1));
 
-  const columns: ColumnDefinition<ReceiveVehicleItem>[] = [
+  const allColumns: ColumnDefinition<ReceiveVehicleItem>[] = [
     {
       id: 'index',
-      header: 'ลำดับ',
+      header: 'อันดับ',
       className: 'text-center w-12',
       accessor: (item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
     },
@@ -93,8 +70,30 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
     },
     {
       id: 'model',
-      header: 'รุ่น / รุ่นย่อย',
+      header: 'รุ่น',
       accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{item.model_desc} {item.sub_model}</BodyText>,
+    },
+    {
+      id: 'color',
+      header: 'สีรถ',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{item.color}</BodyText>,
+    },
+    {
+      id: 'chassis_no',
+      header: 'เลขถัง',
+      accessor: (item) => <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{item.chassis_no}</BodyText>,
+    },
+    {
+      id: 'engine_no',
+      header: 'เลขเครื่อง',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-500">{item.engine_no}</BodyText>,
+    },
+    {
+      id: 'engine_size',
+      header: 'CC',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{item.engine_size ? `${item.engine_size}` : '-'}</BodyText>,
     },
     {
       id: 'invoice',
@@ -127,32 +126,15 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       ),
     },
     {
-      id: 'engine_size',
-      header: 'CC',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{item.engine_size ? `${item.engine_size}` : '-'}</BodyText>,
+      id: 'invoice_issuer',
+      header: 'ผู้ออกใบกำกับ',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-600">{item.invoice_issuer_name || '-'}</BodyText>,
     },
     {
       id: 'year',
       header: 'ปีผลิต',
       className: 'text-center',
       accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-indigo-600">{item.manufacture_year || '-'}</BodyText>,
-    },
-    {
-      id: 'chassis_no',
-      header: 'เลขตัวถัง',
-      accessor: (item) => <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{item.chassis_no}</BodyText>,
-    },
-    {
-      id: 'engine_no',
-      header: 'เลขเครื่อง',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-500">{item.engine_no}</BodyText>,
-    },
-    {
-      id: 'color',
-      header: 'สีรถ',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{item.color}</BodyText>,
     },
     {
       id: 'location',
@@ -221,7 +203,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
   ];
 
   if (!isReadOnly) {
-    columns.push({
+    allColumns.push({
       id: 'actions',
       header: 'จัดการ',
       className: 'text-center w-16',
@@ -234,24 +216,36 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
     });
   }
 
+  const columns = allColumns.filter(col => visibleColumns[col.id!]);
+
   return (
     <div className="flex flex-col gap-4 mt-6">
-      <FilterPanel 
-        filters={filters as SalesDashboardFilters}
-        onChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
-        onReset={() => setFilters({})}
-        searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-        hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
-        numericFilterConfig={[
-          { key: 'price', label: 'ราคาขาย' },
-          { key: 'cc', label: 'CC' },
-          { key: 'year', label: 'ปีผลิต' },
-          { key: 'mileage', label: 'เลขไมล์' },
-        ]}
-      />
+      <div className="flex justify-end relative">
+        <button 
+          onClick={() => setIsColumnDropdownOpen(!isColumnDropdownOpen)}
+          className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+        >
+          เลือกคอลัมน์ที่ต้องการแสดง
+        </button>
+        {isColumnDropdownOpen && (
+          <div className="absolute top-full mt-2 right-0 bg-white border border-slate-200 shadow-xl rounded-xl p-4 z-50 w-64 grid grid-cols-2 gap-2">
+            {allColumns.map(col => col.id && (
+              <label key={col.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                <input 
+                  type="checkbox" 
+                  className="rounded text-primary-500 focus:ring-primary-500"
+                  checked={visibleColumns[col.id]}
+                  onChange={() => setVisibleColumns(prev => ({ ...prev, [col.id!]: !prev[col.id!] }))}
+                />
+                <span className="truncate">{col.header as string}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
 
       <DashboardMainTable
-        title={`สรุปรายการรถ (${filteredVehicles.length} รายการ)`}
+        title={`รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
         icon={FaCar}
         isWhiteHeader={true}
         columns={columns}

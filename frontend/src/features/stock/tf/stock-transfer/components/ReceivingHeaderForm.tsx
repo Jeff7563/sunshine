@@ -27,14 +27,23 @@ const ReceivingHeaderForm = ({
             
             {/* Column 1: บันทึกรับเข้าสินค้าจากการโอนย้าย */}
             <DashboardGridColumn title="บันทึกรับเข้าสินค้าจากการโอนย้าย">
-              <FormField label="เลขที่ใบโอนย้าย" required>
+              <div className="flex rounded-lg overflow-hidden border border-primary-200 focus-within:border-primary-500 transition-all bg-primary-50/50 shadow-sm">
                 <input
+                  type="text"
+                  readOnly
                   value={formData.transfer_no}
-                  onChange={e => handleInputChange('transfer_no', e.target.value)}
-                  placeholder="ระบุเลขที่เอกสารอ้างอิง..."
-                  className="w-full px-3 py-2 rounded-lg border border-primary-200 font-normal text-primary-600 bg-primary-50/50 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all shadow-sm text-sm"
+                  placeholder="เลือกใบโอนที่รอรับเข้า..."
+                  onClick={() => setModal('transferNo', true)}
+                  className="w-full px-3 py-1.5 text-xs font-medium outline-none cursor-pointer bg-transparent text-primary-700"
                 />
-              </FormField>
+                <button
+                  type="button"
+                  onClick={() => setModal('transferNo', true)}
+                  className="w-9 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </button>
+              </div>
               <FormField label="วันที่รับโอนย้าย" required>
                 <DatePicker
                   value={formData.receive_date}
@@ -60,13 +69,12 @@ const ReceivingHeaderForm = ({
                     readOnly
                     value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''}
                     placeholder="สาขาต้นทาง..."
-                    onClick={() => setModal('dispatchBranch', true)}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
                     onClick={() => setModal('dispatchBranch', true)}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                    className="w-9 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
                   </button>
@@ -80,13 +88,12 @@ const ReceivingHeaderForm = ({
                     readOnly
                     value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''}
                     placeholder="สาขาปลายทาง..."
-                    onClick={() => setModal('receiveBranch', true)}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
                     onClick={() => setModal('receiveBranch', true)}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                    className="w-9 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
                   </button>
@@ -100,13 +107,12 @@ const ReceivingHeaderForm = ({
                     readOnly
                     value={activeWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
                     placeholder="เลือกคลังรับเข้า..."
-                    onClick={() => setModal('warehouse', true)}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white text-primary-600"
+                    className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white text-primary-600"
                   />
                   <button
                     type="button"
                     onClick={() => setModal('warehouse', true)}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                    className="w-9 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
                   </button>
@@ -123,13 +129,12 @@ const ReceivingHeaderForm = ({
                     readOnly
                     value={formData.sender_staff_id}
                     placeholder="เจ้าหน้าที่ต้นทาง..."
-                    onClick={() => setModal('sender', true)}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
                     onClick={() => setModal('sender', true)}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                    className="w-9 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                   </button>
@@ -143,13 +148,12 @@ const ReceivingHeaderForm = ({
                     readOnly
                     value={formData.receiver_staff_id}
                     placeholder="เจ้าหน้าที่ปลายทาง..."
-                    onClick={() => setModal('receiver', true)}
-                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white text-primary-600"
+                    className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white text-primary-600"
                   />
                   <button
                     type="button"
                     onClick={() => setModal('receiver', true)}
-                    className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                    className="w-9 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                   </button>
@@ -168,7 +172,7 @@ const ReceivingHeaderForm = ({
           <textarea
             value={formData.remark}
             onChange={e => handleInputChange('remark', e.target.value)}
-            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[160px] shadow-sm"
+            className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[100px] shadow-sm"
             placeholder="ระบุรายละเอียดการตรวจรับ..."
           />
         </FormField>

@@ -3,7 +3,7 @@ import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
 import { useNavigate } from 'react-router-dom';
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { TbUser, TbReportMoney, TbFileText, TbReceipt2, TbX, TbPlus } from 'react-icons/tb';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 
 const SalesAgentPage = () => {

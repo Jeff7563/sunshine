@@ -4,8 +4,7 @@
  */
 import React from 'react';
 import { TbFileText, TbDownload, TbPlus, TbX, TbEdit } from 'react-icons/tb';
-import { StickyFormHeader, DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
-import { StepFormLayout } from '@/components/layout';
+import { DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 
@@ -26,27 +25,30 @@ interface ReceiveFormProps {
     onLookupEmployee: () => void;
     onLookupPO: () => void;
     onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    onSetupVendor?: () => void;
     onEditItem: (item: any) => void;
     onDeleteItem: (id: number) => void;
     onAddNewItem: () => void;
+    onOpenProductManagement?: () => void;
     onLoadDemo: () => void;
     onDownloadSample: () => void;
     editingId: number | null;
     records: any[];
 }
 
-const ReceiveForm: React.FC<ReceiveFormProps> = ({
-    form, setForm, receiveTab, setReceiveTab, items, vatConfigs, onSave, onBack, onNew, onInquiry,
-    onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO, onImportExcel, onEditItem, onDeleteItem,
-    onAddNewItem, onLoadDemo, onDownloadSample, editingId, records
-}) => {
+const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
+    const {
+        form, setForm, receiveTab, items, vatConfigs,
+        onLookupSupplier, onSetupVendor, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO,
+        onImportExcel, onEditItem, onDeleteItem, onAddNewItem, onOpenProductManagement, onLoadDemo, onDownloadSample
+    } = props;
     return (
         <div className="w-full h-full">
             {receiveTab === 'receive' ? (
                 <div className="w-full">
                     <div className="p-0 relative">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 relative z-10">
-                                    <FormRow label="สาขาที่รับสินค้า" required>
+                                    <FormRow layout="vertical" label="สาขาที่รับสินค้า" required>
                                         <InputNew 
                                             hasBtn 
                                             readOnly 
@@ -55,7 +57,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             placeholder="เลือกสาขา..."
                                         />
                                     </FormRow>
-                                    <FormRow label="เลขที่ P/O" required>
+                                    <FormRow layout="vertical" label="เลขที่ P/O" required>
                                         <InputNew 
                                             hasBtn 
                                             readOnly 
@@ -64,7 +66,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             placeholder="ระบุเลขที่ P/O..." 
                                         />
                                     </FormRow>
-                                    <FormRow label="พนักงานรับ" required>
+                                    <FormRow layout="vertical" label="พนักงานรับ" required>
                                         <InputNew 
                                             hasBtn 
                                             readOnly 
@@ -73,7 +75,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             placeholder="เลือกพนักงาน..."
                                         />
                                     </FormRow>
-                                    <FormRow label="รหัสคลัง" required>
+                                    <FormRow layout="vertical" label="รหัสคลัง" required>
                                         <InputNew 
                                             hasBtn 
                                             readOnly 
@@ -82,44 +84,44 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             placeholder="เลือกคลัง..."
                                         />
                                     </FormRow>
-                                    <FormRow label="ชื่อคลังที่เก็บ">
+                                    <FormRow layout="vertical" label="ชื่อคลังที่เก็บ">
                                         <InputNew value={form.warehouseName} readOnly placeholder="ชื่อคลังจะปรากฏที่นี่..." />
                                     </FormRow>
-                                    <FormRow label="เลขที่ใบส่งของ" required>
+                                    <FormRow layout="vertical" label="เลขที่ใบส่งของ" required>
                                         <InputNew
                                             value={form.deliveryNote}
                                             onChange={e => setForm({ ...form, deliveryNote: e.target.value })}
                                             placeholder="ระบุเลขที่ใบส่งของ..."
                                         />
                                     </FormRow>
-                                    <FormRow label="เลขที่ใบกำกับ">
+                                    <FormRow layout="vertical" label="เลขที่ใบกำกับ">
                                         <InputNew
                                             value={form.invoiceNo}
                                             onChange={e => setForm({ ...form, invoiceNo: e.target.value })}
                                             placeholder="ระบุเลขที่ใบกำกับ..."
                                         />
                                     </FormRow>
-                                    <FormRow label="เครดิต (วัน)">
+                                    <FormRow layout="vertical" label="เครดิต (วัน)">
                                         <InputNew
                                             type="number"
                                             value={form.credit}
                                             onChange={e => setForm({ ...form, credit: e.target.value })}
                                         />
                                     </FormRow>
-                                    <FormRow label="% ส่วนลด">
+                                    <FormRow layout="vertical" label="% ส่วนลด">
                                         <InputNew
                                             type="number"
                                             value={form.discountPercent}
                                             onChange={e => setForm({ ...form, discountPercent: e.target.value })}
                                         />
                                     </FormRow>
-                                    <FormRow label="วันที่รับสินค้า" required>
+                                    <FormRow layout="vertical" label="วันที่รับสินค้า" required>
                                         <DatePicker
                                             value={form.receiveDate}
                                             onChange={val => setForm({ ...form, receiveDate: val })}
                                         />
                                     </FormRow>
-                                    <FormRow label="รหัสเจ้าหนี้" required>
+                                    <FormRow layout="vertical" label="รหัสเจ้าหนี้" required>
                                         <div className="flex flex-col gap-2 w-full">
                                             <InputNew 
                                                 hasBtn
@@ -131,48 +133,48 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             />
                                             <button
                                                 type="button"
-                                                onClick={onLookupSupplier}
+                                                onClick={onSetupVendor}
                                                 className="w-full md:w-auto px-3 py-1.5 rounded-xl bg-primary-600 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-primary-700 transition-all"
                                             >
                                                 เจ้าหนี้
                                             </button>
                                         </div>
                                     </FormRow>
-                                    <FormRow label="บริษัท">
+                                    <FormRow layout="vertical" label="บริษัท">
                                         <InputNew value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
                                     </FormRow>
-                                    <FormRow label="เอกสารอ้างอิง">
+                                    <FormRow layout="vertical" label="เอกสารอ้างอิง">
                                         <InputNew
                                             value={form.refDoc}
                                             onChange={e => setForm({ ...form, refDoc: e.target.value })}
                                             placeholder="อ้างอิง..."
                                         />
                                     </FormRow>
-                                    <FormRow label="วันที่ส่งของ">
+                                    <FormRow layout="vertical" label="วันที่ส่งของ">
                                         <DatePicker
                                             value={form.deliveryDate}
                                             onChange={val => setForm({ ...form, deliveryDate: val })}
                                         />
                                     </FormRow>
-                                    <FormRow label="วันที่ใบกำกับ">
+                                    <FormRow layout="vertical" label="วันที่ใบกำกับ">
                                         <DatePicker
                                             value={form.invoiceDate}
                                             onChange={val => setForm({ ...form, invoiceDate: val })}
                                         />
                                     </FormRow>
-                                    <FormRow label="วันที่รับใบกำกับ">
+                                    <FormRow layout="vertical" label="วันที่รับใบกำกับ">
                                         <DatePicker
                                             value={form.invoiceReceivedDate}
                                             onChange={val => setForm({ ...form, invoiceReceivedDate: val })}
                                         />
                                     </FormRow>
-                                    <FormRow label="วัน DUE">
+                                    <FormRow layout="vertical" label="วัน DUE">
                                         <DatePicker
                                             value={form.dueDate}
                                             onChange={val => setForm({ ...form, dueDate: val })}
                                         />
                                     </FormRow>
-                                    <FormRow label="อัตราภาษี (%)">
+                                    <FormRow layout="vertical" label="อัตราภาษี (%)">
                                         <div className="flex flex-col gap-3 w-full">
                                             <InputNew
                                                 type="number"
@@ -200,7 +202,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             </div>
                                         </div>
                                     </FormRow>
-                                    <FormRow label="ประเภทการชำระ">
+                                    <FormRow layout="vertical" label="ประเภทการชำระ">
                                         <div className="flex gap-2 w-full">
                                             <button
                                                 type="button"
@@ -218,7 +220,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             </button>
                                         </div>
                                     </FormRow>
-                                    <FormRow label="ป้อนจำนวนเงินแบบ">
+                                    <FormRow layout="vertical" label="ป้อนจำนวนเงินแบบ">
                                         <div className="flex gap-2 w-full">
                                             <button
                                                 type="button"
@@ -236,7 +238,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             </button>
                                         </div>
                                     </FormRow>
-                                    <FormRow label="ส่วนลด Items เป็นบาท">
+                                    <FormRow layout="vertical" label="ส่วนลด Items เป็นบาท">
                                         <div className="flex items-center gap-3 text-sm text-slate-700">
                                             <input
                                                 type="checkbox"
@@ -248,7 +250,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         </div>
                                     </FormRow>
                                     <div className="md:col-span-2">
-                                        <FormRow label="หมายเหตุ">
+                                        <FormRow layout="vertical" label="หมายเหตุ">
                                             <textarea
                                                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all outline-none resize-none"
                                                 rows={3}
@@ -275,36 +277,62 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                     render: (_item: any, index: number) => (
                                         <span className="text-slate-400">{index + 1}</span>
                                     ),
-                                    width: '80px',
+                                    width: '50px',
                                     align: 'center'
                                 },
                                 {
                                     header: 'รหัสสินค้า',
                                     key: 'productCode',
                                     className: 'text-primary-600 font-bold group-hover:underline',
-                                    width: '180px'
-                                },
-                                {
-                                    header: 'ชื่อรายการสินค้า',
-                                    key: 'productName'
-                                },
-                                {
-                                    header: 'จำนวน',
-                                    render: (item: any) => <span className="font-black text-slate-900">{Number(item.qty || 0).toLocaleString()}</span>,
-                                    align: 'right',
                                     width: '120px'
                                 },
                                 {
-                                    header: 'ราคาต่อหน่วย',
-                                    render: (item: any) => <span className="text-slate-500">฿{Number(item.unitPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
-                                    align: 'right',
-                                    width: '180px'
+                                    header: 'ชื่อรายการสินค้า',
+                                    key: 'productName',
+                                    width: 'minmax(200px, 1fr)'
                                 },
                                 {
-                                    header: 'รวมเงิน',
-                                    render: (item: any) => <span className="font-black text-primary-600">฿{Number(item.totalPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    header: 'จำนวนสั่ง',
+                                    render: (item: any) => <span className="text-right font-semibold">{Number(item.orderQty || 0).toLocaleString()}</span>,
                                     align: 'right',
-                                    width: '180px'
+                                    width: '90px'
+                                },
+                                {
+                                    header: 'จำนวนรับ',
+                                    render: (item: any) => <span className="font-black text-slate-900 text-right">{Number(item.qty || 0).toLocaleString()}</span>,
+                                    align: 'right',
+                                    width: '90px'
+                                },
+                                {
+                                    header: 'ราคาทุน/หน่วย',
+                                    render: (item: any) => <span className="text-slate-500 text-right">฿{Number(item.unitPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    align: 'right',
+                                    width: '110px'
+                                },
+                                {
+                                    header: 'ส่วนลด (บาท)',
+                                    render: (item: any) => <span className="text-right">{Number(item.discountBaht || item.discount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    align: 'right',
+                                    width: '100px'
+                                },
+                                {
+                                    header: 'ยอดสุทธิ',
+                                    render: (item: any) => {
+                                        const qty = Number(item.qty || 0);
+                                        const unit = Number(item.unitPrice || 0);
+                                        const discount = Number(item.discountBaht || item.discount || 0);
+                                        const amount = qty * unit;
+                                        const net = amount - discount;
+                                        return <span className="font-black text-primary-600 text-right">฿{net.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>;
+                                    },
+                                    align: 'right',
+                                    width: '110px'
+                                },
+                                {
+                                    header: 'จำนวนเงิน',
+                                    render: (item: any) => <span className="text-right">฿{Number((item.qty || 0) * (item.unitPrice || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    align: 'right',
+                                    width: '110px'
                                 },
                                 {
                                     header: 'คลัง',
@@ -314,7 +342,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         </span>
                                     ),
                                     align: 'center',
-                                    width: '120px'
+                                    width: '80px'
                                 },
                                 {
                                     header: 'จัดการ',
@@ -323,23 +351,23 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); onEditItem(item); }}
-                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 hover:border-primary-200 rounded-xl transition-all shadow-sm active:scale-90"
+                                                className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 hover:border-primary-200 rounded-xl transition-all shadow-sm active:scale-90"
                                                 aria-label="แก้ไขรายการ"
                                             >
-                                                <TbEdit size={18} aria-hidden />
+                                                <TbEdit size={16} aria-hidden />
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); onDeleteItem(item.id); }}
-                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm active:scale-90"
+                                                className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm active:scale-90"
                                                 aria-label="ลบรายการ"
                                             >
-                                                <TbX size={18} aria-hidden />
+                                                <TbX size={16} aria-hidden />
                                             </button>
                                         </div>
                                     ),
                                     align: 'center',
-                                    width: '120px'
+                                    width: '90px'
                                 }
                             ]}
                             headerActions={
@@ -360,18 +388,62 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                             }
                             onRowClick={(item: any) => onEditItem(item)}
                             footer={
-                                items.length > 0 ? (
-                                    <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-end gap-4 md:gap-10">
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">ยอดรวมจำนวน</span>
-                                            <span className="text-lg font-black text-slate-800">{items.reduce((sum, it) => sum + Number(it.qty || 0), 0).toLocaleString()}</span>
+                                items.length > 0 ? (() => {
+                                    const totalQty = items.reduce((sum, it) => sum + Number(it.qty || 0), 0);
+                                    const totalBeforeDiscount = items.reduce((sum, it) => sum + (Number(it.qty || 0) * Number(it.unitPrice || 0)), 0);
+                                    const totalDiscount = items.reduce((sum, it) => sum + Number(it.discountBaht || it.discount || 0), 0);
+                                    const netBalance = totalBeforeDiscount - totalDiscount;
+                                    
+                                    const vatRate = form.vatRate || 0;
+                                    let goodsValue = netBalance;
+                                    let vatAmount = 0;
+                                    let totalPriceWithTax = netBalance;
+                                    
+                                    if (form.vatType === 'include') {
+                                        goodsValue = netBalance * 100 / (100 + vatRate);
+                                        vatAmount = netBalance - goodsValue;
+                                        totalPriceWithTax = netBalance;
+                                    } else if (form.vatType === 'exclude') {
+                                        vatAmount = netBalance * vatRate / 100;
+                                        totalPriceWithTax = netBalance + vatAmount;
+                                        goodsValue = netBalance;
+                                    }
+
+                                    return (
+                                        <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-6 flex justify-end">
+                                            <div className="w-full max-w-sm space-y-3 text-sm bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                                <div className="flex justify-between items-center text-slate-600">
+                                                    <span className="font-bold">ยอดรวมจำนวน:</span>
+                                                    <span className="font-black text-slate-800">{totalQty.toLocaleString()} ชิ้น</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-slate-600">
+                                                    <span className="font-bold">ยอดรวมก่อนลด:</span>
+                                                    <span className="font-semibold text-slate-800">฿{totalBeforeDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-slate-600">
+                                                    <span className="font-bold">ส่วนลดรวม:</span>
+                                                    <span className="font-semibold text-rose-500">-฿{totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-slate-600">
+                                                    <span className="font-bold">ยอดคงเหลือ:</span>
+                                                    <span className="font-semibold text-slate-800">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-slate-600">
+                                                    <span className="font-bold">มูลค่าสินค้า:</span>
+                                                    <span className="font-semibold text-slate-800">฿{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-slate-600">
+                                                    <span className="font-bold">ภาษีมูลค่าเพิ่ม ({vatRate}%):</span>
+                                                    <span className="font-semibold text-slate-800">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <div className="pt-4 mt-4 border-t border-slate-100 flex justify-between items-center">
+                                                    <span className="text-base font-black text-slate-800">ราคารวมภาษี:</span>
+                                                    <span className="text-2xl font-black text-primary-600">฿{totalPriceWithTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">มูลค่ารวม</span>
-                                            <span className="text-xl font-black text-primary-600">฿{items.reduce((sum, it) => sum + Number(it.totalPrice || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                        </div>
-                                    </div>
-                                ) : null
+                                    );
+                                })() : null
                             }
                         />
 

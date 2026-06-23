@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -56,14 +56,13 @@ const TransferReceivingPage = () => {
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, receiveItem } = useStockTransfer();
 
-  const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
 
   const {
     formData, setFormData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
-    dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false
+    dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
 
   const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -72,7 +71,6 @@ const TransferReceivingPage = () => {
     const startNew = () => {
       resetForm();
       setVehicles([]);
-      setActiveTab('header');
       setIsTransactionActive(true);
     };
 
@@ -81,7 +79,6 @@ const TransferReceivingPage = () => {
         if (result.isConfirmed) {
           resetForm();
           setVehicles([]);
-          setActiveTab('header');
           setIsTransactionActive(false);
         }
       });
@@ -97,7 +94,6 @@ const TransferReceivingPage = () => {
     onConfirmLeave: () => {
       resetForm();
       setVehicles([]);
-      setActiveTab('header');
     },
     backUrl: '/stock/transfer'
   });
@@ -157,12 +153,24 @@ const TransferReceivingPage = () => {
   const filteredWarehouses = activeWarehouses.filter((w: WarehouseItem) => w.branch_id === formData.receiving_branch_id);
 
   const inquiryData = useMemo(() => {
-    return savedItems.filter(i => i.status === 'approved').map(item => ({
+    const isHQ = auth?.account?.role === 'admin' || auth?.account?.role === 'hq';
+    return savedItems.filter(i => {
+      if (isHQ) return true;
+      return i.to_branch_id === auth?.account?.branch_id || i.from_branch_id === auth?.account?.branch_id;
+    }).map(item => ({
       ...item,
       from_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
       to_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
     }));
-  }, [savedItems, branches]);
+  }, [savedItems, branches, auth]);
+
+  const pendingTransferData = useMemo(() => {
+    return savedItems.filter(i => i.status === 'approved' && i.to_branch_id === auth?.account?.branch_id).map(item => ({
+      ...item,
+      from_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
+      to_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
+    }));
+  }, [savedItems, branches, auth]);
 
   const agingBadge = (days: number) => {
     if (days > 180) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} วัน)</BodyText>;
@@ -229,22 +237,7 @@ const TransferReceivingPage = () => {
   }
 ];
 
-  const stepItems = [
-    {
-      id: 'header',
-      title: 'ข้อมูลส่ง/รับโอน',
-      subtitle: 'รายละเอียดการรับเข้าสินค้า',
-      isActive: activeTab === 'header',
-      onClick: () => setActiveTab('header')
-    },
-    {
-      id: 'vehicles',
-      title: 'รายการสินค้าที่ได้รับ',
-      subtitle: `${vehicles.length} คันที่รับเข้า`,
-      isActive: activeTab === 'vehicles',
-      onClick: () => setActiveTab('vehicles')
-    }
-  ];
+
 
   const filteredVehicles = useMemo(() => {
     let result = vehicles;
@@ -280,8 +273,6 @@ const TransferReceivingPage = () => {
         <StickyFormHeader
           title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
           onBack={handleGoBack} onSave={handleSubmit}
-          onNew={() => handleNew(false)}
-          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           saveLabel="บันทึกรับรถโอน"
@@ -324,7 +315,6 @@ const TransferReceivingPage = () => {
           }
         />
       }
-      steps={stepItems}
       tools={
         <button 
           type="button"
@@ -336,31 +326,19 @@ const TransferReceivingPage = () => {
         </button>
       }
     >
-      <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 overflow-hidden">
-        {(!isTransactionActive) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างเอกสาร')}
-           />
-        )}
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
-            {activeTab === 'header' ? (
-              <><TbPackageImport className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลส่ง/รับโอน</PageTitle></>
-            ) : (
-              <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้าที่ได้รับ</PageTitle></>
-            )}
+            <TbPackageImport className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกรับเข้าสินค้า</PageTitle>
           </div>
         </div>
 
-        <div className="p-6">
-          {activeTab === 'header' ? (
-            <ReceivingHeaderForm
-              formData={formData} handleInputChange={handleInputChange} setModal={setModal}
-              activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
-              />
-          ) : (
-            <div className="flex flex-col gap-4">
+        <div className="p-6 space-y-8">
+          <ReceivingHeaderForm
+            formData={formData} handleInputChange={handleInputChange} setModal={setModal}
+            activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
+          />
+          <div className="flex flex-col gap-4">
               <FilterPanel 
                 filters={vehicleFilters as SalesDashboardFilters}
                 onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
@@ -383,9 +361,35 @@ const TransferReceivingPage = () => {
               containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
             />
             </div>
-          )}
         </div>
       </div>
+      <LookupModal open={!!modals.transferNo} title="เลือกใบโอนที่รอรับเข้า" data={pendingTransferData} columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'from_branch_name', label: 'สาขาต้นทาง' }]} onSelect={(item: StockTransferItem) => {
+        setFormData({
+          ...formData,
+          transfer_no: item.transfer_no,
+          transfer_date: item.transfer_date,
+          dispatch_branch_id: item.from_branch_id,
+          receiving_branch_id: item.to_branch_id || 0,
+          sender_staff_id: item.transfer_staff_id,
+          approver_id: item.approver_id || '',
+          remark: item.remark
+        });
+        setVehicles(item.vehicles.filter(v => v.approved_status !== 'Rejected').map(v => ({
+          id: v.id,
+          chassis_no: v.chassis_no,
+          brand: v.brand,
+          model_name: v.model_name || v.model || v.model_desc || '-',
+          model_desc: v.model || v.model_desc,
+          color: v.color,
+          engine_size: v.engine_size?.toString() || (v as any).cc?.toString(),
+          type_code: v.type_code || (v as any).type,
+          engine_no: v.engine_no,
+          condition: v.condition || 'รถใหม่',
+          aging_days: 0,
+          transfer_status: 'PS'
+        })));
+        setModal('transferNo', false);
+      }} onClose={() => setModal('transferNo', false)} />
       <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
       <LookupModal open={!!modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
       <LookupModal open={!!modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />

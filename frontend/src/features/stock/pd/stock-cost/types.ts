@@ -12,6 +12,8 @@ export interface CostVehicleItem {
   quantity: number;
   cost_price: number;        // ราคาต้นทุน (ก่อน VAT)
   sell_price_vat: number;    // ราคาขายรวม VAT
+  registration_date?: string;
+  manufacture_year?: number;
 }
 
 // === เอกสารบันทึกต้นทุน ===
@@ -91,6 +93,8 @@ export interface CostVehicleFormData {
   quantity: number;
   cost_price: number;
   sell_price_vat: number;
+  registration_date?: string;
+  manufacture_year?: number;
 }
 
 // === ฟิลเตอร์รายงานภาษีซื้อ ===

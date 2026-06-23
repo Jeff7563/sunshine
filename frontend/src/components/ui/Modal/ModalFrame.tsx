@@ -21,14 +21,16 @@ import { FaTimes } from 'react-icons/fa';
 import { PageTitle, BodyText } from '@/components/data-display/Typography';
 
 export interface ModalFrameProps {
-    title: string;
+    title: string | ReactNode;
     onClose: () => void;
     children: ReactNode;
     maxWidth?: string;
     subtitle?: string;
+    headerContent?: ReactNode;
+    footerContent?: ReactNode;
 }
 
-const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: ModalFrameProps) => {
+const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent }: ModalFrameProps) => {
     const [mounted, setMounted] = useState(false);
 
     // ── ล็อก scroll ของ body เมื่อ Modal เปิด และปลดล็อกเมื่อปิด ──────────
@@ -64,21 +66,35 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
                 className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-primary-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-primary-100 flex items-start justify-between gap-3 bg-gradient-to-r from-primary-50 via-white to-slate-50 rounded-t-2xl">
-                    <div>
-                        <PageTitle as="h3" className="text-lg font-semibold text-slate-900 leading-tight">{title}</PageTitle>
-                        {subtitle && <BodyText className="text-sm text-slate-500 mt-1">{subtitle}</BodyText>}
+                <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-primary-100 flex items-center justify-between gap-3 bg-gradient-to-r from-primary-50 via-white to-slate-50 rounded-t-2xl">
+                    <div className="flex-1 flex items-center gap-6">
+                        <div>
+                            <PageTitle as="h3" className="text-lg font-semibold text-slate-900 leading-tight">{title}</PageTitle>
+                            {subtitle && <BodyText className="text-sm text-slate-500 mt-1">{subtitle}</BodyText>}
+                        </div>
+                        {headerContent && (
+                            <div className="flex-1 flex justify-end">
+                                {headerContent}
+                            </div>
+                        )}
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-lg hover:bg-primary-100 text-slate-500 hover:text-primary-700 flex items-center justify-center transition-all"
+                        className="w-9 h-9 shrink-0 rounded-lg hover:bg-primary-100 text-slate-500 hover:text-primary-700 flex items-center justify-center transition-all"
                         aria-label="Close modal"
                     >
                         <FaTimes className="w-4 h-4" />
                     </button>
                 </header>
-                <div className="flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 rounded-b-2xl">{children}</div>
+                <div className={`flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 ${!footerContent ? 'rounded-b-2xl' : ''}`}>
+                    {children}
+                </div>
+                {footerContent && (
+                    <footer className="shrink-0 px-5 sm:px-6 py-4 border-t border-primary-100 bg-slate-50 rounded-b-2xl flex items-center justify-end gap-3">
+                        {footerContent}
+                    </footer>
+                )}
             </section>
         </div>,
         document.body

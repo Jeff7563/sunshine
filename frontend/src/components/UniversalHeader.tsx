@@ -1,4 +1,4 @@
-import { PageTitle } from '@/components';
+import { PageTitle } from './data-display/Typography';
 
 const UniversalHeader = () => {
     return (

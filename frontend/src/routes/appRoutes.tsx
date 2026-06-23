@@ -66,15 +66,9 @@ import {
   ReportTransferExcelPage,
   StockDesignStandardV4,
   StockExtrasHubPage,
+  VehicleShiftPage,
   StockDashboardPage,
-  ReceiveHistoryPage,
-  VehicleBalancePage,
-  VehicleMovementPage,
-  VehicleReceivePage,
-  VehicleTransferPage,
-  WarehousePage,
-  SparePartBalancePage,
-  AccessoryBalancePage,
+  ReceiveHistoryPage
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -414,16 +408,10 @@ const AppRoutes = () => {
           <Route path="transfer/inquiry" element={<TransferInquiryPage />} />
           <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
           <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
+          <Route path="vehicle-shift" element={<VehicleShiftPage />} />
           <Route path="recall" element={<RecallHQPage />} />
           <Route path="recall/history" element={<RecallHQPage />} />
           <Route path="report" element={<StockReportHubPage />} />
-          <Route path="balance" element={<VehicleBalancePage />} />
-          <Route path="movement" element={<VehicleMovementPage />} />
-          <Route path="vehicle-receive" element={<VehicleReceivePage />} />
-          <Route path="vehicle-transfer" element={<VehicleTransferPage />} />
-          <Route path="warehouse-setup" element={<WarehousePage />} />
-          <Route path="spare-part-balance" element={<SparePartBalancePage />} />
-          <Route path="accessory-balance" element={<AccessoryBalancePage />} />
           <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
           <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
           <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />

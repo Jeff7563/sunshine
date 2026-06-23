@@ -35,7 +35,8 @@ export const rbacAPI = {
   },
 
   listMatrix: async (): Promise<unknown> => {
-    return await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');
+    const res = await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');
+    return unwrapRow(res) || (res as any)?.data || res;
   },
   saveMatrix: async (payload: RbacSaveMatrixRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/matrix', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save matrix');
@@ -50,6 +51,12 @@ export const rbacAPI = {
   },
   updateUserRoles: async (id: number, payload: RbacUpdateUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${id}/roles`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to update user roles');
+  },
+  toggleUserStatus: async (id: number, _isActive: boolean): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/users/${id}/toggle`, { method: 'POST' }, 'Failed to toggle user status');
+  },
+  addIntraUser: async (payload: any): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/users/add-intra', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to add intra user');
   },
 
   listMenus: async (): Promise<unknown[]> => {
@@ -77,7 +84,7 @@ export const rbacAPI = {
   },
 
   listUsers: async (): Promise<RbacUser[]> => {
-    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
+    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users-test', { method: 'GET' }, 'Failed to fetch users');
     return unwrapRows(res);
   },
   assignUserRoles: async (payload: RbacAssignUserRolesRequest): Promise<unknown> => {
@@ -86,7 +93,23 @@ export const rbacAPI = {
   assignUserCompanies: async (payload: RbacAssignUserCompaniesRequest): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${payload.user_id}/companies`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user companies');
   },
-  toggleUserStatus: async (id: number): Promise<unknown> => {
-    return await requestJson<unknown>(`/api/rbac/users/${id}/toggle`, { method: 'POST' }, 'Failed to toggle user status');
+
+  listActions: async (): Promise<any[]> => {
+    const res = await requestJson<ApiResponse<any[]> | any[]>('/api/rbac/actions', { method: 'GET' }, 'Failed to fetch actions');
+    return unwrapRows(res);
+  },
+  createAction: async (payload: any): Promise<any> => {
+    const res = await requestJson<ApiResponse<any> | any>('/api/rbac/actions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create action');
+    return unwrapRow(res);
+  },
+  updateAction: async (id: number, payload: any): Promise<any> => {
+    const res = await requestJson<ApiResponse<any> | any>(`/api/rbac/actions/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update action');
+    return unwrapRow(res);
+  },
+  deleteAction: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/actions/${id}`, { method: 'DELETE' }, 'Failed to delete action');
+  },
+  toggleActionStatus: async (id: number): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/actions/${id}/toggle`, { method: 'POST' }, 'Failed to toggle action status');
   },
 };

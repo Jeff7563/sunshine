@@ -77,18 +77,6 @@ const reportCategories: ReportCategory[] = [
         estimatedTime: '< 2.0 วินาที',
         primaryTable: 'st_receive_vehicle'
       },
-      {
-        title: 'รายงานการรับสินค้า (Excel)',
-        description: 'ส่งออกข้อมูลการรับสินค้าเข้าสต็อกทั้งหมดเป็นไฟล์ Excel',
-        icon: TbTableExport,
-        path: '/stock/report/receive-excel',
-        isExcel: true,
-        fieldsCount: 9,
-        columns: ['เลขที่รับเข้า', 'วันที่รับสินค้า', 'รหัสเจ้าหนี้', 'ชื่อเจ้าหนี้', 'เลขตัวถัง', 'ยี่ห้อ/รุ่นย่อย', 'สีรถ', 'ราคาทุน', 'คลังสินค้า'],
-        parameters: ['สถานที่เก็บสินค้า', 'ช่วงวันที่รับเข้า', 'ประเภทสินค้า', 'ยี่ห้อรถ', 'รุ่นรถ', 'สีรถ'],
-        estimatedTime: '< 1.0 วินาที',
-        primaryTable: 'st_stock_receive & st_vehicle'
-      },
     ]
   },
   {
@@ -109,18 +97,6 @@ const reportCategories: ReportCategory[] = [
         columns: ['เลขตัวถัง (VIN)', 'ยี่ห้อ/รุ่น/แบบรถ', 'เฉดสีรถยนต์', 'คลังสินค้าปัจจุบัน', 'สถานะสินค้า', 'วันที่รับเข้าคลัง', 'อายุสต็อก (วัน)'],
         parameters: ['ข้อมูล ณ วันที่', 'คลังสินค้า/โชว์รูม', 'ยี่ห้อรถ', 'รุ่นย่อย', 'สีรถยนต์'],
         estimatedTime: '< 1.8 วินาที',
-        primaryTable: 'st_vehicle_inventory'
-      },
-      {
-        title: 'รายงานสินค้าคงเหลือ (Excel)',
-        description: 'ส่งออกข้อมูลยอดคงเหลือปัจจุบันแยกตามคลังเป็นไฟล์ Excel',
-        icon: TbTableExport,
-        path: '/stock/report/inventory-excel',
-        isExcel: true,
-        fieldsCount: 9,
-        columns: ['เลขตัวถัง (VIN)', 'รหัสรุ่นรถ', 'ยี่ห้อ/รายละเอียดรุ่น', 'เฉดสี', 'สถานที่เก็บ', 'สถานะสินค้า', 'วันที่รับเข้า', 'ราคาทุนสินค้า', 'อายุสต็อก (วัน)'],
-        parameters: ['สถานที่เก็บสินค้า', 'ข้อมูล ณ วันที่', 'ประเภทสินค้า', 'ยี่ห้อรถ', 'รุ่นรถ', 'เฉดสีรถ'],
-        estimatedTime: '< 1.2 วินาที',
         primaryTable: 'st_vehicle_inventory'
       },
     ]
@@ -177,18 +153,6 @@ const reportCategories: ReportCategory[] = [
         parameters: ['ค้นหาเลขตัวถัง (VIN) (ค้นหาประวัติรายคัน)'],
         estimatedTime: '< 0.8 วินาที',
         primaryTable: 'st_chassis_history'
-      },
-      {
-        title: 'รายงานโอนย้ายรถ (Excel)',
-        description: 'ส่งออกข้อมูลประวัติการโอนย้ายทั้งหมดเป็นไฟล์ Excel',
-        icon: TbTableExport,
-        path: '/stock/report/transfer-excel',
-        isExcel: true,
-        fieldsCount: 10,
-        columns: ['เลขตัวถัง', 'เลขที่ใบโอน', 'วันที่โอน', 'คลังต้นทาง', 'คลังปลายทาง', 'ยี่ห้อ', 'รุ่นย่อย', 'สีรถ', 'ผู้ทำรายการ', 'สถานะรับโอน'],
-        parameters: ['ช่วงวันที่โอนย้าย', 'สาขา/คลังต้นทาง', 'สาขา/คลังปลายทาง'],
-        estimatedTime: '< 1.0 วินาที',
-        primaryTable: 'st_warehouse_transfer'
       },
     ]
   },
@@ -298,15 +262,6 @@ const StockReportHubPage = () => {
       )
     },
     {
-      header: "รายละเอียดรายงาน",
-      align: "left",
-      render: (report) => (
-        <BodyText as="span" className="text-slate-500 truncate block max-w-[400px]" title={report.description}>
-          {report.description}
-        </BodyText>
-      )
-    },
-    {
       header: "ชนิดข้อมูล",
       align: "center",
       width: "120px",
@@ -363,17 +318,6 @@ const StockReportHubPage = () => {
           >
             <TbFlame size={15} />
             รายงานแนะนำ ({featuredReportsCount})
-          </button>
-          <button 
-            onClick={() => { setShowOnlyExcel(!showOnlyExcel); setShowOnlyFeatured(false); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
-              showOnlyExcel 
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-600 shadow-sm' 
-                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
-            }`}
-          >
-            <TbTableExport size={15} />
-            นำออก Excel ({excelReportsCount})
           </button>
         </div>
       </div>

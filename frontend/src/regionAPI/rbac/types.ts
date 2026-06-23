@@ -114,3 +114,18 @@ export interface RbacUser {
   company_ids?: number[] | null;
   company_name?: string | null;
 }
+
+// Actions
+export interface RbacCreateActionRequest {
+  action_code: string;
+  action_name: string;
+  description?: string;
+  is_active?: boolean;
+}
+
+export interface RbacUpdateActionRequest {
+  action_code: string;
+  action_name: string;
+  description?: string;
+  is_active?: boolean;
+}

@@ -41,6 +41,14 @@ const EXCEL_FIELD_MAP: { [key: string]: string } = {
   'เลขที่ใบลดหนี้': 'credit_note_no',
   'วันที่ใบลดหนี้': 'credit_note_date',
   'หมายเหตุ': 'remark',
+  // English headers from new format
+  'Model': 'model_desc',
+  'Type': 'type_code',
+  'Color': 'color',
+  'Frame No.': 'chassis_no',
+  'Engine No.': 'engine_no',
+  'Invoice No.': 'invoice_no',
+  'Tax Invoice No.': 'tax_invoice_no',
 };
 
 /**
@@ -190,7 +198,56 @@ export const importFromExcel = async (file: File): Promise<ReceiveVehicleItem[]>
     const sheetName = workbook.SheetNames[0];
     if (!sheetName) throw new Error('Excel file must have at least one sheet');
     const worksheet = workbook.Sheets[sheetName];
-    const jsonData = XLSX.utils.sheet_to_json(worksheet as any);
+    
+    // Read as 2D array to find the true header row
+    const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+    
+    let headerRowIdx = 0;
+    for (let i = 0; i < rawData.length; i++) {
+      const row = rawData[i];
+      if (row.includes('Frame No.') || row.includes('เลขตัวถัง') || row.includes('Engine No.') || row.includes('เลขเครื่อง')) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+    
+    const headers = rawData[headerRowIdx] || [];
+    const jsonData = [];
+    
+    for (let i = headerRowIdx + 1; i < rawData.length; i++) {
+      const row = rawData[i];
+      if (!row || row.length === 0 || row.every(val => val === undefined || val === null || val === '')) continue;
+      
+      const rawText = row.join('').trim();
+      if (rawText.startsWith('*')) continue;
+      if (rawText.includes('*อัพได้')) continue;
+      
+      const obj: any = {};
+      headers.forEach((header: string, index: number) => {
+        if (header && typeof header === 'string') {
+          obj[header.trim()] = row[index];
+        }
+      });
+      
+      // Cleanup Engine No. (remove space after hyphen)
+      if (obj['Engine No.'] && typeof obj['Engine No.'] === 'string') {
+        obj['Engine No.'] = obj['Engine No.'].replace(/-\s+/, '-');
+      }
+      // Cleanup Invoice No. and Tax Invoice No. (remove leading #)
+      if (obj['Invoice No.'] && typeof obj['Invoice No.'] === 'string') {
+        obj['Invoice No.'] = obj['Invoice No.'].replace(/^#/, '');
+      }
+      if (obj['Tax Invoice No.'] && typeof obj['Tax Invoice No.'] === 'string') {
+        obj['Tax Invoice No.'] = obj['Tax Invoice No.'].replace(/^#/, '');
+      }
+      
+      // Ignore rows without critical data
+      if (!obj['Frame No.'] && !obj['Engine No.'] && !obj['Model']) continue;
+      if (obj['Frame No.'] && typeof obj['Frame No.'] === 'string' && obj['Frame No.'].startsWith('*')) continue;
+      if (obj['Color'] && typeof obj['Color'] === 'string' && obj['Color'].startsWith('*')) continue;
+      
+      jsonData.push(obj);
+    }
 
     return jsonData.map((row, idx) => mapExcelRow(row, idx));
   } catch (error) {

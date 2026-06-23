@@ -96,14 +96,7 @@ const CostInformationForm = ({
       <div className="relative z-10 space-y-8">
         {/* Section 1: ข้อมูลเอกสารหลัก */}
         <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={3}>
-            <FormField label="เลขที่ต้นทุน">
-              <input
-                type="text"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-normal cursor-default select-none"
-                value={formData.cost_code || 'ระบบรันอัตโนมัติ'}
-                readOnly
-              />
-            </FormField>
+
 
             <FormField label="วันที่บันทึก" required>
               <DateInput
@@ -165,7 +158,7 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="วันที่ส่งของ">
+            <FormField label="วันที่รับรถ">
               <DateInput
                 value={formData.delivery_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, delivery_date: val }))}
@@ -194,7 +187,7 @@ const CostInformationForm = ({
               </div>
             </FormField>
 
-            <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย">
+            <FormField label="เจ้าหนี้">
               <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
@@ -215,24 +208,27 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="ประเภทการชำระ">
-              <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-200 h-[42px]">
-                {[
-                  { id: 1, label: 'เงินสด' },
-                  { id: 2, label: 'เงินเชื่อ' }
-                ].map((type) => (
-                  <button
-                    key={type.id}
-                    type="button"
+              <div className="flex items-center gap-6 h-[42px] px-2">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.payment_type === 1}
                     disabled={isReadOnly}
-                    onClick={() => setFormData(p => ({ ...p, payment_type: type.id as 1 | 2 }))}
-                    className={`flex-1 flex items-center justify-center text-xs font-bold transition-all rounded-xl ${formData.payment_type === type.id
-                      ? 'bg-primary-500 text-white shadow-md'
-                      : 'text-gray-400 hover:text-primary-500 hover:bg-primary-50/30'
-                      } ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
-                  >
-                    {type.label}
-                  </button>
-                ))}
+                    onChange={() => setFormData(p => ({ ...p, payment_type: 1 }))}
+                    className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
+                  />
+                  <BodyText className="text-xs font-medium text-gray-700">เงินสด</BodyText>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.payment_type === 2}
+                    disabled={isReadOnly}
+                    onChange={() => setFormData(p => ({ ...p, payment_type: 2 }))}
+                    className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
+                  />
+                  <BodyText className="text-xs font-medium text-gray-700">เครดิต</BodyText>
+                </label>
               </div>
             </FormField>
 
@@ -324,28 +320,7 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="สถานะเอกสาร">
-              <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-200 h-[42px]">
-                {[
-                  { id: 'pending', label: 'รอดำเนินการ', activeColor: 'bg-primary-500' },
-                  { id: 'recorded', label: 'บันทึกแล้ว', activeColor: 'bg-primary-500' },
-                  { id: 'cancelled', label: 'ยกเลิก', activeColor: 'bg-rose-500' }
-                ].map((status) => (
-                  <button
-                    key={status.id}
-                    type="button"
-                    disabled={isReadOnly}
-                    onClick={() => setFormData(p => ({ ...p, status: status.id as 'recorded' | 'pending' | 'cancelled' }))}
-                    className={`flex-1 flex items-center justify-center text-[10px] sm:text-xs font-bold transition-all rounded-xl ${formData.status === status.id
-                      ? `${status.activeColor} text-white shadow-md`
-                      : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
-                      } ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
-                  >
-                    {status.label}
-                  </button>
-                ))}
-              </div>
-            </FormField>
+
 
           </FormSection>
       </div>

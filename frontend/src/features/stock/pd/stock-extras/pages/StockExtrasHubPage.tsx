@@ -29,6 +29,19 @@ const extrasMenuItems = [
     isLog: false
   },
   {
+    title: 'โยกรถ (ย้ายคลัง/สาขา)',
+    description: 'โยกย้ายรถยนต์ระหว่างคลังสินค้าหรือสาขาแบบเร่งด่วน โดยอ้างอิงใบสั่งโยกย้าย',
+    icon: TbArrowsExchange,
+    path: '/stock/vehicle-shift',
+    colorHex: '#10b981', // Emerald
+    bgClass: 'bg-emerald-50',
+    textClass: 'text-emerald-600',
+    borderClass: 'border-emerald-100',
+    glow: 'rgba(16, 185, 129, 0.12)',
+    actionLabel: 'ดำเนินการโยกรถ',
+    isLog: false
+  },
+  {
     title: 'แก้ไขหมายเลขตัวถัง',
     description: 'เปลี่ยนหมายเลขตัวถัง (VIN) ในกรณีที่มีการบันทึกข้อมูลผิดพลาดจากการรับรถเข้าสต็อกแรกเริ่ม',
     icon: TbArrowsExchange,

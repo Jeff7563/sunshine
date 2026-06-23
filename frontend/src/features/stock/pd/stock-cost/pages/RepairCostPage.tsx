@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
@@ -16,18 +16,22 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const emptyRepairForm: RepairCostFormData = {
   job_no: '', record_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 0, staff_id: '', mechanic_id: '', vat_rate: 7,
+  branch_id: 0, staff_id: '', vat_rate: 0,
   chassis_no: '', brand: '', model: '', sub_model: '', color: '', license_plate: '',
-  status: 'pending', note: '',
+  status: 'pending', note: '', vehicle_condition: 'new', contract_no: '', grade: 'A'
 };
 
 interface VehicleItem {
   chassis_no: string;
+  engine_no: string;
   brand: string;
   model: string;
   sub_model: string;
   color: string;
   license_plate: string;
+  manufacture_year?: number;
+  purchase_price?: number;
+  assessment_date?: string;
 }
 
 interface StaffItem {
@@ -57,7 +61,7 @@ const RepairCostPage = () => {
   const [branchModalOpen, setBranchModalOpen] = useState(false);
   const [chassisModalOpen, setChassisModalOpen] = useState(false);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
-  const [mechanicModalOpen, setMechanicModalOpen] = useState(false);
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
 
   // === Form State ===
   const [formData, setFormData] = useState<RepairCostFormData>({ ...emptyRepairForm });
@@ -66,9 +70,13 @@ const RepairCostPage = () => {
   // === Real Data from Centralized Hooks ===
   const uiVehicles = (vehicleMasterList || []).map(v => ({
     ...v,
-    brand: v.brand_name,
-    model: v.model_name,
-    sub_model: (v as any).model_desc || 'Standard'
+    brand: v.brand_name || v.brand,
+    model: v.model_name || v.model,
+    sub_model: (v as any).model_desc || 'Standard',
+    engine_no: v.engine_no,
+    manufacture_year: v.manufacture_year || (v as any).year,
+    purchase_price: (v as any).cost_total || (v as any).purchase_price || (v as any).cost_before_vat || 0,
+    assessment_date: (v as any).receive_date || (v as any).assessment_date || ''
   }));
   const uiStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: `${e.first_name} ${e.last_name}` }));
   const uiMechanics = uiStaff; // ถ้าในอนาคตมีฟิลด์ role ก็สามารถ filter ได้
@@ -89,11 +97,15 @@ const RepairCostPage = () => {
 
   const handleNewRepairEntry = (isQuickAction = false) => {
     const startNew = () => {
-      setFormData({ ...emptyRepairForm, job_no: `JOB-${Date.now().toString().slice(-6)}` });
+      setFormData({ 
+        ...emptyRepairForm, 
+        job_no: `JOB-${Date.now().toString().slice(-6)}`,
+        staff_id: account?.acc_user || '', // default to token user
+        branch_id: account?.branch_id || branches?.[0]?.branch_id || 0
+      });
       setPartList([]);
       setEditingId(null);
       setIsFormOpen(true);
-      setActiveTab('info');
     };
 
     if (isTransactionActive) {
@@ -124,7 +136,6 @@ const RepairCostPage = () => {
     setFormData({ ...item });
     setPartList([...item.items]);
     setIsFormOpen(true);
-    setActiveTab('info');
   };
 
   const handlePartChange = (index: number, field: keyof Omit<RepairPartItem, 'id'>, value: string | number) => {
@@ -153,8 +164,7 @@ const RepairCostPage = () => {
           <StickyFormHeader
             title="บันทึกต้นทุนค่าซ่อมรถ" icon={TbTools}
             onBack={handleGoBack}
-            onNew={() => handleNewRepairEntry(false)}
-            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+            onSave={handleSubmit}
             recorderName={formData.staff_id || userName || '-'}
             recordDate={formData.record_date || '-'}
             docNo={formData.job_no || '--'} docLabel="Job No." saveLabel="บันทึกข้อมูลงานซ่อม"
@@ -163,31 +173,8 @@ const RepairCostPage = () => {
             }
           />
 
-          {(!isTransactionActive && !editingId) && (
-             <div 
-                className="absolute inset-0 top-[145px] z-50 bg-white/30 cursor-pointer"
-                onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
-             />
-          )}
-
-          <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
-            <button onClick={() => setActiveTab('info')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'info' ? 'text-gray-950 border-primary-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
-              <div className="flex items-center gap-3"><TbTools size={20} className={activeTab === 'info' ? 'text-primary-500' : 'text-gray-300'} /> ข้อมูลรถและพนักงาน</div>
-            </button>
-            <button onClick={() => setActiveTab('parts')} className={`px-8 py-5 text-sm transition-all border-b-[3px] relative -mb-[px] ${activeTab === 'parts' ? 'text-gray-950 border-primary-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
-              <div className="flex items-center gap-3"><TbTools size={20} className={activeTab === 'parts' ? 'text-primary-500' : 'text-gray-300'} /> รายการอะไหล่ + ค่าแรง</div>
-            </button>
-            <div className="flex-1" />
-            <div className="flex items-center pr-10">
-              <BodyText as="span" className="px-3 py-1 bg-primary-50 border border-primary-100 rounded-lg text-[10px] font-medium text-primary-600 uppercase tracking-widest italic shadow-sm">
-                {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
-              </BodyText>
-            </div>
-          </div>
-
           <div className="flex-1 p-8 max-w-[1600px] w-full mx-auto">
-            {activeTab === 'info' ? (
-              <div className="space-y-5 bg-gray-50/60 p-6 rounded-xl">
+              <div className="space-y-6">
 
                 {/* Card 1: ข้อมูลเอกสาร */}
                 <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden group/section">
@@ -229,11 +216,16 @@ const RepairCostPage = () => {
                       value={formData.chassis_no} 
                       onClick={() => setChassisModalOpen(true)} 
                     />
+                    <FormInput label="เลขเครื่อง" value={formData.engine_no || ''} readOnly className="bg-gray-50/50 text-gray-800" />
                     <FormInput label="ยี่ห้อ" value={formData.brand} readOnly className="bg-gray-50/50 text-primary-600" />
                     <FormInput label="รุ่น" value={formData.model} readOnly className="bg-gray-50/50 text-gray-800" />
                     <FormInput label="สเปก/แบบผลิต" value={formData.sub_model} readOnly className="bg-gray-50/50 text-gray-500" />
                     <FormInput label="สีตัวรถ" value={formData.color} readOnly className="bg-gray-50/50 text-gray-500" />
                     <FormInput label="ทะเบียนรถ" value={formData.license_plate} readOnly className="bg-primary-50/50 text-primary-700 font-bold border-primary-100" />
+                    <FormInput label="ปีผลิต" value={formData.manufacture_year ? String(formData.manufacture_year) : ''} readOnly className="bg-gray-50/50 text-gray-500" />
+                    <FormInput label="ราคารับซื้อ (บาท)" value={formData.purchase_price ? formData.purchase_price.toLocaleString() : '0'} readOnly className="bg-gray-50/50 text-gray-500" />
+                    <FormInput label="วันที่ประเมิน" type="date" value={formData.assessment_date || ''} onChange={(e: any) => setFormData({...formData, assessment_date: e.target.value})} className="bg-white border-gray-200" />
+                    <FormInput label="เลขที่สัญญาขาย" value={formData.contract_no} onChange={(e: any) => setFormData({...formData, contract_no: e.target.value})} className="bg-white border-gray-200" placeholder="ระบุเลขที่สัญญาขาย..." />
                   </div>
                 </div>
 
@@ -243,9 +235,17 @@ const RepairCostPage = () => {
                     <div className="p-1.5 bg-gray-900 border border-gray-800 text-gray-400 rounded-lg shadow-inner group-hover/section:text-primary-500 transition-colors"><TbCurrencyBaht size={16} /></div>
                     <BodyText as="span" className="text-[12px] font-medium text-white uppercase tracking-[0.15em]">พนักงานและเงื่อนไขภาษี</BodyText>
                   </div>
-                  <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <LookupInput label="พนักงานผู้บันทึก" value={formData.staff_id} onClick={() => setStaffModalOpen(true)} />
-                    <LookupInput label="รหัสช่างซ่อม" value={formData.mechanic_id} onClick={() => setMechanicModalOpen(true)} />
+                  <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <FormInput label="พนักงานผู้บันทึก" value={formData.staff_id || userName} readOnly className="bg-gray-50 text-gray-500" />
+                    
+                    <div className="space-y-2">
+                      <BodyText as="label" className="text-[13px] font-medium text-gray-700 leading-tight">สภาพรถ</BodyText>
+                      <div className="flex h-[42px] bg-gray-50 p-1 rounded-xl border border-gray-200">
+                        <button type="button" onClick={() => setFormData({...formData, vehicle_condition: 'new'})} className={`flex-1 rounded-lg text-xs font-bold transition-all ${formData.vehicle_condition === 'new' ? 'bg-primary-500 text-white shadow' : 'text-gray-500 hover:bg-gray-100'}`}>มือใหม่</button>
+                        <button type="button" onClick={() => setFormData({...formData, vehicle_condition: 'used'})} className={`flex-1 rounded-lg text-xs font-bold transition-all ${formData.vehicle_condition === 'used' ? 'bg-primary-500 text-white shadow' : 'text-gray-500 hover:bg-gray-100'}`}>มือสอง</button>
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
                       <BodyText as="label" htmlFor="vat_rate" className="text-[13px] font-medium text-gray-700 leading-tight">ภาษีมูลค่าเพิ่ม (%)</BodyText>
                       <input 
@@ -258,33 +258,29 @@ const RepairCostPage = () => {
                         className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-normal text-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all bg-white shadow-sm"
                       />
                     </div>
-                    <FormSelect 
-                      label="เกรด (ขาออก)" 
-                      options={[
-                        { value: 'A', label: 'A (ดีมาก)' },
-                        { value: 'B', label: 'B (ดี)' }
-                      ]} 
-                      value="A" 
-                      onChange={() => {}} 
-                    />
+                    
+                    {formData.vehicle_condition === 'used' && (
+                      <FormSelect 
+                        label="เกรด (ขาออก)" 
+                        options={[
+                          { value: 'A', label: 'A (ดีมาก)' },
+                          { value: 'B', label: 'B (ดี)' }
+                        ]} 
+                        value={formData.grade || 'A'} 
+                        onChange={(e: any) => setFormData({...formData, grade: e.target.value})} 
+                      />
+                    )}
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-4">
-                  <button onClick={() => setActiveTab('parts')} className="bg-primary-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-primary-200/50 hover:bg-primary-600 transition-all flex items-center gap-3  border border-primary-400">
-                    ถัดไป: สรุปรายการอะไหล่และค่าแรง <TbTools className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-6">
+
                 <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden group/table">
                   <div className="bg-gray-950 px-8 py-5 flex justify-between items-center border-b-2 border-primary-500">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-gray-900 border border-gray-800 text-primary-500 rounded-xl shadow-inner"><TbTools size={20} /></div>
                       <SectionTitle as="h3" className="text-white font-bold text-[14px] uppercase tracking-[0.15em]">รายการอะไหล่ + ค่าแรง <BodyText as="span" className="text-gray-500 font-medium ml-2 opacity-60">(Parts & Labor Items)</BodyText></SectionTitle>
                     </div>
-                    <button onClick={() => setPartList([...partList, { item_name: '', quantity: 1, unit_cost: 0, item_vat: 0, total_inc_vat: 0 }])} className="px-5 py-2 bg-primary-500/10 border border-primary-500/20 text-primary-500 rounded-xl text-xs font-bold hover:bg-primary-500 hover:text-white transition-all  shadow-sm">
+                    <button onClick={() => setPartList([...partList, { item_name: '', quantity: 1, unit_cost: 0, item_vat: 0, total_inc_vat: 0, ref_job_no: formData.job_no }])} className="px-5 py-2 bg-primary-500/10 border border-primary-500/20 text-primary-500 rounded-xl text-xs font-bold hover:bg-primary-500 hover:text-white transition-all  shadow-sm">
                       + เพิ่มรายการใหม่
                     </button>
                   </div>
@@ -292,6 +288,7 @@ const RepairCostPage = () => {
                     <thead className="bg-gray-50/80 text-gray-400 text-[10px] uppercase tracking-[0.2em] font-bold border-b border-gray-100">
                       <tr>
                         <th className="px-6 py-4 w-16 text-center">ลำดับ</th>
+                        <th className="px-6 py-4 w-32">เลขที่ Job</th>
                         <th className="px-6 py-4">รายการ / รายละเอียด</th>
                         <th className="px-6 py-4 text-center w-24">จำนวน</th>
                         <th className="px-6 py-4 text-right w-32">ทุน/หน่วย</th>
@@ -304,6 +301,7 @@ const RepairCostPage = () => {
                       {partList.map((item, idx) => (
                         <tr key={'part-' + idx} className="hover:bg-primary-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
                           <td className="px-6 py-4 text-center text-gray-300 font-bold">{idx+1}</td>
+                          <td className="px-6 py-4"><input type="text" value={item.ref_job_no || ''} onChange={e => handlePartChange(idx, 'ref_job_no', e.target.value)} className="w-full bg-transparent border-none p-0 text-[13px] font-mono text-gray-500 outline-none placeholder:text-gray-300 focus:placeholder:text-gray-200" placeholder="JOB-" /></td>
                           <td className="px-6 py-4"><input type="text" value={item.item_name} onChange={e => handlePartChange(idx, 'item_name', e.target.value)} className="w-full bg-transparent border-none p-0 text-[14px] font-normal text-gray-800 outline-none placeholder:text-gray-300 focus:placeholder:text-gray-200" placeholder="ระบุรายการอะไหล่หรือค่าแรง..." /></td>
                           <td className="px-6 py-4"><input type="text" inputMode="numeric" value={item.quantity} onWheel={(e) => e.currentTarget.blur()} onChange={e => handlePartChange(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border-none text-center text-[14px] font-normal text-gray-900 outline-none focus:text-primary-600" /></td>
                           <td className="px-6 py-4"><input type="text" inputMode="numeric" value={item.unit_cost || ''} onWheel={(e) => e.currentTarget.blur()} onChange={e => handlePartChange(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border-none text-right text-[14px] font-normal text-gray-900 outline-none focus:text-primary-600" placeholder="0.00" /></td>
@@ -336,14 +334,12 @@ const RepairCostPage = () => {
                 </div>
 
               </div>
-            )}
+
           </div>
         </div>
 
       <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={uiVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
-      <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={uiStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
-      <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={uiMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
 
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']} 

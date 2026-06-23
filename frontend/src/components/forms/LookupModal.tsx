@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle, BodyText } from '../data-display/Typography';
 //// Lookup Modal Component
 //// ใช้สำหรับแสดง popup/modal เพื่อค้นหา เลือก และคืนค่าข้อมูลกลับไปยังฟอร์ม
 //// รองรับการค้นหา ตารางข้อมูล pagination และเลือกข้อมูลจากรายการ
@@ -185,7 +185,7 @@ const LookupModal = ({
             </div>
             <div>
               <SectionTitle as="h3" className="text-lg font-bold text-slate-800 tracking-tight">{title}</SectionTitle>
-              <p className="text-[13px] font-semibold text-slate-500 mt-0.5">ค้นหาและเลือกข้อมูลที่ต้องการ</p>
+              <BodyText className="text-[13px] font-semibold text-slate-500 mt-0.5">ค้นหาและเลือกข้อมูลที่ต้องการ</BodyText>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -248,8 +248,10 @@ const LookupModal = ({
         <div className="flex-1 overflow-auto custom-scrollbar bg-slate-50/30">
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20">
-              <tr className="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200">
-                <th className="px-6 py-3 w-16 text-center">ลำดับ</th>
+              <tr className="bg-slate-50 border-b border-slate-200">
+                <th className="px-6 py-3 w-16 text-center">
+                  <BodyText as="span" className="text-xs font-medium text-slate-500 uppercase tracking-widest">ลำดับ</BodyText>
+                </th>
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
@@ -258,7 +260,7 @@ const LookupModal = ({
                     onClick={() => handleSort(col.key)}
                   >
                     <div className="flex items-center gap-1.5">
-                      {col.label}
+                      <BodyText as="span" className="text-xs font-medium text-slate-500 uppercase tracking-widest">{col.label}</BodyText>
                       <span className="text-slate-400 flex flex-col justify-center text-[10px]">
                         {sortConfig?.key !== col.key && <FaSort className="opacity-30" />}
                         {sortConfig?.key === col.key && sortConfig.direction === 'asc' && <FaSortUp className="text-primary-500" />}
@@ -277,7 +279,7 @@ const LookupModal = ({
                       <div className="p-4 bg-slate-50 text-slate-300 rounded-full border border-slate-100">
                         <FaMagnifyingGlass size={28} />
                       </div>
-                      <p className="text-slate-400 font-semibold text-[13px]">พิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา"</p>
+                      <BodyText className="text-slate-400 font-semibold text-[13px]">พิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา"</BodyText>
                     </div>
                   </td>
                 </tr>

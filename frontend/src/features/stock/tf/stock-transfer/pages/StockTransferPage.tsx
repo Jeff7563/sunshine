@@ -1,5 +1,5 @@
 import { PageTitle, StickyFormHeader, StepFormLayout, InquiryButton, LookupModal, ScrollToTop } from '@/components';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
@@ -54,7 +54,6 @@ const StockTransferPage = () => {
   const { generateDocumentNumber } = useDocumentGenerator();
 
   const [viewMode, setViewMode] = useState<'form'>('form');
-  const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [historySearchTerm, setHistorySearchTerm] = useState('');
 
 
@@ -87,9 +86,10 @@ const StockTransferPage = () => {
     if (historySearchTerm.startsWith('type:')) {
       matchesSearch = i.transfer_type === historySearchTerm.split(':')[1];
     } else {
-      matchesSearch = (i.transfer_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-        (i.from_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-        (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase());
+        matchesSearch = (i.transfer_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
+          (i.from_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
+          (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
+          (i.vehicles || []).some(v => (v.chassis_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()));
     }
     const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
 
@@ -144,7 +144,7 @@ const StockTransferPage = () => {
           color: v.color_name || '',
           type_code: '',
           engine_size: v.engine_size?.toString() || '0',
-          condition: 'รถใหม่',
+          condition: v.condition || 'รถใหม่',
           from_warehouse_id: currentWarehouse, 
           transfer_status: v.stock_status === 'พร้อมขาย' ? currentStatus : v.stock_status 
         } as unknown as TransferVehicle;
@@ -180,9 +180,8 @@ const StockTransferPage = () => {
       const fromBranch = branches.find(b => b.id === defaultBranchId);
       const branchCode = fromBranch?.branch_code || account?.branch_code || 'B01';
       const newNo = generateDocumentNumber('TRF', branchCode);
-      resetForm({ ...emptyForm, transfer_no: newNo, from_branch_id: defaultBranchId || 0 }); 
+      resetForm({ ...emptyForm, transfer_no: newNo, from_branch_id: defaultBranchId || 0, approver_id: userName, transfer_staff_id: userName }); 
       resetSelection([]); 
-      setActiveTab('header'); 
       setViewMode('form'); 
     };
 
@@ -205,7 +204,7 @@ const StockTransferPage = () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.to_branch_id) { Alert.warning('กรุณากรอกข้อมูลให้ครบ', 'กรุณาระบุเลขที่โอน สาขาต้นทาง และสาขาปลายทาง'); return; }
     if (targetVehicles.length === 0) { Alert.warning('ไม่มีรายการรถ', 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน'); return; }
     const hasRecall = targetVehicles.some(v => (v as any).is_recall);
-    if (hasRecall && !formData.recall_no) { Alert.fire({ icon: 'error', title: 'ไม่สามารถโอนย้ายได้', text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall)', confirmButtonColor: '#e11d48' }); setActiveTab('header'); return; }
+    if (hasRecall && !formData.recall_no) { Alert.fire({ icon: 'error', title: 'ไม่สามารถโอนย้ายได้', text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall)', confirmButtonColor: '#e11d48' }); return; }
 
     const fromBranchName = branches.find(b => b.id === formData.from_branch_id)?.branch_name || '-';
     const toBranchName = branches.find(b => b.id === formData.to_branch_id)?.branch_name || '-';
@@ -261,22 +260,7 @@ const StockTransferPage = () => {
   const fromWarehouses = (warehouses || []).filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
   const toWarehouses = (warehouses || []).filter((w: WarehouseItem) => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id));
 
-  const stepItems = [
-    {
-      id: 'header',
-      title: 'รายละเอียดการโอนย้าย',
-      subtitle: formData.transfer_type === 'warehouse' ? 'โอนย้ายคลังภายใน' : 'โอนย้ายระหว่างสาขา',
-      isActive: activeTab === 'header',
-      onClick: () => setActiveTab('header')
-    },
-    {
-      id: 'vehicles',
-      title: 'รายการรถที่โอน',
-      subtitle: `${targetVehicles.length} คันที่เลือก`,
-      isActive: activeTab === 'vehicles',
-      onClick: () => setActiveTab('vehicles')
-    }
-  ];
+
 
   const renderContent = () => {
     return (
@@ -287,8 +271,6 @@ const StockTransferPage = () => {
             icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
             onBack={handleGoBack} 
             onSave={isCancelled ? undefined : () => { handleSubmit(); }}
-            onNew={() => handleNew(false)}
-            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
             onVoid={(!editingId || isCancelled) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -298,12 +280,11 @@ const StockTransferPage = () => {
                 <InquiryButton title="สอบถามใบเรียกเก็บ (Recall Inquiry)"
                   data={[{ id: 1, recall_no: 'RECALL-240401', recall_date: '2024-04-01', from_warehouse: 'คลังหน้าร้าน', status: 'Pending' }]}
                   columns={[{ key: 'recall_no', label: 'เลขที่ใบเรียกเก็บ' }, { key: 'recall_date', label: 'วันที่' }, { key: 'status', label: 'สถานะ' }]}
-                  onSelect={r => { setFormData(p => ({ ...p, recall_no: r.recall_no, from_warehouse_id: 1 })); setTargetVehicles([{ id: 901, from_warehouse_id: 1, brand: 'Honda', model_desc: 'Recall Car', color: 'White', type_code: 'Recall', engine_size: '156', chassis_no: 'RCL-001', condition: 'รถใหม่', transfer_status: 'N' } as any]); setActiveTab('vehicles'); }} />
+                  onSelect={r => { setFormData(p => ({ ...p, recall_no: r.recall_no, from_warehouse_id: 1 })); setTargetVehicles([{ id: 901, from_warehouse_id: 1, brand: 'Honda', model_desc: 'Recall Car', color: 'White', type_code: 'Recall', engine_size: '156', chassis_no: 'RCL-001', condition: 'รถใหม่', transfer_status: 'N' } as any]); }} />
               )
             }
           />
         }
-        steps={stepItems}
         tools={
           <button 
             type="button"
@@ -316,24 +297,14 @@ const StockTransferPage = () => {
         }
       >
         <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-           {(!isTransactionActive && !editingId) && (
-              <div 
-                 className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-                 onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
-              />
-           )}
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
-              {activeTab === 'header' ? (
-                <><TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
-              ) : (
-                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
-              )}
+              <TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลและรายการรถที่โอนย้าย</PageTitle>
             </div>
             {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-medium border border-green-200">Completed</BodyText>}
           </div>
 
-          <div className="p-6">
+          <div className="p-6 space-y-8">
             {isCancelled && (
               <VoidInformationBanner 
                 reason={formData.remark} 
@@ -342,38 +313,36 @@ const StockTransferPage = () => {
               />
             )}
 
-            {activeTab === 'header' ? (
-              formData.transfer_type === 'warehouse' ? (
-                <WarehouseTransferHeaderForm 
-                  formData={formData as any} 
-                  handleInputChange={handleInputChange} 
-                  setModal={(key: string, val: boolean) => {
-                    if (key === 'branch') setModal('fromBranch', val);
-                    else setModal(key, val);
-                  }} 
-                  activeBranches={activeBranches} 
-                  branchWarehouses={warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id))}
-                  isReadOnly={isCancelled || (formData as any).status === 'completed'}
-                />
-              ) : (
-                <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} isReadOnly={isCancelled || (formData as any).status === 'completed'} />
-              )
-            ) : (
-              <TransferVehicleSelection 
-                sourceVehicles={filteredSource} 
-                targetVehicles={targetVehicles} 
-                searchTerm={stockSearchTerm} 
-                onSearchChange={setStockSearchTerm} 
-                moveItemToTarget={moveItemToTarget}
-                moveItemToSource={moveItemToSource}
-                warehouses={warehouses} 
-                fromWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id))?.warehouse_name} 
-                toWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.to_warehouse_id))?.warehouse_name} 
-                fromBranchName={branches.find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
-                toBranchName={branches.find(b => Number(b.id) === Number(formData.to_branch_id))?.branch_name}
-                isReadOnly={isCancelled || (formData as any).status === 'completed'} 
+            {formData.transfer_type === 'warehouse' ? (
+              <WarehouseTransferHeaderForm 
+                formData={formData as any} 
+                handleInputChange={handleInputChange} 
+                setModal={(key: string, val: boolean) => {
+                  if (key === 'branch') setModal('fromBranch', val);
+                  else setModal(key, val);
+                }} 
+                activeBranches={activeBranches} 
+                branchWarehouses={warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id))}
+                isReadOnly={isCancelled || (formData as any).status === 'completed'}
               />
+            ) : (
+              <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} isReadOnly={isCancelled || (formData as any).status === 'completed'} />
             )}
+            
+            <TransferVehicleSelection 
+              sourceVehicles={filteredSource} 
+              targetVehicles={targetVehicles} 
+              searchTerm={stockSearchTerm} 
+              onSearchChange={setStockSearchTerm} 
+              moveItemToTarget={moveItemToTarget}
+              moveItemToSource={moveItemToSource}
+              warehouses={warehouses} 
+              fromWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id))?.warehouse_name} 
+              toWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.to_warehouse_id))?.warehouse_name} 
+              fromBranchName={branches.find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
+              toBranchName={branches.find(b => Number(b.id) === Number(formData.to_branch_id))?.branch_name}
+              isReadOnly={isCancelled || (formData as any).status === 'completed'} 
+            />
           </div>
         </div>
 
@@ -382,9 +351,7 @@ const StockTransferPage = () => {
         <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={fromWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
         <LookupModal open={!!modals.toBranch} title="เลือกสาขาปลายทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); handleInputChange('to_warehouse_id', 0); setModal('toBranch', false); }} onClose={() => setModal('toBranch', false)} />
         <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={toWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-        <LookupModal open={!!modals.staff} title="เลือกพนักงานส่งโอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย ใจดี' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
         <LookupModal open={!!modals.receiver} title="เลือกพนักงานรับโอน" data={[{ id: 1, emp_code: 'ER001', name: 'นายมานะ ขยันงาน' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
-        <LookupModal open={!!modals.approver} title="เลือกผู้อนุมัติ" data={[{ id: 1, emp_code: 'APP001', name: 'ผู้จัดการ ประหยัด' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('approver_id', `${s.emp_code} - ${s.name}`); setModal('approver', false); }} onClose={() => setModal('approver', false)} />
         <ScrollToTop />
       </StepFormLayout>
     );
