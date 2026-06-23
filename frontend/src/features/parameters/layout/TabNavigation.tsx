@@ -119,6 +119,14 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-finance/cashier",
         label: "เครื่องเก็บเงิน แคชเชียร์",
       },
+      {
+        path: "/parameters/setup-finance/interest-rates",
+        label: "ดอกเบี้ย"
+      },
+      {
+        path: "/parameters/setup-finance/penalty-rates",
+        label: "อัตราดอกเบี้ยปรับ"
+      }
     ],
   },
 

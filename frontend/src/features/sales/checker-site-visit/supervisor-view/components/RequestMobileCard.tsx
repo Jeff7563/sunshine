@@ -19,10 +19,36 @@ export const RequestMobileCard = ({ item, onSelect }: RequestMobileCardProps) =>
         <BodyText as="span" className="text-xs font-medium text-primary-600 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-md">
           {item.requestNo}
         </BodyText>
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-normal text-amber-700">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-          ใหม่
-        </span>
+        {(() => {
+          let label = item.status as string;
+          let colorClass = 'bg-gray-50 text-gray-700 border-gray-200';
+          let dotClass = 'bg-gray-500';
+          
+          if (item.status === 'pending_review') {
+            label = 'รอตรวจสอบ';
+            colorClass = 'bg-amber-50 text-amber-700 border-amber-200';
+            dotClass = 'bg-amber-500 animate-pulse';
+          } else if (item.status === 'pending_visit') {
+            label = 'รอลงพื้นที่';
+            colorClass = 'bg-blue-50 text-blue-700 border-blue-200';
+            dotClass = 'bg-blue-500';
+          } else if (item.status === 'visit_approved') {
+            label = 'ลงพื้นที่ (อนุมัติ)';
+            colorClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            dotClass = 'bg-emerald-500';
+          } else if (item.status === 'visit_rejected') {
+            label = 'ลงพื้นที่ (ไม่ผ่าน)';
+            colorClass = 'bg-red-50 text-red-700 border-red-200';
+            dotClass = 'bg-red-500';
+          }
+          
+          return (
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-normal ${colorClass}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+              {label}
+            </span>
+          );
+        })()}
       </div>
       <BodyText as="span" className="text-xs text-gray-400 whitespace-nowrap shrink-0">
         {formatDate(item.requestDate)}
@@ -40,7 +66,7 @@ export const RequestMobileCard = ({ item, onSelect }: RequestMobileCardProps) =>
         {item.phone}
       </BodyText>
       <BodyText as="span" className="text-xs font-medium text-emerald-600">
-        ฿{item.requestAmount.toLocaleString()}
+        ฿{item.DownPayment.toLocaleString()}
       </BodyText>
       <BodyText as="span" className="text-xs text-gray-400 truncate">{item.branch}</BodyText>
     </div>

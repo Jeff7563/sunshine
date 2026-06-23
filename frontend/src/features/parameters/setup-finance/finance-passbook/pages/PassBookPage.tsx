@@ -3,8 +3,8 @@ import { TbBook2 } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components/forms/LookupModal';
+import { LookupInput } from "@/components";
+import type { LookupColumn } from "@/components/forms/LookupModal";
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
@@ -12,15 +12,17 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useBkPassbook } from "@/regionAPI/bk";
-import type { BkPassbookUpsertPayload, BkPassbookRecord } from "@/regionAPI/bk";
-import {
-  MOCK_BANKS as BANK_LOOKUP_DATA,
-  MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
-} from "@/mocks";
-import type { ColumnDefinition  } from '@/components';
+import { useBkPassbook, useBkBankCompany } from "@/regionAPI/bk";
+import type {
+  BkPassbookUpsertPayload,
+  BkPassbookRecord,
+  BkBankCompanyRecord,
+} from "@/regionAPI/bk";
+
+const CHART_OF_ACCOUNTS_DATA: any[] = [];
+import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: BkPassbookUpsertPayload = {
@@ -36,8 +38,8 @@ const defaultFormData: BkPassbookUpsertPayload = {
 
 // Bank lookup columns for LookupModal
 const bankLookupColumns: LookupColumn[] = [
-  { key: "bank_code", label: "รหัสธนาคาร" },
-  { key: "bank_name", label: "ชื่อธนาคาร" },
+  { key: "bank_company_code", label: "รหัสธนาคาร" },
+  { key: "bank_company_name", label: "ชื่อธนาคาร" },
 ];
 
 // Chart of Accounts lookup columns
@@ -57,9 +59,18 @@ const passbookLookupColumns: LookupColumn[] = [
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const PassBookPage = () => {
-  const { data: items, loading, fetchAll, createItem, updateItem, deleteItem } = useBkPassbook();
+  const {
+    data: items,
+    loading,
+    fetchAll,
+    createItem,
+    updateItem,
+    deleteItem,
+  } = useBkPassbook();
+  const { data: bankCompanyItems } = useBkBankCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<BkPassbookUpsertPayload>(defaultFormData);
+  const [formData, setFormData] =
+    useState<BkPassbookUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -288,7 +299,7 @@ const PassBookPage = () => {
         title={editingId !== null ? "แก้ไขบัญชีนำฝาก" : "เพิ่มบัญชีนำฝากใหม่"}
         icon={TbBook2}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Account Number with Lookup */}
           <LookupInput
             label="เลขที่บัญชี"
@@ -321,48 +332,34 @@ const PassBookPage = () => {
             label="ธนาคาร"
             placeholder="เลือกธนาคาร..."
             value={formData.bank_code}
-            displayValue="bank_name"
-            onChange={(value) =>
-              setFormData({ ...formData, bank_code: value })
-            }
+            displayValue=""
+            onChange={(value) => setFormData({ ...formData, bank_code: value })}
             onSelect={(item) => {
               setFormData({
                 ...formData,
                 bank_code: String(
-                  (item as unknown as (typeof BANK_LOOKUP_DATA)[0])
-                    .bank_code ?? "",
+                  (item as unknown as BkBankCompanyRecord).bank_company_code ??
+                    "",
                 ),
                 bank_name: String(
-                  (item as unknown as (typeof BANK_LOOKUP_DATA)[0])
-                    .bank_name ?? "",
+                  (item as unknown as BkBankCompanyRecord).bank_company_name ??
+                    "",
                 ),
               });
             }}
             lookupColumns={bankLookupColumns}
-            lookupData={
-              (BANK_LOOKUP_DATA as unknown as Record<string, unknown>[]).filter((b: any) => b.is_active !== false)
-            }
+            lookupData={(
+              bankCompanyItems as unknown as Record<string, unknown>[]
+            ).filter((b: any) => b.is_active !== false)}
             lookupTitle="ค้นหาธนาคาร"
             required
           />
-
-          {/* Description/Account Name */}
-          <FormInput
-            label="ชื่อบัญชี"
-            placeholder="เช่น บัญชีออมทรัพย์ - สาขาเซ็นทรัลพลาซา"
-            value={formData.description}
-            onChange={(value) =>
-              setFormData({ ...formData, description: String(value) })
-            }
-            required
-          />
-
           {/* Account Code with Lookup - Chart of Accounts */}
           <LookupInput
             label="รหัสบัญชี"
             placeholder="เลือกรหัสบัญชี..."
             value={formData.account_code || ""}
-            displayValue="account_name"
+            displayValue=""
             onChange={(value) =>
               setFormData({ ...formData, account_code: value })
             }
@@ -380,10 +377,21 @@ const PassBookPage = () => {
               });
             }}
             lookupColumns={chartOfAccountsLookupColumns}
-            lookupData={
-              (CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]).filter((c: any) => c.is_active !== false)
-            }
+            lookupData={(
+              CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]
+            ).filter((c: any) => c.is_active !== false)}
             lookupTitle="ค้นหารหัสบัญชี "
+          />
+
+          {/* Description/Account Name */}
+          <FormInput
+            label="ชื่อบัญชี"
+            placeholder="เช่น บัญชีออมทรัพย์ - สาขาเซ็นทรัลพลาซา"
+            value={formData.description}
+            onChange={(value) =>
+              setFormData({ ...formData, description: String(value) })
+            }
+            required
           />
 
           {/* Notes - Text Area */}
@@ -392,7 +400,7 @@ const PassBookPage = () => {
               label="หมายเหตุ"
               placeholder="รายละเอียดเพิ่มเติม..."
               type="textarea"
-              rows={4}
+              rows={1}
               value={formData.notes || ""}
               onChange={(value) =>
                 setFormData({ ...formData, notes: String(value) })

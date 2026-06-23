@@ -13,6 +13,7 @@ interface SummaryCardProps {
   isActive?: boolean;
   onClick?: () => void;
   isLoading?: boolean;
+  noFrame?: boolean;
 }
 
 // ─── HSL Tailored Color Tokens ───────────────────────────────────────────────
@@ -98,27 +99,33 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   isActive = false,
   onClick,
   isLoading = false,
+  noFrame = false,
 }) => {
   const c = colorMap[color] ?? colorMap.orange;
 
+  const frameEnabled = !noFrame;
+  const Component = frameEnabled ? 'button' : 'div';
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!onClick}
+    <Component
+      type={frameEnabled ? 'button' : undefined}
+      onClick={frameEnabled ? onClick : undefined}
       className={`
-        relative w-full text-left rounded-2xl px-5 py-4.5 flex items-center gap-4.5
-        transition-all duration-300 border backdrop-blur-sm outline-none shadow-sm
-        ${c.bg} ${c.border} ${c.hoverBorder}
-        ${isActive
+        relative w-full text-left flex items-center gap-4.5
+        transition-all duration-300
+        ${frameEnabled ? 'rounded-2xl px-5 py-4.5' : 'rounded-none px-0 py-0'}
+        ${frameEnabled ? 'border backdrop-blur-sm outline-none shadow-sm' : ''}
+        ${frameEnabled ? c.bg : 'bg-transparent'}
+        ${frameEnabled ? c.border : ''} ${frameEnabled ? c.hoverBorder : ''}
+        ${isActive && frameEnabled
           ? 'shadow-md border-opacity-100 ring-2 ring-primary-500/10'
-          : 'hover:shadow-md'
+          : frameEnabled ? 'hover:shadow-md' : ''
         }
-        ${!onClick ? 'cursor-default' : 'cursor-pointer active:scale-[0.985]'}
+        ${!frameEnabled ? 'cursor-default' : ''}
       `}
     >
-      {/* Icon Area - Custom badge with shadow and border */}
-      <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center border shadow-sm ${c.iconBg}`}>
+      {/* Icon Area - Custom badge with optional border */}
+      <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ${frameEnabled ? 'border shadow-sm' : ''} ${c.iconBg}`}>
         <Icon size={22} className="stroke-[2]" />
       </div>
 
@@ -148,7 +155,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
           </div>
         )}
       </div>
-    </button>
+    </Component>
   );
 };
 

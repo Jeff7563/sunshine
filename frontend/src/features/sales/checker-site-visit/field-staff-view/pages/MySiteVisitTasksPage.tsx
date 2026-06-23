@@ -110,13 +110,13 @@ export default function MySiteVisitTasksPage() {
       ),
     },
     {
-      header: 'วงเงิน',
-      key: 'requestAmount',
+      header: 'เงินดาวน์',
+      key: 'DownPayment',
       align: 'right' as const,
       width: '10%',
       render: (item: SiteVisitTask) => (
         <BodyText as="span" className="text-xs font-medium text-emerald-600 tabular-nums">
-          ฿{item.requestAmount.toLocaleString()}
+          ฿{item.DownPayment.toLocaleString()}
         </BodyText>
       ),
     },

@@ -76,7 +76,7 @@ export function CaseSummaryCard({ task }: CaseSummaryCardProps) {
             วงเงิน
           </BodyText>
           <BodyText as="p" className="font-medium text-emerald-600">
-            ฿{task.requestAmount.toLocaleString()}
+            ฿{task.DownPayment.toLocaleString()}
           </BodyText>
         </div>
         <div>

@@ -179,7 +179,7 @@ export default function RiskAssignmentPage() {
 
               <InfoRow icon={<TbCurrencyBaht size={16} />} label="วงเงิน">
                 <BodyText as="p" className="text-base font-medium text-primary-600">
-                  ฿{request.requestAmount.toLocaleString()}
+                  ฿{request.DownPayment.toLocaleString()}
                 </BodyText>
               </InfoRow>
 

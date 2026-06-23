@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar, TbInfoCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
