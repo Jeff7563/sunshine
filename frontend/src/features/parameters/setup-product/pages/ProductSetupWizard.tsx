@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { FaBoxOpen, FaMotorcycle, FaBolt, FaXmark } from "react-icons/fa6";
+import { FaBoxOpen, FaMotorcycle, FaBolt, FaXmark, FaChevronDown } from "react-icons/fa6";
 import { Alert } from "@/utils/sweetalert";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 
@@ -27,11 +27,9 @@ interface ProductFormData {
   submodel_name: string;
   style_id: number;
   style_name: string;
-  color_id: number;
-  color_name: string;
+  color_ids: number[]; // เปลี่ยนเป็น Array รองรับหลายสี
   size_id: number;
   size_name: string;
-
 }
 
 const INITIAL_FORM: ProductFormData = {
@@ -45,11 +43,9 @@ const INITIAL_FORM: ProductFormData = {
   submodel_name: "",
   style_id: 0,
   style_name: "",
-  color_id: 0,
-  color_name: "",
+  color_ids: [], // ตั้งค่าเริ่มต้นเป็น Array ว่าง
   size_id: 0,
   size_name: "",
-
 };
 
 interface QuickAddForm {
@@ -74,6 +70,9 @@ const ProductSetupWizard: React.FC = () => {
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [quickAddForm, setQuickAddForm] = useState<QuickAddForm>(INITIAL_QUICK_ADD);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOpenColorDropdown, setIsOpenColorDropdown] = useState(false);
+  
+  const colorDropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch lookups
   const { data: brands, createBrand } = usePdProductBrand();
@@ -83,6 +82,17 @@ const ProductSetupWizard: React.FC = () => {
   const { data: sizes, createSize } = usePdProductSize();
   const { data: styles, createDesignStyle } = usePdProductDesignStyle();
   const { data: productTypes } = usePdProductType();
+
+  // ปิด Dropdown สีเมื่อคลิกด้านนอกคอมโพเนนต์
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (colorDropdownRef.current && !colorDropdownRef.current.contains(event.target as Node)) {
+        setIsOpenColorDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const updateField = (key: keyof ProductFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -94,7 +104,7 @@ const ProductSetupWizard: React.FC = () => {
 
   const handleTypeSelect = (type: ProductType) => {
     setSelectedMainType(type);
-    setFormData(INITIAL_FORM); // Reset form when changing main type
+    setFormData(INITIAL_FORM);
   };
 
   const handleSave = () => {
@@ -170,7 +180,6 @@ const ProductSetupWizard: React.FC = () => {
         case "style":
           await createDesignStyle({ 
             name: quickAddForm.name,
-            // code: quickAddForm.code || undefined,
             remark: quickAddForm.remark || undefined,
             is_active: quickAddForm.is_active
           });
@@ -187,10 +196,25 @@ const ProductSetupWizard: React.FC = () => {
     }
   };
 
-  // Filter logic
   const filteredBrands = brands.filter((b) => b.is_active !== false);
   const filteredModels = models.filter((m) => m.is_active !== false);
   const filteredSubmodels = submodels.filter((s) => s.is_active !== false);
+
+  const toggleColorSelection = (colorId: number) => {
+    const isSelected = formData.color_ids.includes(colorId);
+    const newIds = isSelected
+      ? formData.color_ids.filter((id) => id !== colorId)
+      : [...formData.color_ids, colorId];
+    updateField("color_ids", newIds);
+  };
+
+  const getSelectedColorsLabel = () => {
+    if (formData.color_ids.length === 0) return "-- เลือกสี (ติ้กได้หลายสี) --";
+    if (formData.color_ids.length === 1) {
+      return colors.find(c => c.id === formData.color_ids[0])?.name || "เลือกแล้ว 1 สี";
+    }
+    return `เลือกแล้ว ${formData.color_ids.length} สี`;
+  };
 
   const getModalTitle = () => {
     switch (activeModal) {
@@ -266,7 +290,6 @@ const ProductSetupWizard: React.FC = () => {
                 const id = Number(val);
                 updateField("brand_id", id);
                 updateField("brand_name", brands.find(b => b.id === id)?.name || "");
-                // Reset children
                 updateField("model_id", 0);
                 updateField("model_name", "");
                 updateField("submodel_id", 0);
@@ -289,7 +312,6 @@ const ProductSetupWizard: React.FC = () => {
                   const id = Number(val);
                   updateField("model_id", id);
                   updateField("model_name", models.find(m => m.id === id)?.name || "");
-                  // Reset child
                   updateField("submodel_id", 0);
                   updateField("submodel_name", "");
                 }}
@@ -322,21 +344,59 @@ const ProductSetupWizard: React.FC = () => {
                   disabled={!formData.model_id}
                 />
 
-                <FormInput
-                  type="select"
-                  label="สี (Color)"
-                  value={formData.color_id || ""}
-                  onChange={(val) => {
-                    const id = Number(val);
-                    updateField("color_id", id);
-                    updateField("color_name", colors.find(c => c.id === id)?.name || "");
-                  }}
-                  onAdd={() => openQuickAdd("color")}
-                  options={[
-                    { label: "-- เลือกสี (ไม่บังคับ) --", value: "" },
-                    ...colors.map(c => ({ label: c.name, value: c.id }))
-                  ]}
-                />
+                {/* ส่วนการเลือกสีแบบ Custom Multi-select Dropdown ที่ยังคงสไตล์ดั้งเดิมไว้ */}
+                <div className="flex flex-col gap-1.5 relative" ref={colorDropdownRef}>
+                  <div className="flex justify-between items-center">
+                    <label className="text-xs font-semibold text-neutralTrue-600">สี (Color)</label>
+                    <button
+                      type="button"
+                      onClick={() => openQuickAdd("color")}
+                      className="text-orange-500 hover:text-orange-600 text-xs font-bold"
+                    >
+                      + เพิ่มสี
+                    </button>
+                  </div>
+                  
+                  {/* กล่องหน้าตาเลียนแบบ Select Component หลัก */}
+                  <div
+                    onClick={() => setIsOpenColorDropdown(!isOpenColorDropdown)}
+                    className="flex justify-between items-center w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md shadow-sm cursor-pointer hover:border-gray-400 focus:outline-none min-h-[38px]"
+                  >
+                    <span className={formData.color_ids.length === 0 ? "text-gray-400" : "text-gray-900"}>
+                      {getSelectedColorsLabel()}
+                    </span>
+                    <FaChevronDown className={`w-3 h-3 text-gray-500 transition-transform ${isOpenColorDropdown ? "rotate-180" : ""}`} />
+                  </div>
+
+                  {/* Dropdown List รายการสีพร้อม Checkbox */}
+                  {isOpenColorDropdown && (
+                    <div className="absolute top-[calc(100%+4px)] left-0 w-full bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto p-1 py-1.5">
+                      {colors.length === 0 ? (
+                        <div className="px-3 py-2 text-xs text-gray-400 text-center">ไม่มีข้อมูลสี</div>
+                      ) : (
+                        colors.map((c) => {
+                          const isChecked = formData.color_ids.includes(c.id);
+                          return (
+                            <label
+                              key={c.id}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded text-sm hover:bg-slate-50 cursor-pointer select-none"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() => toggleColorSelection(c.id)}
+                                className="w-4 h-4 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                              />
+                              <span className={`font-medium ${isChecked ? "text-orange-600 font-semibold" : "text-gray-700"}`}>
+                                {c.name}
+                              </span>
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 <FormInput
                   type="select"
@@ -382,7 +442,6 @@ const ProductSetupWizard: React.FC = () => {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-neutralTrue-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md flex flex-col relative animate-in zoom-in-95 duration-200 max-h-[90vh]">
             
-            {/* Header — fixed, ไม่ scroll */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-neutralTrue-100 bg-neutralTrue-50 rounded-t-xl shrink-0">
               <h3 className="font-bold text-lg text-neutralTrue-800">
                 {getModalTitle()}
@@ -396,7 +455,6 @@ const ProductSetupWizard: React.FC = () => {
             </div>
 
             <form onSubmit={handleQuickAddSubmit} className="flex flex-col flex-1 min-h-0">
-              {/* Body — scrollable */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 
                 {activeModal === "brand" && (
@@ -448,7 +506,6 @@ const ProductSetupWizard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Footer — fixed, ไม่ scroll */}
               <div className="flex justify-end gap-2 px-6 py-4 border-t border-neutralTrue-100 bg-neutralTrue-50 rounded-b-xl shrink-0">
                 <button
                   type="button"
