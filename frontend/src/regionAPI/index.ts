@@ -17,3 +17,4 @@ export * from './rbac';
 export * from './health';
 export { default as http } from './http';
 export * from './shared';
+export * from './ac/users';

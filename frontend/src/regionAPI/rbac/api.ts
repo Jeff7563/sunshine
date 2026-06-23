@@ -93,7 +93,7 @@ export const rbacAPI = {
   },
 
   listUsers: async (): Promise<RbacUser[]> => {
-    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users-test', { method: 'GET' }, 'Failed to fetch users');
+    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
     return unwrapRows(res);
   },
   assignUserRoles: async (payload: RbacAssignUserRolesRequest): Promise<unknown> => {

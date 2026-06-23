@@ -33,7 +33,7 @@ export const pdProductSegmentAPI = {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment[]> | BackendPdProductSegment[]
     >(
-      '/api/pd/pd_product_setup_segment/Segments',
+      '/api/pd/pd_product_setup_segment/segments',
       { method: 'GET' },
       'Failed to fetch Segments'
     );
@@ -46,7 +46,7 @@ export const pdProductSegmentAPI = {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(
-      '/api/pd/pd_product_setup_segment/Segments',
+      '/api/pd/pd_product_setup_segment/segments',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -65,7 +65,7 @@ export const pdProductSegmentAPI = {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(
-      `/api/pd/pd_product_setup_segment/Segments/${id}`,
+      `/api/pd/pd_product_setup_segment/segments/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -79,7 +79,7 @@ export const pdProductSegmentAPI = {
 
   deleteSegment: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_segment/Segments/${id}`,
+      `/api/pd/pd_product_setup_segment/segments/${id}`,
       { method: 'DELETE' },
       'Failed to delete Segment'
     );
