@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { FaBoxOpen, FaMotorcycle, FaWrench, FaGift, FaXmark } from "react-icons/fa6";
+import { createPortal } from "react-dom";
+import { FaBoxOpen, FaMotorcycle, FaBolt, FaXmark } from "react-icons/fa6";
 import { Alert } from "@/utils/sweetalert";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 
@@ -12,7 +13,7 @@ import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 
-type ProductType = "motorcycle" | "spare_part" | "accessory";
+type ProductType = "motorcycle" | "electric_vehicle";
 type ModalType = "brand" | "model" | "submodel" | "style" | "color" | "size" | null;
 
 interface ProductFormData {
@@ -30,8 +31,7 @@ interface ProductFormData {
   color_name: string;
   size_id: number;
   size_name: string;
-  spare_part_grade: string;
-  unit_name: string;
+
 }
 
 const INITIAL_FORM: ProductFormData = {
@@ -49,8 +49,7 @@ const INITIAL_FORM: ProductFormData = {
   color_name: "",
   size_id: 0,
   size_name: "",
-  spare_part_grade: "",
-  unit_name: "",
+
 };
 
 interface QuickAddForm {
@@ -234,8 +233,7 @@ const ProductSetupWizard: React.FC = () => {
         <div className="bg-white p-1 rounded-lg border border-neutralTrue-200 inline-flex shadow-sm">
           {[
             { id: "motorcycle", label: "รถจักรยานยนต์", icon: FaMotorcycle },
-            { id: "spare_part", label: "อะไหล่", icon: FaWrench },
-            { id: "accessory", label: "ของแถม", icon: FaGift },
+            { id: "electric_vehicle", label: "รถไฟฟ้า", icon: FaBolt },
           ].map((type) => (
             <button
               key={type.id}
@@ -282,7 +280,7 @@ const ProductSetupWizard: React.FC = () => {
               required
             />
 
-            {(selectedMainType === "motorcycle" || selectedMainType === "spare_part") && (
+            {(selectedMainType === "motorcycle" || selectedMainType === "electric_vehicle") && (
               <FormInput
                 type="select"
                 label="รุ่นหลัก (Model)"
@@ -374,41 +372,18 @@ const ProductSetupWizard: React.FC = () => {
               </>
             )}
 
-            {selectedMainType === "spare_part" && (
-              <FormInput
-                type="select"
-                label="เกรดอะไหล่ (แท้/เทียบ)"
-                required
-                value={formData.spare_part_grade}
-                onChange={(val) => updateField("spare_part_grade", val)}
-                options={[
-                  { label: "-- เลือกเกรด --", value: "" },
-                  { label: "อะไหล่แท้ (Genuine)", value: "แท้" },
-                  { label: "อะไหล่เทียบ (OEM)", value: "เทียบ" },
-                ]}
-              />
-            )}
-
-            {selectedMainType === "accessory" && (
-              <FormInput
-                label="หน่วยนับ (Unit)"
-                placeholder="เช่น ชิ้น, อัน, กล่อง"
-                value={formData.unit_name}
-                onChange={(val) => updateField("unit_name", val)}
-                required
-              />
-            )}
           </div>
         </div>
 
       </main>
 
-      {/* Lightweight Quick Add Modal */}
-      {activeModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutralTrue-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md flex flex-col relative animate-in zoom-in-95 duration-200">
+      {/* Lightweight Quick Add Modal using Portal */}
+      {activeModal && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-neutralTrue-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md flex flex-col relative animate-in zoom-in-95 duration-200 max-h-[90vh]">
             
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutralTrue-100 bg-neutralTrue-50 rounded-t-xl">
+            {/* Header — fixed, ไม่ scroll */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-neutralTrue-100 bg-neutralTrue-50 rounded-t-xl shrink-0">
               <h3 className="font-bold text-lg text-neutralTrue-800">
                 {getModalTitle()}
               </h3>
@@ -420,8 +395,9 @@ const ProductSetupWizard: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-6">
-              <form onSubmit={handleQuickAddSubmit} className="space-y-4">
+            <form onSubmit={handleQuickAddSubmit} className="flex flex-col flex-1 min-h-0">
+              {/* Body — scrollable */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 
                 {activeModal === "brand" && (
                   <FormInput
@@ -470,28 +446,30 @@ const ProductSetupWizard: React.FC = () => {
                     เปิดใช้งานทันที (Active)
                   </label>
                 </div>
+              </div>
 
-                <div className="flex justify-end gap-2 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal(null)}
-                    className="px-4 py-2 text-sm font-bold text-neutralTrue-600 hover:bg-neutralTrue-100 rounded-lg transition-colors"
-                  >
-                    ยกเลิก
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-6 py-2 text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 rounded-lg shadow-sm transition-colors disabled:opacity-50"
-                  >
-                    {isSubmitting ? "กำลังบันทึก..." : "บันทึกข้อมูล"}
-                  </button>
-                </div>
-              </form>
-            </div>
+              {/* Footer — fixed, ไม่ scroll */}
+              <div className="flex justify-end gap-2 px-6 py-4 border-t border-neutralTrue-100 bg-neutralTrue-50 rounded-b-xl shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  className="px-4 py-2 text-sm font-bold text-neutralTrue-600 hover:bg-neutralTrue-100 rounded-lg transition-colors"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-6 py-2 text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 rounded-lg shadow-sm transition-colors disabled:opacity-50"
+                >
+                  {isSubmitting ? "กำลังบันทึก..." : "บันทึกข้อมูล"}
+                </button>
+              </div>
+            </form>
 
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
