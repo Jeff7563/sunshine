@@ -195,8 +195,17 @@ const formatDisplayDate = (dateStr: string) => {
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
-        className={`flex items-center gap-3 w-full bg-white border ${isOpen ? 'border-primary-500 ring-4 ring-primary-500/10' : 'border-slate-200'
-          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 py-2.5 shadow-sm transition-all select-none text-xs font-normal text-slate-700 outline-none focus:border-primary-500`}
+        className={`
+          flex items-center gap-3 w-full h-[42px] px-4 rounded-xl border text-xs font-normal transition-all select-none outline-none shadow-sm
+          ${isOpen 
+            ? 'border-primary-500 ring-2 ring-primary-500/10 bg-white' 
+            : 'border-gray-200 bg-white hover:bg-gray-50/30'
+          }
+          ${disabled 
+            ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-gray-100' 
+            : 'cursor-pointer text-slate-700'
+          }
+        `.trim()}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-primary-500' : 'text-gray-400'}`} />
         <span className={`text-xs font-normal ${value ? 'text-slate-700' : 'text-slate-400'}`}>

@@ -45,32 +45,53 @@ export const FormRow = ({
 export const InputNew = ({
     hasBtn,
     onBtnClick,
+    iconAlign = 'right',
     ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { 
     hasBtn?: boolean;
     onBtnClick?: () => void;
-}) => (
-    <div className="flex-1 flex relative">
-        <input
-            {...props}
-            className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 ${
-                hasBtn
-                    ? props.readOnly
-                        ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
-                        : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
-                    : props.readOnly
-                      ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
-                      : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
-            } ${props.className || ''}`}
-        />
-        {hasBtn && (
-            <button
-                type="button"
-                onClick={onBtnClick}
-                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
-            >
-                <TbFolder size={18} />
-            </button>
-        )}
-    </div>
-);
+    iconAlign?: 'left' | 'right';
+}) => {
+    const isLeftIcon = hasBtn && iconAlign === 'left';
+    return (
+        <div className="flex-1 flex relative items-center">
+            {isLeftIcon && (
+                <div 
+                    onClick={onBtnClick}
+                    className="absolute left-3 text-primary-500 hover:text-primary-600 transition-colors z-10 cursor-pointer flex items-center justify-center"
+                >
+                    <TbFolder size={18} />
+                </div>
+            )}
+            <input
+                {...props}
+                onClick={(e) => {
+                    if (isLeftIcon && onBtnClick && props.readOnly) {
+                        onBtnClick();
+                    }
+                    props.onClick?.(e);
+                }}
+                className={`w-full py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 ${
+                    isLeftIcon
+                        ? 'pl-10 pr-4 rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm cursor-pointer'
+                        : hasBtn
+                            ? props.readOnly
+                                ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
+                                : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
+                            : props.readOnly
+                              ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
+                              : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
+                } ${props.className || ''}`}
+            />
+            {hasBtn && iconAlign === 'right' && (
+                <button
+                    type="button"
+                    onClick={onBtnClick}
+                    className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+                >
+                    <TbFolder size={18} />
+                </button>
+            )}
+        </div>
+    );
+};

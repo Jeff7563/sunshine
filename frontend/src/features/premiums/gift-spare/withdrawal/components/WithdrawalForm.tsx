@@ -2,9 +2,10 @@
  * แบบฟอร์มบันทึกใบเบิก — โครงและสไตล์อิง SalesForm / ProductSalesPage
  */
 import React from 'react';
-import { TbClipboardList, TbInfoCircle, TbFolder } from 'react-icons/tb';
+import { TbClipboardList, TbInfoCircle } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
-import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
+import { FormRow } from '@/features/premiums/sales/components/sales/SalesForm';
+import { InputField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 
@@ -75,18 +76,35 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </FormRow>
 
                 <FormRow label="รหัสประเภทขาย">
-                    <InputNew hasBtn value={form.saleTypeCode} onChange={e => setForm({ ...form, saleTypeCode: e.target.value })} onBtnClick={onLookupSaleType} />
+                    <LookupField
+                        hideLabel
+                        value={form.saleTypeCode}
+                        onClick={onLookupSaleType}
+                        placeholder="เลือกประเภทการขาย..."
+                    />
                 </FormRow>
 
                 <FormRow label="สาขาที่เบิก" required>
-                    <InputNew hasBtn value={form.branch} onChange={e => setForm({ ...form, branch: e.target.value })} onBtnClick={onLookupBranch} />
+                    <LookupField
+                        hideLabel
+                        required
+                        value={form.branch}
+                        onClick={onLookupBranch}
+                        placeholder="เลือกสาขา..."
+                    />
                 </FormRow>
 
                 <FormRow label="พนักงานขาย" required>
                     <div className="flex flex-col gap-1 w-full">
-                        <InputNew hasBtn value={form.salePerson} onChange={e => setForm({ ...form, salePerson: e.target.value, salePersonName: '' })} onBtnClick={onLookupSalePerson} placeholder="รหัสพนักงาน..." />
+                        <LookupField
+                            hideLabel
+                            required
+                            value={form.salePerson}
+                            onClick={onLookupSalePerson}
+                            placeholder="รหัสพนักงาน..."
+                        />
                         {form.salePersonName && (
-                            <span className="text-xs text-primary-600 font-medium pl-1 flex items-center gap-1">
+                            <span className="text-xs text-primary-600 font-medium pl-1 flex items-center gap-1 mt-1">
                                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary-400"></span>
                                 {form.salePersonName}
                             </span>
@@ -95,15 +113,31 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </FormRow>
 
                 <FormRow label="รหัสลูกค้า" required>
-                    <InputNew hasBtn value={form.customerCode} onChange={e => setForm({ ...form, customerCode: e.target.value })} onBtnClick={onLookupCustomer} />
+                    <LookupField
+                        hideLabel
+                        required
+                        value={form.customerCode}
+                        onClick={onLookupCustomer}
+                        placeholder="เลือกรหัสลูกค้า..."
+                    />
                 </FormRow>
 
                 <FormRow label="ชื่อลูกค้า">
-                    <InputNew value={form.customerName} readOnly placeholder="ชื่อลูกค้าจะปรากฏที่นี่..." />
+                    <InputField
+                        hideLabel
+                        value={form.customerName}
+                        readOnly
+                        placeholder="ชื่อลูกค้าจะปรากฏที่นี่..."
+                    />
                 </FormRow>
 
                 <FormRow label="เลขถังรถ">
-                    <InputNew hasBtn value={form.tankNo} placeholder="ระบุเลขถังรถ..." onChange={e => setForm({ ...form, tankNo: e.target.value })} onBtnClick={onLookupVehicle} />
+                    <LookupField
+                        hideLabel
+                        value={form.tankNo}
+                        onClick={onLookupVehicle}
+                        placeholder="ระบุเลขถังรถ..."
+                    />
                 </FormRow>
 
                 <FormRow label="วันที่เบิก" required>
@@ -111,32 +145,36 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </FormRow>
 
                 <FormRow label="รหัสแคมเปญ">
-                    <InputNew hasBtn value={form.campaignCode} onChange={e => setForm({ ...form, campaignCode: e.target.value })} onBtnClick={onLookupCampaign} />
+                    <LookupField
+                        hideLabel
+                        value={form.campaignCode}
+                        onClick={onLookupCampaign}
+                        placeholder="เลือกรหัสแคมเปญ..."
+                    />
                 </FormRow>
 
                 <FormRow label="เลขที่สัญญา">
-                    <InputNew
-                        hasBtn
+                    <LookupField
+                        hideLabel
                         value={form.contractNo}
+                        onClick={handleContractLookup}
                         placeholder="CN-XXXX-XXXX"
-                        onChange={e => setForm({ ...form, contractNo: e.target.value })}
-                        onBtnClick={handleContractLookup}
                     />
                 </FormRow>
 
                 <FormRow label="สถานที่ส่งสินค้า">
-                    <InputNew
-                        hasBtn
+                    <LookupField
+                        hideLabel
                         value={form.shippingLocation}
+                        onClick={onLookupLocation}
                         placeholder="ระบุสถานที่ส่ง..."
-                        onChange={e => setForm({ ...form, shippingLocation: e.target.value })}
-                        onBtnClick={onLookupLocation}
                     />
                 </FormRow>
 
                 <FormRow label="อัตราภาษี (%)">
                     <div className="flex flex-col gap-3 w-full">
-                        <InputNew
+                        <InputField
+                            hideLabel
                             type="number"
                             value={form.vatRate}
                             onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}

@@ -6,8 +6,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { TbClipboardList } from 'react-icons/tb';
-import { LookupModal, type LookupColumn } from '@/features/premiums/components';
+import { TbClipboardList, TbPrinter, TbEdit } from 'react-icons/tb';
+import { LookupModal, type LookupColumn, BodyText } from '@/components';
 import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 import { StepFormLayout } from '@/components';
 
@@ -307,6 +307,66 @@ const PremiumsWithdrawalPage = () => {
         );
     }
 
+    const tools = (
+        <>
+            <button
+                type="button"
+                onClick={() => {
+                    setActiveTab('items');
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์ใบส่งสินค้า/ใบกำกับ</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์เอกสารใบส่งสินค้าและใบกำกับภาษี</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setActiveTab('form');
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-2"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์ใบเบิกสินค้า</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์ใบเบิกสินค้า (Picking Slip)</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setActiveTab(activeTab === 'form' ? 'items' : 'form');
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-2"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbEdit size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">ปรับฟอร์ม</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">สลับโหมดฟอร์มข้อมูล / รายการสินค้า</BodyText>
+                    </div>
+                </div>
+            </button>
+        </>
+    );
+
     return (
         <>
             <StepFormLayout
@@ -331,10 +391,18 @@ const PremiumsWithdrawalPage = () => {
                     { id: 'form', title: 'ฟอร์มการเบิก', subtitle: 'ข้อมูลใบเบิก', isActive: activeTab === 'form', onClick: () => setActiveTab('form') },
                     { id: 'items', title: 'รายการสินค้า', subtitle: `${withdrawalItems.length} รายการ`, isActive: activeTab === 'items', onClick: () => setActiveTab('items') },
                 ]}
+                tools={tools}
             >
                 <main className="flex-1 p-6 overflow-auto">
                     {activeTab === 'form' ? (
                         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                            <div className="lg:col-span-3">
+                                <WithdrawalSidebar
+                                    form={form}
+                                    setForm={setForm}
+                                    onInquiry={() => setShowInquiryModal(true)}
+                                />
+                            </div>
                             <div className="lg:col-span-9">
                                 <WithdrawalForm
                                     form={form}
@@ -447,13 +515,6 @@ const PremiumsWithdrawalPage = () => {
                                             }
                                         )
                                     }
-                                />
-                            </div>
-                            <div className="lg:col-span-3">
-                                <WithdrawalSidebar
-                                    form={form}
-                                    setForm={setForm}
-                                    onInquiry={() => setShowInquiryModal(true)}
                                 />
                             </div>
                         </div>

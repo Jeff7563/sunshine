@@ -76,9 +76,6 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
         onSelect: () => {},
     });
 
-    const isApproveMode = mode === 'approve';
-    const _isReadOnly = isApproveMode;
-
     const openLookup = (title: string, columns: LookupColumn[], data: any[], onSelect: (row: any) => void) => {
         setLookupState({ open: true, title, columns, data, onSelect });
     };

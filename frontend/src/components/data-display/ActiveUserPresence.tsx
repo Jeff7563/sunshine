@@ -89,14 +89,14 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                     <div className="fixed inset-0 z-[200]" onClick={() => setExpanded(false)} />
                     <div className="absolute right-0 top-10 z-[201] w-72 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in zoom-in-95 slide-in-from-top-2 duration-200">
                         {/* Header */}
-                        <div className="px-4 py-3 bg-slate-900 flex items-center justify-between">
+                        <div className="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between">
                             <div>
-                                <BodyText as="span" className="text-xs font-medium text-white uppercase tracking-widest block">ผู้ใช้งานในหน้านี้</BodyText>
+                                <BodyText as="span" className="text-xs font-medium text-slate-700 uppercase tracking-widest block">ผู้ใช้งานในหน้านี้</BodyText>
                                 <BodyText as="span" className="text-[10px] text-slate-400 mt-0.5 block">อัปเดตแบบ real-time</BodyText>
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                                <BodyText as="span" className="text-[11px] font-medium text-green-400">{allUsers.length} online</BodyText>
+                                <BodyText as="span" className="text-[11px] font-medium text-green-600">{allUsers.length} online</BodyText>
                             </div>
                         </div>
 

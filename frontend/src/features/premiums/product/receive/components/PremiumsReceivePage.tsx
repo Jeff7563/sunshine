@@ -11,8 +11,8 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus, TbSearch } from 'react-icons/tb';
-import { PageTitle, StepFormLayout } from '@/components';
+import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus, TbSearch, TbPrinter, TbEdit } from 'react-icons/tb';
+import { PageTitle, StepFormLayout, InquiryButton, Button, LookupModal } from '@/components';
 import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePresence } from '../hooks/usePresence';
@@ -379,8 +379,77 @@ const PremiumsReceivePage = () => {
                     </div>
                 </div>
             </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setReceiveTab('items');
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-3"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์ตารางสินค้า</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์เฉพาะรายการตารางสินค้าในใบรับ</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setReceiveTab('receive');
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-2"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์ใบรับสินค้า</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์เอกสารใบสำคัญรับสินค้าเข้าคลัง</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setReceiveTab(receiveTab === 'receive' ? 'items' : 'receive');
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-2"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbEdit size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">ปรับฟอร์ม</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">สลับโหมดฟอร์มข้อมูล / รายการสินค้า</BodyText>
+                    </div>
+                </div>
+            </button>
         </>
     );
+
+    const inquiryColumns = [
+        { key: 'docNo', label: 'เลขที่เอกสาร', width: '25%' },
+        { key: 'receiveDate', label: 'วันที่ทำรายการ', width: '20%' },
+        { key: 'supplier', label: 'ผู้จำหน่าย', width: '35%' },
+        { key: 'productCode', label: 'รหัสสินค้า (ตัวอย่าง)', width: '20%' },
+    ];
+
+    const poColumns = [
+        { key: 'no', label: 'รหัสเอกสาร / เลขที่ P/O', width: '30%' },
+        { key: 'supplier', label: 'รายละเอียด / ผู้จำหน่าย', width: '50%' },
+        { key: 'status', label: 'สถานะ', width: '20%' },
+    ];
 
     return (
         <>
@@ -394,6 +463,7 @@ const PremiumsReceivePage = () => {
                     onEdit={loadRecordIntoForm}
                     onDelete={handleDeleteRecord}
                     onBack={() => window.history.back()}
+                    onNew={handleNewTransaction}
                 />
             ) : (
                 <StepFormLayout
@@ -411,20 +481,32 @@ const PremiumsReceivePage = () => {
                             saveLabel="บันทึกข้อมูล"
                             leftActions={
                                 <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowInquiryModal(true)}
-                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[13px] font-bold transition-all flex items-center gap-2"
-                                    >
-                                        <TbSearch size={16} /> สอบถาม
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => { setPOSearch(''); setShowPOModal(true); }}
-                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[13px] font-bold transition-all flex items-center gap-2"
-                                    >
-                                        <TbSearch size={16} /> ค้นหาใบ P/O
-                                    </button>
+                                    <InquiryButton
+                                        title="สอบถามใบรับสินค้าเข้าสต็อก"
+                                        columns={inquiryColumns}
+                                        data={records}
+                                        onSelect={loadRecordIntoForm}
+                                        lazy={false}
+                                        customTrigger={(onClick) => (
+                                            <Button variant="outline" onClick={onClick} icon={TbSearch}>สอบถาม</Button>
+                                        )}
+                                    />
+                                    <InquiryButton
+                                        title="เลือกเลขที่ใบสั่งซื้อ / รหัสเอกสาร"
+                                        columns={poColumns}
+                                        data={(taxPrefixes || []).map((p: any) => ({
+                                            no: p.code,
+                                            supplier: p.label,
+                                            status: 'รหัสเอกสาร'
+                                        }))}
+                                        onSelect={(po) => {
+                                            setForm(prev => ({ ...prev, poNo: po.no, supplierName: po.supplier }));
+                                        }}
+                                        lazy={false}
+                                        customTrigger={(onClick) => (
+                                            <Button variant="outline" onClick={onClick} icon={TbSearch}>ค้นหาใบ P/O</Button>
+                                        )}
+                                    />
                                 </div>
                             }
                         />
@@ -433,21 +515,6 @@ const PremiumsReceivePage = () => {
                     tools={tools}
                 >
                     <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-zinc-800">
-                                {receiveTab === 'receive' ? (
-                                    <><TbTruckDelivery className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกรับสินค้าเข้าสต็อกปกติ</PageTitle></>
-                                ) : (
-                                    <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้า</PageTitle></>
-                                )}
-                            </div>
-                            <div className="flex items-center gap-4">
-                                <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                                    {editingId ? `View Mode / ${form.receiveNo}` : 'รายการใหม่'}
-                                </BodyText>
-                            </div>
-                        </div>
-
                         <div className="p-6">
                             <ReceiveForm
                                 form={form}
@@ -495,43 +562,66 @@ const PremiumsReceivePage = () => {
                 items={items}
             />
 
-            <ReceiveInquiryModal
-                show={showInquiryModal}
+            <LookupModal
+                open={showInquiryModal}
+                title="สอบถามใบรับสินค้าเข้าสต็อก"
+                columns={[
+                    { key: 'code', label: 'รหัส / เลขที่เอกสาร', width: '25%' },
+                    { key: 'name', label: 'ผู้จัดจำหน่าย', width: '45%' },
+                    { key: 'location', label: 'วันที่ทำรายการ / รหัสสินค้า', width: '30%' }
+                ]}
+                data={records.map(r => ({
+                    code: r.docNo || '-',
+                    name: r.supplier || '-',
+                    location: `${r.receiveDate || '-'} | ${r.productCode || '-'}`,
+                    _original: r
+                }))}
+                onSelect={(row) => {
+                    loadRecordIntoForm(row._original);
+                }}
                 onClose={() => setShowInquiryModal(false)}
-                search={inquirySearch}
-                setSearch={setInquirySearch}
-                searchType={inquirySearchType}
-                setSearchType={setInquirySearchType}
-                records={records}
-                onSelect={loadRecordIntoForm}
             />
 
-            <SupplierModal
-                show={showSupplierModal}
+            <LookupModal
+                open={showSupplierModal}
+                title="เลือกผู้จัดจำหน่าย (Supplier)"
+                columns={[
+                    { key: 'code', label: 'รหัสเจ้าหนี้', width: '25%' },
+                    { key: 'name', label: 'ชื่อบริษัท', width: '45%' },
+                    { key: 'location', label: 'เลขผู้เสียภาษี', width: '30%' }
+                ]}
+                data={(apiVendors || []).map(s => ({
+                    code: s.vendor_id || '-',
+                    name: s.vendor_name || '-',
+                    location: s.tax_id || '-',
+                    _original: s
+                }))}
+                onSelect={(s) => {
+                    setForm({ ...form, supplierCode: s.code, supplierName: s.name, credit: s._original?.credit_term_days });
+                }}
                 onClose={() => setShowSupplierModal(false)}
-                search={supplierSearch}
-                setSearch={setSupplierSearch}
-                suppliers={filteredSuppliers}
-                onSelect={(s: any) => {
-                    setForm({ ...form, supplierCode: String(s.vendor_id), supplierName: s.vendor_name, credit: s.credit_term_days });
-                    setShowSupplierModal(false);
-                }}
             />
 
-            <WarehouseModal
-                show={showWarehouseModal}
+            <LookupModal
+                open={showWarehouseModal}
+                title="เลือกคลังสินค้า (Warehouse)"
+                columns={[
+                    { key: 'code', label: 'รหัสคลัง', width: '25%' },
+                    { key: 'name', label: 'ชื่อคลังสินค้า', width: '45%' },
+                    { key: 'location', label: 'สาขาที่สังกัด', width: '30%' }
+                ]}
+                data={(apiWarehouses || []).map(w => ({
+                    code: w.warehouse_code || '-',
+                    name: w.warehouse_name || '-',
+                    location: w.branch_name || '-',
+                    _original: w
+                }))}
+                onSelect={(w) => {
+                    setForm((f: any) => ({ ...f, warehouseCode: w.code, warehouseName: w.name }));
+                    setEditingItem((it: any) => (it ? { ...it, warehouse: w.code } : it));
+                }}
                 onClose={() => setShowWarehouseModal(false)}
-                search={warehouseSearch}
-                setSearch={setWarehouseSearch}
-                warehouses={filteredWarehouses}
-                onSelect={(w: any) => {
-                    setForm((f: any) => ({ ...f, warehouseCode: w.warehouse_code, warehouseName: w.warehouse_name }));
-                    setEditingItem((it: any) => (it ? { ...it, warehouse: w.warehouse_code } : it));
-                    setShowWarehouseModal(false);
-                }}
             />
-
-
 
             <ItemModal
                 show={showItemModal}
@@ -552,48 +642,71 @@ const PremiumsReceivePage = () => {
                 onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
             />
 
-            <BranchModal
-                show={showBranchModal}
+            <LookupModal
+                open={showBranchModal}
+                title="เลือกสาขา (Branch)"
+                columns={[
+                    { key: 'code', label: 'รหัสสาขา', width: '25%' },
+                    { key: 'name', label: 'ชื่อสาขา', width: '45%' },
+                    { key: 'location', label: 'จังหวัด / ข้อมูลเพิ่มเติม', width: '30%' }
+                ]}
+                data={(apiBranches || []).map(b => ({
+                    code: b.branch_code || '-',
+                    name: b.branch_name || '-',
+                    location: b.province_name || '-',
+                    _original: b
+                }))}
+                onSelect={(b) => {
+                    setForm({ ...form, branch: b.name });
+                }}
                 onClose={() => setShowBranchModal(false)}
-                search={branchSearch}
-                setSearch={setBranchSearch}
-                branches={filteredBranches}
-                onSelect={(b: any) => {
-                    setForm({ ...form, branch: b.branch_code });
-                    setShowBranchModal(false);
-                }}
             />
 
-            <EmployeeModal
-                show={showEmployeeModal}
+            <LookupModal
+                open={showEmployeeModal}
+                title="เลือกพนักงาน (Employee)"
+                columns={[
+                    { key: 'code', label: 'รหัสพนักงาน', width: '25%' },
+                    { key: 'name', label: 'ชื่อ-นามสกุล', width: '45%' },
+                    { key: 'location', label: 'สาขา', width: '30%' }
+                ]}
+                data={(apiEmployees || []).map(u => ({
+                    code: u.username || '-',
+                    name: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username,
+                    location: u.branch_name || '-',
+                    _original: u
+                }))}
+                onSelect={(emp) => {
+                    setForm({ ...form, employee: emp.name });
+                }}
                 onClose={() => setShowEmployeeModal(false)}
-                search={employeeSearch}
-                setSearch={setEmployeeSearch}
-                employees={filteredEmployees}
-                onSelect={(emp: any) => {
-                    const fullName = [emp.first_name, emp.last_name].filter(Boolean).join(' ') || emp.username;
-                    setForm({ ...form, employee: fullName });
-                    setShowEmployeeModal(false);
-                }}
             />
 
-            <POModal
-                show={showPOModal}
-                onClose={() => setShowPOModal(false)}
-                search={poSearch}
-                setSearch={setPOSearch}
-                poNumbers={filteredPrefixes}
+            <LookupModal
+                open={showPOModal}
+                title="เลือกเลขที่ใบสั่งซื้อ (P/O)"
+                columns={[
+                    { key: 'code', label: 'รหัสเอกสาร / เลขที่ P/O', width: '30%' },
+                    { key: 'name', label: 'รายละเอียด / ผู้จำหน่าย', width: '50%' },
+                    { key: 'location', label: 'สถานะ', width: '20%' }
+                ]}
+                data={(taxPrefixes || []).map(p => ({
+                    code: p.code || '-',
+                    name: p.label || '-',
+                    location: 'รหัสเอกสาร',
+                    _original: p
+                }))}
                 onSelect={(po) => {
-                    setForm({ ...form, poNo: po.no });
-                    setShowPOModal(false);
+                    setForm({ ...form, poNo: po.code });
                     void Swal.fire({
                         title: 'ดึงข้อมูลสำเร็จ',
-                        text: `เลขที่ ${po.no} (${po.supplier})`,
+                        text: `เลขที่ ${po.code} (${po.name})`,
                         icon: 'success',
                         timer: 1500,
                         showConfirmButton: false
                     });
                 }}
+                onClose={() => setShowPOModal(false)}
             />
 
 
