@@ -25,7 +25,7 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
 
   const companyDisplayName = useMemo(() => {
     const companyFromAccount = account?.companies?.find(
-      (c) => c.company_id === account?.company_id
+      (c) => c.company_os_id === account?.company_os_id
     )?.company_name;
 
     if (companyFromAccount) return companyFromAccount;
@@ -50,6 +50,27 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
     if (value === null || value === undefined || value === '') {
       return <span className="text-neutral-400 italic font-normal">-</span>;
     }
+    
+    // ตรวจสอบว่าเป็น Date Object
+    if (value instanceof Date) {
+      const d = value.getDate().toString().padStart(2, '0');
+      const m = (value.getMonth() + 1).toString().padStart(2, '0');
+      const y = value.getFullYear().toString().slice(-2);
+      return <span className="text-black font-medium">{`${d}/${m}/${y}`}</span>;
+    }
+
+    // ตรวจสอบว่าเป็น Date String (เช่น YYYY-MM-DD หรือ ISO 8601)
+    const dateRegex = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+    if (typeof value === 'string' && dateRegex.test(value)) {
+      const dateObj = new Date(value);
+      if (!isNaN(dateObj.getTime())) {
+        const d = dateObj.getDate().toString().padStart(2, '0');
+        const m = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+        const y = dateObj.getFullYear().toString().slice(-2);
+        return <span className="text-black font-medium">{`${d}/${m}/${y}`}</span>;
+      }
+    }
+
     if (typeof value === 'boolean') {
       return value ? (
         <span className="inline-flex items-center text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full font-medium text-xs">
