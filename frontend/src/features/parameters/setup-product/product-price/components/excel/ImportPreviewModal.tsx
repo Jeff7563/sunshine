@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { TbAlertTriangle, TbTrash, TbX } from "react-icons/tb";
-import type { ImportPreviewRow } from "../types";
+import type { ImportPreviewRow } from "../../types";
 
 const formatPriceWithDecimal = (price: number | null | undefined) =>
   Number.isFinite(price)
@@ -9,6 +9,8 @@ const formatPriceWithDecimal = (price: number | null | undefined) =>
         maximumFractionDigits: 2,
       })
     : "";
+
+const VAT_RATE = 0.07;
 
 const ImportPreviewModal = ({
   isOpen,
@@ -39,7 +41,7 @@ const ImportPreviewModal = ({
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-auto overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
         <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
           <div>
             <h3 className="text-xl font-bold text-gray-800">
@@ -80,8 +82,8 @@ const ImportPreviewModal = ({
               disabled={hasErrors || previewRows.length === 0}
               className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition ${
                 hasErrors || previewRows.length === 0
-                  ? "bg-gray-300 cursor-not-allowed"
-                  : "bg-primary-500 hover:bg-primary-600"
+					? "bg-gray-300 cursor-not-allowed"
+					: "bg-primary-500 hover:bg-primary-600"
               }`}
             >
               บันทึกข้อมูลที่นำเข้า
@@ -93,28 +95,43 @@ const ImportPreviewModal = ({
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    # (Row)
+                    ลำดับ
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    brand_id
+                    ประเภทสินค้า
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    model_id
+                    ยี่ห้อ
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    color_id
+                    รุ่น
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    cost_exclude_vat
+                    สี
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    sale_include_vat
+                    สไตล์
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    remark
+                    ขนาด
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    active
+                    ราคาทุนไม่รวม VAT
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    ราคาทุน (รวม VAT)
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    ราคาขายรวม VAT
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    ราคาขาย (ไม่รวม VAT)
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    หมายเหตุ
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    สถานะ
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
                     errors
@@ -133,6 +150,7 @@ const ImportPreviewModal = ({
                     <td className="px-3 py-2 text-gray-700 font-semibold">
                       {row.excelRow}
                     </td>
+                    <td className="px-3 py-2">{row.data.product_type_id || "-"}</td>
                     <td className="px-3 py-2">{row.data.brand_id || "-"}</td>
                     <td className="px-3 py-2">{row.data.model_id || "-"}</td>
                     <td className="px-3 py-2">
@@ -140,6 +158,8 @@ const ImportPreviewModal = ({
                         ? row.data.color_id.join(", ")
                         : "-"}
                     </td>
+                    <td className="px-3 py-2">{row.data.design_id || "-"}</td>
+                    <td className="px-3 py-2">{row.data.size_id || "-"}</td>
                     <td className="px-3 py-2">
                       {Number.isFinite(row.data.cost_exclude_vat as number)
                         ? formatPriceWithDecimal(
@@ -148,9 +168,23 @@ const ImportPreviewModal = ({
                         : "-"}
                     </td>
                     <td className="px-3 py-2">
+                      {Number.isFinite(row.data.cost_exclude_vat as number)
+                        ? formatPriceWithDecimal(
+                            (row.data.cost_exclude_vat as number) * (1 + VAT_RATE),
+                          )
+                        : "-"}
+                    </td>
+                    <td className="px-3 py-2">
                       {Number.isFinite(row.data.sale_include_vat as number)
                         ? formatPriceWithDecimal(
                             row.data.sale_include_vat as number,
+                          )
+                        : "-"}
+                    </td>
+                    <td className="px-3 py-2">
+                      {Number.isFinite(row.data.sale_include_vat as number)
+                        ? formatPriceWithDecimal(
+                            (row.data.sale_include_vat as number) / (1 + VAT_RATE),
                           )
                         : "-"}
                     </td>

@@ -8,7 +8,7 @@ import DatePicker from '@/components/forms/DatePicker';
 import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-// import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks';
+import { useSystemUsers } from '@/regionAPI/ac/users';
 
 interface CreditNoteFormProps {
     form: any;
@@ -24,7 +24,8 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
     const [branchModalOpen, setBranchModalOpen] = useState(false);
 
     // Employee lookup
-    // const { data: employees, loading: employeeLoading } = useEmployee();
+    const { data: employees, loading: employeeLoading, fetchUsers } = useSystemUsers();
+    useEffect(() => { void fetchUsers(); }, [fetchUsers]);
     const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
 
     return (

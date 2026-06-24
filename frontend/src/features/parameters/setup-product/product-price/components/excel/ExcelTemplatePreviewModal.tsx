@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { TbX } from "react-icons/tb";
-import type { TemplateDownloadMode } from "../utils/excelTemplates";
+import type { TemplateDownloadMode } from "../../utils/excelTemplates";
 import {
   CASH_TEMPLATE_HEADERS,
   CASH_TEMPLATE_SHEET_NAME,
@@ -8,7 +8,7 @@ import {
   FINANCE_HEADERS,
   FINANCE_TEMPLATE_SHEET_NAME,
   FINANCE_TEMPLATE_TITLE,
-} from "../utils/excelTemplates";
+} from "../../utils/excelTemplates";
 
 const CASH_TEMPLATE_SAMPLE_ROWS: any[][] = [
   ["Honda", "Wave 110i", "สตาร์ทมือ ล้อแม็ก", 44500],
@@ -97,19 +97,15 @@ const financePreviewAoa: any[][] = [
   ...FINANCE_TEMPLATE_SAMPLE_ROWS,
 ];
 
-const Cell = ({
-  value,
-  header,
-}: {
-  value: any;
-  header?: boolean;
-}) => (
+const Cell = ({ value, header }: { value: any; header?: boolean }) => (
   <td
     className={`px-3 py-2 whitespace-nowrap ${
       header ? "font-semibold text-gray-800 bg-gray-50" : "text-gray-700"
     }`}
   >
-    {value === "" || value === null || value === undefined ? "-" : String(value)}
+    {value === "" || value === null || value === undefined
+      ? ""
+      : String(value)}
   </td>
 );
 
@@ -141,19 +137,16 @@ const PreviewTable = ({
 
 const SheetPreviewCard = ({
   name,
-  title,
   aoa,
   headerRowIndex,
 }: {
   name: string;
-  title: string;
   aoa: any[][];
   headerRowIndex: number;
 }) => (
   <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
     <div className="px-4 py-3 border-b border-gray-100">
       <div className="font-bold text-gray-800">{name}</div>
-      <div className="text-xs text-gray-500">{title}</div>
     </div>
     <PreviewTable aoa={aoa} headerRowIndex={headerRowIndex} />
   </div>
@@ -183,7 +176,7 @@ const ExcelTemplatePreviewModal = ({
               Excel Template Preview
             </h3>
             <p className="text-sm text-gray-500 mt-1">
-              ตรวจสอบรูปแบบไฟล์ก่อนดาวน์โหลด (เลื่อนแนวนอนได้)
+              ตรวจสอบรูปแบบไฟล์ก่อนดาวน์โหลด
             </p>
           </div>
           <button
@@ -198,13 +191,11 @@ const ExcelTemplatePreviewModal = ({
         <div className="p-6 overflow-y-auto flex-1 bg-slate-50/50 space-y-6">
           <SheetPreviewCard
             name={CASH_TEMPLATE_SHEET_NAME}
-            title={CASH_TEMPLATE_TITLE}
             aoa={cashPreviewAoa}
             headerRowIndex={1}
           />
           <SheetPreviewCard
             name={FINANCE_TEMPLATE_SHEET_NAME}
-            title={FINANCE_TEMPLATE_TITLE}
             aoa={financePreviewAoa}
             headerRowIndex={1}
           />
@@ -247,4 +238,3 @@ const ExcelTemplatePreviewModal = ({
 };
 
 export default ExcelTemplatePreviewModal;
-
