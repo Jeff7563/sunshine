@@ -18,14 +18,14 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
   onClose,
   onConfirm,
   data,
-  title = "ยืนยันข้อมูลก่อนบันทึก",
-  description = "กรุณาตรวจสอบความถูกต้องของข้อมูลทั้งหมดก่อนทำการบันทึก",
+  title = "ตรวจสอบความถูกต้องของข้อมูล",
+  description = "กรุณาตรวจสอบข้อมูลและข้อมูลที่กรอกก่อนยืนยันการบันทึก",
 }) => {
   const { account } = useAuth();
 
   const companyDisplayName = useMemo(() => {
     const companyFromAccount = account?.companies?.find(
-      (c) => c.company_id === account?.company_id
+      (c) => c.company_os_id === account?.company_os_id
     )?.company_name;
 
     if (companyFromAccount) return companyFromAccount;
@@ -40,90 +40,163 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
 
   if (!isOpen) return null;
 
+  const dataEntries = Object.entries(data || {});
+  const halfLength = Math.ceil(dataEntries.length / 2);
+  const leftColumnData = dataEntries.slice(0, halfLength);
+  const rightColumnData = dataEntries.slice(halfLength);
+
+  // ฟังก์ชันช่วยเรนเดอร์ Value ปรับเป็นสีดำและหนาระดับปกติ (font-normal / font-medium)
+  const renderValue = (value: any) => {
+    if (value === null || value === undefined || value === '') {
+      return <span className="text-neutral-400 italic font-normal">-</span>;
+    }
+    
+    // ตรวจสอบว่าเป็น Date Object
+    if (value instanceof Date) {
+      const d = value.getDate().toString().padStart(2, '0');
+      const m = (value.getMonth() + 1).toString().padStart(2, '0');
+      const y = value.getFullYear().toString().slice(-2);
+      return <span className="text-black font-medium">{`${d}/${m}/${y}`}</span>;
+    }
+
+    // ตรวจสอบว่าเป็น Date String (เช่น YYYY-MM-DD หรือ ISO 8601)
+    const dateRegex = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+    if (typeof value === 'string' && dateRegex.test(value)) {
+      const dateObj = new Date(value);
+      if (!isNaN(dateObj.getTime())) {
+        const d = dateObj.getDate().toString().padStart(2, '0');
+        const m = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+        const y = dateObj.getFullYear().toString().slice(-2);
+        return <span className="text-black font-medium">{`${d}/${m}/${y}`}</span>;
+      }
+    }
+
+    if (typeof value === 'boolean') {
+      return value ? (
+        <span className="inline-flex items-center text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full font-medium text-xs">
+          เปิดใช้งาน
+        </span>
+      ) : (
+        <span className="inline-flex items-center text-neutral-500 bg-neutral-100 px-2.5 py-0.5 rounded-full font-medium text-xs">
+          ปิดใช้งาน
+        </span>
+      );
+    }
+    if (typeof value === 'object') {
+      return (
+        <pre className="text-xs font-mono bg-neutral-50 p-2 rounded-md max-h-24 overflow-y-auto whitespace-pre-wrap text-neutral-800">
+          {JSON.stringify(value, null, 2)}
+        </pre>
+      );
+    }
+    return <span className="text-black font-medium">{String(value)}</span>;
+  };
+
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center grid-flow-cols-3 p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+      {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-neutral-900/30 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
-        <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
-          <div>
-            <h3 className="text-xl font-bold text-gray-800">
-              {title}
-            </h3>
-            <p className="text-sm text-gray-500 mt-1">
-              {description}
-            </p>
-          </div>
+      
+      {/* Modal Container */}
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+        
+        {/* Header - ปรับชื่อหัวข้อเป็นสีดำคมชัด */}
+        <div className="p-6 text-center relative border-b border-neutral-50">
+          <h3 className="text-xl font-semibold text-black tracking-tight">
+            {title}
+          </h3>
+          <p className="text-sm text-neutral-500 mt-1.5">
+            {description}
+          </p>
           <button
             onClick={onClose}
             type="button"
-            className="p-2 hover:bg-gray-200 rounded-full transition-colors text-gray-500 hover:text-gray-700"
+            className="absolute top-6 right-6 p-1.5 hover:bg-neutral-100 rounded-full transition-colors text-neutral-400 hover:text-neutral-600"
           >
-            <TbX className="w-6 h-6" />
+            <TbX className="w-5 h-5" />
           </button>
         </div>
         
-        <div className="p-6 overflow-y-auto flex-1 bg-slate-50/50">
-          <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm flex items-start gap-3">
-            <div className="mt-0.5 rounded-full bg-primary-50 text-primary-700 p-2">
+        {/* Body */}
+        <div className="p-6 overflow-y-auto flex-1 bg-white">
+          
+          {/* Banner บริษัท - ปรับชื่อบริษัทเป็นสีดำชัดเจน */}
+          <div className="mb-6 rounded-xl border border-neutral-200 bg-neutral-50/50 px-5 py-4 flex items-center gap-4">
+            <div className="rounded-xl bg-neutral-800 text-white p-2.5 shadow-sm">
               <TbBuildingSkyscraper className="h-5 w-5" />
             </div>
-            <div className="flex-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <div>
+              <p className="text-xs font-medium text-neutral-500 tracking-wide">
                 บริษัทที่กำลังบันทึก
               </p>
-              <p className="text-base font-semibold text-slate-900">
+              <p className="text-base font-semibold text-black mt-0.5">
                 {companyDisplayName || 'ไม่พบข้อมูลบริษัท'}
               </p>
             </div>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="grid grid-cols-1 divide-y divide-gray-100">
-              {Object.entries(data || {}).map(([key, value]) => (
-                <div key={key} className="grid grid-cols-3 p-4 hover:bg-orange-50/50 transition-colors">
-                  <div className="col-span-1 text-sm font-semibold text-gray-600 flex items-center">
-                    {FIELD_TRANSLATIONS[key] || key}
+          {/* โครงสร้าง 2 คอลัมน์ แบบ Clean Layout */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2 px-2">
+            
+            {/* คอลัมน์ฝั่งซ้าย */}
+            <div className="flex flex-col">
+              <div className="text-xs font-medium text-neutral-500 bg-neutral-100/70 px-3 py-1.5 rounded-md mb-2">
+                ข้อมูลทั่วไป
+              </div>
+              <div className="space-y-3.5 px-3 py-1">
+                {leftColumnData.map(([key, value]) => (
+                  <div key={key} className="grid grid-cols-3 text-sm items-center">
+                    <span className="col-span-1 text-neutral-600 font-normal">
+                      {FIELD_TRANSLATIONS[key] || key}
+                    </span>
+                    <div className="col-span-2">
+                      {renderValue(value)}
+                    </div>
                   </div>
-                  <div className="col-span-2 text-sm text-gray-800 break-all font-mono bg-slate-50 p-2 rounded-lg border border-gray-100">
-                    {value === null || value === undefined ? (
-                      <span className="text-gray-400 italic">-</span>
-                    ) : value === '' ? (
-                      <span className="text-gray-400 italic">-</span>
-                    ) : typeof value === 'boolean' ? (
-                      value ? (
-                        <span className="text-green-700 bg-green-100 border border-green-200 px-2 py-0.5 rounded-md font-bold text-xs">เปิดใช้งาน</span>
-                      ) : (
-                        <span className="text-red-700 bg-red-100 border border-red-200 px-2 py-0.5 rounded-md font-bold text-xs">FALSE</span>
-                      )
-                    ) : typeof value === 'object' ? (
-                      JSON.stringify(value)
-                    ) : (
-                      String(value)
-                    )}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
+
+            {/* คอลัมน์ฝั่งขวา */}
+            <div className="flex flex-col mt-4 md:mt-0">
+              <div className="text-xs font-medium text-neutral-500 bg-neutral-100/70 px-3 py-1.5 rounded-md mb-2">
+                ข้อมูลการตั้งค่า / ข้อมูลเพิ่มเติม
+              </div>
+              <div className="space-y-3.5 px-3 py-1">
+                {rightColumnData.map(([key, value]) => (
+                  <div key={key} className="grid grid-cols-3 text-sm items-center">
+                    <span className="col-span-1 text-neutral-600 font-normal">
+                      {FIELD_TRANSLATIONS[key] || key}
+                    </span>
+                    <div className="col-span-2">
+                      {renderValue(value)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
           </div>
         </div>
 
-        <div className="p-5 border-t border-gray-100 flex items-center justify-end gap-3 bg-white">
+        {/* Footer */}
+        <div className="p-6 border-t border-neutral-100 flex items-center justify-center gap-4 bg-white">
           <button
             onClick={onClose}
             type="button"
-            className="px-6 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors active:scale-95"
+            className="px-8 py-2.5 text-sm font-semibold text-neutral-600 hover:text-black hover:bg-neutral-50 border border-neutral-300 rounded-xl transition-all active:scale-98 min-w-[140px]"
           >
             กลับไปแก้ไข
           </button>
           <button
             onClick={onConfirm}
             type="button"
-            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-500/30"
+            className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 [color:var(--color-primary-text,#fff)] rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-md min-w-[160px]"
           >
-            <TbCheck className="w-5 h-5" />
+            <TbCheck className="w-4 h-4" />
             ยืนยันการบันทึก
           </button>
         </div>

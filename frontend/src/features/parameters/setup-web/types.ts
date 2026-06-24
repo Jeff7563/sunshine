@@ -11,7 +11,7 @@ export interface WebSetupFormData {
   font_size: string;
   font_weight: string;
   copyright_text: string;
-  company_id: number | null;
+  company_os_id: number | null;
 }
 
 export const GOOGLE_FONTS = [
@@ -45,5 +45,5 @@ export const DEFAULT_SETTINGS: WebSetupFormData = {
   font_size: '14px',
   font_weight: 'font-normal',
   copyright_text: 'Copyright © 2026 Sunshine ERP. All rights reserved.',
-  company_id: null,
+  company_os_id: null,
 };

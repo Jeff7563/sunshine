@@ -5,7 +5,7 @@ import type { SlTypesSellRecord, SlTypesSellUpsertPayload } from './types';
 export const slTypesSellAPI = {
   list: async (): Promise<SlTypesSellRecord[]> => {
     const res = await requestJson<SlApiResponse<SlTypesSellRecord[]> | SlTypesSellRecord[]>(
-      '/sl_types_sell',
+      '/api/sl/sl_types_sell',
       { method: 'GET' },
       'Failed to fetch sell types'
     );
@@ -14,7 +14,7 @@ export const slTypesSellAPI = {
 
   create: async (payload: SlTypesSellUpsertPayload): Promise<SlTypesSellRecord> => {
     const res = await requestJson<SlApiResponse<SlTypesSellRecord> | SlTypesSellRecord>(
-      '/sl_types_sell',
+      '/api/sl/sl_types_sell',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create sell type'
     );
@@ -25,7 +25,7 @@ export const slTypesSellAPI = {
 
   update: async (id: number, payload: SlTypesSellUpsertPayload): Promise<SlTypesSellRecord> => {
     const res = await requestJson<SlApiResponse<SlTypesSellRecord> | SlTypesSellRecord>(
-      `/sl_types_sell/${id}`,
+      `/api/sl/sl_types_sell/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update sell type'
     );
