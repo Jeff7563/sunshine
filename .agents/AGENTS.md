@@ -17,8 +17,10 @@
 ## 2. ZERO WHITE-SCREEN POLICY (มาตรการป้องกันจอขาว)
 
 - **The Anti-Hallucination Check:** หลังจากแก้ไขโค้ดเสร็จ **ห้ามจินตนาการหรือทึกทักผลลัพธ์เอาเองเด็ดขาด**
-  - **[กรณีมี Terminal Tool]:** บังคับให้ AI สั่งรัน Type Check ด้วยคำสั่ง `npx tsc --noEmit` เพื่อเช็ค Runtime/Type Errors ล่วงหน้าเสมอ (ดีกว่าสั่ง build เพราะใช้เวลาน้อยกว่า และเช็คโค้ดทั้งหมดได้ครอบคลุม)
-  - **[กรณีไม่มี Terminal Tool]:** ให้พิมพ์แนะนำผู้ใช้แบบเน้นย้ำว่า: *"แนะนำให้เปิด Terminal รันคำสั่ง `npx tsc --noEmit --watch` ทิ้งไว้ เพื่อสแกนหา Error (เช่น พิมพ์ผิด, ลืม Import, หรือพารามิเตอร์ไม่ตรง) แบบ Real-time ซึ่งจะช่วยดักจับปัญหา 'หน้าขาว' ได้ตั้งแต่ตอนเขียนโค้ด โดยไม่ต้องสุ่มรันหน้าเว็บ"*
+  - **[กรณีมี Terminal Tool]:** บังคับให้ AI สั่งรันคำสั่ง **ทั้งสองคำสั่งนี้ควบคู่กันเสมอ** เพื่ออุดรอยรั่วทั้ง Type และ Logic ก่อนแจ้งผู้ใช้:
+    1. `npx tsc --noEmit` (เพื่อเช็ค Type Error และ Syntax Error)
+    2. `npm run lint` หรือ `npx eslint <target_dir>` (เพื่อเช็ค Runtime Logic Errors เช่น TDZ, กฎของ React Hooks)
+  - **[กรณีไม่มี Terminal Tool]:** ให้พิมพ์แนะนำผู้ใช้แบบเน้นย้ำว่า: *"แนะนำให้เปิด Terminal รันคำสั่ง `npx tsc --noEmit --watch` และหมั่นเช็ค `npm run lint` เพื่อสแกนหา Error ก่อนรันระบบจริง ซึ่งจะช่วยดักจับปัญหา 'หน้าขาว' ได้ตั้งแต่ตอนเขียนโค้ด"*
 - **No Ghost Imports:** ตรวจสอบ Path ของ Import ให้ถูกต้องทุกตัวอักษร ห้าม Import สิ่งที่ยังไม่ได้สร้าง และระวังการเกิด Circular Dependency (A -> B -> A)
 - **NO TYPE EVASION (ห้ามมักง่ายเรื่อง Type):** AI **ห้ามใช้** `as any`, `@ts-ignore`, หรือ `@ts-expect-error` เพื่อซ่อน Error ของ TypeScript เด็ดขาด หากพบ Type Error ต้องตามไปแก้ที่ต้นเหตุ (เช่น อัปเดต Interface, หรือแก้ข้อมูลที่ส่งให้ตรง) การฝืนข้าม Type เป็นสาเหตุหลักที่ทำให้เกิด Runtime Crash (จอขาว)
 

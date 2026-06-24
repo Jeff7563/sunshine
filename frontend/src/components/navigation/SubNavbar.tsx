@@ -29,10 +29,10 @@ interface SubNavbarProps {
 const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title, onAction }) => {
   const location = useLocation();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [openSubMenus, setOpenSubMenus] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(items.length);
   const containerRef = useRef<HTMLUListElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   const isSubMenuActive = (menu: SubNavbarChild): boolean => {
     if (menu.path && menu.path !== '#') return location.pathname === menu.path;
@@ -62,25 +62,37 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
       };
 
       if (hasNestedChildren) {
+        const isSubOpen = openSubMenus.includes(key);
         return (
           <div key={key} className={`relative ${levelConfig.group}`}>
             <div
-              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-200 cursor-default rounded-lg mx-1 ${
+              onClick={() => {
+                setOpenSubMenus(prev => {
+                  if (prev[level] === key) {
+                    return prev.slice(0, level);
+                  } else {
+                    return [...prev.slice(0, level), key];
+                  }
+                });
+              }}
+              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-200 cursor-pointer rounded-lg mx-1 ${
                 level > 0 ? 'px-6' : 'px-3'
-              } ${isActive ? 'bg-primary-500/15 text-primary-500 font-semibold' : 'text-gray-700 hover:bg-primary-600/10 hover:text-primary-600'}`}
+              } ${isActive || isSubOpen ? 'bg-primary-500/15 text-primary-500 font-semibold' : 'text-gray-700 hover:bg-primary-600/10 hover:text-primary-600'}`}
             >
               <span className="flex items-center gap-2">
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-500' : `bg-gray-300 ${levelConfig.dot}`}`} />
-                <BodyText as="span" className={isActive ? 'font-semibold text-primary-500' : ''}>{child.label}</BodyText>
+                <span className={`w-1.5 h-1.5 rounded-full ${isActive || isSubOpen ? 'bg-primary-500' : `bg-gray-300 ${levelConfig.dot}`}`} />
+                <BodyText as="span" className={isActive || isSubOpen ? 'font-semibold text-primary-500' : ''}>{child.label}</BodyText>
               </span>
-              <TbChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${openLeft ? 'rotate-180' : ''} ${levelConfig.chevron}`} />
+              <TbChevronRight className={`w-3.5 h-3.5 transition-transform ${openLeft ? 'rotate-180' : ''} ${isActive || isSubOpen ? 'text-primary-500' : `text-gray-400 ${levelConfig.chevron}`}`} />
             </div>
 
-            <div className={`absolute ${openLeft ? 'right-full pr-1' : 'left-full pl-1'} top-0 z-[60] hidden ${levelConfig.hover}`}>
-              <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
-                {renderDropdownItems(child.children!, level + 1, openLeft)}
+            {isSubOpen && (
+              <div className={`absolute ${openLeft ? 'right-full pr-1' : 'left-full pl-1'} top-0 z-[60]`}>
+                <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
+                  {renderDropdownItems(child.children!, level + 1, openLeft)}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         );
       }
@@ -91,6 +103,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
             key={key}
             onClick={() => {
               setHoveredMenu(null);
+              setOpenSubMenus([]);
               if (onAction) onAction(child.action!);
             }}
             className={`w-[calc(100%-8px)] mx-1 text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 rounded-lg ${
@@ -121,7 +134,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
         <Link
           key={key}
           to={child.path}
-          onClick={() => setHoveredMenu(null)}
+          onClick={() => { setHoveredMenu(null); setOpenSubMenus([]); }}
           className={`flex items-center gap-2 py-2.5 mx-1 text-sm transition-all duration-200 rounded-lg ${
             level > 0 ? 'px-6' : 'px-3'
           } ${
@@ -135,22 +148,23 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
     });
   };
 
-  const handleMenuEnter = (id: string) => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setHoveredMenu(id);
+  const handleMenuClick = (id: string) => {
+    setHoveredMenu(prev => {
+      if (prev !== id) setOpenSubMenus([]);
+      return prev === id ? null : id;
+    });
   };
 
-  const handleMenuLeave = () => {
-    timeoutRef.current = setTimeout(() => setHoveredMenu(null), 150);
-  };
-
-  const handleDropdownEnter = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-  };
-
-  const handleDropdownLeave = () => {
-    timeoutRef.current = setTimeout(() => setHoveredMenu(null), 150);
-  };
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setHoveredMenu(null);
+        setOpenSubMenus([]);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const observer = new ResizeObserver((entries) => {
@@ -168,16 +182,15 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
     }
     return () => {
       observer.disconnect();
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, [items.length]);
 
   return (
-    <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
+    <nav ref={navRef} className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
       <div className="flex items-center">
         {/* Brand */}
         <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
-          <div className="w-1 h-5 bg-primary-600 rounded-full group-hover:h-6 transition-all shrink-0" />
+          <div className="w-1 h-5 bg-primary-600 rounded-full transition-all shrink-0" />
           <div className="flex items-center gap-2 min-w-0">
             <SectionTitle as="h3" className="font-bold text-sm text-white truncate tracking-tight uppercase">
               {activeLabel}
@@ -195,13 +208,12 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
             return (
               <li
                 key={item.id}
-                onMouseEnter={() => hasChildren ? handleMenuEnter(item.id) : undefined}
-                onMouseLeave={hasChildren ? handleMenuLeave : undefined}
                 className="relative z-50"
               >
                 {hasChildren ? (
                   <div
-                    className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default rounded-lg
+                    onClick={() => handleMenuClick(item.id)}
+                    className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-pointer rounded-lg
                       ${active
                         ? 'text-primary-600'
                         : 'text-gray-500 hover:text-primary-600'
@@ -234,11 +246,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
                 {/* Dropdown */}
                 {hasChildren && hoveredMenu === item.id && (
                   <div
-                    ref={dropdownRef}
                     role="presentation"
-                    onMouseEnter={handleDropdownEnter}
-                    onMouseLeave={handleDropdownLeave}
-                    onKeyDown={() => {}}
                     className="absolute top-full left-0 z-[100] pt-1"
                   >
                     <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
@@ -257,13 +265,10 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
 
           {/* ปุ่ม "เพิ่มเติม ▾" สำหรับเมนูที่ล้นจอ */}
           {visibleCount < items.length && (
-            <li
-              onMouseEnter={() => handleMenuEnter('more-dropdown')}
-              onMouseLeave={handleMenuLeave}
-              className="relative z-50 ml-auto"
-            >
+            <li className="relative z-50 ml-auto">
               <div
-                className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
+                onClick={() => handleMenuClick('more-dropdown')}
+                className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-pointer
                   ${items.slice(visibleCount).some(isMenuActive)
                     ? "text-primary-600"
                     : "text-gray-500 hover:text-gray-900"
@@ -282,11 +287,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
 
               {hoveredMenu === 'more-dropdown' && (
                 <div
-                  ref={dropdownRef}
                   role="presentation"
-                  onMouseEnter={handleDropdownEnter}
-                  onMouseLeave={handleDropdownLeave}
-                  onKeyDown={() => {}}
                   className="absolute top-full right-0 z-[100] pt-1"
                 >
                   <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">

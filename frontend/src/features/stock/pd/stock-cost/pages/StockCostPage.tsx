@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -23,6 +24,8 @@ import type { BranchItem } from '../../../types';
 import { BodyText } from '@/components/data-display/Typography';
 
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -34,6 +37,8 @@ const StockCostPage = () => {
   const auth = useAuth();
   const account = auth?.account;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  
+  
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -45,6 +50,22 @@ const StockCostPage = () => {
     handleLookupReceive, creditorOptions, receiveItems, dueDate,
     amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
   } = useStockCostForm();
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
 
   const { generateDocumentNumber } = useDocumentGenerator();
 
@@ -118,10 +139,13 @@ const StockCostPage = () => {
     setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v));
   };
 
+  
+  
+
   const renderCostForm = () => (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} voidLabel="ยกเลิกเอกสาร"
           title="บันทึกต้นทุนรถ" icon={TbCurrencyBaht}
           onBack={handleGoBack} 
           onSave={isCancelled ? undefined : handleSaveRedirect}
@@ -183,9 +207,6 @@ const StockCostPage = () => {
       </div>
     </StepFormLayout>
   );
-
-
-
   return (
     <div className="space-y-6 relative min-h-0 bg-white">
       {renderCostForm()}
