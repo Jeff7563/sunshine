@@ -110,7 +110,7 @@ export default function RiskAssignmentPage() {
   };
 
   const riskConfig = {
-    low: { label: 'ความเสี่ยงต่ำ', icon: TbShieldCheck, color: 'border-yellow-400 bg-yellow-50 text-yellow-700', badge: 'bg-yellow-100 text-yellow-700 border-yellow-200', ring: 'ring-yellow-500/30', staffType: 'สาขา' },
+    low: { label: 'ความเสี่ยง', icon: TbShieldCheck, color: 'border-yellow-400 bg-yellow-50 text-yellow-700', badge: 'bg-yellow-100 text-yellow-700 border-yellow-200', ring: 'ring-yellow-500/30', staffType: 'สาขา' },
     high: { label: 'ความเสี่ยงสูง', icon: TbShieldExclamation, color: 'border-red-400 bg-red-50 text-red-700', badge: 'bg-red-100 text-red-700 border-red-200', ring: 'ring-red-500/30', staffType: 'Checker' },
   };
 
@@ -191,12 +191,23 @@ export default function RiskAssignmentPage() {
 
               <div className="pt-2 border-t border-gray-100">
                 <BodyText as="p" className="text-xs uppercase tracking-widest text-gray-400 mb-1">
-                  ประเภทผลิตภัณฑ์
+                  ประเภทการขาย
                 </BodyText>
                 <BodyText as="p" className="text-sm font-medium text-gray-700">
-                  {request.productType}
+                  {request.saleType}
                 </BodyText>
               </div>
+
+              {(request.saleType === "ขายสินเชื่อ" || request.saleType === "ไฟแนนซ์") && (
+                <div className="pt-2 border-t border-gray-100">
+                  <BodyText as="p" className="text-xs uppercase tracking-widest text-gray-400 mb-1">
+                    บริษัทไฟแนนซ์
+                  </BodyText>
+                  <BodyText as="p" className="text-sm font-medium text-gray-700">
+                    {request.financeCompany || "-"}
+                  </BodyText>
+                </div>
+              )}
             </div>
           </div>
         </div>

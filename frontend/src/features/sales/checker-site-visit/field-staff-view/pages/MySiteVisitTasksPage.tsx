@@ -102,11 +102,21 @@ export default function MySiteVisitTasksPage() {
       ),
     },
     {
-      header: 'ประเภท',
-      key: 'productType',
+      header: 'ประเภทการขาย',
+      key: 'saleType',
       width: '14%',
       render: (item: SiteVisitTask) => (
-        <BodyText as="span" className="text-xs text-gray-600 leading-snug">{item.productType}</BodyText>
+        <BodyText as="span" className="text-xs text-gray-600 leading-snug">{item.saleType}</BodyText>
+      ),
+    },
+    {
+      header: 'บริษัทไฟแนนซ์',
+      key: 'financeCompany',
+      width: '14%',
+      render: (item: SiteVisitTask) => (
+        <BodyText as="span" className="text-xs text-gray-600 leading-snug">
+          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์" ? (item.financeCompany || "-") : "-"}
+        </BodyText>
       ),
     },
     {

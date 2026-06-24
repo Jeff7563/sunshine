@@ -11,6 +11,7 @@ export interface PriceItem {
   remark?: string;
   is_active: boolean;
   product_type_id: number;
+  condition_id: number | null;
 }
 
 export interface PriceFormData {
@@ -24,12 +25,24 @@ export interface PriceFormData {
   remark: string;
   is_active: boolean;
   product_type_id: number | "";
+  condition_id: number | "";
 }
 
 export interface ImportPreviewRow {
   id: number;
   excelRow: number;
+  sheetName: string;
+  raw: Record<string, string>;
   data: Omit<PriceFormData, "color_id"> & { color_id: number[] };
   errors: string[];
+  isDuplicateInSystem: boolean;
+  isDuplicateInFile: boolean;
 }
+
+export interface ImportPreviewSheet {
+  sheetName: string;
+  headers: string[];
+  rows: ImportPreviewRow[];
+}
+
 
