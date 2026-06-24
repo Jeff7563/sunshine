@@ -11,10 +11,11 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCtmCollateral } from '@/regionAPI/ctm/ctm_collateral/hook';
-import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from '@/regionAPI/ctm/ctm_collateral/types';
+import { useCtmCollateral } from "@/regionAPI/ctm/ctm_collateral";
+import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from "@/regionAPI/ctm/ctm_collateral/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import { trackChanges, createAuditEntry } from '@/features/parameters/shared/utils/auditLogger';
 
 const defaultFormData: CtmCollateralUpsertPayload = {
   code: "",
@@ -48,9 +49,14 @@ const CollateralsPage = () => {
 
   const columns: ColumnDefinition<CtmCollateralRecord>[] = [
     {
+      header: "รหัสหลักทรัพย์",
+      key: "code",
+      width: "20%",
+    },
+    {
       header: "คำอธิบายหลักทรัพย์",
       key: "name",
-      width: "50%",
+      width: "30%",
     },
     {
       header: "คะแนน",
@@ -115,8 +121,28 @@ const CollateralsPage = () => {
     try {
       if (editingId !== null) {
         await updateItem(editingId, formData);
+        const originalItem = items.find((i) => i.id === editingId);
+        if (originalItem) {
+          const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
+          if (changes.length > 0) {
+            createAuditEntry({
+              action_type: 'UPDATE',
+              module_name: 'SETUP_COLLATERAL',
+              ref_no: formData.code,
+              performed_by: 'System Admin',
+              changes,
+            });
+          }
+        }
       } else {
         await createItem(formData);
+        createAuditEntry({
+          action_type: 'CREATE',
+          module_name: 'SETUP_COLLATERAL',
+          ref_no: formData.code,
+          performed_by: 'System Admin',
+          changes: [],
+        });
       }
 
       await Alert.success(
@@ -206,14 +232,14 @@ const CollateralsPage = () => {
         }
         icon={TbBuilding}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
           <FormInput
             label="รหัสหลักทรัพย์"
             placeholder="ระบุรหัสหลักทรัพย์"
             value={formData.code}
             onChange={(value) =>
-              setFormData({ ...formData, code: String(value), name: String(value) })
+              setFormData({ ...formData, code: String(value) })
             }
             required
           />

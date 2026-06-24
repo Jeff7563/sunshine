@@ -11,10 +11,11 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCtmIncomeRange } from '@/regionAPI/ctm/ctm_income_range/hook';
-import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from '@/regionAPI/ctm/ctm_income_range/types';
+import { useCtmIncomeRange } from "@/regionAPI/ctm/ctm_income_range";
+import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from "@/regionAPI/ctm/ctm_income_range/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import { trackChanges, createAuditEntry } from '@/features/parameters/shared/utils/auditLogger';
 
 const defaultFormData: CtmIncomeRangeUpsertPayload = {
   code: "",
@@ -56,12 +57,17 @@ const IncomeRangesPage = () => {
     {
       header: "รหัสกลุ่มรายได้",
       key: "code",
-      width: "20%",
+      width: "15%",
       render: (item) => (
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700">
           {item.code}
         </span>
       ),
+    },
+    {
+      header: "คำอธิบายกลุ่มรายได้",
+      key: "name",
+      width: "25%",
     },
     {
       header: "รายได้ตั้งแต่ (บาท)",
@@ -133,8 +139,8 @@ const IncomeRangesPage = () => {
     const to = Number(formData.max_income);
     const score = Number(formData.score);
 
-    if (!formData.code.toString().trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสกลุ่มรายได้");
+    if (!formData.code.toString().trim() || !formData.name.toString().trim()) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและคำอธิบายกลุ่มรายได้");
       return false;
     }
 
@@ -180,12 +186,33 @@ const IncomeRangesPage = () => {
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
+    const payload = formData;
 
     try {
       if (editingId !== null) {
-        await updateItem(editingId, formData);
+        await updateItem(editingId, payload);
+        const originalItem = items.find((i) => i.id === editingId);
+        if (originalItem) {
+          const changes = trackChanges(originalItem, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_income', 'max_income']);
+          if (changes.length > 0) {
+            createAuditEntry({
+              action_type: 'UPDATE',
+              module_name: 'SETUP_INCOME_RANGE',
+              ref_no: payload.code,
+              performed_by: 'System Admin',
+              changes,
+            });
+          }
+        }
       } else {
-        await createItem(formData);
+        await createItem(payload);
+        createAuditEntry({
+          action_type: 'CREATE',
+          module_name: 'SETUP_INCOME_RANGE',
+          ref_no: payload.code,
+          performed_by: 'System Admin',
+          changes: [],
+        });
       }
 
       await Alert.success(
@@ -267,14 +294,24 @@ const IncomeRangesPage = () => {
         }
         icon={TbCurrencyBaht}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <FormInput
             label="รหัสกลุ่มรายได้"
             placeholder="ระบุรหัสกลุ่มรายได้"
             type="text"
             value={formData.code}
             onChange={(value) =>
-              setFormData({ ...formData, code: String(value), name: String(value) })
+              setFormData({ ...formData, code: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="คำอธิบายกลุ่มรายได้"
+            placeholder="ระบุคำอธิบาย"
+            type="text"
+            value={formData.name}
+            onChange={(value) =>
+              setFormData({ ...formData, name: String(value) })
             }
             required
           />

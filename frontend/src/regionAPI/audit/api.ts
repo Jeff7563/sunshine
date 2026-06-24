@@ -4,7 +4,7 @@
 
 import { requestJson } from '../shared';
 import { unwrapRows, type ApiResponse } from '../og/shared';
-import type { AuditLoginHistory, AuditLoginHistorySummary, AuditLoginHistoryDailySummary, AuditLoginHistoryHourlySummary } from './types';
+import type { AuditLoginHistory, AuditLoginHistorySummary, AuditLoginHistoryDailySummary, AuditLoginHistoryHourlySummary, AuditActionLog, CreateActionLogRequest } from './types';
 
 export const auditAPI = {
   getLoginHistorySummary: async (userId?: number): Promise<AuditLoginHistorySummary[]> => {
@@ -24,6 +24,17 @@ export const auditAPI = {
   },
   getLoginHistory: async (limit = 50): Promise<AuditLoginHistory[]> => {
     const res = await requestJson<ApiResponse<AuditLoginHistory[]> | AuditLoginHistory[]>(`/api/audit/login-history?limit=${limit}`, { method: 'GET' }, 'Failed to fetch login history');
+    return unwrapRows(res);
+  },
+  createActionLog: async (payload: CreateActionLogRequest): Promise<void> => {
+    await requestJson('/api/audit/action-logs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    }, 'Failed to create action log');
+  },
+  getActionLogs: async (limit = 500): Promise<AuditActionLog[]> => {
+    const res = await requestJson<ApiResponse<AuditActionLog[]> | AuditActionLog[]>(`/api/audit/action-logs?limit=${limit}`, { method: 'GET' }, 'Failed to fetch action logs');
     return unwrapRows(res);
   },
 };

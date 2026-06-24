@@ -1,4 +1,5 @@
 import type { AuditFieldChange, AuditActionLog } from '../types';
+import { auditAPI } from '@/regionAPI/audit/api';
 
 /**
  * มาตรฐานชื่อฟิลด์ภาษาไทยสำหรับ Audit Log
@@ -67,8 +68,17 @@ export const createAuditEntry = (
   };
 
   try {
+    // 1. Save to Database via API (Fire-and-forget to avoid blocking UI)
+    auditAPI.createActionLog({
+      ...newEntry,
+      vehicle_id: newEntry.vehicle_id || null,
+      reason: newEntry.reason || null,
+      changes: newEntry.changes || null,
+      doc_no: newEntry.doc_no || null,
+    }).catch(err => console.error('Failed to save Audit Log to DB:', err));
+
+    // 2. Also keep in LocalStorage for offline resilience
     const existingLogs = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
-    // เก็บไว้ 2000 รายการล่าสุด
     const updatedLogs = [newEntry, ...existingLogs].slice(0, 2000);
     localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(updatedLogs));
     
@@ -82,7 +92,7 @@ export const createAuditEntry = (
 };
 
 /**
- * ดึงข้อมูล Audit Logs ทั้งหมด
+ * ดึงข้อมูล Audit Logs ทั้งหมด (จาก Local Storage เป็นหลักสำหรับ Fallback, แต่ใช้ API ใน HealthMonitor)
  */
 export const getAuditLogs = (): AuditActionLog[] => {
   try {
