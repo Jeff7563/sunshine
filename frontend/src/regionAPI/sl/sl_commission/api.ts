@@ -5,7 +5,7 @@ import type { SlCommissionRecord, SlCommissionUpsertPayload } from './types';
 export const slCommissionAPI = {
   list: async (): Promise<SlCommissionRecord[]> => {
     const res = await requestJson<SlApiResponse<SlCommissionRecord[]> | SlCommissionRecord[]>(
-      '/sl_commission',
+      '/api/sl/sl_commission',
       { method: 'GET' },
       'Failed to fetch commissions'
     );
@@ -14,7 +14,7 @@ export const slCommissionAPI = {
 
   create: async (payload: SlCommissionUpsertPayload): Promise<SlCommissionRecord> => {
     const res = await requestJson<SlApiResponse<SlCommissionRecord> | SlCommissionRecord>(
-      '/sl_commission',
+      '/api/sl/sl_commission',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create commission'
     );
@@ -25,7 +25,7 @@ export const slCommissionAPI = {
 
   update: async (id: number, payload: SlCommissionUpsertPayload): Promise<SlCommissionRecord> => {
     const res = await requestJson<SlApiResponse<SlCommissionRecord> | SlCommissionRecord>(
-      `/sl_commission/${id}`,
+      `/api/sl/sl_commission/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update commission'
     );

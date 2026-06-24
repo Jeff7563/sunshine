@@ -1,8 +1,8 @@
-import { requestJson } from '../shared';
+﻿import { requestJson } from '../shared';
 import { unwrapRows, unwrapRow, type ApiResponse } from './shared';
 
 export interface OgMainCompany {
-  company_id: number;
+  company_os_id: number;
   company_name: string;
   address_line: string;
   phone_number: string;

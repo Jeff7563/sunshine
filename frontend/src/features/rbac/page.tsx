@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import OverviewTab from './components/OverviewTab';
 import UsersTab from './components/UsersTab';
@@ -17,8 +17,8 @@ import { Alert } from '@/utils/sweetalert';
 import { Activity, LogOut, Search } from 'lucide-react';
 
 const getErrorMessage = (error: any, fallback: string) => {
-  if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
-  if (error?.response?.status === 404) return `ไม่พบ API (404 Not Found): ${error?.config?.url || error?.request?.responseURL || 'ไม่ระบุ URL'}`;
+  if (error?.response?.status === 403) return 'เนเธกเนเธกเธตเธชเธดเธ—เธเธดเนเน€เธเนเธฒเธ–เธถเธ (403 Forbidden)';
+  if (error?.response?.status === 404) return `เนเธกเนเธเธ API (404 Not Found): ${error?.config?.url || error?.request?.responseURL || 'เนเธกเนเธฃเธฐเธเธธ URL'}`;
   
   const data = error?.response?.data;
   let detail = error?.message || fallback;
@@ -29,7 +29,7 @@ const getErrorMessage = (error: any, fallback: string) => {
     detail = data.message || data.error || JSON.stringify(data);
   }
   
-  return `${fallback} \nรายละเอียด: ${detail}`;
+  return `${fallback} \nเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”: ${detail}`;
 };
 
 const Page = () => {
@@ -84,7 +84,7 @@ const Page = () => {
         return lookup;
       } catch (fallbackError: any) {
         console.error("fetchBranchLookup error:", fallbackError);
-        Alert.error('ดึงข้อมูลสาขาไม่สำเร็จ', getErrorMessage(fallbackError, 'ไม่สามารถดึงข้อมูลสาขาได้'));
+        Alert.error('เธ”เธถเธเธเนเธญเธกเธนเธฅเธชเธฒเธเธฒเนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(fallbackError, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธถเธเธเนเธญเธกเธนเธฅเธชเธฒเธเธฒเนเธ”เน'));
         setBranchNameById({});
         return {};
       }
@@ -114,7 +114,7 @@ const Page = () => {
       setUsers(mappedUsers);
     } catch (error: any) {
       console.error("fetchUsers error:", error);
-      Alert.error('ดึงข้อมูลผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลผู้ใช้งานได้'));
+      Alert.error('เธ”เธถเธเธเนเธญเธกเธนเธฅเธเธนเนเนเธเนเนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธถเธเธเนเธญเธกเธนเธฅเธเธนเนเนเธเนเธเธฒเธเนเธ”เน'));
       setUsers([]);
     }
   };
@@ -125,7 +125,7 @@ const Page = () => {
       setRoles(list);
     } catch (error: any) {
       console.error("fetchRoles error:", error);
-      Alert.error('ดึงข้อมูลบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลกลุ่มสิทธิ์ได้'));
+      Alert.error('เธ”เธถเธเธเนเธญเธกเธนเธฅเธเธ—เธเธฒเธ—เนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธถเธเธเนเธญเธกเธนเธฅเธเธฅเธธเนเธกเธชเธดเธ—เธเธดเนเนเธ”เน'));
       setRoles([]);
     }
   };
@@ -136,7 +136,7 @@ const Page = () => {
       setCompanies(unwrapData<any[]>(res, []));
     } catch (error: any) {
       console.error("fetchCompanies error:", error);
-      Alert.error('ดึงข้อมูลบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลบริษัทได้'));
+      Alert.error('เธ”เธถเธเธเนเธญเธกเธนเธฅเธเธฃเธดเธฉเธฑเธ—เนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธถเธเธเนเธญเธกเธนเธฅเธเธฃเธดเธฉเธฑเธ—เนเธ”เน'));
       setCompanies([]);
     }
   };
@@ -159,7 +159,7 @@ const Page = () => {
       setResources(Array.isArray(matrix?.resources) ? matrix.resources : []);
     } catch (error: any) {
       console.error("fetchMatrix error:", error);
-      Alert.error('ดึงข้อมูล Matrix ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงตารางสิทธิ์ได้'));
+      Alert.error('เธ”เธถเธเธเนเธญเธกเธนเธฅ Matrix เนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธถเธเธ•เธฒเธฃเธฒเธเธชเธดเธ—เธเธดเนเนเธ”เน'));
       setRolePermissions([]);
       setActions([]);
       setResources([]);
@@ -201,11 +201,11 @@ const Page = () => {
       .then(async () => {
         setNewRole({ role_code: '', role_name: '', description: '' });
         await fetchRoles();
-        toast.success('เพิ่มบทบาทสำเร็จ');
+        toast.success('เน€เธเธดเนเธกเธเธ—เธเธฒเธ—เธชเธณเน€เธฃเนเธ');
       })
       .catch((error: any) => {
         console.error("handleCreateRole error:", error);
-        Alert.error('เพิ่มบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกบทบาทใหม่ได้'));
+        Alert.error('เน€เธเธดเนเธกเธเธ—เธเธฒเธ—เนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธเธ—เธเธฒเธ—เนเธซเธกเนเนเธ”เน'));
       });
   };
 
@@ -213,11 +213,11 @@ const Page = () => {
     void rbacAPI.deleteRole(roleId)
       .then(async () => {
         await fetchRoles();
-        toast.success('ลบบทบาทสำเร็จ');
+        toast.success('เธฅเธเธเธ—เธเธฒเธ—เธชเธณเน€เธฃเนเธ');
       })
       .catch((error: any) => {
         console.error("handleDeleteRole error:", error);
-        Alert.error('ลบบทบาทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถลบบทบาทได้'));
+        Alert.error('เธฅเธเธเธ—เธเธฒเธ—เนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธฅเธเธเธ—เธเธฒเธ—เนเธ”เน'));
       });
   };
 
@@ -226,24 +226,24 @@ const Page = () => {
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
-        toast.success('อัปเดตบทบาทผู้ใช้สำเร็จ');
+        toast.success('เธญเธฑเธเน€เธ”เธ•เธเธ—เธเธฒเธ—เธเธนเนเนเธเนเธชเธณเน€เธฃเนเธ');
       })
       .catch((error: any) => {
         console.error("handleSaveUserRoles error:", error);
-        Alert.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกสิทธิ์ผู้ใช้งานได้'));
+        Alert.error('เธญเธฑเธเน€เธ”เธ•เธเธ—เธเธฒเธ—เธเธนเนเนเธเนเนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธชเธดเธ—เธเธดเนเธเธนเนเนเธเนเธเธฒเธเนเธ”เน'));
       });
   };
 
   const handleSaveUserCompanies = (userId: number, companyIds: number[]) => {
-    void rbacAPI.assignUserCompanies({ user_id: userId, company_ids: companyIds })
+    void rbacAPI.assignUserCompanies({ user_id: userId, company_os_ids: companyIds })
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
-        toast.success('อัปเดตบริษัทสำเร็จ');
+        toast.success('เธญเธฑเธเน€เธ”เธ•เธเธฃเธดเธฉเธฑเธ—เธชเธณเน€เธฃเนเธ');
       })
       .catch((error: any) => {
         console.error("handleSaveUserCompanies error:", error);
-        Alert.error('อัปเดตบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกบริษัทของผู้ใช้งานได้'));
+        Alert.error('เธญเธฑเธเน€เธ”เธ•เธเธฃเธดเธฉเธฑเธ—เนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธเธฃเธดเธฉเธฑเธ—เธเธญเธเธเธนเนเนเธเนเธเธฒเธเนเธ”เน'));
       });
   };
 
@@ -252,11 +252,11 @@ const Page = () => {
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
-        toast.success('อัปเดตสาขาสำเร็จ');
+        toast.success('เธญเธฑเธเน€เธ”เธ•เธชเธฒเธเธฒเธชเธณเน€เธฃเนเธ');
       })
       .catch((error: any) => {
         console.error("handleSaveUserBranches error:", error);
-        Alert.error('อัปเดตสาขาไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถบันทึกสาขาของผู้ใช้งานได้'));
+        Alert.error('เธญเธฑเธเน€เธ”เธ•เธชเธฒเธเธฒเนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธชเธฒเธเธฒเธเธญเธเธเธนเนเนเธเนเธเธฒเธเนเธ”เน'));
       });
   };
 
@@ -264,11 +264,11 @@ const Page = () => {
     void rbacAPI.toggleUserStatus(userId, isActive)
       .then(async () => {
         await fetchUsers();
-        toast.success(`อัปเดตสถานะผู้ใช้งานสำเร็จ`);
+        toast.success(`เธญเธฑเธเน€เธ”เธ•เธชเธ–เธฒเธเธฐเธเธนเนเนเธเนเธเธฒเธเธชเธณเน€เธฃเนเธ`);
       })
       .catch((error: any) => {
         console.error("handleToggleUserStatus error:", error);
-        Alert.error('เปลี่ยนสถานะไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถเปิด/ปิดสถานะผู้ใช้งานได้'));
+        Alert.error('เน€เธเธฅเธตเนเธขเธเธชเธ–เธฒเธเธฐเนเธกเนเธชเธณเน€เธฃเนเธ', getErrorMessage(error, 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เน€เธเธดเธ”/เธเธดเธ”เธชเธ–เธฒเธเธฐเธเธนเนเนเธเนเธเธฒเธเนเธ”เน'));
       });
   };
 
@@ -306,7 +306,7 @@ const Page = () => {
         <header className="border-b border-slate-100 bg-white px-6 py-4 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-col">
             <h1 className="text-lg font-extrabold tracking-tight text-slate-800">Dashboard</h1>
-            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project • {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project โ€ข {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
           </div>
           
           {/* Central Search */}
@@ -315,7 +315,7 @@ const Page = () => {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input type="text" placeholder="Search..." className="w-full pl-9 pr-10 py-2 bg-slate-50 border border-slate-100 rounded-xl text-xs focus:ring-2 focus:ring-primary-100 outline-none transition-all" />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">⌘</span>
+                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">โ</span>
                 <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">F</span>
               </div>
             </div>

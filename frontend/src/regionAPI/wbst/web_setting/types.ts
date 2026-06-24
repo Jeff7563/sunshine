@@ -1,10 +1,10 @@
-// RegionAPI: Type definitions
+﻿// RegionAPI: Type definitions
 // File: wbst\web_setting\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
 export interface WebSettingRecord {
   id: number;
-  company_id?: number | null;
+  company_os_id?: number | null;
   web_setting_name: string;
   web_setting_code: string;
   web_setting_color: string;
@@ -26,7 +26,7 @@ export interface WebSettingListParams {
 }
 
 export interface CreateWebSettingRequest {
-  company_id: number;
+  company_os_id: number;
   web_setting_name: string;
   web_setting_code: string;
   web_setting_color: string;
@@ -42,7 +42,7 @@ export interface CreateWebSettingRequest {
 }
 
 export interface UpdateWebSettingRequest {
-  company_id?: number;
+  company_os_id?: number;
   web_setting_name?: string;
   web_setting_code?: string;
   web_setting_color?: string;

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import { Alert } from '@/utils/sweetalert';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -26,7 +26,7 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
   // Form State
   const [formData, setFormData] = useState({
     template_name: '',
-    company_id: '',
+    company_os_id: '',
     dep_id: '',
   });
 
@@ -52,14 +52,14 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
       setEditingTemplate(template);
       setFormData({
         template_name: template.template_name,
-        company_id: template.company_id.toString(),
+        company_os_id: template.company_os_id.toString(),
         dep_id: template.dep_id ? template.dep_id.toString() : '',
       });
     } else {
       setEditingTemplate(null);
       setFormData({
         template_name: '',
-        company_id: '',
+        company_os_id: '',
         dep_id: '',
       });
     }
@@ -74,14 +74,14 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
 
 
   const handleSave = async () => {
-    if (!formData.template_name || !formData.company_id) {
+    if (!formData.template_name || !formData.company_os_id) {
       Alert.error('Validation Error', 'Template Name and Company are required.');
       return;
     }
 
     const payload = {
       template_name: formData.template_name,
-      company_id: Number(formData.company_id),
+      company_os_id: Number(formData.company_os_id),
       dep_id: formData.dep_id ? Number(formData.dep_id) : null,
     };
 
@@ -143,8 +143,8 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
             </thead>
             <tbody className="divide-y divide-gray-100">
               {templates.map(template => {
-                const comp = companies.find(c => (c.OgMainCompanyId || c.company_id || c.id) === template.company_id);
-                const compName = comp ? (comp.OgCompanyName || comp.company_name || comp.name) : template.company_id;
+                const comp = companies.find(c => (c.OgMainCompanyId || c.company_os_id || c.id) === template.company_os_id);
+                const compName = comp ? (comp.OgCompanyName || comp.company_name || comp.name) : template.company_os_id;
                 
                 const dep = departments.find(d => (d.OgMainDepartmentId || d.dep_id || d.id) === template.dep_id);
                 const depName = dep ? (dep.OgDepartmentName || dep.department_name || dep.name) : template.department_key || 'All Departments';
@@ -225,12 +225,12 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
                 <label className="block text-sm font-medium text-gray-700 mb-1">Company *</label>
                 <select
                   className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-                  value={formData.company_id}
-                  onChange={(e) => setFormData({ ...formData, company_id: e.target.value })}
+                  value={formData.company_os_id}
+                  onChange={(e) => setFormData({ ...formData, company_os_id: e.target.value })}
                 >
                   <option value="">Select Company...</option>
                   {companies.map((c) => {
-                    const cId = c.OgMainCompanyId || c.company_id || c.id;
+                    const cId = c.OgMainCompanyId || c.company_os_id || c.id;
                     const cName = c.OgCompanyName || c.company_name || c.name || `Company ${cId}`;
                     return (
                       <option key={cId} value={cId}>

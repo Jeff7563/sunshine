@@ -1,4 +1,4 @@
-import { TbBuildingWarehouse } from "react-icons/tb";
+﻿import { TbBuildingWarehouse } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
 import FormInput from "../../../shared/components/FormInput";
@@ -46,7 +46,7 @@ const WarehouseSetup = () => {
     idField: "id",
     searchFields: ["warehouse_code", "warehouse_name", "branch_name"],
     toFormData: (item: WarehouseItem) => ({
-      company_id: item.company_id,
+      company_os_id: item.company_os_id,
       branch_id: item.branch_id,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
@@ -55,7 +55,7 @@ const WarehouseSetup = () => {
     }),
     toItem: (form: WarehouseFormData, id: number) => ({
       id,
-      company_id: form.company_id ? Number(form.company_id) : undefined,
+      company_os_id: form.company_os_id ? Number(form.company_os_id) : undefined,
       branch_id: Number(form.branch_id),
       warehouse_code: form.warehouse_code,
       warehouse_name: form.warehouse_name,
@@ -64,55 +64,55 @@ const WarehouseSetup = () => {
       branch_name:
         branchData.find(
           (b: BranchItem) => b.branch_id === Number(form.branch_id),
-        )?.branch_name || "ไม่ทราบสาขา",
-      company_name: form.company_id
+        )?.branch_name || "เนเธกเนเธ—เธฃเธฒเธเธชเธฒเธเธฒ",
+      company_name: form.company_os_id
         ? MOCK_COMPANIES.find(
-            (c: CompanyItem) => c.id === Number(form.company_id),
-          )?.company_name || "ไม่ทราบบริษัท"
+            (c: CompanyItem) => c.id === Number(form.company_os_id),
+          )?.company_name || "เนเธกเนเธ—เธฃเธฒเธเธเธฃเธดเธฉเธฑเธ—"
         : undefined,
     }),
     validate: (form: WarehouseFormData) =>
-      !form.company_id || !form.branch_id || !form.warehouse_code
-        ? "กรุณาเลือกบริษัท, สาขา และระบุรหัสคลัง"
+      !form.company_os_id || !form.branch_id || !form.warehouse_code
+        ? "เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธเธฃเธดเธฉเธฑเธ—, เธชเธฒเธเธฒ เนเธฅเธฐเธฃเธฐเธเธธเธฃเธซเธฑเธชเธเธฅเธฑเธ"
         : null,
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?",
-    entityLabel: "คลังสินค้า",
+    deleteConfirmText: "เธเธธเธ“เนเธเนเนเธเธซเธฃเธทเธญเนเธกเนเธ—เธตเนเธเธฐเธฅเธเธเธฅเธฑเธเธชเธดเธเธเนเธฒเธเธตเน?",
+    entityLabel: "เธเธฅเธฑเธเธชเธดเธเธเนเธฒ",
   });
 
   const columns: ColumnDefinition<WarehouseItem>[] = [
     {
-      header: "รหัสคลัง",
+      header: "เธฃเธซเธฑเธชเธเธฅเธฑเธ",
       key: "warehouse_code",
       width: "15%",
     },
     {
-      header: "ชื่อคลังสินค้า",
+      header: "เธเธทเนเธญเธเธฅเธฑเธเธชเธดเธเธเนเธฒ",
       key: "warehouse_name",
       width: "25%",
     },
     {
-      header: "บริษัทที่สังกัด",
+      header: "เธเธฃเธดเธฉเธฑเธ—เธ—เธตเนเธชเธฑเธเธเธฑเธ”",
       key: "company_name",
       width: "25%",
       render: (item: WarehouseItem) => item.company_name || "-",
     },
     {
-      header: "สาขาที่สังกัด",
+      header: "เธชเธฒเธเธฒเธ—เธตเนเธชเธฑเธเธเธฑเธ”",
       key: "branch_name",
       width: "25%",
       render: (item: WarehouseItem) => item.branch_name || "-",
     },
     {
-      header: "ประเภทคลัง",
+      header: "เธเธฃเธฐเน€เธ เธ—เธเธฅเธฑเธ",
       key: "warehouse_type",
       width: "15%",
       render: (item: WarehouseItem) =>
         item.warehouse_type === "available_for_sale"
-          ? "พร้อมขาย"
-          : "จัดเก็บเท่านั้น",
+          ? "เธเธฃเนเธญเธกเธเธฒเธข"
+          : "เธเธฑเธ”เน€เธเนเธเน€เธ—เนเธฒเธเธฑเนเธ",
     },
     {
-      header: "สถานะ",
+      header: "เธชเธ–เธฒเธเธฐ",
       align: "center",
       width: "120px",
       render: (item: WarehouseItem) => (
@@ -121,12 +121,12 @@ const WarehouseSetup = () => {
             item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+          {item.is_active !== false ? "เน€เธเธดเธ”" : "เธเธดเธ”"}
         </span>
       ),
     },
     {
-      header: "จัดการ",
+      header: "เธเธฑเธ”เธเธฒเธฃ",
       align: "center",
       width: "120px",
       render: (item: WarehouseItem) => (
@@ -157,52 +157,52 @@ const WarehouseSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ตั้งค่าคลังสินค้า"
-        subtitle="จัดการและตั้งค่าข้อมูลคลังสินค้าของคุณ"
+        title="เธ•เธฑเนเธเธเนเธฒเธเธฅเธฑเธเธชเธดเธเธเนเธฒ"
+        subtitle="เธเธฑเธ”เธเธฒเธฃเนเธฅเธฐเธ•เธฑเนเธเธเนเธฒเธเนเธญเธกเธนเธฅเธเธฅเธฑเธเธชเธดเธเธเนเธฒเธเธญเธเธเธธเธ“"
         icon={FaWarehouse}
       />
 
       <FormSection
         id="form-section"
         title={
-          editingId !== null ? "แก้ไขข้อมูลคลังสินค้า" : "เพิ่มคลังสินค้าใหม่"
+          editingId !== null ? "เนเธเนเนเธเธเนเธญเธกเธนเธฅเธเธฅเธฑเธเธชเธดเธเธเนเธฒ" : "เน€เธเธดเนเธกเธเธฅเธฑเธเธชเธดเธเธเนเธฒเนเธซเธกเน"
         }
         icon={TbBuildingWarehouse}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <LookupInput
-            label="บริษัท"
-            placeholder="เลือกบริษัท..."
+            label="เธเธฃเธดเธฉเธฑเธ—"
+            placeholder="เน€เธฅเธทเธญเธเธเธฃเธดเธฉเธฑเธ—..."
             required
-            value={String(formData.company_id ?? "")}
-            displayValue={getCompanyDisplay(formData.company_id)}
-            onSelect={(item: any) => updateField("company_id", item.id)}
+            value={String(formData.company_os_id ?? "")}
+            displayValue={getCompanyDisplay(formData.company_os_id)}
+            onSelect={(item: any) => updateField("company_os_id", item.id)}
             onChange={() => {}}
-            lookupTitle="บริษัท"
+            lookupTitle="เธเธฃเธดเธฉเธฑเธ—"
             lookupColumns={[
               { key: "license_key", label: "License Key", width: "25%" },
-              { key: "company_name", label: "ชื่อบริษัท", width: "75%" },
+              { key: "company_name", label: "เธเธทเนเธญเธเธฃเธดเธฉเธฑเธ—", width: "75%" },
             ]}
             lookupData={(MOCK_COMPANIES as any)?.filter((item: any) => item.is_active !== false)}
           />
           <LookupInput
-            label="สาขา"
-            placeholder="เลือกสาขา..."
+            label="เธชเธฒเธเธฒ"
+            placeholder="เน€เธฅเธทเธญเธเธชเธฒเธเธฒ..."
             required
             value={formData.branch_id}
             displayValue={getBranchDisplay(formData.branch_id)}
             onSelect={(item: any) => updateField("branch_id", item.branch_id)}
             onChange={() => {}}
-            lookupTitle="สาขา"
+            lookupTitle="เธชเธฒเธเธฒ"
             lookupColumns={[
-              { key: "branch_code", label: "รหัสสาขา", width: "30%" },
-              { key: "branch_name", label: "ชื่อสาขา", width: "70%" },
+              { key: "branch_code", label: "เธฃเธซเธฑเธชเธชเธฒเธเธฒ", width: "30%" },
+              { key: "branch_name", label: "เธเธทเนเธญเธชเธฒเธเธฒ", width: "70%" },
             ]}
             lookupData={(branchData as any)?.filter((item: any) => item.is_active !== false)}
           />
           <FormInput
-            label="รหัสคลัง"
-            placeholder="เช่น W01"
+            label="เธฃเธซเธฑเธชเธเธฅเธฑเธ"
+            placeholder="เน€เธเนเธ W01"
             required
             value={formData.warehouse_code}
             onChange={(v: string | number | boolean) =>
@@ -210,8 +210,8 @@ const WarehouseSetup = () => {
             }
           />
           <FormInput
-            label="ชื่อคลังสินค้า"
-            placeholder="เช่น คลัง 1"
+            label="เธเธทเนเธญเธเธฅเธฑเธเธชเธดเธเธเนเธฒ"
+            placeholder="เน€เธเนเธ เธเธฅเธฑเธ 1"
             required
             value={formData.warehouse_name}
             onChange={(v: string | number | boolean) =>
@@ -220,7 +220,7 @@ const WarehouseSetup = () => {
           />
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-gray-700">
-              ประเภทคลัง
+              เธเธฃเธฐเน€เธ เธ—เธเธฅเธฑเธ
             </label>
             <select
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 transition-all"
@@ -230,10 +230,10 @@ const WarehouseSetup = () => {
               }
             >
               <option value="available_for_sale">
-                พร้อมขาย (Available for Sale)
+                เธเธฃเนเธญเธกเธเธฒเธข (Available for Sale)
               </option>
               <option value="storage_only">
-                จัดเก็บเท่านั้น (Storage Only)
+                เธเธฑเธ”เน€เธเนเธเน€เธ—เนเธฒเธเธฑเนเธ (Storage Only)
               </option>
             </select>
           </div>
@@ -252,21 +252,21 @@ const WarehouseSetup = () => {
       </FormSection>
 
       <DashboardMainTable<WarehouseItem>
-        title="รายการคลังสินค้า"
-        subtitle="ข้อมูลคลังสินค้าทั้งหมด"
+        title="เธฃเธฒเธขเธเธฒเธฃเธเธฅเธฑเธเธชเธดเธเธเนเธฒ"
+        subtitle="เธเนเธญเธกเธนเธฅเธเธฅเธฑเธเธชเธดเธเธเนเธฒเธ—เธฑเนเธเธซเธกเธ”"
         icon={FaWarehouse}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+        emptyMessage={searchTerm ? "เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธ—เธตเนเธเนเธเธซเธฒ" : "เนเธกเนเธเธเธเนเธญเธกเธนเธฅ"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหาด้วยรหัส, ชื่อ, สาขา..."
+              placeholder="เธเนเธเธซเธฒเธ”เนเธงเธขเธฃเธซเธฑเธช, เธเธทเนเธญ, เธชเธฒเธเธฒ..."
             />
             {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มคลังสินค้าใหม่" />
+              <SetupAddButton onClick={resetForm} label="เน€เธเธดเนเธกเธเธฅเธฑเธเธชเธดเธเธเนเธฒเนเธซเธกเน" />
             )}
           </>
         }
