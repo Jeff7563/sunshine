@@ -29,6 +29,7 @@ import type {
 } from "../types";
 import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
 
@@ -405,9 +406,14 @@ export const useCustomerProfilePage = () => {
     data: CustomerProfileForm,
   ): Promise<CustomerProfileItem> => {
     const payload = data as unknown as Record<string, unknown>;
-    const row = id === null
-      ? await createCustomer(payload)
-      : await updateCustomer(id, payload);
+    let row;
+    if (id === null) {
+      row = await createCustomer(payload);
+      await auditLogger.logAction('CREATE', 'SETUP_CUSTOMER_PROFILE', data.customerCode || data.cardNumber || 'NEW', 'สร้างข้อมูลลูกค้าใหม่', []);
+    } else {
+      row = await updateCustomer(id, payload);
+      await auditLogger.logAction('UPDATE', 'SETUP_CUSTOMER_PROFILE', data.customerCode || data.cardNumber || String(id), 'แก้ไขข้อมูลลูกค้า', []);
+    }
     return mapRecordToProfileItem(row as unknown as CustomerRecordInput);
   }, [createCustomer, updateCustomer]);
 
@@ -1134,8 +1140,8 @@ export const useCustomerProfilePage = () => {
     customerNationalityLookupData,
     customerCardTypeOptions: cardCitizenTypes
       .map((item) => ({
-        value: item.code,
-        label: item.name,
+        value: item.citizen_type_code,
+        label: item.citizen_type_name,
       }))
       .sort((a, b) => {
         const order = { THAICARD: 1, PassportCARD: 2, AlienCARD: 3 };

@@ -1,10 +1,10 @@
-
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Grid, Save, Search, RefreshCw, XCircle, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import { rbacAPI } from '@/regionAPI/rbac/api';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 interface MatrixTabProps {
   matrixSelectedRole: number | null;
@@ -371,6 +371,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
         role_id: matrixSelectedRole,
         grants,
       });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MATRIX', String(matrixSelectedRole), `บันทึก Matrix สิทธิ์ของ Role ID: ${matrixSelectedRole} (มีการเปลี่ยนแปลง ${changedCount} จุด)`, []);
       toast.success('บันทึก Matrix สิทธิ์สำเร็จ');
       void Promise.resolve(handleMatrixUpdate());
     } catch {
