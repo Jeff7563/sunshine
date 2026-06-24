@@ -257,6 +257,7 @@ const AppRoutes = () => {
         <Route path="system-status/modules" element={<ModuleHealthPage />} />
         <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
+
         {/* Dashboard */}
         <Route
           path="dashboard"

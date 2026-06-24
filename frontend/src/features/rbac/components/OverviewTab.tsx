@@ -1,5 +1,5 @@
 import { Clock, Monitor, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
-import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit';
+import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit/audit_login_history';
 import { useState } from 'react';
 
 interface OverviewTabProps {

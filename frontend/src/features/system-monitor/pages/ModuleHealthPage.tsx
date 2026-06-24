@@ -9,7 +9,7 @@ import { MODULE_CONFIGS } from '../configs/moduleConfigs';
 import type { AuditEntry } from '../components/AuditTimeline';
 import { getAuditLogs as getStockAuditLogs } from '../../stock/utils/auditLogger';
 import { getParametersAuditLogs } from '../../parameters/shared/utils/auditLogger';
-import { auditAPI } from '@/regionAPI/audit/api';
+import { auditActionLogAPI } from '@/regionAPI/audit/audit_action_log/api';
 import Swal from 'sweetalert2';
 import EndpointTester from '../components/EndpointTester';
 import HealthSidebar from '../components/HealthSidebar';
@@ -49,7 +49,7 @@ const ModuleHealthPage: React.FC = () => {
     // 1. Fetch Audit Logs from API (with fallback to localStorage if API fails)
     let allAudit: any[] = [];
     try {
-      allAudit = await auditAPI.getActionLogs(500);
+      allAudit = await auditActionLogAPI.getActionLogs({ limit: 500 });
     } catch (e) {
       console.warn('Failed to fetch audit logs from DB, falling back to LocalStorage', e);
       allAudit = [...getStockAuditLogs(), ...getParametersAuditLogs()];
