@@ -5,7 +5,7 @@ import { Alert } from '@/utils/sweetalert';
 import { TbFileText, TbX, TbPlus } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { usePagination } from '../../../stock/hooks/usePagination';
+
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 

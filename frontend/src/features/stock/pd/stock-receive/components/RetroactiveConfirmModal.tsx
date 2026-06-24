@@ -1,4 +1,3 @@
-import React from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbFileInvoice } from 'react-icons/tb';
 import { formatDate } from '@/utils/format';

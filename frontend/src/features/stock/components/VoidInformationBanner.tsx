@@ -1,4 +1,3 @@
-import React from 'react';
 import { TbBan, TbInfoCircle } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 

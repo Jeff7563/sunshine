@@ -1,5 +1,4 @@
 import { PageTitle } from '@/components';
-import React from 'react';
 
 interface MatrixTabProps {
     matrixSelectedRole: number | null;

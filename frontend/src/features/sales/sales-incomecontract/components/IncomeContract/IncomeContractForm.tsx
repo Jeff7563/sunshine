@@ -1,27 +1,19 @@
-import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbFolder, TbReceipt, TbPrinter, TbSearch, TbX, TbCalendarMonth, TbCalendar, TbFileText, TbCar, TbChevronLeft, TbChevronRight, TbReportMoney, TbCoins } from 'react-icons/tb';
-import { StickyFormHeader } from '@/components/layout';
+import { TbPrinter, TbSearch, TbX, TbFileText, TbReportMoney, TbCoins } from 'react-icons/tb';
 import { Button, DatePicker } from '@/components/forms';
-import { DashboardMainTable } from '../../../../stock/components';
-import { StatusBadge } from '@/components/data-display';
-import { FormSection, FormField as Field, InputField, LookupField, LookupModal, SectionTitle } from '@/components';
+import { FormField as Field, InputField, LookupField, LookupModal, SectionTitle } from '@/components';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
-import { MonthYearPicker, THAI_MONTHS, BranchPickerModal } from './IncomeLookupModals';
+import { MonthYearPicker, BranchPickerModal } from './IncomeLookupModals';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
-import { LineTabs } from '@/components/navigation/LineTabs';
 
 export const IncomeContractForm = ({
-    form, setForm, 
+    form, 
     branchPickerOpen, setBranchPickerOpen, 
     contractPickerOpen, setContractPickerOpen, 
     inquiryOpen, setInquiryOpen, 
-    inquirySearchField, setInquirySearchField, 
-    inquirySearchTerm, setInquirySearchTerm, 
     printModalOpen, setPrintModalOpen,
     filteredInquiryData, 
-    handleSelectContract, handleSave, handleReset, handleInquiry, handleChange,
-    activeTab, setActiveTab
+    handleSelectContract, handleChange,
 }: any) => {
 
     const totalRevenue = Object.entries(form)
@@ -177,9 +169,9 @@ export const IncomeContractForm = ({
                                     <DatePicker 
                                         value={form.year && form.month ? `${form.year}-${String(form.month).padStart(2, '0')}` : ''} 
                                         onChange={(v) => {
-                                            const [y, m] = v.split('-');
-                                            handleChange('year', y);
-                                            handleChange('month', parseInt(m).toString());
+                                            const [y, m] = (v || '').split('-');
+                                            if (y) handleChange('year', y);
+                                            if (m) handleChange('month', parseInt(m).toString());
                                         }} 
                                         viewMode="monthYear" 
                                     />

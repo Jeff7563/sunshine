@@ -1,4 +1,3 @@
-import React from 'react';
 import { MdShoppingCart } from 'react-icons/md';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 

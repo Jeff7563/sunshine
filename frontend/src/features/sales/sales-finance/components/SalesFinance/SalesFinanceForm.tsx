@@ -1,4 +1,3 @@
-import React from 'react';
 import { CustomerTab } from './tabs/CustomerTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { PricingTab } from './tabs/PricingTab';
@@ -7,8 +6,7 @@ import { PaymentTab } from './tabs/PaymentTab';
 
 export const SalesFinanceForm = ({
   formData, setField, setModalOpen,
-  activeTab, setActiveTab,
-  newAcc, setNewAcc, addAccessory, removeAccessory,
+  activeTab, newAcc, setNewAcc, addAccessory, removeAccessory,
 }: any) => {
 
   const tabProps = {

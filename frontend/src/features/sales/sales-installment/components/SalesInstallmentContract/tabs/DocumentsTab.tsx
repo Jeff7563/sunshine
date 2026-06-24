@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { SectionTitle } from '@/components';
 import { Button } from '@/components/forms';
 import { TbFile, TbFolder, TbPrinter, TbPlus, TbTrash } from 'react-icons/tb';
@@ -11,7 +11,7 @@ interface DocumentItem {
   fileType: string;
 }
 
-export const DocumentsTab = ({ formData }: any) => {
+export const DocumentsTab = () => {
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 

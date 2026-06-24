@@ -1,5 +1,4 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 

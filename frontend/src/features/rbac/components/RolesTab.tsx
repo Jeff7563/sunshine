@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+
 'use client';
 
 import React from 'react';

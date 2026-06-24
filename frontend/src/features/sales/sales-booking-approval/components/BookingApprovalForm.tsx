@@ -32,7 +32,7 @@ export const BookingApprovalForm: React.FC<BookingApprovalFormProps> = ({ item, 
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={onBack} className="p-2 -ml-2 text-gray-500 hover:text-gray-900">
+          <Button variant="outline" onClick={onBack} className="p-2 -ml-2 text-gray-500 hover:text-gray-900">
             <TbArrowLeft className="w-5 h-5" />
           </Button>
           <div>

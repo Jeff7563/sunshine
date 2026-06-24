@@ -288,7 +288,7 @@ const RecallHQPage = () => {
       remark: `อายุ: ${v.aging_days} วัน`,
     }));
 
-    const confirmResult = (await showVehicleConfirmAlert({
+    (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการเรียกรถคืน',

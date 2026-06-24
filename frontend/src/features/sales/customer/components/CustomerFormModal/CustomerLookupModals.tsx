@@ -1,11 +1,10 @@
-import React from 'react';
 import { LookupModal } from '../../../../stock/components';
-import { PREFIX_OPTIONS, GENDER_OPTIONS, CUSTOMER_TYPE_OPTIONS, CUSTOMER_GROUP_OPTIONS } from '../../mocks/customer.mock';
+import { PREFIX_OPTIONS, GENDER_OPTIONS, CUSTOMER_TYPE_OPTIONS } from '../../mocks/customer.mock';
 import { useCtmPrefix, useCtmGroup, useCtmGrade, useCtmCareer } from '@/regionAPI/ctm';
 
 interface CustomerLookupModalsProps {
   modals: any;
-  setModal: (key: string, val: boolean) => void;
+  setModal: (key: any, val: boolean) => void;
   set: (patch: any) => void;
 }
 

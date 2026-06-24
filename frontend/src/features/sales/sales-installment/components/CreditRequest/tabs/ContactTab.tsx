@@ -1,8 +1,7 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
-export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+export const ContactTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (

@@ -1,4 +1,3 @@
-import React from 'react';
 import ModalFrame from '@/components/ui/Modal/ModalFrame';
 import Button from '@/components/forms/Button';
 import InputField from '@/components/forms/InputField';
@@ -22,8 +21,8 @@ const ExternalWorkModal = ({ open, onClose, newAcc, setNewAcc, addAccessory }: E
   if (!open) return null;
 
   const handleSubmit = () => {
-    const didAdd = addAccessory('external');
-    if (didAdd) onClose();
+    addAccessory('external');
+    onClose();
   };
 
   return (

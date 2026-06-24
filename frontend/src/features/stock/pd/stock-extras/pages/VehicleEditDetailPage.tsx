@@ -19,7 +19,6 @@ import {
 } from '@/components';
 import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
-// import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
@@ -27,8 +26,7 @@ import type {
   VehicleEditDetailFormData,
   BrandItem,
   ModelItem,
-  ColorItem,
-  EmployeeItem
+  ColorItem
 } from '../types';
 import type { MasterVehicle } from '../../../types';
 import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct';
@@ -69,7 +67,6 @@ const formatMetaDate = (dateStr?: string) => {
 const VehicleEditDetailPage = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useSetupProduct();
-  // const { data: employees } = useEmployee();
   const auth = useAuth();
   const account = auth?.account;
   let userName = 'แอดมินระบบ';
@@ -106,7 +103,7 @@ const VehicleEditDetailPage = () => {
       });
       setOriginalData(null);
     },
-    // backUrl: -1
+    backUrl: '/stock/extras'
   });
 
   const handleSubmit = useCallback(() => {
@@ -471,7 +468,6 @@ const VehicleEditDetailPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
-          // isLoading={isVehiclesLoading}
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
           columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

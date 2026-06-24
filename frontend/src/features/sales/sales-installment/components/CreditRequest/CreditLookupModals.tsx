@@ -1,4 +1,3 @@
-import React from 'react';
 import { LookupModal } from '../../../../stock/components';
 
 const PREFIX_OPTIONS = [{ code: 'นาย', name: 'นาย' }, { code: 'นาง', name: 'นาง' }, { code: 'นางสาว', name: 'นางสาว' }];

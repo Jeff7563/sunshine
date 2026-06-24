@@ -1,9 +1,7 @@
-import React from 'react';
-import { FormField as Field, SectionTitle } from '@/components';
-import { CollapsibleSection, inputCls, readOnlyCls, SectionLabel, tableActionBtn } from '../../../../components/SalesUI';
-import { LookupField } from '../../../../../stock/components';
-import { FaTrash, FaPlus } from 'react-icons/fa6';
-import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
+import { SectionTitle } from '@/components';
+import { SectionLabel, tableActionBtn } from '../../../../components/SalesUI';
+import { FaPlus } from 'react-icons/fa6';
+import { TbUser } from 'react-icons/tb';
 
 const thCls = "bg-gray-100/80 px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200";
 
@@ -40,11 +38,8 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
 };
 
 export const GuaranteesTab = ({
-  formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-  updatePaymentItem, paymentItems,
   guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-  modals, setModal, emptyAccessory
+  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC
 }: any) => {
   return (
     <>

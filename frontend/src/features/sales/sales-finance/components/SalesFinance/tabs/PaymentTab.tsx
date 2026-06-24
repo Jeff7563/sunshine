@@ -1,11 +1,10 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { LookupField } from '../../../../../stock/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbAlertTriangle, TbInfoCircle, TbReceipt } from 'react-icons/tb';
 
 export const PaymentTab = ({
-  formData, setField, setModalOpen
+  formData, setField
 }: any) => {
   return (
     <div className="space-y-4">

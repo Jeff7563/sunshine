@@ -1,5 +1,4 @@
 import { PageTitle, SectionTitle } from '@/components';
-import React from 'react';
 import { TbRefresh } from 'react-icons/tb';
 
 interface SalesSubDashboardTemplateProps {

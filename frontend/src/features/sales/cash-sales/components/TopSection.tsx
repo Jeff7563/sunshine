@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbIdBadge, TbScan } from 'react-icons/tb';

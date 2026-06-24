@@ -1,4 +1,3 @@
-import React from 'react';
 import { MdGroup } from 'react-icons/md';
 import { SectionTitle } from '@/components/data-display/Typography';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';

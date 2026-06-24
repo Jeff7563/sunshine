@@ -4,16 +4,12 @@ import Swal from 'sweetalert2';
 import { 
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
 } from 'react-icons/tb';
-import { LineTabs } from '@/components/navigation/LineTabs';
 import { LookupField, LookupModal } from '@/components/forms';
-import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
-import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
+import { SectionTitle } from '@/components/data-display/Typography';
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
-import { FeatureCard, SummaryCard } from '@/components/data-display';
-import { MdOutlinePostAdd } from 'react-icons/md';
 
 export interface ContractFormData {
   contract_no: string;
@@ -102,22 +98,7 @@ const SalesEditInstallmentPage: React.FC = () => {
   const set = <K extends keyof ContractFormData>(field: K, value: ContractFormData[K]) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
-  const handleNew = () => {
-    Swal.fire({
-      title: 'ยืนยันเริ่มรายการใหม่?',
-      text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316', // primary-500 for primary actions
-      cancelButtonColor: '#9ca3af',
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setFormData(emptyForm);
-      }
-    });
-  };
+
 
   const handleInquiry = () => {
     setIsContractModalOpen(true);

@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
 
-import { TbBuildingWarehouse, TbFileDescription, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { Button } from '@/components';
 import ReceiveTabContent from '../components/ReceiveTabContent';
@@ -19,7 +19,7 @@ import { useVendorCompany } from "@/regionAPI";
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { ReceiveVehicleItem, StockReceiveItem } from '../types';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
 
@@ -340,7 +340,7 @@ const StockReceivePage = () => {
                         badge: s.id === 'vehicle_list' && vehicleList.length > 0 ? vehicleList.length : undefined
                       }))}
                       activeTab={activeTab}
-                      onChange={setActiveTab}
+                      onChange={(id) => setActiveTab(id as any)}
                       className="!z-10 !static !border-none !px-0 !pt-0"
                     />
                   </div>
@@ -636,10 +636,10 @@ const StockReceivePage = () => {
           <div className="-mt-8 p-1">
             <VehicleListTable
               vehicleList={vehicleList}
-              editingVehicleId={editingId}
+              editingVehicleId={editingVehicleId}
               onEditVehicle={(v) => {
-                setEditingId(v.id!);
-                setVehicleForm(v);
+                setEditingVehicleId(v.id!);
+                setVehicleForm(v as any);
                 setActiveTab('vehicle_form');
                 setIsVehicleListModalOpen(false);
               }}

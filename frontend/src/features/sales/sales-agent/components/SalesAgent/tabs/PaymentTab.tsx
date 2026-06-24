@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
-import { TbFileText, TbX } from 'react-icons/tb';
+import { TbX } from 'react-icons/tb';
 import { FaPlus, FaTrash, FaEye } from 'react-icons/fa6';
 import DatePicker from "@/components/forms/DatePicker";
 import Button from "@/components/forms/Button";
@@ -62,7 +62,7 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
   );
 };
 
-export const PaymentTab = ({ formData, setField, importExcelRef, handleExcelImportChange }: any) => {
+export const PaymentTab = ({ formData, setField }: any) => {
   const [selectedAsset, setSelectedAsset] = useState<any>(null);
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
   const gridInputCls = "w-full bg-transparent border-0 outline-none focus:ring-2 focus:ring-gray-300 rounded px-2 py-1.5 transition-shadow text-sm";

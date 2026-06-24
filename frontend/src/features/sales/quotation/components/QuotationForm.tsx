@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { TbDeviceFloppy, TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus } from 'react-icons/tb';
-import { Button, InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
+import { TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus } from 'react-icons/tb';
+import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
@@ -14,7 +14,7 @@ import {
   usePdProductColor,
   usePdProductSize
 } from '@/regionAPI/pd';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
 
 interface QuotationFormProps {

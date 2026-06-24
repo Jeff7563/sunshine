@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { CustomerTab } from './tabs/CustomerTab';
 import { PaymentTab } from './tabs/PaymentTab';
 import { NotesTab } from './tabs/NotesTab';
@@ -7,11 +7,9 @@ import CustomerAddressModal from './CustomerAddressModal';
 
 export const SalesAgentForm = ({
   formData, setField,
-  activeTab, setActiveTab,
-  paymentItems, importExcelRef, handleExcelImportChange,
+  activeTab, paymentItems, importExcelRef, handleExcelImportChange,
   updatePaymentItem, removePaymentItem, calculateItemTotals,
   modalStates, setModalOpen,
-  handleSave, setIsFormOpen,
   lookups,
   activeBranches
 }: any) => {

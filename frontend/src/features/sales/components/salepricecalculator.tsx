@@ -5,8 +5,6 @@ import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 import { LookupField, LookupModal, SegmentedControl } from '@/components/forms';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
-import { InputField } from '@/components/forms';
-import { NumField } from '../../../../components';
 
 // ─────────────────────────────────────────────
 // Types
@@ -253,7 +251,6 @@ const SalePriceCalculator = () => {
                   setIsVehicleModalOpen(false);
                 }}
                 onClose={() => setIsVehicleModalOpen(false)}
-                displayKey="id"
               />
             </div>
             <Field label="รหัสรุ่น">

@@ -7,7 +7,7 @@ import type {
   MotorcycleSearchParams,
 } from '../types';
 
-export const useMotorcycles = (params?: MotorcycleSearchParams) => {
+export const useMotorcycles = (searchParams?: MotorcycleSearchParams) => {
   const [motorcycles, setMotorcycles] = useState<Motorcycle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

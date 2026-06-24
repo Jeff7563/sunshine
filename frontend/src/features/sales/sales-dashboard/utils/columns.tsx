@@ -3,11 +3,12 @@ import { SourceBadge } from '@/components/dashboard/SourceBadge';
 import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import type { SalesDashboardCase } from '../types';
+import type { ColumnDefinition } from '@/components/data-display/DashboardMainTable';
 
 export const formatVehicleType = (type: SalesDashboardCase['vehicleType']) => (type === 'new' ? 'ใหม่' : 'มือสอง');
 export const formatVehicleCondition = (condition: SalesDashboardCase['vehicleCondition']) => (condition === 'new' ? 'ใหม่' : 'เก่า');
 
-export const getSalesDashboardColumns = (onEdit: (item: SalesDashboardCase) => void, onCancel: (item: SalesDashboardCase, remark?: string) => void) => [
+export const getSalesDashboardColumns = (onEdit: (item: SalesDashboardCase) => void, onCancel: (item: SalesDashboardCase, remark?: string) => void): ColumnDefinition<SalesDashboardCase>[] => [
   {
     header: 'เลขที่สัญญา',
     key: 'contractNo',

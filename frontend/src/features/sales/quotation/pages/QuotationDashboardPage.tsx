@@ -1,16 +1,13 @@
-import { TbDashboard, TbFileText, TbCheck, TbX, TbClock } from 'react-icons/tb';
+import { TbFileText, TbCheck, TbX, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { formatDate } from '@/features/stock/utils/formatDate';
 import { usePagination } from '@/shared';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
 import { useSalesDashboardStore } from '../../sales-dashboard/store';
 import { useSalesDashboard } from '../../sales-dashboard/hooks/useSalesDashboard';
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
 import type { SalesDashboardCase } from '../../sales-dashboard/types';
-import { useMemo } from 'react';
 import { getSalesDashboardColumns } from '../../sales-dashboard/utils/columns';
 
 const QuotationDashboardPage = () => {
@@ -27,7 +24,7 @@ const QuotationDashboardPage = () => {
     resetDeps: [quotationCases],
   });
 
-  const handleEdit = (item: SalesDashboardCase) => {
+  const handleEdit = (_item: SalesDashboardCase) => {
     navigate('/sales/quotation');
   };
 
