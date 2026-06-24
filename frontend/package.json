@@ -19,6 +19,7 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@react-google-maps/api": "^2.20.8",
     "@tailwindcss/vite": "^4.2.2",
+    "@tanstack/react-query": "^5.101.1",
     "@types/react-easy-crop": "^1.16.0",
     "axios": "^1.7.7",
     "cors": "^2.8.6",

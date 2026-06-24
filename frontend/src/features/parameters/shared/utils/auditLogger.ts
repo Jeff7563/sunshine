@@ -1,5 +1,5 @@
 import type { AuditFieldChange, AuditActionLog } from '@/features/stock/types';
-import { auditAPI } from '@/regionAPI/audit/api';
+import { auditActionLogAPI } from '@/regionAPI/audit/audit_action_log/api';
 
 /**
  * มาตรฐานชื่อฟิลด์ภาษาไทยสำหรับ Audit Log (หมวดหมู่ Parameters)
@@ -60,7 +60,7 @@ export const createAuditEntry = (
 
   try {
     // 1. Save to Database via API (Fire-and-forget to avoid blocking UI)
-    auditAPI.createActionLog({
+    auditActionLogAPI.createActionLog({
       ...newEntry,
       vehicle_id: newEntry.vehicle_id || null,
       reason: newEntry.reason || null,

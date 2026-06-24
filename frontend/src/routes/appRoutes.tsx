@@ -250,6 +250,7 @@ const AppRoutes = () => {
         <Route path="system-status" element={<Navigate to="/system-status/audit-logs" replace />} />
         <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
+
         {/* Dashboard */}
         <Route
           path="dashboard"

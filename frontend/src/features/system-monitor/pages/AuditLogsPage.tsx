@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
-import { auditAPI } from '@/regionAPI/audit/api';
-import type { AuditActionLog } from '@/regionAPI/audit/types';
+import { useState, useMemo } from 'react';
+import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
+import type { AuditActionLog } from '@/regionAPI/audit/audit_action_log/types';
 import { 
   Search, Filter, RefreshCw, X, FileText, ChevronRight, History, ArrowUpDown, Edit, User, Calendar, Box, Hash, LayoutDashboard, Shield, ShieldAlert, Activity, CheckCircle2
 } from 'lucide-react';
@@ -19,13 +19,28 @@ const formatTimeOnly = (isoString: string) => {
 };
 
 export default function AuditLogsPage() {
-  const [logs, setLogs] = useState<AuditActionLog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedModule, setSelectedModule] = useState<string>('ALL');
   const [selectedAction, setSelectedAction] = useState<string>('ALL');
   const [selectedLog, setSelectedLog] = useState<AuditActionLog | null>(null);
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' } | null>({ key: 'performed_at', direction: 'desc' });
+  
+  // Build filters for React Query
+  const filters: any = { limit: 500 };
+  if (selectedModule !== 'ALL') filters.module_name = selectedModule;
+  if (selectedAction !== 'ALL') filters.action_type = selectedAction;
+  if (searchTerm) filters.performed_by = searchTerm;
+  if (startDate) filters.start_date = new Date(startDate).toISOString();
+  if (endDate) {
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    filters.end_date = end.toISOString();
+  }
+
+  // React Query 🔥
+  const { data: logs = [], isLoading: loading, refetch } = useActionLogs(filters);
 
   const handleSort = (key: string) => {
     let direction: 'asc' | 'desc' = 'asc';
@@ -34,22 +49,6 @@ export default function AuditLogsPage() {
     }
     setSortConfig({ key, direction });
   };
-
-  const fetchLogs = async () => {
-    setLoading(true);
-    try {
-      const data = await auditAPI.getActionLogs(1000);
-      setLogs(data);
-    } catch (error) {
-      console.error('Failed to fetch audit logs:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchLogs();
-  }, []);
 
   const modules = useMemo(() => Array.from(new Set(logs.map(log => log.module_name))).sort(), [logs]);
   const actions = useMemo(() => Array.from(new Set(logs.map(log => log.action_type))).sort(), [logs]);
@@ -142,7 +141,7 @@ export default function AuditLogsPage() {
           </div>
         </div>
         <button 
-          onClick={fetchLogs}
+          onClick={() => refetch()}
           disabled={loading}
           className="mt-4 md:mt-0 flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 hover:border-primary-300 hover:bg-primary-50 text-gray-700 hover:text-primary-700 transition-all disabled:opacity-50 text-sm font-bold rounded-xl shadow-sm"
         >
