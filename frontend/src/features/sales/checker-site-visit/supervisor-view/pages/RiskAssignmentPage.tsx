@@ -110,7 +110,7 @@ export default function RiskAssignmentPage() {
   };
 
   const riskConfig = {
-    low: { label: 'ความเสี่ยงต่ำ', icon: TbShieldCheck, color: 'border-yellow-400 bg-yellow-50 text-yellow-700', badge: 'bg-yellow-100 text-yellow-700 border-yellow-200', ring: 'ring-yellow-500/30', staffType: 'สาขา' },
+    low: { label: 'ความเสี่ยง', icon: TbShieldCheck, color: 'border-yellow-400 bg-yellow-50 text-yellow-700', badge: 'bg-yellow-100 text-yellow-700 border-yellow-200', ring: 'ring-yellow-500/30', staffType: 'สาขา' },
     high: { label: 'ความเสี่ยงสูง', icon: TbShieldExclamation, color: 'border-red-400 bg-red-50 text-red-700', badge: 'bg-red-100 text-red-700 border-red-200', ring: 'ring-red-500/30', staffType: 'Checker' },
   };
 

@@ -136,7 +136,7 @@ export default function PendingReviewPage() {
   );
 
   const handleSelect = (item: ProductSalesRequest) =>
-    navigate("/sales/checker-site-visit/risk-assessment", {
+    navigate("/sales/installment/credit-approval", {
       state: { request: item },
     });
 
