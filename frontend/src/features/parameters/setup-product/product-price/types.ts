@@ -31,22 +31,18 @@ export interface PriceFormData {
 export interface ImportPreviewRow {
   id: number;
   excelRow: number;
-  raw: {
-    brand: string;
-    model: string;
-    design: string;
-    color: string;
-    size: string;
-    productType: string;
-    salesType: string;
-    costExcludeVat: string;
-    saleIncludeVat: string;
-    remark: string;
-    isActive: string;
-  };
+  sheetName: string;
+  raw: Record<string, string>;
   data: Omit<PriceFormData, "color_id"> & { color_id: number[] };
   errors: string[];
   isDuplicateInSystem: boolean;
   isDuplicateInFile: boolean;
 }
+
+export interface ImportPreviewSheet {
+  sheetName: string;
+  headers: string[];
+  rows: ImportPreviewRow[];
+}
+
 

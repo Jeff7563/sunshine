@@ -1,22 +1,12 @@
 import { createPortal } from "react-dom";
 import { TbAlertTriangle, TbTrash, TbX } from "react-icons/tb";
-import type { ImportPreviewRow } from "../../types";
-
-const formatPriceWithDecimal = (price: number | null | undefined) =>
-  Number.isFinite(price)
-    ? Number(price).toLocaleString("th-TH", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
-    : "";
-
-const VAT_RATE = 0.07;
+import type { ImportPreviewSheet } from "../../types";
 
 const ImportPreviewModal = ({
   isOpen,
   onClose,
   fileName,
-  previewRows,
+  importSheets,
   hasErrors,
   onClear,
   onRemoveRow,
@@ -25,15 +15,19 @@ const ImportPreviewModal = ({
   isOpen: boolean;
   onClose: () => void;
   fileName: string;
-  previewRows: ImportPreviewRow[];
+  importSheets: ImportPreviewSheet[];
   hasErrors: boolean;
   onClear: () => void;
-  onRemoveRow: (id: number) => void;
+  onRemoveRow: (sheetName: string, id: number) => void;
   onSubmit: () => void;
 }) => {
   if (!isOpen) return null;
 
-  const errorCount = previewRows.filter((r) => r.errors.length).length;
+  const totalRows = importSheets.reduce((sum, sheet) => sum + sheet.rows.length, 0);
+  const errorCount = importSheets.reduce(
+    (sum, sheet) => sum + sheet.rows.filter((r) => r.errors.length).length,
+    0
+  );
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
@@ -41,7 +35,7 @@ const ImportPreviewModal = ({
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-auto overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[95vw] overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
         <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
           <div>
             <h3 className="text-xl font-bold text-gray-800">
@@ -49,7 +43,7 @@ const ImportPreviewModal = ({
             </h3>
             <p className="text-sm text-gray-500 mt-1">
               ไฟล์: <span className="font-semibold">{fileName || "-"}</span> •
-              ทั้งหมด {previewRows.length} แถว
+              ทั้งหมด {totalRows} แถว ใน {importSheets.length} ชีต
               {hasErrors && (
                 <span className="ml-2 inline-flex items-center gap-1 text-red-600 font-semibold">
                   <TbAlertTriangle className="h-4 w-4" />
@@ -67,8 +61,8 @@ const ImportPreviewModal = ({
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1 bg-slate-50/50 space-y-4">
-          <div className="flex items-center justify-end gap-2">
+        <div className="p-6 overflow-y-auto flex-1 bg-slate-50/50 space-y-6">
+          <div className="flex items-center justify-end gap-2 bg-white p-3 rounded-xl border border-gray-150 shadow-sm sticky top-0 z-25">
             <button
               type="button"
               onClick={onClear}
@@ -79,155 +73,121 @@ const ImportPreviewModal = ({
             <button
               type="button"
               onClick={onSubmit}
-              disabled={hasErrors || previewRows.length === 0}
+              disabled={hasErrors || totalRows === 0}
               className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition ${
-                hasErrors || previewRows.length === 0
-					? "bg-gray-300 cursor-not-allowed"
-					: "bg-primary-500 hover:bg-primary-600"
+                hasErrors || totalRows === 0
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-primary-500 hover:bg-primary-600"
               }`}
             >
               บันทึกข้อมูลที่นำเข้า
             </button>
           </div>
 
-          <div className="overflow-x-auto border border-gray-200 rounded-xl bg-white">
-            <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ลำดับ
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ประเภทสินค้า
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ยี่ห้อ
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    รุ่น
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    สี
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    สไตล์
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ขนาด
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ประเภทการขาย
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ราคาทุนไม่รวม VAT
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ราคาทุน (รวม VAT)
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ราคาขายรวม VAT
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ราคาขาย (ไม่รวม VAT)
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    หมายเหตุ
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    สถานะ
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    errors
-                  </th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
-                    ลบ
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {previewRows.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className={
-                      row.errors.length
-                        ? "bg-red-50/80"
-                        : row.isDuplicateInSystem || row.isDuplicateInFile
-                        ? "bg-amber-50"
-                        : ""
-                    }
-                  >
-                    <td className="px-3 py-2 text-gray-700 font-semibold">
-                      {idx + 1}
-                    </td>
-                    <td className="px-3 py-2">{row.raw.productType || "-"}</td>
-                    <td className="px-3 py-2">{row.raw.brand || "-"}</td>
-                    <td className="px-3 py-2">{row.raw.model || "-"}</td>
-                    <td className="px-3 py-2">{row.raw.color || "-"}</td>
-                    <td className="px-3 py-2">{row.raw.design || "-"}</td>
-                    <td className="px-3 py-2">{row.raw.size || "-"}</td>
-                    <td className="px-3 py-2">{row.raw.salesType || "-"}</td>
-                    <td className="px-3 py-2">
-                      {Number.isFinite(row.data.cost_exclude_vat as number)
-                        ? formatPriceWithDecimal(
-                            row.data.cost_exclude_vat as number,
-                          )
-                        : row.raw.costExcludeVat || "-"}
-                    </td>
-                    <td className="px-3 py-2">
-                      {Number.isFinite(row.data.cost_exclude_vat as number)
-                        ? formatPriceWithDecimal(
-                            (row.data.cost_exclude_vat as number) * (1 + VAT_RATE),
-                          )
-                        : "-"}
-                    </td>
-                    <td className="px-3 py-2">
-                      {Number.isFinite(row.data.sale_include_vat as number)
-                        ? formatPriceWithDecimal(
-                            row.data.sale_include_vat as number,
-                          )
-                        : row.raw.saleIncludeVat || "-"}
-                    </td>
-                    <td className="px-3 py-2">
-                      {Number.isFinite(row.data.sale_include_vat as number)
-                        ? formatPriceWithDecimal(
-                            (row.data.sale_include_vat as number) / (1 + VAT_RATE),
-                          )
-                        : "-"}
-                    </td>
-                    <td className="px-3 py-2">{row.raw.remark || "-"}</td>
-                    <td className="px-3 py-2">
-                      {row.raw.isActive.toLowerCase().includes("เปิด") || row.raw.isActive === "true" || row.raw.isActive === "1" ? (
-                        <span className="text-green-700 font-semibold">
-                          เปิด
-                        </span>
-                      ) : (
-                        <span className="text-red-700 font-semibold">ปิด</span>
-                      )}
-                    </td>
-                    <td className={`px-3 py-2 ${row.errors.length ? "text-red-600" : (row.isDuplicateInSystem || row.isDuplicateInFile) ? "text-amber-600 font-semibold" : "text-green-600"}`}>
-                      {row.errors.length
-                        ? row.errors.join(", ")
-                        : row.isDuplicateInSystem
-                        ? "ซ้ำในระบบ"
-                        : row.isDuplicateInFile
-                        ? "ซ้ำในไฟล์"
-                        : "พร้อมบันทึก"}
-                    </td>
-                    <td className="px-3 py-2">
-                      <button
-                        type="button"
-                        onClick={() => onRemoveRow(row.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 transition"
-                      >
-                        <TbTrash className="h-4 w-4" />
-                        ลบ
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {importSheets.map((sheet, sIdx) => {
+            const sheetErrorCount = sheet.rows.filter((r) => r.errors.length).length;
+            return (
+              <div key={sheet.sheetName || sIdx} className="space-y-2 border border-gray-200 rounded-xl bg-white p-4 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-2 mb-2 bg-slate-50/50 p-2 rounded-lg gap-2">
+                  <h4 className="text-md font-bold text-gray-800 flex items-center flex-wrap gap-2">
+                    <span className="bg-primary-100 text-primary-700 text-xs px-2.5 py-1 rounded-md font-bold">
+                      ชีตที่ {sIdx + 1}
+                    </span>
+                    <span>มาจากชีต: <span className="text-primary-600 font-bold underline">{sheet.sheetName}</span></span>
+                    <span className="text-sm font-normal text-gray-500">
+                      ({sheet.rows.length} แถว)
+                    </span>
+                  </h4>
+                  {sheetErrorCount > 0 && (
+                    <span className="text-xs inline-flex items-center gap-1 text-red-600 font-semibold bg-red-50 px-2 py-1 rounded-md self-start sm:self-auto">
+                      <TbAlertTriangle className="h-3 w-3" />
+                      พบข้อผิดพลาด {sheetErrorCount} แถว
+                    </span>
+                  )}
+                </div>
+
+                <div className="overflow-x-auto border border-gray-100 rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-200 text-xs">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                          ลำดับ
+                        </th>
+                        {sheet.headers.map((header) => (
+                          <th key={header} className="px-3 py-2 text-left font-semibold text-gray-700 whitespace-nowrap">
+                            {header}
+                          </th>
+                        ))}
+                        <th className="px-3 py-2 text-left font-semibold text-gray-700 whitespace-nowrap">
+                          สถานะสินค้า
+                        </th>
+                        <th className="px-3 py-2 text-left font-semibold text-gray-700 whitespace-nowrap">
+                          ผลการตรวจสอบ
+                        </th>
+                        <th className="px-3 py-2 text-left font-semibold text-gray-700 whitespace-nowrap">
+                          ลบ
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 bg-white">
+                      {sheet.rows.map((row, idx) => (
+                        <tr
+                          key={row.id}
+                          className={
+                            row.errors.length
+                              ? "bg-red-50/80"
+                              : row.isDuplicateInSystem || row.isDuplicateInFile
+                              ? "bg-amber-50"
+                              : ""
+                          }
+                        >
+                          <td className="px-3 py-2 text-gray-700 font-semibold">
+                            {idx + 1}
+                          </td>
+                          {sheet.headers.map((header) => {
+                            const val = row.raw[header] || "";
+                            return (
+                              <td key={header} className="px-3 py-2 whitespace-nowrap">
+                                {val || "-"}
+                              </td>
+                            );
+                          })}
+                          <td className="px-3 py-2">
+                            {row.data.is_active ? (
+                              <span className="text-green-700 font-semibold">
+                                เปิด
+                              </span>
+                            ) : (
+                              <span className="text-red-700 font-semibold">ปิด</span>
+                            )}
+                          </td>
+                          <td className={`px-3 py-2 whitespace-nowrap ${row.errors.length ? "text-red-600 font-semibold" : (row.isDuplicateInSystem || row.isDuplicateInFile) ? "text-amber-600 font-semibold" : "text-green-600"}`}>
+                            {row.errors.length
+                              ? row.errors.join(", ")
+                              : row.isDuplicateInSystem
+                              ? "ซ้ำในระบบ"
+                              : row.isDuplicateInFile
+                              ? "ซ้ำในไฟล์"
+                              : "พร้อมบันทึก"}
+                          </td>
+                          <td className="px-3 py-2">
+                            <button
+                              type="button"
+                              onClick={() => onRemoveRow(sheet.sheetName, row.id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 transition"
+                            >
+                              <TbTrash className="h-3.5 w-3.5" />
+                              ลบ
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>,
@@ -236,4 +196,3 @@ const ImportPreviewModal = ({
 };
 
 export default ImportPreviewModal;
-
