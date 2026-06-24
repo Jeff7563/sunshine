@@ -1,3 +1,4 @@
+import { importFromExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
@@ -319,7 +320,7 @@ const StockReceivePage = () => {
           const file = e.target.files?.[0];
           if (!file) return;
           try {
-            const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
+            
             const items = await importFromExcel(file);
             handleImportExcel(items, { fileName: file.name, vehicleCount: items.length });
           } catch {

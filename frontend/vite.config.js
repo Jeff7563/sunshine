@@ -59,9 +59,11 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            vendor: ['react', 'react-dom', 'react-router-dom'],
-            xlsx: ['xlsx']
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              // Extract the library name to create a separate chunk for each heavy library
+              return id.toString().split('node_modules/')[1].split('/')[0].toString();
+            }
           }
         }
       }

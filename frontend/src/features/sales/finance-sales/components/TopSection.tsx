@@ -1,8 +1,10 @@
+import { thaiIdCardApi } from '@/features/sales/customer/services/thaiIdCardApi';
 
 
 import { FormField as Field, InputField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbIdBadge, TbScan } from 'react-icons/tb';
+import { Alert } from '@/utils/sweetalert';
 
 
 export const TopSection = ({ formState, readOnly }: any) => {
@@ -42,8 +44,8 @@ export const TopSection = ({ formState, readOnly }: any) => {
                   icon={TbIdBadge}
                   className="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm"
                   onClick={async () => {
-                    const { Alert } = await import('@/utils/sweetalert');
-                    const thaiIdCardApi = (await import('@/features/sales/customer/services/thaiIdCardApi')).default;
+                    
+                    
                     
                     Alert.loading("กำลังอ่านบัตรประชาชน", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
                     try {

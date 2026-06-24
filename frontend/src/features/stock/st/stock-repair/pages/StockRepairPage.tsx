@@ -1,3 +1,4 @@
+import { importFromExcel } from '@/features/stock/utils/excelUtils';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial, StepFormLayout, PageTitle } from '@/components';
 import { useState, useEffect } from 'react';
@@ -139,7 +140,7 @@ const StockRepairPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
+      
       const items = await importFromExcel(file);
       if (items.length > 0) {
         // Map excel data to repair lines
