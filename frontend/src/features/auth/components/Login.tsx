@@ -18,12 +18,11 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedCompanyId, setSelectedCompanyId] = useState<number | ''>('');
-  
-  // สถานะสำหรับ Searchable Dropdown
+
   const [isCompanyOpen, setIsCompanyOpen] = useState(false);
   const [searchCompany, setSearchCompany] = useState('');
   const companyDropdownRef = useRef<HTMLDivElement>(null);
-  
+
   useOnClickOutside(companyDropdownRef, () => setIsCompanyOpen(false));
 
   const { login } = useAuth();
@@ -43,7 +42,7 @@ const Login = () => {
       setUserCompanies(companies);
       if (companies.length > 0 && selectedCompanyId === '') {
         const firstCompany = companies[0];
-        if (firstCompany) setSelectedCompanyId(firstCompany.company_id);
+        if (firstCompany) setSelectedCompanyId(firstCompany.company_os_id);
       } else if (companies.length === 0) {
         setSelectedCompanyId('');
       }
@@ -56,21 +55,18 @@ const Login = () => {
     }
   };
 
-  // กรองบริษัทตามคำค้นหา
   const filteredCompanies = useMemo(() => {
     if (!searchCompany.trim()) return userCompanies;
-    return userCompanies.filter(c => 
+    return userCompanies.filter(c =>
       c.company_name.toLowerCase().includes(searchCompany.toLowerCase())
     );
   }, [userCompanies, searchCompany]);
 
-  // เซ็ต Theme ตามบริษัทที่เลือก
-  const selectedCompany = userCompanies.find(c => c.company_id === selectedCompanyId);
-  
-  // โหลดรูปหน้า Login ตามบริษัทที่เลือก
+  const selectedCompany = userCompanies.find(c => c.company_os_id === selectedCompanyId);
+
   const loginBg = useMemo(() => {
     if (selectedCompany && (selectedCompany as any).company_login_image) {
-       return (selectedCompany as any).company_login_image;
+      return (selectedCompany as any).company_login_image;
     }
     return loginCover;
   }, [selectedCompanyId, selectedCompany]);
@@ -106,10 +102,10 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const result = await login({ 
-        username, 
+      const result = await login({
+        username,
         password,
-        company_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
+        company_os_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
       });
       if (result.success) {
         if (selectedCompany) {
@@ -138,7 +134,7 @@ const Login = () => {
           localStorage.removeItem('copyrightText');
         }
 
-        toast.success('เข้าสู่ระบบสำเร็จ', {
+        toast.success('สำเร็จ', {
           description: 'ยินดีต้อนรับเข้าใช้งานระบบ',
         });
         navigate('/dashboard');
@@ -163,10 +159,10 @@ const Login = () => {
       <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1040px] items-center justify-center sm:min-h-[calc(100vh-4rem)]">
         <div className="relative grid w-full max-w-[940px] overflow-hidden rounded-[8px] border border-[#e8e8e8] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] md:grid-cols-[1fr_1fr]">
           <section className="order-2 px-8 py-10 md:order-2 md:px-16 md:py-16">
-            <img 
-              src={selectedCompany?.company_logo || defaultLogo} 
-              alt="Company Logo" 
-              className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300" 
+            <img
+              src={selectedCompany?.company_logo || defaultLogo}
+              alt="Company Logo"
+              className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300"
             />
             <PageTitle className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</PageTitle>
             <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
@@ -223,14 +219,13 @@ const Login = () => {
                     onClick={() => {
                       if (!loading && !loadingCompanies) setIsCompanyOpen(!isCompanyOpen);
                     }}
-                    className={`flex h-12 w-full items-center justify-between rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 ${
-                      loading || loadingCompanies ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-primary-400'
-                    } ${isCompanyOpen ? 'border-primary-400 ring-2 ring-primary-100' : ''}`}
+                    className={`flex h-12 w-full items-center justify-between rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 ${loading || loadingCompanies ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-primary-400'
+                      } ${isCompanyOpen ? 'border-primary-400 ring-2 ring-primary-100' : ''}`}
                     tabIndex={0}
                   >
                     <span className={selectedCompanyId !== '' ? 'text-[#1b2330]' : 'text-gray-400'}>
-                      {selectedCompanyId !== '' 
-                        ? userCompanies.find(c => c.company_id === selectedCompanyId)?.company_name 
+                      {selectedCompanyId !== ''
+                        ? userCompanies.find(c => c.company_os_id === selectedCompanyId)?.company_name
                         : '-- เลือกบริษัท --'}
                     </span>
                     <FaChevronDown className={`text-gray-400 transition-transform ${isCompanyOpen ? 'rotate-180' : ''}`} />
@@ -253,17 +248,16 @@ const Login = () => {
                         {filteredCompanies.length > 0 ? (
                           filteredCompanies.map((company) => (
                             <li
-                              key={company.company_id}
+                              key={company.company_os_id}
                               onClick={() => {
-                                setSelectedCompanyId(company.company_id);
+                                setSelectedCompanyId(company.company_os_id);
                                 setIsCompanyOpen(false);
                                 setSearchCompany('');
                               }}
-                              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors ${
-                                selectedCompanyId === company.company_id
+                              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors ${selectedCompanyId === company.company_os_id
                                   ? 'bg-primary-50 text-primary-700 font-semibold'
                                   : 'text-gray-700 hover:bg-gray-50'
-                              }`}
+                                }`}
                             >
                               {company.company_name}
                             </li>

@@ -46,7 +46,7 @@ const WarehouseSetup = () => {
     idField: "id",
     searchFields: ["warehouse_code", "warehouse_name", "branch_name"],
     toFormData: (item: WarehouseItem) => ({
-      company_id: item.company_id,
+      company_os_id: item.company_os_id,
       branch_id: item.branch_id,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
@@ -55,7 +55,7 @@ const WarehouseSetup = () => {
     }),
     toItem: (form: WarehouseFormData, id: number) => ({
       id,
-      company_id: form.company_id ? Number(form.company_id) : undefined,
+      company_os_id: form.company_os_id ? Number(form.company_os_id) : undefined,
       branch_id: Number(form.branch_id),
       warehouse_code: form.warehouse_code,
       warehouse_name: form.warehouse_name,
@@ -65,14 +65,14 @@ const WarehouseSetup = () => {
         branchData.find(
           (b: BranchItem) => b.branch_id === Number(form.branch_id),
         )?.branch_name || "ไม่ทราบสาขา",
-      company_name: form.company_id
+      company_name: form.company_os_id
         ? MOCK_COMPANIES.find(
-            (c: CompanyItem) => c.id === Number(form.company_id),
+            (c: CompanyItem) => c.id === Number(form.company_os_id),
           )?.company_name || "ไม่ทราบบริษัท"
         : undefined,
     }),
     validate: (form: WarehouseFormData) =>
-      !form.company_id || !form.branch_id || !form.warehouse_code
+      !form.company_os_id || !form.branch_id || !form.warehouse_code
         ? "กรุณาเลือกบริษัท, สาขา และระบุรหัสคลัง"
         : null,
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?",
@@ -174,9 +174,9 @@ const WarehouseSetup = () => {
             label="บริษัท"
             placeholder="เลือกบริษัท..."
             required
-            value={String(formData.company_id ?? "")}
-            displayValue={getCompanyDisplay(formData.company_id)}
-            onSelect={(item: any) => updateField("company_id", item.id)}
+            value={String(formData.company_os_id ?? "")}
+            displayValue={getCompanyDisplay(formData.company_os_id)}
+            onSelect={(item: any) => updateField("company_os_id", item.id)}
             onChange={() => {}}
             lookupTitle="บริษัท"
             lookupColumns={[
