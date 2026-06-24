@@ -101,7 +101,7 @@ const MetricCard = ({
 const MonthlyIncomeDashboard = () => {
   const navigate = useNavigate();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<any>('all');
 
   const filteredData = useMemo(() => {
     return MOCK_DATA.filter(item => {
@@ -208,7 +208,7 @@ const MonthlyIncomeDashboard = () => {
       key: 'actions',
       width: '6%',
       align: 'right' as const,
-      render: (item: any) => (
+      render: (_item: any) => (
         <Button size="sm" variant="outline" icon={TbEdit} onClick={() => navigate('/sales/mrr/form')}>
           แก้ไข
         </Button>
@@ -237,7 +237,7 @@ const MonthlyIncomeDashboard = () => {
             <button
               type="button"
               onClick={() => navigate('/sales/mrr/form')}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-primary-600 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-3 py-2 text-sm font-bold text-primary-text shadow-sm hover:bg-primary-600 transition"
             >
               <TbPlus className="h-4 w-4" />
               เพิ่มรายการใหม่

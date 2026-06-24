@@ -1,8 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TbFileInvoice, TbClock, TbTruckLoading, TbCheck, TbArrowLeft } from 'react-icons/tb';
+import { TbCheck, TbArrowLeft } from 'react-icons/tb';
 import { PageTitle } from '@/components/data-display/Typography';
-import SummaryCard from '@/components/data-display/SummaryCard';
 import { BookingApprovalList } from '../components/BookingApprovalList';
 import { BookingApprovalForm } from '../components/BookingApprovalForm';
 import { mockBookingApprovalItems, BookingApprovalItem } from '../mocks/approval.mock';
@@ -32,14 +31,6 @@ const BookingApprovalPage: React.FC = () => {
     setEditingItem(null);
   };
 
-  const stats = useMemo(() => {
-    return {
-      total: items.length,
-      pending: items.filter(i => i.approval_status === 'pending').length,
-      wait_order: items.filter(i => i.approval_status === 'wait_order').length,
-      approved: items.filter(i => i.approval_status === 'approved').length,
-    };
-  }, [items]);
 
   return (
     <div className="bg-gray-50/30 p-8">

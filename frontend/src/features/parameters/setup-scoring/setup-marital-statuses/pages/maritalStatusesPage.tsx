@@ -151,7 +151,7 @@ const MaritalStatusPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={onSaveClick}
-                className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-8 py-2.5 rounded-xl font-bold transition-all shadow-lg"
+                className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-primary-text px-8 py-2.5 rounded-xl font-bold transition-all shadow-lg"
               >
                 <FiSave />
                 {isEditing ? "อัปเดตข้อมูล" : "บันทึกข้อมูล"}

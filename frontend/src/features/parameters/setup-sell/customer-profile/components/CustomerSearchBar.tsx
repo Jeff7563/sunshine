@@ -85,7 +85,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
             </button>
             <button
                 onClick={onSearch}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-white hover:bg-primary-600 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-primary-text hover:bg-primary-600 transition-colors shadow-sm"
             >
                 <TbSearch size={15} /> ค้นหา
             </button>
@@ -177,7 +177,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
             </button>
             <button
                 onClick={onSearch}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-white hover:bg-primary-600 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-primary-text hover:bg-primary-600 transition-colors shadow-sm"
             >
                 <TbSearch size={15} /> ค้นหา
             </button>

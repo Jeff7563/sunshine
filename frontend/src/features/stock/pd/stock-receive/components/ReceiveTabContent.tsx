@@ -136,7 +136,7 @@ const ReceiveTabContent = ({
                       <button
                         type="button"
                         onClick={onOpenBranchModal}
-                        className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                        className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                       >
                         <TbFolder size={16} />
                       </button>
@@ -252,7 +252,7 @@ const ReceiveTabContent = ({
                       <button
                         type="button"
                         onClick={onOpenCreditorModal}
-                        className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                        className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                       >
                         <TbFolder size={16} />
                       </button>

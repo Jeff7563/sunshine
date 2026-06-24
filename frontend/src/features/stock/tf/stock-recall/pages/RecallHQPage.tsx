@@ -288,7 +288,7 @@ const RecallHQPage = () => {
       remark: `อายุ: ${v.aging_days} วัน`,
     }));
 
-    const confirmResult = (await showVehicleConfirmAlert({
+    (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการเรียกรถคืน',
@@ -571,7 +571,7 @@ const RecallHQPage = () => {
           className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-primary-text transition-colors">
               <FaPlus size={16} />
             </div>
             <div>

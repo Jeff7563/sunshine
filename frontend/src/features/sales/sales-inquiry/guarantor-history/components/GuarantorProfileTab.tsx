@@ -1,6 +1,5 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
-import { TbLoader, TbMapPin } from 'react-icons/tb';
+import { TbMapPin } from 'react-icons/tb';
 import { MdHistory } from 'react-icons/md';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 
@@ -9,8 +8,8 @@ interface GuarantorProfileTabProps {
 }
 
 export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoading }) => {
-  const thCls = "whitespace-nowrap px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100";
-  const tdCls = "whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-700 border-b border-gray-50";
+  
+  
 
   const mockData = [
     { id: 1, guarantorCode: '1ARSL0023853', title: 'นาย', firstName: 'ผล', lastName: 'คำชมภู', nickname: '', dob: '12/05/2520', cardType: 'บัตรประชาชน', cardNo: '1100200300400', issueBy: 'อำเภอเมือง', issueDate: '01/01/2560', expireDate: '01/01/2570', age: 47, nationality: 'ไทย', occupation: 'พนักงานบริษัท', workplace: 'บริษัท ABC จำกัด', supervisor: 'นายหัวหน้า งานดี', grade: 'A', group: 'VIP' },

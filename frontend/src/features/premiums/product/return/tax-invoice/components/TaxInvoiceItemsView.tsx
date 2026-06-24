@@ -106,7 +106,7 @@ export default function TaxInvoiceItemsView({
             <button
               type="button"
               onClick={onAddItem}
-              className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
+              className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
             >
               <TbPlus size={16} /> เพิ่มรายการสินค้า
             </button>

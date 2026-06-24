@@ -82,7 +82,7 @@ const ReturnVendorSidebar: React.FC<ReturnVendorSidebarProps> = ({
                 <button
                     type="button"
                     onClick={onLookupSupplier}
-                    className="w-full py-4 bg-primary-500 text-white border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
+                    className="w-full py-4 bg-primary-500 text-primary-text border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
                 >
                     ค้นหาเจ้าหนี้ / ผู้จำหน่าย
                 </button>

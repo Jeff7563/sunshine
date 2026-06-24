@@ -122,7 +122,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                 alert('กรุณากรอกข้อมูลให้ครบ');
                             }
                         }}
-                        className="flex items-center justify-center gap-3 w-full md:w-auto px-8 py-3 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg"
+                        className="flex items-center justify-center gap-3 w-full md:w-auto px-8 py-3 bg-primary-500 hover:bg-primary-600 text-primary-text font-bold rounded-xl transition-all shadow-md hover:shadow-lg"
                     >
                         <TbPlus size={20} />
                         เพิ่มรถ

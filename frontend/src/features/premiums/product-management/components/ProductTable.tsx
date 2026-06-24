@@ -62,7 +62,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 <div className="flex items-center gap-3">
                     <button 
                         onClick={onAddNew}
-                        className="flex items-center justify-center gap-2 bg-white text-gray-950 px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-500 hover:text-white transition-all active:scale-95 shadow-sm"
+                        className="flex items-center justify-center gap-2 bg-white text-gray-950 px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-500 hover:text-primary-text transition-all active:scale-95 shadow-sm"
                     >
                         <TbPlus size={16} /> เพิ่มสินค้า
                     </button>

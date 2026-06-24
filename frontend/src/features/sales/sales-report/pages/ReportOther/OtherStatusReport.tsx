@@ -66,7 +66,7 @@ const OtherStatusReport = () => {
           placeholder={placeholder}
           className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-normal text-gray-900 outline-none"
         />
-        <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
+        <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-primary-text">
           <TbFolder size={18} />
         </button>
       </div>

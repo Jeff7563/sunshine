@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
 

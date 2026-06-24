@@ -77,7 +77,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                 <button
                     type="button"
                     onClick={onInquiry}
-                    className="w-full py-4 bg-primary-500 text-white border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
+                    className="w-full py-4 bg-primary-500 text-primary-text border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
                 >
                     <TbSearch size={20} /> สอบถาม / ค้นหาประวัติ
                 </button>

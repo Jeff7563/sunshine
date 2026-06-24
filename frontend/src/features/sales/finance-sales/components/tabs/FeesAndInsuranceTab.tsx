@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 
 export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {

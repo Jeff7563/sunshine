@@ -1,4 +1,3 @@
-import React from 'react';
 import { TbX, TbTable } from 'react-icons/tb';
 import Button from '@/components/forms/Button';
 import DashboardMainTable, {} from '@/components/data-display/DashboardMainTable';

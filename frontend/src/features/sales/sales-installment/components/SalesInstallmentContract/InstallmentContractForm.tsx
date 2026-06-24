@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { CustomerTab } from './tabs/CustomerTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { ConditionsTab } from './tabs/ConditionsTab';
@@ -8,31 +8,21 @@ import { FinanceTab } from './tabs/FinanceTab';
 import { DocumentsTab } from './tabs/DocumentsTab';
 
 export const InstallmentContractForm = ({
-  formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-  updatePaymentItem, paymentItems,
+  formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, updatePaymentItem, paymentItems,
   guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
   collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-  modals, setModal, emptyAccessory,
-  activeTab, setActiveTab, setViewMode, handleSubmit, resetForm, editingId
+  setModal, activeTab
 }: any) => {
-
-  const tabProps = {
-    formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-    updatePaymentItem, paymentItems,
-    guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-    collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-    modals, setModal, emptyAccessory
-  };
 
   return (
     <div className="space-y-4">
-      {activeTab === 'customer' && <CustomerTab {...tabProps} />}
-      {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
-      {activeTab === 'conditions' && <ConditionsTab {...tabProps} />}
-      {activeTab === 'vehicle' && <VehicleTab {...tabProps} />}
-      {activeTab === 'guarantees' && <GuaranteesTab {...tabProps} />}
-      {activeTab === 'finance' && <FinanceTab {...tabProps} />}
-      {activeTab === 'documents' && <DocumentsTab {...tabProps} />}
+      {activeTab === 'customer' && <CustomerTab formData={formData} set={set} activeBranches={activeBranches} setModal={setModal} />}
+      {activeTab === 'accessories' && <AccessoriesTab formData={formData} set={set} newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory} accessoryTotal={accessoryTotal} />}
+      {activeTab === 'conditions' && <ConditionsTab formData={formData} set={set} />}
+      {activeTab === 'vehicle' && <VehicleTab formData={formData} set={set} accessoryTotal={accessoryTotal} />}
+      {activeTab === 'guarantees' && <GuaranteesTab guarantors={guarantors} selectedG={selectedG} updateGuarantor={updateGuarantor} addGuarantor={addGuarantor} removeGuarantor={removeGuarantor} setSelectedG={setSelectedG} collaterals={collaterals} selectedC={selectedC} updateCollateral={updateCollateral} addCollateral={addCollateral} removeCollateral={removeCollateral} setSelectedC={setSelectedC} />}
+      {activeTab === 'finance' && <FinanceTab formData={formData} set={set} paymentItems={paymentItems} updatePaymentItem={updatePaymentItem} />}
+      {activeTab === 'documents' && <DocumentsTab />}
     </div>
   );
 };

@@ -120,7 +120,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={openReceiveModal}
-                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -140,7 +140,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={setBranchModalOpen}
-                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -180,7 +180,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={setEmployeeModalOpen}
-                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -200,7 +200,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={setCreditorModalOpen}
-                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
+                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>

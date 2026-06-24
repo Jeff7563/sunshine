@@ -96,7 +96,7 @@ const VehicleFormSections = ({
                       noCreate={false}
                     />
                   </div>
-                  <button type="button" onClick={onOpenBrandModal} className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600">
+                  <button type="button" onClick={onOpenBrandModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600">
                     <TbFolder size={16} />
                   </button>
                 </div>
@@ -115,7 +115,7 @@ const VehicleFormSections = ({
                       noCreate={false}
                     />
                   </div>
-                  <button type="button" onClick={onOpenModelModal} className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600">
+                  <button type="button" onClick={onOpenModelModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600">
                     <TbFolder size={16} />
                   </button>
                 </div>
@@ -134,7 +134,7 @@ const VehicleFormSections = ({
                       noCreate={false}
                     />
                   </div>
-                  <button type="button" onClick={onOpenModelModal} className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600">
+                  <button type="button" onClick={onOpenModelModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600">
                     <TbFolder size={16} />
                   </button>
                 </div>
@@ -167,7 +167,7 @@ const VehicleFormSections = ({
                       noCreate={false}
                     />
                   </div>
-                  <button type="button" onClick={onOpenColorModal} className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600">
+                  <button type="button" onClick={onOpenColorModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600">
                     <TbFolder size={16} />
                   </button>
                 </div>
@@ -269,7 +269,7 @@ const VehicleFormSections = ({
                       noCreate={false}
                     />
                   </div>
-                  <button type="button" onClick={onOpenStorageModal} className="w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600">
+                  <button type="button" onClick={onOpenStorageModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600">
                     <TbFolder size={16} />
                   </button>
                 </div>

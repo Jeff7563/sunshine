@@ -1,9 +1,4 @@
-import React from 'react';
-import { TbClipboardCheck } from 'react-icons/tb';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
-import { LineTabs } from '@/components/navigation/LineTabs';
-import { CREDIT_APPROVAL_TABS } from './constants';
-import type { TabKey } from './types';
+
 
 // Request tabs (read-only)
 import { TopSection } from '../CreditRequest/TopSection';
@@ -22,9 +17,7 @@ import { ApprovalResultTab } from './ApprovalResultTab';
 export const CreditApprovalDetails = ({
   formData,
   setFormData,
-  activeTab,
-  setActiveTab,
-  onSave
+  activeTab
 }: any) => {
 
   const formState = {

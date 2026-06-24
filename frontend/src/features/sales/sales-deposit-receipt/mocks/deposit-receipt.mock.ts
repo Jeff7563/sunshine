@@ -40,6 +40,11 @@ export interface DepositReceipt {
   remarks: string;
   
   parts: DepositPart[];
+  branch_name?: string;
+  salesperson_name?: string;
+  deposit_type?: string;
+  ref_doc_no?: string;
+  payment_method?: string;
 }
 
 export const MOCK_DEPOSIT_MAPPINGS: DepositTypeMapping[] = [

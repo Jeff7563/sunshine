@@ -361,7 +361,7 @@ const SystemStatusPage: React.FC = () => {
                   className="group relative flex items-center justify-between p-6 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 overflow-hidden"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-primary-100 text-primary-600 rounded-xl group-hover:bg-primary-500 group-hover:text-white transition-colors duration-300">
+                    <div className="p-3 bg-primary-100 text-primary-600 rounded-xl group-hover:bg-primary-500 group-hover:text-primary-text transition-colors duration-300">
                       <module.icon className="text-xl" />
                     </div>
                     <div className="text-left">

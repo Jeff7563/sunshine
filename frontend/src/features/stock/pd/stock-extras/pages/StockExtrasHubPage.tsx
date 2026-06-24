@@ -195,7 +195,7 @@ const StockExtrasHubPage = () => {
                           <div className="flex items-center gap-1.5">
                             <BodyText as="span" className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                               item.isLog 
-                                ? 'bg-orange-50 text-orange-600 border-orange-100' 
+                                ? 'bg-primary-50 text-primary-600 border-primary-100' 
                                 : 'bg-slate-50 text-slate-400 border-slate-100'
                             }`}>
                               {item.isLog ? 'Log' : 'Edit'}
@@ -263,7 +263,7 @@ const StockExtrasHubPage = () => {
                             <td className="px-6 py-4 text-center">
                               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                                 item.isLog 
-                                  ? 'bg-orange-50 text-orange-600 border-orange-100' 
+                                  ? 'bg-primary-50 text-primary-600 border-primary-100' 
                                   : 'bg-slate-50 text-slate-400 border-slate-100'
                               }`}>
                                 {item.isLog ? 'Log Data' : 'Editor'}

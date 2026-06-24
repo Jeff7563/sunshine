@@ -1,4 +1,3 @@
-import React from 'react';
 import { LookupModal } from '../../../../stock/components';
 import { PREFIX_OPTIONS, PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, FINANCE_COMPANY_OPTIONS, LEASE_TERM_OPTIONS } from '../../pages/SalesInstallmentContractPage';
 

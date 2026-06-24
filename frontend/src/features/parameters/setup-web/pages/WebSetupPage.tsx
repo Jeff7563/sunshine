@@ -17,7 +17,8 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
 import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '@/utils/theme';
+import { applyFonts, applyTheme, applyFavicon, applyBrowserTitle, applyTextColor, padImageToSquare } from '@/utils/theme';
+import { getWebSettings, createSetting, updateSetting } from '@/regionAPI/wbst/web_setting';
 import { useCompanySetup } from '@/regionAPI';
 
 // ── Sub-components (extracted for maintainability) ──────────────────────
@@ -129,14 +130,16 @@ const WebSetupPage = () => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const result = reader.result as string;
         if (type === 'logo') {
           setLogoPreview(result);
           handleInputChange('logo_url', result);
         } else if (type === 'favicon') {
-          setFaviconPreview(result);
-          handleInputChange('favicon_url', result);
+          // Auto-pad favicon to 1:1 square to prevent browser squeezing
+          const squareResult = await padImageToSquare(result);
+          setFaviconPreview(squareResult);
+          handleInputChange('favicon_url', squareResult);
         } else if (type === 'loginImage') {
           setLoginImagePreview(result);
           handleInputChange('login_image_url', result);

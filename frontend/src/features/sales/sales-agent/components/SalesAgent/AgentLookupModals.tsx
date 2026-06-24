@@ -1,4 +1,3 @@
-import React from 'react';
 import { LookupModal } from '../../../../stock/components';
 
 export const AgentLookupModals = ({

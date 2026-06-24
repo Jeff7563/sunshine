@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   TbReceipt, 
@@ -203,25 +203,40 @@ const BookingHistoryPage = () => {
       {/* 2. Main Table & Filters */}
       <div className="flex flex-col gap-3">
         <FilterPanel
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          filters={[
-            {
-              id: 'docType',
-              label: 'ประเภทเอกสาร',
-              value: docTypeFilter,
-              options: [
-                { value: 'ALL', label: 'ทั้งหมด' },
-                { value: 'BOOKING', label: 'บันทึกการจอง' },
-                { value: 'DEPOSIT', label: 'บันทึกรับเงินมัดจำ' },
-                { value: 'REFUND_REQ', label: 'บันทึกคืนเงินมัดจำ' },
-                { value: 'REFUND_APP', label: 'อนุมัติคืนเงินมัดจำ' }
-              ],
-              onChange: setDocTypeFilter
+          filters={{
+            searchTerm,
+            dateFrom: dateRange.start ? dateRange.start : '',
+            dateTo: dateRange.end ? dateRange.end : '',
+            branch: 'all',
+            documentType: docTypeFilter,
+            status: 'all',
+            source: 'all',
+            openForSale: 'all',
+            vehicleCondition: 'all',
+            vehicleType: 'all'
+          }}
+          onChange={(changes) => {
+            if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
+            if (changes.documentType !== undefined) setDocTypeFilter(changes.documentType);
+            if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
+              setDateRange(prev => ({
+                start: changes.dateFrom ? changes.dateFrom : prev.start,
+                end: changes.dateTo ? changes.dateTo : prev.end
+              }));
             }
-          ]}
-          dateRange={dateRange}
-          onDateRangeChange={setDateRange}
+          }}
+          onReset={() => {
+            setSearchTerm('');
+            setDocTypeFilter('ALL');
+            setDateRange({ start: '', end: '' });
+          }}
+          hideSource
+          hideOpenForSale
+          hideVehicleCondition
+          hideVehicleType
+          hideBranch
+          hideStatus
+          customDocumentOptions={['ALL', 'BOOKING', 'DEPOSIT', 'REFUND_REQ', 'REFUND_APP']}
         />
 
         <DashboardMainTable

@@ -24,7 +24,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
             <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
                 <div className="flex flex-col gap-6 p-8 border-b border-slate-100 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-start gap-4">
-                        <div className="w-14 h-14 rounded-3xl bg-orange-50 text-orange-600 flex items-center justify-center shadow-inner">
+                        <div className="w-14 h-14 rounded-3xl bg-primary-50 text-primary-600 flex items-center justify-center shadow-inner">
                             <TbLayoutGrid size={26} />
                         </div>
                         <div>
@@ -40,7 +40,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
                     <button
                         type="button"
                         onClick={onAddItem}
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-bold text-sm hover:bg-orange-700 transition-all shadow-lg shadow-orange-100"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-primary-text rounded-xl font-bold text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-100"
                     >
                         <TbPlus size={18} /> เพิ่มรายการเบ็ดเตล็ด
                     </button>
@@ -64,7 +64,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
                             header: 'รหัส / รายการสินค้า',
                             render: (item: PickingSlipItem) => (
                                 <div>
-                                    <div className="text-orange-300 font-bold text-sm">{item.code}</div>
+                                    <div className="text-primary-300 font-bold text-sm">{item.code}</div>
                                     <div className="text-slate-300 text-xs font-semibold mt-0.5">{item.name}</div>
                                 </div>
                             ),
@@ -100,7 +100,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
                         {
                             header: 'ยอดรวม',
                             render: (item: PickingSlipItem) => (
-                                <span className="font-bold text-orange-300">฿{item.total.toLocaleString()}</span>
+                                <span className="font-bold text-primary-300">฿{item.total.toLocaleString()}</span>
                             ),
                             align: 'right',
                             width: '120px',
@@ -109,7 +109,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
                             header: 'จัดการ',
                             render: (item: PickingSlipItem) => (
                                 <div className="flex items-center justify-center gap-2">
-                                    <button className="p-2 text-slate-300 hover:text-orange-300 transition-all rounded-lg" title="แก้ไข">
+                                    <button className="p-2 text-slate-300 hover:text-primary-300 transition-all rounded-lg" title="แก้ไข">
                                         <TbEdit size={18} />
                                     </button>
                                     <button onClick={() => onRemoveItem(item.id)} className="p-2 text-slate-300 hover:text-rose-400 transition-all rounded-lg" title="ลบ">
@@ -125,7 +125,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
                         <button
                             type="button"
                             onClick={onAddItem}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-600 transition-all shadow-sm"
                         >
                             <TbPlus size={16} /> เพิ่มรายการ
                         </button>
@@ -143,7 +143,7 @@ const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
                                 </div>
                                 <div className="flex flex-col gap-2 text-right">
                                     <span className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">มูลค่าสุทธิ</span>
-                                    <span className="text-3xl font-black text-orange-300">฿{netTotal.toLocaleString()}</span>
+                                    <span className="text-3xl font-black text-primary-300">฿{netTotal.toLocaleString()}</span>
                                 </div>
                             </div>
                         ) : null

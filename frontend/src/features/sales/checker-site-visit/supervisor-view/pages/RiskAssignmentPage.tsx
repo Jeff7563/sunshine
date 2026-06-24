@@ -361,7 +361,7 @@ export default function RiskAssignmentPage() {
               type="button"
               onClick={handleConfirm}
               disabled={saving || !riskLevel || !selectedStaffId}
-              className="inline-flex items-center gap-2 px-8 py-2.5 rounded-xl bg-primary-500 text-sm font-medium text-white shadow-lg shadow-primary-200/50 hover:bg-primary-600 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-8 py-2.5 rounded-xl bg-primary-500 text-sm font-medium text-primary-text shadow-lg shadow-primary-200/50 hover:bg-primary-600 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {saving ? (
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

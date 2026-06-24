@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { useIncomeContract } from '../hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
 import { TbReceipt, TbPlus, TbX } from 'react-icons/tb';

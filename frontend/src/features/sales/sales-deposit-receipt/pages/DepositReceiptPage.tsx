@@ -1,4 +1,3 @@
-import React from 'react';
 import { TbReceipt, TbUser, TbCashBanknote, TbReceiptTax, TbPlus, TbX } from 'react-icons/tb';
 import { DepositReceiptForm } from '../components/DepositReceiptForm';
 import { useDepositReceiptForm } from '../hooks/useDepositReceiptForm';

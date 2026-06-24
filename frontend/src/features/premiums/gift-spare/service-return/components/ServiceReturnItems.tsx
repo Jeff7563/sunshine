@@ -37,7 +37,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
             <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between mb-8 pb-6 border-b border-slate-50">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                        <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shadow-inner">
                             <TbLayoutGrid size={28} />
                         </div>
                         <div>
@@ -47,7 +47,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
                     </div>
                     <button
                         onClick={onAddItem}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded-xl font-bold text-sm hover:bg-orange-700 transition-all shadow-lg shadow-orange-100 active:scale-95"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-primary-text rounded-xl font-bold text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-100 active:scale-95"
                     >
                         <TbPlus size={18} /> เพิ่มรายการ
                     </button>
@@ -64,7 +64,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
                             header: 'รหัสสินค้า / ชื่อสินค้า',
                             render: (item: ServiceReturnItem) => (
                                 <div>
-                                    <div className="text-orange-600 font-black text-sm">{item.code}</div>
+                                    <div className="text-primary-600 font-black text-sm">{item.code}</div>
                                     <div className="text-slate-400 text-xs font-semibold">{item.name}</div>
                                 </div>
                             ),
@@ -102,7 +102,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
                         },
                         {
                             header: 'รวมเงิน',
-                            render: (item: ServiceReturnItem) => <span className="font-black text-orange-600">฿{item.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                            render: (item: ServiceReturnItem) => <span className="font-black text-primary-600">฿{item.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
                             align: 'right'
                         },
                         {
@@ -125,7 +125,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
                 {/* Summary Section */}
                 <div className="mt-10 pt-10 border-t border-slate-100 flex justify-end">
                     <div className="w-full max-w-2xl bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 transition-opacity group-hover:opacity-20" />
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 transition-opacity group-hover:opacity-20" />
                         
                         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
                             <div className="flex justify-between items-center py-2 border-b border-white/5">
@@ -134,7 +134,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
                             </div>
                             <div className="flex justify-between items-center py-2 border-b border-white/5">
                                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ภาษีมูลค่าเพิ่ม</span>
-                                <span className="text-xl font-black text-orange-400">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                <span className="text-xl font-black text-primary-400">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                             </div>
                             <div className="flex justify-between items-center py-2 border-b border-white/5">
                                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ยอดรวมก่อนลด</span>

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FormSection } from '@/components/forms';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
 import SelectField from '@/components/forms/SelectField';
 import Button from '@/components/forms/Button';
-import SegmentedControl from '@/components/forms/SegmentedControl';
+
 import { VehicleDetailModal, SectionTitle } from '@/components';
 import { TbCheck, TbX, TbFileSearch, TbCar } from 'react-icons/tb';
 

@@ -126,8 +126,8 @@ export function useSalesBookingForm(
       { label: 'เลขใบจอง / วันที่', value: `${formData.booking_code || '-'} (${formData.booking_date || '-'})` },
       { label: 'รหัสสาขาที่รับจอง', value: String(formData.branch_id) },
       { label: 'ชื่อลูกค้า', value: `${formData.prefix || ''}${formData.first_name || ''} ${formData.last_name || ''}` },
-      { label: 'เบอร์โทร', value: formData.phone || '-' },
-      { label: 'ประเภทการขาย', value: formData.sale_type || '-' },
+      { label: 'เบอร์โทร', value: '-' },
+      { label: 'ประเภทการขาย', value: formData.payment_type || '-' },
       { label: 'เซลส์', value: formData.salesperson_code || '-' },
       { label: 'หมายเหตุ', value: formData.remark || '-', fullWidth: true }
     ];
@@ -141,7 +141,7 @@ export function useSalesBookingForm(
       ],
       data: [{ 
         model: formData.vehicle_model || '-', 
-        color: formData.vehicle_color || '-', 
+        color: formData.color || '-', 
         price: (formData.vehicle_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }) 
       }]
     };
@@ -155,8 +155,8 @@ export function useSalesBookingForm(
       ],
       data: formData.accessories.map(a => ({ 
         name: a.name || '-', 
-        qty: a.qty || 1, 
-        price: (a.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }) 
+        qty: a.quantity || 1, 
+        price: (a.unit_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }) 
       }))
     } : null;
 

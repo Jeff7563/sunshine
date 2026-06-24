@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatusBadge } from '@/components/data-display';
-import { PageTitle, BodyText } from '@/components/data-display/Typography';
-import { TbChecklist, TbPhoto, TbCheck, TbX, TbEdit, TbFileDescription, TbArrowLeft, TbCash, TbBuildingBank, TbRefresh, TbList, TbLayoutGrid, TbSearch } from 'react-icons/tb';
-import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
+import { BodyText } from '@/components/data-display/Typography';
+import { TbChecklist, TbPhoto, TbCheck, TbCash, TbBuildingBank, TbSearch } from 'react-icons/tb';
+import { BookingRefund, RefundStatus } from '../../sales-booking-refund/mocks/booking-refund.mock';
 import { SegmentedControl } from '@/components/forms';
 import { ApprovalDetailModal } from './ApprovalDetailModal';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
@@ -34,11 +34,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
   const { statusOptions } = useBookingRefundParameters();
   const [viewMode, setViewMode] = useState<'rows' | 'cards'>('rows');
 
-  const handleViewImages = (item: BookingRefund) => {
-    // In a real app, this would open a modal to view all evidence images.
-    // We'll just alert for now.
-    alert(`มีรูปแนบทั้งหมด: ${Object.keys(item.evidence_images || {}).length} รูป`);
-  };
+
 
   const handleApproveFromModal = (id: string, status: RefundStatus, remarks?: string) => {
     onApprove(id, status, remarks);
@@ -102,8 +98,8 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
         <div>
           <SegmentedControl
             options={[
-              { label: <div className="flex items-center gap-2"><TbList size={16} /> แถว</div>, value: 'rows' },
-              { label: <div className="flex items-center gap-2"><TbLayoutGrid size={16} /> การ์ด</div>, value: 'cards' }
+              { label: 'แถว', value: 'rows' },
+              { label: 'การ์ด', value: 'cards' }
             ]}
             value={viewMode}
             onChange={(val) => setViewMode(val as 'rows' | 'cards')}
@@ -201,9 +197,9 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                               key={key} 
                               onClick={() => setViewImageItem({ item, initialKey: key })}
                               className="w-12 h-12 rounded-lg border border-gray-200 overflow-hidden shrink-0 cursor-pointer hover:border-blue-400 hover:shadow-md transition-all group relative bg-gray-50 flex items-center justify-center"
-                              title={key}
+                              title={String(key)}
                             >
-                              <img src={url} alt={key} className="w-full h-full object-cover" />
+                              <img src={String(url)} alt={String(key)} className="w-full h-full object-cover" />
                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                 <TbPhoto className="text-white w-5 h-5" />
                               </div>

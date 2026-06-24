@@ -131,7 +131,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                                             <BodyText className="text-[10px] font-medium text-slate-300 uppercase tracking-tighter">ซื้อล่าสุด</BodyText>
                                             <BodyText className="text-xs font-medium text-slate-600">{customer.lastPurchase}</BodyText>
                                         </div>
-                                        <button type="button" className="bg-primary-600 text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-lg shadow-primary-100 opacity-0 group-hover:opacity-100 transition-all">เลือกข้อมูล</button>
+                                        <button type="button" className="bg-primary-600 text-primary-text px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-lg shadow-primary-100 opacity-0 group-hover:opacity-100 transition-all">เลือกข้อมูล</button>
                                     </div>
                                 </div>
                             </div>

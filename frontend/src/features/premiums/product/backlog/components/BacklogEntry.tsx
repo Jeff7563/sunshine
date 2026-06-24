@@ -272,7 +272,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                 headerActions={
                                     <button 
                                         onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
-                                        className="px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-100 flex items-center gap-2"
+                                        className="px-6 py-2.5 bg-primary-600 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-100 flex items-center gap-2"
                                     >
                                         <TbPlus size={18} /> เพิ่มรายการ
                                     </button>

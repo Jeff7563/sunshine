@@ -138,7 +138,7 @@ const InquiryInTransitPage = () => {
           <button
             onClick={handleSearchClick}
             disabled={loading}
-            className="flex items-center gap-2 bg-primary-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <FaMagnifyingGlass className="w-4 h-4" />
             สอบถาม
@@ -221,7 +221,7 @@ const InquiryInTransitPage = () => {
 
             <section className="rounded-2xl border border-primary-100 bg-primary-50/40 p-5">
               <SectionTitle as="h4" className="text-sm font-bold text-primary-700 mb-4 flex items-center gap-2">
-                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-primary-600 text-white text-xs">1</span>
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-primary-600 text-primary-text text-xs">1</span>
                 ข้อมูลเอกสารโอน
               </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

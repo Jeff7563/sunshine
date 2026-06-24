@@ -1,7 +1,7 @@
 import DatePicker from "@/components/forms/DatePicker";
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
-import { Button, FormSection } from '@/components';
-import { TbFolder, TbUser, TbCar } from 'react-icons/tb';
+import { FormSection } from '@/components';
+import { TbUser, TbCar } from 'react-icons/tb';
 import { inputCls } from '../../../../components/SalesUI';
 
 export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any) => {

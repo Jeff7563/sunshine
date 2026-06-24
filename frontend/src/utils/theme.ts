@@ -172,8 +172,26 @@ export const applyFavicon = (faviconUrl: string | null) => {
     link.rel = 'shortcut icon';
     document.head.appendChild(link);
   }
-  link.type = 'image/x-icon';
-  link.href = faviconUrl || '/branding/favicons/logo.ico';
+  
+  const finalUrl = faviconUrl || '/branding/favicons/logo.ico';
+  
+  // Set correct type based on data URI or extension, otherwise remove it
+  if (finalUrl.startsWith('data:image/png') || finalUrl.endsWith('.png')) {
+    link.type = 'image/png';
+  } else if (finalUrl.startsWith('data:image/jpeg') || finalUrl.endsWith('.jpg') || finalUrl.endsWith('.jpeg')) {
+    link.type = 'image/jpeg';
+  } else if (finalUrl.startsWith('data:image/svg') || finalUrl.endsWith('.svg')) {
+    link.type = 'image/svg+xml';
+  } else {
+    link.type = 'image/x-icon';
+  }
+
+  // Force browser to refresh favicon by appending a timestamp if it's not a data URL
+  if (!finalUrl.startsWith('data:')) {
+      link.href = `${finalUrl}?v=${new Date().getTime()}`;
+  } else {
+      link.href = finalUrl;
+  }
 };
 
 /**
@@ -183,4 +201,55 @@ export const applyBrowserTitle = (title: string | null) => {
   if (title) {
     document.title = title;
   }
+};
+export const getSafeStorageItem = (key: string): string | null => {
+  const item = localStorage.getItem(key);
+  if (!item || item === 'null' || item === 'undefined' || item.trim() === '') return null;
+  
+  // Fix for nested routes: if the logo/favicon is a relative path (e.g. 'branding/logo.png')
+  // prepending '/' ensures the browser resolves it from the root instead of the current path.
+  if (key === 'logoUrl' || key === 'faviconUrl' || key === 'loginImage') {
+    if (
+      !item.startsWith('http://') && 
+      !item.startsWith('https://') && 
+      !item.startsWith('data:') && 
+      !item.startsWith('blob:') && 
+      !item.startsWith('/')
+    ) {
+      return '/' + item;
+    }
+  }
+  
+  return item;
+};
+
+/**
+ * Pads an image to a 1:1 square ratio with a transparent background.
+ * Prevents browsers from squeezing non-square favicons.
+ */
+export const padImageToSquare = (dataUrl: string): Promise<string> => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const size = Math.max(img.width, img.height);
+      // If it's already a square (or very close to it), just return the original
+      if (Math.abs(img.width - img.height) <= 1) {
+        resolve(dataUrl);
+        return;
+      }
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(dataUrl);
+      
+      const x = (size - img.width) / 2;
+      const y = (size - img.height) / 2;
+      ctx.drawImage(img, x, y);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 };

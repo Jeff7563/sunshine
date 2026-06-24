@@ -71,7 +71,7 @@ export const PriceUpdateEntry: React.FC<PriceUpdateEntryProps> = ({
                         </div>
                     </div>
                     <div className="pt-4">
-                        <div className="bg-primary-500 text-white rounded-xl p-4 text-center shadow-lg shadow-primary-900/20">
+                        <div className="bg-primary-500 text-primary-text rounded-xl p-4 text-center shadow-lg shadow-primary-900/20">
                             <span className="text-[9px] font-black uppercase tracking-widest opacity-80">Pricing Protocol</span>
                             <div className="text-xs font-bold mt-1 uppercase">Standard V4 Active</div>
                         </div>
@@ -157,7 +157,7 @@ export const PriceUpdateEntry: React.FC<PriceUpdateEntryProps> = ({
                             <div className="flex justify-end pt-4">
                                 <button 
                                     onClick={() => setCurrentStep('items')}
-                                    className="flex items-center gap-2 px-8 py-4 bg-primary-600 text-white rounded-2xl font-bold hover:bg-primary-700 transition-all shadow-lg active:scale-95 group"
+                                    className="flex items-center gap-2 px-8 py-4 bg-primary-600 text-primary-text rounded-2xl font-bold hover:bg-primary-700 transition-all shadow-lg active:scale-95 group"
                                 >
                                     ถัดไป: จัดการรายการสินค้า
                                     <TbArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
@@ -242,7 +242,7 @@ export const PriceUpdateEntry: React.FC<PriceUpdateEntryProps> = ({
                                         </div>
                                         <span className="text-[10px] font-bold text-white uppercase tracking-widest">Auto-Calculation Mode</span>
                                     </div>
-                                    <button className="flex items-center justify-center w-full md:w-auto gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-900/20 group">
+                                    <button className="flex items-center justify-center w-full md:w-auto gap-2 px-6 py-2.5 bg-primary-600 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-900/20 group">
                                         <TbPlus size={18} className="group-hover:rotate-90 transition-transform" /> เพิ่มรายการ (F2)
                                     </button>
                                 </div>

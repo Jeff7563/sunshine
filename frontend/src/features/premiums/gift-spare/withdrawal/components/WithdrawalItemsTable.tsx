@@ -57,7 +57,7 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                             </button>
                             <button
                                 onClick={() => setShowAddItem(false)}
-                                className="h-12 px-6 bg-primary-500 text-white rounded-2xl text-sm font-black hover:bg-black shadow-lg shadow-primary-200 transition-all flex-1 flex items-center justify-center gap-2"
+                                className="h-12 px-6 bg-primary-500 text-primary-text rounded-2xl text-sm font-black hover:bg-black shadow-lg shadow-primary-200 transition-all flex-1 flex items-center justify-center gap-2"
                             >
                                 <TbCheck size={18} /> บันทึก
                             </button>

@@ -76,7 +76,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
           </button>
           <button
             onClick={handleExportExcel}
-            className="px-6 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold hover:bg-primary-700 flex items-center gap-2 shadow-lg shadow-primary-100 transition-all "
+            className="px-6 py-2 bg-primary-600 text-primary-text rounded-xl text-sm font-semibold hover:bg-primary-700 flex items-center gap-2 shadow-lg shadow-primary-100 transition-all "
           >
             <TbDownload size={18} /> ส่งออก Excel
           </button>

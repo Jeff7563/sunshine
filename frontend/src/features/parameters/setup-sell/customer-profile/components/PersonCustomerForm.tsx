@@ -368,7 +368,7 @@ const PersonCustomerForm = ({
               type="button"
               onClick={onNext}
               disabled={disabled || !canProceed}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-primary-200 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-primary-text transition-all hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-primary-200 active:scale-95"
               title="ไปยังหน้าที่อยู่ลูกค้า"
             >
               <span>ถัดไป</span>

@@ -117,7 +117,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
             {title}
           </span>
           {badge && (
-            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-primary-600 text-white rounded leading-none">
+            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-primary-600 text-primary-text rounded leading-none">
               {badge}
             </span>
           )}

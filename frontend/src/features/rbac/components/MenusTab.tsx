@@ -4,7 +4,7 @@ import { rbacAPI } from '@/regionAPI/rbac/api';
 import { Alert } from '@/utils/sweetalert';
 import { toast } from 'sonner';
 import * as LucideIcons from 'lucide-react';
-import { Search, Save, X, Edit, Trash2, Box, Shield, ChevronDown, ToggleLeft, ToggleRight, Users } from 'lucide-react';
+import { Search, Save, X, Edit, Trash2, Box, Shield, ToggleLeft, ToggleRight, Users } from 'lucide-react';
 import type { RbacModule } from '@/regionAPI/rbac/types';
 
 export default function MenusTab() {

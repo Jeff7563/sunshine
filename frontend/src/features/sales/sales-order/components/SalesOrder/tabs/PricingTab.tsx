@@ -5,7 +5,7 @@ import GlobalLookupField from '@/components/forms/LookupField';
 import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 import { TbInfoCircle } from 'react-icons/tb';
-import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
+
 
 export const PricingTab = ({
   formData, setField, activeBranches: _activeBranches, setModal, hasCustomer: _hasCustomer,

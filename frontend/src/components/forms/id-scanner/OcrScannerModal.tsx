@@ -16,10 +16,11 @@ const getTesseract = async () => {
 interface OcrScannerModalProps {
     isOpen: boolean;
     onClose: () => void;
-    imageSrc: string;
-    fileSizeKb: number;
-    imageWidth: number;
-    imageHeight: number;
+    onConfirm?: (data: any) => void;
+    imageSrc?: string;
+    fileSizeKb?: number;
+    imageWidth?: number;
+    imageHeight?: number;
 }
 
 type ScanStatus = 'idle' | 'scanning' | 'done' | 'error';
@@ -106,6 +107,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
     // ── Main OCR Runner ──
     const runOcr = async () => {
+        if (!imageSrc) return;
         const scanId = ++scanIdRef.current;
         setStatus('scanning');
         setProgress(0);
@@ -117,7 +119,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
         setSteps(SCAN_STEPS.map(s => ({ step: s, state: 'pending' })));
 
         try {
-            const ocrOptimizedImage = await preprocessForOCR(imageSrc);
+            const ocrOptimizedImage = await preprocessForOCR(imageSrc || '');
             if (scanId !== scanIdRef.current) return;
             setStatusText('กำลังสแกนข้อความ...');
 
@@ -826,7 +828,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
                 {/* Left: Image / Canvas */}
                 <OcrImageViewer
-                    imageSrc={imageSrc}
+                    imageSrc={imageSrc || ''}
                     status={status}
                     ocrWords={ocrWords}
                     ocrStepBoxes={ocrStepBoxes}
@@ -842,9 +844,9 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     progress={progress}
                     steps={steps}
                     rawText={rawText}
-                    fileSizeKb={fileSizeKb}
-                    imageWidth={imageWidth}
-                    imageHeight={imageHeight}
+                    fileSizeKb={fileSizeKb || 0}
+                    imageWidth={imageWidth || 0}
+                    imageHeight={imageHeight || 0}
                     onRunOcr={runOcr}
                     onActionClick={handleActionClick}
                 />

@@ -1,16 +1,10 @@
-import React from 'react';
 import { FormField as Field, SectionTitle } from '@/components';
-import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
-import { LookupField } from '../../../../../stock/components';
+import { inputCls } from '../../../../components/SalesUI';
 import { FaTrash, FaPlus } from 'react-icons/fa6';
-import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
+import { TbGift } from 'react-icons/tb';
 
 export const AccessoriesTab = ({
-  formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-  updatePaymentItem, paymentItems,
-  guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-  modals, setModal, emptyAccessory
+  formData, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal
 }: any) => {
   return (
     <>

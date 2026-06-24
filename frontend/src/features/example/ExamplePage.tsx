@@ -14,7 +14,7 @@ export default function ExamplePage() {
             นี่คือหน้า Template เปล่าๆ ที่สร้างขึ้นมาเป็นตัวอย่างให้ดูว่าเริ่มต้นยังไงครับ
           </p>
         </div>
-        <button className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all flex items-center gap-2">
+        <button className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-primary-text rounded-lg text-sm font-bold shadow-sm transition-all flex items-center gap-2">
           ปุ่มทดสอบ
         </button>
       </div>
@@ -36,7 +36,7 @@ export default function ExamplePage() {
           <p className="text-sm text-slate-600 leading-relaxed">
             คุณสามารถเขียนโค้ด React (TSX) เพิ่มเติมที่นี่ ดึงข้อมูลจาก API ฝั่ง Backend มาแสดงผลได้ตามต้องการเลยครับ
           </p>
-          <div className="p-4 bg-orange-50 rounded-lg text-orange-800 text-xs leading-relaxed border border-orange-100">
+          <div className="p-4 bg-primary-50 rounded-lg text-primary-800 text-xs leading-relaxed border border-primary-100">
             <strong>คำแนะนำ:</strong> ลองเอาไฟล์หน้านี้ไปแก้ไขต่อที่ <code>src/features/example/ExamplePage.tsx</code> ดูนะครับ
           </div>
         </div>
