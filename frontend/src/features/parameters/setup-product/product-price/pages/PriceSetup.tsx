@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from "react";
 import { FaMoneyBillWave } from "react-icons/fa6";
-import { TbUpload, TbAlertTriangle, TbDownload } from "react-icons/tb";
+import { TbUpload, TbDownload } from "react-icons/tb";
 import * as XLSX from "xlsx";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
@@ -557,20 +557,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
             <TbDownload className="h-4 w-4" />
             Excel Template (Preview)
           </button>
-          {importPreview.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowImportPreview(true)}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                hasImportErrors
-                  ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                  : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <TbAlertTriangle className="h-4 w-4" />
-              ดูตัวอย่างนำเข้า
-            </button>
-          )}
+
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
