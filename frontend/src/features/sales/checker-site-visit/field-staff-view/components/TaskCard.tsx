@@ -75,7 +75,7 @@ export function TaskCard({ task, onStart }: TaskCardProps) {
       </div>
 
       <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
-        <BodyText as="span" className="text-xs text-gray-500 truncate">{task.productType}</BodyText>
+        <BodyText as="span" className="text-xs text-gray-500 truncate">{task.saleType}</BodyText>
         <div className="flex items-center gap-1.5">
           <button
             type="button"

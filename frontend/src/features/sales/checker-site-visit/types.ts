@@ -24,7 +24,7 @@ export interface ProductSalesRequest {
   lat?: number;                // ละติจูดเริ่มต้น
   lng?: number;                // ลองจิจูดเริ่มต้น
   phone: string;
-  productType: string;
+  saleType: string;
   DownPayment: number;
   branch: string;
   status: CaseStatus;
@@ -33,6 +33,7 @@ export interface ProductSalesRequest {
   assignedToName?: string;
   assignedDate?: string;
   remark?: string;
+  financeCompany?: string;     // บริษัทไฟแนนซ์
 }
 
 // ── Site Visit Task (งานลงพื้นที่) ────────────────────────────────────────────

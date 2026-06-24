@@ -188,12 +188,22 @@ export default function PendingReviewPage() {
       ),
     },
     {
-      header: "ประเภท",
-      key: "productType",
+      header: "ประเภทการขาย",
+      key: "saleType",
       width: "12%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">
-          {item.productType}
+          {item.saleType}
+        </BodyText>
+      ),
+    },
+    {
+      header: "บริษัทไฟแนนซ์",
+      key: "financeCompany",
+      width: "12%",
+      render: (item: ProductSalesRequest) => (
+        <BodyText as="span" className="text-xs text-gray-600 leading-snug">
+          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์" ? (item.financeCompany || "-") : "-"}
         </BodyText>
       ),
     },

@@ -191,12 +191,23 @@ export default function RiskAssignmentPage() {
 
               <div className="pt-2 border-t border-gray-100">
                 <BodyText as="p" className="text-xs uppercase tracking-widest text-gray-400 mb-1">
-                  ประเภทผลิตภัณฑ์
+                  ประเภทการขาย
                 </BodyText>
                 <BodyText as="p" className="text-sm font-medium text-gray-700">
-                  {request.productType}
+                  {request.saleType}
                 </BodyText>
               </div>
+
+              {(request.saleType === "ขายสินเชื่อ" || request.saleType === "ไฟแนนซ์") && (
+                <div className="pt-2 border-t border-gray-100">
+                  <BodyText as="p" className="text-xs uppercase tracking-widest text-gray-400 mb-1">
+                    บริษัทไฟแนนซ์
+                  </BodyText>
+                  <BodyText as="p" className="text-sm font-medium text-gray-700">
+                    {request.financeCompany || "-"}
+                  </BodyText>
+                </div>
+              )}
             </div>
           </div>
         </div>
