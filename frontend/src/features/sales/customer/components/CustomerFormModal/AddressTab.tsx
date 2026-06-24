@@ -1,4 +1,3 @@
-import React from 'react';
 import { TbHome } from 'react-icons/tb';
 import type { CustomerFormData } from '../../type';
 import { LookupField } from '../../../../stock/components';
@@ -16,7 +15,7 @@ interface AddressTabProps {
 }
 
 
-export const AddressTab = ({ formData, set, imageInputRef, handleImageUpload, modals, setModal }: AddressTabProps) => {
+export const AddressTab = ({ formData, set, setModal }: AddressTabProps) => {
   return (
     <>
             

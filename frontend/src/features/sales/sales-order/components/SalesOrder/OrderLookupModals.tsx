@@ -196,7 +196,7 @@ export const OrderLookupModals = ({
 
       {/* Basic mock for CashPayment Modal used in PaymentTab */}
       <LookupModal
-        isOpen={cashPaymentOpen}
+        open={cashPaymentOpen}
         onClose={() => setCashPaymentOpen(false)}
         title="เลือกประเภทชำระเงิน"
         data={[{ type: 'เงินสด' }, { type: 'เงินโอน' }, { type: 'เช็ค' }]}

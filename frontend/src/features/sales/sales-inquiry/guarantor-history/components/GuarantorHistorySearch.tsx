@@ -19,7 +19,7 @@ interface GuarantorHistorySearchProps {
   onClear?: () => void;
 }
 
-const mockLookupColumns = [
+const mocks = [
   { key: 'guarantorCode', label: 'รหัสผู้ค้ำประกัน', width: '150px' },
   { key: 'guarantorName', label: 'ชื่อ-นามสกุล' },
   { key: 'idCard', label: 'เลขประจำตัว' },
@@ -43,13 +43,13 @@ export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ 
       <LookupModal
         open={isLookupOpen}
         title="ค้นหาข้อมูลผู้ค้ำประกัน"
-        columns={mockLookupColumns}
+        columns={mocks}
         data={mockLookupData}
         onClose={() => setIsLookupOpen(false)}
         onSelect={(row) => {
           setGuarantorCode(row.guarantorCode);
         }}
-        displayKey="guarantorCode"
+        
       />
 
       <Card className="mb-6 shadow-sm shadow-primary-100/50">

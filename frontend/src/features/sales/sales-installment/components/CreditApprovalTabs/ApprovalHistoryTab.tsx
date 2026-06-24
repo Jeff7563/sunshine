@@ -1,5 +1,4 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 
 export const ApprovalHistoryTab = () => {

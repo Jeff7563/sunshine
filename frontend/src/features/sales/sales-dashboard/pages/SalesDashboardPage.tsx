@@ -1,4 +1,4 @@
-import { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
+import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { TbDashboard, TbRefresh } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { DashboardMainTable } from '@/components/data-display';
@@ -30,7 +30,7 @@ const SalesDashboardPage = () => {
     resetDeps: [cases],
   });
 
-  const handleEdit = (item: SalesDashboardCase) => {
+  const handleEdit = (_item: SalesDashboardCase) => {
     navigate('/sales/order');
   };
 

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { TbUser, TbX, TbReceipt } from 'react-icons/tb';
+import { useState } from 'react';
+import { TbUser, TbReceipt } from 'react-icons/tb';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
@@ -8,7 +8,7 @@ import { FormSection } from '@/components/forms';
 import { CustomerDetailModal } from '@/components';
 
 
-export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: any) => {
+export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
   const [isCustomerDetailOpen, setIsCustomerDetailOpen] = useState(false);
 
   return (

@@ -1,16 +1,10 @@
-import React from 'react';
 import { FormField as Field, SectionTitle } from '@/components';
-import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
+import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
-import { FaTrash, FaPlus } from 'react-icons/fa6';
-import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
+import { TbFile } from 'react-icons/tb';
 
 export const VehicleTab = ({
-  formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-  updatePaymentItem, paymentItems,
-  guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-  modals, setModal, emptyAccessory
+  formData, set, accessoryTotal
 }: any) => {
   return (
     <>

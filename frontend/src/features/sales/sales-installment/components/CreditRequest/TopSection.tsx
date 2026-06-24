@@ -1,6 +1,6 @@
 import { FormField as Field, InputField, LookupField, } from "@/components/forms";
 import DatePicker from "@/components/forms/DatePicker";
-import { Button, SectionTitle } from '@/components';
+import { Button } from '@/components';
 import { TbIdBadge } from "react-icons/tb";
 
 export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, isFinance }: any) => {
@@ -18,11 +18,7 @@ export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, 
     { value: "A", label: "A = ทำสัญญาแล้ว" },
   ];
 
-  const requestTypeOptions = [
-    { value: "cash", label: "สด" },
-    { value: "finance", label: "ไฟแนนซ์" },
-    { value: "credit", label: "ขายเชื่อ" },
-  ];
+
 
   const inputCls =
     "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white";

@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 
 import { FormField as Field, InputField, LookupField, ThailandAddressSelector } from '@/components/forms';
 
-export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+export const AddressTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (

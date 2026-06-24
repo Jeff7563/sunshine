@@ -1,5 +1,4 @@
 import DatePicker from "@/components/forms/DatePicker";
-import React from 'react';
 import { TbAddressBook, TbCalendar, TbShoppingCart } from 'react-icons/tb';
 import type { CustomerFormData } from '../../type';
 import { LookupField } from '../../../../stock/components';
@@ -17,7 +16,7 @@ interface CrmTabProps {
 }
 
 
-export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals, setModal }: CrmTabProps) => {
+export const CrmTab = ({ formData, set, setModal }: CrmTabProps) => {
   return (
     <>
             
@@ -68,10 +67,10 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     </Field>
 
                     <Field htmlFor="cust_field_54" label="จำนวนบุตร">
-                      <DatePicker id="cust_field_54"
+                      <input id="cust_field_54"
                         type="text"
-                        value={formData.number_of_children || 0}
-                        onChange={(val) => set({ number_of_children: Number(String(val).replace(/[^0-9.]/g, '')) || 0 })}
+                        value={formData.number_of_children || ''}
+                        onChange={(e) => set({ number_of_children: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })}
                         
                         placeholder="0"
                         min={0}
@@ -175,9 +174,9 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                       />
                     </Field>
                     <Field htmlFor="cust_field_64" label="วันเกิดบุตรคนที่ 1">
-                      <DatePicker id="cust_field_64"
+                      <DatePicker 
                         
-                        value={formData.child1_birth_date}
+                        value={formData.child1_birth_date || ''}
                         onChange={(val) => set({ child1_birth_date: val })}
                         
                         placeholder="วันเกิดบุตรคนที่ 1"
@@ -186,7 +185,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     <Field label="วันเกิดบุตรคนที่ 2">
                       <DatePicker
                         
-                        value={formData.child2_birth_date}
+                        value={formData.child2_birth_date || ''}
                         onChange={(val) => set({ child2_birth_date: val })}
                         
                         placeholder="วันเกิดบุตรคนที่ 2"
@@ -195,7 +194,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     <Field label="วันเกิดบุตรคนที่ 3">
                       <DatePicker
                         
-                        value={formData.child3_birth_date}
+                        value={formData.child3_birth_date || ''}
                         onChange={(val) => set({ child3_birth_date: val })}
                         
                         placeholder="วันเกิดบุตรคนที่ 3"
@@ -204,7 +203,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     <Field label="วันเกิดบุตรคนที่ 4">
                       <DatePicker
                         
-                        value={formData.child4_birth_date}
+                        value={formData.child4_birth_date || ''}
                         onChange={(val) => set({ child4_birth_date: val })}
                         
                         placeholder="วันเกิดบุตรคนที่ 4"
@@ -229,10 +228,10 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                       />
                     </Field>
                     <Field label="ชื่อคู่สมรส">
-                      <DatePicker
+                      <input
                         type="text"
-                        value={formData.spouse_name}
-                        onChange={(val) => set({ spouse_name: val })}
+                        value={formData.spouse_name || ''}
+                        onChange={(e) => set({ spouse_name: e.target.value })}
                         
                         placeholder="ชื่อคู่สมรส"
                       />
@@ -326,7 +325,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     <Field label="วันที่ซื้อ">
                       <DatePicker
                         
-                        value={formData.interested_car_purchase_date}
+                        value={formData.interested_car_purchase_date || ''}
                         onChange={(val) => set({ interested_car_purchase_date: val })}
                         
                         placeholder="วันที่คาดว่าจะซื้อ"

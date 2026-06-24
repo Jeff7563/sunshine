@@ -73,9 +73,9 @@ export interface DateFilterConfig {
 // ─── Props ────────────────────────────────────────────────────────────────────
 export interface DashboardMainTableProps<T> {
   // Header
-  title: string;
+  title?: string;
   subtitle?: string;
-  icon: IconType;
+  icon?: IconType;
   headerActions?: React.ReactNode;
   preSearchActions?: React.ReactNode;
 
@@ -301,17 +301,21 @@ function DashboardMainTable<T extends { id?: number | string }>({
       `}>
         {/* Left: Icon + Title */}
         <div className="flex items-center gap-3">
-          <div className={`p-2.5 rounded-lg shrink-0
-            ${isWhiteHeader ? 'bg-primary-50 text-primary-500' : 'bg-white/10 text-primary-400'}
-          `}>
-            <Icon size={22} />
-          </div>
-          <div>
-            <SectionTitle as="h3" className={`text-base font-semibold leading-tight
-              ${isWhiteHeader ? 'text-gray-900' : 'text-white'}
+          {Icon && (
+            <div className={`p-2.5 rounded-lg shrink-0
+              ${isWhiteHeader ? 'bg-primary-50 text-primary-500' : 'bg-white/10 text-primary-400'}
             `}>
-              {title}
-            </SectionTitle>
+              <Icon size={22} />
+            </div>
+          )}
+          <div>
+            {title && (
+              <SectionTitle as="h3" className={`text-base font-semibold leading-tight
+                ${isWhiteHeader ? 'text-gray-900' : 'text-white'}
+              `}>
+                {title}
+              </SectionTitle>
+            )}
             {subtitle && (
               <BodyText className="text-xs font-normal text-gray-400 mt-0.5 tracking-wide">
                 {subtitle}

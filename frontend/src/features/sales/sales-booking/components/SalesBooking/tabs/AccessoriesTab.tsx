@@ -6,7 +6,7 @@ import InputField from '@/components/forms/InputField';
 import { FormSection } from '@/components/forms';
 
 export const AccessoriesTab = ({
-  formData, set, addAccessory, removeAccessory, setModal,
+  formData, set, removeAccessory, setModal,
   giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
 }: any) => {
   const accessories = formData.accessories || [];

@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { TbFolder, TbSearch, TbX, TbFileText, TbCalendarMonth, TbCalendar, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
+import { useState, useRef, useEffect } from 'react';
+import { TbFolder, TbSearch, TbX, TbFileText, TbCalendarMonth, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 
@@ -216,9 +216,9 @@ export function ContractPickerModal({
     if (!open) return null;
 
     const filtered = MOCK_CONTRACTS.filter(
-        (c) =>
-            c.code.toLowerCase().includes(search.toLowerCase()) ||
-            c.name.toLowerCase().includes(search.toLowerCase()),
+        (c: any) =>
+            c.contractNo.toLowerCase().includes(search.toLowerCase()) ||
+            c.customerName.toLowerCase().includes(search.toLowerCase()),
     );
 
     return (
@@ -264,9 +264,9 @@ export function ContractPickerModal({
                 <div className="px-4 pb-6 space-y-1 max-h-72 overflow-y-auto">
                     {filtered.map((c) => (
                         <button
-                            key={c.code}
+                            key={c.contractNo}
                             onClick={() => {
-                                onSelect(c.code);
+                                onSelect(c.contractNo);
                                 onClose();
                             }}
                             className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/10 transition-colors group"
@@ -276,9 +276,9 @@ export function ContractPickerModal({
                             </span>
                             <div>
                                 <p className="text-sm font-semibold text-white group-hover:text-primary-400 transition-colors">
-                                    {c.name}
+                                    {c.customerName}
                                 </p>
-                                <p className="text-xs text-gray-400">รหัส: {c.code}</p>
+                                <p className="text-xs text-gray-400">เลขที่สัญญา: {c.contractNo}</p>
                             </div>
                         </button>
                     ))}

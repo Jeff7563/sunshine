@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
-import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip, TbPlus, TbX } from 'react-icons/tb';
+import { TbPlus, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, StepFormLayout } from '@/components';
-import { Button } from '@/components';
 import { TopSection } from './TopSection';
 import { OccupationTab } from './tabs/OccupationTab';
 import { AddressTab } from './tabs/AddressTab';

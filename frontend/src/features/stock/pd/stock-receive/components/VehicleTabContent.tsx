@@ -35,11 +35,10 @@ const VehicleTabContent = ({
   vehicleForm, setVehicleForm, vehicleList, editingVehicleId,
   brands, models, colors, storages,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal, onOpenInvoiceIssuerModal,
-  onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
+  onAddVehicle,  onCancelEditVehicle,
   onChassisBlur, chassisStatus,
   onEngineBlur, engineStatus,
-  isReadOnly = false,
-  activeTab
+  isReadOnly = false
 }: Props) => {
   return (
     <div className="bg-transparent flex flex-col gap-2">
@@ -61,8 +60,6 @@ const VehicleTabContent = ({
           chassisStatus={chassisStatus}
           onEngineBlur={onEngineBlur}
           engineStatus={engineStatus}
-          onOpenVehicleList={() => setIsListModalOpen(true)}
-          vehicleListCount={vehicleList.length}
         />
       )}
 

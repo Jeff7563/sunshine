@@ -1,4 +1,3 @@
-import React from 'react';
 import { Button, SectionTitle } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbTool } from 'react-icons/tb';

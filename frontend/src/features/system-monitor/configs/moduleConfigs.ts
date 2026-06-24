@@ -1,5 +1,5 @@
 import { IconType } from 'react-icons';
-import { FaBoxOpen, FaShoppingCart, FaGift, FaCog, FaSearch, FaTools, FaShieldAlt, FaUserTie, FaBuilding, FaCar, FaUniversity, FaFileAlt, FaShoppingBag, FaUserShield, FaIdCard, FaFileInvoiceDollar } from 'react-icons/fa';
+import { FaBoxOpen, FaShoppingCart, FaGift, FaCog, FaSearch, FaTools, FaShieldAlt, FaUserTie, FaBuilding, FaUniversity, FaFileAlt, FaShoppingBag, FaUserShield, FaIdCard, FaFileInvoiceDollar } from 'react-icons/fa';
 
 /**
  * Interface สำหรับ Endpoint แต่ละตัวในระบบ

@@ -1,5 +1,4 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
 import { TbMapPin } from 'react-icons/tb';

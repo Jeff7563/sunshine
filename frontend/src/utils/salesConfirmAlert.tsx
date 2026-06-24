@@ -141,7 +141,7 @@ export const showSalesConfirmAlert = async ({
     </div>
   );
 
-  return new Promise((resolve) => {
+  return new Promise<import('sweetalert2').SweetAlertResult>((resolve) => {
     Swal.fire({
       title,
       html: container,

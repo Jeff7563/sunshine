@@ -1,17 +1,11 @@
 import DatePicker from "@/components/forms/DatePicker";
-import React from 'react';
 import { FormField as Field, SectionTitle } from '@/components';
-import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
+import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
-import { FaTrash, FaPlus } from 'react-icons/fa6';
-import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
+import { TbCar } from 'react-icons/tb';
 
 export const ConditionsTab = ({
-  formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-  updatePaymentItem, paymentItems,
-  guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-  modals, setModal, emptyAccessory
+  formData, set, grandTotal, setModal
 }: any) => {
   return (
     <>
@@ -24,7 +18,7 @@ export const ConditionsTab = ({
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
             <Field label="ราคาขายมาตรฐาน">
-              <DatePicker type="text" value={formData.vehicle_price} min={0} onChange={(val) => set({ vehicle_price: Number(String(val).replace(/[^0-9.]/g, '')) })}  />
+              <input type="text" value={formData.vehicle_price} min={0} onChange={(e) => set({ vehicle_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
             </Field>
             <Field label="จำนวนงวดที่ผ่อน">
               <input type="text" value={formData.lease_term_months} min={0} onChange={(e) => set({ lease_term_months: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />

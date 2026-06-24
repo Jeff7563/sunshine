@@ -1,4 +1,3 @@
-import React from 'react';
 import { TbX, TbFileInvoice, TbCar } from 'react-icons/tb';
 
 interface ContractDetailsModalProps {

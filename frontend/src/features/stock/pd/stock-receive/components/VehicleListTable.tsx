@@ -251,8 +251,8 @@ const VehicleListTable = ({
       </div>
 
       <DashboardMainTable
-        title={isModal ? undefined : `รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
-        icon={isModal ? undefined : FaCar}
+        title={isModal ? '' : `รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
+        icon={isModal ? (undefined as any) : FaCar}
         isWhiteHeader={true}
         columns={columns}
         data={currentItems}

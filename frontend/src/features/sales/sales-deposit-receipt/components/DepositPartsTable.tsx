@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import React, { useState } from 'react';
+import React, {} from 'react';
 import { TbTrash, TbPlus } from 'react-icons/tb';
 import { DepositPart } from '../mocks/deposit-receipt.mock';
 

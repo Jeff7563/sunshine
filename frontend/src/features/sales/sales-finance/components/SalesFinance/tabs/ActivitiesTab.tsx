@@ -1,13 +1,10 @@
-import React from 'react';
+
 import { FormSection } from '@/components';
-import { FormField as Field, SelectField, InputField } from '@/components/forms';
+import { FormField as Field, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
-import { Button } from '@/components';
-import { FaPlus, FaTrash } from 'react-icons/fa6';
-import { inputCls } from '../../../../components/SalesUI';
 
 export const ActivitiesTab = ({
-	formData, setField, setModalOpen, newAcc, setNewAcc, addAccessory, removeAccessory
+	formData, setField, setModalOpen
 }: any) => {
 	return (
 		<>

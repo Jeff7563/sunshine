@@ -1,5 +1,4 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { TbPaperclip } from 'react-icons/tb';
 
 import { SmartImageUploader } from '@/components/forms/id-scanner';

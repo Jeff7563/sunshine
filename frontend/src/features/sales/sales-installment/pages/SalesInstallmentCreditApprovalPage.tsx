@@ -27,7 +27,7 @@ export default function SalesInstallmentCreditApprovalPage() {
     onClick: () => setActiveTab(t.id as any)
   }));
 
-  const CurrentIcon = CREDIT_APPROVAL_TABS.find(t => t.id === activeTab)?.icon || TbClipboardCheck;
+  const CurrentIcon = (CREDIT_APPROVAL_TABS.find(t => t.id === activeTab) as any)?.icon || TbClipboardCheck;
 
   return (
     <StepFormLayout
@@ -42,7 +42,7 @@ export default function SalesInstallmentCreditApprovalPage() {
           newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           saveLabel="บันทึกผลการอนุมัติ"
-          docNo={formData.requestDocNo || '--'}
+          docNo={formData.creditRequestNo || '--'}
           docLabel="เลขที่คำขอ"
           recorderName={formData.customerName || '-'}
           recordDate={formData.requestDate || '-'}
@@ -65,7 +65,7 @@ export default function SalesInstallmentCreditApprovalPage() {
             <h2 className="text-lg font-bold">{CREDIT_APPROVAL_TABS.find(t => t.id === activeTab)?.label}</h2>
           </div>
           <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {editingId ? `Edit / ${formData.requestDocNo}` : 'New Record'}
+            {editingId ? `Edit / ${formData.creditRequestNo}` : 'New Record'}
           </span>
         </div>
 
