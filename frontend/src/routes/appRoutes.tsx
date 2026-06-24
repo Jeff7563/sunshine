@@ -247,26 +247,15 @@ const AppRoutes = () => {
         element={<StockDesignStandardV4 />}
       />
 
-      <Route
-        path="/system-monitor"
-        element={<SystemStatusPage />}
-      />
-      <Route
-        path="/system-status"
-        element={<SystemStatusPage />}
-      />
-      <Route
-        path="/system-status/modules"
-        element={<ModuleHealthPage />}
-      />
-      <Route
-        path="/system-status/audit-logs"
-        element={<AuditLogsPage />}
-      />
-
       {/* Protected Routes - require login */}
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
+
+        {/* System Monitor & Audit Logs */}
+        <Route path="system-monitor" element={<SystemStatusPage />} />
+        <Route path="system-status" element={<SystemStatusPage />} />
+        <Route path="system-status/modules" element={<ModuleHealthPage />} />
+        <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
         {/* Dashboard */}
         <Route
@@ -503,6 +492,8 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
           <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
           <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
+
+          {/* CRM */}
 
           <Route path="sales-report/sale-account/agent" element={<AuditAgentReport />} />
           <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />

@@ -98,14 +98,15 @@ export const auditLogger = {
     module_name: string,
     ref_no: string,
     reason?: string,
-    changes?: AuditFieldChange[]
+    changes?: AuditFieldChange[],
+    performed_by?: string
   ) => {
     createAuditEntry({
       action_type: action_type as any,
       module_name,
       ref_no,
       reason: reason || '',
-      performed_by: 'System User', // Or get from auth context
+      performed_by: performed_by || 'System User',
       changes: changes || [],
       doc_no: ref_no,
     });

@@ -149,7 +149,7 @@ const CollateralsPage = () => {
               action_type: 'UPDATE',
               module_name: 'SETUP_COLLATERAL',
               ref_no: formData.code,
-              performed_by: account?.acc_user || 'System User',
+              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
               changes,
             });
           }
@@ -160,7 +160,7 @@ const CollateralsPage = () => {
           action_type: 'CREATE',
           module_name: 'SETUP_COLLATERAL',
           ref_no: formData.code,
-          performed_by: account?.acc_user || 'System User',
+          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
           changes: trackChanges({}, formData, ['code', 'name', 'score', 'is_active', 'remark']),
         });
       }

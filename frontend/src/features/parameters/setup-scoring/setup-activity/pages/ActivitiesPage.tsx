@@ -15,7 +15,7 @@ import type { SlActivityRecord, SlActivityUpsertPayload } from "@/regionAPI/sl/s
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger, trackChanges } from "@/features/parameters/shared/utils/auditLogger";
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface ActivityFormData {
@@ -186,11 +186,11 @@ const ActivitiesPage = () => {
           if (oldData.score !== payload.score) changes.push({ field_name: 'score', field_label: 'คะแนน', old_value: String(oldData.score), new_value: String(payload.score) });
           if (oldData.remark !== payload.remark) changes.push({ field_name: 'remark', field_label: 'หมายเหตุ', old_value: oldData.remark || '', new_value: payload.remark || '' });
           if (oldData.is_active !== payload.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(payload.is_active) });
-          await auditLogger.logAction('UPDATE', 'SETUP_ACTIVITY', payload.code, 'แก้ไขข้อมูลกิจกรรม', changes);
+          await auditLogger.logAction('UPDATE', 'SETUP_ACTIVITY', payload.code, 'แก้ไขข้อมูลกิจกรรม', changes, account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
         }
       } else {
         await createData(payload);
-        await auditLogger.logAction('CREATE', 'SETUP_ACTIVITY', payload.code, 'สร้างข้อมูลกิจกรรมใหม่', []);
+        await auditLogger.logAction('CREATE', 'SETUP_ACTIVITY', payload.code, 'สร้างข้อมูลกิจกรรมใหม่', trackChanges({}, payload, ['code', 'name', 'score', 'remark', 'is_active']), account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
       }
 
       await Alert.success(
@@ -238,7 +238,7 @@ const ActivitiesPage = () => {
       const itemToDelete = items.find(i => i.id === id);
       await deleteData(id);
       if (itemToDelete) {
-        await auditLogger.logAction('DELETE', 'SETUP_ACTIVITY', itemToDelete.code, 'ลบข้อมูลกิจกรรม', []);
+        await auditLogger.logAction('DELETE', 'SETUP_ACTIVITY', itemToDelete.code, 'ลบข้อมูลกิจกรรม', [], account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
       }
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {

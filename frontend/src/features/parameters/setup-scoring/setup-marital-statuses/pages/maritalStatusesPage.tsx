@@ -12,7 +12,7 @@ import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from "@/re
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger, trackChanges } from "@/features/parameters/shared/utils/auditLogger";
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 const MaritalStatusPage: React.FC = () => {
@@ -53,11 +53,11 @@ const MaritalStatusPage: React.FC = () => {
           if (oldData.name !== formData.name) changes.push({ field_name: 'name', field_label: 'คำอธิบายสถานะ', old_value: oldData.name, new_value: formData.name });
           if (oldData.score !== formData.score) changes.push({ field_name: 'score', field_label: 'คะแนน', old_value: String(oldData.score), new_value: String(formData.score) });
           if (oldData.is_active !== formData.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(formData.is_active) });
-          await auditLogger.logAction('UPDATE', 'SETUP_MARITAL_STATUS', formData.code || String(editingId), 'แก้ไขสถานภาพสมรส', changes);
+          await auditLogger.logAction('UPDATE', 'SETUP_MARITAL_STATUS', formData.code || String(editingId), 'แก้ไขสถานภาพสมรส', changes, account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
         }
       } else {
         await createItem(payloadWithCompany);
-        await auditLogger.logAction('CREATE', 'SETUP_MARITAL_STATUS', formData.code || formData.name, 'สร้างสถานภาพสมรสใหม่', []);
+        await auditLogger.logAction('CREATE', 'SETUP_MARITAL_STATUS', formData.code || formData.name, 'สร้างสถานภาพสมรสใหม่', trackChanges({}, formData, ['code', 'name', 'score', 'remark', 'is_active']), account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
       }
       resetForm();
     } catch (e) {
@@ -70,7 +70,7 @@ const MaritalStatusPage: React.FC = () => {
       const itemToDelete = dataList?.find(i => i.id === id);
       await deleteItem(id);
       if (itemToDelete) {
-        await auditLogger.logAction('DELETE', 'SETUP_MARITAL_STATUS', itemToDelete.code || String(id), 'ลบสถานภาพสมรส', []);
+        await auditLogger.logAction('DELETE', 'SETUP_MARITAL_STATUS', itemToDelete.code || String(id), 'ลบสถานภาพสมรส', [], account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
       }
     } catch (e) {
       console.error(e);

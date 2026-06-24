@@ -217,7 +217,7 @@ const IncomeRangesPage = () => {
               action_type: 'UPDATE',
               module_name: 'SETUP_INCOME_RANGE',
               ref_no: payload.code,
-              performed_by: account?.acc_user || 'System User',
+              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
               changes,
             });
           }
@@ -228,8 +228,8 @@ const IncomeRangesPage = () => {
           action_type: 'CREATE',
           module_name: 'SETUP_INCOME_RANGE',
           ref_no: payload.code,
-          performed_by: account?.acc_user || 'System User',
-          changes: [],
+          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
+          changes: trackChanges({}, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_income', 'max_income']),
         });
       }
 
