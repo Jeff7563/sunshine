@@ -11,6 +11,7 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCtmCollateral } from "@/regionAPI/ctm/ctm_collateral";
 import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from "@/regionAPI/ctm/ctm_collateral/types";
 import type { ColumnDefinition  } from '@/components';
@@ -25,6 +26,7 @@ const defaultFormData: CtmCollateralUpsertPayload = {
 };
 
 const CollateralsPage = () => {
+  const { account } = useAuth();
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCollateral();
   const [items, setItems] = useState<CtmCollateralRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -118,9 +120,15 @@ const CollateralsPage = () => {
     if (!validateForm()) return;
 
     setIsSaving(true);
+    
+    const payloadWithCompany = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
+
     try {
       if (editingId !== null) {
-        await updateItem(editingId, formData);
+        await updateItem(editingId, payloadWithCompany);
         const originalItem = items.find((i) => i.id === editingId);
         if (originalItem) {
           const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
@@ -135,7 +143,7 @@ const CollateralsPage = () => {
           }
         }
       } else {
-        await createItem(formData);
+        await createItem(payloadWithCompany);
         createAuditEntry({
           action_type: 'CREATE',
           module_name: 'SETUP_COLLATERAL',
@@ -257,7 +265,7 @@ const CollateralsPage = () => {
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={formData.score ?? ""}
+            value={formData.score === 0 ? '' : formData.score}
             onChange={(value) =>
               setFormData({
                 ...formData,

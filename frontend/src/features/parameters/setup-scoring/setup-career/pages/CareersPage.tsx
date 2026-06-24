@@ -11,6 +11,7 @@ import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { DashboardMainTable } from '@/components';
 import { filterItems } from '../../../shared/utils/filterUtils';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCtmCareer } from '@/regionAPI/ctm/ctm_career';
 import type { CtmCareerRecord, CtmCareerUpsertPayload } from '@/regionAPI/ctm/ctm_career/types';
 import type { ColumnDefinition  } from '@/components';
@@ -25,6 +26,7 @@ const defaultFormData: CtmCareerUpsertPayload = {
 };
 
 const CareersPage = () => {
+  const { account } = useAuth();
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCareer();
   const [items, setItems] = useState<CtmCareerRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -106,9 +108,14 @@ const CareersPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
+    const payloadWithCompany = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
+
     try {
       if (editingId !== null) {
-        await updateItem(editingId, formData);
+        await updateItem(editingId, payloadWithCompany);
         const originalItem = items.find((i) => i.id === editingId);
         if (originalItem) {
           const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
@@ -123,7 +130,7 @@ const CareersPage = () => {
           }
         }
       } else {
-        await createItem(formData);
+        await createItem(payloadWithCompany);
         createAuditEntry({
           action_type: 'CREATE',
           module_name: 'SETUP_CAREER',
@@ -201,9 +208,10 @@ const CareersPage = () => {
           />
           <FormInput
             label="คะแนน"
+            type="number"
             placeholder="ระบุคะแนน"
-            value={String(formData.score)}
-            onChange={(value) => setFormData({ ...formData, score: Number(value) })}
+            value={formData.score === 0 ? '' : formData.score}
+            onChange={(value) => setFormData({ ...formData, score: value === '' ? 0 : Number(value) })}
             required
           />
           <div className="flex items-center">

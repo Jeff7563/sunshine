@@ -11,6 +11,7 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCtmAgeRange } from "@/regionAPI/ctm/ctm_age_range";
 import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from "@/regionAPI/ctm/ctm_age_range/types";
 import type { ColumnDefinition  } from '@/components';
@@ -27,6 +28,7 @@ const defaultFormData: CtmAgeRangeUpsertPayload = {
 };
 
 const AgeRanges = () => {
+  const { account } = useAuth();
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmAgeRange();
   const [items, setItems] = useState<CtmAgeRangeRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -183,7 +185,11 @@ const AgeRanges = () => {
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
-    const payload = formData;
+    
+    const payload = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
 
     try {
       if (editingId !== null) {
@@ -322,9 +328,9 @@ const AgeRanges = () => {
             label="อายุตั้งแต่ (ปี)"
             placeholder="ระบุอายุเริ่มต้น"
             type="number"
-            value={String(formData.min_age)}
+            value={formData.min_age === 0 ? '' : formData.min_age}
             onChange={(value) =>
-              setFormData({ ...formData, min_age: Number(value) })
+              setFormData({ ...formData, min_age: value === '' ? 0 : Number(value) })
             }
             required
           />
@@ -332,16 +338,16 @@ const AgeRanges = () => {
             label="ถึงอายุ (ปี)"
             placeholder="ระบุอายุสิ้นสุด"
             type="number"
-            value={String(formData.max_age)}
-            onChange={(value) => setFormData({ ...formData, max_age: Number(value) })}
+            value={formData.max_age === 0 ? '' : formData.max_age}
+            onChange={(value) => setFormData({ ...formData, max_age: value === '' ? 0 : Number(value) })}
             required
           />
           <FormInput
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={String(formData.score)}
-            onChange={(value) => setFormData({ ...formData, score: Number(value) })}
+            value={formData.score === 0 ? '' : formData.score}
+            onChange={(value) => setFormData({ ...formData, score: value === '' ? 0 : Number(value) })}
             required
           />
           <div className="flex items-center">

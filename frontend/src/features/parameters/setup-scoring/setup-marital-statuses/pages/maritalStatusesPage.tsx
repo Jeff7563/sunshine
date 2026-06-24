@@ -13,8 +13,10 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 const MaritalStatusPage: React.FC = () => {
+  const { account } = useAuth();
   const { data: dataList, createItem, updateItem, deleteItem } = useCtmMaritalStatus();
   const [formData, setFormData] = useState<CtmMaritalStatusUpsertPayload>({
     code: "",
@@ -35,9 +37,15 @@ const MaritalStatusPage: React.FC = () => {
 
   const handleSave = async () => {
     if (!formData.name) return;
+
+    const payloadWithCompany = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
+
     try {
       if (isEditing) {
-        await updateItem(editingId, formData);
+        await updateItem(editingId, payloadWithCompany);
         const oldData = dataList?.find(i => i.id === editingId);
         if (oldData) {
           const changes = [];
@@ -48,7 +56,7 @@ const MaritalStatusPage: React.FC = () => {
           await auditLogger.logAction('UPDATE', 'SETUP_MARITAL_STATUS', formData.code || String(editingId), 'แก้ไขสถานภาพสมรส', changes);
         }
       } else {
-        await createItem(formData);
+        await createItem(payloadWithCompany);
         await auditLogger.logAction('CREATE', 'SETUP_MARITAL_STATUS', formData.code || formData.name, 'สร้างสถานภาพสมรสใหม่', []);
       }
       resetForm();
@@ -152,8 +160,8 @@ const MaritalStatusPage: React.FC = () => {
               type="number"
               placeholder="ระบุคะแนน"
               required
-              value={formData.score ?? ""}
-              onChange={(val) => handleInputChange("score", val)}
+              value={formData.score === 0 ? '' : formData.score}
+              onChange={(val) => handleInputChange("score", val === '' ? 0 : Number(val))}
             />
           </div>
 

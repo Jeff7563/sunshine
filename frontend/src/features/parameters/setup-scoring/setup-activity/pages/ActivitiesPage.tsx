@@ -16,6 +16,7 @@ import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface ActivityFormData {
   code: string;
@@ -34,6 +35,7 @@ const defaultFormData = (): ActivityFormData => ({
 });
 
 const ActivitiesPage = () => {
+  const { account } = useAuth();
   const { data, loading, error, createData, updateData, deleteData } = useSlActivity();
   const [items, setItems] = useState<SlActivityRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -159,6 +161,7 @@ const ActivitiesPage = () => {
         score: Number(formData.score),
         remark: formData.remark.trim() || undefined,
         is_active: formData.is_active,
+        company_os_id: account?.company_os_id ?? null,
       };
 
       if (editingId !== null) {
@@ -301,10 +304,10 @@ const ActivitiesPage = () => {
               <FormInput
                 label="คะแนน"
                 placeholder="ระบุคะแนน เช่น 10"
-                value={formData.score}
+                value={formData.score === 0 ? "" : formData.score}
                 type="number"
                 onChange={(value) =>
-                  setFormData({ ...formData, score: value === "" ? "" : Number(value) })
+                  setFormData({ ...formData, score: value === "" ? 0 : Number(value) })
                 }
                 required
               />

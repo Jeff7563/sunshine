@@ -1,4 +1,4 @@
-﻿// RegionAPI: API layer
+// RegionAPI: API layer
 // File: ctm\ctm_marital_status\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
@@ -17,6 +17,7 @@ interface BackendCtmMaritalStatus {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
 }
 
 const toCtmMaritalStatusRecord = (item: BackendCtmMaritalStatus): CtmMaritalStatusRecord => ({
@@ -30,6 +31,7 @@ const toCtmMaritalStatusRecord = (item: BackendCtmMaritalStatus): CtmMaritalStat
   max_age: item.max_age,
   min_income: item.min_income,
   max_income: item.max_income,
+  company_os_id: item.company_os_id,
 });
 
 export const ctmMaritalStatusAPI = {

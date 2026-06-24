@@ -11,6 +11,7 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCtmIncomeRange } from "@/regionAPI/ctm/ctm_income_range";
 import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from "@/regionAPI/ctm/ctm_income_range/types";
 import type { ColumnDefinition  } from '@/components';
@@ -27,6 +28,7 @@ const defaultFormData: CtmIncomeRangeUpsertPayload = {
 };
 
 const IncomeRangesPage = () => {
+  const { account } = useAuth();
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmIncomeRange();
   const [items, setItems] = useState<CtmIncomeRangeRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -186,7 +188,11 @@ const IncomeRangesPage = () => {
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
-    const payload = formData;
+    
+    const payload = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
 
     try {
       if (editingId !== null) {
@@ -319,9 +325,9 @@ const IncomeRangesPage = () => {
             label="รายได้ตั้งแต่ (บาท)"
             placeholder="ระบุรายได้เริ่มต้น"
             type="number"
-            value={String(formData.min_income)}
+            value={formData.min_income === 0 ? '' : formData.min_income}
             onChange={(value) =>
-              setFormData({ ...formData, min_income: Number(value) })
+              setFormData({ ...formData, min_income: value === '' ? 0 : Number(value) })
             }
             required
           />
@@ -329,9 +335,9 @@ const IncomeRangesPage = () => {
             label="ถึงรายได้ (บาท)"
             placeholder="ระบุรายได้สิ้นสุด"
             type="number"
-            value={String(formData.max_income)}
+            value={formData.max_income === 0 ? '' : formData.max_income}
             onChange={(value) =>
-              setFormData({ ...formData, max_income: Number(value) })
+              setFormData({ ...formData, max_income: value === '' ? 0 : Number(value) })
             }
             required
           />
@@ -339,9 +345,9 @@ const IncomeRangesPage = () => {
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={String(formData.score)}
+            value={formData.score === 0 ? '' : formData.score}
             onChange={(value) =>
-              setFormData({ ...formData, score: Number(value) })
+              setFormData({ ...formData, score: value === '' ? 0 : Number(value) })
             }
             required
           />

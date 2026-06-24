@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions
+// RegionAPI: Type definitions
 // File: ctm\ctm_residential_type\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
@@ -13,6 +13,7 @@ export interface CtmResidentialTypeRecord {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
 }
 
 export interface CtmResidentialTypeUpsertPayload {
@@ -25,4 +26,5 @@ export interface CtmResidentialTypeUpsertPayload {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
 }

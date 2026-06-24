@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions
+// RegionAPI: Type definitions
 // File: ctm\ctm_marital_status\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
@@ -13,6 +13,7 @@ export interface CtmMaritalStatusRecord {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
 }
 
 export interface CtmMaritalStatusUpsertPayload {
@@ -25,4 +26,5 @@ export interface CtmMaritalStatusUpsertPayload {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
 }

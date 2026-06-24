@@ -11,6 +11,7 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCtmResidentialType } from "@/regionAPI/ctm/ctm_residential_type";
 import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from "@/regionAPI/ctm/ctm_residential_type/types";
 import type { ColumnDefinition  } from '@/components';
@@ -25,6 +26,7 @@ const defaultFormData: CtmResidentialTypeUpsertPayload = {
 };
 
 const ResidentialTypesPage = () => {
+  const { account } = useAuth();
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmResidentialType();
   const [items, setItems] = useState<CtmResidentialTypeRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -123,9 +125,14 @@ const ResidentialTypesPage = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
+    const payloadWithCompany = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
+
     try {
       if (editingId !== null) {
-        await updateItem(editingId, formData);
+        await updateItem(editingId, payloadWithCompany);
         const originalItem = items.find((i) => i.id === editingId);
         if (originalItem) {
           const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
@@ -140,7 +147,7 @@ const ResidentialTypesPage = () => {
           }
         }
       } else {
-        await createItem(formData);
+        await createItem(payloadWithCompany);
         createAuditEntry({
           action_type: 'CREATE',
           module_name: 'SETUP_RESIDENTIAL',
@@ -271,9 +278,9 @@ const ResidentialTypesPage = () => {
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={String(formData.score)}
+            value={formData.score === 0 ? '' : formData.score}
             onChange={(value) =>
-              setFormData({ ...formData, score: Number(value) })
+              setFormData({ ...formData, score: value === '' ? 0 : Number(value) })
             }
             required
           />
