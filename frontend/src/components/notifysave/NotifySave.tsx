@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { FaFloppyDisk } from 'react-icons/fa6';
-import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
+import { useState } from "react";
+import { FaFloppyDisk } from "react-icons/fa6";
+import ConfirmSubmitModal from "@/components/modals/ConfirmSubmitModal";
 
 interface NotifySaveProps {
   editingId: number | null;
@@ -10,19 +10,25 @@ interface NotifySaveProps {
   onBeforeSubmit?: () => Promise<any> | any;
 }
 
-const NotifySave = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }: NotifySaveProps) => {
+const NotifySave = ({
+  editingId,
+  onCancel,
+  onSubmit,
+  formData,
+  onBeforeSubmit,
+}: NotifySaveProps) => {
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState<any>(null);
 
   const handleInitialSubmit = async () => {
     let currentData = formData;
-    
+
     if (onBeforeSubmit) {
       const result = await onBeforeSubmit();
       if (!result) return;
-      
+
       // If onBeforeSubmit returns an object, use it as the data for confirmation
-      if (typeof result === 'object' && result !== null) {
+      if (typeof result === "object" && result !== null) {
         currentData = result;
       }
     }
@@ -56,7 +62,7 @@ const NotifySave = ({ editingId, onCancel, onSubmit, formData, onBeforeSubmit }:
           className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
         >
           <FaFloppyDisk className="w-4 h-4" />
-          {editingId !== null ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}
+          {editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล"}
         </button>
       </div>
 
