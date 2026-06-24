@@ -28,7 +28,7 @@ const CartTable: React.FC<CartTableProps> = ({ cart, onRemove }) => {
                         <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Itemized Sales List</BodyText>
                     </div>
                 </div>
-                <span className="bg-primary-600 text-white px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider">{cart.length} รายการ</span>
+                <span className="bg-primary-600 text-primary-text px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider">{cart.length} รายการ</span>
             </div>
             <div className="flex-1 overflow-auto">
                 <table className="w-full text-left">

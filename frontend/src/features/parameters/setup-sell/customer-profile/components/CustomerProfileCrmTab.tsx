@@ -252,7 +252,7 @@ const CustomerProfileCrmTab = ({
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-200/60 transition-colors hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-primary-300"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-primary-text shadow-lg shadow-primary-200/60 transition-colors hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-primary-300"
         >
           {saving ? (
             <TbLoader2 className="animate-spin" size={18} />

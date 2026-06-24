@@ -300,7 +300,7 @@ const ReportReceiveSummaryPage = () => {
             {/* Dashboard Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center shrink-0 border border-primary-100">
                   <TbUser size={24} />
                 </div>
                 <div>

@@ -237,7 +237,7 @@ const MonthlyIncomeDashboard = () => {
             <button
               type="button"
               onClick={() => navigate('/sales/mrr/form')}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-primary-600 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-3 py-2 text-sm font-bold text-primary-text shadow-sm hover:bg-primary-600 transition"
             >
               <TbPlus className="h-4 w-4" />
               เพิ่มรายการใหม่

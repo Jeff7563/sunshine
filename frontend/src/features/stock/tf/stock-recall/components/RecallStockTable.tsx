@@ -89,7 +89,7 @@ const RecallStockTable = ({
       <div className="overflow-x-auto relative border border-zinc-200 rounded-xl bg-white">
         {/* Selection Summary Bar */}
         {selectionSummary && !isReadOnly && (
-          <div className="sticky bottom-0 left-0 right-0 bg-primary-600 text-white px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
+          <div className="sticky bottom-0 left-0 right-0 bg-primary-600 text-primary-text px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
             <div className="flex items-center gap-8">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-xl"><TbChecklist size={22} /></div>

@@ -36,7 +36,7 @@ export function BranchPickerModal({
             >
                 {/* Header */}
                 <div className="flex items-center gap-3 px-6 py-5">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500 text-white shadow">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500 text-primary-text shadow">
                         <TbFolder className="h-5 w-5" />
                     </span>
                     <p className="text-base font-semibold text-white flex-1">เลือกคลังสินค้า / สาขา</p>
@@ -145,7 +145,7 @@ export function MonthYearPicker({
                 <button
                     type="button"
                     onClick={() => setOpen(!open)}
-                    className="w-12 flex items-center justify-center shrink-0 transition-colors bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer"
+                    className="w-12 flex items-center justify-center shrink-0 transition-colors bg-primary-500 text-primary-text hover:bg-primary-600 active:bg-primary-700 cursor-pointer"
                 >
                     <TbCalendarMonth size={20} />
                 </button>
@@ -234,7 +234,7 @@ export function ContractPickerModal({
             >
                 {/* Header */}
                 <div className="flex items-center gap-3 px-6 py-5">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500 text-white shadow">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500 text-primary-text shadow">
                         <TbFileText className="h-5 w-5" />
                     </span>
                     <p className="text-base font-semibold text-white flex-1">เลือกประเภทสัญญา</p>

@@ -56,7 +56,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                 <button
                     type="button"
                     onClick={onNew}
-                    className="h-11 px-6 bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 transition-all flex items-center gap-3 shadow-lg shadow-primary-100"
+                    className="h-11 px-6 bg-primary-600 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-700 transition-all flex items-center gap-3 shadow-lg shadow-primary-100"
                 >
                     <TbPlus size={20} /> สร้างใบส่งคืนใหม่
                 </button>

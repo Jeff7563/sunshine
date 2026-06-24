@@ -51,7 +51,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
             <button
               type="button"
               onClick={actionButton.onClick}
-              className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-primary-500/20 transition hover:bg-primary-600"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-3 text-sm font-bold text-primary-text shadow-sm shadow-primary-500/20 transition hover:bg-primary-600"
             >
               <actionButton.icon className="h-5 w-5" />
               {actionButton.label}

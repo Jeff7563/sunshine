@@ -717,7 +717,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                                 ตัวกรองเพิ่มเติม
                               </BodyText>
                               {activeCount > 0 && (
-                                <span className="bg-primary-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold ml-1">
+                                <span className="bg-primary-500 text-primary-text text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold ml-1">
                                   {activeCount}
                                 </span>
                               )}

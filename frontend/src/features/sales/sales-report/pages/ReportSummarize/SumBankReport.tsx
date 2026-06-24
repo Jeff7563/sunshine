@@ -162,7 +162,7 @@ const SumBankReport = () => {
                 />
                 <button
                   type="button"
-                  className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white"
+                  className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-primary-text"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -180,7 +180,7 @@ const SumBankReport = () => {
             <div className="flex items-end">
               <button
                 onClick={() => setProcessedData(rows)}
-                className="w-full h-11 rounded-lg bg-primary-500 text-white font-bold hover:bg-primary-600 transition-colors"
+                className="w-full h-11 rounded-lg bg-primary-500 text-primary-text font-bold hover:bg-primary-600 transition-colors"
               >
                 แสดงผล
               </button>

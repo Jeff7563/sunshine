@@ -43,7 +43,7 @@ const EmptyState = ({
       {onAction && (
         <button 
           onClick={onAction}
-          className="px-8 py-3 bg-white border-2 border-primary-200 text-primary-600 rounded-xl text-sm font-bold hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-all shadow-sm flex items-center gap-2.5 active:scale-95"
+          className="px-8 py-3 bg-white border-2 border-primary-200 text-primary-600 rounded-xl text-sm font-bold hover:bg-primary-500 hover:text-primary-text hover:border-primary-500 transition-all shadow-sm flex items-center gap-2.5 active:scale-95"
         >
           <FaPlus size={14} /> {actionLabel}
         </button>

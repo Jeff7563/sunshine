@@ -205,7 +205,7 @@ const WebSetupListPage = () => {
             <button
               type="button"
               onClick={handleAdd}
-              className="flex items-center gap-1.5 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-semibold shadow-sm active:scale-95 transition-all whitespace-nowrap h-[38px]"
+              className="flex items-center gap-1.5 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-primary-text rounded-xl text-xs font-semibold shadow-sm active:scale-95 transition-all whitespace-nowrap h-[38px]"
             >
               <TbPlus size={16} />
               เพิ่มบริษัท

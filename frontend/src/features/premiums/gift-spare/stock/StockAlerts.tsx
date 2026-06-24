@@ -71,7 +71,7 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                                     </div>
                                     <button
                                         onClick={() => onOrderNow(alert)}
-                                        className="px-4 py-2 bg-primary-500 text-sm font-semibold text-white rounded-xl hover:bg-black transition-all shadow-md shadow-primary-200"
+                                        className="px-4 py-2 bg-primary-500 text-sm font-semibold text-primary-text rounded-xl hover:bg-black transition-all shadow-md shadow-primary-200"
                                     >
                                         {alert.stock === 0 ? 'ติดตามใบสั่งซื้อ' : 'สั่งซื้อด่วน'}
                                     </button>
@@ -101,7 +101,7 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                                     </div>
                                     <button
                                         onClick={() => onManageItem(alert)}
-                                        className="px-4 py-2 bg-primary-500 text-sm font-semibold text-white rounded-xl hover:bg-black transition-all shadow-md shadow-primary-200"
+                                        className="px-4 py-2 bg-primary-500 text-sm font-semibold text-primary-text rounded-xl hover:bg-black transition-all shadow-md shadow-primary-200"
                                     >
                                         จัดการสินค้า
                                     </button>

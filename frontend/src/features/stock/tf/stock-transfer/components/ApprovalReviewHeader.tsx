@@ -64,7 +64,7 @@ const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReview
           <div className="flex flex-col items-end">
             <div className="flex items-center gap-2 mb-1">
               <BodyText className="text-xs font-medium text-slate-500">{toBranch?.branch_name || '-'}</BodyText>
-              <span className="px-2 py-0.5 bg-primary-500 text-white rounded text-[10px] font-bold tracking-widest uppercase shadow-sm">ปลายทาง</span>
+              <span className="px-2 py-0.5 bg-primary-500 text-primary-text rounded text-[10px] font-bold tracking-widest uppercase shadow-sm">ปลายทาง</span>
             </div>
             <div className="flex items-center gap-1.5">
               <BodyText className="text-base font-medium text-slate-800">{toWH?.warehouse_name || '-'}</BodyText>

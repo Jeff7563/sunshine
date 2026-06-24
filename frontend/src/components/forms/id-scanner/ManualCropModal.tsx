@@ -528,7 +528,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                 </button>
                 <button
                     onClick={handleConfirm}
-                    className="flex items-center gap-2 px-6 py-2 rounded-lg bg-primary-500 text-white font-semibold hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary-500/30"
+                    className="flex items-center gap-2 px-6 py-2 rounded-lg bg-primary-500 text-primary-text font-semibold hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary-500/30"
                     disabled={!imgLoaded || corners.length !== 4 || !previewSrc}
                 >
                     <TbCheck className="w-5 h-5" />

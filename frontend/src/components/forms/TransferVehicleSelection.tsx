@@ -173,7 +173,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       align: 'center',
       render: (v) => {
         if (v._isSelected) {
-          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-primary-500 text-white shadow-sm uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>;
+          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-primary-500 text-primary-text shadow-sm uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>;
         }
 
         const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';

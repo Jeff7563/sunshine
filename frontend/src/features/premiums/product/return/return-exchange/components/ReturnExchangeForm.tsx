@@ -55,7 +55,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                 className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
             >
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-primary-text transition-colors">
                         <TbDownload size={18} />
                     </div>
                     <div>
@@ -321,7 +321,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                 <button
                                     type="button"
                                     onClick={onAddNewItem}
-                                    className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
                                 >
                                     <TbPlus size={16} /> เพิ่มรายการสินค้า
                                 </button>

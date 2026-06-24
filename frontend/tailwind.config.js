@@ -21,6 +21,7 @@ export default {
           700: 'rgb(var(--color-primary-700-rgb) / <alpha-value>)',
           800: 'rgb(var(--color-primary-800-rgb) / <alpha-value>)',
           900: 'rgb(var(--color-primary-900-rgb) / <alpha-value>)',
+          text: 'var(--color-primary-text)',
         },
 
         // Primary Brand (Orange — 20% usage, accent/buttons/active)
@@ -105,7 +106,7 @@ export default {
       },
 
       fontFamily: {
-        sans: ["Kanit", "sans-serif"],
+        sans: ["var(--font-family-base)", "Kanit", "sans-serif"],
       },
 
       // fontSize: ใช้ค่า Tailwind default (ไม่ override)

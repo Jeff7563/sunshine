@@ -19,11 +19,11 @@ interface SummaryCardProps {
 // ─── HSL Tailored Color Tokens ───────────────────────────────────────────────
 const colorMap = {
   orange: {
-    bg:           'bg-gradient-to-br from-orange-50/50 to-white/90',
-    border:       'border-orange-150',
-    hoverBorder:  'hover:border-orange-300',
-    iconBg:       'bg-orange-50 text-orange-600 border-orange-200/50',
-    valueText:    'text-orange-650',
+    bg:           'bg-gradient-to-br from-primary-50/50 to-white/90',
+    border:       'border-primary-150',
+    hoverBorder:  'hover:border-primary-300',
+    iconBg:       'bg-primary-50 text-primary-600 border-primary-200/50',
+    valueText:    'text-primary-650',
   },
   emerald: {
     bg:           'bg-gradient-to-br from-emerald-50/50 to-white/90',

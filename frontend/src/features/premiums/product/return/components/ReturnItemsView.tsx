@@ -84,7 +84,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                     <button
                         type="button"
                         onClick={onAddItem}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
                     >
                         <TbPlus size={18} /> เพิ่มรายการเบ็ดเตล็ด
                     </button>
