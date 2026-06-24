@@ -242,11 +242,11 @@ const AppRoutes = () => {
 
       <Route
         path="/system-monitor"
-        element={<SystemStatusPage />}
+        element={<Navigate to="/system-status/audit-logs" replace />}
       />
       <Route
         path="/system-status"
-        element={<SystemStatusPage />}
+        element={<Navigate to="/system-status/audit-logs" replace />}
       />
       <Route
         path="/system-status/modules"
@@ -258,8 +258,8 @@ const AppRoutes = () => {
         <Route index element={<Navigate to="/dashboard" replace />} />
 
         {/* System Monitor & Audit Logs */}
-        <Route path="system-monitor" element={<SystemStatusPage />} />
-        <Route path="system-status" element={<SystemStatusPage />} />
+        <Route path="system-monitor" element={<Navigate to="/system-status/audit-logs" replace />} />
+        <Route path="system-status" element={<Navigate to="/system-status/audit-logs" replace />} />
         <Route path="system-status/modules" element={<ModuleHealthPage />} />
         <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
