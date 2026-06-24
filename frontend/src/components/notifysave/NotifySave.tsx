@@ -59,7 +59,7 @@ const NotifySave = ({
         <button
           onClick={handleInitialSubmit}
           type="button"
-          className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
+          className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-primary-text rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
         >
           <FaFloppyDisk className="w-4 h-4" />
           {editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล"}

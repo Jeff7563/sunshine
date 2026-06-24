@@ -233,7 +233,7 @@ const ProductSetupWizard: React.FC = () => {
       {/* ERP Header */}
       <header className="bg-white border-b border-neutralTrue-200 py-3 px-6 flex justify-between items-center sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded bg-brand-500 flex items-center justify-center text-white">
+          <div className="w-8 h-8 rounded bg-primary-500 flex items-center justify-center text-primary-text">
             <FaBoxOpen />
           </div>
           <div>
@@ -245,7 +245,7 @@ const ProductSetupWizard: React.FC = () => {
           <button onClick={() => setFormData(INITIAL_FORM)} className="px-4 py-2 text-sm font-semibold text-neutralTrue-600 hover:bg-neutralTrue-100 rounded border border-transparent">
             ล้างข้อมูล
           </button>
-          <button onClick={handleSave} className="px-5 py-2 text-sm font-semibold text-white bg-brand-500 hover:bg-brand-600 rounded shadow-sm transition-colors">
+          <button onClick={handleSave} className="px-5 py-2 text-sm font-semibold text-white bg-primary-500 hover:bg-primary-600 rounded shadow-sm transition-colors">
             บันทึกข้อมูล
           </button>
         </div>
@@ -351,7 +351,7 @@ const ProductSetupWizard: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openQuickAdd("color")}
-                      className="text-orange-500 hover:text-orange-600 text-xs font-bold"
+                      className="text-primary-500 hover:text-primary-600 text-xs font-bold"
                     >
                       + เพิ่มสี
                     </button>
@@ -385,9 +385,9 @@ const ProductSetupWizard: React.FC = () => {
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => toggleColorSelection(c.id)}
-                                className="w-4 h-4 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                                className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
                               />
-                              <span className={`font-medium ${isChecked ? "text-orange-600 font-semibold" : "text-gray-700"}`}>
+                              <span className={`font-medium ${isChecked ? "text-primary-600 font-semibold" : "text-gray-700"}`}>
                                 {c.name}
                               </span>
                             </label>
@@ -498,7 +498,7 @@ const ProductSetupWizard: React.FC = () => {
                     id="isActiveQuickAdd"
                     checked={quickAddForm.is_active}
                     onChange={(e) => updateQuickAdd("is_active", e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+                    className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
                   />
                   <label htmlFor="isActiveQuickAdd" className="text-sm font-semibold text-gray-700 cursor-pointer">
                     เปิดใช้งานทันที (Active)
@@ -517,7 +517,7 @@ const ProductSetupWizard: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2 text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 rounded-lg shadow-sm transition-colors disabled:opacity-50"
+                  className="px-6 py-2 text-sm font-bold text-white bg-primary-500 hover:bg-primary-600 rounded-lg shadow-sm transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? "กำลังบันทึก..." : "บันทึกข้อมูล"}
                 </button>

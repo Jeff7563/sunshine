@@ -88,7 +88,7 @@ const DepreciationItems: React.FC = () => {
                             <div className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" /> ข้อมูลถูกต้อง
                         </BodyText>
                     </div>
-                    <button className="flex items-center gap-3 px-10 py-4 bg-primary-600 text-white rounded-2xl font-black text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-900/20 active:scale-95 group">
+                    <button className="flex items-center gap-3 px-10 py-4 bg-primary-600 text-primary-text rounded-2xl font-black text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-900/20 active:scale-95 group">
                         ยืนยันความถูกต้อง <TbArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
                     </button>
                 </div>

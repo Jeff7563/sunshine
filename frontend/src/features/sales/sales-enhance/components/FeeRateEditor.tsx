@@ -25,7 +25,7 @@ export const FeeRateEditor = () => {
           />
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">%</span>
         </div>
-        <button className="flex items-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-bold transition-all shadow-md shadow-primary-200">
+        <button className="flex items-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-600 text-primary-text rounded-xl font-bold transition-all shadow-md shadow-primary-200">
           <TbCheck size={18} />
           บันทึก
         </button>

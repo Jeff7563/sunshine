@@ -88,7 +88,7 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                     <button
                         type="submit"
                         disabled={isSearching}
-                        className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-bold hover:bg-black shadow-sm flex items-center justify-center gap-3 disabled:opacity-60"
+                        className="w-full py-4 bg-primary-500 text-primary-text rounded-2xl text-sm font-bold hover:bg-black shadow-sm flex items-center justify-center gap-3 disabled:opacity-60"
                     >
                         {isSearching ? (
                             <>

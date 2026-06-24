@@ -108,7 +108,7 @@ const NumberSetup: React.FC = () => {
 
   return (
     <div className="m-4 min-h-screen w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-      <div className="flex items-center gap-3 bg-primary-500 p-4 text-white">
+      <div className="flex items-center gap-3 bg-primary-500 p-4 text-primary-text">
         <LuSettings size={24} />
         <PageTitle className="text-white uppercase tracking-wide">Setup รหัสเอกสาร</PageTitle>
       </div>
@@ -127,7 +127,7 @@ const NumberSetup: React.FC = () => {
         <button
           type="button"
           onClick={handleSave}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-2.5 font-bold text-white shadow-md shadow-primary-200 transition-all hover:bg-primary-600 active:scale-95 sm:w-32"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-2.5 font-bold text-primary-text shadow-md shadow-primary-200 transition-all hover:bg-primary-600 active:scale-95 sm:w-32"
         >
           <LuSave size={18} />
           บันทึก

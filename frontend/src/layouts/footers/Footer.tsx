@@ -1,6 +1,7 @@
 import { BodyText, SectionTitle } from '@/components';
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getSafeStorageItem } from '@/utils/theme';
 import { TbWorld, TbShieldCheck, TbPhoneCall, TbHelp, TbSettings, TbLayoutGrid } from 'react-icons/tb';
 
 const Footer: React.FC = () => {
@@ -10,10 +11,10 @@ const Footer: React.FC = () => {
   const [copyright, setCopyright] = React.useState('');
 
   React.useEffect(() => {
-    const savedColor = localStorage.getItem('primaryColor');
-    const savedLogo = localStorage.getItem('logoUrl');
-    const savedTitle = localStorage.getItem('browserTitle');
-    const savedCopyright = localStorage.getItem('copyrightText');
+    const savedColor = getSafeStorageItem('primaryColor');
+    const savedLogo = getSafeStorageItem('logoUrl');
+    const savedTitle = getSafeStorageItem('browserTitle');
+    const savedCopyright = getSafeStorageItem('copyrightText');
 
     if (savedColor) setBrandColor(savedColor);
     if (savedLogo) setLogoUrl(savedLogo);
@@ -74,7 +75,15 @@ const Footer: React.FC = () => {
             <div className="flex items-center gap-2.5">
               {logoUrl ? (
                 <div className="bg-white/95 p-2 rounded-xl border border-zinc-700/50 shadow-sm">
-                  <img src={logoUrl} alt="Logo" className="h-8 object-contain max-w-[140px]" />
+                  <img 
+                    src={logoUrl} 
+                    alt="Logo" 
+                    className="h-8 object-contain max-w-[140px]" 
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/branding/logos/default-logo.png';
+                    }}
+                  />
                 </div>
               ) : (
                 <div 

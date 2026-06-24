@@ -1,5 +1,6 @@
 import { PageTitle } from '@/components';
 import React from 'react';
+import { getSafeStorageItem } from '@/utils/theme';
 
 const HeroSection: React.FC = () => {
   const [brandColor, setBrandColor] = React.useState('#f97316');
@@ -8,9 +9,9 @@ const HeroSection: React.FC = () => {
 
   React.useEffect(() => {
     // ดึงค่าธีมที่ถูกตั้งค่าไว้ผ่านระบบ set-web จาก localStorage
-    const savedColor = localStorage.getItem('primaryColor');
-    const savedLogo = localStorage.getItem('logoUrl');
-    const savedTitle = localStorage.getItem('browserTitle');
+    const savedColor = getSafeStorageItem('primaryColor');
+    const savedLogo = getSafeStorageItem('logoUrl');
+    const savedTitle = getSafeStorageItem('browserTitle');
 
     if (savedColor) setBrandColor(savedColor);
     if (savedLogo) setLogoUrl(savedLogo);
@@ -18,7 +19,7 @@ const HeroSection: React.FC = () => {
   }, []);
 
   return (
-    <section id="hero" className="w-screen relative left-1/2 -translate-x-1/2 pt-20 pb-28 md:pt-32 md:pb-40 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
+    <section id="hero" className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-20 pb-28 md:pt-32 md:pb-40 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
       
       {/* Style block สำหรับการรันไฟวิ่งสั้นๆ ตามแนวเส้น Y และ X ของตาราง */}
       <style>{`

@@ -15,7 +15,7 @@ export const LookupInput = ({
       />
       <button
         onClick={onClick}
-        className="px-4 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-colors"
+        className="px-4 bg-primary-500 text-primary-text flex items-center justify-center hover:bg-primary-600 transition-colors"
       >
         <TbFolder size={20} />
       </button>

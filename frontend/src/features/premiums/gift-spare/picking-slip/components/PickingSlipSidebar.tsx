@@ -16,7 +16,7 @@ const PickingSlipSidebar: React.FC<PickingSlipSidebarProps> = ({ form, setForm }
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
             <div className="space-y-2 pb-6 border-b border-slate-200/80">
                 <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบจ่ายสินค้า</BodyText>
-                <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>
+                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>
             </div>
 
             <div className="space-y-6">
@@ -29,14 +29,14 @@ const PickingSlipSidebar: React.FC<PickingSlipSidebarProps> = ({ form, setForm }
                         <button
                             type="button"
                             onClick={() => patch({ centerType: 'service' })}
-                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.centerType === 'service' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.centerType === 'service' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                         >
                             ศูนย์บริการ
                         </button>
                         <button
                             type="button"
                             onClick={() => patch({ centerType: 'paint' })}
-                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.centerType === 'paint' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.centerType === 'paint' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                         >
                             ศูนย์สี
                         </button>
@@ -52,14 +52,14 @@ const PickingSlipSidebar: React.FC<PickingSlipSidebarProps> = ({ form, setForm }
                         <button
                             type="button"
                             onClick={() => patch({ vatType: 'include' })}
-                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                         >
                             รวม VAT
                         </button>
                         <button
                             type="button"
                             onClick={() => patch({ vatType: 'exclude' })}
-                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                         >
                             แยก VAT
                         </button>
@@ -73,13 +73,13 @@ const PickingSlipSidebar: React.FC<PickingSlipSidebarProps> = ({ form, setForm }
                     <textarea
                         value={form.remark}
                         onChange={e => patch({ remark: e.target.value })}
-                        className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 resize-none"
+                        className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
                         placeholder="ระบุข้อความ..."
                     />
                 </div>
 
-                <div className="pt-4 bg-orange-50 rounded-2xl p-6 border border-orange-100">
-                    <BodyText className="text-[10px] font-bold text-orange-600 uppercase tracking-wider mb-2">สรุปรายการ</BodyText>
+                <div className="pt-4 bg-primary-50 rounded-2xl p-6 border border-primary-100">
+                    <BodyText className="text-[10px] font-bold text-primary-600 uppercase tracking-wider mb-2">สรุปรายการ</BodyText>
                     <div className="flex justify-between items-end">
                         <BodyText className="text-xs font-bold text-slate-500">จำนวนรายการ:</BodyText>
                         <BodyText className="text-xl font-black text-slate-800">0 รายการ</BodyText>

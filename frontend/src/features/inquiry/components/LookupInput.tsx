@@ -49,7 +49,7 @@ const LookupInput = ({
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
+          className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-primary-text rounded-r-xl transition-all active:scale-95 border border-primary-500"
         >
           <FaMagnifyingGlass className="w-4 h-4" />
         </button>

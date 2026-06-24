@@ -52,7 +52,7 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
         </div>
 
         <div className="px-6 py-4 border-t border-gray-100 flex justify-end bg-gray-50/50">
-          <button onClick={onClose} className="px-6 py-2.5 bg-gray-900 hover:bg-primary-500 text-white font-bold rounded-xl transition-colors shadow-sm">
+          <button onClick={onClose} className="px-6 py-2.5 bg-gray-900 hover:bg-primary-500 text-primary-text font-bold rounded-xl transition-colors shadow-sm">
             ปิดหน้าต่าง
           </button>
         </div>

@@ -75,7 +75,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                     <button
                         type="button"
                         onClick={onExport}
-                        className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 shadow-sm shrink-0"
+                        className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-600 shadow-sm shrink-0"
                     >
                         <TbDownload size={18} /> Export Excel
                     </button>

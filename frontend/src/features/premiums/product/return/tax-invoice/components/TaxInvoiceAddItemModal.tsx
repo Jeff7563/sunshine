@@ -188,7 +188,7 @@ export default function TaxInvoiceAddItemModal({
 
                     <div className="pt-6 border-t border-slate-100 flex justify-end gap-4">
                         <button type="button" onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                        <button type="button" onClick={handleSubmit} className="px-12 py-4 bg-primary-600 text-white rounded-3xl text-sm font-bold hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95 flex items-center gap-2">
+                        <button type="button" onClick={handleSubmit} className="px-12 py-4 bg-primary-600 text-primary-text rounded-3xl text-sm font-bold hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95 flex items-center gap-2">
                             {editingItem ? <TbPlus size={18} /> : <TbPlus size={18} />}
                             {editingItem ? 'บันทึกการแก้ไข' : 'เพิ่มรายการสินค้า'}
                         </button>

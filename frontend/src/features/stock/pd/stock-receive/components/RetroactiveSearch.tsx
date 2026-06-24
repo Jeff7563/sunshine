@@ -71,7 +71,7 @@ const RetroactiveSearch = ({
             )}
             <button
               onClick={onSearch}
-              className="w-7 h-7 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center"
+              className="w-7 h-7 bg-primary-500 hover:bg-primary-600 text-primary-text rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center"
               title="ค้นหา"
             >
               <FaMagnifyingGlass size={12} />

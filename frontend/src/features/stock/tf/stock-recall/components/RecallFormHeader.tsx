@@ -67,7 +67,7 @@ const RecallFormHeader = ({
                 type="button"
                 disabled={isReadOnly}
                 onClick={onOpenBranchModal} 
-                className="px-3.5 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-all rounded-r-lg border border-primary-500 shadow-sm shrink-0 disabled:bg-zinc-300 disabled:border-zinc-300"
+                className="px-3.5 bg-primary-500 text-primary-text flex items-center justify-center hover:bg-primary-600 transition-all rounded-r-lg border border-primary-500 shadow-sm shrink-0 disabled:bg-zinc-300 disabled:border-zinc-300"
               >
                 <TbFolder size={16} />
               </button>

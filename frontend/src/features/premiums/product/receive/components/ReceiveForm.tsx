@@ -134,7 +134,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                             <button
                                                 type="button"
                                                 onClick={onSetupVendor}
-                                                className="w-full md:w-auto px-3 py-1.5 rounded-xl bg-primary-600 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-primary-700 transition-all"
+                                                className="w-full md:w-auto px-3 py-1.5 rounded-xl bg-primary-600 text-primary-text text-[11px] font-bold uppercase tracking-wider hover:bg-primary-700 transition-all"
                                             >
                                                 เจ้าหนี้
                                             </button>
@@ -430,7 +430,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                             ]}
                             headerActions={
                                 <div className="flex items-center gap-3">
-                                    <label className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-medium hover:bg-gray-950 transition-all cursor-pointer active:scale-95 group">
+                                    <label className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-medium hover:bg-gray-950 transition-all cursor-pointer active:scale-95 group">
                                         <TbDownload size={18} className="group-hover:bounce" />
                                         <span>Import Excel</span>
                                         <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />

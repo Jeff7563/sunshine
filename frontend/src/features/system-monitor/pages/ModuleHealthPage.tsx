@@ -255,7 +255,7 @@ const ModuleHealthPage: React.FC = () => {
             >
               <FaArrowLeft className="text-sm group-hover:-translate-x-1 transition-transform" />
             </button>
-            <div className="p-2 bg-primary-500 rounded-xl text-white shadow-lg shadow-primary-200">
+            <div className="p-2 bg-primary-500 rounded-xl text-primary-text shadow-lg shadow-primary-200">
               <FaLayerGroup />
             </div>
             <div>

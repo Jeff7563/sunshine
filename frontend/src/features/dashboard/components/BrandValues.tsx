@@ -4,7 +4,7 @@ import { FaWarehouse, FaWrench, FaFileInvoiceDollar, FaBoxesStacked } from 'reac
 
 const BrandValues: React.FC = () => {
   return (
-    <section className="w-screen relative left-1/2 -translate-x-1/2 bg-zinc-50 py-12 border-y border-zinc-200 mt-16 mb-12">
+    <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 bg-zinc-50 py-12 border-y border-zinc-200 mt-16 mb-12">
       <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 

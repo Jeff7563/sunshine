@@ -403,7 +403,7 @@ const FinancePaymentPage = () => {
             <button
               type="button"
               onClick={handleSubmit}
-              className="whitespace-nowrap px-8 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-primary-500"
+              className="whitespace-nowrap px-8 py-2.5 bg-primary-600 text-primary-text rounded-xl hover:bg-primary-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-primary-500"
             >
               <FaFloppyDisk className="w-4 h-4" /> บันทึก
             </button>
@@ -790,7 +790,7 @@ const FinancePaymentPage = () => {
                   </div>
                   <button
                     onClick={addLine}
-                    className="mb-0.5 inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary-600 text-white text-xs font-bold rounded-xl hover:bg-primary-700 transition-colors"
+                    className="mb-0.5 inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary-600 text-primary-text text-xs font-bold rounded-xl hover:bg-primary-700 transition-colors"
                   >
                     <FaPlus className="w-3 h-3" /> เพิ่ม
                   </button>
@@ -1035,7 +1035,7 @@ const FinancePaymentPage = () => {
               className="text-left rounded-xl border border-primary-100 bg-gradient-to-br from-primary-50 to-white px-5 py-5 hover:border-primary-300 hover:shadow-md transition-all active:scale-[0.98] group"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-primary-100 text-primary-700 rounded-lg group-hover:bg-primary-500 group-hover:text-white transition-colors shadow-inner border border-primary-200 group-hover:border-primary-600">
+                <div className="p-2.5 bg-primary-100 text-primary-700 rounded-lg group-hover:bg-primary-500 group-hover:text-primary-text transition-colors shadow-inner border border-primary-200 group-hover:border-primary-600">
                   <MdOutlinePayment size={18} />
                 </div>
                 <p className="font-semibold text-gray-800 text-[15px] group-hover:text-primary-700 transition-colors">

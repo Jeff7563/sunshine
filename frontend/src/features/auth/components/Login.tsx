@@ -163,6 +163,10 @@ const Login = () => {
               src={selectedCompany?.company_logo || defaultLogo}
               alt="Company Logo"
               className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = defaultLogo;
+              }}
             />
             <PageTitle className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</PageTitle>
             <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
@@ -302,7 +306,15 @@ const Login = () => {
           </section>
 
           <aside className="order-1 relative hidden min-h-[560px] overflow-hidden bg-[#111111] md:order-1 md:block">
-            <img src={loginBg} alt="Showroom" className="h-full w-full object-cover" />
+            <img 
+              src={loginBg} 
+              alt="Showroom" 
+              className="h-full w-full object-cover" 
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = loginCover;
+              }}
+            />
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.45),rgba(0,0,0,0.08)_48%,rgba(0,0,0,0.18))]" />
             <div className="absolute bottom-8 left-8 right-8 text-white">
               <p className="text-[22px] font-semibold leading-tight">ระบบจัดการโชว์รูมและงานขาย</p>

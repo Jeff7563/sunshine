@@ -61,7 +61,7 @@ const MovementReportTable: React.FC<MovementReportTableProps> = ({ data }) => {
                                 <td className="px-8 py-7 text-right text-xl font-bold text-gray-800">{item.balance}</td>
                                 <td className="px-8 py-7">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-400 group-hover:bg-primary-600 group-hover:text-white transition-all">
+                                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-400 group-hover:bg-primary-600 group-hover:text-primary-text transition-all">
                                             {item.user.charAt(0)}
                                         </div>
                                         <span className="text-sm font-semibold text-gray-600">{item.user}</span>

@@ -390,7 +390,7 @@ const StockReceivePage = () => {
                   <div className="min-h-[500px]">
                     {/* ── Excel Import Banner ── */}
                     {importedFile && (
-                      <div className="flex items-center gap-4 bg-primary-500 text-white rounded-2xl px-6 py-4 mb-6 shadow-lg shadow-primary-200/40 animate-in slide-in-from-top duration-300">
+                      <div className="flex items-center gap-4 bg-primary-500 text-primary-text rounded-2xl px-6 py-4 mb-6 shadow-lg shadow-primary-200/40 animate-in slide-in-from-top duration-300">
                         <div className="p-2 bg-white/20 rounded-xl shrink-0">
                           <TbFileSpreadsheet size={22} />
                         </div>

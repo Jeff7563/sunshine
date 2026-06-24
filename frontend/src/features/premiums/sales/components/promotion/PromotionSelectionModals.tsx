@@ -65,7 +65,7 @@ export const BrandModal: React.FC<Omit<SelectionModalProps, 'items'>> = ({
             <button
                 type="button"
                 onClick={() => window.open('/premiums/setup/brands', '_blank')}
-                className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-xs font-bold rounded-xl hover:bg-primary-700 transition-all shadow-sm active:scale-95"
+                className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-primary-text text-xs font-bold rounded-xl hover:bg-primary-700 transition-all shadow-sm active:scale-95"
             >
                 <TbPlus size={16} /> เพิ่มยี่ห้อใหม่
             </button>

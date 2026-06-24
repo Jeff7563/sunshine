@@ -50,7 +50,7 @@ const SearchBar = ({
                             <button
                                 type="button"
                                 onClick={() => setShowLookupModal(true)}
-                                className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
+                                className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-primary-text rounded-r-xl transition-all active:scale-95 border border-primary-500"
                             >
                                 <TbFolder className="w-4 h-4" />
                             </button>
@@ -59,7 +59,7 @@ const SearchBar = ({
                     <button
                         onClick={onSearch}
                         disabled={loading}
-                        className="px-8 h-[42px] sm:self-end bg-primary-500 text-white rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-primary-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="px-8 h-[42px] sm:self-end bg-primary-500 text-primary-text rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-primary-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {loading ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
                     </button>

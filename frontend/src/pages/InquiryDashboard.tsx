@@ -375,7 +375,7 @@ const InquiryDashboard = () => {
             onClick={() => { setShowOnlyFeatured(!showOnlyFeatured); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
               showOnlyFeatured 
-                ? 'bg-orange-50 border-orange-200 text-orange-600 shadow-sm' 
+                ? 'bg-primary-50 border-primary-200 text-primary-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
             }`}
           >
@@ -545,7 +545,7 @@ const InquiryDashboard = () => {
                           
                           <div className="flex items-center gap-1.5">
                             {inquiry.featured && (
-                              <BodyText as="span" className="flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-orange-600 border border-orange-100">
+                              <BodyText as="span" className="flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-600 border border-primary-100">
                                 <TbFlame size={10} /> แนะนำ
                               </BodyText>
                             )}
@@ -628,7 +628,7 @@ const InquiryDashboard = () => {
                               <div className="flex items-center gap-1.5">
                                 {inquiry.title}
                                 {inquiry.featured && (
-                                  <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-orange-500 text-white font-extrabold uppercase leading-none">HOT</span>
+                                  <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-primary-500 text-primary-text font-extrabold uppercase leading-none">HOT</span>
                                 )}
                               </div>
                             </td>
