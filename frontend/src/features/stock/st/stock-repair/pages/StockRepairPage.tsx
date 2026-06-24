@@ -110,7 +110,7 @@ const StockRepairPage = () => {
 
   const resetForm = () => { setFormData({ ...emptyForm }); setRepairLines([]); setEditingId(null); };
 
-  const isTransactionActive = viewMode === 'repair_form' && Boolean(formData.job_no || editingId);
+  
 
 
 
