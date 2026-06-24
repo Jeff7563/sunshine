@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   TbPalette,
@@ -20,7 +20,7 @@ import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '@/utils/theme';
 import { useCompanySetup } from '@/regionAPI';
 
-// โ”€โ”€ Sub-components (extracted for maintainability) โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+// ── Sub-components (extracted for maintainability) ──────────────────────
 import GeneralTab from '../components/tabs/GeneralTab';
 import ColorTab from '../components/tabs/ColorTab';
 import FontTab from '../components/tabs/FontTab';
@@ -28,7 +28,7 @@ import MediaTab from '../components/tabs/MediaTab';
 import DashboardPreview from '../components/preview/DashboardPreview';
 import LoginPreview from '../components/preview/LoginPreview';
 
-// โ”€โ”€ Shared types & constants โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+// ── Shared types & constants ──────────────────────────────────────────────
 import { WebSetupFormData, DEFAULT_SETTINGS } from '../types';
 
 const WebSetupPage = () => {
@@ -51,7 +51,7 @@ const WebSetupPage = () => {
   const [previewMode, setPreviewMode] = useState<'dashboard' | 'login'>('dashboard');
   const [isSaving, setIsSaving] = useState(false);
 
-  // โ”€โ”€ Load existing data when editId is provided โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+  // ── Load existing data when editId is provided ──────────────────────────
   useEffect(() => {
     if (webSettings && webSettings.length > 0 && editId !== null) {
       const record = webSettings.find((s) => s.id === editId);
@@ -70,7 +70,7 @@ const WebSetupPage = () => {
         const font_family = cached.font_family || 'Kanit';
         const font_size = cached.font_size || '14px';
         const font_weight = cached.font_weight || 'font-normal';
-        const copyright_text = cached.copyright_text || 'Copyright ยฉ 2026 Sunshine ERP. All rights reserved.';
+        const copyright_text = cached.copyright_text || 'Copyright © 2026 Sunshine ERP. All rights reserved.';
         const text_color = cached.web_setting_text_color || '#ffffff';
         const hover_color = record.web_setting_hover_color || cached.web_setting_hover_color || '';
         const login_image = cached.login_image_url || '';
@@ -102,7 +102,7 @@ const WebSetupPage = () => {
     }
   }, [webSettings, editId]);
 
-  // โ”€โ”€ Real-time CSS variable sync (so hover/text color change live in the UI) โ”€โ”€
+  // ── Real-time CSS variable sync (so hover/text color change live in the UI) ──
   useEffect(() => {
     applyTheme(formData.web_setting_color, formData.web_setting_hover_color || null);
   }, [formData.web_setting_color, formData.web_setting_hover_color]);
@@ -111,7 +111,7 @@ const WebSetupPage = () => {
     applyTextColor(formData.web_setting_text_color);
   }, [formData.web_setting_text_color]);
 
-  // โ”€โ”€ Handlers โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+  // ── Handlers ────────────────────────────────────────────────────────────────
   const handleInputChange = (key: keyof WebSetupFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -148,11 +148,11 @@ const WebSetupPage = () => {
 
   const handleSave = async () => {
     if (!formData.company_name.trim()) {
-      Alert.warning('เธเนเธญเธกเธนเธฅเนเธกเนเธเธฃเธเธ–เนเธงเธ', 'เธเธฃเธธเธ“เธฒเธเธฃเธญเธเธเธทเนเธญเธเธฃเธดเธฉเธฑเธ— / เธญเธเธเนเธเธฃ');
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อบริษัท / องค์กร');
       return;
     }
     if (!formData.company_os_id) {
-      Alert.warning('เธเนเธญเธกเธนเธฅเนเธกเนเธเธฃเธเธ–เนเธงเธ', 'เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธเธฃเธดเธฉเธฑเธ—เธชเธณเธซเธฃเธฑเธเธเธนเธเธเธตเธก');
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกบริษัทสำหรับผูกธีม');
       return;
     }
 
@@ -183,7 +183,7 @@ const WebSetupPage = () => {
         if (newId) savedId = newId as number;
       }
 
-      // โ”€โ”€ Persist all settings to localStorage (global keys for theme restore) โ”€โ”€
+      // ── Persist all settings to localStorage (global keys for theme restore) ──
       localStorage.setItem('primaryColor', formData.web_setting_color);
       localStorage.setItem('hoverColor', formData.web_setting_hover_color);
       localStorage.setItem('primaryTextColor', formData.web_setting_text_color);
@@ -195,7 +195,7 @@ const WebSetupPage = () => {
       localStorage.setItem('browserTitle', formData.browser_title);
       localStorage.setItem('copyrightText', formData.copyright_text);
 
-      // โ”€โ”€ Per-record cache (used when re-opening the edit form) โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+      // ── Per-record cache (used when re-opening the edit form) ───────────────
       if (savedId !== null) {
         const cacheKey = `web_setting_local_cache_${savedId}`;
         localStorage.setItem(
@@ -213,18 +213,18 @@ const WebSetupPage = () => {
         );
       }
 
-      // โ”€โ”€ Apply changes immediately to the live UI โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+      // ── Apply changes immediately to the live UI ────────────────────────────
       applyTheme(formData.web_setting_color, formData.web_setting_hover_color || null);
       applyTextColor(formData.web_setting_text_color);
       applyFonts({ family: formData.font_family, size: formData.font_size, weight: formData.font_weight });
       applyFavicon(formData.favicon_url);
       applyBrowserTitle(formData.browser_title);
 
-      Alert.success('เธเธฑเธเธ—เธถเธเธชเธณเน€เธฃเนเธ', 'เธฃเธฐเธเธเนเธ”เนเธ—เธณเธเธฒเธฃเธญเธฑเธเน€เธ”เธ•เธเธฒเธฃเธ•เธฑเนเธเธเนเธฒเน€เธงเนเธเนเธเธ•เนเนเธฅเธฐเธเธตเธกเธชเธตเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง');
+      Alert.success('บันทึกสำเร็จ', 'ระบบได้ทำการอัปเดตการตั้งค่าเว็บไซต์และธีมสีเรียบร้อยแล้ว');
       navigate('/parameters/setup-web');
     } catch (err) {
       console.error(err);
-      Alert.error('เน€เธเธดเธ”เธเนเธญเธเธดเธ”เธเธฅเธฒเธ”', 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเนเธ”เน เธเธฃเธธเธ“เธฒเธฅเธญเธเนเธซเธกเนเธญเธตเธเธเธฃเธฑเนเธ');
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setIsSaving(false);
     }
@@ -232,8 +232,8 @@ const WebSetupPage = () => {
 
   const handleReset = () => {
     Alert.confirm(
-      'เธขเธทเธเธขเธฑเธเธเธฒเธฃเธเธทเธเธเนเธฒ',
-      'เธเธธเธ“เธ•เนเธญเธเธเธฒเธฃเธฃเธตเน€เธเนเธ•เธชเนเธ•เธฅเนเนเธฅเธฐเธเธฒเธฃเธ•เธฑเนเธเธเนเธฒเธ—เธฑเนเธเธซเธกเธ”เธเธฅเธฑเธเน€เธเนเธเธเนเธฒเน€เธฃเธดเนเธกเธ•เนเธเธซเธฃเธทเธญเนเธกเน?'
+      'ยืนยันการคืนค่า',
+      'คุณต้องการรีเซ็ตสไตล์และการตั้งค่าทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่?'
     ).then((result) => {
       if (result.isConfirmed) {
         setFormData({
@@ -245,12 +245,12 @@ const WebSetupPage = () => {
         setFaviconPreview('');
         setLoginImagePreview('');
         setTextColorMode('white');
-        Alert.success('เธฃเธตเน€เธเนเธ•เธชเธณเน€เธฃเนเธ', 'เธเธทเธเธเนเธฒเธชเนเธ•เธฅเนเน€เธฃเธดเนเธกเธ•เนเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง (เธญเธขเนเธฒเธฅเธทเธกเธเธ”เธเธฑเธเธ—เธถเธเน€เธเธทเนเธญเธเธฑเธเธ—เธถเธเธเธฒเธฃเธฃเธตเน€เธเนเธ•)');
+        Alert.success('รีเซ็ตสำเร็จ', 'คืนค่าสไตล์เริ่มต้นเรียบร้อยแล้ว (อย่าลืมกดบันทึกเพื่อบันทึกการรีเซ็ต)');
       }
     });
   };
 
-  // โ”€โ”€ Render โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6">
       {/* Page header */}
@@ -261,13 +261,13 @@ const WebSetupPage = () => {
               type="button"
               onClick={() => navigate('/parameters/setup-web')}
               className="flex items-center justify-center p-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all shrink-0"
-              title="เธขเนเธญเธเธเธฅเธฑเธ"
+              title="ย้อนกลับ"
             >
               <TbArrowLeft size={16} />
             </button>
             <SetupPageHeader
-              title={editId ? 'เนเธเนเนเธเธ•เธฑเนเธเธเนเธฒเนเธเธฃเธเธ”เธดเนเธ' : 'เธชเธฃเนเธฒเธเธ•เธฑเนเธเธเนเธฒเนเธเธฃเธเธ”เธดเนเธ'}
-              subtitle="เธเธณเธซเธเธ”เธชเธตเธซเธฅเธฑเธ เนเธฅเนเธเน เธเธญเธเธ•เน เนเธฅเธฐเธฃเธนเธเนเธเธฃเธเธ”เนเธเธญเธเธฃเธฐเธเธ Sunshine ERP เธชเธณเธซเธฃเธฑเธเธญเธเธเนเธเธฃ"
+              title={editId ? 'แก้ไขตั้งค่าแบรนดิ้ง' : 'สร้างตั้งค่าแบรนดิ้ง'}
+              subtitle="กำหนดสีหลัก โลโก้ ฟอนต์ และรูปแบรนด์ของระบบ Sunshine ERP สำหรับองค์กร"
               icon={TbPalette}
             />
           </div>
@@ -279,7 +279,7 @@ const WebSetupPage = () => {
               onClick={handleReset}
               className="flex items-center gap-1.5 px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-colors"
             >
-              <TbRefresh size={14} /> เธฃเธตเน€เธเนเธ•
+              <TbRefresh size={14} /> รีเซ็ต
             </button>
             <button
               type="button"
@@ -293,7 +293,7 @@ const WebSetupPage = () => {
               ) : (
                 <TbDeviceFloppy size={15} />
               )}
-              เธเธฑเธเธ—เธถเธเธเธฒเธฃเธ•เธฑเนเธเธเนเธฒ
+              บันทึกการตั้งค่า
             </button>
           </div>
         </div>
@@ -303,7 +303,7 @@ const WebSetupPage = () => {
       <div className="max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 pb-10">
         <div className="grid grid-cols-1 xl:grid-cols-[420px_1fr] 2xl:grid-cols-[480px_1fr] gap-6 items-start">
 
-          {/* โ”€โ”€ Left: Tabbed Settings Panel โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€ */}
+          {/* ── Left: Tabbed Settings Panel ────────────────────────────── */}
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
 
             {/* Panel header */}
@@ -311,9 +311,9 @@ const WebSetupPage = () => {
               <TbSettings className="text-slate-400 text-lg" />
               <div>
                 <SectionTitle as="h3" className="text-xs font-bold text-slate-800">
-                  เน€เธเธฃเธทเนเธญเธเธกเธทเธญเธเธฃเธฑเธเนเธ•เนเธเธชเนเธ•เธฅเน
+                  เครื่องมือปรับแต่งสไตล์
                 </SectionTitle>
-                <BodyText className="text-[10px] text-slate-400">เน€เธฅเธทเธญเธเนเธ—เนเธเน€เธเธทเนเธญเธเธฃเธฑเธเน€เธเธฅเธตเนเธขเธเธเธฒเธฃเธ•เธฑเนเธเธเนเธฒ</BodyText>
+                <BodyText className="text-[10px] text-slate-400">เลือกแท็บเพื่อปรับเปลี่ยนการตั้งค่า</BodyText>
               </div>
             </div>
 
@@ -321,10 +321,10 @@ const WebSetupPage = () => {
             <div className="flex border-b border-slate-100 text-[11px] font-bold text-slate-500 bg-white">
               {(
                 [
-                  { key: 'general', label: 'เธ—เธฑเนเธงเนเธ', icon: TbWorld },
-                  { key: 'color',   label: 'เธชเธตเนเธญเธ',  icon: TbPalette },
-                  { key: 'font',    label: 'เธ•เธฑเธงเธญเธฑเธเธฉเธฃ', icon: TbTypography },
-                  { key: 'media',   label: 'เธญเธฑเธเนเธซเธฅเธ”', icon: TbPhoto },
+                  { key: 'general', label: 'ทั่วไป', icon: TbWorld },
+                  { key: 'color',   label: 'สีแอป',  icon: TbPalette },
+                  { key: 'font',    label: 'ตัวอักษร', icon: TbTypography },
+                  { key: 'media',   label: 'อัปโหลด', icon: TbPhoto },
                 ] as const
               ).map(({ key, label, icon: Icon }) => (
                 <button
@@ -379,7 +379,7 @@ const WebSetupPage = () => {
             </div>
           </div>
 
-          {/* โ”€โ”€ Right: Live Preview Panel โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€ */}
+          {/* ── Right: Live Preview Panel ─────────────────────────────────── */}
           <div className="space-y-4">
 
             {/* Preview toolbar */}
@@ -393,9 +393,9 @@ const WebSetupPage = () => {
                 </span>
                 <div>
                   <SectionTitle as="h3" className="text-xs font-bold text-slate-800">
-                    เธเธญเนเธชเธ”เธเธเธฅเธเธฃเธตเธงเธดเธง
+                    จอแสดงผลพรีวิว
                   </SectionTitle>
-                  <BodyText className="text-[10px] text-slate-400">เธ•เธฑเธงเธญเธขเนเธฒเธเธเธณเธฅเธญเธเธเธงเธฒเธกเนเธกเนเธเธขเธณเธชเธนเธ</BodyText>
+                  <BodyText className="text-[10px] text-slate-400">ตัวอย่างจำลองความแม่นยำสูง</BodyText>
                 </div>
               </div>
 
@@ -410,7 +410,7 @@ const WebSetupPage = () => {
                   }`}
                 >
                   <TbLayoutDashboard size={14} />
-                  เนเธเธเธเธงเธเธเธธเธกเธฃเธฐเธเธ (Dashboard)
+                  แผงควบคุมระบบ (Dashboard)
                 </button>
                 <button
                   type="button"
@@ -422,7 +422,7 @@ const WebSetupPage = () => {
                   }`}
                 >
                   <TbLock size={14} />
-                  เธซเธเนเธฒเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ (Login)
+                  หน้าเข้าสู่ระบบ (Login)
                 </button>
               </div>
             </div>
