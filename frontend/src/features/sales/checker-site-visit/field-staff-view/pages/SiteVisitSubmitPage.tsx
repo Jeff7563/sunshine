@@ -30,6 +30,13 @@ export default function SiteVisitSubmitPage() {
 
   const [outcome, setOutcome] = useState<VisitOutcome | null>(null);
   const [remarks, setRemarks] = useState("");
+  const [visitDate, setVisitDate] = useState(() => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const { lat, lng, error: gpsError, loading: gpsLoading, fetchGPS } = useGeolocation();
@@ -53,6 +60,7 @@ export default function SiteVisitSubmitPage() {
       requestNo: task.requestNo,
       outcome,
       remarks,
+      visitDate,
       photos,
       gpsLat: lat,
       gpsLng: lng,
@@ -126,6 +134,27 @@ export default function SiteVisitSubmitPage() {
               error={gpsError} 
               onCheckin={fetchGPS} 
             />
+
+            {/* ── Visit Date ── */}
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50">
+                <SectionTitle as="h2" className="text-sm text-gray-800">
+                  <span className="text-red-500 mr-1">*</span>วันที่ลงพื้นที่
+                </SectionTitle>
+                <BodyText as="p" className="text-xs text-gray-500 mt-0.5">
+                  ระบุวันที่ลงพื้นที่จริง
+                </BodyText>
+              </div>
+              <div className="p-5">
+                <input
+                  type="date"
+                  value={visitDate}
+                  onChange={(e) => setVisitDate(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none text-sm font-normal transition-all"
+                  required
+                />
+              </div>
+            </div>
 
             <OutcomeSelection 
               outcome={outcome} 

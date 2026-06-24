@@ -56,6 +56,7 @@ export interface SiteVisitResult {
   gpsLng: number | null;
   submittedBy: string;
   submittedDate: string;
+  visitDate?: string;
 }
 
 export interface UploadedPhoto {
