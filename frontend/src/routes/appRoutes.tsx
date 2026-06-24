@@ -94,7 +94,7 @@ import { RejectionReasonPage } from '@/features/parameters/setup-rejection-reaso
 import { DepositTypesPage } from '@/features/parameters/setup-sell/setup-deposit-types';
 import PaymentTypeSetup from '@/features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from '@/features/parameters/setup-finance/finance-payment';
-import { SystemStatusPage, ModuleHealthPage } from '@/features/system-monitor';
+import { SystemStatusPage, ModuleHealthPage, AuditLogsPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
@@ -242,11 +242,11 @@ const AppRoutes = () => {
 
       <Route
         path="/system-monitor"
-        element={<SystemStatusPage />}
+        element={<Navigate to="/system-status/audit-logs" replace />}
       />
       <Route
         path="/system-status"
-        element={<SystemStatusPage />}
+        element={<Navigate to="/system-status/audit-logs" replace />}
       />
       <Route
         path="/system-status/modules"
@@ -256,6 +256,12 @@ const AppRoutes = () => {
       {/* Protected Routes - require login */}
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
+
+        {/* System Monitor & Audit Logs */}
+        <Route path="system-monitor" element={<Navigate to="/system-status/audit-logs" replace />} />
+        <Route path="system-status" element={<Navigate to="/system-status/audit-logs" replace />} />
+        <Route path="system-status/modules" element={<ModuleHealthPage />} />
+        <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
         {/* Dashboard */}
         <Route
@@ -490,6 +496,8 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
           <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
           <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
+
+          {/* CRM */}
 
           <Route path="sales-report/sale-account/agent" element={<AuditAgentReport />} />
           <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />

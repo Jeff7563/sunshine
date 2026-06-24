@@ -15,6 +15,7 @@ import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
 import { Activity, LogOut, Search } from 'lucide-react';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
@@ -199,6 +200,7 @@ const Page = () => {
       is_active: true,
     })
       .then(async () => {
+        await auditLogger.logAction('CREATE', 'SETUP_RBAC_ROLE', newRole.role_code, 'สร้างกลุ่มสิทธิ์ใหม่', []);
         setNewRole({ role_code: '', role_name: '', description: '' });
         await fetchRoles();
         toast.success('เพิ่มบทบาทสำเร็จ');
@@ -210,8 +212,12 @@ const Page = () => {
   };
 
   const handleDeleteRole = (roleId: number) => {
+    const roleToDelete = roles.find(r => r.id === roleId);
     void rbacAPI.deleteRole(roleId)
       .then(async () => {
+        if (roleToDelete) {
+          await auditLogger.logAction('DELETE', 'SETUP_RBAC_ROLE', roleToDelete.role_code || String(roleId), 'ลบกลุ่มสิทธิ์', []);
+        }
         await fetchRoles();
         toast.success('ลบบทบาทสำเร็จ');
       })
@@ -224,6 +230,7 @@ const Page = () => {
   const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
     void rbacAPI.updateUserRoles(userId, { role_codes: roleCodes })
       .then(async () => {
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(userId), `กำหนดกลุ่มสิทธิ์ให้ผู้ใช้งาน: ${roleCodes.join(', ')}`, []);
         setSelectedUser(null);
         await fetchUsers();
         toast.success('อัปเดตบทบาทผู้ใช้สำเร็จ');
@@ -237,6 +244,7 @@ const Page = () => {
   const handleSaveUserCompanies = (userId: number, companyIds: number[]) => {
     void rbacAPI.assignUserCompanies({ user_id: userId, company_os_ids: companyIds })
       .then(async () => {
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(userId), `กำหนดบริษัทให้ผู้ใช้งาน (จำนวน ${companyIds.length} บริษัท)`, []);
         setSelectedUser(null);
         await fetchUsers();
         toast.success('อัปเดตบริษัทสำเร็จ');
@@ -250,6 +258,7 @@ const Page = () => {
   const handleSaveUserBranches = (userId: number, branchIds: number[]) => {
     void rbacAPI.assignUserBranches({ user_id: userId, branch_ids: branchIds })
       .then(async () => {
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(userId), `กำหนดสาขาให้ผู้ใช้งาน (จำนวน ${branchIds.length} สาขา)`, []);
         setSelectedUser(null);
         await fetchUsers();
         toast.success('อัปเดตสาขาสำเร็จ');
@@ -263,6 +272,7 @@ const Page = () => {
   const handleToggleUserStatus = (userId: number, isActive: boolean) => {
     void rbacAPI.toggleUserStatus(userId, isActive)
       .then(async () => {
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(userId), `เปลี่ยนสถานะผู้ใช้งานเป็น: ${isActive ? 'เปิด' : 'ปิด'}`, []);
         await fetchUsers();
         toast.success(`อัปเดตสถานะผู้ใช้งานสำเร็จ`);
       })

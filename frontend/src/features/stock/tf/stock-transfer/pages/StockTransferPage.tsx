@@ -6,7 +6,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
-import { TbArrowsTransferDown, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbBuildingWarehouse, TbFileText, TbTruck, TbArrowsLeftRight } from 'react-icons/tb';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
@@ -45,7 +46,6 @@ const StockTransferPage = () => {
   const auth = useAuth();
   const account = auth?.account;
   const userName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User' : 'User';
-
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
@@ -53,11 +53,28 @@ const StockTransferPage = () => {
 
 
   const [viewMode, setViewMode] = useState<'form'>('form');
-
   const { formData, setFormData, modals, setModal, handleInputChange, resetForm, editingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
     staff: false, receiver: false, approver: false, recall: false, carrier: false
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : null;
+  const _presenceDocId = _fd ? (_fd.transfer_no || (_fd as any).id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+
+  
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: viewMode === 'form' && Boolean(formData.transfer_no || editingId),
@@ -68,7 +85,6 @@ const StockTransferPage = () => {
     },
     backUrl: '/stock/transfer/history'
   });
-
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferBranchVehicle>([]);
 
 
@@ -206,7 +222,7 @@ const StockTransferPage = () => {
     return (
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers}
             title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'} 
             icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
             onBack={handleGoBack} 

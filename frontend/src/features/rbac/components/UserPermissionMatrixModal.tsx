@@ -3,6 +3,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { rbacAPI } from '@/regionAPI/rbac/api';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 export interface UserPermissionMatrixModalProps {
   user: any;
@@ -281,6 +282,7 @@ export default function UserPermissionMatrixModal({
     setSaving(true);
     try {
       await rbacAPI.saveUserPermissionsBulk({ permissions });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(user.user_id), `บันทึกสิทธิ์รายบุคคลแบบเจาะจง (มีการเปลี่ยนแปลง ${permissions.length} จุด)`, []);
       toast.success('บันทึกสิทธิ์รายบุคคลสำเร็จ');
       onClose();
     } catch {

@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
@@ -32,9 +33,9 @@ const emptyForm: TransferWarehouseFormData = {
   created_by: '', created_date: '',
 };
 
-
-
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -46,6 +47,8 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const TransferWarehousePage = () => {
+  
+  
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
@@ -66,6 +69,22 @@ const TransferWarehousePage = () => {
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
 
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferWarehouseVehicle>([]);
 
@@ -155,13 +174,10 @@ const TransferWarehousePage = () => {
       to_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.id === item.to_warehouse_id)?.warehouse_name || '-'
     }));
   }, [savedItems, warehouses]);
-
-
-
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="โอนย้ายคลังภายใน"
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}

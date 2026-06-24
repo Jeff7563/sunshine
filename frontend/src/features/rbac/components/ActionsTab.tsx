@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
 import { Plus, Edit2, Trash2, Power, X } from 'lucide-react';
 import { RbacAction } from '@/regionAPI/rbac/types';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 interface ActionsTabProps {}
 
@@ -67,9 +68,11 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
     try {
       if (editingAction) {
         await rbacAPI.updateAction(editingAction.action_id, form);
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_ACTION', form.action_code || String(editingAction.action_id), 'แก้ไข Action', []);
         toast.success('Action updated successfully');
       } else {
         await rbacAPI.createAction(form);
+        await auditLogger.logAction('CREATE', 'SETUP_RBAC_ACTION', form.action_code || form.action_name, 'สร้าง Action ใหม่', []);
         toast.success('Action created successfully');
       }
       setShowModal(false);
@@ -85,6 +88,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
     if (result.isConfirmed) {
       try {
         await rbacAPI.deleteAction(id);
+        await auditLogger.logAction('DELETE', 'SETUP_RBAC_ACTION', String(id), `ลบ Action`, []);
         toast.success('Action deleted successfully');
         fetchActions();
       } catch (error) {
@@ -97,6 +101,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
   const handleToggle = async (id: number) => {
     try {
       await rbacAPI.toggleActionStatus(id);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_ACTION', String(id), `เปลี่ยนสถานะ Action`, []);
       fetchActions();
     } catch (error) {
       console.error(error);

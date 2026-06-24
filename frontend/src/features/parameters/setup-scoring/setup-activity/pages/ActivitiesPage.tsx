@@ -15,6 +15,8 @@ import type { SlActivityRecord, SlActivityUpsertPayload } from "@/regionAPI/sl/s
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import { auditLogger, trackChanges } from "@/features/parameters/shared/utils/auditLogger";
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface ActivityFormData {
   code: string;
@@ -33,6 +35,7 @@ const defaultFormData = (): ActivityFormData => ({
 });
 
 const ActivitiesPage = () => {
+  const { account } = useAuth();
   const { data, loading, error, createData, updateData, deleteData } = useSlActivity();
   const [items, setItems] = useState<SlActivityRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -106,6 +109,18 @@ const ActivitiesPage = () => {
       ),
     },
     {
+      header: "อัพเดตล่าสุด",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_at ? new Date(item.updated_at).toLocaleString('th-TH') : '-',
+    },
+    {
+      header: "ผู้แก้ไข",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_by || '-',
+    },
+    {
       header: "จัดการ",
       align: "center",
       width: "120px",
@@ -158,12 +173,24 @@ const ActivitiesPage = () => {
         score: Number(formData.score),
         remark: formData.remark.trim() || undefined,
         is_active: formData.is_active,
+        company_os_id: account?.company_os_id ?? null,
       };
 
       if (editingId !== null) {
         await updateData(editingId, payload);
+        const oldData = items.find(i => i.id === editingId);
+        if (oldData) {
+          const changes = [];
+          if (oldData.code !== payload.code) changes.push({ field_name: 'code', field_label: 'รหัสกิจกรรม', old_value: oldData.code, new_value: payload.code });
+          if (oldData.name !== payload.name) changes.push({ field_name: 'name', field_label: 'ชื่อกิจกรรม', old_value: oldData.name, new_value: payload.name });
+          if (oldData.score !== payload.score) changes.push({ field_name: 'score', field_label: 'คะแนน', old_value: String(oldData.score), new_value: String(payload.score) });
+          if (oldData.remark !== payload.remark) changes.push({ field_name: 'remark', field_label: 'หมายเหตุ', old_value: oldData.remark || '', new_value: payload.remark || '' });
+          if (oldData.is_active !== payload.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(payload.is_active) });
+          await auditLogger.logAction('UPDATE', 'SETUP_ACTIVITY', payload.code, 'แก้ไขข้อมูลกิจกรรม', changes, account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
+        }
       } else {
         await createData(payload);
+        await auditLogger.logAction('CREATE', 'SETUP_ACTIVITY', payload.code, 'สร้างข้อมูลกิจกรรมใหม่', trackChanges({}, payload, ['code', 'name', 'score', 'remark', 'is_active']), account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
       }
 
       await Alert.success(
@@ -208,7 +235,11 @@ const ActivitiesPage = () => {
     if (!result.isConfirmed) return;
 
     try {
+      const itemToDelete = items.find(i => i.id === id);
       await deleteData(id);
+      if (itemToDelete) {
+        await auditLogger.logAction('DELETE', 'SETUP_ACTIVITY', itemToDelete.code, 'ลบข้อมูลกิจกรรม', [], account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User');
+      }
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting activity:", err);
@@ -285,10 +316,10 @@ const ActivitiesPage = () => {
               <FormInput
                 label="คะแนน"
                 placeholder="ระบุคะแนน เช่น 10"
-                value={formData.score}
+                value={formData.score === 0 ? "" : formData.score}
                 type="number"
                 onChange={(value) =>
-                  setFormData({ ...formData, score: value === "" ? "" : Number(value) })
+                  setFormData({ ...formData, score: value === "" ? 0 : Number(value) })
                 }
                 required
               />

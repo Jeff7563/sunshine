@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { StickyFormHeader, ScrollToTop, Button, StepFormLayout } from '@/components';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -376,10 +377,27 @@ const TransferApprovalPage = () => {
     return result;
   }, [vehicles, vehicleFilters]);
 
+  
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
   return (
+
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
           title={viewMode === 'list' ? "รายการรออนุมัติโอนย้าย" : "อนุมัติการโอนย้ายรถ"} 
           icon={TbShieldCheck}
           onBack={viewMode === 'list' ? () => navigate('/stock/transfer') : () => setViewMode('list')}

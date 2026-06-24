@@ -3,7 +3,6 @@ import { TbUser, TbHome, TbAddressBook, TbTools, TbFileText } from 'react-icons/
 import CustomerModal from '../../pages/CustomerModal'; 
 import { ProfileTab } from './ProfileTab';
 import { AddressTab } from './AddressTab';
-import { CrmTab } from './CrmTab';
 import { InquiryButton } from '../../../../stock/components';
 
 export const CustomerFormModal = ({
@@ -28,8 +27,7 @@ export const CustomerFormModal = ({
           <div className="flex items-center gap-1">
             {[
               { id: 'profile', label: 'ประวัติลูกค้า', icon: <TbUser className="w-4 h-4" /> },
-              { id: 'address', label: 'ที่อยู่ลูกค้า', icon: <TbHome className="w-4 h-4" /> },
-              { id: 'crm', label: 'ข้อมูลทั่วไป (CRM)', icon: <TbAddressBook className="w-4 h-4" /> },
+              { id: 'address', label: 'ที่อยู่ลูกค้า', icon: <TbHome className="w-4 h-4" /> }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -57,9 +55,6 @@ export const CustomerFormModal = ({
           )}
           {activeTab === 'address' && (
              <AddressTab formData={formData} set={set} modals={modals} setModal={setModal} />
-          )}
-          {activeTab === 'crm' && (
-             <CrmTab formData={formData} set={set} modals={modals} setModal={setModal} />
           )}
         </div>
 

@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -34,6 +35,8 @@ const emptyForm: TransferReceivingFormData = {
 };
 
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -45,13 +48,14 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const TransferReceivingPage = () => {
+  
+  
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
-
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, receiveItem } = useStockTransfer();
@@ -74,13 +78,29 @@ const TransferReceivingPage = () => {
 
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
-
   const {
     formData, setFormData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
 
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+
+  
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.transfer_no),
@@ -259,11 +279,10 @@ const TransferReceivingPage = () => {
     }
     return result;
   }, [vehicles, vehicleFilters]);
-
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
           onBack={handleGoBack} onSave={handleSubmit}
           recorderName={formData.created_by || userName || '-'}

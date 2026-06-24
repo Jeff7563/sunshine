@@ -1,4 +1,4 @@
-﻿// RegionAPI: API layer
+// RegionAPI: API layer
 // File: ctm\ctm_collateral\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
@@ -17,6 +17,11 @@ interface BackendCtmCollateral {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
+  created_at?: string | null;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
 }
 
 const toCtmCollateralRecord = (item: BackendCtmCollateral): CtmCollateralRecord => ({
@@ -30,6 +35,11 @@ const toCtmCollateralRecord = (item: BackendCtmCollateral): CtmCollateralRecord 
   max_age: item.max_age,
   min_income: item.min_income,
   max_income: item.max_income,
+  company_os_id: item.company_os_id,
+  created_at: item.created_at,
+  created_by: item.created_by,
+  updated_at: item.updated_at,
+  updated_by: item.updated_by,
 });
 
 export const ctmCollateralAPI = {
