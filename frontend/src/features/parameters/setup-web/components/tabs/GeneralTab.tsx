@@ -1,4 +1,4 @@
-﻿import { FormField } from '@/components';
+import { FormField } from '@/components';
 import { WebSetupFormData } from '../../types';
 
 const inputCls =
@@ -13,49 +13,49 @@ interface GeneralTabProps {
 const GeneralTab = ({ formData, onChange, companies }: GeneralTabProps) => {
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      <FormField label="เน€เธฅเธทเธญเธเธเธฃเธดเธฉเธฑเธ—เธชเธณเธซเธฃเธฑเธเธเธตเธกเธเธตเน (Company)">
+      <FormField label="เลือกบริษัทสำหรับธีมนี้ (Company)">
         <select
           value={formData.company_os_id || ''}
           onChange={(e) => onChange('company_os_id', parseInt(e.target.value, 10))}
           className={inputCls + ' cursor-pointer'}
           required
         >
-          <option value="" disabled>-- เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธเธฃเธดเธฉเธฑเธ— --</option>
+          <option value="" disabled>-- กรุณาเลือกบริษัท --</option>
           {companies?.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.company_name || `เธเธฃเธดเธฉเธฑเธ— ID: ${c.id}`}
+              {c.company_name || `บริษัท ID: ${c.id}`}
             </option>
           ))}
         </select>
       </FormField>
 
-      <FormField label="เธเธทเนเธญเนเธเธฃเธเธ”เน/เนเธเธฃเน€เธเธเธ•เน (Theme Name)">
+      <FormField label="ชื่อแบรนด์/โปรเจกต์ (Theme Name)">
         <input
           type="text"
           value={formData.company_name}
           onChange={(e) => onChange('company_name', e.target.value)}
-          placeholder="เธฃเธฐเธเธธเธเธทเนเธญเธเธฃเธดเธฉเธฑเธ—เน€เธ•เนเธกเธเธญเธเธเธธเธ“..."
+          placeholder="ระบุชื่อบริษัทเต็มของคุณ..."
           className={inputCls}
           required
         />
       </FormField>
 
-      <FormField label="เธเธทเนเธญเนเธ—เนเธเน€เธเธฃเธฒเธงเนเน€เธเธญเธฃเน (Browser Title)">
+      <FormField label="ชื่อแท็บเบราว์เซอร์ (Browser Title)">
         <input
           type="text"
           value={formData.browser_title}
           onChange={(e) => onChange('browser_title', e.target.value)}
-          placeholder="เน€เธเนเธ Sunshine ERP"
+          placeholder="เช่น Sunshine ERP"
           className={inputCls}
         />
       </FormField>
 
-      <FormField label="เธเนเธญเธเธงเธฒเธกเธฅเธดเธเธชเธดเธ—เธเธดเนเธ—เนเธฒเธขเธซเธเนเธฒ (Copyright text)">
+      <FormField label="ข้อความลิขสิทธิ์ท้ายหน้า (Copyright text)">
         <input
           type="text"
           value={formData.copyright_text}
           onChange={(e) => onChange('copyright_text', e.target.value)}
-          placeholder="Copyright ยฉ 2026 ..."
+          placeholder="Copyright © 2026 ..."
           className={inputCls}
         />
       </FormField>
