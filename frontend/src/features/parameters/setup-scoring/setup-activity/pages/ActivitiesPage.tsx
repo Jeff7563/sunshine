@@ -15,6 +15,7 @@ import type { SlActivityRecord, SlActivityUpsertPayload } from "@/regionAPI/sl/s
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 interface ActivityFormData {
   code: string;
@@ -162,8 +163,19 @@ const ActivitiesPage = () => {
 
       if (editingId !== null) {
         await updateData(editingId, payload);
+        const oldData = items.find(i => i.id === editingId);
+        if (oldData) {
+          const changes = [];
+          if (oldData.code !== payload.code) changes.push({ field_name: 'code', field_label: 'รหัสกิจกรรม', old_value: oldData.code, new_value: payload.code });
+          if (oldData.name !== payload.name) changes.push({ field_name: 'name', field_label: 'ชื่อกิจกรรม', old_value: oldData.name, new_value: payload.name });
+          if (oldData.score !== payload.score) changes.push({ field_name: 'score', field_label: 'คะแนน', old_value: String(oldData.score), new_value: String(payload.score) });
+          if (oldData.remark !== payload.remark) changes.push({ field_name: 'remark', field_label: 'หมายเหตุ', old_value: oldData.remark || '', new_value: payload.remark || '' });
+          if (oldData.is_active !== payload.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(payload.is_active) });
+          await auditLogger.logAction('UPDATE', 'SETUP_ACTIVITY', payload.code, 'แก้ไขข้อมูลกิจกรรม', changes);
+        }
       } else {
         await createData(payload);
+        await auditLogger.logAction('CREATE', 'SETUP_ACTIVITY', payload.code, 'สร้างข้อมูลกิจกรรมใหม่', []);
       }
 
       await Alert.success(
@@ -208,7 +220,11 @@ const ActivitiesPage = () => {
     if (!result.isConfirmed) return;
 
     try {
+      const itemToDelete = items.find(i => i.id === id);
       await deleteData(id);
+      if (itemToDelete) {
+        await auditLogger.logAction('DELETE', 'SETUP_ACTIVITY', itemToDelete.code, 'ลบข้อมูลกิจกรรม', []);
+      }
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting activity:", err);

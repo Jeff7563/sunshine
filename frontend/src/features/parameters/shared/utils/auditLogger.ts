@@ -91,3 +91,23 @@ export const getParametersAuditLogs = (): AuditActionLog[] => {
     return [];
   }
 };
+
+export const auditLogger = {
+  logAction: async (
+    action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'VIEW' | 'PRINT' | 'APPROVE' | 'REJECT',
+    module_name: string,
+    ref_no: string,
+    reason?: string,
+    changes?: AuditFieldChange[]
+  ) => {
+    createAuditEntry({
+      action_type: action_type as any,
+      module_name,
+      ref_no,
+      reason: reason || '',
+      performed_by: 'System User', // Or get from auth context
+      changes: changes || [],
+      doc_no: ref_no,
+    });
+  }
+};

@@ -4,8 +4,9 @@ import { rbacAPI } from '@/regionAPI/rbac/api';
 import { Alert } from '@/utils/sweetalert';
 import { toast } from 'sonner';
 import * as LucideIcons from 'lucide-react';
-import { Search, Save, X, Edit, Trash2, Box, Shield, ChevronDown, ToggleLeft, ToggleRight, Users } from 'lucide-react';
+import { Search, Save, X, Edit, Trash2, Box, Shield, ToggleLeft, ToggleRight, Users } from 'lucide-react';
 import type { RbacModule } from '@/regionAPI/rbac/types';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 export default function MenusTab() {
   const { refreshUser } = useAuth();
@@ -101,9 +102,11 @@ export default function MenusTab() {
       setLoading(true);
       if (isEditing && editMenuId) {
         await rbacAPI.updateMenu(editMenuId, newMenu);
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MENU', newMenu.menu_code || String(editMenuId), 'แก้ไขเมนู', []);
         toast.success('อัปเดตเมนูสำเร็จ');
       } else {
         await rbacAPI.createMenu(newMenu);
+        await auditLogger.logAction('CREATE', 'SETUP_RBAC_MENU', newMenu.menu_code || newMenu.menu_name, 'สร้างเมนูใหม่', []);
         toast.success('สร้างเมนูสำเร็จ (ระบบจะเพิ่มสิทธิ์ VIEW ให้อัตโนมัติ)');
       }
       handleCancelEdit();
@@ -124,6 +127,7 @@ export default function MenusTab() {
     try {
       setSavingModule(true);
       await rbacAPI.createModule(newModule);
+      await auditLogger.logAction('CREATE', 'SETUP_RBAC_MODULE', newModule.module_code || newModule.module_name, 'สร้าง Module ใหม่', []);
       toast.success('สร้าง Module สำเร็จ');
       setShowModuleModal(false);
       setNewModule({ module_code: '', module_name: '' });
@@ -161,6 +165,7 @@ export default function MenusTab() {
     try {
       setLoading(true);
       await rbacAPI.deleteMenu(menuId);
+      await auditLogger.logAction('DELETE', 'SETUP_RBAC_MENU', String(menuId), `ลบเมนู: ${menuName}`, []);
       toast.success('ลบเมนูสำเร็จ');
       if (editMenuId === menuId) handleCancelEdit();
       fetchMenus();
@@ -174,6 +179,7 @@ export default function MenusTab() {
   const handleToggleMenu = async (menuId: number, menuName: string, currentActive: boolean) => {
     try {
       await rbacAPI.toggleMenuStatus(menuId);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MENU', String(menuId), `เปลี่ยนสถานะเมนู: ${menuName} เป็น ${currentActive ? 'ปิด' : 'เปิด'}`, []);
       toast.success(`${currentActive ? 'ปิด' : 'เปิด'}เมนู "${menuName}" สำเร็จ`);
       fetchMenus();
     } catch (error) {
@@ -200,6 +206,7 @@ export default function MenusTab() {
         menu_id: assignModal.menu.menu_id,
         role_ids: selectedRoleIds,
       });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MENU', String(assignModal.menu.menu_id), `กำหนด Role ให้เมนู: ${assignModal.menu.menu_name} (จำนวน ${selectedRoleIds.length} Role)`, []);
       toast.success(`กำหนด Role ให้เมนู "${assignModal.menu.menu_name}" สำเร็จ`);
       handleCloseAssign();
       fetchMenus();

@@ -15,6 +15,7 @@ import { useCtmNationality } from "@/regionAPI/ctm/ctm_nationality";
 import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from "@/regionAPI/ctm/ctm_nationality/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 const defaultFormData: CtmNationalityUpsertPayload = {
   code: "",
@@ -124,8 +125,17 @@ const NationalityPage = () => {
     try {
       if (editingId !== null) {
         await updateItem(editingId, formData);
+        const oldData = items.find(i => i.id === editingId);
+        if (oldData) {
+          const changes = [];
+          if (oldData.code !== formData.code) changes.push({ field_name: 'code', field_label: 'รหัสสัญชาติ', old_value: oldData.code, new_value: formData.code });
+          if (oldData.name !== formData.name) changes.push({ field_name: 'name', field_label: 'ชื่อสัญชาติ', old_value: oldData.name, new_value: formData.name });
+          if (oldData.is_active !== formData.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(formData.is_active) });
+          await auditLogger.logAction('UPDATE', 'SETUP_NATIONALITY', formData.code || String(editingId), 'แก้ไขสัญชาติ', changes);
+        }
       } else {
         await createItem(formData);
+        await auditLogger.logAction('CREATE', 'SETUP_NATIONALITY', formData.code || formData.name, 'สร้างสัญชาติใหม่', []);
       }
 
       await Alert.success(
@@ -169,7 +179,11 @@ const NationalityPage = () => {
     if (!result.isConfirmed) return;
 
     try {
+      const itemToDelete = items.find(i => i.id === id);
       await deleteItem(id);
+      if (itemToDelete) {
+        await auditLogger.logAction('DELETE', 'SETUP_NATIONALITY', itemToDelete.code || String(id), 'ลบสัญชาติ', []);
+      }
       await Alert.success("ลบสำเร็จ", "ข้อมูลสัญชาติถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting nationality:", err);

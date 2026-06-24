@@ -12,6 +12,7 @@ import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from "@/re
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import FormSection from "@/features/parameters/shared/components/FormSection";
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 const MaritalStatusPage: React.FC = () => {
   const { data: dataList, createItem, updateItem, deleteItem } = useCtmMaritalStatus();
@@ -37,8 +38,18 @@ const MaritalStatusPage: React.FC = () => {
     try {
       if (isEditing) {
         await updateItem(editingId, formData);
+        const oldData = dataList?.find(i => i.id === editingId);
+        if (oldData) {
+          const changes = [];
+          if (oldData.code !== formData.code) changes.push({ field_name: 'code', field_label: 'รหัสสถานภาพ', old_value: oldData.code, new_value: formData.code });
+          if (oldData.name !== formData.name) changes.push({ field_name: 'name', field_label: 'คำอธิบายสถานะ', old_value: oldData.name, new_value: formData.name });
+          if (oldData.score !== formData.score) changes.push({ field_name: 'score', field_label: 'คะแนน', old_value: String(oldData.score), new_value: String(formData.score) });
+          if (oldData.is_active !== formData.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(formData.is_active) });
+          await auditLogger.logAction('UPDATE', 'SETUP_MARITAL_STATUS', formData.code || String(editingId), 'แก้ไขสถานภาพสมรส', changes);
+        }
       } else {
         await createItem(formData);
+        await auditLogger.logAction('CREATE', 'SETUP_MARITAL_STATUS', formData.code || formData.name, 'สร้างสถานภาพสมรสใหม่', []);
       }
       resetForm();
     } catch (e) {
@@ -48,7 +59,11 @@ const MaritalStatusPage: React.FC = () => {
 
   const handleDelete = async (id: number) => {
     try {
+      const itemToDelete = dataList?.find(i => i.id === id);
       await deleteItem(id);
+      if (itemToDelete) {
+        await auditLogger.logAction('DELETE', 'SETUP_MARITAL_STATUS', itemToDelete.code || String(id), 'ลบสถานภาพสมรส', []);
+      }
     } catch (e) {
       console.error(e);
     }
