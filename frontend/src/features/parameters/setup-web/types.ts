@@ -1,4 +1,4 @@
-export interface WebSetupFormData {
+﻿export interface WebSetupFormData {
   company_name: string;
   browser_title: string;
   web_setting_color: string;
@@ -11,25 +11,25 @@ export interface WebSetupFormData {
   font_size: string;
   font_weight: string;
   copyright_text: string;
-  company_id: number | null;
+  company_os_id: number | null;
 }
 
 export const GOOGLE_FONTS = [
-  { value: 'Kanit', label: 'Kanit (โค้งมน สวยงาม)' },
+  { value: 'Kanit', label: 'Kanit (เนเธเนเธเธกเธ เธชเธงเธขเธเธฒเธก)' },
 ];
 
 export const FONT_SIZES = [
-  { value: '13px', label: 'เล็ก (13px)' },
-  { value: '14px', label: 'ปกติ (14px)' },
-  { value: '15px', label: 'ปานกลาง (15px)' },
-  { value: '16px', label: 'ใหญ่ (16px)' },
+  { value: '13px', label: 'เน€เธฅเนเธ (13px)' },
+  { value: '14px', label: 'เธเธเธ•เธด (14px)' },
+  { value: '15px', label: 'เธเธฒเธเธเธฅเธฒเธ (15px)' },
+  { value: '16px', label: 'เนเธซเธเน (16px)' },
 ];
 
 export const FONT_WEIGHTS = [
-  { value: 'font-light', label: 'บางเบา (Light)' },
-  { value: 'font-normal', label: 'ปกติ (Normal)' },
-  { value: 'font-medium', label: 'หนาปานกลาง (Medium)' },
-  { value: 'font-semibold', label: 'หนา (Semibold)' },
+  { value: 'font-light', label: 'เธเธฒเธเน€เธเธฒ (Light)' },
+  { value: 'font-normal', label: 'เธเธเธ•เธด (Normal)' },
+  { value: 'font-medium', label: 'เธซเธเธฒเธเธฒเธเธเธฅเธฒเธ (Medium)' },
+  { value: 'font-semibold', label: 'เธซเธเธฒ (Semibold)' },
 ];
 
 export const DEFAULT_SETTINGS: WebSetupFormData = {
@@ -44,6 +44,6 @@ export const DEFAULT_SETTINGS: WebSetupFormData = {
   font_family: 'Kanit',
   font_size: '14px',
   font_weight: 'font-normal',
-  copyright_text: 'Copyright © 2026 Sunshine ERP. All rights reserved.',
-  company_id: null,
+  copyright_text: 'Copyright ยฉ 2026 Sunshine ERP. All rights reserved.',
+  company_os_id: null,
 };

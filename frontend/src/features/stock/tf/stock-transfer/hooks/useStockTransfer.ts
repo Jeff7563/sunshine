@@ -4,19 +4,14 @@ import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
-/**
- * ๐ฃ USE STOCK TRANSFER HOOK
- * Hook เธซเธฅเธฑเธเนเธเธเธฒเธฃเธเธฑเธ”เธเธฒเธฃเธเนเธญเธกเธนเธฅเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–เธกเธญเน€เธ•เธญเธฃเนเนเธเธเน
- */
+
 export const useStockTransfer = () => {
   const { updateStockStatus } = useVehicleMaster();
   const [items, setItems] = useState<StockTransferItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  /**
-   * เธ”เธถเธ‡เธ‚เน‰เธญเธกเธนเธฅเธ—เธฑเน‰เธ‡เธซเธกเธ”เธˆเธฒเธ  API
-   */
+
   const fetchItems = useCallback(async (status?: TransferStatus) => {
     setLoading(true);
     try {
@@ -34,9 +29,7 @@ export const useStockTransfer = () => {
     fetchItems();
   }, [fetchItems]);
 
-  /**
-   * เธšเธฑเธ™เธ—เธถเธ เธฃเธฒเธขเธ เธฒเธฃเนƒเธซเธกเนˆ
-   */
+
   const addItem = useCallback(async (data: Partial<StockTransferItem>, type: TransferType = 'branch') => {
     const docStatus: TransferStatus = type === 'warehouse' ? 'completed' : 'pending';
     const vehicleStatus = type === 'warehouse' ? 'Y' : 'รอโอนย้าย';
@@ -49,7 +42,7 @@ export const useStockTransfer = () => {
       vehicles: (data.vehicles || []).map(v => ({ ...v, transfer_status: vehicleStatus }))
     };
 
-    // 🔗 Sync with Master Vehicle if it's a direct warehouse move
+    //  Sync with Master Vehicle if it's a direct warehouse move
     if (type === 'warehouse' && data.vehicles) {
       data.vehicles.forEach(v => {
         updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.to_branch_id), name: data.to_branch_name || '' });
@@ -65,9 +58,7 @@ export const useStockTransfer = () => {
     }
   }, [updateStockStatus]);
 
-  /**
-   * เธญเธฑเธ›เน€เธ”เธ•เธฃเธฒเธขเธ เธฒเธฃ (เธ—เธฑเนˆเธงเน„เธ›)
-   */
+
   const updateItem = useCallback(async (id: number, data: Partial<StockTransferItem>) => {
     try {
       let finalData = { ...data };
@@ -86,13 +77,11 @@ export const useStockTransfer = () => {
     }
   }, []);
 
-  /**
-   * เธขเธทเธ™เธขเธฑเธ™เธ เธฒเธฃเธญเธ™เธธเธกเธฑเธ•เธด (Approval)
-   */
+ 
   const approveItem = useCallback(async (id: number, approvedBy: string, vehicles: TransferVehicle[]) => {
     const updatedVehicles = vehicles.map(v => {
       if (v.approved_status === 'Rejected') {
-        return { ...v, transfer_status: 'PS' }; // เธ เธฅเธฑเธšเน„เธ›เธžเธฃเน‰เธญเธกเธ‚เธฒเธข
+        return { ...v, transfer_status: 'PS' }; 
       }
       return v;
     });
@@ -116,9 +105,7 @@ export const useStockTransfer = () => {
     }
   }, [fetchItems]);
 
-  /**
-   * เธขเธทเธ™เธขเธฑเธ™เธ เธฒเธฃเธฃเธฑเธšเธฃเธ– (Receiving)
-   */
+ 
   const receiveItem = useCallback(async (id: number, receiverId: string, receiveDate: string) => {
     const receiveData = {
       receiver_staff_id: receiverId,
@@ -147,9 +134,7 @@ export const useStockTransfer = () => {
     }
   }, [fetchItems, items, updateStockStatus]);
 
-  /**
-   * เธฅเธšเธฃเธฒเธขเธ เธฒเธฃ
-   */
+
   const deleteItem = useCallback(async (id: number) => {
     try {
       await stockTransferApi.delete(id);

@@ -5,7 +5,7 @@ import type { SlDownPaymentRecord, SlDownPaymentUpsertPayload } from './types';
 export const slDownPaymentAPI = {
   list: async (): Promise<SlDownPaymentRecord[]> => {
     const res = await requestJson<SlApiResponse<SlDownPaymentRecord[]> | SlDownPaymentRecord[]>(
-      '/sl_down_payment',
+      '/api/sl/sl_down_payment',
       { method: 'GET' },
       'Failed to fetch down payments'
     );
@@ -14,7 +14,7 @@ export const slDownPaymentAPI = {
 
   create: async (payload: SlDownPaymentUpsertPayload): Promise<SlDownPaymentRecord> => {
     const res = await requestJson<SlApiResponse<SlDownPaymentRecord> | SlDownPaymentRecord>(
-      '/sl_down_payment',
+      '/api/sl/sl_down_payment',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create down payment'
     );
@@ -25,7 +25,7 @@ export const slDownPaymentAPI = {
 
   update: async (id: number, payload: SlDownPaymentUpsertPayload): Promise<SlDownPaymentRecord> => {
     const res = await requestJson<SlApiResponse<SlDownPaymentRecord> | SlDownPaymentRecord>(
-      `/sl_down_payment/${id}`,
+      `/api/sl/sl_down_payment/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update down payment'
     );

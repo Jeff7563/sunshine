@@ -235,7 +235,7 @@ const Page = () => {
   };
 
   const handleSaveUserCompanies = (userId: number, companyIds: number[]) => {
-    void rbacAPI.assignUserCompanies({ user_id: userId, company_ids: companyIds })
+    void rbacAPI.assignUserCompanies({ user_id: userId, company_os_ids: companyIds })
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
@@ -306,7 +306,7 @@ const Page = () => {
         <header className="border-b border-slate-100 bg-white px-6 py-4 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-col">
             <h1 className="text-lg font-extrabold tracking-tight text-slate-800">Dashboard</h1>
-            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project • {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project โ€ข {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
           </div>
           
           {/* Central Search */}
@@ -315,7 +315,7 @@ const Page = () => {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input type="text" placeholder="Search..." className="w-full pl-9 pr-10 py-2 bg-slate-50 border border-slate-100 rounded-xl text-xs focus:ring-2 focus:ring-primary-100 outline-none transition-all" />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">⌘</span>
+                <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">โ</span>
                 <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-1 rounded bg-white">F</span>
               </div>
             </div>

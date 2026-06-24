@@ -46,7 +46,7 @@ export default function UsersTab({
   useMemo(() => {
     if (selectedUser) {
       setEditedRoles(Array.isArray(selectedUser.roles) ? selectedUser.roles : []);
-      setEditedCompanies(Array.isArray(selectedUser.company_ids) ? selectedUser.company_ids : []);
+      setEditedCompanies(Array.isArray(selectedUser.company_os_ids) ? selectedUser.company_os_ids : []);
       setEditedBranches(Array.isArray(selectedUser.branch_ids) ? selectedUser.branch_ids : []);
     } else {
       setEditedRoles([]);
@@ -324,7 +324,7 @@ export default function UsersTab({
                   
                   <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
                     {companies.map((c: any) => {
-                      const cId = c.OgMainCompanyId || c.company_id || c.id;
+                      const cId = c.OgMainCompanyId || c.company_os_id || c.id;
                       const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
                       const hasCompany = editedCompanies.includes(cId);
                       return (

@@ -1,4 +1,4 @@
-// RegionAPI: API layer
+﻿// RegionAPI: API layer
 // File: bk\bk_bank_company\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
@@ -8,7 +8,7 @@ import type { BkBankCompanyRecord, BkBankCompanyUpsertPayload } from './types';
 
 interface BackendBkBankCompany {
   id?: number;
-  bank_company_id?: number;
+  bank_company_os_id?: number;
   bank_company_type_id?: number;
   bank_company_code?: string;
   bank_company_type_code?: string;
@@ -19,7 +19,7 @@ interface BackendBkBankCompany {
 }
 
 const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord => ({
-  id: item.id ?? item.bank_company_id ?? item.bank_company_type_id ?? 0,
+  id: item.id ?? item.bank_company_os_id ?? item.bank_company_type_id ?? 0,
   bank_company_code: item.bank_company_code ?? item.bank_company_type_code ?? '',
   bank_company_name: item.bank_company_name ?? item.bank_company_type_name ?? '',
   description: item.description ?? '',

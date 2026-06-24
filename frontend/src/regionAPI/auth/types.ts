@@ -1,15 +1,15 @@
-// RegionAPI: Type definitions
+﻿// RegionAPI: Type definitions
 // File: auth\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
 export interface LoginCredentials {
   username: string;
   password: string;
-  company_id?: number;
+  company_os_id?: number;
 }
 
 export interface UserCompanyDto {
-  company_id: number;
+  company_os_id: number;
   company_name: string;
   company_color?: string | null;
   company_logo?: string | null;
@@ -60,7 +60,7 @@ export interface Account {
   acc_id?: number | null;
   ukh_id?: number | null;
   dep_id?: number | null;
-  company_id?: number | null;
+  company_os_id?: number | null;
   acc_user?: string | null;
   acc_fname?: string | null;
   acc_lname?: string | null;
@@ -143,7 +143,7 @@ export interface BackendProfileResponse {
   acc_id?: number | null;
   ukh_id?: number | null;
   dep_id?: number | null;
-  company_id?: number | null;
+  company_os_id?: number | null;
   branch_id?: number | null;
   branch_code?: string | null;
   branch_name?: string | null;

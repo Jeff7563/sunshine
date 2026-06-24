@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Loader2, Plus, Edit2, Trash2, Building2, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ogAPI, OgMainCompany, OgMainCompanyUpsertRequest } from '@/regionAPI/og/api';
@@ -53,7 +53,7 @@ export function CompaniesTab() {
   };
 
   const openEditModal = (company: OgMainCompany) => {
-    setEditingCompanyId(company.company_id);
+    setEditingCompanyId(company.company_os_id);
     setFormData({
       company_name: company.company_name || '',
       phone_number: company.phone_number || '',
@@ -150,8 +150,8 @@ export function CompaniesTab() {
                 </tr>
               ) : (
                 companies.map((c) => (
-                  <tr key={c.company_id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-6 py-4 font-mono font-bold text-slate-400">#{c.company_id}</td>
+                  <tr key={c.company_os_id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-6 py-4 font-mono font-bold text-slate-400">#{c.company_os_id}</td>
                     <td className="px-6 py-4 font-bold text-slate-800">{c.company_name}</td>
                     <td className="px-6 py-4 font-mono text-slate-500">{c.tax_id || '-'}</td>
                     <td className="px-6 py-4">
@@ -170,7 +170,7 @@ export function CompaniesTab() {
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(c.company_id, c.company_name)}
+                          onClick={() => handleDelete(c.company_os_id, c.company_name)}
                           className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Delete Company"
                         >
