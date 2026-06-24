@@ -14,6 +14,10 @@ export interface CtmMaritalStatusRecord {
   min_income?: number;
   max_income?: number;
   company_os_id?: number | null;
+  created_at?: string | null;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
 }
 
 export interface CtmMaritalStatusUpsertPayload {
@@ -27,4 +31,8 @@ export interface CtmMaritalStatusUpsertPayload {
   min_income?: number;
   max_income?: number;
   company_os_id?: number | null;
+  created_at?: string | null;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
 }

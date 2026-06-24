@@ -246,7 +246,19 @@ const MaritalStatusPage: React.FC = () => {
               ),
             },
             {
-              header: "จัดการ",
+              header: "อัพเดตล่าสุด",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_at ? new Date(item.updated_at).toLocaleString('th-TH') : '-',
+    },
+    {
+      header: "ผู้แก้ไข",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_by || '-',
+    },
+    {
+      header: "จัดการ",
               className: "text-center",
               headerClassName: "text-gray-700",
               align: "center",
