@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useMemo, useState } from 'react';
 import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy } from 'lucide-react';
@@ -65,7 +65,7 @@ export default function UsersTab({
     try {
       const perms = await rbacAPI.getTemplatePermissions(Number(selectedTemplateId));
       if (!perms || perms.length === 0) {
-        toast.info('Template เธเธตเนเธขเธฑเธเนเธกเนเธกเธตเธเธฒเธฃเธ•เธฑเนเธเธเนเธฒเธชเธดเธ—เธเธดเนเนเธ”เน');
+        toast.info('Template นี้ยังไม่มีการตั้งค่าสิทธิ์ใดๆ');
         return;
       }
       
@@ -77,9 +77,9 @@ export default function UsersTab({
       }));
 
       await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
-      toast.success('เธ”เธถเธเธชเธดเธ—เธเธดเนเธเธฒเธ Template เธกเธฒเนเธชเนเธเธเธฑเธเธเธฒเธเธชเธณเน€เธฃเนเธ!');
+      toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
-      toast.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธถเธเธชเธดเธ—เธเธดเนเธเธฒเธ Template เนเธ”เน');
+      toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');
     } finally {
       setApplyingTemplate(false);
     }
@@ -168,7 +168,7 @@ export default function UsersTab({
                         <p className={`text-[10px] mt-0.5 truncate transition-colors ${
                           isSelected ? 'text-primary-600' : 'text-slate-500'
                         }`}>
-                          {u.department_key || 'No Dept'} โ€ข {u.branch_name || 'No Branch'}
+                          {u.department_key || 'No Dept'} • {u.branch_name || 'No Branch'}
                         </p>
                       </div>
                     </div>
@@ -227,11 +227,11 @@ export default function UsersTab({
                     
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       <span className="text-xs text-slate-500 font-medium">@{selectedUser.username}</span>
-                      <span className="text-slate-300">โ€ข</span>
+                      <span className="text-slate-300">•</span>
                       <span className="text-xs text-slate-600">
                         {selectedUser.department_key || 'No Department'}
                       </span>
-                      <span className="text-slate-300">โ€ข</span>
+                      <span className="text-slate-300">•</span>
                       <span className="text-xs text-slate-600">
                         {selectedUser.branch_name || 'No Branch'}
                       </span>
@@ -245,7 +245,7 @@ export default function UsersTab({
                       onClick={() => setShowUserPermissionsModal(true)}
                       className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
                     >
-                      <Settings2 className="w-4 h-4" /> เธชเธดเธ—เธเธดเนเธฃเธฒเธขเธเธธเธเธเธฅ
+                      <Settings2 className="w-4 h-4" /> สิทธิ์รายบุคคล
                     </button>
                   )}
                   
@@ -255,7 +255,7 @@ export default function UsersTab({
                       onChange={(e) => setSelectedTemplateId(e.target.value ? Number(e.target.value) : '')}
                       className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
                     >
-                      <option value="">-- เน€เธฅเธทเธญเธ Template --</option>
+                      <option value="">-- เลือก Template --</option>
                       {templates.map(t => (
                         <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
                       ))}
@@ -264,7 +264,7 @@ export default function UsersTab({
                       onClick={handleApplyTemplate}
                       disabled={!selectedTemplateId || applyingTemplate}
                       className="px-3 py-2 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
-                      title="เธเธฑเธ”เธฅเธญเธเธชเธดเธ—เธเธดเนเธเธฒเธ Template เธฅเธเธเธเธฑเธเธเธฒเธเธเธเธเธตเน"
+                      title="คัดลอกสิทธิ์จาก Template ลงพนักงานคนนี้"
                     >
                       <Copy className="w-4 h-4" /> {applyingTemplate ? 'Applying...' : 'Apply Template'}
                     </button>
@@ -325,7 +325,7 @@ export default function UsersTab({
                   <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
                     {companies.map((c: any) => {
                       const cId = c.OgMainCompanyId || c.company_os_id || c.id;
-                      const cName = c.OgCompanyName || c.company_name || c.name || `เธเธฃเธดเธฉเธฑเธ— ${cId}`;
+                      const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
                       const hasCompany = editedCompanies.includes(cId);
                       return (
                         <label
