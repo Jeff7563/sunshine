@@ -3,7 +3,7 @@ import * as XLSX from "xlsx";
 export type TemplateDownloadMode = "all" | "cash" | "finance";
 
 export const CASH_TEMPLATE_SHEET_NAME = "ราคาขายสด";
-export const FINANCE_TEMPLATE_SHEET_NAME = "ขายไฟแนนซ์ (ยอดจัด)";
+export const FINANCE_TEMPLATE_SHEET_NAME = "ขายผ่อน";
 export const CASH_TEMPLATE_TITLE = "ตารางราคาเงินสด เริ่มใช้ 32 พฤษภาคม 2670";
 export const FINANCE_TEMPLATE_TITLE = "ตารางยอดจัด เริ่มใช้ 32 พฤษภาคม 2670";
 
@@ -20,7 +20,6 @@ export const FINANCE_HEADERS = [
   "ยอดจัดหลังดาวน์",
   "ดอกเบี้ย 24",
   "24งวด",
-  "EIR",
   "ดาวน์",
   "ยอดจัดหลังดาวน์",
   "ดอกเบี้ย 36",

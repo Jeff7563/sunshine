@@ -116,6 +116,9 @@ const ImportPreviewModal = ({
                     ขนาด
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    ประเภทการขาย
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
                     ราคาทุนไม่รวม VAT
                   </th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">
@@ -142,30 +145,33 @@ const ImportPreviewModal = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {previewRows.map((row) => (
+                {previewRows.map((row, idx) => (
                   <tr
                     key={row.id}
-                    className={row.errors.length ? "bg-red-50/80" : ""}
+                    className={
+                      row.errors.length
+                        ? "bg-red-50/80"
+                        : row.isDuplicateInSystem || row.isDuplicateInFile
+                        ? "bg-amber-50"
+                        : ""
+                    }
                   >
                     <td className="px-3 py-2 text-gray-700 font-semibold">
-                      {row.excelRow}
+                      {idx + 1}
                     </td>
-                    <td className="px-3 py-2">{row.data.product_type_id || "-"}</td>
-                    <td className="px-3 py-2">{row.data.brand_id || "-"}</td>
-                    <td className="px-3 py-2">{row.data.model_id || "-"}</td>
-                    <td className="px-3 py-2">
-                      {row.data.color_id.length
-                        ? row.data.color_id.join(", ")
-                        : "-"}
-                    </td>
-                    <td className="px-3 py-2">{row.data.design_id || "-"}</td>
-                    <td className="px-3 py-2">{row.data.size_id || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.productType || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.brand || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.model || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.color || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.design || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.size || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.salesType || "-"}</td>
                     <td className="px-3 py-2">
                       {Number.isFinite(row.data.cost_exclude_vat as number)
                         ? formatPriceWithDecimal(
                             row.data.cost_exclude_vat as number,
                           )
-                        : "-"}
+                        : row.raw.costExcludeVat || "-"}
                     </td>
                     <td className="px-3 py-2">
                       {Number.isFinite(row.data.cost_exclude_vat as number)
@@ -179,7 +185,7 @@ const ImportPreviewModal = ({
                         ? formatPriceWithDecimal(
                             row.data.sale_include_vat as number,
                           )
-                        : "-"}
+                        : row.raw.saleIncludeVat || "-"}
                     </td>
                     <td className="px-3 py-2">
                       {Number.isFinite(row.data.sale_include_vat as number)
@@ -188,9 +194,9 @@ const ImportPreviewModal = ({
                           )
                         : "-"}
                     </td>
-                    <td className="px-3 py-2">{row.data.remark || "-"}</td>
+                    <td className="px-3 py-2">{row.raw.remark || "-"}</td>
                     <td className="px-3 py-2">
-                      {row.data.is_active ? (
+                      {row.raw.isActive.toLowerCase().includes("เปิด") || row.raw.isActive === "true" || row.raw.isActive === "1" ? (
                         <span className="text-green-700 font-semibold">
                           เปิด
                         </span>
@@ -198,9 +204,13 @@ const ImportPreviewModal = ({
                         <span className="text-red-700 font-semibold">ปิด</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-red-600">
+                    <td className={`px-3 py-2 ${row.errors.length ? "text-red-600" : (row.isDuplicateInSystem || row.isDuplicateInFile) ? "text-amber-600 font-semibold" : "text-green-600"}`}>
                       {row.errors.length
                         ? row.errors.join(", ")
+                        : row.isDuplicateInSystem
+                        ? "ซ้ำในระบบ"
+                        : row.isDuplicateInFile
+                        ? "ซ้ำในไฟล์"
                         : "พร้อมบันทึก"}
                     </td>
                     <td className="px-3 py-2">

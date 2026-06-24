@@ -19,6 +19,7 @@ import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
 import { usePdProductSize } from "@/regionAPI/pd/pd_product_size";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
 import type { ColumnDefinition } from "@/components";
 import type {
   PdProductPriceRecord,
@@ -49,6 +50,7 @@ const INITIAL_PRICE_FORM: PriceFormData = {
   remark: "",
   is_active: true,
   product_type_id: "",
+  condition_id: "",
 };
 
 const formatPrice = (price: number) =>
@@ -77,6 +79,7 @@ const mapApiRecordToPriceItem = (record: PdProductPriceRecord): PriceItem => {
     remark: record.remark,
     is_active: record.is_active ?? true,
     product_type_id: record.product_type_id || 0,
+    condition_id: record.condition_id || null,
   };
 };
 
@@ -85,7 +88,7 @@ const mapFormDataToApiPayload = (
   form: Omit<PriceFormData, "color_id"> & { color_id: number | null },
 ): PdProductPriceUpsertPayload => ({
   product_type_id: form.product_type_id !== "" ? form.product_type_id : 1,
-  condition_id: null,
+  condition_id: form.condition_id !== "" ? Number(form.condition_id) : null,
   brand_id: form.brand_id !== "" ? form.brand_id : null,
   model_id: form.model_id !== "" ? form.model_id : null,
   design_style_id: form.design_id !== "" ? form.design_id : null,
@@ -120,6 +123,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const { data: sizeData = [] } = usePdProductSize();
   const { data: designData = [] } = usePdProductDesignStyle();
   const { data: productTypeData = [] } = usePdProductType();
+  const { data: conditionData = [] } = usePdProductCondition();
 
   const brandOptions = useMemo(
     () =>
@@ -262,6 +266,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       remark: item.remark ?? "",
       is_active: item.is_active,
       product_type_id: item.product_type_id || "",
+      condition_id: item.condition_id || "",
     });
     setEditingId(item.price_config_id);
     document
@@ -343,25 +348,14 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   };
 
   const parseNumber = (value: any) => {
+    if (typeof value === "string") {
+      value = value.replace(/,/g, "");
+    }
     const num = Number(value);
     return Number.isFinite(num) ? num : NaN;
   };
 
-  const normalizeColorIds = (value: any): number[] => {
-    if (Array.isArray(value)) {
-      return value
-        .map((v) => parseNumber(v))
-        .filter((n) => Number.isFinite(n) && n > 0);
-    }
-    if (typeof value === "string") {
-      return value
-        .split(",")
-        .map((v) => parseNumber(v.trim()))
-        .filter((n) => Number.isFinite(n) && n > 0);
-    }
-    const single = parseNumber(value);
-    return Number.isFinite(single) && single > 0 ? [single] : [];
-  };
+
 
   const parseBoolean = (value: any) => {
     if (typeof value === "string") {
@@ -374,49 +368,150 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   };
 
   const buildImportPreview = (rows: any[]): ImportPreviewRow[] => {
-    return rows.map((row, idx) => {
-      const brandId = parseNumber(row.brand_id);
-      const modelId = parseNumber(row.model_id);
-      const designId = parseNumber(row.design_id);
-      const colorIds = normalizeColorIds(row.color_id);
-      const sizeId = parseNumber(row.size_id);
-      const costExcludeVat = parseNumber(row.cost_exclude_vat);
-      const saleIncludeVat = parseNumber(row.sale_include_vat);
-      const productTypeId = parseNumber(row.product_type_id);
-      const remark = (row.remark ?? "").toString();
-      const isActive = parseBoolean(row.is_active);
+    const getRowValue = (row: any, keys: string[]): string => {
+      for (const key of keys) {
+        if (row[key] !== undefined && row[key] !== null) {
+          return String(row[key]).trim();
+        }
+      }
+      return "";
+    };
+
+    const firstPass: ImportPreviewRow[] = rows.map((row, idx): ImportPreviewRow => {
+      const rawBrand = getRowValue(row, ["ยี่ห้อ", "brand", "brand_id", "brand_name"]);
+      const rawModel = getRowValue(row, ["ชื่อรุ่น", "รุ่น", "รุ่น/แบบ", "model", "model_id", "model_name"]);
+      const rawDesign = getRowValue(row, ["สไตล์", "แบบ", "สไตล์/แบบ", "design", "design_id", "design_style", "design_name"]);
+      const rawColor = getRowValue(row, ["สี", "color", "color_id", "color_name"]);
+      const rawSize = getRowValue(row, ["ขนาด", "size", "size_id", "size_name"]);
+      const rawProductType = getRowValue(row, ["ประเภทสินค้า", "product_type", "product_type_id", "product_type_name"]);
+      const rawSalesType = getRowValue(row, ["ประเภทการขาย", "ประเภทขาย", "ประเภท", "sales_type", "sale_type", "Sales Type"]);
+      const rawCostExcludeVat = getRowValue(row, ["ราคาทุนไม่รวม VAT", "ราคาทุนไม่รวม Vat", "cost_exclude_vat"]);
+      const rawSaleIncludeVat = getRowValue(row, ["ราคาขายรวม VAT", "ราคาขายรวม Vat", "sale_include_vat"]);
+      const rawRemark = getRowValue(row, ["หมายเหตุ", "remark"]);
+      const rawIsActive = getRowValue(row, ["สถานะ", "is_active", "active"]);
+
+      // Lookup IDs based on raw texts or fallback to parsed numeric IDs
+      const brandRec = brandData.find(b => String(b.name).trim().toLowerCase() === rawBrand.toLowerCase() || String(b.id) === rawBrand);
+      const brandId = brandRec ? brandRec.id : (Number(rawBrand) || "");
+      const brandDisplayName = brandRec ? brandRec.name : rawBrand;
+
+      const modelRec = submodelData.find(m => String(m.name).trim().toLowerCase() === rawModel.toLowerCase() || String(m.id) === rawModel);
+      const modelId = modelRec ? modelRec.id : (Number(rawModel) || "");
+      const modelDisplayName = modelRec ? (modelRec.model_name ? `${modelRec.name} (${modelRec.model_name})` : modelRec.name) : rawModel;
+
+      const designRec = designData.find(d => String(d.name).trim().toLowerCase() === rawDesign.toLowerCase() || String(d.id) === rawDesign);
+      const designId = designRec ? designRec.id : (Number(rawDesign) || "");
+      const designDisplayName = designRec ? designRec.name : rawDesign;
+
+      const sizeRec = sizeData.find(s => String(s.name).trim().toLowerCase() === rawSize.toLowerCase() || String(s.id) === rawSize);
+      const sizeId = sizeRec ? sizeRec.id : (Number(rawSize) || "");
+      const sizeDisplayName = sizeRec ? sizeRec.name : rawSize;
+
+      const ptRec = productTypeData.find(t => String(t.category_name).trim().toLowerCase() === rawProductType.toLowerCase() || String(t.category_id) === rawProductType);
+      const productTypeId = ptRec ? ptRec.category_id : (Number(rawProductType) || "");
+      const productTypeDisplayName = ptRec ? ptRec.category_name : rawProductType;
+
+      const rawColorsList = rawColor.split(",").map(s => s.trim()).filter(Boolean);
+      const colorIds = rawColorsList.map(rc => {
+        const colorRec = colorData.find(c => String(c.name).trim().toLowerCase() === rc.toLowerCase() || String(c.id) === rc);
+        return colorRec ? colorRec.id : Number(rc);
+      }).filter(n => Number.isFinite(n) && n > 0);
+      const colorDisplayName = colorIds.length > 0
+        ? colorIds.map(cid => colorData.find(c => c.id === cid)?.name || cid).join(", ")
+        : rawColor;
+
+      let salesTypeNormalized: "ขายสด" | "ขายผ่อน" | "" = "";
+      if (rawSalesType.includes("สด") || rawSalesType.toLowerCase().includes("cash")) {
+        salesTypeNormalized = "ขายสด";
+      } else if (rawSalesType.includes("ผ่อน") || rawSalesType.includes("ไฟแนนซ์") || rawSalesType.toLowerCase().includes("installment") || rawSalesType.toLowerCase().includes("loan") || rawSalesType.toLowerCase().includes("finance")) {
+        salesTypeNormalized = "ขายผ่อน";
+      }
+      const condRec = conditionData.find(c => c.name === salesTypeNormalized);
+      const conditionId = condRec ? condRec.id : "";
+      const salesTypeDisplayName = salesTypeNormalized || rawSalesType;
+
+      const costExcludeVat = parseNumber(rawCostExcludeVat);
+      const saleIncludeVat = parseNumber(rawSaleIncludeVat);
+      const remark = rawRemark;
+      const isActive = parseBoolean(rawIsActive);
 
       const errors: string[] = [];
-      if (!Number.isFinite(brandId) || brandId <= 0)
-        errors.push("brand_id ว่างหรือไม่ถูกต้อง");
-      if (!Number.isFinite(modelId) || modelId <= 0)
-        errors.push("model_id ว่างหรือไม่ถูกต้อง");
-      if (colorIds.length === 0) errors.push("color_id ว่างหรือไม่ถูกต้อง");
+      if (!brandId) errors.push("ไม่พบข้อมูลยี่ห้อในระบบ");
+      if (!modelId) errors.push("ไม่พบข้อมูลรุ่นในระบบ");
+      if (colorIds.length === 0) errors.push("ไม่พบข้อมูลสีในระบบ");
       if (!Number.isFinite(costExcludeVat) || costExcludeVat <= 0)
-        errors.push("cost_exclude_vat ว่างหรือไม่ถูกต้อง");
+        errors.push("ราคาทุนไม่ถูกต้อง");
       if (!Number.isFinite(saleIncludeVat) || saleIncludeVat <= 0)
-        errors.push("sale_include_vat ว่างหรือไม่ถูกต้อง");
+        errors.push("ราคาขายไม่ถูกต้อง");
 
       return {
         id: idx + 1,
-        excelRow: idx + 2, // include header row
-        errors,
+        excelRow: idx + 2,
+        raw: {
+          brand: brandDisplayName,
+          model: modelDisplayName,
+          design: designDisplayName,
+          color: colorDisplayName,
+          size: sizeDisplayName,
+          productType: productTypeDisplayName,
+          salesType: salesTypeDisplayName,
+          costExcludeVat: rawCostExcludeVat,
+          saleIncludeVat: rawSaleIncludeVat,
+          remark: rawRemark,
+          isActive: rawIsActive,
+        },
         data: {
-          brand_id: Number.isFinite(brandId) ? brandId : "",
-          model_id: Number.isFinite(modelId) ? modelId : "",
-          design_id: Number.isFinite(designId) ? designId : "",
+          brand_id: brandId,
+          model_id: modelId,
+          design_id: designId,
           color_id: colorIds,
-          size_id: Number.isFinite(sizeId) ? sizeId : "",
-          cost_exclude_vat: Number.isFinite(costExcludeVat)
-            ? costExcludeVat
-            : "",
-          sale_include_vat: Number.isFinite(saleIncludeVat)
-            ? saleIncludeVat
-            : "",
+          size_id: sizeId,
+          cost_exclude_vat: Number.isFinite(costExcludeVat) ? costExcludeVat : "",
+          sale_include_vat: Number.isFinite(saleIncludeVat) ? saleIncludeVat : "",
           remark,
           is_active: isActive,
-          product_type_id: Number.isFinite(productTypeId) ? productTypeId : "",
+          product_type_id: productTypeId,
+          condition_id: conditionId,
         },
+        errors,
+        isDuplicateInSystem: false,
+        isDuplicateInFile: false,
+      };
+    });
+
+    return firstPass.map((row, idx): ImportPreviewRow => {
+      // System duplicate check
+      const isDuplicateInSystem = row.data.color_id.some(cid => {
+        return apiData.some(item => 
+          item.brand_id === row.data.brand_id &&
+          item.model_id === row.data.model_id &&
+          item.design_style_id === row.data.design_id &&
+          item.color_id === cid &&
+          item.size_id === row.data.size_id &&
+          item.product_type_id === row.data.product_type_id &&
+          item.condition_id === (row.data.condition_id || null)
+        );
+      });
+
+      // File duplicate check
+      const isDuplicateInFile = firstPass.some((otherRow, otherIdx) => {
+        if (idx === otherIdx) return false;
+        const hasCommonColor = row.data.color_id.some(cid => otherRow.data.color_id.includes(cid));
+        return (
+          row.data.brand_id === otherRow.data.brand_id &&
+          row.data.model_id === otherRow.data.model_id &&
+          row.data.design_id === otherRow.data.design_id &&
+          hasCommonColor &&
+          row.data.size_id === otherRow.data.size_id &&
+          row.data.product_type_id === otherRow.data.product_type_id &&
+          row.data.condition_id === otherRow.data.condition_id
+        );
+      });
+
+      return {
+        ...row,
+        isDuplicateInSystem,
+        isDuplicateInFile,
       };
     });
   };
@@ -439,7 +534,17 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         Alert.warning("ไม่พบข้อมูล", "ไฟล์ไม่มีข้อมูลในชีตแรก");
         return;
       }
-      const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+      let range = 0;
+      const cellA1 = worksheet["A1"];
+      if (cellA1 && cellA1.v) {
+        const titleText = String(cellA1.v);
+        if (titleText.includes("ตารางราคา") || titleText.includes("ตารางยอดจัด") || titleText.includes("เริ่มใช้")) {
+          range = 1;
+        }
+      }
+
+      const jsonRows = XLSX.utils.sheet_to_json(worksheet, { range, defval: "" });
       const preview = buildImportPreview(jsonRows);
       setImportPreview(preview);
       setImportFileName(file.name);
