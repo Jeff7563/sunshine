@@ -19,7 +19,7 @@
 - **The Anti-Hallucination Check:** หลังจากแก้ไขโค้ดเสร็จ **ห้ามจินตนาการหรือทึกทักผลลัพธ์เอาเองเด็ดขาด**
   - **[กรณีมี Terminal Tool]:** บังคับให้ AI สั่งรันคำสั่ง **ทั้งสองคำสั่งนี้ควบคู่กันเสมอ** เพื่ออุดรอยรั่วทั้ง Type และ Logic ก่อนแจ้งผู้ใช้:
     1. `npx tsc --noEmit` (เพื่อเช็ค Type Error และ Syntax Error)
-    2. `npm run lint` หรือ `npx eslint <target_dir>` (เพื่อเช็ค Runtime Logic Errors เช่น TDZ, กฎของ React Hooks)
+    2. `npm run lint` (เพื่อสแกนหา Error) และหากต้องการให้แก้ไขอัตโนมัติให้แนะนำการรัน `npm run lint -- --fix` เพิ่มเติม
   - **[กรณีไม่มี Terminal Tool]:** ให้พิมพ์แนะนำผู้ใช้แบบเน้นย้ำว่า: *"แนะนำให้เปิด Terminal รันคำสั่ง `npx tsc --noEmit --watch` และหมั่นเช็ค `npm run lint` เพื่อสแกนหา Error ก่อนรันระบบจริง ซึ่งจะช่วยดักจับปัญหา 'หน้าขาว' ได้ตั้งแต่ตอนเขียนโค้ด"*
 - **No Ghost Imports:** ตรวจสอบ Path ของ Import ให้ถูกต้องทุกตัวอักษร ห้าม Import สิ่งที่ยังไม่ได้สร้าง และระวังการเกิด Circular Dependency (A -> B -> A)
 - **NO TYPE EVASION (ห้ามมักง่ายเรื่อง Type):** AI **ห้ามใช้** `as any`, `@ts-ignore`, หรือ `@ts-expect-error` เพื่อซ่อน Error ของ TypeScript เด็ดขาด หากพบ Type Error ต้องตามไปแก้ที่ต้นเหตุ (เช่น อัปเดต Interface, หรือแก้ข้อมูลที่ส่งให้ตรง) การฝืนข้าม Type เป็นสาเหตุหลักที่ทำให้เกิด Runtime Crash (จอขาว)
