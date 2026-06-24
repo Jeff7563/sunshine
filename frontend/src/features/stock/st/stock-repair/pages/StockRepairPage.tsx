@@ -182,7 +182,7 @@ const StockRepairPage = () => {
         branchName,
       })) as any;
 
-      if (!confirmResult.isConfirmed) return;
+      // if (!confirmResult.isConfirmed) return;
 
       Alert.loading('กำลังบันทึกข้อมูล...');
       const cleanedLines = activeLines
@@ -198,13 +198,13 @@ const StockRepairPage = () => {
       if (formData.chassis_no) {
         await upsertVehicle({
           chassis_no: formData.chassis_no,
-          contract_no: formData.contract_no,
+          // contract_no: formData.contract_no,
           license_plate: formData.license_plate,
           brand_name: formData.brand,
           model_name: formData.model_desc,
           color_name: formData.color,
           // If it has a contract, it's 'Reserved' (จองแล้ว)
-          stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
+          // stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
         } as any);
       }
 

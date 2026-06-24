@@ -12,8 +12,8 @@ interface InlineCreateSelectProps {
   label?: string;
   placeholder?: string;
   options: SelectOption[];
-  value: string | number | null | undefined;
-  onChange: (value: string | number | null | undefined) => void;
+  value: string | number | null | undefined | (string | number)[];
+  onChange: (value: any) => void;
   onCreate?: (name: string) => Promise<{ id: string | number; name: string }>;
   onTriggerCreate?: (searchTerm: string) => void;
   required?: boolean;
@@ -22,6 +22,7 @@ interface InlineCreateSelectProps {
   className?: string;
   triggerClassName?: string;
   noCreate?: boolean;
+  isMulti?: boolean;
 }
 
 const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
@@ -38,6 +39,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
   className = "",
   triggerClassName = "",
   noCreate = false,
+  isMulti = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -62,6 +64,14 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
   const selectedOption = useMemo(() => {
     return options.find((opt) => opt.value === value);
   }, [options, value]);
+
+  const selectedOptions = useMemo(() => {
+    if (isMulti) {
+      const valArray = Array.isArray(value) ? value : ([] as (string | number)[]);
+      return options.filter((opt) => valArray.includes(opt.value));
+    }
+    return [];
+  }, [options, value, isMulti]);
 
   const updatePosition = () => {
     if (triggerRef.current) {
@@ -94,9 +104,19 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
   }, [isOpen]);
 
   const handleSelect = (val: string | number) => {
-    onChange(val);
-    setIsOpen(false);
-    setSearchTerm("");
+    if (isMulti) {
+      const currentValues = Array.isArray(value) ? [...value] : ([] as (string | number)[]);
+      const isSelected = currentValues.includes(val);
+      if (isSelected) {
+        onChange(currentValues.filter((v) => v !== val));
+      } else {
+        onChange([...currentValues, val]);
+      }
+    } else {
+      onChange(val);
+      setIsOpen(false);
+      setSearchTerm("");
+    }
   };
 
   const handleCreate = async () => {
@@ -105,9 +125,15 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
     setIsCreating(true);
     try {
       const newItem = await onCreate(searchTerm);
-      onChange(newItem.id);
-      setIsOpen(false);
-      setSearchTerm("");
+      if (isMulti) {
+        const currentValues = Array.isArray(value) ? [...value] : ([] as (string | number)[]);
+        onChange([...currentValues, newItem.id]);
+        setSearchTerm("");
+      } else {
+        onChange(newItem.id);
+        setIsOpen(false);
+        setSearchTerm("");
+      }
     } catch (error) {
       console.error("Failed to create item:", error);
     } finally {
@@ -178,11 +204,15 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
               onClick={() => handleSelect(opt.value)}
               className={`
                 px-4 py-2.5 text-sm cursor-pointer transition-colors flex items-center justify-between
-                ${opt.value === value ? "bg-primary-50 text-primary-600 font-bold" : "text-gray-700 hover:bg-gray-50"}
+                ${
+                  (isMulti && Array.isArray(value) && value.includes(opt.value)) || (!isMulti && opt.value === value)
+                    ? "bg-primary-50 text-primary-600 font-bold"
+                    : "text-gray-700 hover:bg-gray-50"
+                }
               `}
             >
               {opt.label}
-              {opt.value === value && (
+              {((isMulti && Array.isArray(value) && value.includes(opt.value)) || (!isMulti && opt.value === value)) && (
                 <div className="w-1.5 h-1.5 rounded-full bg-primary-500" />
               )}
             </div>
@@ -260,9 +290,15 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
           `}
         >
           <span
-            className={`text-sm truncate ${!selectedOption ? "text-gray-400" : "text-gray-800"}`}
+            className={`text-sm truncate ${(!isMulti && !selectedOption) || (isMulti && selectedOptions.length === 0) ? "text-gray-400" : "text-gray-800"}`}
           >
-            {selectedOption ? selectedOption.label : placeholder}
+            {isMulti
+              ? selectedOptions.length > 0
+                ? selectedOptions.map((o) => o.label).join(", ")
+                : placeholder
+              : selectedOption
+                ? selectedOption.label
+                : placeholder}
           </span>
           <FaChevronDown
             className={`w-3 h-3 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}

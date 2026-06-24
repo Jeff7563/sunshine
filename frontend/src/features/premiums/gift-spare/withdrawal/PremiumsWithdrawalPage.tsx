@@ -16,7 +16,8 @@ import WithdrawalForm from './components/WithdrawalForm';
 import WithdrawalSidebar from './components/WithdrawalSidebar';
 import WithdrawalItemsTable from './components/WithdrawalItemsTable';
 import WithdrawalInquiryModal from './components/WithdrawalInquiryModal';
-import { useSystemUsers } from '@/regionAPI/ac/users';
+// import { employeeApi } from '@/features/parameters/setup-organization/employees/services/employeeApi';
+// import type { EmployeeResult } from '@/features/parameters/setup-organization/employees/types';
 import { useVatConfig } from '@/regionAPI/vat';
 
 const WITHDRAWAL_RECORDS = [
@@ -153,9 +154,11 @@ const PremiumsWithdrawalPage = () => {
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
 
-    // ดึงรายชื่อ System Users จาก regionAPI/ac
-    const { data: employees, fetchUsers } = useSystemUsers();
-    useEffect(() => { void fetchUsers(); }, [fetchUsers]);
+    // ดึงรายชื่อพนักงานจาก parameters/setup-organization/employees
+    // const [employees, setEmployees] = useState<EmployeeResult[]>([]);
+    // useEffect(() => {
+    //     employeeApi.getAll().then(setEmployees).catch(() => setEmployees([]));
+    // }, []);
 
     const [lookup, setLookup] = useState<LookupState>({
         open: false,
@@ -316,7 +319,7 @@ const PremiumsWithdrawalPage = () => {
                         icon={TbClipboardList}
                         onBack={() => setView('list')}
                         onSave={submitWithdrawal}
-                        onExit={() => setView('list')}
+                        // onExit={() => setView('list')}
                         onNew={handleNew}
                         onInquiry={() => setShowInquiryModal(true)}
                         recorderName="SP137 (แอดมิน)"
@@ -370,24 +373,25 @@ const PremiumsWithdrawalPage = () => {
                                         )
                                     }
                                     onLookupSalePerson={() =>
-                                        openLookup(
-                                            'เลือกพนักงานขาย',
-                                            [
-                                                { key: 'username',    label: 'Username' },
-                                                { key: 'first_name',  label: 'ชื่อ' },
-                                                { key: 'last_name',   label: 'นามสกุล' },
-                                                { key: 'branch_name', label: 'สาขา' },
-                                            ],
-                                            employees.filter(u => u.is_active !== false) as unknown as Record<string, unknown>[],
-                                            item => {
-                                                setForm(f => ({
-                                                    ...f,
-                                                    salePerson: String(item.username),
-                                                    salePersonName: [item.first_name, item.last_name].filter(Boolean).join(' ') || String(item.username),
-                                                }));
-                                                setLookup(l => ({ ...l, open: false }));
-                                            }
-                                        )
+                                        // openLookup(
+                                        //     'เลือกพนักงานขาย',
+                                        //     [
+                                        //         { key: 'employee_code', label: 'รหัสพนักงาน' },
+                                        //         { key: 'first_name', label: 'ชื่อ' },
+                                        //         { key: 'last_name', label: 'นามสกุล' },
+                                        //         { key: 'nick_name', label: 'ชื่อเล่น' },
+                                        //     ],
+                                        //     employees.filter(e => e.is_active) as unknown as Record<string, unknown>[],
+                                        //     item => {
+                                        //         setForm(f => ({
+                                        //             ...f,
+                                        //             salePerson: String(item.employee_code),
+                                        //             salePersonName: `${String(item.first_name)} ${String(item.last_name)}`,
+                                        //         }));
+                                        //         setLookup(l => ({ ...l, open: false }));
+                                        //     }
+                                        // )
+                                        {}
                                     }
                                     onLookupCustomer={() =>
                                         openLookup(

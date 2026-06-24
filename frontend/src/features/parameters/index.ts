@@ -25,8 +25,7 @@ export { default as VendorPage } from './setup-company/vendor-companies/pages/Ve
 export * from './setup-organization/branch';
 export * from './setup-organization/warehouse';
 export * from './setup-organization/company-license';
-export * from './setup-organization/departments';
-export * from './setup-organization/employees';
+
 
 // Re-exports setup-finance
 export { default as PaymentTypeSetup } from './setup-finance/finance-types/pages/PaymentTypeSetup';
