@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbBan, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbClockBolt, TbChecklist } from 'react-icons/tb';
+import { FaPlus, FaPencil } from 'react-icons/fa6';
+import { TbArrowBackUp, TbCalendarSearch, TbSearch, TbBan, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbClockBolt } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { createAuditEntry } from '../../../utils/auditLogger';
-import { PageHeader, DashboardMainTable, StatusBadge, LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle, SearchBar, SummaryCard } from '@/components';
+import { DashboardMainTable, LookupModal, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -63,7 +63,7 @@ const RecallHQPage = () => {
   // const { data: employees } = useEmployee();
 
   // ── API State for Vehicles ──────────────────────────────────────────────
-  const { data: stockBalances, loadData: fetchStock, loading: loadingStock } = useStVehicleStockBalance();
+  const { data: stockBalances, loadData: fetchStock } = useStVehicleStockBalance();
   const { data: warehouses } = useStWarehouses();
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();
@@ -288,12 +288,12 @@ const RecallHQPage = () => {
       remark: `อายุ: ${v.aging_days} วัน`,
     }));
 
-    const confirmResult = await showVehicleConfirmAlert({
+    const confirmResult = (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการเรียกรถคืน',
       headerTitle: 'บันทึกข้อมูลเอกสารการเรียกรถคืนเข้าสำนักงานใหญ่',
-    });
+    })) as any;
 
     // if (!confirmResult.isConfirmed) return;
 
@@ -308,7 +308,7 @@ const RecallHQPage = () => {
         from_branch_name: branchName,
         created_by: form.created_by || userName,
         total_vehicles: selectedVehicles.length,
-        status: form.status || 'hq_requested',
+        status: (form.status || 'hq_requested') as any,
         remark: form.remark,
         vehicles: selectedVehicles
       };
@@ -657,7 +657,7 @@ const RecallHQPage = () => {
           <div className="p-6">
             {isCancelled && (
               <div className="mb-6">
-                <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} createdDate={form.cancelled_date} />
+                <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} recordDate={form.cancelled_date} />
               </div>
             )}
 
@@ -694,7 +694,6 @@ const RecallHQPage = () => {
                   vehiclePageSize={vehiclePageSize}
                   setVehiclePageSize={setVehiclePageSize}
                   isReadOnly={isCancelled}
-                  onSelectDeadStock={handleSelectDeadStock}
                   onConfirmSelection={handleSave}
                 />
               </div>

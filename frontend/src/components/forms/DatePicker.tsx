@@ -15,7 +15,7 @@ interface DatePickerProps {
   displayFormat?: 'text' | 'DD/MM/YYYY';
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be', displayFormat = 'text', placeholder }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'ce', displayFormat = 'DD/MM/YYYY' }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -196,7 +196,7 @@ const formatDisplayDate = (dateStr: string) => {
           if (!disabled) setIsOpen(!isOpen);
         }}
         className={`flex items-center gap-3 w-full bg-white border ${isOpen ? 'border-primary-500 ring-4 ring-primary-500/10' : 'border-slate-200'
-          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 py-2.5 shadow-sm transition-all select-none text-xs font-normal text-slate-700 outline-none focus:border-primary-500`}
+          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-lg px-4 py-2.5 shadow-sm transition-all select-none text-xs font-normal text-slate-700 outline-none focus:border-primary-500`}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-primary-500' : 'text-gray-400'}`} />
         <span className={`text-xs font-normal ${value ? 'text-slate-700' : 'text-slate-400'}`}>
@@ -209,7 +209,7 @@ const formatDisplayDate = (dateStr: string) => {
         <div
           ref={popupRef}
           style={dropdownStyles}
-          className="w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 animate-in fade-in duration-150 select-none"
+          className="w-72 bg-white border border-gray-100 rounded-xl shadow-2xl p-4 flex flex-col gap-4 animate-in fade-in duration-150 select-none"
         >
 
           {/* ส่วนหัวปฏิทิน: แสดงเดือน และปุ่มเลือกปี */}
@@ -258,7 +258,7 @@ const formatDisplayDate = (dateStr: string) => {
                     type="button"
                     data-selected={isSelectedYear}
                     onClick={() => handleSelectYear(y)}
-                    className={`py-2 text-xs font-normal rounded-xl transition-all ${isSelectedYear
+                    className={`py-2 text-xs font-normal rounded-md transition-all ${isSelectedYear
                       ? 'bg-primary-500 text-white shadow-sm font-semibold'
                       : 'text-gray-600 hover:bg-primary-50 hover:text-primary-600'
                       }`}
@@ -281,7 +281,7 @@ const formatDisplayDate = (dateStr: string) => {
                     key={`month-${index}`}
                     type="button"
                     onClick={() => handleSelectMonth(index)}
-                    className={`py-3 px-2 text-xs font-normal rounded-xl transition-all ${isSelected
+                    className={`py-3 px-2 text-xs font-normal rounded-md transition-all ${isSelected
                       ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20 font-semibold'
                       : 'text-gray-600 hover:bg-primary-50 hover:text-primary-600'
                       }`}
@@ -321,7 +321,7 @@ const formatDisplayDate = (dateStr: string) => {
                       key={`day-${day}`}
                       type="button"
                       onClick={() => handleSelectDay(day)}
-                      className={`h-8 w-8 text-xs font-normal rounded-lg flex items-center justify-center transition-all ${isSelected
+                      className={`h-8 w-8 text-xs font-normal rounded-md flex items-center justify-center transition-all ${isSelected
                         ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20 font-semibold'
                         : 'text-gray-600 hover:bg-primary-50 hover:text-primary-600'
                         }`}

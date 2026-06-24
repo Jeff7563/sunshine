@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { stockTransferApi } from '../services/transferApi';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
 
@@ -86,16 +85,6 @@ export const useStockTransfer = () => {
       return v;
     });
 
-    const allRejected = vehicles.every(v => v.approved_status === 'Rejected');
-    const docStatus: TransferStatus = allRejected ? 'cancelled' : 'approved';
-
-    const approvalData = {
-      approved_by: approvedBy,
-      approved_date: new Date().toISOString(),
-      status: docStatus,
-      vehicles: updatedVehicles
-    };
-
     try {
       const result = await stockTransferApi.approve(id, { approved_by: approvedBy, vehicles: updatedVehicles });
       await fetchItems();
@@ -107,12 +96,6 @@ export const useStockTransfer = () => {
 
  
   const receiveItem = useCallback(async (id: number, receiverId: string, receiveDate: string) => {
-    const receiveData = {
-      receiver_staff_id: receiverId,
-      receive_date: receiveDate,
-      status: 'completed' as TransferStatus
-    };
-
     try {
       const result = await stockTransferApi.receive(id, { receiver_staff_id: receiverId, receive_date: receiveDate });
       

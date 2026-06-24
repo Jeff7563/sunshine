@@ -95,7 +95,7 @@ export const FilterPanel = ({
   // Dynamic document options based on selected source
   let currentDocOptions = allDocumentOptions;
   if (filters.source && filters.source !== 'all' && documentTypeBySource[filters.source]) {
-    currentDocOptions = documentTypeBySource[filters.source];
+    currentDocOptions = documentTypeBySource[filters.source] || [];
   }
   const documentOptions = customDocumentOptions || ['all', ...currentDocOptions];
   

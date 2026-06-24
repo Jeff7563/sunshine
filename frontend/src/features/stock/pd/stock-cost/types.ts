@@ -48,6 +48,7 @@ export interface StockCostItem {
   cancel_reason?: string;
   cancelled_by?: string;
   cancelled_date?: string;
+  invoice_issuer_name?: string;
 }
 
 // === ฟอร์มบันทึกต้นทุน ===
@@ -79,6 +80,7 @@ export interface StockCostFormData {
   cancel_reason?: string;
   cancelled_by?: string;
   cancelled_date?: string;
+  invoice_issuer_name?: string;
 }
 
 export interface CostVehicleFormData {

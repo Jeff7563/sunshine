@@ -102,7 +102,7 @@ const ReceiveHistoryPage = () => {
         ...dateFilterVal,
         from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
         to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
-        mode: 'custom'
+        mode: 'range'
       });
     }
   };
@@ -110,7 +110,7 @@ const ReceiveHistoryPage = () => {
   const handleResetFilters = () => {
     setSearchTerm('');
     setStatusFilter('all');
-    setDateFilterVal({ from: null, to: null, mode: 'all' });
+    setDateFilterVal({ from: undefined, to: undefined, mode: 'all' });
   };
 
   return (

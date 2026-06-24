@@ -1,13 +1,13 @@
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle, PageTitle 
+  BodyText, SectionTitle 
 } from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbFilter, TbUser, TbTableExport, TbFolder, TbRefresh, TbDownload } from 'react-icons/tb';
+import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupProduct } from '@/features/parameters/setup-product';
@@ -35,7 +35,7 @@ const ReportInventoryExcelPage = () => {
 
   const [filters, setFilters] = useState({
     storage_status: '', storage_status_name: '',
-    date_as_of: new Date().toISOString().split('T')[0],
+    date_as_of: new Date().toISOString().split('T')[0] || '',
     product_type: '', product_type_name: '',
     brand: '', brand_name: '',
     model: '', model_name: '',
@@ -72,7 +72,7 @@ const ReportInventoryExcelPage = () => {
   const handleResetFilters = () => {
     setFilters({
       storage_status: '', storage_status_name: '',
-      date_as_of: new Date().toISOString().split('T')[0],
+      date_as_of: new Date().toISOString().split('T')[0] || '',
       product_type: '', product_type_name: '',
       brand: '', brand_name: '',
       model: '', model_name: '',
@@ -127,7 +127,7 @@ const ReportInventoryExcelPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <LookupField label="สถานที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
-              <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val }))} />
+              <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val || '' }))} />
 
               <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
               <LookupField label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />

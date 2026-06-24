@@ -918,7 +918,6 @@ function crossCorrectFields(results: ScanResult[]): ScanResult[] {
 
   let thaiName = getVal('thaiName');
   const engName = getVal('engName');
-  const engLastName = getVal('engLastName');
   let thaiDob = getVal('thaiDob');
   let engDob = getVal('engDob');
 

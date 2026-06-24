@@ -1,5 +1,5 @@
 import { TbFileCheck, TbBuildingWarehouse, TbClockHour4 } from 'react-icons/tb';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 interface ImportSummaryCardsProps {
   totalDocs: number;

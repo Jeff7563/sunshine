@@ -1,19 +1,17 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbFileDescription } from 'react-icons/tb';
+import { TbCurrencyBaht, TbFileDescription } from 'react-icons/tb';
 import {
   ScrollToTop,
   StickyFormHeader,
   InquiryButton,
-  PageHeader,
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
-  DateFilterValue,
   StepFormLayout,
   PageTitle
 } from '../../../components';
@@ -21,11 +19,8 @@ import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
-import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
-import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
-import type { PurchaseTaxReportFilter } from '../types';
 import type { BranchItem } from '../../../types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -45,7 +40,7 @@ const StockCostPage = () => {
   const {
     items, formData, setFormData, vehicleList, setVehicleList,
     branches, uiEmployees, isFormOpen, setIsFormOpen,
-    activeTab, setActiveTab, modals, setModalOpen, editingId,
+    modals, setModalOpen, editingId,
     handleEdit, requestCancel, handleSave, resetForm,
     handleLookupReceive, creditorOptions, receiveItems, dueDate,
     amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
@@ -67,38 +62,8 @@ const StockCostPage = () => {
 
   const isTransactionActive = isFormOpen && Boolean(formData.cost_code || editingId);
 
-  const handleNew = (isQuickAction = false) => {
-    const startNew = () => { 
-      resetForm(); 
-      setActiveTab('cost'); 
-      setIsFormOpen(true); 
-      setReportView(false); 
-      setReportFilters(null);
-      
-      // Generate cost_code when explicitly starting a new transaction
-      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
-      const branchInfo = branches.find(b => b.id === defaultBranchId);
-      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
-      const newCode = generateDocumentNumber('PCO', branchCode);
-      setFormData(prev => ({ ...prev, cost_code: newCode, branch_id: defaultBranchId || 0 }));
-    };
-    
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) {
-          setIsFormOpen(false);
-          resetForm();
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction) { startNew(); return; }
-    startNew();
-  };
-
   const { handleGoBack } = useLeaveConfirmation({
-    shouldConfirm: isFormOpen && Boolean(formData.cost_code || editingId),
+    shouldConfirm: isTransactionActive,
     onConfirmLeave: () => {
       setIsFormOpen(false);
       resetForm();
@@ -113,20 +78,11 @@ const StockCostPage = () => {
     }
     if (vehicleList.length === 0) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'ต้องมีรายการรถอย่างน้อย 1 รายการ');
-      setActiveTab('vehicles');
       return;
     }
     handleSave();
     navigate('/stock/cost/history');
   };
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
-  const [reportView, setReportView] = useState(false);
-  const [reportFilters, setReportFilters] = useState<PurchaseTaxReportFilter | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'all' });
 
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 

@@ -1,10 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight, FaCar } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '../types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 import { DashboardMainTable, type ColumnDefinition } from '@/components';
-import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 
 type Props = {
   vehicleList: ReceiveVehicleItem[];
@@ -13,6 +11,7 @@ type Props = {
   onDeleteVehicle: (id: number) => void;
   isReadOnly?: boolean;
   defaultCondition?: string;
+  isModal?: boolean;
 };
 
 const getConditionClass = (condition: string | undefined, defaultCondition: string) => {
@@ -28,9 +27,16 @@ const getStatusClass = (status: string | undefined) => {
   return 'bg-gray-50 text-gray-500 border-gray-100';
 };
 
-const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false, defaultCondition = 'รถใหม่' }: Props) => {
+const VehicleListTable = ({
+  vehicleList = [],
+  editingVehicleId,
+  onEditVehicle,
+  onDeleteVehicle,
+  isReadOnly = false,
+  defaultCondition = 'รถใหม่',
+  isModal = false
+}: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState<Partial<SalesDashboardFilters>>({});
   const itemsPerPage = 10;
 
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
@@ -61,7 +67,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       id: 'index',
       header: 'อันดับ',
       className: 'text-center w-12',
-      accessor: (item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
+      accessor: (_item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
     },
     {
       id: 'brand',
@@ -245,15 +251,14 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       </div>
 
       <DashboardMainTable
-        title={`รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
-        icon={FaCar}
+        title={isModal ? undefined : `รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
+        icon={isModal ? undefined : FaCar}
         isWhiteHeader={true}
         columns={columns}
         data={currentItems}
-        keyExtractor={(item) => item.id.toString()}
         emptyMessage="ยังไม่มีข้อมูลรถในรายการ"
-        getRowClassName={(item) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
-        containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+        rowClassName={(item: ReceiveVehicleItem) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
+        containerClassName={isModal ? 'bg-transparent' : 'bg-white rounded-xl border border-slate-200 shadow-sm'}
       />
 
       {/* Pagination Footer */}

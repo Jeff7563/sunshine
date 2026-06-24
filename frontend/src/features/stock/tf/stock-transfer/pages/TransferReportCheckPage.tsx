@@ -71,7 +71,7 @@ const TransferReportCheckPage = () => {
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const memoizedData = useMemo(() => {
+  const memoizedData = useMemo<BranchTransferVehicle[]>(() => {
     return items
       .filter((item) => {
         if (filters.from_branch_id && String(item.from_branch_id) !== filters.from_branch_id) return false;
@@ -80,14 +80,18 @@ const TransferReportCheckPage = () => {
         if (filters.date_to && item.transfer_date > filters.date_to) return false;
         return true;
       })
-      .flatMap((item: StockTransferItem) => item.vehicles.map((v) => ({
-        ...v,
-        model: v.model_name || v.model || v.model_desc || '-',
-        transfer_no: item.transfer_no,
-        transfer_date: item.transfer_date,
+      .flatMap((item: StockTransferItem) => (item.vehicles || []).map((v) => ({
+        id: (v as any).id || 0,
+        transfer_no: item.transfer_no || '',
+        transfer_date: item.transfer_date || '',
         from_branch_name: item.from_branch_name || '-',
         to_branch_name: item.to_branch_name || '-',
-        status: item.status,
+        brand: v.brand || (v as any).brand_name || '',
+        model: v.model_name || (v as any).model || v.model_desc || '-',
+        color: v.color || (v as any).color_name || '',
+        chassis_no: v.chassis_no || '',
+        engine_no: v.engine_no || '',
+        status: item.status || '',
       })));
   }, [items, filters.from_branch_id, filters.to_branch_id, filters.date_from, filters.date_to]);
 

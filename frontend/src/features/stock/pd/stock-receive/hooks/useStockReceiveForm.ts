@@ -1,16 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
 import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConfirmAlert.tsx';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
+import { stockReceiveFormSchema } from '../types';
 import { type ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components/data-display';
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
@@ -18,6 +15,19 @@ import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import type { MasterVehicle } from '@/features/stock/types';
+
+export interface ModalsState {
+  branch: boolean;
+  warehouse: boolean;
+  creditor: boolean;
+  invoice_issuer: boolean;
+  brand: boolean;
+  model: boolean;
+  color: boolean;
+  storage: boolean;
+  vehicle: boolean;
+}
 
 const currentYear = new Date().getFullYear();
 
@@ -137,17 +147,17 @@ export const useStockReceiveForm = () => {
 
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
-      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
-      const branchInfo = branches.find(b => b.id === defaultBranchId);
+      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.og_branch_id;
+      const branchInfo = branches.find(b => b.og_branch_id === defaultBranchId);
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
       const newId = generateDocumentNumber('SR', branchCode);
       
       let defaultWarehouseId = 0;
       if (formData.condition === 'รถใหม่') {
-        const wh = warehouses.find(w => w.warehouse_name === 'คลังรถใหม่' && w.branch_id === defaultBranchId);
+        const wh = warehouses.find(w => w.warehouse_name === 'คลังรถใหม่' && w.branch_code === branchCode);
         if (wh) defaultWarehouseId = wh.id;
       } else {
-        const wh = warehouses.find(w => w.warehouse_name === 'คลังมือสอง' && w.branch_id === defaultBranchId);
+        const wh = warehouses.find(w => w.warehouse_name === 'คลังมือสอง' && w.branch_code === branchCode);
         if (wh) defaultWarehouseId = wh.id;
       }
       
@@ -388,33 +398,20 @@ export const useStockReceiveForm = () => {
 
   // === Handlers ===
   const validateForm = () => {
-    const errors: ReceiveFormErrors = {};
-    if (!formData.branch_id) errors.branch_id = 'กรุณาเลือกสาขาที่รับสินค้า';
-    
-    if (formData.receive_date) {
-      // Validation: Check not backdated more than 3 days
-      const receiveDate = new Date(formData.receive_date);
-      receiveDate.setHours(0, 0, 0, 0);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      const diffTime = today.getTime() - receiveDate.getTime();
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-      
-      if (diffDays > 3) {
-        errors.receive_date = 'ไม่อนุญาตให้รับรถย้อนหลังเกิน 3 วัน';
-      }
-      if (diffTime < 0) {
-        errors.receive_date = 'ไม่อนุญาตให้บันทึกรับรถล่วงหน้า';
-      }
-    } else {
-      errors.receive_date = 'กรุณาระบุวันรับ';
+    const result = stockReceiveFormSchema.safeParse(formData);
+    if (!result.success) {
+      const errors: ReceiveFormErrors = {};
+      result.error.issues.forEach(issue => {
+        const path = issue.path[0] as keyof ReceiveFormErrors;
+        if (path && !errors[path]) {
+          errors[path] = issue.message;
+        }
+      });
+      setReceiveErrors(errors);
+      return false;
     }
-
-    if (!formData.receive_id.trim()) errors.receive_id = 'กรุณาระบุเลขรับ';
-    if (!formData.source_from) errors.source_from = 'กรุณาเลือกประเภทที่มา';
-    setReceiveErrors(errors);
-    return Object.keys(errors).length === 0;
+    setReceiveErrors({});
+    return true;
   };
 
   const resetForm = () => {
@@ -494,12 +491,12 @@ export const useStockReceiveForm = () => {
       return;
     }
     if (vehicleList.length === 0) {
-      setActiveTab('vehicles');
+      setActiveTab('vehicle_list');
       Alert.warning('ยังไม่มีรายการเลขถัง', 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ');
       return;
     }
 
-    const branchName = branches.find(b => b.id === formData.branch_id)?.og_branch_name || '-';
+    const branchName = branches.find(b => b.og_branch_id === formData.branch_id)?.og_branch_name || '-';
     const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
     
     const headerFields: ConfirmHeaderField[] = [
@@ -519,14 +516,14 @@ export const useStockReceiveForm = () => {
       { label: 'หมายเหตุ', value: formData.remark || '-' },
     ];
 
-    const result = await showVehicleConfirmAlert({
+    const result = (await showVehicleConfirmAlert({
       headerFields,
-      vehicleList,
+      vehicleList: vehicleList as any,
       title: 'ตรวจสอบและยืนยันการบันทึก',
       headerTitle: 'บันทึกข้อมูลเอกสารรับสินค้า',
-    });
+    })) as any;
 
-    if (!result.isConfirmed) return;
+    if (!result?.isConfirmed) return;
 
 
     const vehicleData: ReceiveVehicleFormData[] = vehicleList.map(v => ({
@@ -691,7 +688,6 @@ export const useStockReceiveForm = () => {
 
     const previewItems = importedItems.map((item, idx) => {
       const chassis = (item.chassis_no || '').trim().toUpperCase();
-      const engine = (item.engine_no || '').trim().toUpperCase();
       let error = '';
 
       if (!chassis) {
@@ -845,7 +841,7 @@ export const useStockReceiveForm = () => {
         ...v,
         receive_id: formData.receive_id,
         receive_date: formData.receive_date,
-        branch_name: branches.find(b => b.id === formData.branch_id)?.og_branch_name || '',
+        branch_name: branches.find(b => b.og_branch_id === formData.branch_id)?.og_branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);

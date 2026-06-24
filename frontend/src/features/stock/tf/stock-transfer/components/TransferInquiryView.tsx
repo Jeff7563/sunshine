@@ -3,10 +3,7 @@ import { FaListUl } from 'react-icons/fa6';
 import { 
   TbHistory,
   TbSearch,
-  TbTruckDelivery,
   TbBuildingWarehouse,
-  TbFileDescription,
-  TbListSearch,
   TbEye,
   TbEyeOff,
   TbEngine,
@@ -24,7 +21,7 @@ import {
   TbArrowsTransferDown,
   TbUserCircle
 } from 'react-icons/tb';
-import { DashboardMainTable, type ColumnDefinition, LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
+import { DashboardMainTable, LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
@@ -63,7 +60,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [transferHistory, setTransferHistory] = useState<any[]>([]);
-  const { vehicles, fetchVehicles } = useVehicleMaster();
+  const { vehicles } = useVehicleMaster();
   const { items: savedTransfers } = useStockTransfer();
 
   const combinedVehiclesForLookup = useMemo(() => {
@@ -133,96 +130,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     }, 500);
   };
 
-  const handleMockSearch = () => {
-    setIsSearching(true);
-    setTimeout(() => {
-      setIsSearching(false);
-      const mockVehicle = {
-        chassis_no: 'MOCK-CHASSIS-123456',
-        contract_no: 'CONT-789-MOCK',
-        brand_name: 'HONDA',
-        model_name: 'WAVE 110i',
-        sub_model: '2024 Cast Wheel',
-        color_name: 'แดง-เทา (RED-GREY)',
-        engine_no: 'WAVE110E-998877',
-        engine_size: '110',
-        manufacture_year: '2024',
-        mileage: 12,
-        key_no: 'K-9900',
-        condition: 'New',
-        stock_status: 'พร้อมขาย',
-        warehouse_name: 'คลังสินค้าหลัก (Main WH)',
-        branch_name: 'สำนักงานใหญ่',
-        receive_date: '2024-01-15',
-        created_by: 'ระบบนำเข้าอัตโนมัติ',
-        ref_no: 'REC-20240115-001',
-        sale_price_vat: 46900,
-        cost_price: 38500,
-        vat_amount: 2695,
-        total_cost: 41195,
-        transfer_history: [
-          {
-            id: 'T1',
-            transfer_no: 'TRF-20240201-005',
-            transfer_date: '2024-02-01 10:30',
-            type: 'warehouse',
-            from: 'คลังพักสินค้า A',
-            to: 'คลังสินค้าหลัก (Main WH)',
-            status: 'สำเร็จ',
-            user: 'นายสมชาย ใจดี'
-          },
-          {
-            id: 'T2',
-            transfer_no: 'TRF-20240215-012',
-            transfer_date: '2024-02-15 14:20',
-            type: 'branch',
-            from: 'สำนักงานใหญ่',
-            to: 'สาขาบางนา',
-            status: 'สำเร็จ',
-            user: 'นางสาวนภา มีสุข'
-          }
-        ],
-        audit_logs: [
-          { 
-            log_id: 1, 
-            action_type: 'RECEIVE', 
-            module_name: 'stock-receive',
-            doc_no: 'REC-20240115-001',
-            ref_no: 'MOCK-CHASSIS-123456',
-            performed_at: '2024-01-15T09:00:00', 
-            performed_by: 'System Admin',
-            reason: 'รับรถเข้าสต็อกใหม่จากการสั่งซื้อ'
-          },
-          { 
-            log_id: 2, 
-            action_type: 'TRANSFER_INT', 
-            module_name: 'stock-transfer',
-            doc_no: 'TRF-20240201-005',
-            ref_no: 'MOCK-CHASSIS-123456',
-            performed_at: '2024-02-01T10:30:00', 
-            performed_by: 'นายสมชาย ใจดี',
-            reason: 'โอนย้ายจากคลังพักสินค้า A ไปยังคลังหลักเพื่อเตรียมความพร้อม'
-          },
-          { 
-            log_id: 3, 
-            action_type: 'TRANSFER_EXT', 
-            module_name: 'stock-transfer',
-            doc_no: 'TRF-20240215-012',
-            ref_no: 'MOCK-CHASSIS-123456',
-            performed_at: '2024-02-15T14:20:00', 
-            performed_by: 'นางสาวนภา มีสุข',
-            reason: 'โอนย้ายไปสาขาบางนาตามคำร้องขอของฝ่ายขาย'
-          }
-        ]
-      };
-      
-      setHasResult(true);
-      setVehicleInfo(mockVehicle);
-      setTransferHistory(mockVehicle.transfer_history);
-      setActiveResultTab('overview');
-      Alert.toast('โหลดข้อมูลจำลองสำเร็จ', 'success');
-    }, 800);
-  };
+
 
   const getStepperSteps = (status: string) => {
     const steps = [
@@ -391,15 +299,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
         </div>
       )}
 
-      {/* Mock Button for testing */}
-      <button
-        type="button"
-        onClick={handleMockSearch}
-        className="w-full py-2.5 border border-dashed border-slate-300 rounded-xl text-[10px] font-bold text-slate-400 hover:text-primary-500 hover:border-primary-300 hover:bg-primary-50 transition-all uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-      >
-        <TbFileDescription size={14} />
-        ทดสอบด้วยข้อมูลจำลอง (Mock Data)
-      </button>
+
     </div>
   );
 
@@ -923,7 +823,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       }
                     ]}
                     data={filteredHistory}
-                    keyExtractor={(item, index) => String(index)}
                     emptyMessage={
                       transferHistory.length === 0 
                         ? 'ไม่มีประวัติการโอนย้ายสำหรับรถคันนี้' 
@@ -960,14 +859,14 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
         open={isLookupOpen}
         onClose={() => setIsLookupOpen(false)}
         onSelect={(item: any) => {
-          const val = searchType === 'chassis_no' ? item.chassis_no : item.contract_no;
+          const val = searchType === 'chassis' ? item.chassis_no : item.contract_no;
           setSearchValue(val);
           setIsLookupOpen(false);
           handleSearch(val);
         }}
-        title={searchType === 'chassis_no' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
+        title={searchType === 'chassis' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
         data={combinedVehiclesForLookup}
-        columns={searchType === 'chassis_no' ? [
+        columns={searchType === 'chassis' ? [
           { label: 'เลขตัวถัง', key: 'chassis_no' },
           { label: 'เลขที่สัญญา', key: 'contract_no' },
           { label: 'ยี่ห้อ/รุ่น', key: 'brand' }

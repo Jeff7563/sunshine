@@ -1,6 +1,5 @@
-import DataGrid from '../../../../../components/data-display/DataGrid';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +21,8 @@ import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
 import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
+import { useSystemUsers } from '@/regionAPI/ac/users';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -55,6 +55,22 @@ const TransferReceivingPage = () => {
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, receiveItem } = useStockTransfer();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const formattedUsers = useMemo(() => {
+    return (systemUsers || []).map(u => ({
+      ...u,
+      full_name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || '-',
+      department_desc: u.department_key || '-',
+      branch_desc: u.branch_name || '-',
+      company_desc: u.company_name || '-',
+      role_desc: u.role_names || '-'
+    }));
+  }, [systemUsers]);
 
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
@@ -65,29 +81,6 @@ const TransferReceivingPage = () => {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
 
-  const [isTransactionActive, setIsTransactionActive] = useState(false);
-
-  const handleNew = (isQuickAction = false) => {
-    const startNew = () => {
-      resetForm();
-      setVehicles([]);
-      setIsTransactionActive(true);
-    };
-
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
-        if (result.isConfirmed) {
-          resetForm();
-          setVehicles([]);
-          setIsTransactionActive(false);
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction) { startNew(); return; }
-    startNew();
-  };
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.transfer_no),
@@ -135,7 +128,7 @@ const TransferReceivingPage = () => {
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการรับโอนย้าย',
       headerTitle: 'รับสินค้าโอนย้ายเข้าคลัง',
-    });
+    }) as any;
 
     if (!confirmResult.isConfirmed) return;
 
@@ -356,7 +349,6 @@ const TransferReceivingPage = () => {
               isWhiteHeader={true}
               columns={vehiclesColumns}
               data={filteredVehicles}
-              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
               emptyMessage="ไม่มีรายการรถ"
               containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
             />
@@ -393,8 +385,8 @@ const TransferReceivingPage = () => {
       <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
       <LookupModal open={!!modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
       <LookupModal open={!!modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
-      <LookupModal open={!!modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
-      <LookupModal open={!!modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+      <LookupModal open={!!modals.sender} title="เจ้าหน้าที่ส่งโอน" data={formattedUsers} columns={[{ key: 'username', label: 'รหัสพนักงาน' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'department_desc', label: 'แผนก' }, { key: 'branch_desc', label: 'สาขา' }, { key: 'company_desc', label: 'บริษัท' }, { key: 'role_desc', label: 'สิทธิ์' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.username} - ${s.full_name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
+      <LookupModal open={!!modals.receiver} title="พนักงานรับของ" data={formattedUsers} columns={[{ key: 'username', label: 'รหัสพนักงาน' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'department_desc', label: 'แผนก' }, { key: 'branch_desc', label: 'สาขา' }, { key: 'company_desc', label: 'บริษัท' }, { key: 'role_desc', label: 'สิทธิ์' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.username} - ${s.full_name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />
     </StepFormLayout>
   );

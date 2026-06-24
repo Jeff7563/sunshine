@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { TbFolder, TbPlus } from 'react-icons/tb';
+import { useState } from 'react';
+import { TbFolder } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
 import { DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
-import { ModalFrame } from '@/components/ui/Modal';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -116,17 +115,12 @@ const ReceiveTabContent = ({
   const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
   const warehouseValue = currentWarehouse ? `[${currentWarehouse.warehouse_code}] ${currentWarehouse.warehouse_name}` : '';
 
-  let supplierValue = '';
-  if (formData.supplier_id) {
-    supplierValue = formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id;
-  }
-
   return (
-    <div className="bg-transparent flex flex-col gap-6">
+    <div className="bg-transparent flex flex-col gap-4">
 
       <div className="relative z-10">
           {/* Header Area */}
-          <div className={`pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
+          <div className={`pt-2 ${isReadOnly ? 'pointer-events-none' : ''}`}>
 
             <FormSection title="ข้อมูลทั่วไป" cols={3}>
                   <FormField label="สาขาที่รับ" required error={errors.branch_id}>
@@ -227,12 +221,12 @@ const ReceiveTabContent = ({
                   </FormField>
             </FormSection>
 
-            <FormSection title="เจ้าหนี้และเอกสารอ้างอิง" cols={3} className="mt-8">
+            <FormSection title="เจ้าหนี้และเอกสารอ้างอิง" cols={3} className="mt-4">
                   <FormField 
                     label="รหัสเจ้าหนี้" 
                     error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}
                   >
-                    <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+                    <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm h-[38px]">
                       <div className="flex-1 w-0">
                         <InlineCreateSelect
                           options={creditorOptions.map(c => ({ 
@@ -252,7 +246,7 @@ const ReceiveTabContent = ({
                           placeholder="พิมพ์ค้นหาหรือเลือกเจ้าหนี้..."
                           onTriggerCreate={onOpenNewCreditor}
                           className="w-full"
-                          triggerClassName="!border-none !rounded-none !bg-transparent !shadow-none"
+                          triggerClassName="!border-none !rounded-none !bg-transparent !shadow-none !min-h-[38px] !h-[38px] !py-0 !text-sm"
                         />
                       </div>
                       <button
@@ -293,7 +287,7 @@ const ReceiveTabContent = ({
                   </FormField>
             </FormSection>
 
-            <FormSection title="ข้อมูลใบกำกับภาษี" cols={3} className="mt-8">
+            <FormSection title="ข้อมูลใบกำกับภาษี" cols={3} className="mt-4">
                   <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ซ้ำ` : undefined}>
                     <input
                       type="text"

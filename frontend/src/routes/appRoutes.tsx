@@ -63,7 +63,6 @@ import {
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
-  StockDesignStandardV4,
   StockExtrasHubPage,
   VehicleShiftPage,
   StockDashboardPage,
@@ -240,12 +239,6 @@ const AppRoutes = () => {
         element={<Login />}
       />
       <Route path="/report-builder" element={<ReportBuilderPage />} />
-
-      {/* Public Playground Route */}
-      <Route
-        path="/design-standard-v4"
-        element={<StockDesignStandardV4 />}
-      />
 
       <Route
         path="/system-monitor"
@@ -428,8 +421,6 @@ const AppRoutes = () => {
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras" element={<StockExtrasHubPage />} />
           <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
-          <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
-          <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
           <Route path="inquiry" element={<Navigate to="/inquiry-dashboard" replace />} />
         </Route>
 

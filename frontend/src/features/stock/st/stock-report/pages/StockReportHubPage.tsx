@@ -9,7 +9,6 @@ import {
   TbMapPin, 
   TbCurrencyBaht, 
   TbHistory, 
-  TbTableExport, 
   TbChartBar,
   TbSearch,
   TbClipboardText,
@@ -214,7 +213,6 @@ const StockReportHubPage = () => {
 
   const featuredReportsCount = allReports.filter(r => r.featured).length;
   const totalReportsCount = allReports.length;
-  const excelReportsCount = allReports.filter(r => r.isExcel).length;
 
   const handleResetFilters = () => {
     setActiveTab('all');

@@ -44,7 +44,7 @@ export const CaseRowActions = ({ item, onEdit, onCancel }: CaseRowActionsProps) 
         }}
         docNo={item.invoiceNo || item.contractNo || String(item.id)}
         docType={item.documentType || 'รายการขาย'}
-        requestedBy={item.salesperson_code || 'ไม่ระบุ'}
+        requestedBy={(item as any).salesperson_code || 'ไม่ระบุ'}
       />
     </>
   );

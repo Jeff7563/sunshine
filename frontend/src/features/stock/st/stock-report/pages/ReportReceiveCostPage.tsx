@@ -1,27 +1,25 @@
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle, PageTitle 
+  BodyText, SectionTitle 
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { 
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
-  TbDownload, TbFolder, TbX, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse, TbCalendarStats
+  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
+  TbDownload, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbChecklist
 } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '../../../hooks/usePagination';
 import { formatDate } from '../../../utils/formatDate';
-import type { Account } from '@/features/auth/types';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
@@ -53,9 +51,6 @@ const ReportReceiveCostPage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { models, colors } = useMotorcycleCategories();
-  const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',

@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction } from 'react';
+import { type Dispatch, type SetStateAction } from 'react';
 import type { ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import VehicleFormSections from './VehicleFormSections';
 import VehicleListTable from './VehicleListTable';
@@ -9,6 +9,10 @@ type Props = {
   setVehicleForm: Dispatch<SetStateAction<ReceiveVehicleFormData>>;
   vehicleList: ReceiveVehicleItem[];
   editingVehicleId: number | null;
+  brands?: any[];
+  models?: any[];
+  colors?: any[];
+  storages?: any[];
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
   onOpenColorModal: () => void;
@@ -29,6 +33,7 @@ type Props = {
 const VehicleTabContent = ({
   receiveCondition,
   vehicleForm, setVehicleForm, vehicleList, editingVehicleId,
+  brands, models, colors, storages,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal, onOpenInvoiceIssuerModal,
   onAddVehicle, onEditVehicle, onDeleteVehicle, onCancelEditVehicle,
   onChassisBlur, chassisStatus,
@@ -38,12 +43,13 @@ const VehicleTabContent = ({
 }: Props) => {
   return (
     <div className="bg-transparent flex flex-col gap-2">
-      {(!isReadOnly && (!activeTab || activeTab === 'vehicle_form')) && (
+      {!isReadOnly && (
         <VehicleFormSections
           condition={receiveCondition}
           vehicleForm={vehicleForm}
           setVehicleForm={setVehicleForm}
           editingVehicleId={editingVehicleId}
+          brands={brands} models={models} colors={colors} storages={storages}
           onOpenBrandModal={onOpenBrandModal}
           onOpenModelModal={onOpenModelModal}
           onOpenColorModal={onOpenColorModal}
@@ -55,16 +61,18 @@ const VehicleTabContent = ({
           chassisStatus={chassisStatus}
           onEngineBlur={onEngineBlur}
           engineStatus={engineStatus}
+          onOpenVehicleList={() => setIsListModalOpen(true)}
+          vehicleListCount={vehicleList.length}
         />
       )}
 
-      {(!activeTab || activeTab === 'vehicle_list') && (
-        <div className={`${isReadOnly || activeTab === 'vehicle_list' ? 'mt-0' : 'mt-8'}`}>
+      {isReadOnly && (
+        <div className="mt-0">
           <VehicleListTable
             vehicleList={vehicleList}
             editingVehicleId={editingVehicleId}
-            onEditVehicle={isReadOnly ? () => { } : onEditVehicle}
-            onDeleteVehicle={isReadOnly ? () => { } : onDeleteVehicle}
+            onEditVehicle={() => { }}
+            onDeleteVehicle={() => { }}
             isReadOnly={isReadOnly}
           />
         </div>

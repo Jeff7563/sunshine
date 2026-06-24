@@ -1,8 +1,8 @@
 import { LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbFileInvoice, TbReceipt, TbPlus, TbEdit } from 'react-icons/tb';
-import { FaFloppyDisk } from 'react-icons/fa6';
+import { TbFileInvoice } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { formatDate } from '@/utils/format';
@@ -22,6 +22,7 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoicePage = () => {
+  const navigate = useNavigate();
   const { account } = useAuth();
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   const { allItems: items, fetchItems, updateInvoices } = useStockReceive();
@@ -82,54 +83,7 @@ const RetroactiveTaxInvoicePage = () => {
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
   };
 
-  const handleMockData = () => {
-    // Generate mock receive document
-    const mockDoc: ReceiveDocument = {
-      id: 9999,
-      receive_id: 'REC-202405-MOCK',
-      receive_date: '2024-05-18T10:00:00Z',
-      invoice_issuer_name: 'บริษัท ฮอนด้า ออโตโมบิล (ประเทศไทย) จำกัด'
-    };
 
-    // Generate mock vehicles
-    const mockVehicles: InvoiceVehicle[] = [
-      {
-        id: 101,
-        chassis_no: 'MOCK-CHASSIS-001',
-        model_name: 'HONDA WAVE 110i',
-        invoice_no: '',
-        invoice_date: '',
-        invoice_issuer_name: mockDoc.invoice_issuer_name,
-        selected: false,
-        isSold: false
-      },
-      {
-        id: 102,
-        chassis_no: 'MOCK-CHASSIS-002',
-        model_name: 'HONDA CLICK 125i',
-        invoice_no: 'INV-HND-999',
-        invoice_date: '2024-05-18',
-        invoice_issuer_name: mockDoc.invoice_issuer_name,
-        selected: false,
-        isSold: true // Simulate a sold vehicle
-      },
-      {
-        id: 103,
-        chassis_no: 'MOCK-CHASSIS-003',
-        model_name: 'HONDA PCX 160',
-        invoice_no: '',
-        invoice_date: '',
-        invoice_issuer_name: mockDoc.invoice_issuer_name,
-        selected: false,
-        isSold: false
-      }
-    ];
-
-    setReceiveDoc(mockDoc);
-    setVehicles(mockVehicles);
-    setSearchValue(mockDoc.receive_id);
-    Alert.toast('โหลดข้อมูลจำลองสำเร็จ', 'success');
-  };
 
   const handleSearch = () => {
     if (!searchValue.trim()) {
@@ -280,16 +234,10 @@ const RetroactiveTaxInvoicePage = () => {
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
   };
 
-  const sideLabel = "text-[12px] font-bold text-gray-700 uppercase tracking-widest mb-2 block ml-1";
-  const classicInput = "w-full px-5 py-3 rounded-2xl border border-gray-100 bg-white text-sm font-bold text-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all shadow-sm";
-
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
   const someSelected = vehicles.some((v) => v.selected);
 
   const displayItems = items;
-
-  const activeTabClass = (isActive: boolean) => `w-full text-left p-3 rounded-xl border-2 transition-all ${isActive ? 'border-primary-500 bg-primary-50/50' : 'border-transparent hover:bg-zinc-50'}`;
-  const tabIconClass = (isActive: boolean) => `w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm ${isActive ? 'bg-primary-500 text-white' : 'bg-zinc-100 text-zinc-400'}`;
 
   const stepItems = [
     {
@@ -297,14 +245,14 @@ const RetroactiveTaxInvoicePage = () => {
       title: 'เพิ่มใบกำกับใหม่',
       subtitle: 'ลงบันทึกภาษีรถที่ยังไม่มี',
       isActive: mode === 'add',
-      onClick: () => setMode('add')
+      onClick: () => handleTabChange('add')
     },
     {
       id: 'edit',
       title: 'แก้ไขใบกำกับ',
       subtitle: 'แก้ไขหรือลบภาษีที่มีอยู่',
       isActive: mode === 'edit',
-      onClick: () => setMode('edit')
+      onClick: () => handleTabChange('edit')
     }
   ];
 
@@ -314,6 +262,7 @@ const RetroactiveTaxInvoicePage = () => {
         <StickyFormHeader
           title="ใบกำกับภาษีย้อนหลัง"
           icon={TbFileInvoice}
+          onBack={() => navigate('/stock/receive/history')}
           onSave={vehicles.length > 0 ? handleSave : undefined}
           saveLabel="บันทึกข้อมูล"
           docNo={receiveDoc?.receive_id || '--'}
@@ -330,7 +279,6 @@ const RetroactiveTaxInvoicePage = () => {
           setSearchValue={setSearchValue}
           onSearch={handleSearch}
           onLookup={() => setIsLookupOpen(true)}
-          onMockData={handleMockData}
         />
       }
     >
@@ -391,15 +339,14 @@ const RetroactiveTaxInvoicePage = () => {
                      </div>
                    </div>
 
-                   <RetroactiveVehicleTable
-                     vehicles={vehicles}
-                     onToggleSelect={toggleSelect}
-                     onToggleSelectAll={toggleSelectAll}
-                     onUpdateField={updateVehicleField}
-                     onCheckDuplicate={handleCheckDuplicate}
-                     onSave={handleSave}
-                     allSelected={allSelected}
-                   />
+                    <RetroactiveVehicleTable
+                      vehicles={vehicles}
+                      onToggleSelect={toggleSelect}
+                      onToggleSelectAll={toggleSelectAll}
+                      onUpdateField={updateVehicleField}
+                      onCheckDuplicate={handleCheckDuplicate}
+                      allSelected={allSelected}
+                    />
                 </div>
               )}
 

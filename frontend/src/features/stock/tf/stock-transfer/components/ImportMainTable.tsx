@@ -87,7 +87,6 @@ const ImportMainTable = ({
       icon={FaListUl}
       columns={columns}
       data={paginatedItems}
-      keyExtractor={(item) => item.id.toString()}
       emptyMessage={filteredRecords.length === 0 ? "ไม่พบข้อมูลรายการรับสินค้า" : undefined}
       pagination={{
         currentPage,
