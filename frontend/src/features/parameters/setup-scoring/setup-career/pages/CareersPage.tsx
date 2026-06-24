@@ -136,7 +136,7 @@ const CareersPage = () => {
               action_type: 'UPDATE',
               module_name: 'SETUP_CAREER',
               ref_no: formData.code,
-              performed_by: 'System Admin',
+              performed_by: account?.acc_user || 'System User',
               changes,
             });
           }
@@ -147,8 +147,8 @@ const CareersPage = () => {
           action_type: 'CREATE',
           module_name: 'SETUP_CAREER',
           ref_no: formData.code,
-          performed_by: 'System Admin',
-          changes: [],
+          performed_by: account?.acc_user || 'System User',
+          changes: trackChanges({}, formData, ['code', 'name', 'score', 'is_active', 'remark']),
         });
       }
 

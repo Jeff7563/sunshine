@@ -214,7 +214,7 @@ const AgeRanges = () => {
               action_type: 'UPDATE',
               module_name: 'SETUP_AGE_RANGE',
               ref_no: payload.code,
-              performed_by: 'System Admin',
+              performed_by: account?.acc_user || 'System User',
               changes,
             });
           }
@@ -225,7 +225,7 @@ const AgeRanges = () => {
           action_type: 'CREATE',
           module_name: 'SETUP_AGE_RANGE',
           ref_no: payload.code,
-          performed_by: 'System Admin',
+          performed_by: account?.acc_user || 'System User',
           changes: [],
         });
       }

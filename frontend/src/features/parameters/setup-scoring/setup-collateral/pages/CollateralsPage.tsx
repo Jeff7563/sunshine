@@ -149,7 +149,7 @@ const CollateralsPage = () => {
               action_type: 'UPDATE',
               module_name: 'SETUP_COLLATERAL',
               ref_no: formData.code,
-              performed_by: 'System Admin',
+              performed_by: account?.acc_user || 'System User',
               changes,
             });
           }
@@ -160,8 +160,8 @@ const CollateralsPage = () => {
           action_type: 'CREATE',
           module_name: 'SETUP_COLLATERAL',
           ref_no: formData.code,
-          performed_by: 'System Admin',
-          changes: [],
+          performed_by: account?.acc_user || 'System User',
+          changes: trackChanges({}, formData, ['code', 'name', 'score', 'is_active', 'remark']),
         });
       }
 
