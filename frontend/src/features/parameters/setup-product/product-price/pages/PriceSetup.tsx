@@ -186,8 +186,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const [showImportPreview, setShowImportPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const costIncludeVat = useMemo(() => {
+    if (formData.cost_exclude_vat === "") return null;
     const base = Number(formData.cost_exclude_vat);
-    return base ? base * (1 + VAT_RATE) : 0;
+    return Number.isFinite(base) ? base * (1 + VAT_RATE) : null;
   }, [formData.cost_exclude_vat]);
   const saleExcludeVat = useMemo(() => {
     if (formData.sale_include_vat === "") return null;
@@ -840,7 +841,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
             />
             <FormInput
               label="ราคาทุน (รวม VAT)"
-              type="number"
+              type="text"
               placeholder="คำนวณอัตโนมัติ"
               value={formatPriceWithDecimal(costIncludeVat)}
               onChange={() => {}}
