@@ -1,4 +1,4 @@
-﻿import { PageTitle } from '@/components';
+import { PageTitle } from '@/components';
 import { useState, useEffect, useRef, type FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -18,12 +18,11 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedCompanyId, setSelectedCompanyId] = useState<number | ''>('');
-  
-  // เธชเธ–เธฒเธเธฐเธชเธณเธซเธฃเธฑเธ Searchable Dropdown
+
   const [isCompanyOpen, setIsCompanyOpen] = useState(false);
   const [searchCompany, setSearchCompany] = useState('');
   const companyDropdownRef = useRef<HTMLDivElement>(null);
-  
+
   useOnClickOutside(companyDropdownRef, () => setIsCompanyOpen(false));
 
   const { login } = useAuth();
@@ -56,21 +55,18 @@ const Login = () => {
     }
   };
 
-  // เธเธฃเธญเธเธเธฃเธดเธฉเธฑเธ—เธ•เธฒเธกเธเธณเธเนเธเธซเธฒ
   const filteredCompanies = useMemo(() => {
     if (!searchCompany.trim()) return userCompanies;
-    return userCompanies.filter(c => 
+    return userCompanies.filter(c =>
       c.company_name.toLowerCase().includes(searchCompany.toLowerCase())
     );
   }, [userCompanies, searchCompany]);
 
-  // เน€เธเนเธ• Theme เธ•เธฒเธกเธเธฃเธดเธฉเธฑเธ—เธ—เธตเนเน€เธฅเธทเธญเธ
   const selectedCompany = userCompanies.find(c => c.company_os_id === selectedCompanyId);
-  
-  // เนเธซเธฅเธ”เธฃเธนเธเธซเธเนเธฒ Login เธ•เธฒเธกเธเธฃเธดเธฉเธฑเธ—เธ—เธตเนเน€เธฅเธทเธญเธ
+
   const loginBg = useMemo(() => {
     if (selectedCompany && (selectedCompany as any).company_login_image) {
-       return (selectedCompany as any).company_login_image;
+      return (selectedCompany as any).company_login_image;
     }
     return loginCover;
   }, [selectedCompanyId, selectedCompany]);
@@ -106,8 +102,8 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const result = await login({ 
-        username, 
+      const result = await login({
+        username,
         password,
         company_os_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
       });
@@ -138,19 +134,19 @@ const Login = () => {
           localStorage.removeItem('copyrightText');
         }
 
-        toast.success('เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธชเธณเน€เธฃเนเธ', {
-          description: 'เธขเธดเธเธ”เธตเธ•เนเธญเธเธฃเธฑเธเน€เธเนเธฒเนเธเนเธเธฒเธเธฃเธฐเธเธ',
+        toast.success('สำเร็จ', {
+          description: 'ยินดีต้อนรับเข้าใช้งานระบบ',
         });
         navigate('/dashboard');
       } else {
-        toast.error('เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเนเธกเนเธชเธณเน€เธฃเนเธ', {
-          description: result.error || 'เธเธทเนเธญเธเธนเนเนเธเนเธซเธฃเธทเธญเธฃเธซเธฑเธชเธเนเธฒเธเนเธกเนเธ–เธนเธเธ•เนเธญเธ',
+        toast.error('เข้าสู่ระบบไม่สำเร็จ', {
+          description: result.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
         });
       }
     } catch (err) {
       console.error(err);
-      toast.error('เน€เธเธดเธ”เธเนเธญเธเธดเธ”เธเธฅเธฒเธ”', {
-        description: 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ•เธดเธ”เธ•เนเธญเน€เธเธดเธฃเนเธเน€เธงเธญเธฃเนเนเธ”เน เธเธฃเธธเธ“เธฒเธฅเธญเธเนเธซเธกเนเธญเธตเธเธเธฃเธฑเนเธ',
+      toast.error('เกิดข้อผิดพลาด', {
+        description: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง',
       });
     } finally {
       setLoading(false);
@@ -163,13 +159,13 @@ const Login = () => {
       <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1040px] items-center justify-center sm:min-h-[calc(100vh-4rem)]">
         <div className="relative grid w-full max-w-[940px] overflow-hidden rounded-[8px] border border-[#e8e8e8] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] md:grid-cols-[1fr_1fr]">
           <section className="order-2 px-8 py-10 md:order-2 md:px-16 md:py-16">
-            <img 
-              src={selectedCompany?.company_logo || defaultLogo} 
-              alt="Company Logo" 
-              className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300" 
+            <img
+              src={selectedCompany?.company_logo || defaultLogo}
+              alt="Company Logo"
+              className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300"
             />
             <PageTitle className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</PageTitle>
-            <p className="mt-3 text-sm leading-6 text-[#6f7582]">เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเน€เธเธทเนเธญเน€เธฃเธดเนเธกเธเธฒเธเธเธญเธเธเธธเธ“</p>
+            <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
 
@@ -199,7 +195,7 @@ const Login = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 pr-10 text-base text-[#1b2330] outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
-                    placeholder="โ€ขโ€ขโ€ขโ€ขโ€ขโ€ขโ€ขโ€ขโ€ขโ€ขโ€ขโ€ข"
+                    placeholder="••••••••••••"
                     required
                     disabled={loading}
                     autoComplete="current-password"
@@ -217,21 +213,20 @@ const Login = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#1e2530]">เธเธฃเธดเธฉเธฑเธ— / เธชเธฒเธเธฒ</label>
+                <label className="mb-2 block text-sm font-medium text-[#1e2530]">บริษัท / สาขา</label>
                 <div className="relative" ref={companyDropdownRef}>
                   <div
                     onClick={() => {
                       if (!loading && !loadingCompanies) setIsCompanyOpen(!isCompanyOpen);
                     }}
-                    className={`flex h-12 w-full items-center justify-between rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 ${
-                      loading || loadingCompanies ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-primary-400'
-                    } ${isCompanyOpen ? 'border-primary-400 ring-2 ring-primary-100' : ''}`}
+                    className={`flex h-12 w-full items-center justify-between rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 ${loading || loadingCompanies ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-primary-400'
+                      } ${isCompanyOpen ? 'border-primary-400 ring-2 ring-primary-100' : ''}`}
                     tabIndex={0}
                   >
                     <span className={selectedCompanyId !== '' ? 'text-[#1b2330]' : 'text-gray-400'}>
-                      {selectedCompanyId !== '' 
-                        ? userCompanies.find(c => c.company_os_id === selectedCompanyId)?.company_name 
-                        : '-- เน€เธฅเธทเธญเธเธเธฃเธดเธฉเธฑเธ— --'}
+                      {selectedCompanyId !== ''
+                        ? userCompanies.find(c => c.company_os_id === selectedCompanyId)?.company_name
+                        : '-- เลือกบริษัท --'}
                     </span>
                     <FaChevronDown className={`text-gray-400 transition-transform ${isCompanyOpen ? 'rotate-180' : ''}`} />
                   </div>
@@ -242,7 +237,7 @@ const Login = () => {
                         <FaMagnifyingGlass className="text-gray-400" />
                         <input
                           type="text"
-                          placeholder="เธเนเธเธซเธฒเธเธทเนเธญเธเธฃเธดเธฉเธฑเธ—..."
+                          placeholder="ค้นหาชื่อบริษัท..."
                           value={searchCompany}
                           onChange={(e) => setSearchCompany(e.target.value)}
                           className="w-full border-none px-2 py-3 text-sm text-gray-700 outline-none placeholder:text-gray-400"
@@ -259,18 +254,17 @@ const Login = () => {
                                 setIsCompanyOpen(false);
                                 setSearchCompany('');
                               }}
-                              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors ${
-                                selectedCompanyId === company.company_os_id
+                              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors ${selectedCompanyId === company.company_os_id
                                   ? 'bg-primary-50 text-primary-700 font-semibold'
                                   : 'text-gray-700 hover:bg-gray-50'
-                              }`}
+                                }`}
                             >
                               {company.company_name}
                             </li>
                           ))
                         ) : (
                           <li className="px-4 py-3 text-center text-sm text-gray-500">
-                            เนเธกเนเธเธเธเธฃเธดเธฉเธฑเธ—เธ—เธตเนเธเนเธเธซเธฒ
+                            ไม่พบบริษัทที่ค้นหา
                           </li>
                         )}
                       </ul>
@@ -296,7 +290,7 @@ const Login = () => {
                 {loading ? (
                   <>
                     <FaSpinner className="h-4 w-4 animate-spin" />
-                    เธเธณเธฅเธฑเธเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ...
+                    กำลังเข้าสู่ระบบ...
                   </>
                 ) : (
                   'Sign in to your account'
@@ -304,15 +298,15 @@ const Login = () => {
               </button>
             </form>
 
-            <p className="mt-6 text-sm text-[#5f6774]">เธซเธฒเธเธฅเธทเธกเธฃเธซเธฑเธชเธเนเธฒเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธเนเธฒเธขเธ—เธฃเธฑเธเธขเธฒเธเธฃเธเธธเธเธเธฅ (HR)</p>
+            <p className="mt-6 text-sm text-[#5f6774]">หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายทรัพยากรบุคคล (HR)</p>
           </section>
 
           <aside className="order-1 relative hidden min-h-[560px] overflow-hidden bg-[#111111] md:order-1 md:block">
             <img src={loginBg} alt="Showroom" className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.45),rgba(0,0,0,0.08)_48%,rgba(0,0,0,0.18))]" />
             <div className="absolute bottom-8 left-8 right-8 text-white">
-              <p className="text-[22px] font-semibold leading-tight">เธฃเธฐเธเธเธเธฑเธ”เธเธฒเธฃเนเธเธงเนเธฃเธนเธกเนเธฅเธฐเธเธฒเธเธเธฒเธข</p>
-              <p className="mt-2 text-sm text-white/90">เนเธเนเธเธฒเธเนเธ”เนเธเธฃเธเนเธเนเธเธฅเธ•เธเธญเธฃเนเธกเน€เธ”เธตเธขเธง</p>
+              <p className="text-[22px] font-semibold leading-tight">ระบบจัดการโชว์รูมและงานขาย</p>
+              <p className="mt-2 text-sm text-white/90">ใช้งานได้ครบในแพลตฟอร์มเดียว</p>
             </div>
           </aside>
         </div>

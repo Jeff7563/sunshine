@@ -56,21 +56,7 @@ const WebSetupPage = () => {
     if (webSettings && webSettings.length > 0 && editId !== null) {
       const record = webSettings.find((s) => s.id === editId);
       if (record) {
-        /*
-         * =========================================================================
-         * NOTE เธชเธณเธซเธฃเธฑเธเธเธถเนเธ Production:
-         * เน€เธกเธทเนเธญเธเธฑเนเธ Backend เน€เธเธดเนเธกเธเธญเธฅเธฑเธกเธเนเนเธซเธกเนเนเธเธ•เธฒเธฃเธฒเธ `web_setting` เนเธฅเนเธง:
-         * 1. เนเธซเนเธเธณเธเธฒเธฃเธญเนเธฒเธเธเนเธฒเธเธฒเธ localStorage (cacheKey) เธ”เนเธฒเธเธฅเนเธฒเธเธเธตเนเธญเธญเธเธ—เธฑเนเธเธซเธกเธ”
-         * 2. เน€เธเธฅเธตเนเธขเธเธกเธฒเธญเนเธฒเธเธเนเธฒเนเธ”เธขเธ•เธฃเธเธเธฒเธเธ•เธฑเธงเนเธเธฃ `record` เธ—เธตเนเธชเนเธเธกเธฒเธเธฒเธ Backend API เน€เธเนเธ:
-         *    - const font_family = record.web_setting_font_family || 'Kanit';
-         *    - const font_size = record.web_setting_font_size || '14px';
-         *    - const font_weight = record.web_setting_font_weight || 'font-normal';
-         *    - const copyright_text = record.web_setting_copyright || '...';
-         *    - const text_color = record.web_setting_text_color || '#ffffff';
-         *    - const hover_color = record.web_setting_hover_color || '';
-         *    - const login_image = record.web_setting_login_image || '';
-         * =========================================================================
-         */
+
         const cacheKey = `web_setting_local_cache_${record.id}`;
         let cached: any = {};
         try {

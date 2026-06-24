@@ -203,7 +203,6 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
         body: JSON.stringify({
           username: credentials.username,
           password: credentials.password,
-          // เธชเนเธ ID เธเธญเธเธเธฃเธดเธฉเธฑเธ—เธ—เธตเนเน€เธฅเธทเธญเธเธฅเธเนเธเนเธซเน Backend เธ•เธฃเธงเธเธชเธญเธเธชเธดเธ—เธเธดเน
           company_os_id: credentials.company_os_id,
         }),
       },

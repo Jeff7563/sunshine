@@ -29,7 +29,7 @@ const getErrorMessage = (error: any, fallback: string) => {
     detail = data.message || data.error || JSON.stringify(data);
   }
   
-  return `${fallback} \nเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”: ${detail}`;
+  return `${fallback} \nรายละเอียด: ${detail}`;
 };
 
 const Page = () => {
