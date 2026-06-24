@@ -94,7 +94,7 @@ import { RejectionReasonPage } from '@/features/parameters/setup-rejection-reaso
 import { DepositTypesPage } from '@/features/parameters/setup-sell/setup-deposit-types';
 import PaymentTypeSetup from '@/features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from '@/features/parameters/setup-finance/finance-payment';
-import { SystemStatusPage, ModuleHealthPage, AuditLogsPage } from '@/features/system-monitor';
+import { AuditLogsPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
@@ -240,33 +240,14 @@ const AppRoutes = () => {
       />
       <Route path="/report-builder" element={<ReportBuilderPage />} />
 
-      {/* Public Playground Route */}
-      <Route
-        path="/design-standard-v4"
-        element={<StockDesignStandardV4 />}
-      />
-
-      <Route
-        path="/system-monitor"
-        element={<SystemStatusPage />}
-      />
-      <Route
-        path="/system-status"
-        element={<SystemStatusPage />}
-      />
-      <Route
-        path="/system-status/modules"
-        element={<ModuleHealthPage />}
-      />
 
       {/* Protected Routes - require login */}
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
 
         {/* System Monitor & Audit Logs */}
-        <Route path="system-monitor" element={<SystemStatusPage />} />
-        <Route path="system-status" element={<SystemStatusPage />} />
-        <Route path="system-status/modules" element={<ModuleHealthPage />} />
+        <Route path="system-monitor" element={<Navigate to="/system-status/audit-logs" replace />} />
+        <Route path="system-status" element={<Navigate to="/system-status/audit-logs" replace />} />
         <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
         {/* Dashboard */}
