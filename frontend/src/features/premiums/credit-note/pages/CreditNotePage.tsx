@@ -10,7 +10,8 @@ import { TbList, TbTruckReturn } from 'react-icons/tb';
 import {
     PageTitle, BodyText
 } from '@/features/premiums/components';
-import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components/layout';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 // Removed usePresence and ActiveUserPresence imports
 import CreditNoteList from '../components/CreditNoteList';
 import CreditNoteForm from '../components/CreditNoteForm';

@@ -539,7 +539,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                         <input
                             autoFocus
                             className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
-                            placeholder="ค้นหาพนักงานด้วยรหัส, ชื่อ-นามสกุล, หรือชื่อเล่น..."
+                            placeholder="ค้นหาด้วย username, ชื่อ-นามสกุล หรือสาขา..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -548,30 +548,36 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                         <table className="w-full text-left border-separate border-spacing-y-2">
                             <thead className="sticky top-0 bg-white z-10">
                                 <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    <th className="px-6 py-2">รหัสพนักงาน</th>
+                                    <th className="px-6 py-2">Username</th>
                                     <th className="px-6 py-2">ชื่อ-นามสกุล</th>
-                                    <th className="px-6 py-2">ชื่อเล่น</th>
-                                    <th className="px-6 py-2">แผนก</th>
+                                    <th className="px-6 py-2">สาขา</th>
+                                    <th className="px-6 py-2">สิทธิ์</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {employees.map((emp, i) => (
+                                {employees.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={4} className="px-6 py-10 text-center text-slate-400 text-sm">
+                                            ไม่พบข้อมูลผู้ใช้งาน
+                                        </td>
+                                    </tr>
+                                ) : employees.map((u, i) => (
                                     <tr
-                                        key={i}
+                                        key={u.user_id ?? i}
                                         className="hover:bg-primary-50 cursor-pointer group transition-all"
-                                        onClick={() => onSelect(emp)}
+                                        onClick={() => onSelect(u)}
                                     >
                                         <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
-                                            {emp.employee_code}
+                                            {u.username}
                                         </td>
                                         <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
-                                            {emp.first_name ? `${emp.first_name} ${emp.last_name}` : emp.employee_name || '-'}
+                                            {[u.first_name, u.last_name].filter(Boolean).join(' ') || '-'}
                                         </td>
                                         <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
-                                            {emp.nick_name || '-'}
+                                            {u.branch_name || '-'}
                                         </td>
                                         <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400">
-                                            {emp.dept_id || '-'}
+                                            {u.role_names || '-'}
                                         </td>
                                     </tr>
                                 ))}

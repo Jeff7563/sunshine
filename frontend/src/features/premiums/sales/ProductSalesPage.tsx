@@ -11,7 +11,8 @@ import {
     TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, StepFormLayout, ScrollToTop } from '@/components/layout';
+import { StepFormLayout, ScrollToTop } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 import { PageTitle } from '@/components';
 import { BodyText } from '@/components/data-display/Typography';
 

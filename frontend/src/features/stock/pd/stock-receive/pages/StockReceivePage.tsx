@@ -21,7 +21,7 @@ import type { WarehouseItem } from '@/features/parameters/setup-organization/war
 import { ReceiveVehicleItem, StockReceiveItem, ReceiveVehicleFormData } from '../types';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { usePresence, useGlobalPresence } from '@/hooks/usePresence';
+import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
 
 const StockReceivePage = () => {

@@ -105,7 +105,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative">
+    <div className="bg-white rounded-2xl border border-slate-100 p-6 relative">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-black text-slate-800">Actions Management</h2>
@@ -183,7 +183,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden flex flex-col">
+          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
               <h3 className="font-bold text-slate-800">{editingAction ? 'Edit Action' : 'Create New Action'}</h3>
               <button
@@ -237,7 +237,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
               </button>
               <button
                 onClick={handleSave}
-                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-all shadow-[0_4px_10px_rgba(79,70,229,0.3)] active:scale-95"
+                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-all active:scale-95"
               >
                 Save
               </button>

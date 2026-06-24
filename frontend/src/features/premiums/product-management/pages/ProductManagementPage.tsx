@@ -6,7 +6,8 @@ import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 
 import { Product } from '../types';
-import { StickyFormHeader, StepFormLayout, ScrollToTop } from '@/components/layout';
+import { StepFormLayout, ScrollToTop } from '@/components/layout';
+import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
 
 const INITIAL_PRODUCTS: Product[] = [

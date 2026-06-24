@@ -64,12 +64,17 @@ const NamePrefixSetup = () => {
     {
       header: "รหัสคำนำหน้า",
       key: "code",
-      width: "20%",
+      width: "15%",
     },
     {
       header: "คำนำหน้าชื่อ",
       key: "name",
-      width: "50%",
+      width: "25%",
+    },
+    {
+      header: "หมายเหตุ",
+      key: "remark",
+      width: "35%",
     },
     {
       header: "สถานะ",
