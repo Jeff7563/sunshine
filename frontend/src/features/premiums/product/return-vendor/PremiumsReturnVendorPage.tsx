@@ -5,7 +5,11 @@
 import React, { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { LookupModal, type LookupColumn } from '@/features/premiums/components';
-import { MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_SUPPLIERS } from '@/features/premiums/mockData';
+// Mock data removed - use API instead
+
+const MOCK_BRANCHES: any[] = [];
+const MOCK_EMPLOYEES: any[] = [];
+const MOCK_SUPPLIERS: any[] = [];
 
 import { ReturnVendorSummary } from './components/ReturnVendorSummary';
 import ReturnVendorForm, { type ReturnVendorItem } from './components/ReturnVendorForm';

@@ -393,7 +393,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
 
     const row = (
       <tr key={res.resource_id} className="transition-colors hover:bg-slate-50/50">
-        <td className="py-3 px-5 font-semibold">
+        <td className="py-1.5 px-3 font-semibold">
           <div className="flex items-center justify-between gap-2" style={{ paddingLeft: `${res.level * 24}px` }}>
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -441,7 +441,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           const key = `${res.resource_id}-${actionId}`;
           const isActive = !!localGrants[key];
           return (
-            <td key={actionId} className="py-3 px-2 text-center select-none border-l border-slate-100 bg-white/30 backdrop-blur-sm">
+            <td key={actionId} className="py-1.5 px-1.5 text-center select-none border-l border-slate-100">
               <label className="flex items-center justify-center cursor-pointer p-1">
                 <input
                   type="checkbox"
@@ -470,117 +470,73 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col gap-6 animate-in fade-in duration-500 pb-10">
-      <div className="flex items-center justify-between mb-2 border-b border-slate-100 pb-4">
-        <h2 className="text-xl font-bold tracking-tight text-slate-800">Permission Matrix</h2>
-        <span className="text-xs text-slate-500 font-medium">Configure detailed access rights</span>
-      </div>
-
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-2xl border border-slate-100 bg-white px-6 py-5">
-        <div>
-          <h3 className="text-sm font-bold text-slate-800">Select Role</h3>
-          <p className="mt-1 text-[10px] text-slate-500 font-medium uppercase tracking-wider">Choose a role to configure permissions</p>
+    <div className="flex-1 flex flex-col gap-3">
+      {/* Toolbar */}
+      <div className="flex items-center gap-2">
+        <Grid className="w-4 h-4 text-primary-500 shrink-0" />
+        <select
+          value={matrixSelectedRole || ''}
+          onChange={e => setMatrixSelectedRole(Number(e.target.value))}
+          className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary-400 outline-none"
+        >
+          {safeRoles.map((r) => {
+            const roleId = Number(r.role_id);
+            if (!Number.isFinite(roleId)) return null;
+            return <option key={roleId} value={roleId}>{String(r.role_code ?? '')} — {String(r.role_name ?? '')}</option>;
+          })}
+        </select>
+        <div className="flex-1" />
+        <div className="relative">
+          <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search..."
+            className="pl-7 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs w-44 focus:border-primary-400 outline-none"
+          />
         </div>
-        
-        {/* Select Active Role Selector */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto relative z-10">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Role Setup:</label>
-          <select
-            value={matrixSelectedRole || ''}
-            onChange={e => setMatrixSelectedRole(Number(e.target.value))}
-            className="w-full sm:w-64 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs text-slate-800 font-bold uppercase tracking-wider focus:border-primary-400 focus:ring focus:ring-primary-100 outline-none transition-all cursor-pointer"
-          >
-            {safeRoles.map((r) => {
-              const roleId = Number(r.role_id);
-              if (!Number.isFinite(roleId)) return null;
-              return (
-                <option key={roleId} value={roleId}>
-                  {String(r.role_code ?? '')} — {String(r.role_name ?? '')}
-                </option>
-              );
-            })}
-          </select>
-        </div>
+        {changedCount > 0 && (
+          <span className="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg">
+            {changedCount} unsaved
+          </span>
+        )}
       </div>
 
       {matrixSelectedRole ? (
-        <div className="flex-1 flex flex-col gap-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="relative w-full md:max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search resources..."
-                className="w-full bg-slate-50 border border-slate-100 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-primary-400 focus:ring focus:ring-primary-100 outline-none transition-all"
-              />
-            </div>
-            {changedCount > 0 && (
-              <div className="inline-flex items-center animate-in zoom-in duration-300 gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 text-amber-700">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest">
-                  Unsaved Changes: {changedCount}
-                </span>
-              </div>
-            )}
-          </div>
+        <div className="flex-1 flex flex-col gap-2 min-h-0">
 
           {/* Matrix Table */}
-          <div className="flex-1 overflow-auto rounded-2xl border border-slate-100 bg-white custom-scrollbar max-h-[600px]">
-            <table className="w-full text-left border-collapse min-w-[800px]">
+          <div className="flex-1 overflow-auto rounded-xl border border-slate-200 bg-white min-h-0">
+            <table className="w-full text-left border-collapse min-w-[700px]">
               <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
                 <tr className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                  <th className="py-4 px-6 w-96">Resource & Hierarchy</th>
-                  {actionColumns.map(({ action, actionId }) => {
-                    return (
-                      <th key={actionId} className="py-2 px-2 text-center w-28 border-l border-slate-100">
-                        <div className="flex flex-col items-center gap-1.5 group">
-                          <span className="font-mono bg-slate-100 px-2 py-1 rounded text-[9px] tracking-widest">{String(action.action_code ?? '')}</span>
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                              type="button"
-                              onClick={() => applyColumn(actionId, true)}
-                              className="px-1.5 py-0.5 border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-600 rounded text-[8px] font-bold tracking-wider transition-colors"
-                            >
-                              ALL
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => applyColumn(actionId, false)}
-                              className="px-1.5 py-0.5 border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 rounded text-[8px] font-bold tracking-wider transition-colors"
-                            >
-                              NONE
-                            </button>
-                          </div>
+                  <th className="py-2 px-3 min-w-[220px]">Resource & Hierarchy</th>
+                  {actionColumns.map(({ action, actionId }) => (
+                    <th key={actionId} className="py-1.5 px-1.5 text-center min-w-[70px] border-l border-slate-100">
+                      <div className="flex flex-col items-center gap-0.5 group">
+                        <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-[9px] tracking-wide">{String(action.action_code ?? '')}</span>
+                        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button type="button" onClick={() => applyColumn(actionId, true)} className="px-1 py-0.5 border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-600 rounded text-[7px] font-bold transition-colors">ALL</button>
+                          <button type="button" onClick={() => applyColumn(actionId, false)} className="px-1 py-0.5 border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 rounded text-[7px] font-bold transition-colors">NONE</button>
                         </div>
-                      </th>
-                    );
-                  })}
+                      </div>
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 text-xs">
                 {moduleGroups.map((group) => {
                   const isExpanded = expandedModules[group.moduleKey] ?? true;
                   return (
                     <React.Fragment key={group.moduleKey}>
-                      <tr className="bg-slate-100/50">
-                        <td colSpan={actionColumns.length + 1} className="py-3 px-5 border-y border-slate-200/60">
-                          <button
-                            type="button"
-                            onClick={() => toggleModule(group.moduleKey)}
-                            className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-slate-700 hover:text-primary-600 transition-colors w-full text-left"
-                          >
-                            <span className="w-5 h-5 bg-white rounded flex items-center justify-center border border-slate-200">
-                              {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                            </span>
-                            <span className="flex items-center gap-2">
-                              {group.moduleName} 
-                              <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full text-[9px]">{group.roots.length}</span>
-                            </span>
+                      <tr className="bg-zinc-100 border-y border-zinc-200">
+                        <td colSpan={actionColumns.length + 1} className="py-1.5 px-4">
+                          <button type="button" onClick={() => toggleModule(group.moduleKey)}
+                            className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">
+                            {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                            {group.moduleName}
+                            <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-1.5 py-0.5 text-[8px] text-zinc-500">{group.roots.length}</span>
                           </button>
                         </td>
                       </tr>
@@ -602,45 +558,31 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
             </table>
           </div>
 
-          {/* Floating Save Matrix Buttons */}
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
-            <button
-              onClick={selectAllMatrixCells}
-              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5"
-            >
-              <CheckSquare className="w-3.5 h-3.5" /> Select All
+          {/* Save buttons */}
+          <div className="flex flex-wrap justify-end gap-2">
+            <button onClick={selectAllMatrixCells} className="px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg text-slate-600 text-[10px] font-bold uppercase tracking-wide transition-all flex items-center gap-1.5">
+              <CheckSquare className="w-3 h-3" /> Select All
             </button>
-            <button
-              onClick={clearAllMatrixCells}
-              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5"
-            >
-              <XCircle className="w-3.5 h-3.5" /> Clear All
+            <button onClick={clearAllMatrixCells} className="px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg text-slate-600 text-[10px] font-bold uppercase tracking-wide transition-all flex items-center gap-1.5">
+              <XCircle className="w-3 h-3" /> Clear All
             </button>
-            <button
-              onClick={resetMatrixDraft}
-              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl text-slate-600 text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Discard
+            <button onClick={resetMatrixDraft} className="px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg text-slate-600 text-[10px] font-bold uppercase tracking-wide transition-all flex items-center gap-1.5">
+              <RefreshCw className="w-3 h-3" /> Discard
             </button>
             <button
               onClick={handleSaveMatrix}
               disabled={saving || changedCount === 0}
-              className={`px-6 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                changedCount > 0 
-                ? 'bg-primary-500 hover:bg-primary-600 text-white' 
-                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-              }`}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${changedCount > 0 ? 'bg-primary-500 hover:bg-primary-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-3 h-3" />
               {saving ? 'Saving...' : 'Save Matrix'}
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-24 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-          <Grid className="w-16 h-16 text-slate-300 mb-4 opacity-50" />
+        <div className="flex flex-col items-center justify-center py-16 text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+          <Grid className="w-10 h-10 text-slate-300 mb-3 opacity-50" />
           <p className="font-bold text-sm">Please select a role</p>
-          <p className="text-xs mt-2 text-slate-500">Choose a role above to configure permissions</p>
         </div>
       )}
     </div>

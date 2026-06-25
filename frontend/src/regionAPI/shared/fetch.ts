@@ -34,10 +34,8 @@ export const requestJson = async <T>(
       },
     });
     clearTimeout(timeoutId);
-    console.log(`[API Connection Success] Connected to: ${endpoint}`);
   } catch (error) {
     clearTimeout(timeoutId);
-    console.error(`[API Connection Error] Failed to connect to: ${endpoint}. Backend might be down or unreachable.`, error);
     throw error;
   }
 

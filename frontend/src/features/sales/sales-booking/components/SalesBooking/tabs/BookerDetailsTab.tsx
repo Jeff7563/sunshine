@@ -15,10 +15,10 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
     <div className="space-y-6">
       <FormSection title="ข้อมูลผู้จอง" cols={1}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <LookupField
+          <InputField
             label="จองโดยสาขา"
-            value={formData.branch_code || ''}
-            onClick={() => setModal('branch', true)}
+            value={formData.branch_name || formData.branch_code || ''}
+            readOnly
             placeholder="ระบุสาขา"
           />
           <InputField
@@ -208,6 +208,8 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
         onClose={() => setIsCustomerDetailOpen(false)}
         formData={formData}
       />
+
+      {/* New Customer Popup */}
     </div>
   );
 };

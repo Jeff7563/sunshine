@@ -8,5 +8,3 @@ export * from './types';
 // Hooks
 export * from './hooks';
 
-// Mocks (for testing/development)
-export * from './mocks';

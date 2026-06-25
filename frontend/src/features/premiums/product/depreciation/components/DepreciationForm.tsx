@@ -1,6 +1,8 @@
 import React from 'react';
 import { TbSearch, TbFileText, TbTrendingDown, TbPlus, TbInfoCircle, TbBox } from 'react-icons/tb';
-import { DepreciationProduct } from '../mockData';
+// Mock data removed - use API instead
+
+const DepreciationProduct: any[] = [];
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { LookupField } from '@/features/stock/components';
 
@@ -202,4 +204,4 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
     );
 };
 
-export default DepreciationForm;
+export default DepreciationForm;

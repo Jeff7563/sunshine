@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy } from 'lucide-react';
+import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy, X } from 'lucide-react';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 import UserPermissionMatrixModal from './UserPermissionMatrixModal';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
@@ -18,6 +19,7 @@ interface UsersTabProps {
   handleSaveUserBranches?: (userId: number, branchIds: number[]) => void;
   handleToggleUserStatus?: (userId: number, isActive: boolean) => void;
   matrixData?: any;
+  initialSearch?: string;
 }
 
 export default function UsersTab({
@@ -32,16 +34,25 @@ export default function UsersTab({
   handleSaveUserBranches,
   handleToggleUserStatus,
   matrixData,
+  initialSearch = '',
 }: UsersTabProps) {
   const [editedRoles, setEditedRoles] = useState<string[]>([]);
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
   const [editedBranches, setEditedBranches] = useState<number[]>([]);
   const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
 
   const [templates, setTemplates] = useState<any[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | ''>('');
   const [applyingTemplate, setApplyingTemplate] = useState(false);
+
+  const [copyFromUserId, setCopyFromUserId] = useState<number | ''>('');
+  const [copyingUser, setCopyingUser] = useState(false);
+  const [showCopyModal, setShowCopyModal] = useState(false);
+  const [copyMode, setCopyMode] = useState<'template' | 'user'>('template');
+  const [copyUserSearch, setCopyUserSearch] = useState('');
+  const [previewPerms, setPreviewPerms] = useState<any[]>([]);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   useMemo(() => {
     if (selectedUser) {
@@ -58,6 +69,50 @@ export default function UsersTab({
   useMemo(() => {
     rbacAPI.listTemplates().then(setTemplates).catch(console.error);
   }, []);
+
+  const loadPreview = async () => {
+    setPreviewPerms([]);
+    if (copyMode === 'template' && selectedTemplateId) {
+      setPreviewLoading(true);
+      try { setPreviewPerms(await rbacAPI.getTemplatePermissions(Number(selectedTemplateId))); }
+      catch { toast.error('โหลด preview ไม่ได้'); }
+      finally { setPreviewLoading(false); }
+    } else if (copyMode === 'user' && copyFromUserId) {
+      setPreviewLoading(true);
+      try { setPreviewPerms(await rbacAPI.getUserPermissions(Number(copyFromUserId))); }
+      catch { toast.error('โหลด preview ไม่ได้'); }
+      finally { setPreviewLoading(false); }
+    }
+  };
+
+  const handleCopyFromUser = async () => {
+    if (!copyFromUserId || !selectedUser) return;
+    if (Number(copyFromUserId) === Number(selectedUser.user_id)) {
+      toast.error('ไม่สามารถ copy สิทธิ์จากตัวเองได้');
+      return;
+    }
+    setCopyingUser(true);
+    try {
+      const perms = await rbacAPI.getUserPermissions(Number(copyFromUserId));
+      if (!perms || perms.length === 0) {
+        toast.info('User ต้นทางยังไม่มีสิทธิ์รายบุคคลใดๆ');
+        return;
+      }
+      const payload = perms.map((p: any) => ({
+        user_id: selectedUser.user_id,
+        resource_id: p.resource_id,
+        action_id: p.action_id,
+        is_active: p.is_active,
+      }));
+      await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${selectedUser.username} (${payload.length} รายการ)`, []);
+      toast.success('Copy สิทธิ์จาก User สำเร็จ!');
+    } catch {
+      toast.error('ไม่สามารถ copy สิทธิ์จาก User ได้');
+    } finally {
+      setCopyingUser(false);
+    }
+  };
 
   const handleApplyTemplate = async () => {
     if (!selectedTemplateId || !selectedUser) return;
@@ -77,6 +132,7 @@ export default function UsersTab({
       }));
 
       await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${selectedUser.username} (${payload.length} รายการ)`, []);
       toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
       toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');
@@ -100,12 +156,9 @@ export default function UsersTab({
   const handleSaveAll = () => {
     if (!selectedUser) return;
     handleSaveUserRoles(selectedUser.user_id, editedRoles);
-    if (handleSaveUserCompanies) {
-      handleSaveUserCompanies(selectedUser.user_id, editedCompanies);
-    }
-    if (handleSaveUserBranches) {
-      handleSaveUserBranches(selectedUser.user_id, editedBranches);
-    }
+    if (handleSaveUserCompanies) handleSaveUserCompanies(selectedUser.user_id, editedCompanies);
+    if (handleSaveUserBranches) handleSaveUserBranches(selectedUser.user_id, editedBranches);
+    void auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `บันทึก Roles/Companies/Branches ของ ${selectedUser.username}`, []);
   };
 
   return (
@@ -243,32 +296,19 @@ export default function UsersTab({
                   {matrixData && (
                     <button
                       onClick={() => setShowUserPermissionsModal(true)}
-                      className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+                      className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
                     >
                       <Settings2 className="w-4 h-4" /> สิทธิ์รายบุคคล
                     </button>
                   )}
-                  
-                  <div className="flex items-center gap-2 border-l border-slate-200 pl-4 ml-2">
-                    <select
-                      value={selectedTemplateId}
-                      onChange={(e) => setSelectedTemplateId(e.target.value ? Number(e.target.value) : '')}
-                      className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-                    >
-                      <option value="">-- เลือก Template --</option>
-                      {templates.map(t => (
-                        <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
-                      ))}
-                    </select>
-                    <button
-                      onClick={handleApplyTemplate}
-                      disabled={!selectedTemplateId || applyingTemplate}
-                      className="px-3 py-2 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
-                      title="คัดลอกสิทธิ์จาก Template ลงพนักงานคนนี้"
-                    >
-                      <Copy className="w-4 h-4" /> {applyingTemplate ? 'Applying...' : 'Apply Template'}
-                    </button>
-                  </div>
+
+                  {/* Copy สิทธิ์ button */}
+                  <button
+                    onClick={() => { setShowCopyModal(true); setPreviewPerms([]); setCopyUserSearch(''); setCopyFromUserId(''); setSelectedTemplateId(''); }}
+                    className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+                  >
+                    <Copy className="w-4 h-4" /> Copy สิทธิ์
+                  </button>
                   <button
                     onClick={handleSaveAll}
                     className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-bold transition-colors flex items-center gap-2"
@@ -412,6 +452,145 @@ export default function UsersTab({
           )}
         </div>
       </div>
+
+      {/* Copy สิทธิ์ Modal */}
+      {showCopyModal && selectedUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowCopyModal(false)}>
+          <div className="bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-xl max-h-[90vh]" onClick={e => e.stopPropagation()}>
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-sm font-bold text-slate-800">Copy สิทธิ์</h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">ไปให้ {selectedUser.first_name} {selectedUser.last_name}</p>
+              </div>
+              <button onClick={() => setShowCopyModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><X className="w-4 h-4" /></button>
+            </div>
+
+            <div className="p-4 flex flex-col gap-3">
+              {/* Mode tabs */}
+              <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-semibold">
+                <button onClick={() => { setCopyMode('template'); setPreviewPerms([]); }} className={`flex-1 py-2 transition-colors ${copyMode === 'template' ? 'bg-primary-500 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'}`}>จาก Template</button>
+                <button onClick={() => { setCopyMode('user'); setPreviewPerms([]); }} className={`flex-1 py-2 transition-colors ${copyMode === 'user' ? 'bg-primary-500 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'}`}>จาก User</button>
+              </div>
+
+              {copyMode === 'template' ? (
+                <select
+                  value={selectedTemplateId}
+                  onChange={(e) => { setSelectedTemplateId(e.target.value ? Number(e.target.value) : ''); setPreviewPerms([]); }}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:outline-none focus:border-primary-400"
+                >
+                  <option value="">เลือก Template...</option>
+                  {templates.map(t => <option key={t.template_id} value={t.template_id}>{t.template_name}</option>)}
+                </select>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      autoFocus
+                      value={copyUserSearch}
+                      onChange={(e) => { setCopyUserSearch(e.target.value); setCopyFromUserId(''); setPreviewPerms([]); }}
+                      placeholder="ค้นหาชื่อ User..."
+                      className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:outline-none focus:border-primary-400"
+                    />
+                  </div>
+                  {copyUserSearch && !copyFromUserId && (
+                    <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
+                      {users.filter(u => u.user_id !== selectedUser.user_id).filter(u => {
+                        const q = copyUserSearch.toLowerCase();
+                        return u.first_name?.toLowerCase().includes(q) || u.last_name?.toLowerCase().includes(q) || u.username?.toLowerCase().includes(q);
+                      }).map(u => (
+                        <button key={u.user_id} type="button"
+                          onClick={() => { setCopyFromUserId(u.user_id); setCopyUserSearch(`${u.first_name || u.username} ${u.last_name || ''}`.trim()); setPreviewPerms([]); }}
+                          className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 text-slate-700 transition-colors">
+                          {u.first_name || u.username} {u.last_name || ''} <span className="text-slate-400">@{u.username}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Preview button */}
+              {((copyMode === 'template' && selectedTemplateId) || (copyMode === 'user' && copyFromUserId)) && (
+                <button onClick={loadPreview} disabled={previewLoading}
+                  className="text-xs text-primary-600 underline underline-offset-2 text-left disabled:opacity-50">
+                  {previewLoading ? 'กำลังโหลด...' : previewPerms.length > 0 ? `สิทธิ์ที่จะ copy (${previewPerms.filter(p => p.is_active).length} รายการ)` : '► ดูสิทธิ์ก่อน copy'}
+                </button>
+              )}
+
+              {/* Preview matrix table */}
+              {previewPerms.length > 0 && (() => {
+                const activePerms = previewPerms.filter(p => p.is_active);
+                if (activePerms.length === 0) return <p className="text-xs text-slate-400 text-center py-4">ไม่มีสิทธิ์ที่ active</p>;
+
+                // lookup maps from matrixData
+                const resourceNameMap = new Map<number, string>();
+                const actionCodeMap = new Map<number, string>();
+                if (matrixData?.resources) matrixData.resources.forEach((r: any) => resourceNameMap.set(Number(r.resource_id), r.resource_name || `Resource ${r.resource_id}`));
+                if (matrixData?.actions) matrixData.actions.forEach((a: any) => actionCodeMap.set(Number(a.action_id), a.action_code || `A${a.action_id}`));
+
+                // group by resource
+                const resourceMap = new Map<number, { name: string; actions: Map<number, string> }>();
+                activePerms.forEach(p => {
+                  const rid = Number(p.resource_id);
+                  const aid = Number(p.action_id);
+                  const rname = resourceNameMap.get(rid) || p.resource_name || `Resource ${rid}`;
+                  const acode = actionCodeMap.get(aid) || p.action_code || `A${aid}`;
+                  if (!resourceMap.has(rid)) resourceMap.set(rid, { name: rname, actions: new Map() });
+                  resourceMap.get(rid)!.actions.set(aid, acode);
+                });
+
+                // unique actions from matrixData order
+                const actionList: [number, string][] = matrixData?.actions
+                  ? matrixData.actions.map((a: any) => [Number(a.action_id), actionCodeMap.get(Number(a.action_id)) || `A${a.action_id}`] as [number, string]).filter(([aid]: [number, string]) => activePerms.some(p => Number(p.action_id) === aid))
+                  : Array.from(new Map(activePerms.map(p => [Number(p.action_id), actionCodeMap.get(Number(p.action_id)) || `A${p.action_id}`])).entries()).sort((a, b) => a[0] - b[0]);
+
+                return (
+                  <div className="overflow-auto border border-slate-200 rounded-lg max-h-64">
+                    <table className="w-full text-left border-collapse min-w-[400px]">
+                      <thead className="sticky top-0 z-10">
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-500 uppercase tracking-wide">
+                          <th className="py-2 px-3 min-w-[180px]">Resource</th>
+                          {actionList.map(([aid, acode]) => (
+                            <th key={aid} className="py-2 px-2 text-center font-mono">{acode}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-xs">
+                        {Array.from(resourceMap.entries()).map(([rid, res]) => (
+                          <tr key={rid} className="hover:bg-slate-50">
+                            <td className="py-1.5 px-3 text-slate-700 truncate max-w-[200px]">{res.name}</td>
+                            {actionList.map(([aid]) => (
+                              <td key={aid} className="py-1.5 px-2 text-center">
+                                {res.actions.has(aid)
+                                  ? <span className="inline-block w-4 h-4 rounded bg-primary-500" />
+                                  : <span className="inline-block w-4 h-4 rounded bg-slate-100" />}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Footer */}
+            <div className="px-5 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2">
+              <button onClick={() => setShowCopyModal(false)} className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">ยกเลิก</button>
+              <button
+                onClick={() => { copyMode === 'template' ? handleApplyTemplate() : handleCopyFromUser(); setShowCopyModal(false); }}
+                disabled={(copyMode === 'template' ? !selectedTemplateId || applyingTemplate : !copyFromUserId || copyingUser)}
+                className="px-4 py-2 text-sm font-semibold text-white bg-primary-500 rounded-lg hover:bg-primary-600 disabled:opacity-50 flex items-center gap-2"
+              >
+                <Copy className="w-3.5 h-3.5" /> Copy สิทธิ์
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showUserPermissionsModal && selectedUser && matrixData && (
         <UserPermissionMatrixModal

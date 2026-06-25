@@ -17,8 +17,10 @@ import {
   TbEdit,
   TbPhone,
 } from "react-icons/tb";
-import { MOCK_TASKS } from "../../mockData";
-import type { SiteVisitTask, VisitOutcome, UploadedPhoto } from "../../types";
+// Mock data removed - use API instead
+
+const MOCK_TASKS: any[] = [];
+import type { SiteVisitTask, VisitOutcome } from "../../types";
 import { SectionTitle, BodyText } from "@/components/data-display/Typography";
 import { Alert } from "@/utils/sweetalert";
 import { useGeolocation, usePhotoUpload } from "../../hooks";

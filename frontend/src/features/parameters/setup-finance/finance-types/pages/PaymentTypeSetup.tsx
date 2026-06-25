@@ -13,15 +13,14 @@ import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
-import {
-  MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
-  MOCK_PAYMENT_CODES as PAYMENT_CODE_LOOKUP_DATA,
-} from "@/mocks";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
+
+const CHART_OF_ACCOUNTS_DATA: any[] = [];
+const PAYMENT_CODE_LOOKUP_DATA: any[] = [];
 
 const getPaymentCodeDisplay = (code: string): string => {
   if (!code) return "";

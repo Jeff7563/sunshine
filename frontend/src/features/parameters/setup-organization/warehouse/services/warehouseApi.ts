@@ -1,7 +1,6 @@
 import api from '@/regionAPI/http';
 import type { WarehouseFormData, WarehouseItem } from '../types';
 import type { BranchItem } from '../../branch/types';
-import { MOCK_WAREHOUSES } from '@/mocks';
 
 interface ApiResponse<T> {
   status?: string;
@@ -42,14 +41,14 @@ const mapToBackendPayload = (data: WarehouseFormData) => ({
   is_active: data.is_active,
 });
 
-const USE_UI_DATA = true;
+const USE_UI_DATA = false;
 const uiDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 
 export const warehouseApi = {
   getAll: async (): Promise<WarehouseItem[]> => {
     if (USE_UI_DATA) {
       await uiDelay();
-      return MOCK_WAREHOUSES as any;
+      return [];
     }
     const res = await api.get<ApiResponse<BackendWarehouse[]>>('/organization/warehouses');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];

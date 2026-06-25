@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
-import { MOCK_TASKS } from '../mockData';
+// Mock data removed - use API instead
+
+const MOCK_TASKS: any[] = [];
 import type { SiteVisitTask } from '../types';
 
 export function useSiteVisitTasks(staffId?: string) {

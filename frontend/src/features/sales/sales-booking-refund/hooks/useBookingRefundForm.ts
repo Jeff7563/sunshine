@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BookingRefund } from '../mocks/booking-refund.mock';
+import { BookingRefund } from '../types/booking-refund.types';
 import { Alert } from '@/utils/sweetalert';
 import { useNavigate } from 'react-router-dom';
 

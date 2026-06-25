@@ -4,12 +4,13 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn } from '@/components/forms/LookupModal';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useCollectionZone } from "../hooks/useCollectionZone";
@@ -17,20 +18,26 @@ import { collectionZoneApi } from "../services/collectionZoneApi";
 import type { CollectionZoneFormData, CollectionZoneItem } from "../types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import {
-  MOCK_COLLECTION_ZONES,
-  MOCK_TAMBONS as TAMBON_LOOKUP_DATA,
-  MOCK_AMPHOES as AMPHOE_LOOKUP_DATA,
-  MOCK_PROVINCES as PROVINCE_LOOKUP_DATA,
-} from "@/mocks";
+// Mock data removed - use API instead
 
-const COLLECTION_ZONE_LOOKUP_DATA = MOCK_COLLECTION_ZONES.map((zone) => ({
-  ...zone,
-  zone_code: zone.code,
-  tambon: "",
-  amphoe: "",
-  province: "",
-}));
+const TAMBON_LOOKUP_DATA: any[] = [];
+const AMPHOE_LOOKUP_DATA: any[] = [];
+const PROVINCE_LOOKUP_DATA: any[] = [];
+const COLLECTION_ZONE_LOOKUP_DATA: any[] = [];
+
+type LookupItem = {
+  zone_code?: string;
+  zone_name?: string;
+  tambon?: string;
+  amphoe?: string;
+  province?: string;
+  tambonName?: string;
+  amphurName?: string;
+  provinceName?: string;
+  code?: string;
+  name?: string;
+  is_active?: boolean;
+};
 
 const getZoneDisplay = (
   code: string,
@@ -286,7 +293,7 @@ const CollectionZones = () => {
               onChange={(value) =>
                 setFormData({ ...formData, zone_code: value })
               }
-              onSelect={(item) => {
+              onSelect={(item: LookupItem) => {
                 setFormData({
                   ...formData,
                   zone_code: String(item.zone_code ?? ""),
@@ -321,7 +328,7 @@ const CollectionZones = () => {
               onChange={(value) =>
                 setFormData({ ...formData, tambon: value })
               }
-              onSelect={(item) => {
+              onSelect={(item: LookupItem) => {
                 setFormData({
                   ...formData,
                   tambon: String(item.tambonName ?? ""),
@@ -342,7 +349,7 @@ const CollectionZones = () => {
               onChange={(value) =>
                 setFormData({ ...formData, amphoe: value })
               }
-              onSelect={(item) => {
+              onSelect={(item: LookupItem) => {
                 setFormData({
                   ...formData,
                   amphoe: String(item.amphurName ?? ""),
@@ -363,7 +370,7 @@ const CollectionZones = () => {
               onChange={(value) =>
                 setFormData({ ...formData, province: value })
               }
-              onSelect={(item) => {
+              onSelect={(item: LookupItem) => {
                 setFormData({
                   ...formData,
                   province: String(item.provinceName ?? ""),

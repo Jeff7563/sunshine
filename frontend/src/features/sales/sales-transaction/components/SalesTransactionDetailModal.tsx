@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { TbX, TbPrinter } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
 import type { SalesTransaction } from '../types';
-import { mockTransaction } from '../mocks/mockTransactions';
 import {
   TransactionDataSection,
   VehicleDataSection,
@@ -36,7 +35,7 @@ export const SalesTransactionDetailModal: React.FC<SalesTransactionDetailModalPr
   useEffect(() => {
     if (transactionId) {
       // In a real app, fetch from API
-      setTransaction(mockTransaction);
+      setTransaction(null);
     } else {
       setTransaction(null);
     }

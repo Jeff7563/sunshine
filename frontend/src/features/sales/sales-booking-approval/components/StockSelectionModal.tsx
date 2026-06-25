@@ -3,7 +3,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbCheck, TbTruckDelivery } from 'react-icons/tb';
 import { FaXmark } from 'react-icons/fa6';
-import { mockStockVehicles } from '../mocks/approval.mock';
+const mockStockVehicles: any[] = [];
 
 interface StockSelectionModalProps {
   isOpen: boolean;

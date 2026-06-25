@@ -11,10 +11,13 @@ import {
     TbShoppingCart, TbArrowRight, TbPrinter,
     TbDownload, TbHistory
 } from 'react-icons/tb';
-import { 
-    MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK, 
-    MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
-} from '@/mocks';
+// Mock data removed - use API instead
+
+const MOCK_TRANSFER_RECORDS: any[] = [];
+const MOCK_PREMIUM_STOCK: any[] = [];
+const MOCK_BRANCHES: any[] = [];
+const MOCK_WAREHOUSES: any[] = [];
+const MOCK_STAFF: any[] = [];
 
 import { 
     StickyFormHeader, 

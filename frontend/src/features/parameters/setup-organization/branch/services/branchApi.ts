@@ -1,8 +1,6 @@
 import api from '@/regionAPI/http';
 import type { BranchItem, BranchFormData } from '../types';
-import { MOCK_BRANCHES } from '@/mocks';
-
-const USE_UI_DATA = true; // Temporary hardcode for dev, or use env
+const USE_UI_DATA = false; // Temporary hardcode for dev, or use env
 const uiDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008';
@@ -19,7 +17,7 @@ export const branchApi = {
   getAll: async (): Promise<BranchItem[]> => {
     if (USE_UI_DATA) {
       await uiDelay();
-      return MOCK_BRANCHES as any;
+      return [];
     }
     const res = await fetch(`${API_URL}/stock/branches`, { headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to fetch branches');

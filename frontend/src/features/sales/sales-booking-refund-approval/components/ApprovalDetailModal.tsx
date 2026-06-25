@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ModalFrame } from '@/components/ui/Modal';
-import { BookingRefund, RefundStatus } from '../../sales-booking-refund/mocks/booking-refund.mock';
+import { BookingRefund, RefundStatus } from '../../sales-booking-refund/types/booking-refund.types';
 import { TbCheck, TbPhoto } from 'react-icons/tb';
 import { StatusBadge } from '@/components/data-display';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';

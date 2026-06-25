@@ -5,7 +5,11 @@
 import React from 'react';
 import { TbDiscount, TbX, TbPlus, TbCheck } from 'react-icons/tb';
 import { PromotionConfig } from '../../types';
-import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
+// Mock data removed - use API instead
+
+const PRODUCT_OPTIONS: any[] = [];
+const MOCK_BRANCHES: any[] = [];
+const MOCK_CUSTOMER_GROUPS: any[] = [];
 import { PromotionBranchModal, CustomerGroupModal, BrandModal, MotorcycleTypeModal, PaymentTypeModal } from "./PromotionSelectionModals";
 import { BodyText, SectionTitle, LookupField, FormRow, InputNew } from '@/features/premiums/components';
 import InputField from '@/components/forms/InputField';

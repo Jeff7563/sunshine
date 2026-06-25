@@ -13,10 +13,8 @@ import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentItemFormData, PaymentItemItem } from "../types";
-import {
-  MOCK_PAYMENT_CODES as PAYMENT_ITEM_CODE_LOOKUP_DATA,
-  MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
-} from "@/mocks";
+const PAYMENT_ITEM_CODE_LOOKUP_DATA: any[] = [];
+const CHART_OF_ACCOUNTS_DATA: any[] = [];
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
