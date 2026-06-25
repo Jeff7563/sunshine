@@ -228,7 +228,7 @@ import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-s
 import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
-
+import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
 
 const AppRoutes = () => {
   return (
@@ -357,6 +357,7 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
+          <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
           <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
