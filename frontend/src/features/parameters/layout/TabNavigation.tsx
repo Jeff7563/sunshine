@@ -255,7 +255,9 @@ const parametersMenuItems: SubNavbarItem[] = [
     label: "Setup ของแถม",
     icon: TbGift,
     children: [
+      {path: "/parameters/setup-gift/freebie-type", label: "ประเภทของแถม"},
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
+      {path: "/parameters/setup-gift/accessory-type", label: "ประเภทของตกแต่ง/อุปกรณ์"},
       {
         path: "/parameters/setup-gift/product-master-list",
         label: "แฟ้มสินค้าหลัก",
