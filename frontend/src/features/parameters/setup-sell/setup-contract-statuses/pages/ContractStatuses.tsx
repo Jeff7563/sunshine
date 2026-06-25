@@ -121,7 +121,6 @@ const ContractStatuses = () => {
       name: item.name,
       remark: item.remark || "notify",
       is_active: item.is_active ?? true,
-      score: item.score,
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });

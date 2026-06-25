@@ -6,7 +6,6 @@ interface BackendItem {
   id: number;
   code: string;
   name: string;
-  score?: number;
   remark?: string;
   is_active?: boolean;
 }
@@ -15,7 +14,6 @@ const toRecord = (item: BackendItem): DocContractStatusTypeRecord => ({
   id: item.id,
   code: item.code,
   name: item.name,
-  score: item.score,
   remark: item.remark || '',
   is_active: item.is_active,
 });
