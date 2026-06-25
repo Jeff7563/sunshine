@@ -36,13 +36,11 @@ const isAuthEndpoint = (url?: string): boolean => {
 // ป้องกันไม่ให้ API อื่น ๆ ที่ไม่เกี่ยวข้องทำให้ผู้ใช้ถูก logout และไปหน้า login
 http.interceptors.response.use(
   (response) => {
-    console.log(`[API Connection Success] Axios connected to: ${response.config.url}`);
     return response;
   },
   (error) => {
     // แจ้งเตือนเมื่อเชื่อมต่อ Backend ไม่สำเร็จ (ไม่มี response กลับมาเลย)
     if (!error.response) {
-      console.error(`[API Connection Error] Axios failed to connect to: ${error.config?.url}. Backend might be down or unreachable.`, error);
     }
 
     // ล้าง state เฉพาะเมื่อ 401 มาจาก auth endpoint
