@@ -24,7 +24,7 @@ import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-p
 import NamePrefixSetup from '@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from '@/features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from '@/features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
-import { CompanySetupPage } from '@/features/parameters/setup-company';
+import { CompanySetupPage, CompanyPrefixPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from '@/features/menu';
@@ -314,6 +314,7 @@ const AppRoutes = () => {
           <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
           <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
           <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
+          <Route path="setup-company/company-prefix" element={<CompanyPrefixPage />} />
           <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
           <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
           <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
