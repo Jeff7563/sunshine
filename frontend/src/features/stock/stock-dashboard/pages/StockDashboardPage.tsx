@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { TbBuildingWarehouse, TbRefresh } from 'react-icons/tb';
 import { DashboardMainTable } from '@/components/data-display';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
@@ -25,12 +25,7 @@ const StockDashboardPage = () => {
     resetDeps: [cases],
   });
 
-  const handleAction = (item: any) => {
-    // Action logic placeholder
-    console.log('Action clicked for', item);
-  };
-
-  const columns = getStockDashboardColumns(handleAction);
+  const columns = getStockDashboardColumns();
 
   return (
     <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">

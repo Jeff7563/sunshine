@@ -1,4 +1,3 @@
-import React from 'react';
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool, TbPlus, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
@@ -11,7 +10,7 @@ import ExternalWorkModal from './ExternalWorkModal';
 export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
-  activeTab, setActiveTab, handleGoBack, handleSubmit, resetForm, editingId, handleNew,
+  activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew,
   giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift, isTransactionActive
 }: any) => {
   

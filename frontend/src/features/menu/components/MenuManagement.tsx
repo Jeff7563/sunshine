@@ -305,7 +305,7 @@ const MenuManagement = () => {
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-white transition-colors hover:bg-primary-600"
+          className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-primary-text transition-colors hover:bg-primary-600"
         >
           <TbPlus size={20} />
           เพิ่มเมนู
@@ -392,7 +392,7 @@ const MenuManagement = () => {
                     <div className="flex items-center gap-2 ml-4">
                       <button
                         onClick={() => openCreateSubMenuModal(parentMenu)}
-                        className="flex items-center gap-1 rounded-lg bg-primary-500 px-3 py-1.5 text-xs text-white transition-colors hover:bg-primary-600"
+                        className="flex items-center gap-1 rounded-lg bg-primary-500 px-3 py-1.5 text-xs text-primary-text transition-colors hover:bg-primary-600"
                         title="เพิ่มเมนูย่อย"
                       >
                         <TbPlus size={16} />
@@ -632,7 +632,7 @@ const MenuManagement = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-md bg-primary-500 px-4 py-2 text-white hover:bg-primary-600 disabled:opacity-50"
+                  className="rounded-md bg-primary-500 px-4 py-2 text-primary-text hover:bg-primary-600 disabled:opacity-50"
                 >
                   {submitting ? 'กำลังบันทึก...' : editingMenu ? 'บันทึก' : 'สร้างเมนู'}
                 </button>
@@ -713,7 +713,7 @@ const MenuManagement = () => {
                 <button
                   type="submit"
                   disabled={moduleSubmitting}
-                  className="rounded-md bg-primary-500 px-4 py-2 text-white hover:bg-primary-600 disabled:opacity-50"
+                  className="rounded-md bg-primary-500 px-4 py-2 text-primary-text hover:bg-primary-600 disabled:opacity-50"
                 >
                   {moduleSubmitting ? 'กำลังสร้าง...' : 'สร้าง Module'}
                 </button>

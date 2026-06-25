@@ -95,7 +95,7 @@ export const FilterPanel = ({
   // Dynamic document options based on selected source
   let currentDocOptions = allDocumentOptions;
   if (filters.source && filters.source !== 'all' && documentTypeBySource[filters.source]) {
-    currentDocOptions = documentTypeBySource[filters.source];
+    currentDocOptions = documentTypeBySource[filters.source] || [];
   }
   const documentOptions = customDocumentOptions || ['all', ...currentDocOptions];
   
@@ -162,7 +162,7 @@ export const FilterPanel = ({
             <TbFilter size={18} />
             <BodyText as="span" className="font-medium text-sm">ตัวกรองเพิ่มเติม</BodyText>
             {activeCount > 0 && (
-              <BodyText as="span" className="bg-primary-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full ml-1 font-medium">
+              <BodyText as="span" className="bg-primary-500 text-primary-text text-xs w-5 h-5 flex items-center justify-center rounded-full ml-1 font-medium">
                 {activeCount}
               </BodyText>
             )}
@@ -355,7 +355,7 @@ export const FilterPanel = ({
               <button onClick={() => { onReset(); setIsAdvancedOpen(false); }} className="py-2.5 bg-slate-100 text-slate-600 rounded-xl text-[13px] font-bold hover:bg-slate-200 transition">
                 ล้างค่าทั้งหมด
               </button>
-              <button onClick={() => setIsAdvancedOpen(false)} className="py-2.5 bg-primary-500 text-white rounded-xl text-[13px] font-bold hover:bg-primary-600 shadow-sm shadow-primary-500/20 transition">
+              <button onClick={() => setIsAdvancedOpen(false)} className="py-2.5 bg-primary-500 text-primary-text rounded-xl text-[13px] font-bold hover:bg-primary-600 shadow-sm shadow-primary-500/20 transition">
                 ดูผลลัพธ์
               </button>
             </div>

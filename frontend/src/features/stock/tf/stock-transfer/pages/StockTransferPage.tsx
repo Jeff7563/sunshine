@@ -1,27 +1,28 @@
 import { PageTitle, StickyFormHeader, StepFormLayout, InquiryButton, LookupModal, ScrollToTop } from '@/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
+import { useState, useEffect } from 'react';
+
+
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
-import { TbArrowsTransferDown, TbFileDescription, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbBuildingWarehouse, TbFileText, TbTruck, TbArrowsLeftRight } from 'react-icons/tb';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
-import { DateFilterValue } from '@/components/data-display';
+
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
-import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem, TransferVehicle } from '../types';
+import type { TransferBranchFormData, TransferBranchVehicle, TransferVehicle } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -42,32 +43,38 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const StockTransferPage = () => {
-  const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
   const userName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User' : 'User';
-
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
   const { vehicles } = useVehicleMaster();
-  const { generateDocumentNumber } = useDocumentGenerator();
+
 
   const [viewMode, setViewMode] = useState<'form'>('form');
-  const [historySearchTerm, setHistorySearchTerm] = useState('');
-
-
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
-    mode: 'range',
-    from: today,
-    to: today,
-  });
-
   const { formData, setFormData, modals, setModal, handleInputChange, resetForm, editingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
     staff: false, receiver: false, approver: false, recall: false, carrier: false
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : null;
+  const _presenceDocId = _fd ? (_fd.transfer_no || (_fd as any).id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+
+  
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: viewMode === 'form' && Boolean(formData.transfer_no || editingId),
@@ -76,36 +83,9 @@ const StockTransferPage = () => {
       resetForm({ ...emptyForm });
       resetSelection([]);
     },
-    backUrl: -1 // Navigate back 1 step natively
+    backUrl: '/stock/transfer/history'
   });
-
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferBranchVehicle>([]);
-
-  const filteredHistory = useMemo(() => savedItems.filter((i: StockTransferItem) => {
-    let matchesSearch = true;
-    if (historySearchTerm.startsWith('type:')) {
-      matchesSearch = i.transfer_type === historySearchTerm.split(':')[1];
-    } else {
-        matchesSearch = (i.transfer_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-          (i.from_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-          (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase()) ||
-          (i.vehicles || []).some(v => (v.chassis_no || '').toLowerCase().includes(historySearchTerm.toLowerCase()));
-    }
-    const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
-
-    // Date Filtering
-    let matchesDate = true;
-    if (dateFilterVal.mode === 'range' && dateFilterVal.from && dateFilterVal.to) {
-      const receiveDate = i.transfer_date || '';
-      matchesDate = receiveDate >= dateFilterVal.from && receiveDate <= dateFilterVal.to;
-    } else if (dateFilterVal.mode === 'lt' && dateFilterVal.value) {
-      matchesDate = (i.transfer_date || '') < dateFilterVal.value;
-    } else if (dateFilterVal.mode === 'gt' && dateFilterVal.value) {
-      matchesDate = (i.transfer_date || '') > dateFilterVal.value;
-    }
-
-    return matchesSearch && matchesStatus && matchesDate;
-  }), [savedItems, historySearchTerm, statusFilter, dateFilterVal]);
 
 
 
@@ -172,33 +152,9 @@ const StockTransferPage = () => {
 
   const isCancelled = (formData as any).status === 'cancelled';
 
-  const isTransactionActive = viewMode === 'form' && Boolean(formData.transfer_no || editingId);
 
-  const handleNew = (isQuickAction = false) => {
-    const startNew = () => { 
-      const defaultBranchId = formData.from_branch_id || account?.branch_id || branches[0]?.id;
-      const fromBranch = branches.find(b => b.id === defaultBranchId);
-      const branchCode = fromBranch?.branch_code || account?.branch_code || 'B01';
-      const newNo = generateDocumentNumber('TRF', branchCode);
-      resetForm({ ...emptyForm, transfer_no: newNo, from_branch_id: defaultBranchId || 0, approver_id: userName, transfer_staff_id: userName }); 
-      resetSelection([]); 
-      setViewMode('form'); 
-    };
 
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) {
-          resetForm({ ...emptyForm });
-          resetSelection([]);
-          setViewMode('form');
-        }
-      });
-      return;
-    }
 
-    if (isQuickAction) { startNew(); return; }
-    startNew();
-  };
 
   const handleSubmit = async () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.to_branch_id) { Alert.warning('กรุณากรอกข้อมูลให้ครบ', 'กรุณาระบุเลขที่โอน สาขาต้นทาง และสาขาปลายทาง'); return; }
@@ -235,12 +191,12 @@ const StockTransferPage = () => {
     }));
 
     // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-    const confirmResult = await showVehicleConfirmAlert({
+    const confirmResult = (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการบันทึกการโอนย้าย',
       headerTitle: 'บันทึกข้อมูลเอกสารการโอนย้ายสินค้า',
-    });
+    })) as any;
 
     if (!confirmResult.isConfirmed) return;
 
@@ -266,7 +222,7 @@ const StockTransferPage = () => {
     return (
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers}
             title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'} 
             icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
             onBack={handleGoBack} 
@@ -309,7 +265,7 @@ const StockTransferPage = () => {
               <VoidInformationBanner 
                 reason={formData.remark} 
                 cancelledBy={formData.cancelled_by || 'System'} 
-                createdDate={formData.cancelled_date} 
+                recordDate={formData.cancelled_date} 
               />
             )}
 

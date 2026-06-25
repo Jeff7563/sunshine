@@ -1,5 +1,5 @@
 /**
- * ─── ORGANIZATION MOCKS ─────────────────────────────────────────────────────
+ * โ”€โ”€โ”€ ORGANIZATION MOCKS โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€โ”€
  * Internal structure: Branches, Warehouses, and Staff.
  */
 
@@ -8,9 +8,9 @@ export const MOCK_BRANCHES = [
     id: 1,
     branch_id: 1,
     branch_code: 'BR001',
-    branch_name: 'สาขาสำนักงานใหญ่ (HQ)',
+    branch_name: 'สาขาสํานักงานใหญ่ (HQ)',
     wherework_id: 1,
-    wherework_name: 'สำนักงานใหญ่',
+    wherework_name: 'สํานักงานใหญ่',
     branch_status: 1,
     zone_id: 1,
     zone_name: 'ภาคกลาง',
@@ -41,7 +41,7 @@ export const MOCK_BRANCHES = [
     wherework_name: 'สาขาขอนแก่น',
     branch_status: 1,
     zone_id: 2,
-    zone_name: 'ภาคเหนือ',
+    zone_name: 'ภาคตะวันออกเฉียงเหนือ',
     province_id: 40,
     province_name: 'ขอนแก่น',
     is_active: true
@@ -76,14 +76,14 @@ export const INITIAL_BRANCH_FORM = {
 };
 
 export const MOCK_WAREHOUSES = [
-  { id: 1, branch_id: 1, branch_name: 'สาขาสำนักงานใหญ่ (HQ)', warehouse_code: 'W01', warehouse_name: 'คลังหลัก (Main)', type: 'MAIN', is_active: true },
-  { id: 2, branch_id: 1, branch_name: 'สาขาสำนักงานใหญ่ (HQ)', warehouse_code: 'W02', warehouse_name: 'คลังหน้าร้าน (Showroom)', type: 'SHOWROOM', is_active: true },
+  { id: 1, branch_id: 1, branch_name: 'สาขาสํานักงานใหญ่ (HQ)', warehouse_code: 'W01', warehouse_name: 'คลังหลัก (Main)', type: 'MAIN', is_active: true },
+  { id: 2, branch_id: 1, branch_name: 'สาขาสํานักงานใหญ่ (HQ)', warehouse_code: 'W02', warehouse_name: 'คลังหน้าร้าน (Showroom)', type: 'SHOWROOM', is_active: true },
   { id: 3, branch_id: 2, branch_name: 'สาขาเชียงใหม่', warehouse_code: 'W03', warehouse_name: 'คลังสาขาเชียงใหม่', type: 'BRANCH', is_active: true },
-  { id: 4, branch_id: 1, branch_name: 'สาขาสำนักงานใหญ่ (HQ)', warehouse_code: 'SW01', warehouse_name: 'คลังย่อย A', type: 'SUB', is_active: true },
+  { id: 4, branch_id: 1, branch_name: 'สาขาสํานักงานใหญ่ (HQ)', warehouse_code: 'SW01', warehouse_name: 'คลังย่อย A', type: 'SUB', is_active: true },
 ];
 
 export const INITIAL_WAREHOUSE_FORM = {
-  company_id: '',
+  company_os_id: '',
   branch_id: '',
   warehouse_code: '',
   warehouse_name: '',
@@ -130,7 +130,7 @@ export const MOCK_COMPANIES = [
   {
     id: 3,
     license_key: 'LIC003',
-    company_name: 'บริษัท สปีดวัย จำกัด',
+    company_name: 'บริษัท สปีดเวย์ จำกัด',
     address_line: '789 ถนนเพชรบุรี กรุงเทพฯ',
     phone_number: '02-456-7890',
     tax_id: '0105559876543',

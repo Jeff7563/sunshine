@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { SharedAccessoriesForm } from '../../../../components/SharedAccessoriesForm';
 
 export const AccessoriesTab = ({

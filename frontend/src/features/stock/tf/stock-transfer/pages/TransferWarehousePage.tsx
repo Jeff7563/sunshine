@@ -1,13 +1,13 @@
-import { useState, useMemo, useEffect } from 'react';
+import { usePresence } from '@/regionAPI/presence/hook';
+import { useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbBuildingWarehouse, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 
@@ -33,14 +33,9 @@ const emptyForm: TransferWarehouseFormData = {
   created_by: '', created_date: '',
 };
 
-const MASTER_VEHICLES: TransferWarehouseVehicle[] = [
-  { id: 101, brand: 'Honda', model_name: 'PCX 160cc', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 102, brand: 'Honda', model_name: 'Wave 125i', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 103, brand: 'Honda', model_name: 'Giorno+', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 104, brand: 'Honda', model_name: 'ADV 160', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
-];
-
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -52,6 +47,8 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const TransferWarehousePage = () => {
+  
+  
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
@@ -62,9 +59,7 @@ const TransferWarehousePage = () => {
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem } = useStockTransfer();
-  const { generateDocumentNumber } = useDocumentGenerator();
-
-  const { data: stockBalances, loadData: fetchStock, loading: loadingStock } = useStVehicleStockBalance();
+  const { data: stockBalances, loadData: fetchStock, loading: _loadingStock } = useStVehicleStockBalance();
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();
   const { data: colors } = usePdProductColor();
@@ -74,6 +69,22 @@ const TransferWarehousePage = () => {
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
 
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferWarehouseVehicle>([]);
 
@@ -112,32 +123,7 @@ const TransferWarehousePage = () => {
     }
   }, [formData.from_warehouse_id, stockBalances, brands, models, colors, setSourceVehicles, setTargetVehicles]);
 
-  const isTransactionActive = Boolean(formData.transfer_no);
 
-  const handleNew = (isQuickAction = false) => {
-    const startNew = () => {
-      const defaultBranchId = formData.from_branch_id || account?.branch_id || (branches || [])[0]?.id;
-      const fromBranch = (branches || []).find((b: BranchItem) => b.id === defaultBranchId);
-      const branchCode = fromBranch?.branch_code || account?.branch_code || 'B01';
-      const newId = generateDocumentNumber('TRW', branchCode);
-      
-      resetForm({ ...emptyForm, transfer_no: newId, from_branch_id: defaultBranchId || 0, transfer_staff_id: userName });
-      resetSelection([]);
-    };
-
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) {
-          resetForm({ ...emptyForm });
-          resetSelection([]);
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction) { startNew(); return; }
-    startNew();
-  };
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.transfer_no),
@@ -188,13 +174,10 @@ const TransferWarehousePage = () => {
       to_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.id === item.to_warehouse_id)?.warehouse_name || '-'
     }));
   }, [savedItems, warehouses]);
-
-
-
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="โอนย้ายคลังภายใน"
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}

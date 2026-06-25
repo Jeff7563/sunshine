@@ -1,6 +1,7 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { TbArrowsRightLeft, TbCar, TbInfoCircle } from 'react-icons/tb';
+import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   StickyFormHeader, 
@@ -19,7 +20,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 
 const VehicleShiftPage = () => {
-  const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
+  const { vehicles, upsertVehicle } = useVehicleMaster();
   const auth = useAuth();
   const account = auth?.account;
 
@@ -32,6 +33,7 @@ const VehicleShiftPage = () => {
     }
   }
 
+  
   const [formData, setFormData] = useState({
     transfer_no: '',
     from_branch: 'สาขาสำนักงานใหญ่',
@@ -42,13 +44,29 @@ const VehicleShiftPage = () => {
     car_condition: 'ใหม่'
   });
 
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+
   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
   const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false });
   const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
   const [isTransactionActive, setIsTransactionActive] = useState(true);
 
-  const handleNew = (isQuickAction = false) => {
+  const handleNew = () => {
     const startNew = () => {
       setFormData({
         transfer_no: '', from_branch: 'สาขาสำนักงานใหญ่', to_branch: '',
@@ -70,11 +88,10 @@ const VehicleShiftPage = () => {
 
     startNew();
   };
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.chassis_no || formData.to_warehouse),
-    onConfirmLeave: () => handleNew(true),
-    backUrl: -1
+    onConfirmLeave: () => handleNew(),
+    backUrl: '/stock/extras'
   });
 
   const handleSubmit = () => {
@@ -118,19 +135,18 @@ const VehicleShiftPage = () => {
           }
 
           Alert.success('บันทึกข้อมูลเรียบร้อย', 'โยกรถสำเร็จ');
-          handleNew(true);
+          handleNew();
         } catch (e) {
           Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโยกรถได้');
         }
       }
     });
   };
-
   return (
     <>
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
             title="โยกรถด่วน"
             icon={TbArrowsRightLeft}
             onBack={handleGoBack}
@@ -244,7 +260,6 @@ const VehicleShiftPage = () => {
       <LookupModal
          open={modals.chassis}
          title="ค้นหาเลขตัวถัง"
-         isLoading={isVehiclesLoading}
          data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, warehouse_name: v.warehouse_name || 'W01 - คลังกลาง' }))}
          columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

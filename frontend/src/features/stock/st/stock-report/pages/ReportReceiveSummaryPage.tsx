@@ -1,7 +1,7 @@
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle, PageTitle 
+  BodyText, SectionTitle 
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,20 +9,16 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
-  TbDownload, TbFolder, TbX, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse 
+  TbDownload, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbChecklist
 } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '../../../hooks/usePagination';
-import type { Account } from '@/features/auth/types';
-import type { BranchItem as StockBranch } from '@/features/stock/types';
-import type { WarehouseItem as StockWarehouse } from '@/features/stock/types';
 
 interface ReceiveSummaryRow {
   id: number;
@@ -50,9 +46,6 @@ const ReportReceiveSummaryPage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
-  const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     date_from: '', date_to: '',
@@ -132,15 +125,6 @@ const ReportReceiveSummaryPage = () => {
   const grandTotal = processedData.reduce((s, r) => s + r.total, 0);
   const grandCount = processedData.reduce((s, r) => s + r.count, 0);
 
-  const handleClearFilter = (field: string) => {
-    if (field === 'creditor') {
-      setFilters(p => ({ ...p, creditor_code: '', creditor_name: '' }));
-    } else if (field === 'warehouse') {
-      setFilters(p => ({ ...p, warehouse_id: '', warehouse_name: '' }));
-    } else {
-      setFilters(p => ({ ...p, [field]: '', [`${field}_name`]: '' }));
-    }
-  };
 
   const handleResetFilters = () => {
     setFilters({
@@ -316,7 +300,7 @@ const ReportReceiveSummaryPage = () => {
             {/* Dashboard Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center shrink-0 border border-primary-100">
                   <TbUser size={24} />
                 </div>
                 <div>

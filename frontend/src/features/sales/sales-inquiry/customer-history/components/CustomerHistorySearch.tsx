@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { LookupField, LookupModal, SectionTitle } from '@/components'
-import { InputField } from '@/components/forms'
-import { NumField } from '../../../../components';
 import { DatePicker } from '@/components/forms';
-import { FaCalendarAlt } from 'react-icons/fa';
 
 const Card = ({ children, className = '' }: any) => (
   <div className={`rounded-2xl border border-gray-100 bg-white ${className}`}>
@@ -54,7 +51,6 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
         onSelect={(row) => {
           setCustomerCode(row.customerCode);
         }}
-        displayKey="customerCode"
       />
 
       <Card className="mb-6 shadow-sm shadow-primary-100/50">

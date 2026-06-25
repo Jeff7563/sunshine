@@ -158,7 +158,7 @@ export const ReportPageTemplate = ({
                   />
                   <button
                     onClick={() => setModal('sales', true)}
-                    className="flex h-11 w-12 items-center justify-center bg-primary-500 text-white transition-colors hover:bg-primary-600"
+                    className="flex h-11 w-12 items-center justify-center bg-primary-500 text-primary-text transition-colors hover:bg-primary-600"
                   >
                     <TbFolder size={20} />
                   </button>

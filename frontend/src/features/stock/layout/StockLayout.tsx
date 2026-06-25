@@ -1,17 +1,11 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import {
-  TbBuildingWarehouse,
   TbCurrencyBaht,
-  TbTools,
-  TbArrowsTransferDown,
   TbPackage,
-  TbArrowBackUp,
   TbFileReport,
   TbGridDots,
-  TbActivity,
 } from 'react-icons/tb';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
-import type { IconType } from 'react-icons';
 
 import { SubNavbar  } from '@/components';
 

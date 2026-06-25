@@ -4,7 +4,7 @@
  * 💡 คู่มือการนำไปใช้: โปรดอ่านที่ md/USE_PRESENCE_GUIDE.md
  */
 import React, { useState } from 'react';
-import type { PresenceUser, UserStatus } from '../../hooks/usePresence';
+import type { PresenceUser, UserStatus } from '../../regionAPI/presence/hook';
 import { BodyText } from './Typography';
 
 interface ActiveUserPresenceProps {
@@ -54,7 +54,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                             <div key={u.id} className="relative" title={`${u.name} — ${cfg.label}`}>
                                 <div
                                     className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px] font-black shadow-sm select-none"
-                                    style={{ backgroundColor: u.avatarColor }}
+                                    style={{ backgroundColor: u.avatar_color }}
                                 >
                                     {getInitials(u.name)}
                                 </div>
@@ -110,8 +110,8 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                                         {/* Avatar */}
                                         <div className="relative shrink-0">
                                             <div
-                                                className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-[11px] font-black shadow-sm"
-                                                style={{ backgroundColor: u.avatarColor }}
+                                                className="w-10 h-10 rounded-full flex items-center justify-center text-white text-xs font-black shadow-sm"
+                                                style={{ backgroundColor: u.avatar_color }}
                                             >
                                                 {getInitials(u.name)}
                                             </div>
@@ -131,11 +131,17 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                                                     </span>
                                                 )}
                                             </div>
-                                            {(u.companyName || u.departmentName) && (
-                                                <BodyText as="p" className="text-[10px] text-slate-400 truncate mt-0.5">
-                                                    {[u.departmentName, u.companyName].filter(Boolean).join(' • ')}
-                                                </BodyText>
-                                            )}
+                                            <div className="flex items-center gap-2 mt-0.5 opacity-75">
+                                                {(u.company_name || u.department_name) ? (
+                                                    <BodyText as="span" className="text-[10px] text-slate-500 truncate">
+                                                        {[u.department_name, u.company_name].filter(Boolean).join(' • ')}
+                                                    </BodyText>
+                                                ) : (
+                                                    <BodyText as="span" className="text-[10px] text-slate-500">
+                                                        {u.id === myId ? '(คุณ)' : 'กำลังเชื่อมต่อ...'}
+                                                    </BodyText>
+                                                )}
+                                            </div>
                                             <div className="flex items-center gap-1.5 mt-1">
                                                 <span
                                                     className="w-1.5 h-1.5 rounded-full shrink-0"

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import DatePicker from '@/components/forms/DatePicker';
 import { FormTable, Pagination } from '@/components';
 import type { FormColumnDefinition } from '@/components';
-import { FaCar, FaCheck, FaRotate } from 'react-icons/fa6';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { FaCar } from 'react-icons/fa6';
+import { BodyText } from '@/components/data-display/Typography';
 
 export interface InvoiceVehicle {
   id: number;
@@ -37,10 +37,10 @@ const RetroactiveVehicleTable = ({
   onUpdateField,
   onCheckDuplicate,
   allSelected,
-  onApplyAll,
-  onApplySelected,
-  someSelected,
-  selectedCount
+  onApplyAll: _onApplyAll,
+  onApplySelected: _onApplySelected,
+  someSelected: _someSelected,
+  selectedCount: _selectedCount
 }: RetroactiveVehicleTableProps) => {
 
   const [currentPage, setCurrentPage] = useState(1);

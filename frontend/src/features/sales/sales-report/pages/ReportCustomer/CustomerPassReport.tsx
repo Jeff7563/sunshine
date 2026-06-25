@@ -76,7 +76,7 @@ const CustomerPassReport = () => {
                   placeholder="ระบุรหัสสาขา"
                   className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-normal text-gray-900 outline-none"
                 />
-                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
+                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-primary-text">
                   <TbFolder size={20} />
                 </button>
               </div>
@@ -91,7 +91,7 @@ const CustomerPassReport = () => {
                   placeholder="ระบุเลขที่สัญญา"
                   className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-normal text-gray-900 outline-none"
                 />
-                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
+                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-primary-text">
                   <TbFolder size={20} />
                 </button>
               </div>
@@ -106,7 +106,7 @@ const CustomerPassReport = () => {
                   placeholder="ระบุเลขที่สัญญา"
                   className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-normal text-gray-900 outline-none"
                 />
-                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
+                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-primary-text">
                   <TbFolder size={20} />
                 </button>
               </div>
@@ -140,7 +140,7 @@ const CustomerPassReport = () => {
             </div>
             <button
               onClick={() => setProcessedData([{ id: 1, data: 'Mock Data' }])}
-              className="h-11 w-full rounded-lg bg-primary-500 text-white font-bold hover:bg-primary-600 transition-colors"
+              className="h-11 w-full rounded-lg bg-primary-500 text-primary-text font-bold hover:bg-primary-600 transition-colors"
             >
               แสดงผล
             </button>

@@ -62,13 +62,13 @@ const LookupInput = <T extends object>({
             placeholder={placeholder}
             value={displayValue || value || ""}
             onClick={() => setShowModal(true)}
-            className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all cursor-pointer bg-slate-50/50"
+            className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all cursor-pointer bg-slate-50/50"
           />
 
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="bg-orange-500 hover:bg-orange-600 px-4 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orange-500"
+            className="bg-primary-500 hover:bg-primary-600 px-4 flex items-center justify-center text-primary-text rounded-r-xl transition-all active:scale-95 border border-primary-500"
           >
             <TbFolder className="w-4 h-4" />
           </button>

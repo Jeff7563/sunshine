@@ -1,14 +1,13 @@
-﻿import type { MotorcycleBase } from '../../tf/stock-transfer/types';
-import type { BranchItem } from '../../types';
+import type { MotorcycleBase } from '../../tf/stock-transfer/types';
 
 /**
- * ๐ ๏ธ REPAIR TYPES
+ * 🛠️ REPAIR TYPES
  */
 export type RepairStatus = 'pending' | 'repairing' | 'completed' | 'cancelled';
 export type VehicleGrade = 'A+' | 'A' | 'B' | 'C' | 'N/A';
 
 /**
- * ๐ ๏ธ REPAIR LINE ITEM
+ * 🛠️ REPAIR LINE ITEM
  */
 export interface RepairLineItem {
   id: number;
@@ -20,23 +19,26 @@ export interface RepairLineItem {
 }
 
 /**
- * ๐๏ธ REPAIR JOB DOCUMENT
+ * 📝 REPAIR JOB DOCUMENT
  */
 export interface StockRepairItem extends MotorcycleBase {
   id: number;
-  record_no: string;      // เน€เธฅเธเธ—เธตเนเธเธฑเธเธ—เธถเธ (Manual Key-in)
-  job_no: string;         // เน€เธฅเธเธ—เธตเน JOB (Auto-run)
+  record_no: string;      // เลขที่บันทึก (Manual Key-in)
+  job_no: string;         // เลขที่ JOB (Auto-run)
   license_plate?: string;
   sub_model?: string;
   
   branch_id: number;
   staff_id: string;
+  staff_name?: string;
   mechanic_id: string;
+  mechanic_name?: string;
   record_date: string;
+  contract_no?: string;
   
   vat_rate: number;
   current_status: RepairStatus;
-  vehicle_grade?: VehicleGrade;   // เน€เธเธฃเธ”เธฃเธ–เธซเธฅเธฑเธเธเนเธญเธก
+  vehicle_grade?: VehicleGrade;   // เกรดรถหลังซ่อม
   
   repair_items: RepairLineItem[];
   
@@ -48,13 +50,13 @@ export interface StockRepairItem extends MotorcycleBase {
 }
 
 /**
- * ๐” FORM DATA TYPES
+ * 🔄 FORM DATA TYPES
  */
 export type StockRepairFormData = Omit<StockRepairItem, 'id' | 'repair_items'>;
 export type RepairLineFormData = Omit<RepairLineItem, 'id'>;
 
 /**
- * ๐” AUTH TYPES
+ * 👤 AUTH TYPES
  */
 export interface AuthAccount {
   acc_user?: string;
@@ -64,7 +66,5 @@ export interface AuthAccount {
   display_name?: string;
   role?: string;
   branch_id?: number;
+  branch_code?: string;
 }
-
-export { type StockBranch };
-

@@ -1,34 +1,33 @@
-import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { importFromExcel } from '@/features/stock/utils/excelUtils';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
 
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbPlus, TbDeviceFloppy, TbFileImport, TbPrinter, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { Button } from '@/components';
-import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
+import VehicleListTable from '../components/VehicleListTable';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import { useVendorCompany } from "@/regionAPI";
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
-import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { ReceiveVehicleItem, StockReceiveItem, ReceiveVehicleFormData } from '../types';
+import { ReceiveVehicleItem, StockReceiveItem } from '../types';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { usePresence, useGlobalPresence } from '@/hooks/usePresence';
+import { BodyText } from '@/components/data-display/Typography';
+import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
 
 const StockReceivePage = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const [filterInvoice, setFilterInvoice] = useState<string>('all');
-  
+  const [isVehicleListModalOpen, setIsVehicleListModalOpen] = useState(false);
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
@@ -42,9 +41,13 @@ const StockReceivePage = () => {
     handleChassisBlur, handleEngineBlur,
     importedFile, chassisStatus, engineStatus,
     previewImportData,
-    userName, fetchItems, setIsFormOpen,
+    userName, setIsFormOpen,
     isTransactionActive, setIsTransactionActive
   } = useStockReceiveForm();
+
+  const handlePrintBarcode = () => {
+    Alert.info('พิมพ์บาร์โค้ด', 'กำลังส่งข้อมูลไปที่เครื่องพิมพ์บาร์โค้ด...');
+  };
 
   const { account } = useAuth();
 
@@ -134,14 +137,28 @@ const StockReceivePage = () => {
     startNew();
   };
 
-  const activeBranches = branches.filter((b: BranchItem) => b.is_active);
-  const activeWarehouses = warehouses.filter((w: WarehouseItem) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  const activeBranches = branches.map((b: any) => ({
+    id: b.og_branch_id,
+    branch_code: b.og_branch_code,
+    branch_name: b.og_branch_name,
+    is_active: b.is_active
+  })).filter((b: any) => b.is_active);
+
+  const activeWarehouses = warehouses
+    .map((w: any) => ({
+      id: w.id,
+      warehouse_code: w.warehouse_code,
+      warehouse_name: w.warehouse_name,
+      branch_id: branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
+      is_active: w.is_active
+    }))
+    .filter((w: any) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
   const modelLookupData = models.map((m: any) => ({
     model_id: m.model_id,
     model_code: `M-${m.model_id}`,
     model_name: m.model_name,
-    brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
+    brand_name: brands.find((b: any) => b.id === m.brand_id)?.name ?? '',
   }));
 
   const { data: vendors } = useVendorCompany();
@@ -241,79 +258,8 @@ const StockReceivePage = () => {
       subtitle: 'กรอกข้อมูลรถยนต์',
       isActive: activeTab === 'vehicle_form',
       onClick: () => setActiveTab('vehicle_form')
-    },
-    {
-      id: 'vehicle_list',
-      title: 'รายการรับรถรวม',
-      subtitle: `${vehicleList.length} รายการที่บันทึกแล้ว`,
-      isActive: activeTab === 'vehicle_list',
-      onClick: () => setActiveTab('vehicle_list')
     }
   ];
-
-  const tools = (
-    <>
-      {!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) && formData.status === 'pending' && (
-        <div className="flex items-start gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 flex-1 xl:w-full">
-          <TbInfoCircle size={14} className="shrink-0 mt-0.5" />
-          <BodyText as="span" className="text-[11px] font-medium leading-tight">กรุณาเลือกสาขาและประเภทที่มาก่อนนำเข้า Excel</BodyText>
-        </div>
-      )}
-
-      <input
-        type="file"
-        id="excel-import-input"
-        className="hidden"
-        accept=".xlsx,.xls"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
-            const items = await importFromExcel(file);
-            handleImportExcel(items, { fileName: file.name, vehicleCount: items.length });
-          } catch {
-            alert('ไม่สามารถนำเข้าข้อมูลได้ กรุณาตรวจสอบไฟล์ Excel อีกครั้ง');
-          }
-        }}
-        onClick={(e) => { (e.target as HTMLInputElement).value = '' }}
-      />
-
-      <button 
-        type="button"
-        onClick={() => document.getElementById('excel-import-input')?.click()}
-        disabled={!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) || formData.status !== 'pending'}
-        className="flex-1 xl:w-full text-left p-2 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-zinc-200 disabled:hover:bg-transparent"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors shrink-0">
-            <TbFileExcel size={18} />
-          </div>
-          <div className="min-w-0">
-            <BodyText as="p" className="text-[12px] font-medium text-zinc-700 group-hover:text-primary-700 truncate">นำเข้า Excel</BodyText>
-            <BodyText as="p" className="text-[10px] text-zinc-500 truncate">อัปโหลดไฟล์ (.xlsx)</BodyText>
-          </div>
-        </div>
-      </button>
-
-      {formData.status === 'completed' && (
-        <button 
-          onClick={handlePrintBarcode}
-          className="flex-1 xl:w-full text-left p-2 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors shrink-0">
-              <TbBarcode size={18} />
-            </div>
-            <div className="min-w-0">
-              <BodyText as="p" className="text-[12px] font-medium text-zinc-700 group-hover:text-blue-700 truncate">พิมพ์บาร์โค้ด</BodyText>
-              <BodyText as="p" className="text-[10px] text-zinc-500 truncate">พิมพ์บาร์โค้ดรถทุกคัน</BodyText>
-            </div>
-          </div>
-        </button>
-      )}
-    </>
-  );
 
   return (
     <StepFormLayout
@@ -321,6 +267,7 @@ const StockReceivePage = () => {
         <StickyFormHeader
           title="บันทึกรับรถเข้าสต็อก"
           icon={TbBuildingWarehouse}
+          topOffset="top-0"
           onBack={handleGoBack}
           onSave={formData.status === 'pending' ? handleSave : undefined}
           onNew={() => handleNew(true)}
@@ -363,31 +310,88 @@ const StockReceivePage = () => {
           activeUsers={activeUsers}
         />
       }
-      steps={stepItems}
-      tools={tools}
     >
+      <input
+        type="file"
+        id="excel-import-input"
+        className="hidden"
+        accept=".xlsx,.xls"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            
+            const items = await importFromExcel(file);
+            handleImportExcel(items, { fileName: file.name, vehicleCount: items.length });
+          } catch {
+            alert('ไม่สามารถนำเข้าข้อมูลได้ กรุณาตรวจสอบไฟล์ Excel อีกครั้ง');
+          }
+        }}
+        onClick={(e) => { (e.target as HTMLInputElement).value = '' }}
+      />
       {/* Right Column (Main Form Content) - Handled by activeTab */}
       {/* Right Column (Main Form) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-zinc-800">
-                        {activeTab === 'receive' ? (
-                            <><TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลบิลรับสินค้า</PageTitle></>
-                        ) : activeTab === 'vehicle_form' ? (
-                            <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกรายละเอียดรถเข้าสต็อก</PageTitle></>
-                        ) : (
-                            <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการรถที่บันทึกไว้</PageTitle></>
-                        )}
-                    </div>
-                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                        {editingId ? `View Mode / ${formData.receive_id}` : 'รายการใหม่'}
+                <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+                  <div className="flex-1">
+                    <LineTabs
+                      tabs={stepItems.map(s => ({
+                        id: s.id,
+                        label: s.title,
+                        badge: s.id === 'vehicle_list' && vehicleList.length > 0 ? vehicleList.length : undefined
+                      }))}
+                      activeTab={activeTab}
+                      onChange={(id) => setActiveTab(id as any)}
+                      className="!z-10 !static !border-none !px-0 !pt-0"
+                    />
+                  </div>
+                  <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+                    {!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) && formData.status === 'pending' && (
+                      <div className="flex items-start gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5">
+                        <TbInfoCircle size={14} className="shrink-0 mt-0.5" />
+                        <BodyText as="span" className="text-[11px] font-medium leading-tight">เลือกสาขาและประเภทก่อนนำเข้า Excel</BodyText>
+                      </div>
+                    )}
+                    
+                    <Button 
+                      variant="dark"
+                      icon={TbList}
+                      onClick={() => setIsVehicleListModalOpen(true)}
+                      className="h-8 text-xs px-3 font-semibold shadow-sm"
+                    >
+                      รายการรับรถ ({vehicleList.length})
+                    </Button>
+
+                    <Button 
+                      icon={TbFileExcel}
+                      onClick={() => document.getElementById('excel-import-input')?.click()}
+                      disabled={!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) || formData.status !== 'pending'}
+                      className="h-8 text-xs bg-emerald-600 text-white hover:bg-emerald-500 border-none transition-colors shadow-sm"
+                    >
+                      นำเข้า Excel
+                    </Button>
+                    {formData.status === 'received' && (
+                      <Button 
+                        variant="outline"
+                        icon={TbBarcode}
+                        onClick={handlePrintBarcode}
+                        className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50"
+                      >
+                        พิมพ์บาร์โค้ด
+                      </Button>
+                    )}
+                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
+                        {editingId || formData.receive_id ? `ข้อมูลใบรับ : ${formData.receive_id}` : 'รายการใหม่'}
                     </BodyText>
+                  </div>
                 </div>
 
-                <div className="p-6">
+                <div className="p-4">
+                  {/* Content Container with min-h to prevent layout shift */}
+                  <div className="min-h-[500px]">
                     {/* ── Excel Import Banner ── */}
                     {importedFile && (
-                      <div className="flex items-center gap-4 bg-primary-500 text-white rounded-2xl px-6 py-4 mb-6 shadow-lg shadow-primary-200/40 animate-in slide-in-from-top duration-300">
+                      <div className="flex items-center gap-4 bg-primary-500 text-primary-text rounded-2xl px-6 py-4 mb-6 shadow-lg shadow-primary-200/40 animate-in slide-in-from-top duration-300">
                         <div className="p-2 bg-white/20 rounded-xl shrink-0">
                           <TbFileSpreadsheet size={22} />
                         </div>
@@ -453,6 +457,7 @@ const StockReceivePage = () => {
                         />
                     ) : (
                         <VehicleTabContent
+                            brands={brands} models={modelLookupData} colors={colors} storages={activeWarehouses}
                             activeTab={activeTab === 'vehicle_form' || activeTab === 'vehicle_list' ? activeTab : undefined}
                             receiveCondition={formData.condition} vehicleForm={vehicleForm} setVehicleForm={setVehicleForm}
                             vehicleList={vehicleList} editingVehicleId={editingVehicleId}
@@ -482,6 +487,7 @@ const StockReceivePage = () => {
                     )}
                 </div>
             </div>
+        </div>
 
       <ReceiveLookupModals
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
@@ -621,6 +627,27 @@ const StockReceivePage = () => {
         >
           <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
              <VendorPage />
+          </div>
+        </ModalFrame>
+      )}
+
+      {/* Vehicle List Modal */}
+      {isVehicleListModalOpen && (
+        <ModalFrame title="" onClose={() => setIsVehicleListModalOpen(false)}>
+          <div className="-mt-8 p-1">
+            <VehicleListTable
+              vehicleList={vehicleList}
+              editingVehicleId={editingVehicleId}
+              onEditVehicle={(v) => {
+                setEditingVehicleId(v.id!);
+                setVehicleForm(v as any);
+                setActiveTab('vehicle_form');
+                setIsVehicleListModalOpen(false);
+              }}
+              onDeleteVehicle={(id) => setVehicleList(prev => prev.filter(v => v.id !== id))}
+              isReadOnly={formData.status !== 'pending'}
+              isModal={true}
+            />
           </div>
         </ModalFrame>
       )}

@@ -4,6 +4,11 @@
 export interface MrrData {
   [key: string]: any;
 }
+export interface RowDef {
+  field: string;
+  label: string;
+  isTotal?: boolean;
+}
 export interface MrrFilter {
   branch_code?: string;
   month: number;

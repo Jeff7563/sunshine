@@ -1,4 +1,3 @@
-import React from 'react';
 import { MdTableChart } from 'react-icons/md';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import type { ColumnDefinition } from '@/components/data-display/DashboardMainTable';
@@ -8,7 +7,7 @@ interface ContractTableTabProps {
 }
 
 export const ContractTableTab: React.FC<ContractTableTabProps> = ({ isLoading = false }) => {
-  const columns: ColumnDefinition[] = [
+  const columns: ColumnDefinition<any>[] = [
     { key: 'contractNo', header: 'เลขที่สัญญา', align: 'center', width: '150px' },
     { key: 'branch', header: 'สาขา', align: 'center', width: '80px' },
     { key: 'installmentNo', header: 'งวดที่', align: 'center', width: '80px' },

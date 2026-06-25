@@ -380,7 +380,7 @@ const PremiumsWithdrawalPage = () => {
                         icon={TbClipboardList}
                         onBack={() => setView('list')}
                         onSave={submitWithdrawal}
-                        onExit={() => setView('list')}
+                        // onExit={() => setView('list')}
                         onNew={handleNew}
                         onInquiry={() => setShowInquiryModal(true)}
                         recorderName="SP137 (แอดมิน)"

@@ -24,7 +24,7 @@ import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-p
 import NamePrefixSetup from '@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from '@/features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from '@/features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
-import { CompanySetupPage } from '@/features/parameters/setup-company';
+import { CompanySetupPage, CompanyPrefixPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from '@/features/menu';
@@ -63,7 +63,6 @@ import {
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
-  StockDesignStandardV4,
   StockExtrasHubPage,
   VehicleShiftPage,
   StockDashboardPage,
@@ -95,7 +94,7 @@ import { RejectionReasonPage } from '@/features/parameters/setup-rejection-reaso
 import { DepositTypesPage } from '@/features/parameters/setup-sell/setup-deposit-types';
 import PaymentTypeSetup from '@/features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from '@/features/parameters/setup-finance/finance-payment';
-import { SystemStatusPage, ModuleHealthPage } from '@/features/system-monitor';
+import { ModuleHealthPage, AuditLogsPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
@@ -229,7 +228,10 @@ import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-s
 import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
-
+import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
+import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
+import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
+import { PartGroup } from '@/features/parameters/setup-gift/part-group';
 
 const AppRoutes = () => {
   return (
@@ -241,19 +243,13 @@ const AppRoutes = () => {
       />
       <Route path="/report-builder" element={<ReportBuilderPage />} />
 
-      {/* Public Playground Route */}
-      <Route
-        path="/design-standard-v4"
-        element={<StockDesignStandardV4 />}
-      />
-
       <Route
         path="/system-monitor"
-        element={<SystemStatusPage />}
+        element={<Navigate to="/system-status/audit-logs" replace />}
       />
       <Route
         path="/system-status"
-        element={<SystemStatusPage />}
+        element={<Navigate to="/system-status/audit-logs" replace />}
       />
       <Route
         path="/system-status/modules"
@@ -267,6 +263,12 @@ const AppRoutes = () => {
 
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
+
+        {/* System Monitor & Audit Logs */}
+        <Route path="system-monitor" element={<Navigate to="/system-status/audit-logs" replace />} />
+        <Route path="system-status" element={<Navigate to="/system-status/audit-logs" replace />} />
+        <Route path="system-status/modules" element={<ModuleHealthPage />} />
+        <Route path="system-status/audit-logs" element={<AuditLogsPage />} />
 
         {/* Dashboard */}
         <Route
@@ -316,6 +318,7 @@ const AppRoutes = () => {
           <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
           <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
           <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
+          <Route path="setup-company/company-prefix" element={<CompanyPrefixPage />} />
           <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
           <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
           <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
@@ -361,6 +364,10 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
+          <Route path="setup-gift/freebie-group" element={<FreebieGroupPage />} />
+          <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
+          <Route path="setup-gift/accessory-type" element={<AccessoryTypePage />} />
+          <Route path="setup-gift/part-group" element={<PartGroup />} />
           <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
@@ -431,8 +438,6 @@ const AppRoutes = () => {
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras" element={<StockExtrasHubPage />} />
           <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
-          <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
-          <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
           <Route path="inquiry" element={<Navigate to="/inquiry-dashboard" replace />} />
         </Route>
 
@@ -502,6 +507,8 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
           <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
           <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
+
+          {/* CRM */}
 
           <Route path="sales-report/sale-account/agent" element={<AuditAgentReport />} />
           <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />

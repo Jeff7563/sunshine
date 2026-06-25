@@ -411,7 +411,7 @@ const VehiclePropertyModal = ({
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-10 py-2.5 rounded-xl text-base font-semibold bg-primary-500 text-white shadow-lg shadow-primary-200 border border-primary-400"
+                className="px-10 py-2.5 rounded-xl text-base font-semibold bg-primary-500 text-primary-text shadow-lg shadow-primary-200 border border-primary-400"
               >
                 บันทึก
               </button>

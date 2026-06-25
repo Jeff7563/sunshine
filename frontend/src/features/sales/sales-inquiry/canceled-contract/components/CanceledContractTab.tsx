@@ -1,4 +1,3 @@
-import React from 'react';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import type { ColumnDefinition } from '@/components/data-display/DashboardMainTable';
 import { MdCancelPresentation } from 'react-icons/md';
@@ -8,7 +7,7 @@ interface CanceledContractTabProps {
 }
 
 export const CanceledContractTab: React.FC<CanceledContractTabProps> = ({ isLoading = false }) => {
-  const columns: ColumnDefinition[] = [
+  const columns: ColumnDefinition<any>[] = [
     { key: 'contractNo', header: 'เลขที่สัญญา', align: 'center', width: '150px' },
     { key: 'branch', header: 'สาขา', align: 'center', width: '100px' },
     { key: 'customerCode', header: 'รหัสลูกค้า', align: 'center', width: '120px' },

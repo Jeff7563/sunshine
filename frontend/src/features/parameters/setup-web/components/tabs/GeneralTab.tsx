@@ -15,8 +15,8 @@ const GeneralTab = ({ formData, onChange, companies }: GeneralTabProps) => {
     <div className="space-y-4 animate-in fade-in duration-200">
       <FormField label="เลือกบริษัทสำหรับธีมนี้ (Company)">
         <select
-          value={formData.company_id || ''}
-          onChange={(e) => onChange('company_id', parseInt(e.target.value, 10))}
+          value={formData.company_os_id || ''}
+          onChange={(e) => onChange('company_os_id', parseInt(e.target.value, 10))}
           className={inputCls + ' cursor-pointer'}
           required
         >

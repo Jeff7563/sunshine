@@ -17,10 +17,11 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
 import { Alert } from '@/utils/sweetalert';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from '@/utils/theme';
+import { applyFonts, applyTheme, applyFavicon, applyBrowserTitle, applyTextColor, padImageToSquare } from '@/utils/theme';
+import { getWebSettings, createSetting, updateSetting } from '@/regionAPI/wbst/web_setting';
 import { useCompanySetup } from '@/regionAPI';
 
-// ── Sub-components (extracted for maintainability) ───────────────────────────
+// ── Sub-components (extracted for maintainability) ──────────────────────
 import GeneralTab from '../components/tabs/GeneralTab';
 import ColorTab from '../components/tabs/ColorTab';
 import FontTab from '../components/tabs/FontTab';
@@ -28,7 +29,7 @@ import MediaTab from '../components/tabs/MediaTab';
 import DashboardPreview from '../components/preview/DashboardPreview';
 import LoginPreview from '../components/preview/LoginPreview';
 
-// ── Shared types & constants ─────────────────────────────────────────────────
+// ── Shared types & constants ──────────────────────────────────────────────
 import { WebSetupFormData, DEFAULT_SETTINGS } from '../types';
 
 const WebSetupPage = () => {
@@ -51,26 +52,12 @@ const WebSetupPage = () => {
   const [previewMode, setPreviewMode] = useState<'dashboard' | 'login'>('dashboard');
   const [isSaving, setIsSaving] = useState(false);
 
-  // ── Load existing data when editId is provided ──────────────────────────────
+  // ── Load existing data when editId is provided ──────────────────────────
   useEffect(() => {
     if (webSettings && webSettings.length > 0 && editId !== null) {
       const record = webSettings.find((s) => s.id === editId);
       if (record) {
-        /*
-         * =========================================================================
-         * NOTE สำหรับขึ้น Production:
-         * เมื่อฝั่ง Backend เพิ่มคอลัมน์ใหม่ในตาราง `web_setting` แล้ว:
-         * 1. ให้นำการอ่านค่าจาก localStorage (cacheKey) ด้านล่างนี้ออกทั้งหมด
-         * 2. เปลี่ยนมาอ่านค่าโดยตรงจากตัวแปร `record` ที่ส่งมาจาก Backend API เช่น:
-         *    - const font_family = record.web_setting_font_family || 'Kanit';
-         *    - const font_size = record.web_setting_font_size || '14px';
-         *    - const font_weight = record.web_setting_font_weight || 'font-normal';
-         *    - const copyright_text = record.web_setting_copyright || '...';
-         *    - const text_color = record.web_setting_text_color || '#ffffff';
-         *    - const hover_color = record.web_setting_hover_color || '';
-         *    - const login_image = record.web_setting_login_image || '';
-         * =========================================================================
-         */
+
         const cacheKey = `web_setting_local_cache_${record.id}`;
         let cached: any = {};
         try {
@@ -102,7 +89,7 @@ const WebSetupPage = () => {
           font_size,
           font_weight,
           copyright_text,
-          company_id: record.company_id || null,
+          company_os_id: record.company_os_id || null,
         });
 
         setLogoPreview(record.web_setting_logo || '');
@@ -125,7 +112,7 @@ const WebSetupPage = () => {
     applyTextColor(formData.web_setting_text_color);
   }, [formData.web_setting_text_color]);
 
-  // ── Handlers ─────────────────────────────────────────────────────────────────
+  // ── Handlers ────────────────────────────────────────────────────────────────
   const handleInputChange = (key: keyof WebSetupFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -143,14 +130,16 @@ const WebSetupPage = () => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const result = reader.result as string;
         if (type === 'logo') {
           setLogoPreview(result);
           handleInputChange('logo_url', result);
         } else if (type === 'favicon') {
-          setFaviconPreview(result);
-          handleInputChange('favicon_url', result);
+          // Auto-pad favicon to 1:1 square to prevent browser squeezing
+          const squareResult = await padImageToSquare(result);
+          setFaviconPreview(squareResult);
+          handleInputChange('favicon_url', squareResult);
         } else if (type === 'loginImage') {
           setLoginImagePreview(result);
           handleInputChange('login_image_url', result);
@@ -165,7 +154,7 @@ const WebSetupPage = () => {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อบริษัท / องค์กร');
       return;
     }
-    if (!formData.company_id) {
+    if (!formData.company_os_id) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกบริษัทสำหรับผูกธีม');
       return;
     }
@@ -173,7 +162,7 @@ const WebSetupPage = () => {
     setIsSaving(true);
     try {
       const payload = {
-        company_id: formData.company_id,
+        company_os_id: formData.company_os_id,
         web_setting_name: formData.company_name,
         web_setting_code: formData.browser_title,
         web_setting_color: formData.web_setting_color,
@@ -209,7 +198,7 @@ const WebSetupPage = () => {
       localStorage.setItem('browserTitle', formData.browser_title);
       localStorage.setItem('copyrightText', formData.copyright_text);
 
-      // ── Per-record cache (used when re-opening the edit form) ─────────────────
+      // ── Per-record cache (used when re-opening the edit form) ───────────────
       if (savedId !== null) {
         const cacheKey = `web_setting_local_cache_${savedId}`;
         localStorage.setItem(
@@ -227,7 +216,7 @@ const WebSetupPage = () => {
         );
       }
 
-      // ── Apply changes immediately to the live UI ──────────────────────────────
+      // ── Apply changes immediately to the live UI ────────────────────────────
       applyTheme(formData.web_setting_color, formData.web_setting_hover_color || null);
       applyTextColor(formData.web_setting_text_color);
       applyFonts({ family: formData.font_family, size: formData.font_size, weight: formData.font_weight });
@@ -253,7 +242,7 @@ const WebSetupPage = () => {
         setFormData({
           ...DEFAULT_SETTINGS,
           company_name: formData.company_name, // keep company name
-          company_id: formData.company_id,     // keep company id
+          company_os_id: formData.company_os_id,     // keep company id
         });
         setLogoPreview('');
         setFaviconPreview('');
@@ -264,7 +253,7 @@ const WebSetupPage = () => {
     });
   };
 
-  // ── Render ────────────────────────────────────────────────────────────────────
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6">
       {/* Page header */}
@@ -317,7 +306,7 @@ const WebSetupPage = () => {
       <div className="max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 pb-10">
         <div className="grid grid-cols-1 xl:grid-cols-[420px_1fr] 2xl:grid-cols-[480px_1fr] gap-6 items-start">
 
-          {/* ── Left: Tabbed Settings Panel ──────────────────────────────────── */}
+          {/* ── Left: Tabbed Settings Panel ────────────────────────────── */}
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
 
             {/* Panel header */}
@@ -393,7 +382,7 @@ const WebSetupPage = () => {
             </div>
           </div>
 
-          {/* ── Right: Live Preview Panel ─────────────────────────────────────── */}
+          {/* ── Right: Live Preview Panel ─────────────────────────────────── */}
           <div className="space-y-4">
 
             {/* Preview toolbar */}

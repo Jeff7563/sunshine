@@ -1,13 +1,10 @@
-import React from 'react';
+
 import { LookupModal } from '../../../../stock/components';
-import { FormSection } from '@/components/forms';
-import LookupField from '@/components/forms/LookupField';
-import SelectField from '@/components/forms/SelectField';
-import SegmentedControl from '@/components/forms/SegmentedControl';
+
 import { useOgBranch } from '@/regionAPI/og';
 import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
 import { 
-  PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, PREFIX_OPTIONS,
+  PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS,
   WAREHOUSE_OPTIONS
 } from '../../mocks/booking.mock';
 import { 
@@ -19,9 +16,8 @@ import {
 } from '@/regionAPI/pd';
 
 export const BookingLookupModals = ({
-  modals, setModal, set, customerLookupData, salespersonLookupData,
-  activeBranches, quotations, creditApprovals, bookerLookupData, colorLookupData: _mockColor,
-  formData
+  modals, setModal, set, salespersonLookupData,
+  quotations, creditApprovals, bookerLookupData, colorLookupData: _mockColor
 }: any) => {
 
   const { data: brands } = usePdProductBrand();

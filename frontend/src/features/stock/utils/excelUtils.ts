@@ -198,6 +198,7 @@ export const importFromExcel = async (file: File): Promise<ReceiveVehicleItem[]>
     const sheetName = workbook.SheetNames[0];
     if (!sheetName) throw new Error('Excel file must have at least one sheet');
     const worksheet = workbook.Sheets[sheetName];
+    if (!worksheet) throw new Error('Worksheet not found');
     
     // Read as 2D array to find the true header row
     const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
@@ -205,6 +206,7 @@ export const importFromExcel = async (file: File): Promise<ReceiveVehicleItem[]>
     let headerRowIdx = 0;
     for (let i = 0; i < rawData.length; i++) {
       const row = rawData[i];
+      if (!row) continue;
       if (row.includes('Frame No.') || row.includes('เลขตัวถัง') || row.includes('Engine No.') || row.includes('เลขเครื่อง')) {
         headerRowIdx = i;
         break;

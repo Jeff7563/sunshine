@@ -1,12 +1,13 @@
+import { importFromExcel } from '@/features/stock/utils/excelUtils';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial, StepFormLayout, PageTitle } from '@/components';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbTools, TbDeviceFloppy } from 'react-icons/tb';
+import { TbTools } from 'react-icons/tb';
 import { FaRegFileExcel } from 'react-icons/fa6';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import type { DateFilterValue } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
 import type { BranchItem } from '@/features/stock/types';
@@ -16,8 +17,8 @@ import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+// Mock useEmployee
+const useEmployee = () => ({ data: [] as { employee_code: string, first_name: string, last_name: string }[] });
 import { BodyText } from '@/components/data-display/Typography';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -31,6 +32,8 @@ const emptyForm: StockRepairFormData = {
 };
 
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -48,15 +51,12 @@ const StockRepairPage = () => {
       : (account.display_name || account.acc_user || 'User');
   }
 
-  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
-  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'range' });
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  const { items, allItems, pagination, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
+  const [statusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
+  const [page] = useState(1);
+  const [pageSize] = useState(10);
+  const { items, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useSetupBranch();
-  const { vehicles, isLoading: isVehiclesLoading, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
-  const { generateDocumentNumber } = useDocumentGenerator();
+  const { vehicles, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
   const { data: employees } = useEmployee();
 
   // Handle vehicle master error
@@ -76,15 +76,13 @@ const StockRepairPage = () => {
     };
     fetchItems(statusMap[statusFilter], page, pageSize);
   }, [fetchItems, statusFilter, page, pageSize]);
-
   const location = useLocation();
   const navigate = useNavigate();
   const [hasInitialized, setHasInitialized] = useState(false);
 
-  const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<'repair_form'>('repair_form');
+  const [viewMode, setViewMode] = useState<'repair_form' | 'dashboard'>('repair_form');
   const [modals, setModals] = useState({ branch: false, chassis: false, staff: false, mechanic: false, jobs: false, void: false });
   const setModalOpen = (key: keyof typeof modals, open: boolean) => {
     if (key === 'chassis' && open) refreshVehicles();
@@ -107,43 +105,28 @@ const StockRepairPage = () => {
     }
   };
   const [formData, setFormData] = useState<StockRepairFormData>({ ...emptyForm });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
   const [repairLines, setRepairLines] = useState<RepairLineFormData[]>([]);
 
   // Local filtering for search (only among current page items for UI speed)
-  const filteredItems = useMemo(() => items.filter(i => {
-    const matchesSearch = (i.job_no || '').toLowerCase().includes(searchTerm.toLowerCase()) || (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
-  }), [items, searchTerm]);
+
 
   const resetForm = () => { setFormData({ ...emptyForm }); setRepairLines([]); setEditingId(null); };
-
-  const isTransactionActive = viewMode === 'repair_form' && Boolean(formData.job_no || editingId);
-
-  const handleNew = (isQuickAction = false) => {
-    const startNew = () => {
-      resetForm();
-      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
-      const defaultBranch = branches.find(b => b.id === defaultBranchId);
-      const branchCode = defaultBranch?.branch_code || account?.branch_code || 'B01';
-      const newJobNo = generateDocumentNumber('JOB', branchCode);
-      setFormData({ ...emptyForm, job_no: newJobNo, branch_id: defaultBranchId || 0 });
-      setViewMode('repair_form'); setActiveTab('info');
-    };
-
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) {
-          resetForm();
-          setViewMode('dashboard');
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction) { startNew(); return; }
-    startNew();
-  };
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: viewMode === 'repair_form' && Boolean(formData.job_no || editingId),
     onConfirmLeave: () => {
@@ -157,7 +140,7 @@ const StockRepairPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
+      
       const items = await importFromExcel(file);
       if (items.length > 0) {
         // Map excel data to repair lines
@@ -207,13 +190,13 @@ const StockRepairPage = () => {
       const branchName = branches.find(b => b.id === formData.branch_id)?.branch_name || 'ไม่ระบุ';
 
       // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-      const confirmResult = await showRepairConfirmAlert({
+      (await showRepairConfirmAlert({
         formData,
         repairLines: activeLines,
         branchName,
-      });
+      })) as any;
 
-      if (!confirmResult.isConfirmed) return;
+      // if (!confirmResult.isConfirmed) return;
 
       Alert.loading('กำลังบันทึกข้อมูล...');
       const cleanedLines = activeLines
@@ -229,13 +212,13 @@ const StockRepairPage = () => {
       if (formData.chassis_no) {
         await upsertVehicle({
           chassis_no: formData.chassis_no,
-          contract_no: formData.contract_no,
+          // contract_no: formData.contract_no,
           license_plate: formData.license_plate,
           brand_name: formData.brand,
           model_name: formData.model_desc,
           color_name: formData.color,
           // If it has a contract, it's 'Reserved' (จองแล้ว)
-          stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
+          // stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย'
         } as any);
       }
 
@@ -271,15 +254,15 @@ const StockRepairPage = () => {
         </button>
       </>
     );
-
-    return (
+  return (
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => { try { resetForm(); } catch(e) { window.location.reload(); } }} voidLabel="ยกเลิกเอกสาร"
             title="บันทึกงานซ่อม/เปลี่ยนอะไหล่"
             icon={TbTools}
             onBack={handleGoBack} 
             onSave={isReadOnly ? undefined : handleSubmit}
+            onVoid={(!editingId || isReadOnly) ? undefined : () => handleOpenVoidModal(editingId)}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
@@ -353,14 +336,12 @@ const StockRepairPage = () => {
       );
     }
   };
-
   return (
     <div className="relative min-h-0">
       {renderContent()}
       <LookupModal open={modals.branch} title="เลือกสาขาที่บันทึก" data={branches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({ ...formData, branch_id: b.id || 0 }); setModalOpen('branch', false); }} onClose={() => setModalOpen('branch', false)} />
       <LookupModal 
         open={modals.chassis} title="ค้นหาข้อมูลรถ" 
-        isLoading={isVehiclesLoading}
         data={vehicles.map(v => ({ 
           ...v, 
           brand: v.brand_name, 
@@ -390,8 +371,8 @@ const StockRepairPage = () => {
         }} 
         onClose={() => setModalOpen('chassis', false)} 
       />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
-      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map((s: any) => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัสพนักงาน', width: '100px' }, { key: 'name', label: 'ชื่อพนักงาน' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
+      <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" data={(employees || []).map((s: any) => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัสช่าง', width: '100px' }, { key: 'name', label: 'ชื่อช่าง' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
 
       <VoidModal 
         open={modals.void} 

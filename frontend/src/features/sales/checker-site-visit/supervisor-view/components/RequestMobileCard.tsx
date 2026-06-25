@@ -68,11 +68,14 @@ export const RequestMobileCard = ({ item, onSelect }: RequestMobileCardProps) =>
       <BodyText as="span" className="text-xs font-medium text-emerald-600">
         ฿{item.DownPayment.toLocaleString()}
       </BodyText>
+      <BodyText as="span" className="text-xs font-medium text-gray-600">
+        คะแนน: {item.customerScore !== undefined ? item.customerScore : '-'}
+      </BodyText>
       <BodyText as="span" className="text-xs text-gray-400 truncate">{item.branch}</BodyText>
     </div>
 
     <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
-      <BodyText as="span" className="text-xs text-gray-500 truncate">{item.productType}</BodyText>
+      <BodyText as="span" className="text-xs text-gray-500 truncate">{item.saleType}</BodyText>
       <div className="flex items-center gap-1.5">
         <button
           type="button"

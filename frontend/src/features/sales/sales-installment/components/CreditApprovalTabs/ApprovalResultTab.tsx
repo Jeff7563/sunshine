@@ -1,8 +1,7 @@
-import { SectionTitle } from '@/components';
-import React from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
-import { STATUS_OPTIONS, STATUS_CONFIG } from './constants';
+
+import { SectionTitle } from '@/components/data-display/Typography';
 
 export const ApprovalResultTab = ({ formState }: any) => {
   const { formData, setField } = formState;

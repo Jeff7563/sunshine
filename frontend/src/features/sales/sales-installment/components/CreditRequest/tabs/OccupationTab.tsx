@@ -1,10 +1,9 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import { TbPlus, TbTrash } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
 
-export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (

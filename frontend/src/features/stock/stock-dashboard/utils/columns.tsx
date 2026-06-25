@@ -1,12 +1,12 @@
 import { StatusBadge } from '@/components/data-display';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import type { StockDashboardCase } from '../types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 export const formatVehicleType = (type: StockDashboardCase['vehicleType']) => (type === 'new' ? 'ใหม่' : 'มือสอง');
 export const formatVehicleCondition = (condition: StockDashboardCase['vehicleCondition']) => (condition === 'new' ? 'ใหม่' : 'เก่า');
 
-export const getStockDashboardColumns = (onAction: (item: StockDashboardCase) => void) => [
+export const getStockDashboardColumns = () => [
   {
     header: 'เลขที่เอกสาร',
     key: 'documentNo',
@@ -17,14 +17,14 @@ export const getStockDashboardColumns = (onAction: (item: StockDashboardCase) =>
     header: 'ประเภท',
     key: 'documentType',
     width: '12%',
-    align: 'center',
+    align: 'center' as const,
     render: (item: StockDashboardCase) => <BodyText as="span" className="text-sm font-medium text-slate-700">{item.documentType}</BodyText>,
   },
   {
     header: 'วันที่',
     key: 'date',
     width: '10%',
-    align: 'center',
+    align: 'center' as const,
     render: (item: StockDashboardCase) => <BodyText as="span" className="text-sm text-gray-700">{formatDate(item.date)}</BodyText>,
   },
   {
@@ -61,7 +61,7 @@ export const getStockDashboardColumns = (onAction: (item: StockDashboardCase) =>
     header: 'สถานะ',
     key: 'status',
     width: '10%',
-    align: 'center',
+    align: 'center' as const,
     render: (item: StockDashboardCase) => <StatusBadge status={item.status} />,
   },
 ];

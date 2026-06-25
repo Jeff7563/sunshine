@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { MOCK_CONTRACTS, defaultForm, MonthlyIncomeForm } from '../components/IncomeContract/IncomeContractConstants';
+import { Alert } from '@/utils/sweetalert';
 
 export const useIncomeContract = () => {
 
@@ -62,7 +63,7 @@ export const useIncomeContract = () => {
 
     const handleSave = async () => {
         if (!form.contractNo) {
-            const { Alert } = await import('@/utils/sweetalert');
+            
             Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่สัญญาก่อนบันทึก');
             return;
         }
@@ -91,7 +92,7 @@ export const useIncomeContract = () => {
         });
 
         if (result.isConfirmed) {
-            const { Alert } = await import('@/utils/sweetalert');
+            
             Alert.success('สำเร็จ', 'บันทึกข้อมูลสรุปรายได้เรียบร้อยแล้ว');
             setIsTransactionActive(false);
         }

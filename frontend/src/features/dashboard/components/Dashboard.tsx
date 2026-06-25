@@ -20,7 +20,7 @@ const isProductsApiEnabled = (): boolean => {
 
 const Dashboard = () => {
   const { account: _account } = useAuth();
-  const _navigate = useNavigate();
+  
   const [_stats, setStats] = useState<DashboardStats>({
     totalMotorcycles: 0,
     totalSales: 0,

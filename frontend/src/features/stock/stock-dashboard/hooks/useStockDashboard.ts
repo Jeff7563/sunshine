@@ -6,7 +6,7 @@ import { useStockRepair } from '../../st/stock-repair/hooks/useStockRepair';
 import type { StockDashboardCase, StockDashboardFilters } from '../types';
 
 export const useStockDashboard = () => {
-  const { data: movements, loading: loadingMovements, loadData: fetchMovements } = useStVehicleStockMovement();
+  const { loading: loadingMovements, loadData: fetchMovements } = useStVehicleStockMovement();
   const { allItems: receives, fetchItems: fetchReceives } = useStockReceive();
   const { items: transfers, fetchItems: fetchTransfers } = useStockTransfer();
   const { allItems: repairs, fetchItems: fetchRepairs } = useStockRepair();

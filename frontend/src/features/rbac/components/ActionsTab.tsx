@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
 import { Plus, Edit2, Trash2, Power, X } from 'lucide-react';
 import { RbacAction } from '@/regionAPI/rbac/types';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 interface ActionsTabProps {}
 
@@ -67,9 +68,11 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
     try {
       if (editingAction) {
         await rbacAPI.updateAction(editingAction.action_id, form);
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_ACTION', form.action_code || String(editingAction.action_id), 'แก้ไข Action', []);
         toast.success('Action updated successfully');
       } else {
         await rbacAPI.createAction(form);
+        await auditLogger.logAction('CREATE', 'SETUP_RBAC_ACTION', form.action_code || form.action_name, 'สร้าง Action ใหม่', []);
         toast.success('Action created successfully');
       }
       setShowModal(false);
@@ -85,6 +88,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
     if (result.isConfirmed) {
       try {
         await rbacAPI.deleteAction(id);
+        await auditLogger.logAction('DELETE', 'SETUP_RBAC_ACTION', String(id), `ลบ Action`, []);
         toast.success('Action deleted successfully');
         fetchActions();
       } catch (error) {
@@ -97,6 +101,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
   const handleToggle = async (id: number) => {
     try {
       await rbacAPI.toggleActionStatus(id);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_ACTION', String(id), `เปลี่ยนสถานะ Action`, []);
       fetchActions();
     } catch (error) {
       console.error(error);
@@ -105,7 +110,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative">
+    <div className="bg-white rounded-2xl border border-slate-100 p-6 relative">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-black text-slate-800">Actions Management</h2>
@@ -183,7 +188,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden flex flex-col">
+          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
               <h3 className="font-bold text-slate-800">{editingAction ? 'Edit Action' : 'Create New Action'}</h3>
               <button
@@ -237,7 +242,7 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
               </button>
               <button
                 onClick={handleSave}
-                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-all shadow-[0_4px_10px_rgba(79,70,229,0.3)] active:scale-95"
+                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-all active:scale-95"
               >
                 Save
               </button>

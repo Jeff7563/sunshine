@@ -1,4 +1,4 @@
-// RegionAPI: Type definitions
+﻿// RegionAPI: Type definitions
 // File: rbac\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
@@ -94,7 +94,7 @@ export interface RbacUpdateUserRolesRequest {
 
 export interface RbacAssignUserCompaniesRequest {
   user_id: number;
-  company_ids: number[];
+  company_os_ids: number[];
 }
 
 export interface RbacUser {
@@ -111,7 +111,7 @@ export interface RbacUser {
   role_codes?: string | null;
   role_names?: string | null;
   role_ids?: number[] | null;
-  company_ids?: number[] | null;
+  company_os_ids?: number[] | null;
   company_name?: string | null;
 }
 
@@ -133,7 +133,7 @@ export interface RbacUpdateActionRequest {
 export interface RbacPermissionTemplate {
   template_id: number;
   template_name: string;
-  company_id: number;
+  company_os_id: number;
   dep_id?: number | null;
   department_key?: string | null;
   is_active: boolean;
@@ -141,14 +141,14 @@ export interface RbacPermissionTemplate {
 
 export interface RbacCreateTemplateRequest {
   template_name: string;
-  company_id: number;
+  company_os_id: number;
   dep_id?: number | null;
   department_key?: string | null;
 }
 
 export interface RbacUpdateTemplateRequest {
   template_name?: string;
-  company_id?: number;
+  company_os_id?: number;
   dep_id?: number | null;
   department_key?: string | null;
   is_active?: boolean;

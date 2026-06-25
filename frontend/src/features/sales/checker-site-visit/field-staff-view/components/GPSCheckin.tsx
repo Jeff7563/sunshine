@@ -17,7 +17,7 @@ export function GPSCheckin({ lat, lng, loading, error, onCheckin }: GPSCheckinPr
       <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
         <div>
           <SectionTitle as="h2" className="text-sm text-gray-800">
-            📍 ตำแหน่ง GPS (Check-in)
+             ตำแหน่ง GPS (Check-in)
           </SectionTitle>
           <BodyText as="p" className="text-xs text-gray-500 mt-0.5">
             ระบบจะดึงตำแหน่งจากอุปกรณ์อัตโนมัติ

@@ -78,6 +78,7 @@ export interface VehicleEditChassisFormData {
   contract_no: string;          // เลขที่สัญญา
   customer_code: string;        // รหัสลูกค้า
   tax_invoice_no: string;       // เลขในใบกำกับภาษี
+  audit_remark?: string;
 }
 
 // ========================================

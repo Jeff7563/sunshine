@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
 import { CustomerDetailModal, VehicleDetailModal, SectionTitle } from '@/components';
@@ -7,8 +7,7 @@ import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
 
 export const FinanceLookupModals = ({
   modalStates, setModalOpen, setField,
-  branchLookupData, bookingLookupData, quotationLookupData, customerLookupData,
-  prefixLookupData, chassisLookupData, licensePlateLookupData, paymentMethodLookupData,
+  bookingLookupData, quotationLookupData, chassisLookupData, licensePlateLookupData, paymentMethodLookupData,
   salespersonLookupData, salesActivityLookupData, referrerLookupData
   , formData
 }: any) => {

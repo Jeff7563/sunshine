@@ -1,8 +1,6 @@
-
 import { FaCheck, FaRotate } from 'react-icons/fa6';
-import { FormInput } from '@/features/stock/components/FormElements';
 import DatePicker from '@/components/forms/DatePicker';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 interface RetroactiveBatchFormProps {
   batchForm: {
@@ -30,8 +28,8 @@ const RetroactiveBatchForm = ({
   onApplyAll,
   onApplySelected,
   someSelected,
-  totalVehicles,
-  selectedCount,
+  totalVehicles: _totalVehicles,
+  selectedCount: _selectedCount,
   labelCls,
   inputCls,
 }: RetroactiveBatchFormProps) => {

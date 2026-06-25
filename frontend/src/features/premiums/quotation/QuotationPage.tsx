@@ -338,7 +338,7 @@ export default function QuotationPage() {
                                             onChange={e => handleProductCodeChange(e.target.value)}
                                             placeholder="PRD001"
                                         />
-                                        <button className="px-3 bg-primary-500 text-white rounded-r-xl hover:bg-primary-600">
+                                        <button className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600">
                                             <TbSearch size={16} />
                                         </button>
                                     </div>
@@ -392,7 +392,7 @@ export default function QuotationPage() {
                             </button>
                             <button
                                 onClick={saveItem}
-                                className="px-5 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600"
+                                className="px-5 py-2 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-600"
                             >
                                 {editingItem ? 'บันทึกการแก้ไข' : 'เพิ่มรายการ'}
                             </button>
@@ -421,7 +421,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                 readOnly
                                 placeholder="เลือกสาขาที่เสนอ..."
                             />
-                            <button onClick={onLookupBranch} className="px-3 bg-primary-500 text-white rounded-r-xl hover:bg-primary-600 transition-colors">
+                            <button onClick={onLookupBranch} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors">
                                 <TbFolder size={18} />
                             </button>
                         </div>
@@ -436,7 +436,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                     readOnly
                                     placeholder="รหัสพนักงาน..."
                                 />
-                                <button onClick={onLookupStaff} className="px-3 bg-primary-500 text-white rounded-r-xl hover:bg-primary-600 transition-colors">
+                                <button onClick={onLookupStaff} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors">
                                     <TbFolder size={18} />
                                 </button>
                             </div>
@@ -458,7 +458,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                     readOnly
                                     placeholder="รหัสลูกค้า..."
                                 />
-                                <button onClick={onLookupCustomer} className="px-3 bg-primary-500 text-white rounded-r-xl hover:bg-primary-600 transition-colors">
+                                <button onClick={onLookupCustomer} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors">
                                     <TbFolder size={18} />
                                 </button>
                             </div>
@@ -563,7 +563,7 @@ function ItemsTab({ items, form, subTotal, vatAmount, totalBeforeDisc, discAmoun
             <div className="flex justify-end">
                 <button
                     onClick={onAddItem}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 transition-all shadow-sm active:scale-95"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-600 transition-all shadow-sm active:scale-95"
                 >
                     <TbPlus size={16} /> เพิ่มรายการสินค้า
                 </button>

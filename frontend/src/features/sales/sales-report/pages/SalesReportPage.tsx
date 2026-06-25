@@ -452,7 +452,7 @@ const SalesReportHubPage = () => {
             onClick={() => { setShowOnlyFeatured(!showOnlyFeatured); setShowOnlyExcel(false); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
               showOnlyFeatured 
-                ? 'bg-orange-50 border-orange-200 text-orange-600 shadow-sm' 
+                ? 'bg-primary-50 border-primary-200 text-primary-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
             }`}
           >
@@ -605,7 +605,7 @@ const SalesReportHubPage = () => {
                     }`}
                   >
                     {report.featured && (
-                      <span className="absolute top-4 right-4 flex items-center gap-1 text-[9px] font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                      <span className="absolute top-4 right-4 flex items-center gap-1 text-[9px] font-bold text-primary-600 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
                         <TbFlame size={10} />
                         แนะนำ
                       </span>
@@ -675,7 +675,7 @@ const SalesReportHubPage = () => {
                             {report.categoryLabel}
                           </span>
                           {report.featured && (
-                            <span className="flex items-center gap-0.5 text-[9px] font-bold text-orange-600 bg-orange-50 border border-orange-100 px-1.5 py-0.2 rounded-md uppercase">
+                            <span className="flex items-center gap-0.5 text-[9px] font-bold text-primary-600 bg-primary-50 border border-primary-100 px-1.5 py-0.2 rounded-md uppercase">
                               แนะนำ
                             </span>
                           )}
@@ -767,7 +767,7 @@ const SalesReportHubPage = () => {
             <div className="pt-4 border-t border-slate-200">
               <Link 
                 to={selectedReport.path}
-                className="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-bold text-xs rounded-2xl shadow-md shadow-primary-500/10 hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer group/btn"
+                className="w-full py-3 bg-primary-500 hover:bg-primary-600 text-primary-text font-bold text-xs rounded-2xl shadow-md shadow-primary-500/10 hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer group/btn"
               >
                 <TbPlayerPlay size={14} className="group-hover/btn:translate-x-0.5 transition-transform" />
                 เรียกข้อมูลออกรายงาน

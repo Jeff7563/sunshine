@@ -1,9 +1,8 @@
-import React from 'react';
 import { SectionTitle } from '@/components/data-display/Typography';
 import { MdPerson } from 'react-icons/md';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
-import { InputField } from '@/components/forms';
-import { NumField } from '../../../../components';
+
+
 
 // Mock Data for the table
 const mockCustomers = [

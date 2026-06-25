@@ -4,6 +4,7 @@ import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
 import * as LucideIcons from 'lucide-react';
 import { useModule } from '@/regionAPI/hooks/useModule';
 import { healthAPI } from '../../regionAPI/health';
+import { getSafeStorageItem } from '@/utils/theme';
 
 interface SidebarProps {
     account: any;
@@ -133,21 +134,29 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                               * ดึง Logo URL และ Browser Title (ชื่อบริษัท) จาก localStorage ที่เก็บไว้หลัง Login สำเร็จ
                               * เพื่ออัปเดตแบรนด์และสไตล์ของบริษัทที่ผู้ใช้ล็อกอินอยู่ สามารถเปลี่ยนเป็นดึงจาก global Auth Context ได้ในอนาคต
                               */}
-                            {localStorage.getItem('logoUrl') ? (
-                                <img src={localStorage.getItem('logoUrl')!} alt="Logo" className="h-10 w-10 object-contain rounded-xl shadow-sm" />
+                            {getSafeStorageItem('logoUrl') ? (
+                                <img 
+                                    src={getSafeStorageItem('logoUrl')!} 
+                                    alt="Logo" 
+                                    className="h-10 w-10 object-contain rounded-xl shadow-sm" 
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = '/branding/logos/default-logo.png';
+                                    }}
+                                />
                             ) : (
                                 <div 
                                     className="h-10 w-10 rounded-xl text-[color:var(--color-primary-text,#fff)] font-black text-lg flex items-center justify-center shadow-sm shadow-primary-600/20 shrink-0"
                                     style={{ backgroundColor: 'var(--color-primary-500)' }}
                                 >
-                                    {(localStorage.getItem('browserTitle') || 'UIUKH').charAt(0)}
+                                    {(getSafeStorageItem('browserTitle') || 'UIUKH').charAt(0)}
                                 </div>
                             )}
                         </div>
                         <div className="flex-1 overflow-hidden min-w-0">
                             <div className="w-[200px] flex flex-col justify-center">
                                 <p className="text-[14px] tracking-wide font-extrabold uppercase text-zinc-900 leading-tight truncate">
-                                    {renderSplitTitle(localStorage.getItem('browserTitle') || 'UIUKH')}
+                                    {renderSplitTitle(getSafeStorageItem('browserTitle') || 'UIUKH')}
                                 </p>
                                 <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">CONTROL CENTER</p>
                             </div>

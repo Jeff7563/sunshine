@@ -1,4 +1,3 @@
-import React from 'react';
 import { TbUser, TbUserPlus, TbId, TbPhone } from 'react-icons/tb';
 import type { CustomerFormData } from '../../type';
 import { LookupField } from '../../../../stock/components';

@@ -42,7 +42,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                 {/* Header */}
                 <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div className="flex items-center gap-4">
-                        <div className="p-3 bg-primary-500 text-white rounded-2xl shadow-lg shadow-primary-200">
+                        <div className="p-3 bg-primary-500 text-primary-text rounded-2xl shadow-lg shadow-primary-200">
                             <TbSearch size={24} />
                         </div>
                         <div>

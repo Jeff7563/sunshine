@@ -1,5 +1,4 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { TbReceipt, TbCurrencyBaht } from 'react-icons/tb';
 
 interface BookingPaymentTabProps {
@@ -7,7 +6,7 @@ interface BookingPaymentTabProps {
   amount: number;
 }
 
-export const BookingPaymentTab: React.FC<BookingPaymentTabProps> = ({ bookingId, amount }) => {
+export const BookingPaymentTab: React.FC<BookingPaymentTabProps> = ({ amount }) => {
   // In a real app, you'd fetch the payment details for this bookingId.
   // For now, we use the total_booking_amount.
 

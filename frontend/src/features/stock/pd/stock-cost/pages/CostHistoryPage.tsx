@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaPencil } from 'react-icons/fa6';
-import { TbCurrencyBaht, TbFileDescription, TbBan, TbSearch, TbRefresh, TbBuildingWarehouse, TbCalendarSearch } from 'react-icons/tb';
+import { TbCurrencyBaht, TbFileDescription, TbBan, TbSearch, TbCalendarSearch } from 'react-icons/tb';
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
@@ -28,7 +28,7 @@ const CostHistoryPage = () => {
   const {
     items, branches,
     searchTerm, setSearchTerm, statusFilter, setStatusFilter,
-    requestCancel, setModalOpen, modals, userName
+    requestCancel, userName
   } = useStockCostForm();
 
   const [currentPage, setCurrentPage] = useState(1);

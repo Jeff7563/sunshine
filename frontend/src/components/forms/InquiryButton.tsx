@@ -2,9 +2,10 @@
 //// ใช้สำหรับเปิด Lookup Modal เพื่อค้นหาและเลือกข้อมูลจากตาราง
 
 import { useState } from 'react';
-import { FaMagnifyingGlass } from 'react-icons/fa6';
+import { TbSearch } from 'react-icons/tb';
 import LookupModal from './LookupModal';
 import type { LookupColumn } from './LookupModal';
+import Button from './Button';
 
 interface InquiryButtonProps {
   title: string;
@@ -24,14 +25,13 @@ const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRo
   return (
     <>
       {customTrigger ? customTrigger(() => setOpen(true)) : (
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={() => setOpen(true)}
-          className="h-10 px-5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-semibold text-gray-700 flex items-center gap-2 transition-all shadow-sm"
+          icon={TbSearch}
         >
-          <FaMagnifyingGlass size={16} />
           สอบถาม
-        </button>
+        </Button>
       )}
       <LookupModal
         open={open}

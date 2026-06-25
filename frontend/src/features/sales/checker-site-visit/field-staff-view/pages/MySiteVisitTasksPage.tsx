@@ -102,11 +102,21 @@ export default function MySiteVisitTasksPage() {
       ),
     },
     {
-      header: 'ประเภท',
-      key: 'productType',
+      header: 'ประเภทการขาย',
+      key: 'saleType',
       width: '14%',
       render: (item: SiteVisitTask) => (
-        <BodyText as="span" className="text-xs text-gray-600 leading-snug">{item.productType}</BodyText>
+        <BodyText as="span" className="text-xs text-gray-600 leading-snug">{item.saleType}</BodyText>
+      ),
+    },
+    {
+      header: 'บริษัทไฟแนนซ์',
+      key: 'financeCompany',
+      width: '14%',
+      render: (item: SiteVisitTask) => (
+        <BodyText as="span" className="text-xs text-gray-600 leading-snug">
+          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์" ? (item.financeCompany || "-") : "-"}
+        </BodyText>
       ),
     },
     {
@@ -117,6 +127,17 @@ export default function MySiteVisitTasksPage() {
       render: (item: SiteVisitTask) => (
         <BodyText as="span" className="text-xs font-medium text-emerald-600 tabular-nums">
           ฿{item.DownPayment.toLocaleString()}
+        </BodyText>
+      ),
+    },
+    {
+      header: 'คะแนนลูกค้า',
+      key: 'customerScore',
+      align: 'center' as const,
+      width: '10%',
+      render: (item: SiteVisitTask) => (
+        <BodyText as="span" className="text-xs font-medium text-gray-700">
+          {item.customerScore !== undefined ? item.customerScore : '-'}
         </BodyText>
       ),
     },

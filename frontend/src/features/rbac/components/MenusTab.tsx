@@ -4,8 +4,9 @@ import { rbacAPI } from '@/regionAPI/rbac/api';
 import { Alert } from '@/utils/sweetalert';
 import { toast } from 'sonner';
 import * as LucideIcons from 'lucide-react';
-import { Search, Save, X, Edit, Trash2, Box, Shield, ChevronDown, ToggleLeft, ToggleRight, Users } from 'lucide-react';
+import { Search, Save, X, Edit, Trash2, Box, Shield, ToggleLeft, ToggleRight, Users } from 'lucide-react';
 import type { RbacModule } from '@/regionAPI/rbac/types';
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 export default function MenusTab() {
   const { refreshUser } = useAuth();
@@ -101,9 +102,11 @@ export default function MenusTab() {
       setLoading(true);
       if (isEditing && editMenuId) {
         await rbacAPI.updateMenu(editMenuId, newMenu);
+        await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MENU', newMenu.menu_code || String(editMenuId), 'แก้ไขเมนู', []);
         toast.success('อัปเดตเมนูสำเร็จ');
       } else {
         await rbacAPI.createMenu(newMenu);
+        await auditLogger.logAction('CREATE', 'SETUP_RBAC_MENU', newMenu.menu_code || newMenu.menu_name, 'สร้างเมนูใหม่', []);
         toast.success('สร้างเมนูสำเร็จ (ระบบจะเพิ่มสิทธิ์ VIEW ให้อัตโนมัติ)');
       }
       handleCancelEdit();
@@ -124,6 +127,7 @@ export default function MenusTab() {
     try {
       setSavingModule(true);
       await rbacAPI.createModule(newModule);
+      await auditLogger.logAction('CREATE', 'SETUP_RBAC_MODULE', newModule.module_code || newModule.module_name, 'สร้าง Module ใหม่', []);
       toast.success('สร้าง Module สำเร็จ');
       setShowModuleModal(false);
       setNewModule({ module_code: '', module_name: '' });
@@ -161,6 +165,7 @@ export default function MenusTab() {
     try {
       setLoading(true);
       await rbacAPI.deleteMenu(menuId);
+      await auditLogger.logAction('DELETE', 'SETUP_RBAC_MENU', String(menuId), `ลบเมนู: ${menuName}`, []);
       toast.success('ลบเมนูสำเร็จ');
       if (editMenuId === menuId) handleCancelEdit();
       fetchMenus();
@@ -174,6 +179,7 @@ export default function MenusTab() {
   const handleToggleMenu = async (menuId: number, menuName: string, currentActive: boolean) => {
     try {
       await rbacAPI.toggleMenuStatus(menuId);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MENU', String(menuId), `เปลี่ยนสถานะเมนู: ${menuName} เป็น ${currentActive ? 'ปิด' : 'เปิด'}`, []);
       toast.success(`${currentActive ? 'ปิด' : 'เปิด'}เมนู "${menuName}" สำเร็จ`);
       fetchMenus();
     } catch (error) {
@@ -200,6 +206,7 @@ export default function MenusTab() {
         menu_id: assignModal.menu.menu_id,
         role_ids: selectedRoleIds,
       });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MENU', String(assignModal.menu.menu_id), `กำหนด Role ให้เมนู: ${assignModal.menu.menu_name} (จำนวน ${selectedRoleIds.length} Role)`, []);
       toast.success(`กำหนด Role ให้เมนู "${assignModal.menu.menu_name}" สำเร็จ`);
       handleCloseAssign();
       fetchMenus();
@@ -225,7 +232,7 @@ export default function MenusTab() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Form Create/Edit Menu */}
-        <div className="lg:col-span-1 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm flex flex-col h-fit">
+        <div className="lg:col-span-1 rounded-2xl border border-slate-100 bg-white p-6 flex flex-col h-fit">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4 relative z-10">
             <div>
               <h3 className="text-sm font-bold text-slate-800">
@@ -324,7 +331,7 @@ export default function MenusTab() {
                     setPickerCoords({ top: rect.bottom + 8, left: rect.left - 260 });
                     setShowIconPicker(!showIconPicker);
                   }}
-                  className="shrink-0 flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white rounded-xl w-10 h-10 transition-colors shadow-sm"
+                  className="shrink-0 flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white rounded-xl w-10 h-10 transition-colors"
                   title="Search Icon"
                 >
                   <Search className="w-4 h-4" />
@@ -337,7 +344,7 @@ export default function MenusTab() {
 
               {showIconPicker && (
                 <div
-                  className="fixed z-[9999] w-[300px] sm:w-[350px] bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_10px_40px_rgba(0,0,0,0.15)] rounded-xl flex flex-col h-[350px] overflow-hidden animate-in fade-in slide-in-from-top-2"
+                  className="fixed z-[9999] w-[300px] sm:w-[350px] bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl flex flex-col h-[350px] overflow-hidden animate-in fade-in slide-in-from-top-2"
                   style={{ top: pickerCoords.top, left: pickerCoords.left }}
                 >
                   <div className="p-3 border-b border-slate-100 bg-slate-50/80">
@@ -348,7 +355,7 @@ export default function MenusTab() {
                         value={iconSearch}
                         onChange={(e) => setIconSearch(e.target.value)}
                         placeholder="ค้นหาไอคอน (ภาษาอังกฤษ)..."
-                        className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:border-primary-400 focus:outline-none shadow-sm"
+                        className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:border-primary-400 focus:outline-none"
                         autoFocus
                       />
                     </div>
@@ -373,7 +380,7 @@ export default function MenusTab() {
                               }}
                               className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-200 group ${
                                 isSelected
-                                  ? 'bg-primary-500 text-white shadow-md transform scale-110 z-10 relative'
+                                  ? 'bg-primary-500 text-white transform scale-110 z-10 relative'
                                   : 'hover:bg-primary-50 text-slate-600 hover:text-primary-600 border border-transparent hover:border-primary-100'
                               }`}
                               title={iconName}
@@ -409,7 +416,7 @@ export default function MenusTab() {
               <button
                 onClick={handleSaveMenu}
                 disabled={loading}
-                className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-2"
+                className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2"
               >
                 <Save className="w-4 h-4" />
                 {loading ? 'Saving...' : (isEditing ? 'Update Menu' : 'Save Menu')}
@@ -418,7 +425,7 @@ export default function MenusTab() {
                 <button
                   onClick={handleCancelEdit}
                   disabled={loading}
-                  className="px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs transition-colors shadow-sm flex items-center justify-center gap-2"
+                  className="px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <X className="w-4 h-4" />
                   Cancel
@@ -429,7 +436,7 @@ export default function MenusTab() {
         </div>
 
         {/* List Menus */}
-        <div className="lg:col-span-2 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm flex flex-col h-[680px]">
+        <div className="lg:col-span-2 rounded-2xl border border-slate-100 bg-white p-6 flex flex-col h-[680px]">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-800">All Menus</h3>
@@ -458,14 +465,14 @@ export default function MenusTab() {
                   key={m.menu_id}
                   className={`group relative flex justify-between items-center border rounded-2xl p-4 transition-all duration-300 ${
                     isActiveEdit
-                      ? 'border-primary-500 bg-primary-50 shadow-[0_2px_10px_rgba(249,115,22,0.15)]'
+                      ? 'border-primary-500 bg-primary-50'
                       : 'border-slate-100 bg-white hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
                       isActiveEdit
-                        ? 'bg-primary-500 text-white shadow-[0_4px_10px_rgba(249,115,22,0.4)]'
+                        ? 'bg-primary-500 text-white'
                         : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
                     }`}>
                       {FoundIcon ? <FoundIcon strokeWidth={2} className="w-6 h-6" /> : <Box className="w-6 h-6 opacity-50" />}
@@ -475,7 +482,7 @@ export default function MenusTab() {
                         <p className={`text-sm font-bold transition-colors ${isActiveEdit ? 'text-primary-800' : 'text-slate-800 group-hover:text-primary-600'}`}>
                           {m.menu_name}
                         </p>
-                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded-md font-mono text-[9px] uppercase font-bold tracking-widest shadow-sm">
+                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded-md font-mono text-[9px] uppercase font-bold tracking-widest">
                           {m.menu_code}
                         </span>
                         {/* Active badge */}
@@ -560,11 +567,11 @@ export default function MenusTab() {
           />
           {/* Modal */}
           <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center shadow-md">
+                  <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center">
                     <Shield className="w-4 h-4" />
                   </div>
                   <div>
@@ -597,7 +604,7 @@ export default function MenusTab() {
                           onClick={() => toggleRoleSelection(role.role_id)}
                           className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all duration-200 ${
                             isSelected
-                              ? 'bg-primary-50 border-primary-300 shadow-sm'
+                              ? 'bg-primary-50 border-primary-300'
                               : 'bg-slate-50 border-slate-100 hover:border-slate-300'
                           }`}
                         >
@@ -641,7 +648,7 @@ export default function MenusTab() {
                 <button
                   onClick={handleSaveAssign}
                   disabled={savingAssign}
-                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md shadow-primary-200"
+                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-primary-200"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {savingAssign ? 'กำลังบันทึก...' : `บันทึก (${selectedRoleIds.length} Role)`}
@@ -660,10 +667,10 @@ export default function MenusTab() {
             onClick={() => setShowModuleModal(false)}
           />
           <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="pointer-events-auto w-full max-w-sm bg-white rounded-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center shadow-md">
+                  <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center">
                     <Box className="w-4 h-4" />
                   </div>
                   <div>
@@ -709,7 +716,7 @@ export default function MenusTab() {
                 <button
                   onClick={handleSaveModule}
                   disabled={savingModule}
-                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md shadow-primary-200"
+                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-primary-200"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {savingModule ? 'Saving...' : 'บันทึก'}

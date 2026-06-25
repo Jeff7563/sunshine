@@ -1,17 +1,16 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { usePresence } from '@/regionAPI/presence/hook';
+import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbFileCheck, TbInfoCircle, TbLock } from 'react-icons/tb';
+import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   StickyFormHeader, 
   LookupModal, 
-  ScrollToTop, 
   InputField, 
   SelectField, 
   LookupField, 
   DatePicker,
   SegmentedControl,
-  BodyText, 
   SectionTitle,
   StepFormLayout,
   PageTitle,
@@ -21,7 +20,6 @@ import {
 } from '@/components';
 import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
@@ -29,8 +27,7 @@ import type {
   VehicleEditDetailFormData,
   BrandItem,
   ModelItem,
-  ColorItem,
-  EmployeeItem
+  ColorItem
 } from '../types';
 import type { MasterVehicle } from '../../../types';
 import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct';
@@ -69,10 +66,8 @@ const formatMetaDate = (dateStr?: string) => {
 };
 
 const VehicleEditDetailPage = () => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
+  const { vehicles, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useSetupProduct();
-  const { data: employees } = useEmployee();
   const auth = useAuth();
   const account = auth?.account;
   let userName = 'แอดมินระบบ';
@@ -97,42 +92,6 @@ const VehicleEditDetailPage = () => {
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
 
-  const [isTransactionActive, setIsTransactionActive] = useState(false);
-
-  const handleNew = useCallback((isQuickAction = false) => {
-    const startNew = () => {
-      setFormData({
-        ...emptyForm,
-        status: 'N',
-        grade_in: 'A',
-        grade_out: 'B',
-        sale_type: 'C'
-      });
-      setOriginalData(null);
-      setIsTransactionActive(true);
-    };
-
-    if (isTransactionActive) {
-      Alert.confirm('ยกเลิกการแก้ไข?', 'คุณต้องการยกเลิกการแก้ไขนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) {
-          setFormData({
-            ...emptyForm,
-            status: 'N',
-            grade_in: 'A',
-            grade_out: 'B',
-            sale_type: 'C'
-          });
-          setOriginalData(null);
-          setIsTransactionActive(false);
-        }
-      });
-      return;
-    }
-
-    if (isQuickAction === true) { startNew(); return; }
-    startNew();
-  }, [isTransactionActive]);
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(originalData || formData.chassis_no),
     onConfirmLeave: () => {
@@ -145,7 +104,7 @@ const VehicleEditDetailPage = () => {
       });
       setOriginalData(null);
     },
-    backUrl: -1
+    backUrl: '/stock/extras'
   });
 
   const handleSubmit = useCallback(() => {
@@ -265,19 +224,36 @@ const VehicleEditDetailPage = () => {
   }
 
   let receiverDisplay = '';
-  if (formData.receiver_code) {
-    const emp = employees?.find(e => e.employee_code === formData.receiver_code);
-    if (emp) {
-      receiverDisplay = `${formData.receiver_code} - ${emp.first_name} ${emp.last_name}`;
-    } else {
-      receiverDisplay = formData.receiver_code;
-    }
-  }
+  // if (formData.receiver_code) {
+  //   const emp = employees?.find(e => e.employee_code === formData.receiver_code);
+  //   if (emp) {
+  //     receiverDisplay = `${formData.receiver_code} - ${emp.first_name} ${emp.last_name}`;
+  //   } else {
+  //     receiverDisplay = formData.receiver_code;
+  //   }
+  // }
+
+  
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
 
   return (
+
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
           title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
           onBack={handleGoBack}
@@ -285,8 +261,8 @@ const VehicleEditDetailPage = () => {
           recorderName={userName} 
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
-          docLabel="CHASSIS NO."
-          saveLabel="ยืนยันการแก้ไข"
+          docLabel="Document ID"
+          saveLabel="บันทึกข้อมูล"
         />
       }
       steps={[
@@ -510,7 +486,6 @@ const VehicleEditDetailPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
-          isLoading={isVehiclesLoading}
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
           columns={[
             { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
@@ -568,7 +543,7 @@ const VehicleEditDetailPage = () => {
           onClose={() => setModal('type', false)} 
         />
         <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
-        <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+        {/* <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} /> */}
 
         <ContractPreviewModal 
           open={modals.contract} 

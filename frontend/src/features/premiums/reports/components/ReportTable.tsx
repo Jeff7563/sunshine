@@ -101,7 +101,7 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
                                         <span className="text-base font-semibold text-gray-700 leading-tight">{record.details}</span>
                                     ) : (
                                         <div className="flex items-center gap-4">
-                                            <div className="w-11 h-11 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 font-semibold group-hover:bg-primary-600 group-hover:text-white transition-all shadow-sm">
+                                            <div className="w-11 h-11 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 font-semibold group-hover:bg-primary-600 group-hover:text-primary-text transition-all shadow-sm">
                                                 {record.operator.charAt(0)}
                                             </div>
                                             <span className="text-base font-semibold text-gray-700 group-hover:text-primary-700 transition-colors">{record.operator}</span>

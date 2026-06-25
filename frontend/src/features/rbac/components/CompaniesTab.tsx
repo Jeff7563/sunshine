@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Loader2, Plus, Edit2, Trash2, Building2, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ogAPI, OgMainCompany, OgMainCompanyUpsertRequest } from '@/regionAPI/og/api';
@@ -53,7 +53,7 @@ export function CompaniesTab() {
   };
 
   const openEditModal = (company: OgMainCompany) => {
-    setEditingCompanyId(company.company_id);
+    setEditingCompanyId(company.company_os_id);
     setFormData({
       company_name: company.company_name || '',
       phone_number: company.phone_number || '',
@@ -114,14 +114,14 @@ export function CompaniesTab() {
         </div>
         <button
           onClick={openAddModal}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all shadow-sm hover:shadow flex items-center gap-2"
+          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all hover:shadow flex items-center gap-2"
         >
           <Plus className="w-4 h-4" /> Add Company
         </button>
       </div>
 
       <div className="flex-1 overflow-auto p-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase text-[10px]">
               <tr>
@@ -150,8 +150,8 @@ export function CompaniesTab() {
                 </tr>
               ) : (
                 companies.map((c) => (
-                  <tr key={c.company_id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-6 py-4 font-mono font-bold text-slate-400">#{c.company_id}</td>
+                  <tr key={c.company_os_id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-6 py-4 font-mono font-bold text-slate-400">#{c.company_os_id}</td>
                     <td className="px-6 py-4 font-bold text-slate-800">{c.company_name}</td>
                     <td className="px-6 py-4 font-mono text-slate-500">{c.tax_id || '-'}</td>
                     <td className="px-6 py-4">
@@ -170,7 +170,7 @@ export function CompaniesTab() {
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(c.company_id, c.company_name)}
+                          onClick={() => handleDelete(c.company_os_id, c.company_name)}
                           className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Delete Company"
                         >
@@ -188,7 +188,7 @@ export function CompaniesTab() {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white rounded-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <h3 className="text-lg font-black text-slate-800">
                 {editingCompanyId ? 'Edit Company' : 'Add New Company'}
@@ -284,7 +284,7 @@ export function CompaniesTab() {
               <button
                 onClick={handleSubmit}
                 disabled={isSaving}
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2"
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-bold rounded-xl transition-all flex items-center gap-2"
               >
                 {isSaving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

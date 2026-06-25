@@ -18,10 +18,10 @@ export const requestJson = async <T>(
 ): Promise<T> => {
   let res: Response;
   
-  // ตั้งค่า timeout 1500ms (1.5 วินาที) สำหรับทุกการเรียก API
+  // ตั้งค่า timeout 15000ms (15 วินาที) สำหรับทุกการเรียก API
   // หากเป็นเครื่อง local ที่ปิด backend หรือเน็ตเวิร์กช้า/เข้าไม่ถึง จะตัดทันทีและเข้า fallback mock
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 1500);
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
     res = await fetch(`${API_URL}${endpoint}`, {

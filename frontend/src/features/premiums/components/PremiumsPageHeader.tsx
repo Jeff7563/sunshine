@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons';
 import { PageHeader } from '@/components/layout';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePresence } from '@/hooks/usePresence';
+import { usePresence } from '@/regionAPI/presence/hook';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 interface BreadcrumbItem {
   label: string;
@@ -42,5 +42,5 @@ function PresenceSlot() {
 
   if (!users || users.length === 0) return null;
 
-  return <ActiveUserPresence users={users} myId={account?.acc_id || ''} />;
+  return <ActiveUserPresence users={users} myId={String(account?.acc_id || '')} />;
 }

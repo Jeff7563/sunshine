@@ -1,25 +1,23 @@
 import { 
   LookupModal, PageHeader, ScrollToTop,
-  Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle, PageTitle 
+  Button, DatePicker, LookupField, SegmentedControl,
+  BodyText, SectionTitle 
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { 
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
-  TbDownload, TbFolder, TbX, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse, TbCalendarStats
+  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
+  TbDownload, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse
 } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '../../../hooks/usePagination';
-import type { Account } from '@/features/auth/types';
 import type { StockTransferItem } from '../../../tf/stock-transfer/types';
 
 type SortOrder = 'by_branch' | 'by_date' | 'by_brand_product' | 'by_type';
@@ -49,9 +47,6 @@ const ReportTransferWarehousePage = () => {
   const { items } = useStockTransfer();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
-  const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -297,7 +292,7 @@ const ReportTransferWarehousePage = () => {
             {/* Dashboard Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center shrink-0 border border-primary-100">
                   <TbChecklist size={24} />
                 </div>
                 <div>

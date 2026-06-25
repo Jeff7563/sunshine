@@ -1,5 +1,5 @@
 import { Clock, Monitor, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
-import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit';
+import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit/audit_login_history';
 import { useState } from 'react';
 
 interface OverviewTabProps {
@@ -122,14 +122,14 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Time Estimate Graph (Total Users) */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col relative overflow-hidden">
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col relative overflow-hidden">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-sm font-bold text-slate-800">Total Users</h3>
             <User className="w-4 h-4 text-slate-400" />
           </div>
           <div className="mt-auto relative pb-2 pt-6">
             <div className="h-8 w-full bg-slate-100 rounded-full relative overflow-hidden flex">
-              <div className="w-full h-full bg-primary-500 rounded-full flex items-center px-4 justify-center relative z-10 shadow-[0_0_15px_rgba(249,115,22,0.4)]">
+              <div className="w-full h-full bg-primary-500 rounded-full flex items-center px-4 justify-center relative z-10">
                 <span className="text-white text-[10px] font-bold tracking-wider">{users.length} REGISTERED USERS</span>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         </div>
 
         {/* Active Sales (Active Sessions) */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <h3 className="text-sm font-bold text-slate-800">Active Now</h3>
             <button className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
@@ -152,13 +152,13 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
             <div className="flex items-end gap-1.5 h-12">
               <div className="w-2.5 bg-emerald-100 rounded-t-sm h-[40%]"></div>
               <div className="w-2.5 bg-emerald-300 rounded-t-sm h-[70%]"></div>
-              <div className="w-2.5 bg-emerald-500 rounded-t-sm h-[100%] shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
+              <div className="w-2.5 bg-emerald-500 rounded-t-sm h-[100%]"></div>
             </div>
           </div>
         </div>
 
         {/* Product Revenue (Permission Checks) */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <h3 className="text-sm font-bold text-slate-800">Roles Configured</h3>
             <button className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
@@ -185,7 +185,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Analytics History (Dot Chart) */}
-        <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex flex-col">
+        <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl p-6 flex flex-col">
           <div className="flex justify-between items-center mb-8">
             <h3 className="text-sm font-bold text-slate-800">
               Authentication History {selectedUserId && <span className="text-primary-500">(Filtered)</span>}
@@ -240,7 +240,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
               ) : (
                 chartData.map((item, i) => (
                   <div key={i} className="flex flex-col gap-1 items-center relative group cursor-pointer">
-                    <div className="absolute -top-12 bg-slate-800 text-white text-[10px] p-2 rounded-lg shadow-xl w-max z-20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                    <div className="absolute -top-12 bg-slate-800 text-white text-[10px] p-2 rounded-lg w-max z-20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                       <div className="flex items-center gap-1.5 font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary-500"></span> {item.label} {item.year}: {item.count} Logins
                       </div>
@@ -256,7 +256,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
                         className={`w-3.5 sm:w-4.5 h-3.5 sm:h-4.5 rounded-full ${
                           j > item.dots - 3 && i % 2 === 0 
                             ? 'bg-primary-100 border border-primary-200' 
-                            : 'bg-primary-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]'
+                            : 'bg-primary-500'
                         }`}
                       ></div>
                     ))}
@@ -274,11 +274,11 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         </div>
 
         {/* Project History (List) */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex flex-col">
+        <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-sm font-bold text-slate-800">Recent Login History</h3>
             <div className="flex bg-slate-50 p-1 rounded-xl">
-              <button className="px-3 py-1 bg-slate-800 text-white text-[10px] font-bold rounded-lg shadow-sm">All Logs</button>
+              <button className="px-3 py-1 bg-slate-800 text-white text-[10px] font-bold rounded-lg">All Logs</button>
             </div>
           </div>
           
@@ -327,7 +327,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
       </div>
 
       {/* Bottom Table Row */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex flex-col mt-2">
+      <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col mt-2">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-sm font-bold text-slate-800">Recent Roles</h3>
           <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">

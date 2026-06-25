@@ -11,10 +11,12 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCtmAgeRange } from '@/regionAPI/ctm/ctm_age_range/hook';
-import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from '@/regionAPI/ctm/ctm_age_range/types';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useCtmAgeRange } from "@/regionAPI/ctm/ctm_age_range";
+import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from "@/regionAPI/ctm/ctm_age_range/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import { trackChanges, createAuditEntry } from '@/features/parameters/shared/utils/auditLogger';
 
 const defaultFormData: CtmAgeRangeUpsertPayload = {
   code: "",
@@ -26,6 +28,7 @@ const defaultFormData: CtmAgeRangeUpsertPayload = {
 };
 
 const AgeRanges = () => {
+  const { account } = useAuth();
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmAgeRange();
   const [items, setItems] = useState<CtmAgeRangeRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -56,12 +59,17 @@ const AgeRanges = () => {
     {
       header: "รหัสกลุ่มอายุ",
       key: "code",
-      width: "20%",
+      width: "15%",
       render: (item) => (
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700">
           {item.code}
         </span>
       ),
+    },
+    {
+      header: "คำอธิบายกลุ่มอายุ",
+      key: "name",
+      width: "25%",
     },
     {
       header: "อายุตั้งแต่ (ปี)",
@@ -101,6 +109,18 @@ const AgeRanges = () => {
       ),
     },
         {
+      header: "อัพเดตล่าสุด",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_at ? new Date(item.updated_at).toLocaleString('th-TH') : '-',
+    },
+    {
+      header: "ผู้แก้ไข",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_by || '-',
+    },
+    {
       header: "จัดการ",
       align: "center",
       width: "10%",
@@ -129,6 +149,11 @@ const AgeRanges = () => {
     const from = Number(formData.min_age);
     const to = Number(formData.max_age);
     const score = Number(formData.score);
+
+    if (!formData.code.toString().trim() || !formData.name.toString().trim()) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและคำอธิบายกลุ่มอายุ");
+      return false;
+    }
 
     if (
       formData.min_age === undefined ||
@@ -172,12 +197,37 @@ const AgeRanges = () => {
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
+    
+    const payload = {
+      ...formData,
+      company_os_id: account?.company_os_id ?? null,
+    };
 
     try {
       if (editingId !== null) {
-        await updateItem(editingId, formData);
+        await updateItem(editingId, payload);
+        const originalItem = items.find((i) => i.id === editingId);
+        if (originalItem) {
+          const changes = trackChanges(originalItem, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_age', 'max_age']);
+          if (changes.length > 0) {
+            createAuditEntry({
+              action_type: 'UPDATE',
+              module_name: 'SETUP_AGE_RANGE',
+              ref_no: payload.code,
+              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
+              changes,
+            });
+          }
+        }
       } else {
-        await createItem(formData);
+        await createItem(payload);
+        createAuditEntry({
+          action_type: 'CREATE',
+          module_name: 'SETUP_AGE_RANGE',
+          ref_no: payload.code,
+          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
+          changes: trackChanges({}, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_age', 'max_age']),
+        });
       }
 
       await Alert.success(
@@ -264,14 +314,24 @@ const AgeRanges = () => {
         }
         icon={TbCalendarUser}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
           <FormInput
             label="รหัสกลุ่มอายุ"
             placeholder="ระบุรหัสกลุ่มอายุ"
             value={formData.code}
             onChange={(value) =>
-              setFormData({ ...formData, code: String(value), name: String(value) })
+              setFormData({ ...formData, code: String(value) })
+            }
+            required
+          />
+
+          <FormInput
+            label="คำอธิบายกลุ่มอายุ"
+            placeholder="ระบุคำอธิบาย"
+            value={formData.name}
+            onChange={(value) =>
+              setFormData({ ...formData, name: String(value) })
             }
             required
           />
@@ -280,9 +340,9 @@ const AgeRanges = () => {
             label="อายุตั้งแต่ (ปี)"
             placeholder="ระบุอายุเริ่มต้น"
             type="number"
-            value={String(formData.min_age)}
+            value={formData.min_age === 0 ? '' : formData.min_age}
             onChange={(value) =>
-              setFormData({ ...formData, min_age: Number(value) })
+              setFormData({ ...formData, min_age: value === '' ? 0 : Number(value) })
             }
             required
           />
@@ -290,16 +350,16 @@ const AgeRanges = () => {
             label="ถึงอายุ (ปี)"
             placeholder="ระบุอายุสิ้นสุด"
             type="number"
-            value={String(formData.max_age)}
-            onChange={(value) => setFormData({ ...formData, max_age: Number(value) })}
+            value={formData.max_age === 0 ? '' : formData.max_age}
+            onChange={(value) => setFormData({ ...formData, max_age: value === '' ? 0 : Number(value) })}
             required
           />
           <FormInput
             label="คะแนน"
             placeholder="ระบุคะแนน"
             type="number"
-            value={String(formData.score)}
-            onChange={(value) => setFormData({ ...formData, score: Number(value) })}
+            value={formData.score === 0 ? '' : formData.score}
+            onChange={(value) => setFormData({ ...formData, score: value === '' ? 0 : Number(value) })}
             required
           />
           <div className="flex items-center">
@@ -313,7 +373,7 @@ const AgeRanges = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>

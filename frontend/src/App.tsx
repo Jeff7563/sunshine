@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { AuthProvider } from './features/auth';
 import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import AppRoutes from './routes/appRoutes';
-import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor } from './utils';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor, getSafeStorageItem } from './utils';
 
 function App() {
   useEffect(() => {
@@ -19,14 +19,14 @@ function App() {
      * วิธีการนี้สามารถใช้งานบน Production ได้ตามปกติ
      * =========================================================================
      */
-    const savedColor = localStorage.getItem('primaryColor');
-    const savedHoverColor = localStorage.getItem('hoverColor');
-    const savedTextColor = localStorage.getItem('primaryTextColor');
-    const savedFontFamily = localStorage.getItem('fontFamily');
-    const savedFontSize = localStorage.getItem('fontSize');
-    const savedFontWeight = localStorage.getItem('fontWeight');
-    const savedFavicon = localStorage.getItem('faviconUrl');
-    const savedTitle = localStorage.getItem('browserTitle');
+    const savedColor = getSafeStorageItem('primaryColor');
+    const savedHoverColor = getSafeStorageItem('hoverColor');
+    const savedTextColor = getSafeStorageItem('primaryTextColor');
+    const savedFontFamily = getSafeStorageItem('fontFamily');
+    const savedFontSize = getSafeStorageItem('fontSize');
+    const savedFontWeight = getSafeStorageItem('fontWeight');
+    const savedFavicon = getSafeStorageItem('faviconUrl');
+    const savedTitle = getSafeStorageItem('browserTitle');
 
     applyTheme(savedColor, savedHoverColor);
     applyTextColor(savedTextColor);

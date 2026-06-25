@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdGroup } from 'react-icons/md';
-import { TbSearch, TbFilter, TbChevronUp, TbChevronDown, TbRefresh, TbUser } from 'react-icons/tb';
+import { TbSearch, TbFilter, TbChevronUp, TbChevronDown } from 'react-icons/tb';
 import { PageHeader, SectionTitle, Button } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { CustomerGroupSearch } from '../components/CustomerGroupSearch';
@@ -62,7 +62,7 @@ export const CustomerGroupPage: React.FC = () => {
                 { label: 'สอบถามข้อมูล' },
                 { label: 'กลุ่มลูกค้า', active: true }
               ]}
-              className="border-b-0 pb-0"
+              
             />
           </div>
         </div>

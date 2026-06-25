@@ -24,7 +24,7 @@ const ImportSelectionForm = ({
       id: 'index',
       header: '#',
       className: 'text-center w-16',
-      accessor: (item, index) => <span className="text-gray-300 font-bold">{index + 1}</span>,
+      accessor: (_, index) => <span className="text-gray-300 font-bold">{index + 1}</span>,
     },
     {
       id: 'brand_model',
@@ -90,7 +90,7 @@ const ImportSelectionForm = ({
               <FaMagnifyingGlass className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-primary-500 transition-colors" />
             </div>
             <button onClick={onOpenLookup}
-              className="bg-gray-950 text-primary-500 p-4 rounded-[1.25rem] hover:bg-primary-500 hover:text-white transition-all flex-shrink-0 shadow-lg  border border-gray-800">
+              className="bg-gray-950 text-primary-500 p-4 rounded-[1.25rem] hover:bg-primary-500 hover:text-primary-text transition-all flex-shrink-0 shadow-lg  border border-gray-800">
               <FaMagnifyingGlass size={18} />
             </button>
           </div>
@@ -118,7 +118,6 @@ const ImportSelectionForm = ({
               isWhiteHeader={true}
               columns={columns}
               data={selectedTransfer.vehicles}
-              keyExtractor={(item) => item.id.toString()}
               emptyMessage="ไม่มีรายการรถ"
               containerClassName="bg-white border border-gray-100 rounded-[2rem] shadow-sm"
               headerActions={
@@ -138,7 +137,7 @@ const ImportSelectionForm = ({
             <FaXmark className="w-3.5 h-3.5" /> ยกเลิกรายการ
           </button>
           <button onClick={onImport} disabled={!selectedTransfer}
-            className="bg-primary-500 text-white px-12 py-3.5 rounded-[1.25rem] text-[14px] font-bold shadow-xl shadow-primary-200/50 hover:bg-primary-600 transition-all disabled:opacity-20 disabled:grayscale flex items-center gap-3  border border-primary-400">
+            className="bg-primary-500 text-primary-text px-12 py-3.5 rounded-[1.25rem] text-[14px] font-bold shadow-xl shadow-primary-200/50 hover:bg-primary-600 transition-all disabled:opacity-20 disabled:grayscale flex items-center gap-3  border border-primary-400">
             <FaFloppyDisk className="w-4.5 h-4.5" /> บันทึกรับเข้าสต๊อก V4
           </button>
         </div>

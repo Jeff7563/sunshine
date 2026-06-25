@@ -1,4 +1,3 @@
-import React from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbFileInvoice } from 'react-icons/tb';
 import { formatDate } from '@/utils/format';
@@ -90,7 +89,7 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
           </button>
           <button 
             onClick={onConfirm}
-            className="px-8 py-2.5 rounded-xl font-bold text-sm bg-primary-500 hover:bg-primary-600 text-white shadow-md shadow-primary-500/20 transition-all active:scale-95"
+            className="px-8 py-2.5 rounded-xl font-bold text-sm bg-primary-500 hover:bg-primary-600 text-primary-text shadow-md shadow-primary-500/20 transition-all active:scale-95"
           >
             ยืนยันการบันทึก
           </button>

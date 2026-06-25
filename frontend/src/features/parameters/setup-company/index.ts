@@ -3,6 +3,7 @@ export * from './insurance-companies';
 export * from './finance-companies';
 export * from './creditor-profiles';
 export * from './name-prefixes';
+export * from './company-prefix';
 export * from './customer-groups';
 export * from './customer-grades';
 export * from './vendor-companies';

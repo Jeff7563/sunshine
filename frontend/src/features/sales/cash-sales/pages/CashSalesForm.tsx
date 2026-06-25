@@ -1,5 +1,4 @@
-import React from 'react';
-import { TbClipboardCheck, TbMapPin, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck, TbPlus, TbX } from 'react-icons/tb';
+import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck, TbPlus, TbX } from 'react-icons/tb';
 import { StickyFormHeader, StepFormLayout } from '@/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
@@ -14,7 +13,7 @@ import { LookupModal } from '@/components/forms';
 
 import { useCashSalesForm } from '../hooks/useCashSalesForm';
 
-export default function CashSalesForm({ setViewMode }: { setViewMode?: (mode: string) => void }) {
+export default function CashSalesForm({}: { setViewMode?: (mode: string) => void }) {
   const formStateFull = useCashSalesForm();
   const { 
     isTransactionActive, editingId, formData, handleNew, handleSave, 

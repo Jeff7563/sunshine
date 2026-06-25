@@ -32,7 +32,7 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
     return (
         <div className="p-0 relative">
             <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                     <TbClipboardList size={32} />
                 </div>
                 <div>
@@ -109,7 +109,7 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
                         id="discountItemBaht"
                         checked={form.discountItemBaht}
                         onChange={e => patch({ discountItemBaht: e.target.checked })}
-                        className="w-4 h-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500" 
+                        className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500" 
                     />
                     <label htmlFor="discountItemBaht" className="text-sm font-bold text-slate-600 cursor-pointer">ส่วนลด Items เป็นบาท</label>
                 </div>
@@ -117,7 +117,7 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
 
             <div className="mt-10 pt-8 border-t border-slate-100 space-y-4 relative z-10">
                 <div className="flex items-center gap-2">
-                    <TbInfoCircle className="text-orange-500" size={18} />
+                    <TbInfoCircle className="text-primary-500" size={18} />
                     <BodyText className="text-sm font-bold text-slate-700">ข้อมูลเพิ่มเติมระบบ</BodyText>
                 </div>
                 <BodyText className="text-xs text-slate-400 leading-relaxed italic">

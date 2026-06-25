@@ -9,7 +9,6 @@ import {
   TbMapPin, 
   TbCurrencyBaht, 
   TbHistory, 
-  TbTableExport, 
   TbChartBar,
   TbSearch,
   TbClipboardText,
@@ -214,7 +213,6 @@ const StockReportHubPage = () => {
 
   const featuredReportsCount = allReports.filter(r => r.featured).length;
   const totalReportsCount = allReports.length;
-  const excelReportsCount = allReports.filter(r => r.isExcel).length;
 
   const handleResetFilters = () => {
     setActiveTab('all');
@@ -256,7 +254,7 @@ const StockReportHubPage = () => {
         <div className="flex items-center gap-1.5 font-semibold text-slate-800">
           {report.title}
           {/* {report.featured && (
-            <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-orange-500 text-white font-extrabold uppercase leading-none">HOT</span>
+            <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-primary-500 text-primary-text font-extrabold uppercase leading-none">HOT</span>
           )} */}
         </div>
       )
@@ -312,7 +310,7 @@ const StockReportHubPage = () => {
             onClick={() => { setShowOnlyFeatured(!showOnlyFeatured); setShowOnlyExcel(false); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               showOnlyFeatured 
-                ? 'bg-orange-50 border-orange-200 text-orange-600 shadow-sm' 
+                ? 'bg-primary-50 border-primary-200 text-primary-600 shadow-sm' 
                 : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
             }`}
           >

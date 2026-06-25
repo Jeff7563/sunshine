@@ -50,7 +50,6 @@ export const MovedSystemDataSearch: React.FC = () => {
               setIsCustomerModalOpen(false);
             }}
             onClose={() => setIsCustomerModalOpen(false)}
-            displayKey="id"
           />
         </div>
         <div className="hidden md:block"></div>

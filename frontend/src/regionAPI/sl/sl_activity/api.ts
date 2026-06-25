@@ -5,7 +5,7 @@ import type { SlActivityRecord, SlActivityUpsertPayload } from './types';
 export const slActivityAPI = {
   list: async (): Promise<SlActivityRecord[]> => {
     const res = await requestJson<SlApiResponse<SlActivityRecord[]> | SlActivityRecord[]>(
-      '/sl_activity',
+      '/api/sl/sl_activity',
       { method: 'GET' },
       'Failed to fetch activities'
     );
@@ -14,7 +14,7 @@ export const slActivityAPI = {
 
   create: async (payload: SlActivityUpsertPayload): Promise<SlActivityRecord> => {
     const res = await requestJson<SlApiResponse<SlActivityRecord> | SlActivityRecord>(
-      '/sl_activity',
+      '/api/sl/sl_activity',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create activity'
     );
@@ -25,7 +25,7 @@ export const slActivityAPI = {
 
   update: async (id: number, payload: SlActivityUpsertPayload): Promise<SlActivityRecord> => {
     const res = await requestJson<SlApiResponse<SlActivityRecord> | SlActivityRecord>(
-      `/sl_activity/${id}`,
+      `/api/sl/sl_activity/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update activity'
     );

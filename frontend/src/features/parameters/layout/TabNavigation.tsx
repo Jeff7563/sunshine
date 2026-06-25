@@ -67,6 +67,10 @@ const parametersMenuItems: SubNavbarItem[] = [
     icon: TbBuildingFactory2,
     children: [
       {
+        path: "/parameters/setup-company/company-prefix",
+        label: "คำนำหน้าบริษัท",
+      },
+      {
         path: "/parameters/setup-company/setup-company-profile",
         label: "ข้อมูลบริษัท",
       },
@@ -90,6 +94,7 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-company/name-prefixes",
         label: "คำนำหน้าชื่อ",
       },
+      
       {
         path: "/parameters/setup-company/customer-groups",
         label: "กลุ่มลูกค้า",
@@ -255,7 +260,12 @@ const parametersMenuItems: SubNavbarItem[] = [
     label: "Setup ของแถม",
     icon: TbGift,
     children: [
+      
+      {path: "/parameters/setup-gift/freebie-type", label: "ประเภทของแถม"},
+      {path: "/parameters/setup-gift/freebie-group", label: "กลุ่มของแถม"},
+      {path: "/parameters/setup-gift/part-group", label: "กลุ่มอะไหล่"},
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
+      {path: "/parameters/setup-gift/accessory-type", label: "ประเภทของตกแต่ง/อุปกรณ์"},
       {
         path: "/parameters/setup-gift/product-master-list",
         label: "แฟ้มสินค้าหลัก",

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Button } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { InputField } from '@/components/forms';
@@ -6,7 +5,7 @@ import { UnitInput } from '../../../../components/SalesUI';
 import { DashboardMainTable } from '@/components/data-display';
 import { TbGift } from 'react-icons/tb';
 
-export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
+export const AccessoriesTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
   
   // Ensure accessories array exists
@@ -33,26 +32,26 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
     }));
   };
 
-  const columns: DataGridColumn<any>[] = [
+  const columns: any[] = [
     { 
       key: 'seq', 
       header: 'ลำดับ', 
       width: '60px', 
       align: 'center',
-      render: (_, index) => <span className="font-medium text-gray-500">{index + 1}</span> 
+      render: (_: any, index: number) => <span className="font-medium text-gray-500">{index + 1}</span> 
     },
     { 
       key: 'code', 
       header: 'รหัสสินค้า', 
       width: '150px',
-      render: (acc) => (
+      render: (acc: any) => (
         <InputField hideLabel value={acc.code} onChange={(e) => updateAccessory(acc.id, 'code', e.target.value)} placeholder="รหัส" className="!h-[36px]" />
       )
     },
     { 
       key: 'name', 
       header: 'ชื่อสินค้า / รายละเอียด',
-      render: (acc) => (
+      render: (acc: any) => (
         <InputField hideLabel value={acc.name} onChange={(e) => updateAccessory(acc.id, 'name', e.target.value)} placeholder="รายละเอียดของแถม" className="!h-[36px]" />
       )
     },
@@ -60,7 +59,7 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       key: 'qty', 
       header: 'จำนวน', 
       width: '120px',
-      render: (acc) => (
+      render: (acc: any) => (
         <UnitInput type="text" value={acc.qty} onChange={(e) => updateAccessory(acc.id, 'qty', e.target.value)} unit="ชิ้น" className="!h-[36px]" />
       )
     },
@@ -68,7 +67,7 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       key: 'price', 
       header: 'ราคาต่อหน่วย', 
       width: '140px',
-      render: (acc) => (
+      render: (acc: any) => (
         <UnitInput type="text" value={acc.price} onChange={(e) => updateAccessory(acc.id, 'price', e.target.value)} unit="บาท" className="!h-[36px]" />
       )
     },
@@ -76,7 +75,7 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       key: 'total', 
       header: 'ราคารวม', 
       width: '140px',
-      render: (acc) => (
+      render: (acc: any) => (
         <UnitInput type="text" className="!bg-gray-50 font-bold text-gray-600 !h-[36px]" value={acc.total} readOnly unit="บาท" />
       )
     },
@@ -93,7 +92,7 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
           <FaTrash />
         </button>
       )
-    }]) as DataGridColumn<any>[]
+    }]) as any[]
   ];
 
   return (

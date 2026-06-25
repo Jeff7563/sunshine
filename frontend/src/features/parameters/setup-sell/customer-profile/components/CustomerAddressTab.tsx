@@ -887,7 +887,7 @@ const CustomerAddressTab = ({
                         type="button"
                         onClick={handleMapSearch}
                         disabled={!mapFilterProvince || isSearching}
-                        className="flex items-center gap-1.5 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600 disabled:opacity-40"
+                        className="flex items-center gap-1.5 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-600 disabled:opacity-40"
                       >
                         <TbSearch size={15} />
                         {isSearching ? "..." : "ค้นหา"}
@@ -925,6 +925,8 @@ const CustomerAddressTab = ({
                     onClick={onNext}
                     className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-primary-600 active:scale-95"
                     title="ไปยังขั้นตอนถัดไป"
+                    className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-primary-text transition-all hover:bg-primary-600 active:scale-95"
+                    title="ไปยังข้อมูลทั่วไป (CRM)"
                   >
                     <span>ถัดไป</span>
                     <TbChevronRight size={18} />

@@ -1,4 +1,4 @@
-// RegionAPI: Type definitions for System Users
+﻿// RegionAPI: Type definitions for System Users
 // File: ac/users/types.ts
 
 export interface SystemUser {
@@ -15,7 +15,7 @@ export interface SystemUser {
   role_codes?: string | null;
   role_names?: string | null;
   role_ids?: number[] | null;
-  company_ids?: number[] | null;
+  company_os_ids?: number[] | null;
   company_name?: string | null;
 }
 
@@ -30,7 +30,7 @@ export interface UpdateUserRolesRequest {
 
 export interface AssignUserCompaniesRequest {
   user_id: number;
-  company_ids: number[];
+  company_os_ids: number[];
 }
 
 export interface AssignUserBranchesRequest {

@@ -1,10 +1,11 @@
+import { thaiIdCardApi } from '@/features/sales/customer/services/thaiIdCardApi';
 
-import React from 'react';
 import { InputField, LookupField } from '@/components/forms';
 import { FormCard, FormSection, FormField as Field } from '@/components/forms/FormLayout';
 import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
+import { Alert } from '@/utils/sweetalert';
 
 export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
@@ -18,8 +19,8 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
         icon={TbIdBadge}
         headerActions={
           <Button variant="primary" size="sm" icon={TbIdBadge} onClick={async () => {
-            const { Alert } = await import('@/utils/sweetalert');
-            const thaiIdCardApi = (await import('@/features/sales/customer/services/thaiIdCardApi')).default;
+            
+            
             
             Alert.loading("กำลังอ่านบัตรประชาชนผู้ค้ำ", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
             try {

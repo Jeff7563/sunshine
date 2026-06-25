@@ -411,7 +411,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                                     value={localItem.warehouse}
                                     readOnly
                                 />
-                                <button type="button" onClick={onLookupWarehouse} aria-label="เลือกคลังสินค้า" className="px-5 bg-primary-600 text-white rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
+                                <button type="button" onClick={onLookupWarehouse} aria-label="เลือกคลังสินค้า" className="px-5 bg-primary-600 text-primary-text rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
                                     <TbBuildingWarehouse size={20} aria-hidden />
                                 </button>
                             </div>
@@ -420,7 +420,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
 
                     <div className="pt-6 border-t border-slate-100 flex justify-end gap-4">
                         <button type="button" onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-primary-600 text-white rounded-3xl text-sm font-bold hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95">บันทึกรายการ</button>
+                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-primary-600 text-primary-text rounded-3xl text-sm font-bold hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95">บันทึกรายการ</button>
                     </div>
                 </div>
             </div>

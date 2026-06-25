@@ -136,7 +136,7 @@ export default function PendingReviewPage() {
   );
 
   const handleSelect = (item: ProductSalesRequest) =>
-    navigate("/sales/checker-site-visit/risk-assessment", {
+    navigate("/sales/installment/credit-approval", {
       state: { request: item },
     });
 
@@ -188,12 +188,22 @@ export default function PendingReviewPage() {
       ),
     },
     {
-      header: "ประเภท",
-      key: "productType",
+      header: "ประเภทการขาย",
+      key: "saleType",
       width: "12%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">
-          {item.productType}
+          {item.saleType}
+        </BodyText>
+      ),
+    },
+    {
+      header: "บริษัทไฟแนนซ์",
+      key: "financeCompany",
+      width: "12%",
+      render: (item: ProductSalesRequest) => (
+        <BodyText as="span" className="text-xs text-gray-600 leading-snug">
+          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์" ? (item.financeCompany || "-") : "-"}
         </BodyText>
       ),
     },
@@ -208,6 +218,17 @@ export default function PendingReviewPage() {
           className="text-xs font-medium text-emerald-600 tabular-nums"
         >
           ฿{item.DownPayment.toLocaleString()}
+        </BodyText>
+      ),
+    },
+    {
+      header: "คะแนนลูกค้า",
+      key: "customerScore",
+      align: "center" as const,
+      width: "10%",
+      render: (item: ProductSalesRequest) => (
+        <BodyText as="span" className="text-xs font-medium text-gray-700">
+          {item.customerScore !== undefined ? item.customerScore : "-"}
         </BodyText>
       ),
     },

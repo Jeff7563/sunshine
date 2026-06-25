@@ -1,10 +1,9 @@
 import { SectionTitle } from '@/components';
-import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
 import { UnitInput } from '../../../../components/SalesUI';
 
-export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (

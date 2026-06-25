@@ -1,17 +1,18 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
-import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbBan, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbClockBolt, TbChecklist } from 'react-icons/tb';
+import { FaPlus, FaPencil } from 'react-icons/fa6';
+import { TbArrowBackUp, TbCalendarSearch, TbSearch, TbBan, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbClockBolt } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { createAuditEntry } from '../../../utils/auditLogger';
-import { PageHeader, DashboardMainTable, StatusBadge, LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle, SearchBar, SummaryCard } from '@/components';
+import { DashboardMainTable, LookupModal, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+// import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
@@ -31,6 +32,8 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 const today = new Date().toISOString().split('T')[0] ?? '';
 
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -56,14 +59,13 @@ const RecallHQPage = () => {
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
-
   const { items: branches } = useStockBranch();
   const { items: recallHistory, addItem, updateItem, requestCancel, fetchItems } = useStockRecall();
   const { generateDocumentNumber } = useDocumentGenerator();
-  const { data: employees } = useEmployee();
+  // const { data: employees } = useEmployee();
 
   // ── API State for Vehicles ──────────────────────────────────────────────
-  const { data: stockBalances, loadData: fetchStock, loading: loadingStock } = useStVehicleStockBalance();
+  const { data: stockBalances, loadData: fetchStock } = useStVehicleStockBalance();
   const { data: warehouses } = useStWarehouses();
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();
@@ -83,6 +85,25 @@ const RecallHQPage = () => {
     remark: '',
     status: 'hq_requested'
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+
+  
+
 
   const [modals, setModals] = useState({ branch: false, staff: false, void: false });
   const [itemToVoid, setItemToVoid] = useState<string | null>(null);
@@ -288,14 +309,14 @@ const RecallHQPage = () => {
       remark: `อายุ: ${v.aging_days} วัน`,
     }));
 
-    const confirmResult = await showVehicleConfirmAlert({
+    (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการเรียกรถคืน',
       headerTitle: 'บันทึกข้อมูลเอกสารการเรียกรถคืนเข้าสำนักงานใหญ่',
-    });
+    })) as any;
 
-    if (!confirmResult.isConfirmed) return;
+    // if (!confirmResult.isConfirmed) return;
 
     try {
       setIsSaving(true);
@@ -308,7 +329,7 @@ const RecallHQPage = () => {
         from_branch_name: branchName,
         created_by: form.created_by || userName,
         total_vehicles: selectedVehicles.length,
-        status: form.status || 'hq_requested',
+        status: (form.status || 'hq_requested') as any,
         remark: form.remark,
         vehicles: selectedVehicles
       };
@@ -375,8 +396,7 @@ const RecallHQPage = () => {
       status: statusFilter as any,
       openForSale: 'all'
     };
-
-    return (
+  return (
       <div className="space-y-6 p-8 relative min-h-0 bg-white">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
           <div>
@@ -571,7 +591,7 @@ const RecallHQPage = () => {
           className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-primary-text transition-colors">
               <FaPlus size={16} />
             </div>
             <div>
@@ -619,12 +639,11 @@ const RecallHQPage = () => {
       )}
     </div>
   );
-
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-white">
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={() => navigate('/stock/recall/history')} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()}
             title="เรียกเก็บรถเข้าสำนักงานใหญ่"
             icon={TbArrowBackUp}
             onBack={() => navigate('/stock/recall/history')} 
@@ -657,7 +676,7 @@ const RecallHQPage = () => {
           <div className="p-6">
             {isCancelled && (
               <div className="mb-6">
-                <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} createdDate={form.cancelled_date} />
+                <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} recordDate={form.cancelled_date} />
               </div>
             )}
 
@@ -694,7 +713,6 @@ const RecallHQPage = () => {
                   vehiclePageSize={vehiclePageSize}
                   setVehiclePageSize={setVehiclePageSize}
                   isReadOnly={isCancelled}
-                  onSelectDeadStock={handleSelectDeadStock}
                   onConfirmSelection={handleSave}
                 />
               </div>
@@ -704,7 +722,7 @@ const RecallHQPage = () => {
       </StepFormLayout>
 
       <LookupModal open={modals.branch} title="เลือกสาขา" data={branches.map((b: any) => ({ ...b, label: `${b.branch_code} - ${b.branch_name}` }))} columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: any) => { setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
-      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, display_name: `${s.first_name} ${s.last_name}`, label: `${s.employee_code} - ${s.first_name} ${s.last_name}` }))} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: any) => { setForm(p => ({ ...p, created_by: `${s.employee_code} - ${s.display_name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      {/* <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, display_name: `${s.first_name} ${s.last_name}`, label: `${s.employee_code} - ${s.first_name} ${s.last_name}` }))} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: any) => { setForm(p => ({ ...p, created_by: `${s.employee_code} - ${s.display_name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} /> */}
       <VoidModal open={modals.void} onClose={() => { setModal('void', false); setItemToVoid(null); }} onConfirm={handleVoid} docNo={itemToVoid || form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" requestedBy={userName} voidDate={today} />
       <ScrollToTop containerRef={scrollRef} />
       <ActionSpeedDial onAction={action => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />

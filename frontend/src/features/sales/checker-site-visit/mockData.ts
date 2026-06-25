@@ -15,10 +15,11 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     lat: 13.8411,
     lng: 100.5698,
     phone: '081-234-5678',
-    productType: 'ขายผ่อน',
+    saleType: 'ขายผ่อน',
     DownPayment: 85000,
     branch: 'สาขากรุงเทพ (BKK001)',
     status: 'pending_review',
+    customerScore: 85,
   },
   {
     id: 2,
@@ -30,10 +31,11 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     lat: 18.7964,
     lng: 98.9642,
     phone: '089-876-5432',
-    productType: 'ขายผ่อน',
+    saleType: 'ขายผ่อน',
     DownPayment: 120000,
     branch: 'สาขาเชียงใหม่ (CNX001)',
     status: 'pending_review',
+    customerScore: 92,
   },
   {
     id: 3,
@@ -45,10 +47,12 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     lat: 7.9921,
     lng: 98.3282,
     phone: '076-300-400',
-    productType: 'ขายสินเชื่อ',
+    saleType: 'ขายสินเชื่อ',
+    financeCompany: 'กรุงศรี ออโต้',
     DownPayment: 65000,
     branch: 'สาขาภูเก็ต (HKT001)',
     status: 'pending_review',
+    customerScore: 78,
   },
   {
     id: 4,
@@ -60,10 +64,11 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     lat: 16.4419,
     lng: 102.8359,
     phone: '043-222-333',
-    productType: 'ขายผ่อน',
+    saleType: 'ขายผ่อน',
     DownPayment: 95000,
     branch: 'สาขาขอนแก่น (KKN001)',
     status: 'pending_review',
+    customerScore: 88,
   },
 ];
 
@@ -75,10 +80,15 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     customerName: 'นางสาวพิมพ์ใจ รักดี',
     shopName: 'พิมพ์ใจ มอเตอร์เซ็นเตอร์',
     address: '12/4 ซ.ลาดพร้าว 71 แขวงลาดพร้าว เขตลาดพร้าว กรุงเทพมหานคร 10230',
+    buyerAddresses: [
+      '12/4 ซ.ลาดพร้าว 71 แขวงลาดพร้าว เขตลาดพร้าว กรุงเทพมหานคร 10230 (ที่อยู่ตามทะเบียนบ้าน)',
+      '55/1 ถ.รัชดาภิเษก แขวงจันทรเกษม เขตจตุจักร กรุงเทพมหานคร 10900 (ที่อยู่ปัจจุบัน)',
+      'ร้านพิมพ์ใจ มอเตอร์เซ็นเตอร์ ซ.ลาดพร้าว 71 กรุงเทพมหานคร 10230 (ที่ทำงาน)'
+    ],
     lat: 13.8018,
     lng: 100.5783,
     phone: '082-111-2222',
-    productType: 'ขายผ่อน',
+    saleType: 'ขายผ่อน',
     DownPayment: 78000,
     branch: 'สาขากรุงเทพ (BKK001)',
     status: 'pending_visit',
@@ -86,6 +96,19 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     assignedTo: 'EMP001',
     assignedToName: 'สมศักดิ์ ดีงาม (Branch Staff)',
     assignedDate: '2026-06-09',
+    customerScore: 82,
+    guarantor: {
+      name: 'นายสมเกียรติ รักดี',
+      relationship: 'บิดา',
+      phone: '081-999-8888',
+      address: '12/4 ซ.ลาดพร้าว 71 แขวงลาดพร้าว เขตลาดพร้าว กรุงเทพมหานคร 10230',
+      guarantorAddresses: [
+        '12/4 ซ.ลาดพร้าว 71 แขวงลาดพร้าว เขตลาดพร้าว กรุงเทพมหานคร 10230 (ที่อยู่ตามทะเบียนบ้าน)',
+        '333 ถ.พหลโยธิน แขวงสามเสนใน เขตพญาไท กรุงเทพมหานคร 10400 (ที่ทำงาน)'
+      ],
+      idCardNo: '1-1002-00345-67-8',
+      visitStatus: 'Pending',
+    },
   },
   {
     id: 6,
@@ -94,10 +117,14 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     customerName: 'นายณรงค์ ห้าวหาญ',
     shopName: 'ณรงค์ สปีด',
     address: '55 ถ.บรมราชชนนี แขวงอรุณอมรินทร์ เขตบางกอกน้อย กรุงเทพมหานคร 10700',
+    buyerAddresses: [
+      '55 ถ.บรมราชชนนี แขวงอรุณอมรินทร์ เขตบางกอกน้อย กรุงเทพมหานคร 10700 (ที่อยู่ปัจจุบัน)',
+      '101 ซ.จรัญสนิทวงศ์ 45 แขวงอรุณอมรินทร์ เขตบางกอกน้อย กรุงเทพมหานคร 10700 (ที่ทำงาน)'
+    ],
     lat: 13.7688,
     lng: 100.4869,
     phone: '085-333-4444',
-    productType: 'ขายผ่อน',
+    saleType: 'ขายผ่อน',
     DownPayment: 145000,
     branch: 'สาขากรุงเทพ (BKK001)',
     status: 'pending_visit',
@@ -105,6 +132,19 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     assignedTo: 'EMP001',
     assignedToName: 'สมศักดิ์ ดีงาม (Branch Staff)',
     assignedDate: '2026-06-10',
+    customerScore: 65,
+    guarantor: {
+      name: 'นายเดชา ห้าวหาญ',
+      relationship: 'พี่ชาย',
+      phone: '089-777-6666',
+      address: '55 ถ.บรมราชชนนี แขวงอรุณอมรินทร์ เขตบางกอกน้อย กรุงเทพมหานคร 10700',
+      guarantorAddresses: [
+        '55 ถ.บรมราชชนนี แขวงอรุณอมรินทร์ เขตบางกอกน้อย กรุงเทพมหานคร 10700 (ที่อยู่ทะเบียนบ้าน)',
+        '404 ถ.ปิ่นเกล้า ต.บางบำหรุ อ.บางพลัด กรุงเทพมหานคร 10700 (ที่อยู่ปัจจุบัน)'
+      ],
+      idCardNo: '3-1005-00123-45-6',
+      visitStatus: 'Pending',
+    },
   },
   {
     id: 7,
@@ -116,7 +156,8 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     lat: 13.7711,
     lng: 100.5607,
     phone: '083-555-6666',
-    productType: 'ขายสินเชื่อ',
+    saleType: 'ขายสินเชื่อ',
+    financeCompany: 'เกียรตินาคิน ภัทร',
     DownPayment: 58000,
     branch: 'สาขากรุงเทพ (BKK001)',
     status: 'visit_approved',
@@ -124,6 +165,7 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     assignedTo: 'EMP001',
     assignedToName: 'สมศักดิ์ ดีงาม (Branch Staff)',
     assignedDate: '2026-06-08',
+    customerScore: 95,
   },
 ];
 

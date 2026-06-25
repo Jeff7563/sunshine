@@ -1,18 +1,17 @@
-import { useState, useRef } from 'react';
+import { usePresence } from '@/regionAPI/presence/hook';
+import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { TbReplace, TbCar, TbFileText, TbNotes, TbArrowDown, TbInfoCircle, TbLock } from 'react-icons/tb';
+import { TbReplace, TbCar, TbArrowDown, TbInfoCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   StickyFormHeader, 
   LookupModal, 
-  ScrollToTop, 
   InputField, 
   LookupField, 
   BodyText, 
   SectionTitle,
   StepFormLayout,
   PageTitle,
-  DashboardGridLayout,
   DashboardGridColumn,
   FormField
 } from '@/components';
@@ -23,20 +22,12 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { VehicleEditChassisFormData } from '../types';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 
-const emptyForm: VehicleEditChassisFormData = {
-   chassis_no_old: '', chassis_no_new: '',
-   sale_type: '', contract_no: '',
-   customer_code: '', tax_invoice_no: '',
-   audit_remark: ''
-};
-
 const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
 };
 
 const VehicleEditChassisPage = () => {
-   const scrollRef = useRef<HTMLDivElement>(null);
-   const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
+   const { vehicles, upsertVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ 
       chassis_no_old: 'MROAB44D20054321', 
       chassis_no_new: 'MROAB44D20054399', 
@@ -105,7 +96,7 @@ const VehicleEditChassisPage = () => {
          });
          setSelectedVehicle(null);
       },
-      backUrl: -1
+      backUrl: '/stock/extras'
    });
 
    const handleSubmit = () => {
@@ -190,11 +181,28 @@ const VehicleEditChassisPage = () => {
 
    const isDuplicateVin = vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old);
 
-   return (
+   
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+  return (
+
       <>
       <StepFormLayout
          header={
-            <StickyFormHeader
+            <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
                title="แก้ไขหมายเลขตัวถัง"
                icon={TbReplace}
                onBack={handleGoBack}
@@ -202,8 +210,8 @@ const VehicleEditChassisPage = () => {
                recorderName={userName}
                recordDate="11 พ.ค. 2569 07:00"
                docNo={formData.chassis_no_old || '--'}
-               docLabel="OLD CHASSIS"
-               saveLabel="ยืนยันการแก้ไข"
+               docLabel="Document ID"
+               saveLabel="บันทึกข้อมูล"
             />
          }
          steps={[
@@ -408,7 +416,6 @@ const VehicleEditChassisPage = () => {
             <LookupModal
                open={modals.chassis}
                title="ค้นหาเลขตัวถังที่ต้องการแก้ไข"
-               isLoading={isVehiclesLoading}
                data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, contract_no: v.contract_no || '-' }))}
                columns={[
                   { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },

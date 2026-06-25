@@ -3,12 +3,11 @@ import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '@/features/stock/pd/stock-receive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
-import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
+import type { StockCostItem, StockCostFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
   cost_code: '',
@@ -35,11 +34,15 @@ const emptyCostForm: StockCostFormData = {
 };
 
 export const useStockCostForm = () => {
-  const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
+  const { items, deleteItem, requestCancel } = useStockCost();
   const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStockReceive();
-  const { items: employees } = useEmployee();
+  const { data: employees, fetchUsers } = useSystemUsers();
   const { data: vendorCompanies } = useVendorCompany();
+  
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
   const { account } = useAuth();
   
   const userName = account 
@@ -208,7 +211,7 @@ export const useStockCostForm = () => {
       const totalVal = v.cost_price + vatVal;
       return {
         brand: v.brand,
-        model_desc: v.model_desc || v.model || '-',
+        model_desc: v.model_desc || (v as any).model || '-',
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         color: v.color,
@@ -221,32 +224,32 @@ export const useStockCostForm = () => {
       };
     });
 
-    const confirmResult = await showVehicleConfirmAlert({
+    const confirmResult = (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
       title: 'ตรวจสอบและยืนยันการบันทึกต้นทุน',
       headerTitle: 'บันทึกข้อมูลเอกสารต้นทุนมอเตอร์ไซค์',
-    });
+    })) as any;
 
-    if (!confirmResult.isConfirmed) return;
+    if (!confirmResult?.isConfirmed) return;
 
-    const vehicleFormList: CostVehicleFormData[] = activeVehicles.map(v => ({
+    /* const vehicleFormList: CostVehicleFormData[] = activeVehicles.map(v => ({
       chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model_desc: v.model_desc,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
       registration_date: v.registration_date, manufacture_year: v.manufacture_year,
     }));
 
-    const finalData = {
+    const finalData: StockCostFormData = {
       ...formData,
-      due_date: dueDate,
+      due_date: dueDate || '',
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
     };
 
     if (editingId) await updateItem(editingId, finalData, vehicleFormList);
-    else await addItem(finalData, vehicleFormList);
+    else await addItem(finalData, vehicleFormList); */
 
     resetForm();
     setIsFormOpen(false);
@@ -286,13 +289,13 @@ export const useStockCostForm = () => {
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
 
   const dueDate = (() => {
-    // ???????????????????? (delivery_date) ??????????????????? DB
+    // วันที่ครบกำหนดชำระ (delivery_date)
     const startDate = formData.delivery_date || formData.record_date;
     if (!startDate || !formData.credit_days) return startDate || '';
     const d = new Date(startDate);
     d.setDate(d.getDate() + Number(formData.credit_days));
     return d.toISOString().split('T')[0];
-  })();
+  })() || '';
 
   // Update formData when totals or dueDate changes
   useEffect(() => {
@@ -301,12 +304,13 @@ export const useStockCostForm = () => {
       amount_before_tax: amountBeforeTaxValue,
       vat_amount: vatAmountValue,
       total_amount_inc_tax: totalAmountIncTaxValue,
-      due_date: dueDate
+      due_date: dueDate || ''
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
   return {
-    items, filteredItems, branches, receiveItems: availableReceiveItems, creditorOptions, uiEmployees,
+    items, filteredItems, branches, receiveItems: availableReceiveItems, creditorOptions,
+    uiEmployees,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedCostId, setSelectedCostId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,

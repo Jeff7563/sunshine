@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdCancelPresentation } from 'react-icons/md';
-import { TbSearch, TbFilter, TbChevronUp, TbChevronDown, TbRefresh, TbUser } from 'react-icons/tb';
+import { TbSearch, TbFilter, TbChevronUp, TbChevronDown } from 'react-icons/tb';
 import { PageHeader, SectionTitle, Button } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { CanceledContractSearch } from '../components/CanceledContractSearch';
@@ -62,7 +62,7 @@ export const CanceledContractPage: React.FC = () => {
                 { label: 'สอบถามข้อมูล' },
                 { label: 'สัญญาที่ถูกยกเลิก', active: true }
               ]}
-              className="border-b-0 pb-0"
+              
             />
           </div>
         </div>

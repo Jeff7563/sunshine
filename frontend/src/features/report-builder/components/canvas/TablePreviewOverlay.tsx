@@ -1,5 +1,5 @@
 import { Rect, Line, Text } from 'react-konva';
-import type { ReportPageSettings } from '../../types/schema';
+import type {} from '../../types/schema';
 
 interface TablePreviewOverlayProps {
   rows: number;
@@ -11,8 +11,8 @@ interface TablePreviewOverlayProps {
   visible: boolean;
 }
 
-const DEFAULT_TABLE_WIDTH = 420;
-const DEFAULT_TABLE_HEIGHT = 180;
+
+
 const DEFAULT_ROW_HEIGHT = 24;
 const DEFAULT_COLUMN_WIDTH = 80;
 

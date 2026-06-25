@@ -17,6 +17,7 @@ import type {
 } from "@/regionAPI/ctm/ctm_card_citizen_type/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 const defaultFormData: IdentificationCardFormData = {
   citizen_type_code: "",
@@ -94,10 +95,16 @@ const IdentificationCardsPage = () => {
     try {
       if (editingId !== null) {
         await updateItem(editingId, formData);
-        // data will be updated by the hook
+        const oldData = items.find(i => i.id === editingId);
+        if (oldData) {
+          const changes = [];
+          if (oldData.citizen_type_code !== formData.citizen_type_code) changes.push({ field_name: 'citizen_type_code', field_label: 'รหัสประเภทบัตร', old_value: oldData.citizen_type_code, new_value: formData.citizen_type_code });
+          if (oldData.citizen_type_name !== formData.citizen_type_name) changes.push({ field_name: 'citizen_type_name', field_label: 'ชื่อประเภทบัตร', old_value: oldData.citizen_type_name, new_value: formData.citizen_type_name });
+          await auditLogger.logAction('UPDATE', 'SETUP_CARD_CITIZEN_TYPE', formData.citizen_type_code || String(editingId), 'แก้ไขประเภทบัตรประจำตัว', changes);
+        }
       } else {
         await createItem(formData);
-        // data will be updated by the hook
+        await auditLogger.logAction('CREATE', 'SETUP_CARD_CITIZEN_TYPE', formData.citizen_type_code || formData.citizen_type_name, 'สร้างประเภทบัตรประจำตัวใหม่', []);
       }
 
       await Alert.success(
@@ -140,7 +147,11 @@ const IdentificationCardsPage = () => {
     if (!result.isConfirmed) return;
 
     try {
+      const itemToDelete = items.find(i => i.id === id);
       await deleteItem(id);
+      if (itemToDelete) {
+        await auditLogger.logAction('DELETE', 'SETUP_CARD_CITIZEN_TYPE', itemToDelete.citizen_type_code || String(id), 'ลบประเภทบัตรประจำตัว', []);
+      }
       // data will be updated by the hook
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
@@ -194,7 +205,7 @@ const IdentificationCardsPage = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
             >
               {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
             </button>

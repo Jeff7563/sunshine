@@ -13,6 +13,23 @@ export type CaseStatus =
 
 export type VisitOutcome = 'approve' | 'disapprove';
 
+export interface GuarantorInfo {
+  name: string;
+  relationship: string;
+  phone: string;
+  address: string;
+  guarantorAddresses?: string[]; // รายการที่อยู่ผู้ค้ำประกัน
+  idCardNo?: string;
+  // Field visit information
+  visitStatus?: 'Pending' | 'Completed';
+  visitOutcome?: VisitOutcome;
+  visitNotes?: string;
+  visitGpsLat?: number | null;
+  visitGpsLng?: number | null;
+  visitPhotos?: UploadedPhoto[];
+  visitDate?: string;
+}
+
 // ── Product Sales Request (ใบคำขอขายสินค้า) ──────────────────────────────────
 export interface ProductSalesRequest {
   id: number;
@@ -21,10 +38,12 @@ export interface ProductSalesRequest {
   customerName: string;        // ชื่อลูกค้า / ร้านค้า
   shopName: string;            // ชื่อร้าน
   address: string;             // ที่อยู่
+  buyerAddresses?: string[];   // รายการที่อยู่ผู้ซื้อ
   lat?: number;                // ละติจูดเริ่มต้น
   lng?: number;                // ลองจิจูดเริ่มต้น
   phone: string;
-  productType: string;
+  saleType: string;
+  customerScore?: number;      // คะแนนลูกค้า
   DownPayment: number;
   branch: string;
   status: CaseStatus;
@@ -33,6 +52,8 @@ export interface ProductSalesRequest {
   assignedToName?: string;
   assignedDate?: string;
   remark?: string;
+  financeCompany?: string;     // บริษัทไฟแนนซ์
+  guarantor?: GuarantorInfo;   // ข้อมูลผู้ค้ำประกัน
 }
 
 // ── Site Visit Task (งานลงพื้นที่) ────────────────────────────────────────────
@@ -55,6 +76,7 @@ export interface SiteVisitResult {
   gpsLng: number | null;
   submittedBy: string;
   submittedDate: string;
+  visitDate?: string;
 }
 
 export interface UploadedPhoto {

@@ -1,6 +1,6 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { QuotationForm } from '../components/QuotationForm';
+import { Alert } from '@/utils/sweetalert';
 
 export default function QuotationPage() {
   const navigate = useNavigate();
@@ -54,7 +54,7 @@ export default function QuotationPage() {
     });
 
     if (result.isConfirmed) {
-      const { Alert } = await import('@/utils/sweetalert');
+      
       Alert.success('สำเร็จ', 'บันทึกใบเสนอราคาเรียบร้อย');
       handleClose();
     }
