@@ -94,7 +94,7 @@ import { RejectionReasonPage } from '@/features/parameters/setup-rejection-reaso
 import { DepositTypesPage } from '@/features/parameters/setup-sell/setup-deposit-types';
 import PaymentTypeSetup from '@/features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from '@/features/parameters/setup-finance/finance-payment';
-import { SystemStatusPage, ModuleHealthPage, AuditLogsPage } from '@/features/system-monitor';
+import { ModuleHealthPage, AuditLogsPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
@@ -229,6 +229,7 @@ import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-stat
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
+import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type'
 
 const AppRoutes = () => {
   return (
@@ -358,6 +359,7 @@ const AppRoutes = () => {
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
           <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
+          <Route path="setup-gift/accessory-type" element={<AccessoryTypePage />} />
           <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
