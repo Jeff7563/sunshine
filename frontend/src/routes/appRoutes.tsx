@@ -229,7 +229,8 @@ import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-stat
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
-import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type'
+import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
+import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
 
 const AppRoutes = () => {
   return (
@@ -358,6 +359,7 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
+          <Route path="setup-gift/freebie-group" element={<FreebieGroupPage />} />
           <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
           <Route path="setup-gift/accessory-type" element={<AccessoryTypePage />} />
           <Route path="setup-product/segment" element={<SegmentPage />} />
