@@ -55,7 +55,11 @@ const CareersPage = () => {
       key: 'score',
       align: 'center',
       width: '20%',
-      render: (item) => String(item.score ?? ''),
+      render: (item) => (
+        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+          {item.score ?? ''}
+        </span>
+      ),
     },
         {
       header: "สถานะ",
