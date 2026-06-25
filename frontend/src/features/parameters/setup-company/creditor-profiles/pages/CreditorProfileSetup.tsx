@@ -2,7 +2,10 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import { TbX, TbUsers } from "react-icons/tb";
 import { FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
-import { MOCK_CREDITORS as UI_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks/partners';
+// Mock data removed - use API instead
+
+const UI_CREDITORS: any[] = [];
+const INITIAL_CREDITOR_FORM = {};
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';

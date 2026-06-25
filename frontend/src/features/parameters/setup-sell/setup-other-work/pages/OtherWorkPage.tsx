@@ -17,10 +17,25 @@ import { otherWorkApi } from '../services/otherWorkApi';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
-import { MOCK_BRANCHES, MOCK_PAYMENT_CODES } from '@/mocks';
+// Mock data removed - use API instead
 
-const BRANCH_LOOKUP_DATA = MOCK_BRANCHES;
-const PAYMENT_LOOKUP_DATA = MOCK_PAYMENT_CODES;
+const BRANCH_LOOKUP_DATA: any[] = [];
+const PAYMENT_LOOKUP_DATA: any[] = [];
+
+type BranchLookupItem = {
+  branch_id?: string;
+  branch_code?: string;
+  branch_name?: string;
+  code?: string;
+  name?: string;
+  is_active?: boolean;
+};
+
+type PaymentLookupItem = {
+  code?: string;
+  name?: string;
+  is_active?: boolean;
+};
 
 const OPTION_CHOICES: OptionChoice[] = [
   { value: "Y", label: "Y", description: "ของแถม" },
@@ -355,7 +370,7 @@ const OtherWorkPage = () => {
                 onChange={(value) =>
                   setFormData({ ...formData, branch_code: value })
                 }
-                onSelect={(item) => {
+                onSelect={(item: BranchLookupItem) => {
                   setFormData({
                     ...formData,
                     branch_id: Number(item.branch_id ?? 0),
@@ -439,7 +454,7 @@ const OtherWorkPage = () => {
                 onChange={(value) =>
                   setFormData({ ...formData, payment_code: value })
                 }
-                onSelect={(item) => {
+                onSelect={(item: PaymentLookupItem) => {
                   setFormData({
                     ...formData,
                     payment_code: String(item.code ?? ""),

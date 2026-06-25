@@ -18,7 +18,10 @@ import {
   TbShieldExclamation,
 } from "react-icons/tb";
 import type { RiskLevel, ProductSalesRequest } from "../../types";
-import { MOCK_REQUESTS, MOCK_STAFF } from "../../mockData";
+// Mock data removed - use API instead
+
+const MOCK_REQUESTS: any[] = [];
+const MOCK_STAFF: any[] = [];
 import {
   PageTitle,
   SectionTitle,

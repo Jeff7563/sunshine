@@ -31,7 +31,9 @@ import {
     type ReturnRecord,
     type ReturnFormType,
 } from '../constants';
-import { MOCK_BRANCHES } from '@/features/premiums/mockData';
+// Mock data removed - use API instead
+
+const MOCK_BRANCHES: any[] = [];
 
 const MOCK_CUSTOMERS = [
     { code: 'CUS001', name: 'บริษัท ABC จำกัด', taxId: '0123456789012', address: 'อ.เมือง จ.กรุงเทพ', level: '1' },

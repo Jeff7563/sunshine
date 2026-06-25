@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { TbSearch, TbPackage, TbX, TbInfoCircle, TbChevronRight } from 'react-icons/tb';
-import { MOCK_PRODUCTS } from '@/features/premiums/mockData';
+// Mock data removed - use API instead
+
+const MOCK_PRODUCTS: any[] = [];
+
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface ProductLookupModalProps {
@@ -106,4 +109,4 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
             </div>
         </div>
     );
-};
+};

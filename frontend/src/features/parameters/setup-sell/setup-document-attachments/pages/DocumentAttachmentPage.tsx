@@ -18,7 +18,15 @@ import type {
   DocumentAttachmentFormData,
   DocumentAttachmentItem,
 } from "../types";
-import { MOCK_DOCUMENT_TYPES as DOCUMENT_LOOKUP_DATA } from "@/mocks";
+// Mock data removed - use API instead
+
+const DOCUMENT_LOOKUP_DATA: any[] = [];
+
+type DocumentLookupItem = {
+  code?: string;
+  document_name?: string;
+  is_active?: boolean;
+};
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 import { SmartImageUploader } from "@/components/forms";
@@ -282,7 +290,7 @@ const DocumentAttachmentPage = () => {
                 placeholder="เลือกรหัสเอกสาร..."
                 value={formData.document_code}
                 onChange={(value) => setField("document_code", value)}
-                onSelect={(item) => {
+                onSelect={(item: DocumentLookupItem) => {
                   setFormData((prev) => ({
                     ...prev,
                     document_code: String(item.code ?? ""),

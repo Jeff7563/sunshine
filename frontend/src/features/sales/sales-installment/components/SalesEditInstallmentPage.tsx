@@ -5,7 +5,9 @@ import {
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
 } from 'react-icons/tb';
 import { LookupField, LookupModal } from '@/components/forms';
-import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
+// Mock data removed - use API instead
+
+const MOCK_SALES_INSTALLMENT_CONTRACT: any = {};
 import { SectionTitle } from '@/components/data-display/Typography';
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';

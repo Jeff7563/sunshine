@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
-import { MOCK_REQUESTS } from '../mockData';
+// Mock data removed - use API instead
+
+const MOCK_REQUESTS: any[] = [];
 import type { ProductSalesRequest } from '../types';
 
 export function useProductRequests() {
