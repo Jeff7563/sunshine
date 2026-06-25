@@ -3,10 +3,7 @@ import { LookupModal } from '../../../../stock/components';
 
 import { useOgBranch } from '@/regionAPI/og';
 import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
-import { 
-  PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS,
-  WAREHOUSE_OPTIONS
-} from '../../mocks/booking.mock';
+import { PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, WAREHOUSE_OPTIONS } from '@/regionAPI/sl/sl_sales_booking';
 import { 
   usePdProductBrand,
   usePdProductModel,
