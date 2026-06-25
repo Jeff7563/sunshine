@@ -133,7 +133,7 @@ export default function SiteVisitSubmitPage() {
     setSubmitting(false);
     const isApproved = outcome === "approve";
     await Alert.success(
-      isApproved ? "✅ ลงพื้นที่สำเร็จ – อนุมัติ" : "⛔ ลงพื้นที่สำเร็จ – ไม่ผ่าน",
+      isApproved ? "ลงพื้นที่สำเร็จ – อนุมัติ" : "ลงพื้นที่สำเร็จ – ไม่ผ่าน",
       isApproved
         ? `คำขอ ${currentTask.requestNo} ได้รับการอนุมัติ พร้อมดำเนินกระบวนการขายต่อ`
         : `คำขอ ${currentTask.requestNo} ไม่ผ่านการตรวจสอบ จะถูกส่งกลับเพื่อปรับปรุง`
@@ -307,7 +307,7 @@ export default function SiteVisitSubmitPage() {
               {currentTask.buyerAddresses && currentTask.buyerAddresses.length > 0 && (
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-2">
                   <label className="block text-xs font-semibold text-gray-700">
-                    📍 เลือกที่อยู่คนซื้อสำหรับบันทึกผลการลงพื้นที่ ({currentTask.buyerAddresses.length} ที่อยู่)
+                    เลือกที่อยู่คนซื้อสำหรับบันทึกผลการลงพื้นที่ ({currentTask.buyerAddresses.length} ที่อยู่)
                   </label>
                   <select
                     value={currentTask.address}
@@ -645,7 +645,7 @@ export default function SiteVisitSubmitPage() {
                   {currentTask.guarantor.guarantorAddresses && currentTask.guarantor.guarantorAddresses.length > 0 && (
                     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-2">
                       <label className="block text-xs font-semibold text-gray-700">
-                        📍 เลือกที่อยู่คนค้ำสำหรับบันทึกผลการลงพื้นที่ ({currentTask.guarantor.guarantorAddresses.length} ที่อยู่)
+                        เลือกที่อยู่คนค้ำสำหรับบันทึกผลการลงพื้นที่ ({currentTask.guarantor.guarantorAddresses.length} ที่อยู่)
                       </label>
                       <select
                         value={currentTask.guarantor.address}
