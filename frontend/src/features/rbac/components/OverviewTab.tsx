@@ -1,4 +1,4 @@
-import { Clock, Monitor, MoreHorizontal, User, Filter, Shield, Activity } from 'lucide-react';
+import { Clock, Monitor, MoreHorizontal, User, Shield, Activity } from 'lucide-react';
 import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit/audit_login_history';
 import { useState } from 'react';
 
@@ -101,37 +101,31 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
           </h1>
           <p className="text-xs text-slate-500 mt-1">Manage system permissions, assign roles, set policies and keep track...</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button className="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors flex items-center gap-2">
-            New Role <span className="text-slate-400">˅</span>
-          </button>
-          <button className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors">
-            + Add Widget
-          </button>
-          <div className="h-8 w-px bg-slate-200 mx-2"></div>
-          <button className="flex items-center gap-2 text-slate-500 hover:text-slate-800 text-xs font-bold">
-            <User className="w-4 h-4" /> Person
-          </button>
-          <button className="flex items-center gap-2 text-slate-500 hover:text-slate-800 text-xs font-bold ml-2">
-            <Filter className="w-4 h-4" /> Filter <span className="text-[10px]">˅</span>
-          </button>
-        </div>
       </div>
 
       {/* Top Cards Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Time Estimate Graph (Total Users) */}
-        <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col relative overflow-hidden">
-          <div className="flex justify-between items-center mb-4">
+        {/* Total Users */}
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col justify-between">
+          <div className="flex justify-between items-start">
             <h3 className="text-sm font-bold text-slate-800">Total Users</h3>
-            <User className="w-4 h-4 text-slate-400" />
+            <button className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+              <User className="w-3 h-3 text-primary-500" />
+            </button>
           </div>
-          <div className="mt-auto relative pb-2 pt-6">
-            <div className="h-8 w-full bg-slate-100 rounded-full relative overflow-hidden flex">
-              <div className="w-full h-full bg-primary-500 rounded-full flex items-center px-4 justify-center relative z-10">
-                <span className="text-white text-[10px] font-bold tracking-wider">{users.length} REGISTERED USERS</span>
-              </div>
+          <div className="flex justify-between items-end mt-4">
+            <div>
+              <p className="text-2xl font-black text-slate-800">{users.length}</p>
+              <p className="text-[10px] text-slate-400 font-medium">
+                registered users &nbsp;·&nbsp;
+                <span className="text-emerald-500 font-semibold">{users.filter((u: any) => u.is_active).length} active</span>
+              </p>
+            </div>
+            <div className="flex items-end gap-1.5 h-12">
+              <div className="w-2.5 bg-primary-100 rounded-t-sm h-[40%]"></div>
+              <div className="w-2.5 bg-primary-300 rounded-t-sm h-[70%]"></div>
+              <div className="w-2.5 bg-primary-500 rounded-t-sm h-[100%]"></div>
             </div>
           </div>
         </div>

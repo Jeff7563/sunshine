@@ -1,14 +1,16 @@
 import { PageTitle } from '@/components';
 import React from 'react';
 import { getSafeStorageItem } from '@/utils/theme';
+import { rbacAPI } from '@/regionAPI/rbac/api';
 
 const HeroSection: React.FC = () => {
   const [brandColor, setBrandColor] = React.useState('#f97316');
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
   const [browserTitle, setBrowserTitle] = React.useState('UIUKH');
+  const [totalUsers, setTotalUsers] = React.useState<number | null>(null);
+  const [activeUsers, setActiveUsers] = React.useState<number | null>(null);
 
   React.useEffect(() => {
-    // ดึงค่าธีมที่ถูกตั้งค่าไว้ผ่านระบบ set-web จาก localStorage
     const savedColor = getSafeStorageItem('primaryColor');
     const savedLogo = getSafeStorageItem('logoUrl');
     const savedTitle = getSafeStorageItem('browserTitle');
@@ -16,6 +18,11 @@ const HeroSection: React.FC = () => {
     if (savedColor) setBrandColor(savedColor);
     if (savedLogo) setLogoUrl(savedLogo);
     if (savedTitle) setBrowserTitle(savedTitle);
+
+    rbacAPI.listUsers().then((users: any[]) => {
+      setTotalUsers(users.length);
+      setActiveUsers(users.filter((u: any) => u.is_active).length);
+    }).catch(() => {});
   }, []);
 
   return (
@@ -272,7 +279,7 @@ const HeroSection: React.FC = () => {
                   <p className="text-xs text-zinc-500">รถพร้อมขายทั้งหมด</p>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <p 
+                  <p
                     className="text-2xl sm:text-3xl font-extrabold mb-1 transition-colors duration-500"
                     style={{ color: brandColor }}
                   >
@@ -281,8 +288,15 @@ const HeroSection: React.FC = () => {
                   <p className="text-xs text-zinc-500">รายการรอโอนย้าย</p>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
-                  <p className="text-xs text-zinc-500">สาขาที่ออนไลน์</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">
+                    {totalUsers ?? '—'}
+                  </p>
+                  <p className="text-xs text-zinc-500">
+                    ผู้ใช้งานทั้งหมด
+                    {activeUsers !== null && (
+                      <span className="ml-1" style={{ color: brandColor }}>({activeUsers} active)</span>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
