@@ -193,6 +193,7 @@ export const useSalesBookingForm = (
 
   const handleNew = () => {
     const startNew = () => {
+      console.log('[handleNew] branch_id:', branch_id, 'branch_code:', branch_code, 'branch_name:', branch_name);
       const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
       resetForm();
       setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '' }));
