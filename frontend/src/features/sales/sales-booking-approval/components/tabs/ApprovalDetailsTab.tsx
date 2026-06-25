@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
-import { BookingApprovalItem } from '../../mocks/approval.mock';
+import { BookingApprovalItem } from '../../types/approval.types';
 import { InputField, SelectField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbUser, TbCar, TbCheck, TbX, TbSearch } from 'react-icons/tb';

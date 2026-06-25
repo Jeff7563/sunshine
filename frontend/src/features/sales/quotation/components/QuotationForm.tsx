@@ -4,7 +4,31 @@ import { InputField as Input, SelectField as Select, DatePicker as InputDate } f
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
-import { QuotationItem } from '../mocks/quotation.mock';
+export interface QuotationItem {
+  id: number;
+  quotation_code: string;
+  quotation_date: string;
+  branch_name: string;
+  salesperson_name: string;
+  customer_code: string;
+  customer_name: string;
+  customer_address: string;
+  tax_id: string;
+  product_type: 'vehicle' | 'part';
+  brand: string;
+  model: string;
+  type: string;
+  color: string;
+  size: string;
+  condition: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  goods_value: number;
+  vat_amount: number;
+  grand_total: number;
+  status: 'draft' | 'issued' | 'approved' | 'rejected' | 'cancelled';
+}
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { useOgBranch } from '@/regionAPI/og';
 import { 

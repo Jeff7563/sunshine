@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
-import { DepositReceipt } from '../mocks/deposit-receipt.mock';
+import { DepositReceipt } from '../hooks/useDepositReceiptForm';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { useOgBranch } from '@/regionAPI/og';
 import { DepositPartsTable } from './DepositPartsTable';

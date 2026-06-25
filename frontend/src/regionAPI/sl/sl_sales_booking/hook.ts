@@ -7,8 +7,6 @@ import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem,
 import { Alert } from '@/utils/sweetalert';
 import { useCurrentBranch } from '@/regionAPI/auth/hook';
 
-import { MOCK_SALES_BOOKINGS } from '@/features/sales/mocks';
-
 // ── Constants ────────────────────────────────────────────────────────────────
 
 export const emptyAccessory: Omit<SalesBookingAccessoryItem, 'id'> = {
@@ -107,7 +105,7 @@ const calcTotals = (form: SalesBookingFormData) => {
 // ── useSalesBooking ──────────────────────────────────────────────────────────
 
 export const useSalesBooking = () => {
-  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_SALES_BOOKINGS as any);
+  const [items, setItems] = useState<SalesBookingItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(() => {

@@ -17,7 +17,6 @@ import type {
   ReturnedCheckReason,
 } from "../types";
 import type { ColumnDefinition  } from '@/components';
-import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 
@@ -80,11 +79,7 @@ const ReturnedCheckReasonPage = () => {
     setLoading(true);
     try {
       // Use mock data and map id to returned_check_reason_id
-      const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item: any) => ({
-        ...item,
-        returned_check_reason_id: item.id,
-      }));
-      setItems(mappedData);
+      setItems([]);
     } catch (err) {
       console.error("Error fetching returned check reasons:", err);
       await Alert.error(

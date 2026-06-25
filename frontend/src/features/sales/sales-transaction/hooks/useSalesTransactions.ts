@@ -6,7 +6,7 @@ import type {
   SalesCategoryFilter,
   SalesCategoryData,
 } from '../types';
-import { mockTransactions } from '../mocks/mockTransactions';
+const mockTransactions: any[] = [];
 
 // ─── Category Helpers ─────────────────────────────────────────────────────────────
 const categoryDefinitions: SalesCategoryData[] = [

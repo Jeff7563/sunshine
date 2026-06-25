@@ -1,6 +1,16 @@
 import { LookupModal } from '../../../../stock/components';
-import { PREFIX_OPTIONS, GENDER_OPTIONS, CUSTOMER_TYPE_OPTIONS } from '../../mocks/customer.mock';
 import { useCtmPrefix, useCtmGroup, useCtmGrade, useCtmCareer } from '@/regionAPI/ctm';
+
+const GENDER_OPTIONS = [
+  { code: 'ชาย', name: 'ชาย' },
+  { code: 'หญิง', name: 'หญิง' },
+  { code: 'ไม่ระบุ', name: 'ไม่ระบุ' },
+];
+
+const CUSTOMER_TYPE_OPTIONS = [
+  { code: 'บุคคลธรรมดา', name: 'บุคคลธรรมดา' },
+  { code: 'นิติบุคคล', name: 'นิติบุคคล' },
+];
 
 interface CustomerLookupModalsProps {
   modals: any;
@@ -140,11 +150,11 @@ export const CustomerLookupModals = ({ modals, setModal, set }: CustomerLookupMo
       <LookupModal
         open={modals.spousePrefix}
         title="เลือกคำนำหน้าคู่สมรส"
-        columns={[{ key: 'code', label: 'คำนำหน้า' }]}
-        data={PREFIX_OPTIONS}
+        columns={[{ key: 'prefix_code', label: 'รหัส' }, { key: 'prefix_name', label: 'รายละเอียด' }]}
+        data={prefixes}
         onClose={() => setModal('spousePrefix', false)}
         onSelect={(row) => {
-          set({ spouse_prefix: String(row.code ?? '') });
+          set({ spouse_prefix: String(row.prefix_name ?? '') });
           setModal('spousePrefix', false);
         }}
       />

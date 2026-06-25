@@ -5,7 +5,15 @@ import { useSalesOrder } from '../hooks/useSalesOrder';
 import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
 import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
-import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
+const emptyAccessory = {
+  code: '',
+  name: '',
+  is_gift: 'N' as const,
+  quantity: 1,
+  unit_price: 0,
+  discount: 0,
+  source: 'internal' as const,
+};
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';

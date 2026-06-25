@@ -1,7 +1,14 @@
 import { SectionTitle } from '@/components';
 import React, {} from 'react';
 import { TbTrash, TbPlus } from 'react-icons/tb';
-import { DepositPart } from '../mocks/deposit-receipt.mock';
+export interface DepositPart {
+  id: string;
+  part_code: string;
+  part_name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+}
 
 interface DepositPartsTableProps {
   parts: DepositPart[];

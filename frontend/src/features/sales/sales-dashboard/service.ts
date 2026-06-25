@@ -1,6 +1,5 @@
 import { requestJson } from '@/regionAPI/shared/fetch';
 import type { SalesDashboardCase, SalesDashboardFilters } from './types';
-import { mockSalesCases } from './mocks/mockSalesCases';
 
 const useMock = (import.meta.env.VITE_SALES_DASHBOARD_USE_MOCK === 'true') || import.meta.env.DEV;
 
@@ -26,7 +25,7 @@ export const fetchSalesDashboardCases = async (
 ): Promise<SalesDashboardCase[]> => {
   if (useMock) {
     return new Promise((resolve) => {
-      let filtered = [...mockSalesCases];
+      let filtered: SalesDashboardCase[] = [];
       
       if (filters.searchTerm) {
         const term = filters.searchTerm.toLowerCase();
