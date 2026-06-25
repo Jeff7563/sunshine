@@ -27,7 +27,6 @@ import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import {
     INITIAL_FORM,
     RETURN_RECORDS_UI_ONLY,
-    DEMO_RETURN_ITEMS,
     type ReturnRecord,
     type ReturnFormType,
 } from '../constants';
@@ -35,11 +34,7 @@ import {
 
 const MOCK_BRANCHES: any[] = [];
 
-const MOCK_CUSTOMERS = [
-    { code: 'CUS001', name: 'บริษัท ABC จำกัด', taxId: '0123456789012', address: 'อ.เมือง จ.กรุงเทพ', level: '1' },
-    { code: 'CUS002', name: 'บริษัท XYZ จำกัด', taxId: '0987654321098', address: 'อ.ดอนเมือง จ.กรุงเทพ', level: '2' },
-    { code: 'CUS003', name: 'ร้านค้าทั่วไป', taxId: '1234567890123', address: 'อ.ไทรม้า จ.สมุทรสาคร', level: '0' },
-];
+const MOCK_CUSTOMERS: any[] = [];
 
 interface ReturnPageTemplateProps {
     mode?: 'entry' | 'approve';
@@ -61,7 +56,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
 
     const [records] = useState<ReturnRecord[]>(RETURN_RECORDS_UI_ONLY);
     const [form, setForm] = useState<ReturnFormType>({ ...INITIAL_FORM });
-    const [items, setItems] = useState<ReturnLineItem[]>(DEMO_RETURN_ITEMS);
+    const [items, setItems] = useState<ReturnLineItem[]>([]);
 
     // Lookup Modal States
     const [lookupState, setLookupState] = useState<{
@@ -107,7 +102,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
             taxInvoiceNo: record.invoiceNo,
             status: record.status,
         });
-        setItems(DEMO_RETURN_ITEMS);
+        setItems([]);
         setEntryTab('info');
         setShowInquiryModal(false);
         setView('entry');

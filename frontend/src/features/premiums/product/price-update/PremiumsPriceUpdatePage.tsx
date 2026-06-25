@@ -5,10 +5,7 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 
-const PRICE_UPDATE_HISTORY = [
-    { docNo: 'PRC-26040004', date: '2026-04-25', staff: 'SP137', count: 1, status: 'U' as const },
-    { docNo: 'PRC-26040005', date: '2026-04-26', staff: 'SP102', count: 3, status: 'P' as const },
-];
+const PRICE_UPDATE_HISTORY: Array<{ docNo: string; date: string; staff: string; count: number; status: 'U' | 'P' }> = [];
 
 // Import Modular Components
 import { PriceUpdateSummary } from './components/PriceUpdateSummary';

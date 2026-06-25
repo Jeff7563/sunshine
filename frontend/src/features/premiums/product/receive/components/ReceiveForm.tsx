@@ -31,7 +31,6 @@ interface ReceiveFormProps {
     onDeleteItem: (id: number) => void;
     onAddNewItem: () => void;
     onOpenProductManagement?: () => void;
-    onLoadDemo: () => void;
     onDownloadSample: () => void;
     editingId: number | null;
     records: any[];
@@ -41,7 +40,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
     const {
         form, setForm, receiveTab, items, vatConfigs,
         onLookupSupplier, onSetupVendor, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO,
-        onImportExcel, onEditItem, onDeleteItem, onAddNewItem, onLoadDemo, onDownloadSample
+        onImportExcel, onEditItem, onDeleteItem, onAddNewItem, onDownloadSample
     } = props;
     return (
         <div className="w-full h-full">
@@ -454,7 +453,6 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
 
                         {items.length === 0 && (
                             <div className="flex items-center justify-center gap-6 pt-2">
-                                <button type="button" onClick={onLoadDemo} className="text-primary-500 text-xs font-bold uppercase tracking-widest hover:underline decoration-2 underline-offset-8">ใช้ข้อมูลตัวอย่าง (Demo)</button>
                                 <button type="button" onClick={onDownloadSample} className="text-slate-400 text-xs font-bold uppercase tracking-widest hover:text-slate-600 transition-colors">ดาวน์โหลดไฟล์ตัวอย่าง</button>
                             </div>
                         )}

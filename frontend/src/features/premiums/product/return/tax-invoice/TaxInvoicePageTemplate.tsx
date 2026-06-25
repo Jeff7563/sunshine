@@ -32,18 +32,9 @@ import {
 } from './types';
 import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from './constants';
 
-// Mock data for demo
-const MOCK_WAREHOUSES = [
-    { id: 1, name: 'คลังเก็บสินค้าหลัก', code: 'WH001' },
-    { id: 2, name: 'คลังเก็บสินค้ากิจกรรม', code: 'WH002' },
-    { id: 3, name: 'คลังเก็บสินค้าออนไลน์', code: 'WH003' },
-];
+const MOCK_WAREHOUSES: Array<{ id: number; name: string; code: string }> = [];
 
-const MOCK_CUSTOMERS = [
-    { id: 1, code: 'CUS001', name: 'บริษัท ABC จำกัด', taxId: '0123456789012', address: 'อ.เมือง จ.กรุงเทพ', level: '1' },
-    { id: 2, code: 'CUS002', name: 'บริษัท XYZ จำกัด', taxId: '0987654321098', address: 'อ.ดอนเมือง จ.กรุงเทพ', level: '2' },
-    { id: 3, code: 'CUS003', name: 'ร้านค้าทั่วไป', taxId: '1234567890123', address: 'อ.ไทรม้า จ.สมุทรสาคร', level: '0' },
-];
+const MOCK_CUSTOMERS: Array<{ id: number; code: string; name: string; taxId: string; address: string; level: string }> = [];
 
 export default function TaxInvoicePageTemplate() {
     // API Data

@@ -1,16 +1,16 @@
 export const INITIAL_FORM = {
-    branch: 'RT',
-    requisitionStaff: 'SP137',
+    branch: '',
+    requisitionStaff: '',
     customerId: '',
     customerName: '',
     returnDate: new Date().toISOString().split('T')[0],
     returnNo: '',
     refRequisitionNo: '',
     discountPercent: 0,
-    salesLevel: 'ปกติ',
+    salesLevel: '',
     vatRate: 7.00,
     returnReason: '',
-    vatType: 'exclude', // 'include' or 'exclude'
+    vatType: 'exclude',
     remark: ''
 };
 

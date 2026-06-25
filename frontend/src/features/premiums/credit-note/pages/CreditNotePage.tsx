@@ -21,7 +21,7 @@ import { useVatConfig } from '@/regionAPI/vat';
 import CreditNoteItemsTable, { CreditNoteItem } from '../components/CreditNoteItemsTable';
 
 const INITIAL_FORM = {
-    docNo: 'CN-' + Date.now().toString().slice(-6),
+    docNo: '',
     branch: '',        // og_branch_code
     branchName: '',    // og_branch_name (display)
     branchId: null as number | null,  // og_branch_id
@@ -54,9 +54,7 @@ export default function CreditNotePage() {
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
 
     // Data States
-    const [records] = useState<any[]>([
-        { id: 1, docNo: 'CN-26050001', returnDate: '2026-05-15', customerName: 'นายสมชาย ใจดี', reason: 'สินค้าชำรุด' }
-    ]);
+    const [records] = useState<any[]>([]);
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<CreditNoteItem[]>([]);
 

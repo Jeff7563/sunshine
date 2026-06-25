@@ -129,18 +129,18 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
 
     // Main Form State
     const [headerForm, setHeaderForm] = useState({
-        customerName: 'สมชาย สายลม',
-        customerId: 'CUST-001',
+        customerName: '',
+        customerId: '',
         saleDate: new Date().toISOString().split('T')[0],
-        invoiceNo: 'INV-260400042',
+        invoiceNo: '',
         poNo: '',
         paymentMethod: 'credit',
         vatType: 'exclude',
         vatRate: 7,
         isItemDiscountBaht: true,
         remark: '',
-        branch: 'RT',
-        salesPerson: 'SP137'
+        branch: '',
+        salesPerson: ''
     });
 
     const [entryForm, setEntryForm] = useState({
@@ -205,8 +205,8 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
             vatRate: 7,
             isItemDiscountBaht: true,
             remark: '',
-            branch: 'RT',
-            salesPerson: 'SP137'
+            branch: '',
+            salesPerson: ''
         });
         setEntryTab('form');
     };
@@ -283,19 +283,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 >
                     {/* Main Content Card */}
                     <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                        {/* Card Header */}
-                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-zinc-800">
-                                {entryTab === 'form' ? (
-                                    <><TbFileText className="text-primary-500 w-6 h-6" /> <PageTitle>ฟอร์มการขาย</PageTitle></>
-                                ) : (
-                                    <><TbLayoutGrid className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้าในตะกร้า</PageTitle></>
-                                )}
-                            </div>
-                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                                {headerForm.invoiceNo || 'รายการใหม่'}
-                            </BodyText>
-                        </div>
+
 
                         {/* Card Body */}
                         <div className="p-6">

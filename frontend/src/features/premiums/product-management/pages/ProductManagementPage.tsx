@@ -10,40 +10,7 @@ import { StepFormLayout, ScrollToTop } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
 
-const INITIAL_PRODUCTS: Product[] = [
-    {
-        id: 1,
-        name: 'หมวกกันน็อกเต็มใบ Premium',
-        sku: 'GIFT-001',
-        category: 'ของแถม',
-        description: 'หมวกกันน็อกมาตรฐานเต็มใบ',
-        stock: 120,
-        retailPrice: 1200,
-        salesPrice: 999,
-        vatRate: 7,
-        color: 'Black',
-        size: 'L',
-        orderStatus: 'processing'
-            ,warehouse_id: 1,
-            warehouse_name: 'คลังหลัก (Main)'
-    },
-    {
-        id: 2,
-        name: 'ถุงมือขี่รถกันลื่น',
-        sku: 'SPARE-021',
-        category: 'อะไหล่',
-        description: 'ถุงมือสำหรับขับขี่ทั่วไป',
-        stock: 45,
-        retailPrice: 450,
-        salesPrice: 390,
-        vatRate: 7,
-        color: 'Gray',
-        size: 'M',
-        orderStatus: 'pending'
-            ,warehouse_id: 2,
-            warehouse_name: 'คลังหน้าร้าน (Showroom)'
-    }
-];
+const INITIAL_PRODUCTS: Product[] = [];
 
 import {
     PremiumsPageHeader,
