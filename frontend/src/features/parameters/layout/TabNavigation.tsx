@@ -258,6 +258,7 @@ const parametersMenuItems: SubNavbarItem[] = [
       
       {path: "/parameters/setup-gift/freebie-type", label: "ประเภทของแถม"},
       {path: "/parameters/setup-gift/freebie-group", label: "กลุ่มของแถม"},
+      {path: "/parameters/setup-gift/part-group", label: "กลุ่มอะไหล่"},
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
       {path: "/parameters/setup-gift/accessory-type", label: "ประเภทของตกแต่ง/อุปกรณ์"},
       {

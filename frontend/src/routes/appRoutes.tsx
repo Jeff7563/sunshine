@@ -231,6 +231,7 @@ import AddDocumentPage from '@/features/parameters/setup-document/setup-document
 import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
 import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
 import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
+import { PartGroup } from '@/features/parameters/setup-gift/part-group';
 
 const AppRoutes = () => {
   return (
@@ -362,6 +363,7 @@ const AppRoutes = () => {
           <Route path="setup-gift/freebie-group" element={<FreebieGroupPage />} />
           <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
           <Route path="setup-gift/accessory-type" element={<AccessoryTypePage />} />
+          <Route path="setup-gift/part-group" element={<PartGroup />} />
           <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
