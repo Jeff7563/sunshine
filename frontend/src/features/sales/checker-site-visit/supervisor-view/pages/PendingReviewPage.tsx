@@ -222,6 +222,17 @@ export default function PendingReviewPage() {
       ),
     },
     {
+      header: "คะแนนลูกค้า",
+      key: "customerScore",
+      align: "center" as const,
+      width: "10%",
+      render: (item: ProductSalesRequest) => (
+        <BodyText as="span" className="text-xs font-medium text-gray-700">
+          {item.customerScore !== undefined ? item.customerScore : "-"}
+        </BodyText>
+      ),
+    },
+    {
       header: "สาขา",
       key: "branch",
       width: "10%",

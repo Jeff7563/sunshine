@@ -19,6 +19,7 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     DownPayment: 85000,
     branch: 'สาขากรุงเทพ (BKK001)',
     status: 'pending_review',
+    customerScore: 85,
   },
   {
     id: 2,
@@ -34,6 +35,7 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     DownPayment: 120000,
     branch: 'สาขาเชียงใหม่ (CNX001)',
     status: 'pending_review',
+    customerScore: 92,
   },
   {
     id: 3,
@@ -50,6 +52,7 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     DownPayment: 65000,
     branch: 'สาขาภูเก็ต (HKT001)',
     status: 'pending_review',
+    customerScore: 78,
   },
   {
     id: 4,
@@ -65,6 +68,7 @@ export const MOCK_REQUESTS: ProductSalesRequest[] = [
     DownPayment: 95000,
     branch: 'สาขาขอนแก่น (KKN001)',
     status: 'pending_review',
+    customerScore: 88,
   },
 ];
 
@@ -87,6 +91,7 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     assignedTo: 'EMP001',
     assignedToName: 'สมศักดิ์ ดีงาม (Branch Staff)',
     assignedDate: '2026-06-09',
+    customerScore: 82,
   },
   {
     id: 6,
@@ -106,6 +111,7 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     assignedTo: 'EMP001',
     assignedToName: 'สมศักดิ์ ดีงาม (Branch Staff)',
     assignedDate: '2026-06-10',
+    customerScore: 65,
   },
   {
     id: 7,
@@ -126,6 +132,7 @@ export const MOCK_TASKS: SiteVisitTask[] = [
     assignedTo: 'EMP001',
     assignedToName: 'สมศักดิ์ ดีงาม (Branch Staff)',
     assignedDate: '2026-06-08',
+    customerScore: 95,
   },
 ];
 

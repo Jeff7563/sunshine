@@ -25,6 +25,7 @@ export interface ProductSalesRequest {
   lng?: number;                // ลองจิจูดเริ่มต้น
   phone: string;
   saleType: string;
+  customerScore?: number;      // คะแนนลูกค้า
   DownPayment: number;
   branch: string;
   status: CaseStatus;
