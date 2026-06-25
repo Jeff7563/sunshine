@@ -1,0 +1,925 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Search, Download, Calendar, 
+  ShieldAlert, CheckCircle2, AlertCircle, Clock, 
+  Trash2, ChevronLeft, ChevronRight, Activity, X,
+  MoreVertical, Check, AlertTriangle, FileCode2,
+  BarChart3, Loader2, ChevronDown, CalendarDays,
+  FolderOpen, Sidebar, Settings2, FileText,
+  ListTree
+} from 'lucide-react';
+
+// ==========================================
+// 1. Core UI Components (GitLab Dark Theme)
+// ==========================================
+
+const Typography = ({ variant = 'body', weight = 'regular', color = 'text-[#ececef]', className = '', children }) => {
+  const baseStyle = "font-sans antialiased tracking-tight";
+  const variants = {
+    h1: "text-2xl sm:text-3xl",
+    h2: "text-lg sm:text-xl",
+    h3: "text-base font-semibold",
+    body: "text-sm",
+    caption: "text-xs",
+    mono: "font-mono text-xs",
+  };
+  const weights = {
+    regular: "font-normal",
+    medium: "font-medium",
+    semibold: "font-semibold", 
+    bold: "font-bold",
+  };
+  const classes = `${baseStyle} ${variants[variant]} ${weights[weight]} ${color} ${className}`;
+  return <span className={classes}>{children}</span>;
+};
+
+const StatusBadge = ({ status }) => {
+  const config = {
+    'สำเร็จ': { bg: 'bg-[#108548]/10', text: 'text-[#2ecca7]', border: 'border-[#108548]/30', icon: <CheckCircle2 className="w-3 h-3 mr-1" /> },
+    'ล้มเหลว': { bg: 'bg-[#dd2b0e]/10', text: 'text-[#ff8f8f]', border: 'border-[#dd2b0e]/30', icon: <AlertCircle className="w-3 h-3 mr-1" /> },
+    'กำลังดำเนินการ': { bg: 'bg-[#1f75cb]/10', text: 'text-[#8fbbf2]', border: 'border-[#1f75cb]/30', icon: <Clock className="w-3 h-3 mr-1" /> },
+    'ลบข้อมูล': { bg: 'bg-[#333238]', text: 'text-[#ececef]', border: 'border-[#52525e]', icon: <Trash2 className="w-3 h-3 mr-1" /> },
+  };
+  const current = config[status] || { bg: 'bg-[#333238]', text: 'text-[#ececef]', border: 'border-[#52525e]', icon: null };
+
+  return (
+    <div className={`inline-flex items-center px-2 py-0.5 rounded-full border ${current.bg} ${current.text} ${current.border}`}>
+      {current.icon}
+      <Typography variant="caption" weight="medium" color={current.text}>{status}</Typography>
+    </div>
+  );
+};
+
+const StatCard = ({ title, value, icon: Icon, trend, colorClass }) => (
+  <div className="bg-[#18181b] p-5 rounded-lg border border-[#333238] flex flex-col justify-between hover:border-[#52525e] transition-colors">
+    <div className="flex justify-between items-start mb-4">
+      <div className={`p-2 rounded-md ${colorClass.bg}`}>
+        <Icon className={`w-5 h-5 ${colorClass.text}`} />
+      </div>
+      {trend && (
+        <span className={`text-[10px] font-medium px-2 py-0.5 rounded border uppercase tracking-wider ${colorClass.trendClass}`}>
+          {trend}
+        </span>
+      )}
+    </div>
+    <div>
+      <Typography variant="h1" weight="semibold" className="block mb-1">{value}</Typography>
+      <Typography variant="body" color="text-[#868690]">{title}</Typography>
+    </div>
+  </div>
+);
+
+// ==========================================
+// 2. Mock Data Generator (Multi-file Diff)
+// ==========================================
+
+const generateHash = () => Math.random().toString(16).substring(2, 10);
+
+const generateMockData = () => {
+  const modules = ['Finance', 'HR', 'Inventory', 'System', 'Authentication'];
+  const actions = ['Create', 'Update', 'Delete', 'Login', 'Export'];
+  const statuses = ['สำเร็จ', 'ล้มเหลว', 'กำลังดำเนินการ', 'ลบข้อมูล'];
+  const users = ['admin_somchai', 'system_auto', 'hr_manager', 'finance_lead'];
+
+  return Array.from({ length: 50 }).map((_, index) => {
+    const date = new Date(2026, 5, 25 - Math.floor(Math.random() * 7), 8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
+    const isError = Math.random() > 0.85;
+    const isDelete = Math.random() > 0.85;
+
+    let status = statuses[0]; 
+    if (isError) status = statuses[1]; 
+    else if (isDelete) status = statuses[3]; 
+    else if (Math.random() > 0.9) status = statuses[2]; 
+
+    const module = modules[Math.floor(Math.random() * modules.length)];
+    const action = isDelete ? 'Delete' : actions[Math.floor(Math.random() * actions.length)];
+    
+    const targetObjId = `OBJ-${Math.floor(Math.random() * 1000)}`;
+    let files = [];
+    
+    if (action === 'Create') {
+      files = [{
+        id: generateHash(), path: `api/v1/${module.toLowerCase()}`, name: 'schema.json',
+        stats: { added: 4, removed: 0 },
+        diff: [
+          { type: 'unchanged', l: null, r: 1, text: '{' },
+          { type: 'added', l: null, r: 2, text: `  "targetId": "${targetObjId}",` },
+          { type: 'added', l: null, r: 3, text: `  "module": "${module}",` },
+          { type: 'added', l: null, r: 4, text: '  "action": "initialize"' },
+          { type: 'unchanged', l: null, r: 5, text: '}' }
+        ]
+      }];
+    } else if (action === 'Update') {
+      files = [
+        {
+          id: generateHash(), path: `frontend/src/features/${module.toLowerCase()}/pages`, name: `${module}Setup.tsx`,
+          stats: { added: 4, removed: 1 },
+          diff: [
+            { type: 'unchanged', l: 15, r: 15, text: '  const handleSave = () => {' },
+            { type: 'removed', l: 16, r: null, text: '    api.post("/draft", data);' },
+            { type: 'added', l: null, r: 16, text: '    setIsLoading(true);' },
+            { type: 'added', l: null, r: 17, text: '    api.put("/publish", {' },
+            { type: 'added', l: null, r: 18, text: `      id: "${targetObjId}",` },
+            { type: 'added', l: null, r: 19, text: '      ...data' },
+            { type: 'unchanged', l: 17, r: 20, text: '    });' }
+          ]
+        },
+        {
+          id: generateHash(), path: `backend/src/controllers`, name: `${module.toLowerCase()}Controller.js`,
+          stats: { added: 15, removed: 5 },
+          diff: [
+            { type: 'unchanged', l: 42, r: 42, text: 'exports.updateRecord = async (req, res) => {' },
+            { type: 'removed', l: 43, r: null, text: '  const record = await DB.find(req.params.id);' },
+            { type: 'removed', l: 44, r: null, text: '  if (!record) return res.status(404);' },
+            { type: 'added', l: null, r: 43, text: '  const { id } = req.params;' },
+            { type: 'added', l: null, r: 44, text: '  const session = await DB.startSession();' },
+            { type: 'added', l: null, r: 45, text: '  session.startTransaction();' },
+            { type: 'unchanged', l: 45, r: 46, text: '  try {' },
+            { type: 'removed', l: 46, r: null, text: '    await record.update(req.body);' },
+            { type: 'removed', l: 47, r: null, text: '    res.json(record);' },
+            { type: 'added', l: null, r: 47, text: '    const updated = await DB.update(id, req.body, { session });' },
+            { type: 'added', l: null, r: 48, text: '    await session.commitTransaction();' },
+            { type: 'added', l: null, r: 49, text: '    res.json(updated);' },
+            { type: 'unchanged', l: 48, r: 50, text: '  } catch (err) {' },
+            { type: 'removed', l: 49, r: null, text: '    res.status(500);' },
+            { type: 'added', l: null, r: 51, text: '    await session.abortTransaction();' },
+            { type: 'added', l: null, r: 52, text: '    res.status(500).json({ error: err.message });' },
+            { type: 'unchanged', l: 50, r: 53, text: '  }' }
+          ]
+        }
+      ];
+    } else if (action === 'Delete') {
+      files = [{
+        id: generateHash(), path: `backend/src/services`, name: 'cleanup.js',
+        stats: { added: 0, removed: 2 },
+        diff: [
+          { type: 'unchanged', l: 1, r: null, text: '{' },
+          { type: 'removed', l: 2, r: null, text: `  "targetId": "${targetObjId}",` },
+          { type: 'removed', l: 3, r: null, text: `  "forceDelete": true` },
+          { type: 'unchanged', l: 4, r: null, text: '}' }
+        ]
+      }];
+    } else { 
+      files = [{
+        id: generateHash(), path: 'system/logs', name: 'auth_event.json',
+        stats: { added: 0, removed: 0 },
+        diff: [
+          { type: 'unchanged', l: 1, r: 1, text: '{' },
+          { type: 'unchanged', l: 2, r: 2, text: `  "method": "${action}",` },
+          { type: 'unchanged', l: 3, r: 3, text: `  "timestamp": "${date.toISOString()}"` },
+          { type: 'unchanged', l: 4, r: 4, text: '}' }
+        ]
+      }];
+    }
+
+    return {
+      id: generateHash(), 
+      timestamp: date.toISOString(),
+      user: users[Math.floor(Math.random() * users.length)],
+      ipAddress: `192.168.1.${Math.floor(Math.random() * 100) + 10}`,
+      module: module,
+      action: action,
+      status: status,
+      details: {
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        endpoint: `/api/v1/${module.toLowerCase()}/process`,
+        files: files, 
+        reason: isError ? 'Invalid credentials or permission denied during authentication step.' : '-'
+      }
+    };
+  }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+};
+
+const MOCK_DATA = generateMockData();
+
+// ==========================================
+// 2.5 GitLab-Style Modal Component
+// ==========================================
+
+const PayloadInspectionModal = ({ log, onClose }) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const totalFiles = log.details.files.length;
+  const totalAdded = log.details.files.reduce((acc, f) => acc + f.stats.added, 0);
+  const totalRemoved = log.details.files.reduce((acc, f) => acc + f.stats.removed, 0);
+
+  const filteredFiles = useMemo(() => {
+    if (!searchTerm) return log.details.files;
+    return log.details.files.filter(f => 
+      f.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      f.path.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [log, searchTerm]);
+
+  const groupedFiles = useMemo(() => {
+    return filteredFiles.reduce((acc, file) => {
+      acc[file.path] = acc[file.path] || [];
+      acc[file.path].push(file);
+      return acc;
+    }, {});
+  }, [filteredFiles]);
+
+  const handleScrollTo = (fileId) => {
+    const el = document.getElementById(`diff-${fileId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm">
+      <div className="absolute inset-0" onClick={onClose}></div>
+
+      <div className="bg-[#1f1e24] border border-[#333238] shadow-2xl rounded-lg w-full max-w-6xl h-[90vh] flex flex-col relative z-10 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-[#333238] bg-[#18181b]">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <Typography variant="h2" weight="semibold">Payload inspection</Typography>
+              <span className="font-mono text-[#8fbbf2] bg-[#1f75cb]/10 px-1.5 py-0.5 rounded text-xs border border-[#1f75cb]/20">{log.id}</span>
+            </div>
+            <Typography variant="caption" color="text-[#868690]" className="mt-1">
+              Triggered by <strong className="text-[#ececef]">{log.user}</strong> on {new Date(log.timestamp).toLocaleString('th-TH')}
+            </Typography>
+          </div>
+          <button onClick={onClose} className="text-[#868690] hover:text-[#ececef] hover:bg-[#333238] p-1.5 rounded transition-all">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Info Bar */}
+        <div className="px-4 py-3 border-b border-[#333238] flex flex-wrap gap-x-8 gap-y-3 text-sm bg-[#18181b]">
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Module</span> <span className="font-semibold text-[#ececef]">{log.module}</span></div>
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Action</span> <span className="font-semibold text-[#ececef]">{log.action}</span></div>
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Status</span> <StatusBadge status={log.status} /></div>
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Origin IP</span> <span className="font-mono text-xs text-[#ececef]">{log.ipAddress}</span></div>
+        </div>
+
+        {/* IDE Layout */}
+        <div className="flex flex-1 overflow-hidden">
+          
+          {/* Sidebar */}
+          {isSidebarOpen && (
+            <div className="w-72 border-r border-[#333238] flex flex-col bg-[#18181b] flex-shrink-0">
+              <div className="p-3 border-b border-[#333238] flex items-center justify-between">
+                <Typography variant="h3" className="flex items-center gap-2">
+                  Files <span className="bg-[#333238] text-[#ececef] text-xs px-2 py-0.5 rounded-full">{filteredFiles.length}</span>
+                </Typography>
+                <div className="flex gap-1">
+                  <button className="p-1.5 text-[#868690] hover:text-[#ececef] hover:bg-[#333238] rounded"><ListTree className="w-4 h-4" /></button>
+                </div>
+              </div>
+              <div className="p-2 border-b border-[#333238]">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#868690]" />
+                  <input 
+                    type="text" 
+                    placeholder="Search (e.g. *.vue) (F)" 
+                    className="w-full bg-[#1f1e24] border border-[#333238] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#ececef] focus:outline-none focus:border-[#1f75cb] focus:ring-1 focus:ring-[#1f75cb] transition-all"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-2">
+                {Object.entries(groupedFiles).map(([path, files]) => (
+                  <div key={path} className="mb-2">
+                    <div className="flex items-center gap-1.5 px-2 py-1 text-[#ececef] hover:bg-[#28272d] cursor-pointer rounded group">
+                      <FolderOpen className="w-3.5 h-3.5 text-[#868690] group-hover:text-[#ececef]" />
+                      <Typography variant="caption" weight="medium" className="truncate flex-1">{path}</Typography>
+                    </div>
+                    <div className="pl-3 mt-0.5 space-y-0.5">
+                      {files.map(file => (
+                        <div 
+                          key={file.id} 
+                          onClick={() => handleScrollTo(file.id)}
+                          className="flex items-center justify-between px-2 py-1.5 hover:bg-[#28272d] cursor-pointer rounded group"
+                        >
+                          <div className="flex items-center gap-1.5 overflow-hidden">
+                            <FileText className="w-3.5 h-3.5 text-[#1f75cb] flex-shrink-0" />
+                            <Typography variant="caption" className="truncate group-hover:text-[#8fbbf2] transition-colors">{file.name}</Typography>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] font-mono flex-shrink-0">
+                            {file.stats.added > 0 && <span className="text-[#2ecca7]">+{file.stats.added}</span>}
+                            {file.stats.removed > 0 && <span className="text-[#ff8f8f]">{file.stats.removed > 0 ? `-${file.stats.removed}` : ''}</span>}
+                            <div className="w-1.5 h-1.5 rounded-sm bg-[#e24329] ml-1 opacity-80" title="Changes"></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Main Content */}
+          <div className="flex-1 flex flex-col bg-[#1f1e24] overflow-hidden">
+            
+            <div className="bg-[#18181b] border-b border-[#333238] px-4 py-2.5 flex items-center justify-between flex-shrink-0">
+              <button 
+                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                className={`p-1.5 rounded transition-colors ${isSidebarOpen ? 'bg-[#333238] text-[#ececef]' : 'text-[#868690] hover:text-[#ececef] hover:bg-[#333238]'}`}
+                title="Toggle Sidebar"
+              >
+                <Sidebar className="w-4 h-4" />
+              </button>
+              
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-[#ececef]">
+                  <FileCode2 className="w-4 h-4 text-[#868690]" />
+                  {totalFiles} files
+                  <span className="text-[#2ecca7] font-mono ml-1">+{totalAdded}</span>
+                  <span className="text-[#ff8f8f] font-mono">-{totalRemoved}</span>
+                </div>
+                <div className="h-4 w-px bg-[#333238]"></div>
+                <div className="flex items-center gap-1">
+                  <button className="p-1.5 text-[#868690] hover:text-[#ececef] hover:bg-[#333238] rounded"><ChevronDown className="w-4 h-4" /></button>
+                  <button className="p-1.5 text-[#868690] hover:text-[#ececef] hover:bg-[#333238] rounded"><Settings2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
+              {log.details.reason !== '-' && (
+                <div className="p-3 bg-[#dd2b0e]/10 border border-[#dd2b0e]/30 rounded flex items-start gap-3">
+                  <AlertTriangle className="w-4 h-4 text-[#ff8f8f] mt-0.5 flex-shrink-0" />
+                  <Typography variant="body" color="text-[#ff8f8f]">
+                    <strong>Exception Reason:</strong> {log.details.reason}
+                  </Typography>
+                </div>
+              )}
+
+              {filteredFiles.map((file) => (
+                <div key={file.id} id={`diff-${file.id}`} className="border border-[#333238] rounded-md overflow-hidden bg-[#18181b] scroll-mt-4">
+                  <div className="bg-[#28272d] border-b border-[#333238] px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+                    <Typography variant="caption" weight="semibold" color="text-[#ececef]" className="flex items-center gap-2">
+                      <ChevronDown className="w-4 h-4 text-[#868690]" />
+                      {file.path}/{file.name}
+                    </Typography>
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 text-[11px] font-mono px-2 py-0.5">
+                        <span className="text-[#2ecca7] font-medium">+{file.stats.added}</span>
+                        <span className="text-[#ff8f8f] font-medium">-{file.stats.removed}</span>
+                      </div>
+                      <button className="text-[#868690] hover:text-[#ececef]"><MoreVertical className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-[#1f1e24] overflow-x-auto custom-scrollbar font-mono text-[13px] leading-6 pb-2">
+                    {file.diff.map((line, idx) => {
+                      const isAdded = line.type === 'added';
+                      const isRemoved = line.type === 'removed';
+                      
+                      const rowBg = isAdded ? 'bg-[#108548]/10' : isRemoved ? 'bg-[#dd2b0e]/10' : 'hover:bg-[#28272d]';
+                      const gutterBg = isAdded ? 'bg-[#108548]/20 text-[#ececef]/80' : isRemoved ? 'bg-[#dd2b0e]/20 text-[#ececef]/80' : 'bg-[#18181b] text-[#52525e]';
+                      const signColor = isAdded ? 'text-[#2ecca7]' : isRemoved ? 'text-[#ff8f8f]' : 'text-transparent';
+                      const sign = isAdded ? '+' : isRemoved ? '-' : ' ';
+
+                      return (
+                        <div key={idx} className={`flex w-full border-b border-transparent hover:border-[#333238]/50 transition-colors ${rowBg}`}>
+                          <div className={`w-10 sm:w-12 flex-shrink-0 text-right pr-2 sm:pr-3 select-none border-r border-[#333238]/50 ${gutterBg}`}>
+                            {line.l || '\u00A0'}
+                          </div>
+                          <div className={`w-10 sm:w-12 flex-shrink-0 text-right pr-2 sm:pr-3 select-none border-r border-[#333238] ${gutterBg}`}>
+                            {line.r || '\u00A0'}
+                          </div>
+                          <div className="flex-1 flex px-2 sm:px-4 overflow-x-auto">
+                            <span className={`w-4 flex-shrink-0 select-none font-bold ${signColor}`}>{sign}</span>
+                            <span className={`whitespace-pre tracking-wide ${isAdded ? 'text-[#2ecca7]/90' : isRemoved ? 'text-[#ff8f8f]/90' : 'text-[#ececef]'}`}>
+                              {line.text}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              
+              {filteredFiles.length === 0 && (
+                <div className="p-8 text-center text-[#868690]">
+                  No files match your search criteria.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 3. Main Dashboard Component
+// ==========================================
+
+export default function App() {
+  const [logs] = useState(MOCK_DATA);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('All');
+  const [selectedLog, setSelectedLog] = useState(null);
+
+  const [exportStep, setExportStep] = useState('idle');
+  const [exportProgress, setExportProgress] = useState(0);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState('11 Feb 2026 - 10 Mar 2026');
+
+  const [tempStartDate, setTempStartDate] = useState(new Date(2026, 1, 11)); 
+  const [tempEndDate, setTempEndDate] = useState(new Date(2026, 2, 10)); 
+  const [selectionStep, setSelectionStep] = useState('start'); 
+
+  const handleGenerateExport = () => {
+    setExportStep('processing');
+    setExportProgress(0);
+    setShowDatePicker(false);
+    
+    const interval = setInterval(() => {
+      setExportProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setExportStep('ready');
+          return 100;
+        }
+        return prev + Math.floor(Math.random() * 20) + 5;
+      });
+    }, 500);
+  };
+
+  const handleDownload = () => {
+    setExportStep('idle');
+    setExportProgress(0);
+  };
+
+  const formatShortDate = (date) => {
+    if (!date) return '';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+  };
+
+  const handleDateClick = (year, month, day) => {
+    const clickedDate = new Date(year, month, day);
+    
+    if (selectionStep === 'start' || !tempStartDate) {
+      setTempStartDate(clickedDate);
+      setTempEndDate(null);
+      setSelectionStep('end');
+    } else {
+      if (clickedDate < tempStartDate) {
+        setTempStartDate(clickedDate);
+        setTempEndDate(null);
+      } else {
+        setTempEndDate(clickedDate);
+        setSelectionStep('start'); 
+      }
+    }
+  };
+
+  const stats = useMemo(() => {
+    return {
+      All: logs.length,
+      'สำเร็จ': logs.filter(l => l.status === 'สำเร็จ').length,
+      'ล้มเหลว': logs.filter(l => l.status === 'ล้มเหลว').length,
+      'กำลังดำเนินการ': logs.filter(l => l.status === 'กำลังดำเนินการ').length,
+      'ลบข้อมูล': logs.filter(l => l.status === 'ลบข้อมูล').length,
+    };
+  }, [logs]);
+
+  const filteredLogs = useMemo(() => {
+    return logs.filter(log => {
+      const matchTab = activeTab === 'All' || log.status === activeTab;
+      const matchSearch = log.user.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          log.id.includes(searchTerm) || 
+                          log.module.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchTab && matchSearch;
+    });
+  }, [logs, activeTab, searchTerm]);
+
+  const timeAgo = (dateStr) => {
+    const date = new Date(dateStr);
+    const now = new Date(2026, 5, 25, 12, 0, 0); 
+    const diffInSeconds = Math.floor((now - date) / 1000);
+    
+    if (diffInSeconds < 60) return `${diffInSeconds} seconds ago`;
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+    return `${Math.floor(diffInSeconds / 86400)} days ago`;
+  };
+
+  return (
+    <div className="w-full h-full min-h-screen bg-[#1f1e24] text-[#ececef] font-sans flex flex-col overflow-hidden">
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #333238; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #52525e; }
+      `}</style>
+
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
+        <div className="max-w-[1400px] mx-auto space-y-6">
+          
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-[#18181b] p-6 rounded-lg border border-[#333238]">
+            <div className="space-y-1">
+              <Typography variant="caption" weight="semibold" color="text-[#1f75cb]" className="uppercase tracking-wider">
+                System Security & Monitoring
+              </Typography>
+              <Typography variant="h1" weight="semibold">Audit Logs Dashboard</Typography>
+              <Typography variant="body" color="text-[#868690]" className="block max-w-xl">
+                ภาพรวมความปลอดภัยและการใช้งานระบบ ดูบันทึกเหตุการณ์ต่างๆ ในรูปแบบ Real-time พร้อมข้อมูลทางเทคนิคเชิงลึก
+              </Typography>
+            </div>
+            <button 
+              onClick={() => setExportStep('configuring')}
+              className="inline-flex items-center px-4 py-2 bg-[#1f75cb] hover:bg-[#1a62ab] text-white text-sm font-medium rounded-md transition-colors shadow-sm"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export CSV
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard title="Total System Events" value={stats.All} icon={BarChart3} colorClass={{ bg: 'bg-[#1f75cb]/10', text: 'text-[#8fbbf2]', trendClass: 'bg-[#1f75cb]/10 text-[#8fbbf2] border-[#1f75cb]/30' }} trend="All time" />
+            <StatCard title="Security Alerts (Failed)" value={stats['ล้มเหลว']} icon={ShieldAlert} colorClass={{ bg: 'bg-[#dd2b0e]/10', text: 'text-[#ff8f8f]', trendClass: 'bg-[#dd2b0e]/10 text-[#ff8f8f] border-[#dd2b0e]/30' }} trend="Needs Review" />
+            <StatCard title="Data Deletions" value={stats['ลบข้อมูล']} icon={Trash2} colorClass={{ bg: 'bg-[#333238]', text: 'text-[#ececef]' }} />
+            <StatCard title="Successful Operations" value={stats['สำเร็จ']} icon={CheckCircle2} colorClass={{ bg: 'bg-[#108548]/10', text: 'text-[#2ecca7]' }} />
+          </div>
+
+          <div className="bg-[#18181b] border border-[#333238] rounded-lg shadow-sm overflow-hidden flex flex-col">
+            
+            <div className="flex border-b border-[#333238] bg-[#1f1e24] overflow-x-auto custom-scrollbar px-2 pt-2">
+              {['All', 'สำเร็จ', 'กำลังดำเนินการ', 'ล้มเหลว', 'ลบข้อมูล'].map(tab => {
+                const isActive = activeTab === tab;
+                const displayNames = { 'All': 'Overview', 'สำเร็จ': 'Success', 'กำลังดำเนินการ': 'Active', 'ล้มเหลว': 'Failed', 'ลบข้อมูล': 'Deleted' };
+                return (
+                  <button 
+                    key={tab} onClick={() => setActiveTab(tab)}
+                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap rounded-t-md ${isActive ? 'border-[#1f75cb] text-[#1f75cb] bg-[#18181b]' : 'border-transparent text-[#868690] hover:text-[#ececef] hover:bg-[#28272d]'}`}
+                  >
+                    {displayNames[tab]}
+                    <span className={`inline-flex items-center justify-center px-1.5 py-0.5 text-xs rounded-full ${isActive ? 'bg-[#1f75cb]/10 text-[#1f75cb]' : 'bg-[#333238] text-[#868690]'}`}>
+                      {stats[tab]}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="p-4 border-b border-[#333238] flex flex-col sm:flex-row gap-3 items-center justify-between">
+              <div className="relative w-full sm:max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868690]" />
+                <input 
+                  type="text" placeholder="Filter logs by ID, User, or Module..." 
+                  className="w-full bg-[#1f1e24] border border-[#333238] rounded-md pl-9 pr-3 py-2 text-sm text-[#ececef] focus:outline-none focus:border-[#1f75cb] focus:ring-1 focus:ring-[#1f75cb] transition-all"
+                  value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <div className="flex w-full sm:w-auto items-center gap-2">
+                <button className="flex-1 sm:flex-none flex items-center justify-center px-3 py-2 bg-[#1f1e24] border border-[#333238] rounded-md text-sm text-[#ececef] hover:bg-[#333238] transition-colors">
+                  <Calendar className="w-4 h-4 mr-2 text-[#868690]" />
+                  Last 7 Days
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1">
+              {filteredLogs.length === 0 ? (
+                <div className="p-12 text-center text-[#868690]">
+                  <Activity className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                  <Typography variant="body" weight="medium">No audit logs found matching your criteria.</Typography>
+                </div>
+              ) : (
+                <div className="divide-y divide-[#333238]">
+                  {filteredLogs.slice(0, 15).map((log) => (
+                    <div 
+                      key={log.id} 
+                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-[#28272d] transition-colors group cursor-pointer"
+                      onClick={() => setSelectedLog(log)}
+                    >
+                      <div className="flex items-start gap-4">
+                        {log.status === 'ล้มเหลว' ? (
+                          <div className="mt-1 flex-shrink-0 text-[#ff8f8f] bg-[#dd2b0e]/10 p-1.5 rounded-md border border-[#dd2b0e]/20"><AlertTriangle className="w-4 h-4" /></div>
+                        ) : log.status === 'สำเร็จ' ? (
+                          <div className="mt-1 flex-shrink-0 text-[#2ecca7] bg-[#108548]/10 p-1.5 rounded-md border border-[#108548]/20"><Check className="w-4 h-4" /></div>
+                        ) : (
+                          <div className="mt-1 flex-shrink-0 text-[#8fbbf2] bg-[#1f75cb]/10 p-1.5 rounded-md border border-[#1f75cb]/20"><Activity className="w-4 h-4" /></div>
+                        )}
+                        
+                        <div className="flex flex-col">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="font-semibold text-[#ececef] text-sm group-hover:text-[#8fbbf2] transition-colors">{log.action} triggered in {log.module} module</span>
+                            <StatusBadge status={log.status} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#868690]">
+                            <span className="font-mono text-[#8fbbf2] bg-[#1f75cb]/10 px-1.5 py-0.5 rounded border border-[#1f75cb]/20">{log.id}</span>
+                            <span>·</span>
+                            <span className="flex items-center gap-1">
+                              <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 inline-block"></span>
+                              <strong className="text-[#ececef] font-medium">{log.user}</strong>
+                            </span>
+                            <span>·</span>
+                            <span>IP: {log.ipAddress}</span>
+                            <span>·</span>
+                            <span>{timeAgo(log.timestamp)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 sm:mt-0 flex items-center gap-2 sm:opacity-0 group-hover:opacity-100 transition-opacity pl-11 sm:pl-0">
+                        <button 
+                          className="px-3 py-1.5 bg-[#333238] hover:bg-[#52525e] text-[#ececef] text-xs font-medium rounded-md border border-[#52525e] transition-colors inline-flex items-center shadow-sm"
+                          onClick={(e) => { e.stopPropagation(); setSelectedLog(log); }}
+                        >
+                          <FileCode2 className="w-3.5 h-3.5 mr-1.5" />
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            
+            <div className="bg-[#1f1e24] px-4 py-3 border-t border-[#333238] flex items-center justify-between rounded-b-lg">
+              <Typography variant="caption" color="text-[#868690]">
+                Displaying 1 to 15 of {stats.All} records
+              </Typography>
+              <div className="flex gap-1">
+                <button className="p-1.5 rounded-md border border-[#333238] text-[#868690] hover:bg-[#333238] hover:text-[#ececef] transition-colors"><ChevronLeft className="w-4 h-4" /></button>
+                <button className="p-1.5 rounded-md border border-[#333238] text-[#868690] hover:bg-[#333238] hover:text-[#ececef] transition-colors"><ChevronRight className="w-4 h-4" /></button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {selectedLog && (
+        <PayloadInspectionModal log={selectedLog} onClose={() => setSelectedLog(null)} />
+      )}
+
+      {exportStep === 'configuring' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-[#18181b] border border-[#333238] shadow-2xl rounded-lg w-full max-w-3xl flex flex-col relative z-10 animate-in fade-in zoom-in-95 duration-200">
+            
+            <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#333238]">
+              <Typography variant="h3" weight="semibold">Export metric data</Typography>
+              <button onClick={() => setExportStep('idle')} className="text-[#868690] hover:text-[#ececef] transition-colors"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="p-5 space-y-6">
+              
+              <div className="flex border-b border-[#333238]">
+                <button className="px-4 py-2 text-sm font-medium border-b-2 border-[#1f75cb] text-[#1f75cb] bg-[#1f75cb]/5">System Logs</button>
+                <button className="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-[#868690] hover:text-[#ececef]">Security Alerts</button>
+              </div>
+
+              <div className="space-y-2">
+                <Typography variant="caption" weight="semibold" className="uppercase text-[#868690]">Target Module</Typography>
+                <div className="w-full bg-[#1f1e24] border border-[#333238] rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-[#52525e]">
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 bg-[#333238] rounded flex items-center justify-center"><Activity className="w-3 h-3 text-[#ececef]" /></div>
+                    <span>All Modules (Finance, HR, System, Authentication)</span>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-[#868690]" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2 relative">
+                  <Typography variant="caption" weight="semibold" className="uppercase text-[#868690]">Date range</Typography>
+                  <div 
+                    className="w-full bg-[#1f1e24] border border-[#333238] rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-[#52525e]"
+                    onClick={() => setShowDatePicker(!showDatePicker)}
+                  >
+                    <div className="flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-[#868690]" />
+                      <span>{selectedDateRange}</span>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-[#868690]" />
+                  </div>
+
+                  {showDatePicker && (
+                    <div className="absolute top-full left-0 mt-2 bg-[#28272d] border border-[#333238] rounded-lg shadow-xl w-[600px] z-50 flex overflow-hidden">
+                      <div className="w-40 border-r border-[#333238] p-2 flex flex-col gap-1">
+                        {['Today', 'Yesterday', 'Last 7 days', 'Last 30 days', 'Last 90 days', 'This month', 'This quarter'].map((preset) => (
+                          <label key={preset} className="flex items-center gap-2 p-2 hover:bg-[#333238] rounded cursor-pointer text-sm">
+                            <input type="radio" name="datePreset" className="accent-[#1f75cb]" />
+                            <span className="text-[#868690]">{preset}</span>
+                          </label>
+                        ))}
+                        <label className="flex items-center gap-2 p-2 bg-[#1f75cb]/10 rounded cursor-pointer text-sm border border-[#1f75cb]/30">
+                          <input type="radio" name="datePreset" defaultChecked className="accent-[#1f75cb]" />
+                          <span className="text-[#1f75cb] font-medium">Custom</span>
+                        </label>
+                      </div>
+                      
+                      <div className="flex-1 p-4 bg-[#1f1e24] flex flex-col">
+                        <div className="flex gap-6 flex-1">
+                          <div className="flex-1">
+                            <div className="flex justify-between items-center mb-4">
+                              <ChevronLeft className="w-4 h-4 text-[#868690] cursor-pointer" />
+                              <span className="text-sm font-medium">February 2026</span>
+                              <div className="w-4"></div>
+                            </div>
+                            <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2 text-[#868690]">
+                              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div className="grid grid-cols-7 gap-1 text-center text-sm">
+                              {Array.from({length: 28}, (_, i) => i + 1).map(day => {
+                                const currentDate = new Date(2026, 1, day);
+                                let isSelected = false; let isStart = false; let isEnd = false;
+                                if (tempStartDate && tempEndDate) {
+                                  isSelected = currentDate >= tempStartDate && currentDate <= tempEndDate;
+                                  isStart = currentDate.getTime() === tempStartDate.getTime();
+                                  isEnd = currentDate.getTime() === tempEndDate.getTime();
+                                } else if (tempStartDate) {
+                                  isSelected = currentDate.getTime() === tempStartDate.getTime();
+                                  isStart = isSelected; isEnd = isSelected;
+                                }
+                                let bgClass = "text-[#ececef] hover:bg-[#333238] cursor-pointer rounded";
+                                if (isStart || isEnd) bgClass = "bg-[#1f75cb] text-white font-medium rounded";
+                                else if (isSelected) bgClass = "bg-[#1f75cb]/20 text-[#ececef]";
+                                return (
+                                  <div key={`feb-${day}`} className={`py-1 ${bgClass}`} onClick={() => handleDateClick(2026, 1, day)}>
+                                    {day}
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex justify-between items-center mb-4">
+                              <div className="w-4"></div>
+                              <span className="text-sm font-medium">March 2026</span>
+                              <ChevronRight className="w-4 h-4 text-[#868690] cursor-pointer" />
+                            </div>
+                            <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2 text-[#868690]">
+                              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div className="grid grid-cols-7 gap-1 text-center text-sm">
+                              {Array.from({length: 31}, (_, i) => i + 1).map(day => {
+                                const currentDate = new Date(2026, 2, day);
+                                let isSelected = false; let isStart = false; let isEnd = false;
+                                if (tempStartDate && tempEndDate) {
+                                  isSelected = currentDate >= tempStartDate && currentDate <= tempEndDate;
+                                  isStart = currentDate.getTime() === tempStartDate.getTime();
+                                  isEnd = currentDate.getTime() === tempEndDate.getTime();
+                                } else if (tempStartDate) {
+                                  isSelected = currentDate.getTime() === tempStartDate.getTime();
+                                  isStart = isSelected; isEnd = isSelected;
+                                }
+                                let bgClass = "text-[#ececef] hover:bg-[#333238] cursor-pointer rounded";
+                                if (isStart || isEnd) bgClass = "bg-[#1f75cb] text-white font-medium rounded";
+                                else if (isSelected) bgClass = "bg-[#1f75cb]/20 text-[#ececef]";
+                                return (
+                                  <div key={`mar-${day}`} className={`py-1 ${bgClass}`} onClick={() => handleDateClick(2026, 2, day)}>
+                                    {day}
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mt-4 pt-4 border-t border-[#333238] flex justify-between items-center">
+                          <span className="text-xs text-[#868690]">
+                            {tempStartDate ? formatShortDate(tempStartDate) : 'Start date'} - {tempEndDate ? formatShortDate(tempEndDate) : 'End date'}<br/>Dates are shown in local time
+                          </span>
+                          <div className="flex gap-2">
+                            <button onClick={() => setShowDatePicker(false)} className="px-3 py-1.5 text-sm border border-[#333238] rounded hover:bg-[#333238]">Cancel</button>
+                            <button onClick={() => {
+                                setSelectedDateRange(`${formatShortDate(tempStartDate)} - ${formatShortDate(tempEndDate || tempStartDate)}`);
+                                setShowDatePicker(false);
+                              }} 
+                              className="px-3 py-1.5 text-sm bg-[#1f75cb] text-white rounded hover:bg-[#1a62ab]"
+                            >
+                              Update
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Typography variant="caption" weight="semibold" className="uppercase text-[#868690]">Metric presets</Typography>
+                  <div className="w-full bg-[#1f1e24] border border-[#333238] rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-[#52525e]">
+                    <span>Published / All Events</span>
+                    <ChevronDown className="w-4 h-4 text-[#868690]" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                <div className="space-y-3">
+                  <Typography variant="caption" weight="semibold" className="uppercase text-[#868690]">Data view</Typography>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="mt-0.5 w-4 h-4 rounded-full border-4 border-[#1f75cb] bg-white"></div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-[#ececef]">Lifetime</span>
+                      <span className="text-xs text-[#868690]">Data from publish date until now</span>
+                    </div>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="mt-0.5 w-4 h-4 rounded-full border border-[#52525e] group-hover:border-[#868690]"></div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-[#ececef]">Daily</span>
+                      <span className="text-xs text-[#868690]">Data during selected days</span>
+                    </div>
+                  </label>
+                </div>
+                <div className="space-y-3">
+                  <Typography variant="caption" weight="semibold" className="uppercase text-[#868690]">Content level</Typography>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="mt-0.5 w-4 h-4 rounded-full border border-[#52525e]"></div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-[#ececef]">Detailed</span>
+                      <span className="text-xs text-[#868690]">Include payload and technical context</span>
+                    </div>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="mt-0.5 w-4 h-4 rounded-full border-4 border-[#1f75cb] bg-white"></div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-[#ececef]">Summarized</span>
+                      <span className="text-xs text-[#868690]">Data for general reporting</span>
+                    </div>
+                  </label>
+                </div>
+                <div className="space-y-3">
+                  <Typography variant="caption" weight="semibold" className="uppercase text-[#868690]">Filter</Typography>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="mt-0.5 w-4 h-4 rounded-full border-4 border-[#1f75cb] bg-white"></div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-[#ececef]">Creation date</span>
+                      <span className="text-xs text-[#868690]">Logs created during selected date range</span>
+                    </div>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="mt-0.5 w-4 h-4 rounded-full border border-[#52525e]"></div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-[#ececef]">Activity</span>
+                      <span className="text-xs text-[#868690]">Logs with security flags only</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 p-4 border-t border-[#333238] bg-[#28272d] rounded-b-lg">
+              <button onClick={() => setExportStep('idle')} className="px-4 py-2 text-sm font-medium bg-[#1f1e24] border border-[#333238] rounded-md hover:bg-[#333238] transition-colors">
+                Cancel
+              </button>
+              <button onClick={handleGenerateExport} className="px-4 py-2 text-sm font-medium bg-[#1f75cb] text-white rounded-md hover:bg-[#1a62ab] transition-colors">
+                Generate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(exportStep === 'processing' || exportStep === 'ready') && (
+        <div className="fixed bottom-6 right-6 z-[60] bg-[#18181b] border border-[#333238] shadow-2xl rounded-lg w-80 p-5 animate-in slide-in-from-bottom-5 fade-in duration-300">
+          <div className="flex items-start justify-between mb-2">
+            <Typography variant="h3" weight="semibold">
+              {exportStep === 'ready' ? 'Export is ready' : 'Your export is being processed'}
+            </Typography>
+            <button onClick={() => setExportStep('idle')} className="text-[#868690] hover:text-[#ececef]"><X className="w-4 h-4" /></button>
+          </div>
+          
+          <Typography variant="body" color="text-[#868690]" className="block mb-4 text-xs leading-relaxed">
+            {exportStep === 'ready' 
+              ? 'Your data export has finished processing and is ready to be downloaded to your local machine.'
+              : 'This shouldn\'t take long, but times can vary depending on your number of exports. Exports must finish processing before they can be downloaded.'}
+          </Typography>
+
+          <div className="bg-[#1f1e24] p-3 rounded border border-[#333238] mb-4">
+            <div className="flex items-center gap-2 mb-1">
+              <FileCode2 className="w-3.5 h-3.5 text-[#1f75cb]" />
+              <Typography variant="caption" weight="medium">Audit Logs • 11 Feb – 10 Mar</Typography>
+            </div>
+            <div className="flex items-center justify-between text-[#868690] text-[11px]">
+              <span>Generated on {new Date().toLocaleDateString('en-GB')}</span>
+              <span className="font-mono text-[#1f75cb] font-semibold">{exportProgress}%</span>
+            </div>
+            <div className="mt-2 h-1.5 w-full bg-[#333238] rounded-full overflow-hidden">
+              <div className="h-full bg-[#1f75cb] transition-all duration-300 ease-out relative" style={{ width: `${exportProgress}%` }}>
+                {exportStep === 'processing' && <div className="absolute inset-0 bg-white/20 animate-pulse"></div>}
+              </div>
+            </div>
+          </div>
+
+          <button 
+            disabled={exportStep === 'processing'} onClick={handleDownload}
+            className={`w-full py-2.5 rounded-md text-sm font-medium transition-all flex items-center justify-center gap-2
+              ${exportStep === 'ready' ? 'bg-[#108548] hover:bg-[#0d6e3b] text-white shadow-[0_0_15px_rgba(16,133,72,0.3)]' : 'bg-[#333238] text-[#868690] cursor-not-allowed'}`}
+          >
+            {exportStep === 'processing' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {exportStep === 'ready' ? 'Download Export' : 'Processing...'}
+          </button>
+        </div>
+      )}
+
+    </div>
+  );
+}

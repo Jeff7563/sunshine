@@ -1,0 +1,655 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { 
+  Search, Download, Calendar, 
+  ShieldAlert, CheckCircle2, AlertCircle, Clock, 
+  Trash2, ChevronLeft, ChevronRight, Activity, X,
+  MoreVertical, Check, AlertTriangle, FileCode2,
+  BarChart3, Loader2, ChevronDown, CalendarDays,
+  FolderOpen, Sidebar, Settings2, FileText,
+  ListTree, Filter, Play, Pause, ShieldBan
+} from 'lucide-react';
+
+// ==========================================
+// 1. Core UI Components
+// ==========================================
+
+const Typography = ({ variant = 'body', weight = 'regular', color = 'text-[#ececef]', className = '', children }) => {
+  const baseStyle = "font-sans antialiased tracking-tight";
+  const variants = {
+    h1: "text-2xl sm:text-3xl",
+    h2: "text-lg sm:text-xl",
+    h3: "text-base font-semibold",
+    body: "text-sm",
+    caption: "text-xs",
+    mono: "font-mono text-xs",
+  };
+  const weights = {
+    regular: "font-normal",
+    medium: "font-medium",
+    semibold: "font-semibold", 
+    bold: "font-bold",
+  };
+  const classes = `${baseStyle} ${variants[variant]} ${weights[weight]} ${color} ${className}`;
+  return <span className={classes}>{children}</span>;
+};
+
+const StatusBadge = ({ status }) => {
+  const config = {
+    'สำเร็จ': { bg: 'bg-[#108548]/10', text: 'text-[#2ecca7]', border: 'border-[#108548]/30', icon: <CheckCircle2 className="w-3 h-3 mr-1" /> },
+    'ล้มเหลว': { bg: 'bg-[#dd2b0e]/10', text: 'text-[#ff8f8f]', border: 'border-[#dd2b0e]/30', icon: <AlertCircle className="w-3 h-3 mr-1" /> },
+    'กำลังดำเนินการ': { bg: 'bg-[#1f75cb]/10', text: 'text-[#8fbbf2]', border: 'border-[#1f75cb]/30', icon: <Clock className="w-3 h-3 mr-1" /> },
+    'ลบข้อมูล': { bg: 'bg-[#333238]', text: 'text-[#ececef]', border: 'border-[#52525e]', icon: <Trash2 className="w-3 h-3 mr-1" /> },
+  };
+  const current = config[status] || { bg: 'bg-[#333238]', text: 'text-[#ececef]', border: 'border-[#52525e]', icon: null };
+
+  return (
+    <div className={`inline-flex items-center px-2 py-0.5 rounded-full border ${current.bg} ${current.text} ${current.border}`}>
+      {current.icon}
+      <Typography variant="caption" weight="medium" color={current.text}>{status}</Typography>
+    </div>
+  );
+};
+
+const StatCard = ({ title, value, icon: Icon, trend, colorClass }) => (
+  <div className="bg-[#18181b] p-5 rounded-lg border border-[#333238] flex flex-col justify-between hover:border-[#52525e] transition-colors">
+    <div className="flex justify-between items-start mb-4">
+      <div className={`p-2 rounded-md ${colorClass.bg}`}>
+        <Icon className={`w-5 h-5 ${colorClass.text}`} />
+      </div>
+      {trend && (
+        <span className={`text-[10px] font-medium px-2 py-0.5 rounded border uppercase tracking-wider ${colorClass.trendClass}`}>
+          {trend}
+        </span>
+      )}
+    </div>
+    <div>
+      <Typography variant="h1" weight="semibold" className="block mb-1">{value}</Typography>
+      <Typography variant="body" color="text-[#868690]">{title}</Typography>
+    </div>
+  </div>
+);
+
+// ==========================================
+// 2. Mock Data Generator
+// ==========================================
+
+const generateHash = () => Math.random().toString(16).substring(2, 10);
+
+const modulesList = ['Finance', 'HR', 'Inventory', 'System', 'Authentication'];
+const actionsList = ['Create', 'Update', 'Delete', 'Login', 'Export'];
+const statusesList = ['สำเร็จ', 'ล้มเหลว', 'กำลังดำเนินการ', 'ลบข้อมูล'];
+const usersList = ['admin_somchai', 'system_auto', 'hr_manager', 'finance_lead'];
+
+const generateSingleLog = (isNew = false) => {
+  const now = new Date();
+  const date = isNew ? now : new Date(now.getFullYear(), now.getMonth(), now.getDate() - Math.floor(Math.random() * 7), Math.floor(Math.random() * 24), Math.floor(Math.random() * 60));
+  
+  const isError = Math.random() > 0.85;
+  const isDelete = Math.random() > 0.85;
+
+  let status = statusesList[0]; 
+  if (isError) status = statusesList[1]; 
+  else if (isDelete) status = statusesList[3]; 
+  else if (Math.random() > 0.9) status = statusesList[2]; 
+
+  const module = modulesList[Math.floor(Math.random() * modulesList.length)];
+  const action = isDelete ? 'Delete' : actionsList[Math.floor(Math.random() * actionsList.length)];
+  const targetObjId = `OBJ-${Math.floor(Math.random() * 1000)}`;
+  
+  let files = [];
+  if (action === 'Create' || action === 'Update') {
+    files = [{
+      id: generateHash(), path: `api/v1/${module.toLowerCase()}`, name: 'schema.json',
+      stats: { added: Math.floor(Math.random() * 10) + 1, removed: Math.floor(Math.random() * 3) },
+      diff: [
+        { type: 'unchanged', l: null, r: 1, text: '{' },
+        { type: 'added', l: null, r: 2, text: `  "targetId": "${targetObjId}",` },
+        { type: 'unchanged', l: null, r: 3, text: '}' }
+      ]
+    }];
+  } else {
+    files = [{
+      id: generateHash(), path: 'system/logs', name: 'event.json',
+      stats: { added: 0, removed: 0 },
+      diff: [
+        { type: 'unchanged', l: 1, r: 1, text: `{ "event": "${action}" }` }
+      ]
+    }];
+  }
+
+  return {
+    id: generateHash(), 
+    timestamp: date.toISOString(),
+    user: usersList[Math.floor(Math.random() * usersList.length)],
+    ipAddress: `192.168.1.${Math.floor(Math.random() * 100) + 10}`,
+    module: module,
+    action: action,
+    status: status,
+    details: {
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+      endpoint: `/api/v1/${module.toLowerCase()}/process`,
+      files: files, 
+      reason: isError ? 'Invalid credentials or permission denied.' : '-'
+    }
+  };
+};
+
+const generateInitialMockData = () => {
+  return Array.from({ length: 65 }).map(() => generateSingleLog(false)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+};
+
+// ==========================================
+// 3. Activity Trend Component
+// ==========================================
+
+const ActivityTrendChart = () => {
+  const [timeframe, setTimeframe] = useState('hour'); // 'hour' | 'day' | 'month'
+
+  // ดึงสถิติความถี่รายแท่งและตัวแกน X ล้อตามประเภท Timeframe
+  const chartData = useMemo(() => {
+    if (timeframe === 'hour') {
+      return {
+        bars: [12, 18, 25, 45, 30, 22, 15, 29, 34, 48, 62, 55, 40, 28, 33, 49, 70, 85, 60, 42, 38, 25, 18, 30, 45, 52, 65, 48, 35, 22, 19, 28, 34, 58, 62, 50, 44, 30, 25, 40],
+        labels: ['24h ago', '18h ago', '12h ago', '6h ago', 'Now'],
+        peak: '425 events/hr'
+      };
+    } else if (timeframe === 'day') {
+      return {
+        bars: [45, 52, 65, 48, 35, 22, 19, 28, 34, 58, 62, 50, 44, 30, 25, 40, 55, 60, 72, 85, 65, 44, 38, 52, 61, 70, 89, 72, 60, 55],
+        labels: ['30 days ago', '20 days ago', '10 days ago', 'Today'],
+        peak: '1,890 events/day'
+      };
+    } else {
+      return {
+        bars: [62, 75, 58, 69, 82, 95, 78, 88, 70, 81, 90, 85],
+        labels: ['12 months ago', '9 months ago', '6 months ago', '3 months ago', 'This month'],
+        peak: '24,500 events/month'
+      };
+    }
+  }, [timeframe]);
+
+  return (
+    <div className="bg-[#1f1e24] border-b border-[#333238] px-4 pt-4 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+        <div className="flex items-center gap-2">
+          <Typography variant="caption" weight="semibold" color="text-[#868690]" className="uppercase tracking-wider">Activity Volume</Typography>
+          <span className="text-[10px] text-[#1f75cb] bg-[#1f75cb]/10 px-2 py-0.5 rounded-full font-semibold">Peak: {chartData.peak}</span>
+        </div>
+        
+        {/* ตัวเลือกช่วงเวลา (Timeframe Selectors) */}
+        <div className="flex bg-[#18181b] p-0.5 rounded-md border border-[#333238]">
+          <button 
+            onClick={() => setTimeframe('hour')}
+            className={`px-2.5 py-1 text-[11px] font-medium rounded transition-all ${timeframe === 'hour' ? 'bg-[#333238] text-[#ececef]' : 'text-[#868690] hover:text-[#ececef]'}`}
+          >
+            ชม.
+          </button>
+          <button 
+            onClick={() => setTimeframe('day')}
+            className={`px-2.5 py-1 text-[11px] font-medium rounded transition-all ${timeframe === 'day' ? 'bg-[#333238] text-[#ececef]' : 'text-[#868690] hover:text-[#ececef]'}`}
+          >
+            วัน
+          </button>
+          <button 
+            onClick={() => setTimeframe('month')}
+            className={`px-2.5 py-1 text-[11px] font-medium rounded transition-all ${timeframe === 'month' ? 'bg-[#333238] text-[#ececef]' : 'text-[#868690] hover:text-[#ececef]'}`}
+          >
+            เดือน
+          </button>
+        </div>
+      </div>
+
+      {/* แท่งความสูงของกราฟ */}
+      <div className="h-16 flex items-end gap-1 mb-2">
+        {chartData.bars.map((h, i) => (
+          <div 
+            key={i} 
+            className="flex-1 bg-[#1f75cb]/20 hover:bg-[#1f75cb]/60 transition-colors rounded-t-sm relative group cursor-pointer" 
+            style={{ height: `${h}%` }}
+          >
+            <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-[#333238] text-[#ececef] text-[10px] px-2 py-1 rounded pointer-events-none whitespace-nowrap z-10 transition-opacity">
+              ~{Math.round(h * (timeframe === 'hour' ? 4 : timeframe === 'day' ? 20 : 250))} events
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* แกน X */}
+      <div className="flex justify-between items-center text-[#52525e] text-[10px] px-1 font-mono">
+        {chartData.labels.map((label, i) => (
+          <span key={i}>{label}</span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 4. Modal & Main App
+// ==========================================
+
+const PayloadInspectionModal = ({ log, onClose }) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const totalFiles = log.details.files.length;
+  const totalAdded = log.details.files.reduce((acc, f) => acc + f.stats.added, 0);
+  const totalRemoved = log.details.files.reduce((acc, f) => acc + f.stats.removed, 0);
+
+  const filteredFiles = useMemo(() => {
+    if (!searchTerm) return log.details.files;
+    return log.details.files.filter(f => 
+      f.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      f.path.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [log, searchTerm]);
+
+  const groupedFiles = useMemo(() => {
+    return filteredFiles.reduce((acc, file) => {
+      acc[file.path] = acc[file.path] || [];
+      acc[file.path].push(file);
+      return acc;
+    }, {});
+  }, [filteredFiles]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm">
+      <div className="absolute inset-0" onClick={onClose}></div>
+      <div className="bg-[#1f1e24] border border-[#333238] shadow-2xl rounded-lg w-full max-w-6xl h-[90vh] flex flex-col relative z-10 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-[#333238] bg-[#18181b]">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <Typography variant="h2" weight="semibold">Payload inspection</Typography>
+              <span className="font-mono text-[#8fbbf2] bg-[#1f75cb]/10 px-1.5 py-0.5 rounded text-xs border border-[#1f75cb]/20">{log.id}</span>
+            </div>
+            <Typography variant="caption" color="text-[#868690]" className="mt-1">
+              Triggered by <strong className="text-[#ececef]">{log.user}</strong> on {new Date(log.timestamp).toLocaleString('th-TH')}
+            </Typography>
+          </div>
+          <button onClick={onClose} className="text-[#868690] hover:text-[#ececef] hover:bg-[#333238] p-1.5 rounded transition-all">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Info Bar */}
+        <div className="px-4 py-3 border-b border-[#333238] flex flex-wrap gap-x-8 gap-y-3 text-sm bg-[#18181b]">
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Module</span> <span className="font-semibold text-[#ececef]">{log.module}</span></div>
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Action</span> <span className="font-semibold text-[#ececef]">{log.action}</span></div>
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Status</span> <StatusBadge status={log.status} /></div>
+          <div className="flex flex-col gap-1"><span className="text-[#868690] text-xs uppercase tracking-wider">Origin IP</span> <span className="font-mono text-xs text-[#ececef]">{log.ipAddress}</span></div>
+        </div>
+
+        {/* IDE Layout */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Sidebar */}
+          {isSidebarOpen && (
+            <div className="w-72 border-r border-[#333238] flex flex-col bg-[#18181b] flex-shrink-0">
+              <div className="p-3 border-b border-[#333238] flex items-center justify-between">
+                <Typography variant="h3" className="flex items-center gap-2">
+                  Files <span className="bg-[#333238] text-[#ececef] text-xs px-2 py-0.5 rounded-full">{filteredFiles.length}</span>
+                </Typography>
+              </div>
+              <div className="p-2 border-b border-[#333238]">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#868690]" />
+                  <input 
+                    type="text" placeholder="Search files..." 
+                    className="w-full bg-[#1f1e24] border border-[#333238] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#ececef] focus:outline-none focus:border-[#1f75cb] focus:ring-1 focus:ring-[#1f75cb]"
+                    value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-2">
+                {Object.entries(groupedFiles).map(([path, files]) => (
+                  <div key={path} className="mb-2">
+                    <div className="flex items-center gap-1.5 px-2 py-1 text-[#ececef] bg-[#28272d] rounded">
+                      <FolderOpen className="w-3.5 h-3.5 text-[#868690]" />
+                      <Typography variant="caption" weight="medium" className="truncate flex-1">{path}</Typography>
+                    </div>
+                    <div className="pl-3 mt-0.5 space-y-0.5">
+                      {files.map(file => (
+                        <div key={file.id} className="flex items-center justify-between px-2 py-1.5 hover:bg-[#28272d] rounded">
+                          <div className="flex items-center gap-1.5 overflow-hidden">
+                            <FileText className="w-3.5 h-3.5 text-[#1f75cb]" />
+                            <Typography variant="caption">{file.name}</Typography>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Main Content */}
+          <div className="flex-1 flex flex-col bg-[#1f1e24] overflow-hidden">
+            <div className="bg-[#18181b] border-b border-[#333238] px-4 py-2.5 flex items-center justify-between flex-shrink-0">
+              <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-1.5 rounded bg-[#333238] text-[#ececef] hover:bg-[#52525e]">
+                <Sidebar className="w-4 h-4" />
+              </button>
+              <div className="flex items-center gap-4 text-[13px] font-medium text-[#ececef]">
+                <FileCode2 className="w-4 h-4 text-[#868690]" /> {totalFiles} files
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
+              {log.details.reason !== '-' && (
+                <div className="p-3 bg-[#dd2b0e]/10 border border-[#dd2b0e]/30 rounded flex items-start gap-3">
+                  <AlertTriangle className="w-4 h-4 text-[#ff8f8f] mt-0.5 flex-shrink-0" />
+                  <Typography variant="body" color="text-[#ff8f8f]"><strong>Exception Reason:</strong> {log.details.reason}</Typography>
+                </div>
+              )}
+
+              {filteredFiles.map((file) => (
+                <div key={file.id} className="border border-[#333238] rounded-md overflow-hidden bg-[#18181b]">
+                  <div className="bg-[#28272d] border-b border-[#333238] px-3 py-2 flex items-center justify-between">
+                    <Typography variant="caption" weight="semibold" className="flex items-center gap-2">
+                      <ChevronDown className="w-4 h-4 text-[#868690]" /> {file.path}/{file.name}
+                    </Typography>
+                  </div>
+                  <div className="bg-[#1f1e24] overflow-x-auto font-mono text-[13px] leading-6 pb-2">
+                    {file.diff.map((line, idx) => {
+                      const isAdded = line.type === 'added';
+                      const isRemoved = line.type === 'removed';
+                      const rowBg = isAdded ? 'bg-[#108548]/10' : isRemoved ? 'bg-[#dd2b0e]/10' : 'hover:bg-[#28272d]';
+                      const signColor = isAdded ? 'text-[#2ecca7]' : isRemoved ? 'text-[#ff8f8f]' : 'text-transparent';
+                      return (
+                        <div key={idx} className={`flex w-full ${rowBg}`}>
+                          <div className="w-10 flex-shrink-0 text-right pr-2 text-[#52525e] border-r border-[#333238]">{line.l || '\u00A0'}</div>
+                          <div className="w-10 flex-shrink-0 text-right pr-2 text-[#52525e] border-r border-[#333238]">{line.r || '\u00A0'}</div>
+                          <div className="flex-1 flex px-4">
+                            <span className={`w-4 font-bold ${signColor}`}>{isAdded ? '+' : isRemoved ? '-' : ' '}</span>
+                            <span className={`whitespace-pre ${isAdded ? 'text-[#2ecca7]/90' : isRemoved ? 'text-[#ff8f8f]/90' : 'text-[#ececef]'}`}>{line.text}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 5. Main App Dashboard Component
+// ==========================================
+
+export default function App() {
+  const [logs, setLogs] = useState(() => generateInitialMockData());
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('All');
+  const [selectedLog, setSelectedLog] = useState(null);
+  const [filterModule, setFilterModule] = useState('All');
+  
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 12;
+
+  const [isLive, setIsLive] = useState(false);
+
+  useEffect(() => {
+    let interval;
+    if (isLive) {
+      interval = setInterval(() => {
+        const newLog = generateSingleLog(true);
+        setLogs(prev => [newLog, ...prev]);
+      }, 4000);
+    }
+    return () => clearInterval(interval);
+  }, [isLive]);
+
+  const stats = useMemo(() => {
+    return {
+      All: logs.length,
+      'สำเร็จ': logs.filter(l => l.status === 'สำเร็จ').length,
+      'ล้มเหลว': logs.filter(l => l.status === 'ล้มเหลว').length,
+      'กำลังดำเนินการ': logs.filter(l => l.status === 'กำลังดำเนินการ').length,
+      'ลบข้อมูล': logs.filter(l => l.status === 'ลบข้อมูล').length,
+    };
+  }, [logs]);
+
+  const filteredLogs = useMemo(() => {
+    return logs.filter(log => {
+      const matchTab = activeTab === 'All' || log.status === activeTab;
+      const matchModule = filterModule === 'All' || log.module === filterModule;
+      const matchSearch = log.user.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          log.id.includes(searchTerm) || 
+                          log.action.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchTab && matchModule && matchSearch;
+    });
+  }, [logs, activeTab, filterModule, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, filterModule, searchTerm]);
+
+  const totalPages = Math.ceil(filteredLogs.length / itemsPerPage);
+  const paginatedLogs = filteredLogs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const timeAgo = (dateStr) => {
+    const date = new Date(dateStr);
+    const now = new Date(); 
+    const diffInSeconds = Math.floor((now - date) / 1000);
+    
+    if (diffInSeconds < 60) return `Just now`;
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} mins ago`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hrs ago`;
+    return `${Math.floor(diffInSeconds / 86400)} days ago`;
+  };
+
+  return (
+    <div className="w-full h-full min-h-screen bg-[#1f1e24] text-[#ececef] font-sans flex flex-col overflow-hidden">
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #333238; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #52525e; }
+      `}</style>
+
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
+        <div className="max-w-[1400px] mx-auto space-y-6">
+          
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-[#18181b] p-6 rounded-lg border border-[#333238]">
+            <div className="space-y-1">
+              <Typography variant="caption" weight="semibold" color="text-[#1f75cb]" className="uppercase tracking-wider flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4" /> System Security & Monitoring
+              </Typography>
+              <Typography variant="h1" weight="semibold">Audit Logs Dashboard</Typography>
+              <Typography variant="body" color="text-[#868690]" className="block max-w-xl">
+                ภาพรวมความปลอดภัยและการใช้งานระบบ ดูบันทึกเหตุการณ์ต่างๆ ในรูปแบบ Real-time พร้อมข้อมูลทางเทคนิคเชิงลึก
+              </Typography>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => setIsLive(!isLive)}
+                className={`inline-flex items-center px-4 py-2 text-sm font-medium rounded-md transition-all border ${
+                  isLive 
+                    ? 'bg-[#108548]/20 border-[#108548]/50 text-[#2ecca7] shadow-[0_0_10px_rgba(16,133,72,0.2)]' 
+                    : 'bg-[#1f1e24] border-[#333238] text-[#868690] hover:text-[#ececef] hover:bg-[#333238]'
+                }`}
+              >
+                {isLive ? <><Activity className="w-4 h-4 mr-2 animate-pulse" /> Live: ON</> : <><Play className="w-4 h-4 mr-2" /> Live: OFF</>}
+              </button>
+              
+              <button className="inline-flex items-center px-4 py-2 bg-[#1f75cb] hover:bg-[#1a62ab] text-white text-sm font-medium rounded-md transition-colors shadow-sm">
+                <Download className="w-4 h-4 mr-2" />
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard title="Total System Events" value={stats.All} icon={BarChart3} colorClass={{ bg: 'bg-[#1f75cb]/10', text: 'text-[#8fbbf2]', trendClass: 'bg-[#1f75cb]/10 text-[#8fbbf2] border-[#1f75cb]/30' }} trend={isLive ? 'UPDATING...' : 'All time'} />
+            <StatCard title="Security Alerts (Failed)" value={stats['ล้มเหลว']} icon={ShieldAlert} colorClass={{ bg: 'bg-[#dd2b0e]/10', text: 'text-[#ff8f8f]', trendClass: 'bg-[#dd2b0e]/10 text-[#ff8f8f] border-[#dd2b0e]/30' }} trend="Needs Review" />
+            <StatCard title="Data Deletions" value={stats['ลบข้อมูล']} icon={Trash2} colorClass={{ bg: 'bg-[#333238]', text: 'text-[#ececef]' }} />
+            <StatCard title="Successful Operations" value={stats['สำเร็จ']} icon={CheckCircle2} colorClass={{ bg: 'bg-[#108548]/10', text: 'text-[#2ecca7]' }} />
+          </div>
+
+          {/* List and Log Section */}
+          <div className="bg-[#18181b] border border-[#333238] rounded-lg shadow-sm overflow-hidden flex flex-col">
+            
+            {/* Activity Trend Graph component */}
+            <ActivityTrendChart />
+
+            <div className="flex border-b border-[#333238] bg-[#1f1e24] overflow-x-auto custom-scrollbar px-2 pt-2">
+              {['All', 'สำเร็จ', 'กำลังดำเนินการ', 'ล้มเหลว', 'ลบข้อมูล'].map(tab => {
+                const isActive = activeTab === tab;
+                const displayNames = { 'All': 'Overview', 'สำเร็จ': 'Success', 'กำลังดำเนินการ': 'Active', 'ล้มเหลว': 'Failed', 'ลบข้อมูล': 'Deleted' };
+                return (
+                  <button 
+                    key={tab} onClick={() => setActiveTab(tab)}
+                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap rounded-t-md ${isActive ? 'border-[#1f75cb] text-[#1f75cb] bg-[#18181b]' : 'border-transparent text-[#868690] hover:text-[#ececef] hover:bg-[#28272d]'}`}
+                  >
+                    {displayNames[tab]}
+                    <span className={`inline-flex items-center justify-center px-1.5 py-0.5 text-xs rounded-full ${isActive ? 'bg-[#1f75cb]/10 text-[#1f75cb]' : 'bg-[#333238] text-[#868690]'}`}>
+                      {stats[tab]}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Filter controls */}
+            <div className="p-4 border-b border-[#333238] flex flex-col sm:flex-row gap-3 items-center justify-between bg-[#18181b]">
+              <div className="flex w-full sm:w-auto items-center gap-3">
+                <div className="relative w-full sm:w-80">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868690]" />
+                  <input 
+                    type="text" placeholder="Filter by ID, User, Action..." 
+                    className="w-full bg-[#1f1e24] border border-[#333238] rounded-md pl-9 pr-3 py-2 text-sm text-[#ececef] focus:outline-none focus:border-[#1f75cb] focus:ring-1 focus:ring-[#1f75cb] transition-all"
+                    value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                
+                <div className="relative hidden sm:block">
+                  <select 
+                    className="appearance-none bg-[#1f1e24] border border-[#333238] text-[#ececef] text-sm rounded-md pl-9 pr-8 py-2 focus:outline-none focus:border-[#1f75cb] cursor-pointer"
+                    value={filterModule}
+                    onChange={(e) => setFilterModule(e.target.value)}
+                  >
+                    <option value="All">All Modules</option>
+                    {modulesList.map(mod => <option key={mod} value={mod}>{mod}</option>)}
+                  </select>
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868690] pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#868690] pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="flex w-full sm:w-auto items-center gap-2">
+                <button className="flex-1 sm:flex-none flex items-center justify-center px-3 py-2 bg-[#1f1e24] border border-[#333238] rounded-md text-sm text-[#ececef] hover:bg-[#333238] transition-colors">
+                  <Calendar className="w-4 h-4 mr-2 text-[#868690]" />
+                  Last 7 Days
+                </button>
+              </div>
+            </div>
+
+            {/* List Table Data */}
+            <div className="flex-1 min-h-[500px]">
+              {paginatedLogs.length === 0 ? (
+                <div className="p-16 text-center text-[#868690] flex flex-col items-center">
+                  <Activity className="w-12 h-12 mb-4 opacity-30" />
+                  <Typography variant="h3" color="text-[#ececef]" className="mb-1">No matches found</Typography>
+                  <Typography variant="body">Try adjusting your search or filters to find what you're looking for.</Typography>
+                </div>
+              ) : (
+                <div className="divide-y divide-[#333238]">
+                  {paginatedLogs.map((log) => (
+                    <div 
+                      key={log.id} 
+                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-[#28272d] transition-colors group cursor-pointer ${log.id.startsWith('new') ? 'animate-in fade-in slide-in-from-top-2 duration-500 bg-[#1f75cb]/5' : ''}`}
+                      onClick={() => setSelectedLog(log)}
+                    >
+                      <div className="flex items-start gap-4">
+                        {log.status === 'ล้มเหลว' ? (
+                          <div className="mt-1 flex-shrink-0 text-[#ff8f8f] bg-[#dd2b0e]/10 p-1.5 rounded-md border border-[#dd2b0e]/20"><AlertTriangle className="w-4 h-4" /></div>
+                        ) : log.status === 'สำเร็จ' ? (
+                          <div className="mt-1 flex-shrink-0 text-[#2ecca7] bg-[#108548]/10 p-1.5 rounded-md border border-[#108548]/20"><Check className="w-4 h-4" /></div>
+                        ) : (
+                          <div className="mt-1 flex-shrink-0 text-[#8fbbf2] bg-[#1f75cb]/10 p-1.5 rounded-md border border-[#1f75cb]/20"><Activity className="w-4 h-4" /></div>
+                        )}
+                        
+                        <div className="flex flex-col">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="font-semibold text-[#ececef] text-sm group-hover:text-[#8fbbf2] transition-colors">{log.action} triggered in {log.module} module</span>
+                            <StatusBadge status={log.status} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#868690]">
+                            <span className="font-mono text-[#8fbbf2] bg-[#1f75cb]/10 px-1.5 py-0.5 rounded border border-[#1f75cb]/20">{log.id}</span>
+                            <span>·</span>
+                            <span className="flex items-center gap-1">
+                              <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 inline-block"></span>
+                              <strong className="text-[#ececef] font-medium">{log.user}</strong>
+                            </span>
+                            <span>·</span>
+                            <span className="font-mono">{log.ipAddress}</span>
+                            <span>·</span>
+                            <span className={timeAgo(log.timestamp) === 'Just now' ? 'text-[#2ecca7] font-medium' : ''}>{timeAgo(log.timestamp)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 sm:mt-0 flex items-center gap-2 sm:opacity-0 group-hover:opacity-100 transition-opacity pl-11 sm:pl-0">
+                        <button 
+                          className="px-3 py-1.5 bg-[#333238] hover:bg-[#52525e] text-[#ececef] text-xs font-medium rounded-md border border-[#52525e] transition-colors inline-flex items-center shadow-sm"
+                          onClick={(e) => { e.stopPropagation(); setSelectedLog(log); }}
+                        >
+                          <FileCode2 className="w-3.5 h-3.5 mr-1.5" />
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            
+            {/* Pagination UI */}
+            <div className="bg-[#1f1e24] px-4 py-3 border-t border-[#333238] flex flex-col sm:flex-row sm:items-center justify-between rounded-b-lg gap-4">
+              <Typography variant="caption" color="text-[#868690]">
+                Showing {filteredLogs.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredLogs.length)} of <strong className="text-[#ececef]">{filteredLogs.length}</strong> entries
+              </Typography>
+              
+              <div className="flex items-center gap-4">
+                <Typography variant="caption" color="text-[#868690]">
+                  Page {currentPage} of {totalPages || 1}
+                </Typography>
+                <div className="flex gap-1">
+                  <button 
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="p-1.5 rounded-md border border-[#333238] text-[#868690] hover:bg-[#333238] hover:text-[#ececef] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button 
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                    className="p-1.5 rounded-md border border-[#333238] text-[#868690] hover:bg-[#333238] hover:text-[#ececef] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {selectedLog && (
+        <PayloadInspectionModal log={selectedLog} onClose={() => setSelectedLog(null)} />
+      )}
+
+    </div>
+  );
+}
