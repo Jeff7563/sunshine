@@ -34,6 +34,9 @@ import {
   STATUS_CONFIG,
   type FilterStatus,
 } from "../../constants/statusConfigs";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { usePresence } from "@/regionAPI/presence/hook";
+import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PAGE_SIZE = 10;
@@ -58,6 +61,18 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 export default function PendingReviewPage() {
   const navigate = useNavigate();
   const { requests, refreshRequests } = useProductRequests();
+
+  const { account } = useAuth();
+  const currentUser = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
+    : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+  const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'pending-review';
+  const { users: activeUsers } = usePresence(
+    currentUser,
+    pageKey,
+    account?.branch_name || 'Sunshine',
+    account?.department || 'ไม่ระบุแผนก'
+  );
 
   // ── Filter & Sort state ─────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
@@ -340,15 +355,20 @@ export default function PendingReviewPage() {
             รายการใบคำขอที่ยื่นเข้ามาใหม่ รอการตรวจสอบและประเมินความเสี่ยง
           </BodyText>
         </div>
-        <button
-          type="button"
-          onClick={() => refreshRequests()}
-          className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2
-                     text-sm font-normal text-gray-600 border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
-        >
-          <TbRefresh size={15} />
-          รีเฟรช
-        </button>
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          {activeUsers && activeUsers.length > 0 && (
+            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+          )}
+          <button
+            type="button"
+            onClick={() => refreshRequests()}
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2
+                       text-sm font-normal text-gray-600 border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
+          >
+            <TbRefresh size={15} />
+            รีเฟรช
+          </button>
+        </div>
       </header>
 
       {/* ── Metric Cards ── */}

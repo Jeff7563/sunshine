@@ -3,7 +3,7 @@
 // Menu 2 (Field Staff): บันทึกผลการลงพื้นที่ - Mobile/Tablet Friendly Form with Tabs for Buyer and Guarantor
 // Features: Geolocation API, Photo Upload, GPS Auto-fetch, Tabs switcher
 // ──────────────────────────────────────────────────────────────────────────────
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   TbArrowLeft,
@@ -24,6 +24,9 @@ import { Alert } from "@/utils/sweetalert";
 import { useGeolocation, usePhotoUpload } from "../../hooks";
 import { CaseSummaryCard, GPSCheckin, PhotoEvidence, OutcomeSelection } from "../components";
 import { RiskBadge } from "../../components";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { usePresence } from "@/regionAPI/presence/hook";
+import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
 const MY_STAFF_ID = "EMP001";
 const MY_STAFF_NAME = "สมศักดิ์ ดีงาม";
@@ -32,6 +35,18 @@ export default function SiteVisitSubmitPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const task: SiteVisitTask = location.state?.task ?? MOCK_TASKS[0];
+
+  const { account } = useAuth();
+  const currentUser = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
+    : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+  const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'checker-site-visit-submit';
+  const { users: activeUsers, setMyStatus } = usePresence(
+    currentUser,
+    pageKey,
+    account?.branch_name || 'Sunshine',
+    account?.department || 'ไม่ระบุแผนก'
+  );
 
   // ── Load task state (potentially updated) ──
   const [currentTask, setCurrentTask] = useState<SiteVisitTask>(() => {
@@ -83,6 +98,31 @@ export default function SiteVisitSubmitPage() {
   const [gvPhotos, setGvPhotos] = useState<UploadedPhoto[]>(currentTask.guarantor?.visitPhotos || []);
 
   const guarantorGps = useGeolocation();
+
+  useEffect(() => {
+    if (submitting) {
+      setMyStatus('saving');
+    } else if (
+      outcome !== null ||
+      remarks.trim() !== "" ||
+      photos.length > 0 ||
+      isEditingGuarantor ||
+      gName !== (currentTask.guarantor?.name || "") ||
+      gPhone !== (currentTask.guarantor?.phone || "") ||
+      gAddress !== (currentTask.guarantor?.address || "") ||
+      gIdCardNo !== (currentTask.guarantor?.idCardNo || "") ||
+      gvOutcome !== (currentTask.guarantor?.visitOutcome || null) ||
+      gvNotes !== (currentTask.guarantor?.visitNotes || "")
+    ) {
+      setMyStatus('editing');
+    } else {
+      setMyStatus('viewing');
+    }
+  }, [
+    submitting, outcome, remarks, photos, isEditingGuarantor,
+    gName, gPhone, gAddress, gIdCardNo, gvOutcome, gvNotes,
+    currentTask, setMyStatus
+  ]);
 
   // ── Buyer Submit Handler ──
   const handleSubmit = async () => {
@@ -263,6 +303,9 @@ export default function SiteVisitSubmitPage() {
             {currentTask.requestNo} — {currentTask.customerName}
           </BodyText>
         </div>
+        {activeUsers && activeUsers.length > 0 && (
+          <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+        )}
         <RiskBadge riskLevel={currentTask.riskLevel} />
       </div>
 

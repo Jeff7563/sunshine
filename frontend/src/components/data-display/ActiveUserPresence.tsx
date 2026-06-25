@@ -74,7 +74,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId }) 
                 </div>
 
                 {/* Label */}
-                <div className="flex items-center gap-1.5">
+                <div className="hidden sm:flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                     <BodyText as="span" className="text-[11px] font-medium text-slate-500 group-hover:text-slate-700 transition-colors">
                         {allUsers.length} ออนไลน์
