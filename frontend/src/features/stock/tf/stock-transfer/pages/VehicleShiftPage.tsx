@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
@@ -32,6 +33,7 @@ const VehicleShiftPage = () => {
     }
   }
 
+  
   const [formData, setFormData] = useState({
     transfer_no: '',
     from_branch: 'สาขาสำนักงานใหญ่',
@@ -41,6 +43,22 @@ const VehicleShiftPage = () => {
     chassis_no: '',
     car_condition: 'ใหม่'
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
 
   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
   const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false });
@@ -70,7 +88,6 @@ const VehicleShiftPage = () => {
 
     startNew();
   };
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: Boolean(formData.chassis_no || formData.to_warehouse),
     onConfirmLeave: () => handleNew(),
@@ -125,12 +142,11 @@ const VehicleShiftPage = () => {
       }
     });
   };
-
   return (
     <>
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
             title="โยกรถด่วน"
             icon={TbArrowsRightLeft}
             onBack={handleGoBack}

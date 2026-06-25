@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { accintraAPI } from '@/regionAPI/accintra/api';
 import { toast } from 'sonner';
 import { Database, AlertTriangle, Loader2, UserPlus, Search, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { rbacAPI } from '@/regionAPI/rbac/api';
 
 const AccIntraTab: React.FC = () => {
   const [users, setUsers] = useState<any[]>([]);
@@ -229,7 +230,7 @@ const AccIntraTab: React.FC = () => {
                       <button
                         onClick={async () => {
                           try {
-                            const { rbacAPI } = await import('@/regionAPI/rbac/api');
+                            
                             await rbacAPI.addIntraUser({
                               username: user.username,
                               first_name: user.first_name,

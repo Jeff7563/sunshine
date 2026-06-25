@@ -5,6 +5,7 @@ export interface SlActivityRecord {
   score: number;
   remark?: string;
   is_active: boolean;
+  company_os_id?: number | null;
 }
 
 export interface SlActivityUpsertPayload {
@@ -14,4 +15,5 @@ export interface SlActivityUpsertPayload {
   score: number;
   remark?: string;
   is_active?: boolean;
+  company_os_id?: number | null;
 }

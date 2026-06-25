@@ -1,3 +1,4 @@
+import { exportToExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
@@ -836,7 +837,7 @@ export const useStockReceiveForm = () => {
       return;
     }
     try {
-      const { exportToExcel } = await import('@/features/stock/utils/excelUtils');
+      
       const dataToExport = vehicleList.map(v => ({
         ...v,
         receive_id: formData.receive_id,

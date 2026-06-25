@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions
+// RegionAPI: Type definitions
 // File: ctm\ctm_collateral\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
@@ -13,6 +13,11 @@ export interface CtmCollateralRecord {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
+  created_at?: string | null;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
 }
 
 export interface CtmCollateralUpsertPayload {
@@ -25,4 +30,9 @@ export interface CtmCollateralUpsertPayload {
   max_age?: number;
   min_income?: number;
   max_income?: number;
+  company_os_id?: number | null;
+  created_at?: string | null;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
 }

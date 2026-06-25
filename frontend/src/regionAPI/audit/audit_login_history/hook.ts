@@ -1,9 +1,5 @@
-// RegionAPI: Hook layer
-// File: audit\hook.ts
-// Purpose: Provide simple state helpers for Audit data.
-
-import { useEffect, useState } from 'react';
-import { auditAPI } from './api';
+import { useEffect, useState, useCallback } from 'react';
+import { auditLoginHistoryAPI } from './api';
 import type { AuditLoginHistory, AuditLoginHistorySummary, AuditLoginHistoryDailySummary, AuditLoginHistoryHourlySummary } from './types';
 
 // ─── useLoginHistorySummary ──────────────────────────────────────────────────
@@ -14,11 +10,11 @@ export const useLoginHistorySummary = (userId?: number) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refetch = async () => {
+  const refetch = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await auditAPI.getLoginHistorySummary(userId);
+      const result = await auditLoginHistoryAPI.getLoginHistorySummary(userId);
       setData(result);
     } catch (err) {
       console.error('Error fetching login history summary:', err);
@@ -26,9 +22,11 @@ export const useLoginHistorySummary = (userId?: number) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
-  useEffect(() => { refetch(); }, [userId]);
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   return { data, loading, error, refetch };
 };
@@ -41,11 +39,11 @@ export const useLoginHistoryDailySummary = (userId?: number) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refetch = async () => {
+  const refetch = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await auditAPI.getLoginHistoryDailySummary(userId);
+      const result = await auditLoginHistoryAPI.getLoginHistoryDailySummary(userId);
       setData(result);
     } catch (err) {
       console.error('Error fetching daily login history summary:', err);
@@ -53,9 +51,11 @@ export const useLoginHistoryDailySummary = (userId?: number) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
-  useEffect(() => { refetch(); }, [userId]);
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   return { data, loading, error, refetch };
 };
@@ -68,11 +68,11 @@ export const useLoginHistoryHourlySummary = (userId?: number) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refetch = async () => {
+  const refetch = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await auditAPI.getLoginHistoryHourlySummary(userId);
+      const result = await auditLoginHistoryAPI.getLoginHistoryHourlySummary(userId);
       setData(result);
     } catch (err) {
       console.error('Error fetching hourly login history summary:', err);
@@ -80,9 +80,11 @@ export const useLoginHistoryHourlySummary = (userId?: number) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
-  useEffect(() => { refetch(); }, [userId]);
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   return { data, loading, error, refetch };
 };
@@ -95,11 +97,11 @@ export const useLoginHistory = (limit = 50) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refetch = async () => {
+  const refetch = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await auditAPI.getLoginHistory(limit);
+      const result = await auditLoginHistoryAPI.getLoginHistory(limit);
       setData(result);
     } catch (err) {
       console.error('Error fetching login history:', err);
@@ -107,9 +109,11 @@ export const useLoginHistory = (limit = 50) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [limit]);
 
-  useEffect(() => { refetch(); }, [limit]);
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   return { data, loading, error, refetch };
 };

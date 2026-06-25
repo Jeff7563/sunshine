@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
@@ -232,10 +233,27 @@ const VehicleEditDetailPage = () => {
   //   }
   // }
 
+  
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
   return (
+
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
           title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
           onBack={handleGoBack}
@@ -243,8 +261,8 @@ const VehicleEditDetailPage = () => {
           recorderName={userName} 
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
-          docLabel="CHASSIS NO."
-          saveLabel="ยืนยันการแก้ไข"
+          docLabel="Document ID"
+          saveLabel="บันทึกข้อมูล"
         />
       }
       steps={[

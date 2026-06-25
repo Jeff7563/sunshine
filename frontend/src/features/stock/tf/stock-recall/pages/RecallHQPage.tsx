@@ -1,3 +1,4 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -31,6 +32,8 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 const today = new Date().toISOString().split('T')[0] ?? '';
 
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -56,7 +59,6 @@ const RecallHQPage = () => {
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
-
   const { items: branches } = useStockBranch();
   const { items: recallHistory, addItem, updateItem, requestCancel, fetchItems } = useStockRecall();
   const { generateDocumentNumber } = useDocumentGenerator();
@@ -83,6 +85,25 @@ const RecallHQPage = () => {
     remark: '',
     status: 'hq_requested'
   });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
+
+  
+
 
   const [modals, setModals] = useState({ branch: false, staff: false, void: false });
   const [itemToVoid, setItemToVoid] = useState<string | null>(null);
@@ -375,8 +396,7 @@ const RecallHQPage = () => {
       status: statusFilter as any,
       openForSale: 'all'
     };
-
-    return (
+  return (
       <div className="space-y-6 p-8 relative min-h-0 bg-white">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
           <div>
@@ -619,12 +639,11 @@ const RecallHQPage = () => {
       )}
     </div>
   );
-
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-white">
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={() => navigate('/stock/recall/history')} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()}
             title="เรียกเก็บรถเข้าสำนักงานใหญ่"
             icon={TbArrowBackUp}
             onBack={() => navigate('/stock/recall/history')} 

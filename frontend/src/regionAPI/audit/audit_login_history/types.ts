@@ -1,7 +1,3 @@
-﻿// RegionAPI: Type definitions
-// File: audit\types.ts
-// Purpose: Define request/response contracts and frontend data models for the Audit module.
-
 export interface AuditLoginHistory {
   id: number;
   user_id: number | null;

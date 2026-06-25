@@ -1,3 +1,5 @@
+import { importFromExcel } from '@/features/stock/utils/excelUtils';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial, StepFormLayout, PageTitle } from '@/components';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -30,6 +32,8 @@ const emptyForm: StockRepairFormData = {
 };
 
 const formatMetaDate = (dateStr?: string) => {
+  
+
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
@@ -50,7 +54,6 @@ const StockRepairPage = () => {
   const [statusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [page] = useState(1);
   const [pageSize] = useState(10);
-
   const { items, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useSetupBranch();
   const { vehicles, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
@@ -73,7 +76,6 @@ const StockRepairPage = () => {
     };
     fetchItems(statusMap[statusFilter], page, pageSize);
   }, [fetchItems, statusFilter, page, pageSize]);
-
   const location = useLocation();
   const navigate = useNavigate();
   const [hasInitialized, setHasInitialized] = useState(false);
@@ -103,18 +105,28 @@ const StockRepairPage = () => {
     }
   };
   const [formData, setFormData] = useState<StockRepairFormData>({ ...emptyForm });
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  
+  // @ts-ignore
+  const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
+  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
+
+  const { users: activeUsers } = usePresence(
+    _presenceUserName,
+    _presenceDocId,
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
+
   const [repairLines, setRepairLines] = useState<RepairLineFormData[]>([]);
 
   // Local filtering for search (only among current page items for UI speed)
 
 
   const resetForm = () => { setFormData({ ...emptyForm }); setRepairLines([]); setEditingId(null); };
-
-  
-
-
-
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: viewMode === 'repair_form' && Boolean(formData.job_no || editingId),
     onConfirmLeave: () => {
@@ -128,7 +140,7 @@ const StockRepairPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
+      
       const items = await importFromExcel(file);
       if (items.length > 0) {
         // Map excel data to repair lines
@@ -242,11 +254,10 @@ const StockRepairPage = () => {
         </button>
       </>
     );
-
-    return (
+  return (
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => { try { resetForm(); } catch(e) { window.location.reload(); } }} voidLabel="ยกเลิกเอกสาร"
             title="บันทึกงานซ่อม/เปลี่ยนอะไหล่"
             icon={TbTools}
             onBack={handleGoBack} 
@@ -325,7 +336,6 @@ const StockRepairPage = () => {
       );
     }
   };
-
   return (
     <div className="relative min-h-0">
       {renderContent()}

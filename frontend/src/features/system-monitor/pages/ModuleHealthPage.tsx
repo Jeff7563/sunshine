@@ -7,7 +7,9 @@ import { logger, SystemLog } from '../../../utils/logger';
 import { healthService } from '../services/healthService';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
 import type { AuditEntry } from '../components/AuditTimeline';
-import { getAuditLogs } from '../../stock/utils/auditLogger';
+import { getAuditLogs as getStockAuditLogs } from '../../stock/utils/auditLogger';
+import { getParametersAuditLogs } from '../../parameters/shared/utils/auditLogger';
+import { auditActionLogAPI } from '@/regionAPI/audit/audit_action_log/api';
 import Swal from 'sweetalert2';
 import EndpointTester from '../components/EndpointTester';
 import HealthSidebar from '../components/HealthSidebar';
@@ -43,7 +45,15 @@ const ModuleHealthPage: React.FC = () => {
   const refreshLogs = async () => {
     setLoading(true);
     const allLogs = await healthService.getLogs();
-    const allAudit = getAuditLogs();
+    
+    // 1. Fetch Audit Logs from API (with fallback to localStorage if API fails)
+    let allAudit: any[] = [];
+    try {
+      allAudit = await auditActionLogAPI.getActionLogs({ limit: 500 });
+    } catch (e) {
+      console.warn('Failed to fetch audit logs from DB, falling back to LocalStorage', e);
+      allAudit = [...getStockAuditLogs(), ...getParametersAuditLogs()];
+    }
 
     // 1. Filter Incident Logs
     const filteredIncidents = allLogs.filter(log => {
@@ -255,7 +265,7 @@ const ModuleHealthPage: React.FC = () => {
             >
               <FaArrowLeft className="text-sm group-hover:-translate-x-1 transition-transform" />
             </button>
-            <div className="p-2 bg-primary-500 rounded-xl text-primary-text shadow-lg shadow-primary-200">
+            <div className="p-2 bg-primary-500 rounded-xl text-white shadow-lg shadow-primary-200">
               <FaLayerGroup />
             </div>
             <div>
