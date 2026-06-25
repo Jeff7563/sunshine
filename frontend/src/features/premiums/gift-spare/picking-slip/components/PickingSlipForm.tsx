@@ -73,10 +73,6 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
                     <InputNew type="number" value={form.vatRate} onChange={e => patch({ vatRate: Number(e.target.value) })} />
                 </FormRow>
 
-                <FormRow label="ระดับการขาย">
-                    <InputNew value={form.salesLevel} onChange={e => patch({ salesLevel: e.target.value })} placeholder="เช่น เกรด A, B..." />
-                </FormRow>
-
                 <FormRow label="รหัสแคมเปญ">
                     <InputNew value={form.campaignCode} onChange={e => patch({ campaignCode: e.target.value })} />
                 </FormRow>

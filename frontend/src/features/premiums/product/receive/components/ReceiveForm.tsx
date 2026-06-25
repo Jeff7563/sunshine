@@ -332,6 +332,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                             icon={TbFileText}
                             data={items}
                             emptyMessage="ยังไม่มีรายการสินค้าในใบรับ กรุณานำเข้าข้อมูลหรือเพิ่มด้วยตนเอง"
+                            isWhiteHeader={true}
                             columns={[
                                 {
                                     header: 'ลำดับ',

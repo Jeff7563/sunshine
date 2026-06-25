@@ -105,6 +105,7 @@ const CreditNoteItemsTable: React.FC<CreditNoteItemsTableProps> = ({
                 icon={TbLayoutGrid}
                 data={items}
                 emptyMessage="ยังไม่มีรายการสินค้าในใบรับคืน กรุณาเพิ่มรายการสินค้า"
+                isWhiteHeader={true}
                 columns={[
                     {
                         header: 'ลำดับ',

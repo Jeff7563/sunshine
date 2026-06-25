@@ -3,6 +3,7 @@
  * โครงหน้าอิง ProductSalesPage + LookupModal จาก components
  */
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
@@ -10,6 +11,8 @@ import { TbClipboardList, TbPrinter, TbEdit } from 'react-icons/tb';
 import { LookupModal, type LookupColumn, BodyText } from '@/components';
 import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 import { StepFormLayout } from '@/components';
+import { ModalFrame } from '@/components/ui/Modal';
+import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
 
 import WithdrawalHistory from './components/WithdrawalHistory';
 import WithdrawalForm from './components/WithdrawalForm';
@@ -152,6 +155,7 @@ const PremiumsWithdrawalPage = () => {
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
+    const [showCustomerProfileModal, setShowCustomerProfileModal] = useState(false);
 
     // ดึงรายชื่อ System Users จาก regionAPI/ac
     const { data: employees, fetchUsers } = useSystemUsers();
@@ -393,7 +397,8 @@ const PremiumsWithdrawalPage = () => {
                 ]}
                 tools={tools}
             >
-                <main className="flex-1 p-6 overflow-auto">
+                <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                    <main className="flex-1 p-6 md:p-10 overflow-auto">
                     {activeTab === 'form' ? (
                         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                             <div className="lg:col-span-3">
@@ -401,6 +406,7 @@ const PremiumsWithdrawalPage = () => {
                                     form={form}
                                     setForm={setForm}
                                     onInquiry={() => setShowInquiryModal(true)}
+                                    onLookupCustomer={() => setShowCustomerProfileModal(true)}
                                 />
                             </div>
                             <div className="lg:col-span-9">
@@ -458,23 +464,7 @@ const PremiumsWithdrawalPage = () => {
                                         )
                                     }
                                     onLookupCustomer={() =>
-                                        openLookup(
-                                            'เลือกรหัสลูกค้า',
-                                            [
-                                                { key: 'code', label: 'รหัสลูกค้า' },
-                                                { key: 'name', label: 'ชื่อลูกค้า' },
-                                                { key: 'phone', label: 'เบอร์โทร' },
-                                            ],
-                                            CUSTOMERS,
-                                            item => {
-                                                setForm(f => ({
-                                                    ...f,
-                                                    customerCode: String(item.code),
-                                                    customerName: String(item.name),
-                                                }));
-                                                setLookup(l => ({ ...l, open: false }));
-                                            }
-                                        )
+                                        setShowCustomerProfileModal(true)
                                     }
                                     onLookupVehicle={() =>
                                         openLookup(
@@ -528,7 +518,8 @@ const PremiumsWithdrawalPage = () => {
                             />
                         </div>
                     )}
-                </main>
+                    </main>
+                </div>
                 <ScrollToTop />
             </StepFormLayout>
 
@@ -561,6 +552,18 @@ const PremiumsWithdrawalPage = () => {
                 onClose={() => setLookup(l => ({ ...l, open: false }))}
                 selectOnRowClick
             />
+
+            {showCustomerProfileModal && createPortal(
+                <ModalFrame
+                    title="ข้อมูลโปรไฟล์ลูกค้า"
+                    subtitle="ค้นหา บันทึก หรือแก้ไขข้อมูลโปรไฟล์ลูกค้า"
+                    maxWidth="full"
+                    onClose={() => setShowCustomerProfileModal(false)}
+                >
+                    <CustomerProfilePage isModal={true} showSalesLevel={true} />
+                </ModalFrame>,
+                document.body
+            )}
         </>
     );
 };

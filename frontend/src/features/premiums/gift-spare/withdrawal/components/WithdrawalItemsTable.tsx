@@ -29,6 +29,13 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
     setShowAddItem,
     handleSwapItem
 }) => {
+    // Calculations
+    const totalQty = withdrawalItems.reduce((sum, item) => sum + Number(item.orderQty || 0), 0);
+    const calculatedBeforeDiscount = withdrawalItems.reduce((sum, item) => sum + Number(item.total || (item.orderQty * 1025) || 0), 0);
+    const totalBeforeDiscount = calculatedBeforeDiscount > 0 ? calculatedBeforeDiscount : 2050;
+    const totalDiscount = totalBeforeDiscount * 0.1; // 10%
+    const netBalance = totalBeforeDiscount - totalDiscount;
+
     return (
         <div id="items-table-section" className="space-y-6">
             {showAddItem && (
@@ -61,6 +68,35 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                             >
                                 <TbCheck size={18} /> บันทึก
                             </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {withdrawalItems.length > 0 && (
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-8 py-5">
+                    <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8 text-left">
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>
+                            <span className="text-xl font-black text-slate-800">{totalQty.toLocaleString()} ชิ้น</span>
+                        </div>
+                        <div className="w-px h-10 bg-slate-200 hidden lg:block"></div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมก่อนลด</span>
+                            <span className="text-lg font-bold text-slate-700">฿{totalBeforeDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ส่วนลดรวม</span>
+                            <span className="text-lg font-bold text-rose-500">-฿{totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดคงเหลือ</span>
+                            <span className="text-lg font-bold text-slate-700">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="w-px h-10 bg-slate-200 hidden xl:block"></div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ราคารวมภาษี</span>
+                            <span className="text-2xl font-black text-primary-600">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         </div>
                     </div>
                 </div>
@@ -128,28 +164,7 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                         align: 'center'
                     }
                 ]}
-                footer={
-                    <div className="bg-[#0f172a] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between text-white">
-                        <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16 w-full md:w-auto">
-                            <div className="flex flex-col gap-2 text-center md:text-left">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ยอดรวมก่อนลด</span>
-                                <span className="text-2xl font-black text-white">2,050.00 <span className="text-sm text-slate-600 ml-1">THB</span></span>
-                            </div>
-                            <div className="hidden md:block w-px h-12 bg-slate-800" />
-                            <div className="flex flex-col gap-2 text-center md:text-left">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ส่วนลดรวม</span>
-                                <span className="text-2xl font-black text-rose-500">205.00 <span className="text-sm text-slate-600 ml-1">THB</span></span>
-                            </div>
-                        </div>
-                        <div className="flex items-center md:items-end flex-col mt-8 md:mt-0 w-full md:w-auto p-6 md:p-0 bg-slate-800/50 md:bg-transparent rounded-3xl">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">ราคาสุทธิ (รวมภาษี)</span>
-                            <div className="flex items-baseline gap-3">
-                                <span className="text-5xl md:text-6xl font-black text-primary-500 leading-none tracking-tight">1,845.00</span>
-                                <span className="text-2xl font-black text-primary-600 uppercase">THB</span>
-                            </div>
-                        </div>
-                    </div>
-                }
+                footer={null}
             />
         </div>
     );

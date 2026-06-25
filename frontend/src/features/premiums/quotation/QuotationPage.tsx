@@ -500,19 +500,6 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                             />
                         </FieldRow>
 
-                        <FieldRow label="ระดับการขาย">
-                            <select
-                                className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 bg-white"
-                                value={form.salesLevel}
-                                onChange={e => setForm((f: any) => ({ ...f, salesLevel: e.target.value }))}
-                            >
-                                <option value="">-- เลือกระดับ --</option>
-                                {SALES_LEVELS.map((l: string) => (
-                                    <option key={l} value={l}>ระดับ {l}</option>
-                                ))}
-                            </select>
-                        </FieldRow>
-
                         <FieldRow label="อัตราภาษี">
                             <div className="flex flex-1 items-center gap-2">
                                 <input

@@ -66,10 +66,6 @@ const ServiceReturnForm: React.FC<ServiceReturnFormProps> = ({
                     <InputNew type="number" value={form.vatRate} onChange={e => patch({ vatRate: Number(e.target.value) })} />
                 </FormRow>
 
-                <FormRow label="ระดับการขาย">
-                    <InputNew value={form.salesLevel} onChange={e => patch({ salesLevel: e.target.value })} placeholder="เช่น เกรด A, B..." />
-                </FormRow>
-
                 <FormRow label="วันที่คืน" required>
                     <DatePicker value={form.date} onChange={val => patch({ date: val })} />
                 </FormRow>

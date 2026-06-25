@@ -14,7 +14,8 @@ import PersonCustomerForm from "../components/PersonCustomerForm";
 import CompanyCustomerForm from "../components/CompanyCustomerForm";
 import CreditHistoryTable from "../components/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
-import CustomerProfileCrmTab from "../components/CustomerProfileCrmTab";
+import CustomerSalesInfoTab from "../components/CustomerSalesInfoTab";
+import CustomerPreviewTab from "../components/CustomerPreviewTab";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
 import { useCtmPartyType } from "@/regionAPI/ctm";
@@ -31,10 +32,12 @@ const buildAddressValidationContext = (
 
 type CustomerProfilePageProps = {
   isModal?: boolean;
+  showSalesLevel?: boolean;
 };
 
 export default function CustomerProfilePage({
   isModal = false,
+  showSalesLevel = false,
 }: CustomerProfilePageProps) {
   const { data: partyTypes } = useCtmPartyType();
   const addressForm = useCustomerAddressForm();
@@ -119,18 +122,40 @@ export default function CustomerProfilePage({
         <CustomerAddressTab
           addressForm={addressForm}
           onNext={() =>
-            handleTabChange("save", buildAddressValidationContext(addressForm))
+            handleTabChange(
+              showSalesLevel ? "salesInfo" : "preview",
+              buildAddressValidationContext(addressForm)
+            )
           }
         />
       );
     }
-    if (activeTab === "save") {
+    if (activeTab === "salesInfo") {
       return (
-        <CustomerProfileCrmTab
-          form={currentForm}
-          onFieldChange={entityTab === "IND" ? setPersonField : setCompanyField}
-          onSave={entityTab === "IND" ? handlePersonSave : handleCompanySave}
+        <CustomerSalesInfoTab
+          onSave={() => handleTabChange("preview")}
           saving={entityTab === "IND" ? personSaving : companySaving}
+          showSalesLevel={showSalesLevel}
+        />
+      );
+    }
+    if (activeTab === "preview") {
+      const addressMap: Record<string, any> = {};
+      addressForm.addressOrder.forEach(order => {
+        const addr = addressForm.addresses.find(a => a.id === order.addressId);
+        if (addr) {
+          addressMap[order.label] = addr;
+        }
+      });
+
+      return (
+        <CustomerPreviewTab
+          entityTab={entityTab}
+          personForm={personForm}
+          companyForm={companyForm}
+          addresses={addressMap}
+          saving={entityTab === "IND" ? personSaving : companySaving}
+          onSave={entityTab === "IND" ? handlePersonSave : handleCompanySave}
         />
       );
     }
@@ -262,14 +287,13 @@ export default function CustomerProfilePage({
         <CustomerProfileStepper
           activeTab={activeTab}
           onStepClick={(step) => {
-            if (step.id !== "save") {
-              handleTabChange(
-                step.id as any,
-                buildAddressValidationContext(addressForm),
-              );
-            }
+            handleTabChange(
+              step.id as any,
+              buildAddressValidationContext(addressForm),
+            );
           }}
           completedSteps={completedSteps}
+          showSalesLevel={showSalesLevel}
         />
 
         {renderContent()}

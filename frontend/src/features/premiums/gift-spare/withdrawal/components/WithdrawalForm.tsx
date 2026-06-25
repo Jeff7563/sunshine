@@ -2,8 +2,8 @@
  * แบบฟอร์มบันทึกใบเบิก — โครงและสไตล์อิง SalesForm / ProductSalesPage
  */
 import React from 'react';
-import { TbClipboardList, TbInfoCircle } from 'react-icons/tb';
-import { SectionTitle, BodyText } from '@/features/premiums/components';
+import { TbInfoCircle } from 'react-icons/tb';
+import { BodyText } from '@/features/premiums/components';
 import { FormRow } from '@/features/premiums/sales/components/sales/SalesForm';
 import { InputField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
@@ -38,22 +38,6 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 }) => {
     return (
         <div className="p-0 relative">
-            <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                    <TbClipboardList size={32} />
-                </div>
-                <div>
-                    <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
-                        บันทึกข้อมูลเอกสารใบเบิก
-                    </SectionTitle>
-                    <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">
-                        Picking Slip & Withdrawal Header
-                    </BodyText>
-                    <BodyText className="text-xs font-medium text-slate-400 mt-2">
-                        ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
-                    </BodyText>
-                </div>
-            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 relative z-10">
                 <FormRow label="ประเภทการขาย">
