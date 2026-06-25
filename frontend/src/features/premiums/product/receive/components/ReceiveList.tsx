@@ -6,7 +6,7 @@ import React from "react";
 import {
     TbTruckDelivery,
     TbDownload,
-    TbFileText,
+    TbFolder,
     TbEdit,
     TbX,
 } from "react-icons/tb";
@@ -26,6 +26,7 @@ interface ReceiveListProps {
     onEdit: (record: any) => void;
     onDelete: (id: number, e: React.MouseEvent) => void;
     onBack?: () => void;
+    onNew: () => void;
 }
 
 const ReceiveList: React.FC<ReceiveListProps> = ({
@@ -37,6 +38,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
     onEdit,
     onDelete,
     onBack,
+    onNew,
 }) => {
     const [dateFilter, setDateFilter] = React.useState<any>({
         mode: "range",
@@ -66,10 +68,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         title="บันทึกรับสินค้า"
                         description="บันทึกรับสินค้าเข้าสต็อกจากผู้จัดจำหน่าย"
                         variant="accent"
-                        onClick={() => {
-                            setView("entry");
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
+                        onClick={onNew}
                     />
                 </div>
 
@@ -77,7 +76,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                 <DashboardMainTable
                     title="รายการประวัติการรับสินค้า"
                     subtitle="RECENT PREMIUMS RECEIVING HISTORY"
-                    icon={TbFileText}
+                    icon={TbFolder}
                     data={records.filter(
                         (r) =>
                             r.docNo.toLowerCase().includes(search.toLowerCase()) ||
@@ -106,13 +105,24 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         {
                             header: "เลขที่ใบรับ",
                             key: "docNo",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
                             className: "text-primary-600 font-bold group-hover:underline",
                             width: "180px",
                         },
-                        { header: "วันที่รับ", key: "receiveDate", width: "140px" },
-                        { header: "ผู้จำหน่าย", key: "supplier" },
+                        { 
+                            header: "วันที่รับ", 
+                            key: "receiveDate", 
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
+                            width: "140px" 
+                        },
+                        { 
+                            header: "ผู้จำหน่าย", 
+                            key: "supplier",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
+                        },
                         {
                             header: "ผู้บันทึก",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
                             render: (item: any) => (
                                 <div className="flex flex-col">
                                     <span className="text-slate-700">{item.recordedBy}</span>
@@ -127,10 +137,12 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                             header: "จำนวน",
                             key: "qty",
                             align: "right",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
                             className: "font-bold text-slate-900",
                         },
                         {
                             header: "คลัง",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
                             render: (item: any) => (
                                 <span className="px-3 py-1 bg-slate-50 text-slate-500 rounded-lg text-[10px] font-bold border border-slate-100 uppercase">
                                     {item.warehouse}
@@ -140,6 +152,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         },
                         {
                             header: "สถานะ",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3",
                             render: (item: any) => (
                                 <span
                                     className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${item.status === "เรียบร้อย" ? "bg-primary-50 text-primary-600 border-primary-100" : "bg-primary-50 text-primary-600 border-primary-100"}`}
@@ -151,6 +164,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         },
                         {
                             header: "จัดการ",
+                            headerClassName: "bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3",
                             render: (item: any) => (
                                 <div className="flex items-center gap-1">
                                     <button

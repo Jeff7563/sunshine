@@ -1,5 +1,54 @@
 import { useState } from 'react';
-import { DepositReceipt, MOCK_DEPOSIT_RECEIPT } from '../mocks/deposit-receipt.mock';
+export interface DepositReceipt {
+  id: string;
+  branch_code: string;
+  deposit_date: string;
+  deposit_doc_no: string;
+  sales_type: string;
+  contract_no: string;
+  customer_code: string;
+  customer_name: string;
+  deposit_category: 'spare_parts' | 'repair' | 'license_plate' | 'daily';
+  tax_system: 'vat' | 'no_vat';
+  tax_rate: number;
+  amount_before_tax: number;
+  vat_amount: number;
+  total_amount: number;
+  tax_invoice_no: string;
+  tax_invoice_date: string;
+  ref_receipt_no: string;
+  receipt_date: string;
+  remarks: string;
+  parts: any[];
+  branch_name?: string;
+  salesperson_name?: string;
+  deposit_type?: string;
+  ref_doc_no?: string;
+  payment_method?: string;
+}
+
+const MOCK_DEPOSIT_RECEIPT: DepositReceipt = {
+  id: '',
+  branch_code: '',
+  deposit_date: '',
+  deposit_doc_no: '',
+  sales_type: '',
+  contract_no: '',
+  customer_code: '',
+  customer_name: '',
+  deposit_category: 'spare_parts',
+  tax_system: 'vat',
+  tax_rate: 7,
+  amount_before_tax: 0,
+  vat_amount: 0,
+  total_amount: 0,
+  tax_invoice_no: '',
+  tax_invoice_date: '',
+  ref_receipt_no: '',
+  receipt_date: '',
+  remarks: '',
+  parts: [],
+};
 import { Alert } from '@/utils/sweetalert';
 import { useNavigate } from 'react-router-dom';
 

@@ -18,7 +18,10 @@ import { useCreditApprovalForm } from '../hooks/useCreditApprovalForm';
 import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
 import { CREDIT_APPROVAL_TABS } from '../components/CreditApprovalTabs/constants';
 import { useStaffAssignment } from '@/features/sales/checker-site-visit/hooks';
-import { MOCK_REQUESTS, MOCK_STAFF } from '@/features/sales/checker-site-visit/mockData';
+// Mock data removed - use API instead
+
+const MOCK_REQUESTS: any[] = [];
+const MOCK_STAFF: any[] = [];
 import type { RiskLevel, ProductSalesRequest } from '@/features/sales/checker-site-visit/types';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { useAuth } from '@/features/auth/hooks/useAuth';

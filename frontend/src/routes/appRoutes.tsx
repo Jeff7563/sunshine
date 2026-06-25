@@ -257,6 +257,10 @@ const AppRoutes = () => {
       />
 
       {/* Protected Routes - require login */}
+      <Route element={<MainLayout />}>
+        <Route path="parameters/setup-sell/customer-profile" element={<CustomerProfilePage />} />
+      </Route>
+
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
 
@@ -324,7 +328,6 @@ const AppRoutes = () => {
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
 
-          <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
           <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />

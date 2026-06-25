@@ -12,9 +12,10 @@ import { usePdProductColor } from "@/regionAPI/pd/pd_product_color/hook";
 import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
 
 type ProductType = "motorcycle" | "electric_vehicle";
-type ModalType = "brand" | "model" | "submodel" | "style" | "color" | "size" | null;
+type ModalType = "brand" | "model" | "submodel" | "style" | "color" | "size" | "segment" | null;
 
 interface ProductFormData {
   type_id: number;
@@ -27,6 +28,8 @@ interface ProductFormData {
   submodel_name: string;
   style_id: number;
   style_name: string;
+  segment_id: number;
+  segment_name: string;
   color_ids: number[]; // เปลี่ยนเป็น Array รองรับหลายสี
   size_id: number;
   size_name: string;
@@ -43,6 +46,8 @@ const INITIAL_FORM: ProductFormData = {
   submodel_name: "",
   style_id: 0,
   style_name: "",
+  segment_id: 0,
+  segment_name: "",
   color_ids: [], // ตั้งค่าเริ่มต้นเป็น Array ว่าง
   size_id: 0,
   size_name: "",
@@ -82,6 +87,7 @@ const ProductSetupWizard: React.FC = () => {
   const { data: sizes, createSize } = usePdProductSize();
   const { data: styles, createDesignStyle } = usePdProductDesignStyle();
   const { data: productTypes } = usePdProductType();
+  const { data: segments, createSegment } = usePdProductSegment();
 
   // ปิด Dropdown สีเมื่อคลิกด้านนอกคอมโพเนนต์
   useEffect(() => {
@@ -178,9 +184,16 @@ const ProductSetupWizard: React.FC = () => {
           });
           break;
         case "style":
-          await createDesignStyle({ 
+          await createDesignStyle({
             name: quickAddForm.name,
             remark: quickAddForm.remark || undefined,
+            is_active: quickAddForm.is_active
+          });
+          break;
+        case "segment":
+          await createSegment({
+            name: quickAddForm.name,
+            code: quickAddForm.code || '',
             is_active: quickAddForm.is_active
           });
           break;
@@ -224,6 +237,7 @@ const ProductSetupWizard: React.FC = () => {
       case "color": return "เพิ่มสีใหม่ (Color)";
       case "size": return "เพิ่มขนาดซีซีใหม่ (Size CC)";
       case "style": return "เพิ่มดีไซน์ใหม่ (Style)";
+      case "segment": return "เพิ่ม Segment ใหม่";
       default: return "";
     }
   };
@@ -427,6 +441,22 @@ const ProductSetupWizard: React.FC = () => {
                   options={[
                     { label: "-- เลือกดีไซน์ (ไม่บังคับ) --", value: "" },
                     ...styles.map(s => ({ label: s.name, value: s.id }))
+                  ]}
+                />
+
+                <FormInput
+                  type="select"
+                  label="Segment"
+                  value={formData.segment_id || ""}
+                  onChange={(val) => {
+                    const id = Number(val);
+                    updateField("segment_id", id);
+                    updateField("segment_name", segments.find(s => s.id === id)?.name || "");
+                  }}
+                  onAdd={() => openQuickAdd("segment")}
+                  options={[
+                    { label: "-- เลือก Segment (ไม่บังคับ) --", value: "" },
+                    ...segments.map(s => ({ label: s.name, value: s.id }))
                   ]}
                 />
               </>

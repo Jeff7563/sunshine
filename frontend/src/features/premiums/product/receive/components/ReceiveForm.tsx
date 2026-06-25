@@ -4,7 +4,8 @@
  */
 import React from 'react';
 import { TbFileText, TbDownload, TbPlus, TbX, TbEdit } from 'react-icons/tb';
-import { DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
+import { DashboardMainTable, FormRow } from '@/features/premiums/components';
+import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 
@@ -45,224 +46,226 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
     return (
         <div className="w-full h-full">
             {receiveTab === 'receive' ? (
-                <div className="w-full">
-                    <div className="p-0 relative">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 relative z-10">
-                                    <FormRow layout="vertical" label="สาขาที่รับสินค้า" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={form.branch} 
-                                            onBtnClick={onLookupBranch}
-                                            placeholder="เลือกสาขา..."
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="เลขที่ P/O" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={form.poNo} 
-                                            onBtnClick={onLookupPO}
-                                            placeholder="ระบุเลขที่ P/O..." 
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="พนักงานรับ" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={form.employee} 
-                                            onBtnClick={onLookupEmployee}
-                                            placeholder="เลือกพนักงาน..."
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="รหัสคลัง" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={form.warehouseCode} 
-                                            onBtnClick={onLookupWarehouse}
-                                            placeholder="เลือกคลัง..."
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="ชื่อคลังที่เก็บ">
-                                        <InputNew value={form.warehouseName} readOnly placeholder="ชื่อคลังจะปรากฏที่นี่..." />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="เลขที่ใบส่งของ" required>
-                                        <InputNew
-                                            value={form.deliveryNote}
-                                            onChange={e => setForm({ ...form, deliveryNote: e.target.value })}
-                                            placeholder="ระบุเลขที่ใบส่งของ..."
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="เลขที่ใบกำกับ">
-                                        <InputNew
-                                            value={form.invoiceNo}
-                                            onChange={e => setForm({ ...form, invoiceNo: e.target.value })}
-                                            placeholder="ระบุเลขที่ใบกำกับ..."
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="เครดิต (วัน)">
-                                        <InputNew
-                                            type="number"
-                                            value={form.credit}
-                                            onChange={e => setForm({ ...form, credit: e.target.value })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="% ส่วนลด">
-                                        <InputNew
-                                            type="number"
-                                            value={form.discountPercent}
-                                            onChange={e => setForm({ ...form, discountPercent: e.target.value })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="วันที่รับสินค้า" required>
-                                        <DatePicker
-                                            value={form.receiveDate}
-                                            onChange={val => setForm({ ...form, receiveDate: val })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="รหัสเจ้าหนี้" required>
-                                        <div className="flex flex-col gap-2 w-full">
-                                            <InputNew 
-                                                hasBtn
-                                                readOnly 
-                                                value={form.supplierCode} 
-                                                onBtnClick={onLookupSupplier}
-                                                placeholder="ระบุรหัสเจ้าหนี้..." 
-                                                className="w-full"
-                                            />
+                <div className="w-full bg-transparent flex flex-col gap-6">
+                    <div className="relative z-10 pt-4">
+                        <FormSection title="ข้อมูลทั่วไป" cols={3}>
+                            <FormField label="สาขาที่รับสินค้า" required>
+                                <LookupField 
+                                    value={form.branch} 
+                                    onClick={onLookupBranch}
+                                    placeholder="เลือกสาขา..."
+                                />
+                            </FormField>
+                            <FormField label="เลขที่ P/O" required>
+                                <LookupField 
+                                    value={form.poNo} 
+                                    onClick={onLookupPO}
+                                    placeholder="ระบุเลขที่ P/O..." 
+                                />
+                            </FormField>
+                            <FormField label="เลขที่ใบรับ" required>
+                                <InputField
+                                    value={form.receiveNo || ''}
+                                    onChange={e => setForm({ ...form, receiveNo: e.target.value })}
+                                    placeholder="ระบุเลขที่ใบรับ..."
+                                />
+                            </FormField>
+                            <FormField label="พนักงานรับ" required>
+                                <LookupField 
+                                    value={form.employee} 
+                                    onClick={onLookupEmployee}
+                                    placeholder="เลือกพนักงาน..."
+                                />
+                            </FormField>
+                            <FormField label="รหัสคลัง" required>
+                                <LookupField 
+                                    value={form.warehouseCode} 
+                                    onClick={onLookupWarehouse}
+                                    placeholder="เลือกคลัง..."
+                                />
+                            </FormField>
+                            <FormField label="ชื่อคลังที่เก็บ">
+                                <InputField value={form.warehouseName} readOnly placeholder="ชื่อคลังจะปรากฏที่นี่..." />
+                            </FormField>
+                            <FormField label="วันที่รับสินค้า" required>
+                                <DatePicker
+                                    value={form.receiveDate}
+                                    onChange={val => setForm({ ...form, receiveDate: val })}
+                                />
+                            </FormField>
+                            <FormField label="เอกสารอ้างอิง">
+                                <InputField
+                                    value={form.refDoc}
+                                    onChange={e => setForm({ ...form, refDoc: e.target.value })}
+                                    placeholder="อ้างอิง..."
+                                />
+                            </FormField>
+                        </FormSection>
+
+                        <FormSection title="ข้อมูลผู้จัดจำหน่ายและเอกสารส่งมอบ" cols={3}>
+                            <FormField label="รหัสเจ้าหนี้" required>
+                                <div className="flex flex-col gap-2 w-full">
+                                    <LookupField 
+                                        value={form.supplierCode} 
+                                        onClick={onLookupSupplier}
+                                        placeholder="ระบุรหัสเจ้าหนี้..." 
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={onSetupVendor}
+                                        className="w-full md:w-auto px-3 py-1.5 rounded-xl bg-primary-600 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-primary-700 transition-all"
+                                    >
+                                        เจ้าหนี้
+                                    </button>
+                                </div>
+                            </FormField>
+                            <FormField label="บริษัท">
+                                <InputField value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
+                            </FormField>
+                            <FormField label="เลขที่ใบส่งของ" required>
+                                <InputField
+                                    value={form.deliveryNote}
+                                    onChange={e => setForm({ ...form, deliveryNote: e.target.value })}
+                                    placeholder="ระบุเลขที่ใบส่งของ..."
+                                />
+                            </FormField>
+                            <FormField label="วันที่ส่งของ">
+                                <DatePicker
+                                    value={form.deliveryDate}
+                                    onChange={val => setForm({ ...form, deliveryDate: val })}
+                                />
+                            </FormField>
+                            <FormField label="เลขที่ใบกำกับ">
+                                <InputField
+                                    value={form.invoiceNo}
+                                    onChange={e => setForm({ ...form, invoiceNo: e.target.value })}
+                                    placeholder="ระบุเลขที่ใบกำกับ..."
+                                />
+                            </FormField>
+                            <FormField label="วันที่ใบกำกับ">
+                                <DatePicker
+                                    value={form.invoiceDate}
+                                    onChange={val => setForm({ ...form, invoiceDate: val })}
+                                />
+                            </FormField>
+                            <FormField label="วันที่รับใบกำกับ">
+                                <DatePicker
+                                    value={form.invoiceReceivedDate}
+                                    onChange={val => setForm({ ...form, invoiceReceivedDate: val })}
+                                />
+                            </FormField>
+                        </FormSection>
+
+                        <FormSection title="ข้อมูลการเงินและภาษี" cols={3}>
+                            <FormField label="เครดิต (วัน)">
+                                <InputField
+                                    type="number"
+                                    value={form.credit}
+                                    onChange={e => setForm({ ...form, credit: e.target.value })}
+                                />
+                            </FormField>
+                            <FormField label="วัน DUE">
+                                <DatePicker
+                                    value={form.dueDate}
+                                    onChange={val => setForm({ ...form, dueDate: val })}
+                                />
+                            </FormField>
+                            <FormField label="% ส่วนลด">
+                                <InputField
+                                    type="number"
+                                    value={form.discountPercent}
+                                    onChange={e => setForm({ ...form, discountPercent: e.target.value })}
+                                />
+                            </FormField>
+                            <FormField label="อัตราภาษี (%)">
+                                <div className="flex flex-col gap-3 w-full">
+                                    <InputField
+                                        type="number"
+                                        value={form.vatRate}
+                                        onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                                        placeholder="0.00"
+                                        className="text-right"
+                                    />
+                                    <div className="flex flex-wrap gap-2">
+                                        {Array.from(new Set([
+                                            ...(vatConfigs && vatConfigs.length > 0 
+                                                ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                                : [7]),
+                                            0, 3, 5, 10
+                                        ])).sort((a, b) => a - b).map(v => (
                                             <button
+                                                key={v}
                                                 type="button"
-                                                onClick={onSetupVendor}
-                                                className="w-full md:w-auto px-3 py-1.5 rounded-xl bg-primary-600 text-primary-text text-[11px] font-bold uppercase tracking-wider hover:bg-primary-700 transition-all"
+                                                onClick={() => setForm({ ...form, vatRate: v })}
+                                                className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
                                             >
-                                                เจ้าหนี้
+                                                {v}%
                                             </button>
-                                        </div>
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="บริษัท">
-                                        <InputNew value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="เอกสารอ้างอิง">
-                                        <InputNew
-                                            value={form.refDoc}
-                                            onChange={e => setForm({ ...form, refDoc: e.target.value })}
-                                            placeholder="อ้างอิง..."
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="วันที่ส่งของ">
-                                        <DatePicker
-                                            value={form.deliveryDate}
-                                            onChange={val => setForm({ ...form, deliveryDate: val })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="วันที่ใบกำกับ">
-                                        <DatePicker
-                                            value={form.invoiceDate}
-                                            onChange={val => setForm({ ...form, invoiceDate: val })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="วันที่รับใบกำกับ">
-                                        <DatePicker
-                                            value={form.invoiceReceivedDate}
-                                            onChange={val => setForm({ ...form, invoiceReceivedDate: val })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="วัน DUE">
-                                        <DatePicker
-                                            value={form.dueDate}
-                                            onChange={val => setForm({ ...form, dueDate: val })}
-                                        />
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="อัตราภาษี (%)">
-                                        <div className="flex flex-col gap-3 w-full">
-                                            <InputNew
-                                                type="number"
-                                                value={form.vatRate}
-                                                onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
-                                                placeholder="0.00"
-                                                className="text-right"
-                                            />
-                                            <div className="flex flex-wrap gap-2">
-                                                {Array.from(new Set([
-                                                    ...(vatConfigs && vatConfigs.length > 0 
-                                                        ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
-                                                        : [7]),
-                                                    0, 3, 5, 10
-                                                ])).sort((a, b) => a - b).map(v => (
-                                                    <button
-                                                        key={v}
-                                                        type="button"
-                                                        onClick={() => setForm({ ...form, vatRate: v })}
-                                                        className={`flex-1 min-w-[50px] py-2 rounded-xl text-[11px] font-bold transition-all ${form.vatRate === v ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                                    >
-                                                        {v}%
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="ประเภทการชำระ">
-                                        <div className="flex gap-2 w-full">
-                                            <button
-                                                type="button"
-                                                onClick={() => setForm({ ...form, paymentType: 'cash' })}
-                                                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'cash' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                            >
-                                                เงินสด
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setForm({ ...form, paymentType: 'credit' })}
-                                                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'credit' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                            >
-                                                เครดิต
-                                            </button>
-                                        </div>
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="ป้อนจำนวนเงินแบบ">
-                                        <div className="flex gap-2 w-full">
-                                            <button
-                                                type="button"
-                                                onClick={() => setForm({ ...form, vatType: 'include' })}
-                                                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                            >
-                                                รวม VAT
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setForm({ ...form, vatType: 'exclude' })}
-                                                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
-                                            >
-                                                แยก VAT
-                                            </button>
-                                        </div>
-                                    </FormRow>
-                                    <FormRow layout="vertical" label="ส่วนลด Items เป็นบาท">
-                                        <div className="flex items-center gap-3 text-sm text-slate-700">
-                                            <input
-                                                type="checkbox"
-                                                checked={form.discountItemBaht}
-                                                onChange={(e) => setForm({ ...form, discountItemBaht: e.target.checked })}
-                                                className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
-                                            />
-                                            <span>ใช้ส่วนลด Item เป็นบาท</span>
-                                        </div>
-                                    </FormRow>
-                                    <div className="md:col-span-2">
-                                        <FormRow layout="vertical" label="หมายเหตุ">
-                                            <textarea
-                                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all outline-none resize-none"
-                                                rows={3}
-                                                value={form.remark}
-                                                onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                                                placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)..."
-                                            />
-                                        </FormRow>
+                                        ))}
                                     </div>
                                 </div>
+                            </FormField>
+                            <FormField label="ประเภทการชำระ">
+                                <div className="flex gap-2 w-full">
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm({ ...form, paymentType: 'cash' })}
+                                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'cash' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                    >
+                                        เงินสด
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm({ ...form, paymentType: 'credit' })}
+                                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'credit' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                    >
+                                        เครดิต
+                                    </button>
+                                </div>
+                            </FormField>
+                            <FormField label="ป้อนจำนวนเงินแบบ">
+                                <div className="flex gap-2 w-full">
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm({ ...form, vatType: 'include' })}
+                                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                    >
+                                        รวม VAT
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm({ ...form, vatType: 'exclude' })}
+                                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-primary-600 text-white shadow-lg shadow-primary-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'}`}
+                                    >
+                                        แยก VAT
+                                    </button>
+                                </div>
+                            </FormField>
+                            <FormField label="ส่วนลด Items เป็นบาท">
+                                <div className="flex items-center gap-3 text-sm text-slate-700">
+                                    <input
+                                        type="checkbox"
+                                        checked={form.discountItemBaht}
+                                        onChange={(e) => setForm({ ...form, discountItemBaht: e.target.checked })}
+                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                    />
+                                    <span>ใช้ส่วนลด Item เป็นบาท</span>
+                                </div>
+                            </FormField>
+                            <div className="md:col-span-3">
+                                <FormField label="หมายเหตุ">
+                                    <textarea
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all outline-none resize-none"
+                                        rows={3}
+                                        value={form.remark}
+                                        onChange={(e) => setForm({ ...form, remark: e.target.value })}
+                                        placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)..."
+                                    />
+                                </FormField>
                             </div>
-                        </div>
+                        </FormSection>
+                    </div>
+                </div>
                     ) : (
                     <div className="w-full space-y-6">
                         {items.length > 0 && (() => {
@@ -329,6 +332,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                             icon={TbFileText}
                             data={items}
                             emptyMessage="ยังไม่มีรายการสินค้าในใบรับ กรุณานำเข้าข้อมูลหรือเพิ่มด้วยตนเอง"
+                            isWhiteHeader={true}
                             columns={[
                                 {
                                     header: 'ลำดับ',

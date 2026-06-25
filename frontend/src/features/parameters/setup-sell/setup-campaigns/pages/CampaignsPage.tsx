@@ -17,7 +17,9 @@ import { useCampaign } from "../hooks/useCampaign";
 import { campaignApi } from "../services/campaignApi";
 import type { CampaignFormData, CampaignItem } from "../types";
 import type { ColumnDefinition  } from '@/components';
-import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from "@/mocks";
+// Mock data removed - use API instead
+
+const CAMPAIGN_LOOKUP_DATA: any[] = [];
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 

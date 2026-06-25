@@ -1,5 +1,5 @@
-﻿// RegionAPI: Module exports
-// File: ctm\ctm_doc_contract_status_type\index.ts
+// RegionAPI: Module exports
+// File: sales\sales_booking\index.ts
 // Purpose: Re-export API, hooks, and types for convenient imports.
 
 export * from './types';

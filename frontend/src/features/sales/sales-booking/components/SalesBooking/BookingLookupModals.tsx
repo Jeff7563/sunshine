@@ -1,12 +1,11 @@
-
+import { useState } from 'react';
 import { LookupModal } from '../../../../stock/components';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
+import { ModalFrame } from '@/components/ui/Modal';
 
 import { useOgBranch } from '@/regionAPI/og';
 import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
-import { 
-  PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS,
-  WAREHOUSE_OPTIONS
-} from '../../mocks/booking.mock';
+import { PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, WAREHOUSE_OPTIONS } from '@/regionAPI/sl/sl_sales_booking';
 import { 
   usePdProductBrand,
   usePdProductModel,
@@ -19,6 +18,7 @@ export const BookingLookupModals = ({
   modals, setModal, set, salespersonLookupData,
   quotations, creditApprovals, bookerLookupData, colorLookupData: _mockColor
 }: any) => {
+  const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();
@@ -46,6 +46,15 @@ export const BookingLookupModals = ({
         columns={[{ key: 'customer_code', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone_number_1', label: 'โทรศัพท์' }]}
         data={customers.map(c => ({...c, full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`}))} onClose={() => setModal('customer', false)}
         onSelect={(row) => { set({ customer_id: String(row.customer_code ?? '') }); setModal('customer', false); }}
+        headerActions={
+          <button
+            type="button"
+            onClick={() => setNewCustomerOpen(true)}
+            className="h-8 px-4 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"
+          >
+            + เพิ่มลูกค้าใหม่
+          </button>
+        }
       />
       <LookupModal open={modals.quotation} title="เลือกใบเสนอราคา"
         columns={[{ key: 'quotation_no', label: 'เลขที่ใบเสนอราคา' }]}
@@ -142,6 +151,11 @@ export const BookingLookupModals = ({
 
 
 
+      {newCustomerOpen && (
+        <ModalFrame title="เพิ่มลูกค้าใหม่" onClose={() => setNewCustomerOpen(false)} maxWidth="full">
+          <CustomerProfilePage isModal />
+        </ModalFrame>
+      )}
     </>
   );
 };

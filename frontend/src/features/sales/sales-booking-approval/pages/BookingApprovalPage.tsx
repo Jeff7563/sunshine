@@ -4,12 +4,12 @@ import { TbCheck, TbArrowLeft } from 'react-icons/tb';
 import { PageTitle } from '@/components/data-display/Typography';
 import { BookingApprovalList } from '../components/BookingApprovalList';
 import { BookingApprovalForm } from '../components/BookingApprovalForm';
-import { mockBookingApprovalItems, BookingApprovalItem } from '../mocks/approval.mock';
+import { BookingApprovalItem } from '../types/approval.types';
 
 const BookingApprovalPage: React.FC = () => {
   const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
-  const [items, setItems] = useState<BookingApprovalItem[]>(mockBookingApprovalItems);
+  const [items, setItems] = useState<BookingApprovalItem[]>([]);
   const [editingItem, setEditingItem] = useState<BookingApprovalItem | null>(null);
 
   const handleOpenApproval = (id: number) => {

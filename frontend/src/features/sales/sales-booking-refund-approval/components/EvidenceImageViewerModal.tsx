@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbPhoto, TbFiles } from 'react-icons/tb';
-import { BookingRefund } from '../../sales-booking-refund/mocks/booking-refund.mock';
+import { BookingRefund } from '../../sales-booking-refund/types/booking-refund.types';
 
 
 interface EvidenceImageViewerModalProps {

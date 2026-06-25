@@ -923,6 +923,8 @@ const CustomerAddressTab = ({
                   <button
                     type="button"
                     onClick={onNext}
+                    className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-primary-600 active:scale-95"
+                    title="ไปยังขั้นตอนถัดไป"
                     className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-primary-text transition-all hover:bg-primary-600 active:scale-95"
                     title="ไปยังข้อมูลทั่วไป (CRM)"
                   >

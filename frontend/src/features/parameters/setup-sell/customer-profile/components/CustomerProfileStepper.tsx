@@ -25,11 +25,18 @@ const STEPS: Step[] = [
     description: "จัดการข้อมูลที่อยู่",
   },
   {
-    id: "save",
+    id: "salesInfo",
     number: 3,
-    label: "บันทึกข้อมูล",
+    label: "ข้อมูลการขาย",
+    icon: <TbCar size={20} />,
+    description: "ระดับการขายและเครดิต",
+  },
+  {
+    id: "preview",
+    number: 4,
+    label: "ตรวจสอบข้อมูล",
     icon: <TbCheck size={20} />,
-    description: "บันทึกทั้งหมด",
+    description: "ตรวจสอบก่อนบันทึก",
   },
 ];
 
@@ -37,17 +44,16 @@ interface CustomerProfileStepperProps {
   activeTab: CustomerProfileTab;
   onStepClick: (step: Step) => void;
   completedSteps?: Set<CustomerProfileTab>;
+  showSalesLevel?: boolean;
 }
 
 const CustomerProfileStepper = ({
   activeTab,
   onStepClick,
   completedSteps = new Set(),
+  showSalesLevel = true,
 }: CustomerProfileStepperProps) => {
   const getStepStatus = (step: Step): "completed" | "current" | "pending" => {
-    if (step.id === "save") {
-      return activeTab === "crm" ? "pending" : "completed";
-    }
     if (step.id === activeTab) return "current";
     if (completedSteps.has(step.id)) return "completed";
     return "pending";
@@ -57,13 +63,15 @@ const CustomerProfileStepper = ({
     onStepClick(step);
   };
 
+  const currentSteps = showSalesLevel ? STEPS : STEPS.filter(s => s.id !== "salesInfo");
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
       <div className="p-6">
         <div className="flex items-center justify-between">
-          {STEPS.map((step, index) => {
+          {currentSteps.map((step, index) => {
             const status = getStepStatus(step);
-            const isLast = index === STEPS.length - 1;
+            const isLast = index === currentSteps.length - 1;
 
             return (
               <div key={step.id} className="flex items-center flex-1">
@@ -71,11 +79,8 @@ const CustomerProfileStepper = ({
                 <button
                   type="button"
                   onClick={() => handleStepClick(step)}
-                  disabled={step.id === "save"}
                   className={`group flex flex-col items-center gap-2 flex-1 transition-all ${
-                    step.id === "save"
-                      ? "cursor-default"
-                      : status === "current"
+                    status === "current"
                       ? "cursor-pointer"
                       : "cursor-pointer hover:scale-105"
                   }`}
@@ -93,7 +98,7 @@ const CustomerProfileStepper = ({
                     {status === "completed" ? (
                       <TbCheck size={20} strokeWidth={3} />
                     ) : (
-                      <span className="text-sm font-bold">{step.number}</span>
+                      <span className="text-sm font-bold">{index + 1}</span>
                     )}
                   </div>
 
@@ -119,10 +124,10 @@ const CustomerProfileStepper = ({
                   <div className="flex items-center justify-center px-2">
                     <div
                       className={`h-0.5 w-12 transition-all duration-200 ${
-                        index < STEPS.length - 1 &&
+                        index < currentSteps.length - 1 &&
                         (status === "completed" ||
                           (status === "current" &&
-                            STEPS[index + 1]?.id !== "save"))
+                            currentSteps[index + 1]?.id !== "save"))
                           ? "bg-primary-500"
                           : "bg-gray-200"
                       }`}

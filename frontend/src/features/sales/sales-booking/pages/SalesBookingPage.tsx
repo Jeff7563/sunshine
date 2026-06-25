@@ -1,31 +1,23 @@
 import { useState, useEffect } from 'react';
 
-import { useSalesBooking } from '../hooks/useSalesBooking';
+import { useSalesBooking, useSalesBookingForm } from '@/regionAPI/sl/sl_sales_booking';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSalesBookingForm } from '../hooks/useSalesBookingForm';
 import { SalesBookingForm } from '../components/SalesBooking/SalesBookingForm';
 import { BookingLookupModals } from '../components/SalesBooking/BookingLookupModals';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useLocation } from 'react-router-dom';
-
-export {
-  PRODUCT_TYPE_OPTIONS,
-  VEHICLE_STATUS_OPTIONS,
-  PREFIX_OPTIONS,
-} from '../mocks/booking.mock';
 
 const SalesBookingPage = () => {
   const { items, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
   const location = useLocation();
-  
 
-  const [activeTab, setActiveTab] = useState<'booker_details'|'accessories'|'vehicle_details'>('booker_details');
+  const [activeTab, setActiveTab] = useState<'booker_details' | 'accessories' | 'vehicle_details'>('booker_details');
 
   const formMethods = useSalesBookingForm(
-    items, addItem, updateItem, deleteItem, completeItem, 
-    setActiveTab
+    items, addItem, updateItem, deleteItem, completeItem,
+    setActiveTab,
   );
 
   const { handleGoBack } = useLeaveConfirmation({
@@ -34,7 +26,7 @@ const SalesBookingPage = () => {
       formMethods.setIsTransactionActive(false);
       formMethods.resetForm();
     },
-    backUrl: '/sales/booking/history'
+    backUrl: '/sales/booking/history',
   });
 
   useEffect(() => {

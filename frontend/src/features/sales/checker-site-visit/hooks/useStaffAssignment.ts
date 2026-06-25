@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { MOCK_STAFF } from '../mockData';
+// Mock data removed - use API instead
+
+const MOCK_STAFF: any[] = [];
 import type { RiskLevel } from '../types';
 
 export function useStaffAssignment(riskLevel: RiskLevel | null) {

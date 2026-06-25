@@ -4,19 +4,25 @@
 import React from 'react';
 import { TbSearch, TbPrinter } from 'react-icons/tb';
 import { BodyText } from '@/features/premiums/components';
+import { InputField } from '@/components';
 
 interface WithdrawalSidebarProps {
     form: any;
     setForm: (val: any) => void;
     onInquiry: () => void;
+    onLookupCustomer: () => void;
 }
 
-const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, onInquiry }) => {
+const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, onInquiry, onLookupCustomer }) => {
     return (
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left">
-            <div className="space-y-2 pb-6 border-b border-slate-200/80 relative z-10">
-                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">เลขที่ใบเบิกสินค้า</BodyText>
-                <BodyText className="text-3xl font-medium text-primary-600 tracking-tight leading-none">{form.docNo}</BodyText>
+            <div className="pb-6 border-b border-slate-200/80 relative z-10">
+                <InputField
+                    label="เลขที่ใบเบิกสินค้า"
+                    value={form.docNo}
+                    onChange={e => setForm({ ...form, docNo: e.target.value })}
+                    placeholder="ระบุเลขที่ใบเบิก..."
+                />
             </div>
 
             <div className="space-y-4 relative z-10">
@@ -58,10 +64,6 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                         <span className="text-slate-400 font-bold text-[10px] uppercase">ส่วนลด</span>
                         <span className="font-bold text-slate-700">{form.discountRate.toFixed(2)} %</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                        <span className="text-slate-400 font-bold text-[10px] uppercase">ระดับการขาย</span>
-                        <span className="font-bold text-slate-700">{form.saleLevel}</span>
-                    </div>
                 </div>
 
                 <div className="space-y-2 pt-4">
@@ -76,10 +78,10 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
 
                 <button
                     type="button"
-                    onClick={onInquiry}
-                    className="w-full py-4 bg-primary-500 text-primary-text border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
+                    onClick={onLookupCustomer}
+                    className="w-full py-4 bg-primary-500 text-white border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
                 >
-                    <TbSearch size={20} /> สอบถาม / ค้นหาประวัติ
+                    <TbSearch size={20} /> รหัสลูกค้า
                 </button>
             </div>
 

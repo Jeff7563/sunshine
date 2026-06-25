@@ -1079,7 +1079,7 @@ export const useCustomerProfilePage = () => {
   const handleTabChange = useCallback(
     (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
       // Mark current tab as completed if moving to a later tab
-      const tabOrder: CustomerProfileTab[] = ["history", "address", "save"];
+      const tabOrder: CustomerProfileTab[] = ["history", "address", "salesInfo", "preview"];
       const currentIndex = tabOrder.indexOf(activeTab);
       const newIndex = tabOrder.indexOf(tab);
 
@@ -1096,6 +1096,8 @@ export const useCustomerProfilePage = () => {
             // Validation failed, don't navigate
             return;
           }
+          setCompletedSteps((prev) => new Set(prev).add(activeTab));
+        } else if (activeTab === "salesInfo") {
           setCompletedSteps((prev) => new Set(prev).add(activeTab));
         }
       }
