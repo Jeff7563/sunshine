@@ -2,10 +2,9 @@
  * รายการประวัติรับคืน — โครงอิง ReceiveList
  */
 import React, { useState } from 'react';
-import { TbArrowBackUp, TbFileText, TbFileInvoice, TbSearch, TbDownload } from 'react-icons/tb';
+import { TbArrowBackUp, TbFileText, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
-import { useNavigate } from 'react-router-dom';
 import type { ReturnRecord } from '../constants';
 
 interface ReturnHistoryProps {
@@ -32,7 +31,6 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
     });
 
     const isApproveMode = mode === 'approve';
-    const navigate = useNavigate();
 
     const filtered = records.filter(
         r =>
@@ -59,21 +57,13 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
 
                 {/* Action Buttons Section */}
                 {!isApproveMode && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+                    <div className="max-w-md">
                         <FeatureCard
                             icon={TbArrowBackUp}
                             title="บันทึก/ออกใบกำกับภาษี (ไม่ตัดสต็อก)"
                             description="สร้างใบกำกับภาษีค่าบริการหรือค่าอื่นๆ ใหม่"
                             variant="cta"
                             onClick={onNew}
-                        />
-
-                        <FeatureCard
-                            icon={TbFileInvoice}
-                            title="บันทึก/ออกใบกำกับภาษี (ตัดสต็อก)"
-                            description="ไปที่หน้าออกใบกำกับภาษีหน้าร้าน (ตัดสต็อก)"
-                            variant="accent"
-                            onClick={() => navigate('/premiums/tax-invoice-stock-cut')}
                         />
                     </div>
                 )}

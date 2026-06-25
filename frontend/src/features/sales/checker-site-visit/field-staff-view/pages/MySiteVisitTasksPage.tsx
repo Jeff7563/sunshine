@@ -17,6 +17,9 @@ import { useSiteVisitTasks } from '../../hooks';
 import { STATUS_CONFIG, type FilterStatus } from '../../constants/statusConfigs';
 import { StatusBadge, RiskBadge } from '../../components';
 import { TaskCard } from '../components';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/regionAPI/presence/hook';
+import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 
 const MY_STAFF_ID = 'EMP001';
 const PAGE_SIZE = 10;
@@ -28,6 +31,18 @@ export default function MySiteVisitTasksPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const { myTasks, refreshTasks } = useSiteVisitTasks(MY_STAFF_ID);
+
+  const { account } = useAuth();
+  const currentUser = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
+    : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+  const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'my-site-visit-tasks';
+  const { users: activeUsers } = usePresence(
+    currentUser,
+    pageKey,
+    account?.branch_name || 'Sunshine',
+    account?.department || 'ไม่ระบุแผนก'
+  );
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
@@ -131,6 +146,17 @@ export default function MySiteVisitTasksPage() {
       ),
     },
     {
+      header: 'คะแนนลูกค้า',
+      key: 'customerScore',
+      align: 'center' as const,
+      width: '10%',
+      render: (item: SiteVisitTask) => (
+        <BodyText as="span" className="text-xs font-medium text-gray-700">
+          {item.customerScore !== undefined ? item.customerScore : '-'}
+        </BodyText>
+      ),
+    },
+    {
       header: 'ความเสี่ยง',
       key: 'riskLevel',
       width: '12%',
@@ -205,14 +231,19 @@ export default function MySiteVisitTasksPage() {
             <BodyText as="strong" className="text-gray-700 font-medium">{MY_STAFF_ID}</BodyText>
           </BodyText>
         </div>
-        <button
-          type="button"
-          onClick={() => refreshTasks()}
-          className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-normal text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
-        >
-          <TbRefresh className="h-4 w-4" />
-          รีเฟรช
-        </button>
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          {activeUsers && activeUsers.length > 0 && (
+            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+          )}
+          <button
+            type="button"
+            onClick={() => refreshTasks()}
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-normal text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
+          >
+            <TbRefresh className="h-4 w-4" />
+            รีเฟรช
+          </button>
+        </div>
       </header>
 
       {/* ── Metric Cards ── */}

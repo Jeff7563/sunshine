@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StickyFormHeader, StepFormLayout } from '@/components';
@@ -18,19 +18,46 @@ import { useCreditApprovalForm } from '../hooks/useCreditApprovalForm';
 import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
 import { CREDIT_APPROVAL_TABS } from '../components/CreditApprovalTabs/constants';
 import { useStaffAssignment } from '@/features/sales/checker-site-visit/hooks';
-import { MOCK_REQUESTS, MOCK_STAFF } from '@/features/sales/checker-site-visit/mockData';
+// Mock data removed - use API instead
+
+const MOCK_REQUESTS: any[] = [];
+const MOCK_STAFF: any[] = [];
 import type { RiskLevel, ProductSalesRequest } from '@/features/sales/checker-site-visit/types';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/regionAPI/presence/hook';
 
 export default function SalesInstallmentCreditApprovalPage() {
   const formState = useCreditApprovalForm();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { account } = useAuth();
+  const currentUser = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
+    : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+  const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'sales-installment-credit-approval';
+  const { users: activeUsers, setMyStatus } = usePresence(
+    currentUser,
+    pageKey,
+    account?.branch_name || 'Sunshine',
+    account?.department || 'ไม่ระบุแผนก'
+  );
   const request: ProductSalesRequest | undefined = location.state?.request;
 
   const [riskLevel, setRiskLevel] = useState<RiskLevel | null>(null);
   const [selectedStaffId, setSelectedStaffId] = useState<string>("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (saving) {
+      setMyStatus('saving');
+    } else if (formState.isTransactionActive || formState.editingId) {
+      setMyStatus('editing');
+    } else {
+      setMyStatus('viewing');
+    }
+  }, [saving, formState.isTransactionActive, formState.editingId, setMyStatus]);
 
   const { eligibleStaff, eligibleBranches } = useStaffAssignment(riskLevel);
 
@@ -147,6 +174,7 @@ export default function SalesInstallmentCreditApprovalPage() {
           recorderName={formData.customerName || '-'}
           recordDate={formData.requestDate || '-'}
           leftActions={null}
+          activeUsers={activeUsers}
         />
       }
       steps={stepItems}

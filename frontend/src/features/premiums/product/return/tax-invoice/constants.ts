@@ -43,7 +43,7 @@ export const INITIAL_TAX_INVOICE_FORM = {
   invoiceNo: '',
   withdrawalNo: '',
   customerCode: '',
-  salesLevel: '0',
+  salesLevel: '',
   taxRate: 7,
   receiptNo: '',
   dueDate: '',

@@ -3,7 +3,7 @@
  */
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbFileInvoice, TbFileText, TbPlus, TbAlertTriangle } from 'react-icons/tb';
+import { TbFileInvoice, TbFileText, TbPlus, TbAlertTriangle, TbPrinter, TbEdit } from 'react-icons/tb';
 
 // V4 Standard Components
 import { 
@@ -27,17 +27,14 @@ import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import {
     INITIAL_FORM,
     RETURN_RECORDS_UI_ONLY,
-    DEMO_RETURN_ITEMS,
     type ReturnRecord,
     type ReturnFormType,
 } from '../constants';
-import { MOCK_BRANCHES } from '@/features/premiums/mockData';
+// Mock data removed - use API instead
 
-const MOCK_CUSTOMERS = [
-    { code: 'CUS001', name: 'บริษัท ABC จำกัด', taxId: '0123456789012', address: 'อ.เมือง จ.กรุงเทพ', level: '1' },
-    { code: 'CUS002', name: 'บริษัท XYZ จำกัด', taxId: '0987654321098', address: 'อ.ดอนเมือง จ.กรุงเทพ', level: '2' },
-    { code: 'CUS003', name: 'ร้านค้าทั่วไป', taxId: '1234567890123', address: 'อ.ไทรม้า จ.สมุทรสาคร', level: '0' },
-];
+const MOCK_BRANCHES: any[] = [];
+
+const MOCK_CUSTOMERS: any[] = [];
 
 interface ReturnPageTemplateProps {
     mode?: 'entry' | 'approve';
@@ -59,7 +56,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
 
     const [records] = useState<ReturnRecord[]>(RETURN_RECORDS_UI_ONLY);
     const [form, setForm] = useState<ReturnFormType>({ ...INITIAL_FORM });
-    const [items, setItems] = useState<ReturnLineItem[]>(DEMO_RETURN_ITEMS);
+    const [items, setItems] = useState<ReturnLineItem[]>([]);
 
     // Lookup Modal States
     const [lookupState, setLookupState] = useState<{
@@ -75,9 +72,6 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
         data: [],
         onSelect: () => {},
     });
-
-    const isApproveMode = mode === 'approve';
-    const _isReadOnly = isApproveMode;
 
     const openLookup = (title: string, columns: LookupColumn[], data: any[], onSelect: (row: any) => void) => {
         setLookupState({ open: true, title, columns, data, onSelect });
@@ -108,7 +102,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
             taxInvoiceNo: record.invoiceNo,
             status: record.status,
         });
-        setItems(DEMO_RETURN_ITEMS);
+        setItems([]);
         setEntryTab('info');
         setShowInquiryModal(false);
         setView('entry');
@@ -183,21 +177,63 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                 />
             }
             steps={stepItems}
-            tools={<></>}
+            tools={
+                <div className="space-y-3">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setEntryTab('items');
+                            setTimeout(() => window.print(), 100);
+                        }}
+                        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                                <TbPrinter size={18} />
+                            </div>
+                            <div>
+                                <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์กำกับ</BodyText>
+                                <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์ใบกำกับภาษี</BodyText>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setEntryTab(entryTab === 'info' ? 'items' : 'info')}
+                        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                                <TbEdit size={18} />
+                            </div>
+                            <div>
+                                <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">ปรับฟอร์ม</BodyText>
+                                <BodyText as="p" className="text-[11px] text-zinc-500">สลับโหมดข้อมูล / รายการ</BodyText>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleNew}
+                        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                                <TbPlus size={18} />
+                            </div>
+                            <div>
+                                <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">สร้างฟอร์ม</BodyText>
+                                <BodyText as="p" className="text-[11px] text-zinc-500">สร้างเอกสารใหม่</BodyText>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            }
         >
             <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-zinc-800">
-                        {entryTab === 'info' ? (
-                            <><TbFileText className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดใบกำกับ</PageTitle></>
-                        ) : (
-                            <><TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการเบ็ดเตล็ด</PageTitle></>
-                        )}
-                    </div>
-                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                        {editingId ? `View Mode / ${form.docNo}` : 'รายการใหม่'}
-                    </BodyText>
-                </div>
+
                 <div className="p-6 md:p-10">
                 <div className="max-w-[1600px] mx-auto space-y-6">
                     {/* Warning Banner */}

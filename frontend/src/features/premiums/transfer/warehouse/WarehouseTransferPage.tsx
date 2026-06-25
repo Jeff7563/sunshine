@@ -11,10 +11,13 @@ import {
     TbShoppingCart, TbArrowRight, TbPrinter,
     TbDownload, TbHistory
 } from 'react-icons/tb';
-import { 
-    MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK, 
-    MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
-} from '@/mocks';
+// Mock data removed - use API instead
+
+const MOCK_TRANSFER_RECORDS: any[] = [];
+const MOCK_PREMIUM_STOCK: any[] = [];
+const MOCK_BRANCHES: any[] = [];
+const MOCK_WAREHOUSES: any[] = [];
+const MOCK_STAFF: any[] = [];
 
 import { 
     StickyFormHeader, 
@@ -51,13 +54,13 @@ const WarehouseTransferPage = () => {
 
     // Data State
     const [form, setForm] = useState({
-        transfer_no: 'TR-' + Date.now().toString().slice(-6),
+        transfer_no: '',
         transfer_date: new Date().toISOString().split('T')[0] ?? '',
-        from_branch_code: '01',
-        from_warehouse_code: 'RT',
-        to_branch_code: '01',
+        from_branch_code: '',
+        from_warehouse_code: '',
+        to_branch_code: '',
         to_warehouse_code: '',
-        transfer_staff_code: 'SP137',
+        transfer_staff_code: '',
         remark: '',
     });
 
@@ -124,9 +127,9 @@ const WarehouseTransferPage = () => {
             ...form,
             transfer_no: record.docNo,
             transfer_date: record.date,
-            from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || 'RT',
-            to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || 'WH1',
-            transfer_staff_code: MOCK_STAFF.find((e: any) => e.employee_name === record.staff)?.employee_code || 'SP137',
+            from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
+            to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
+            transfer_staff_code: MOCK_STAFF.find((e: any) => e.employee_name === record.staff)?.employee_code || '',
         });
         setIsInquiryOpen(false);
         setView('entry');

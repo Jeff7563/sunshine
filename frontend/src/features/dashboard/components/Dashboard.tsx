@@ -1,70 +1,235 @@
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../auth/hooks/useAuth';
-import { motorcyclesAPI } from '../../motorcycles/services/motorcyclesApi';
-import { useState, useEffect } from 'react';
-import HeroSection from './HeroSection';
+import { useEffect, useState } from 'react';
+import { getSafeStorageItem } from '@/utils/theme';import HeroSection from './HeroSection';
 import BrandValues from './BrandValues';
+import { ShoppingCart, Package, BarChart2, Settings, CreditCard, Search, Shield, GitBranch } from 'lucide-react';
 
+const FEATURES = [
+  {
+    group: 'งานขาย',
+    color: 'text-blue-500',
+    bg: 'bg-blue-50',
+    border: 'border-blue-100',
+    icon: ShoppingCart,
+    items: [
+      'ใบเสนอราคา (Quotation)',
+      'การจองและมัดจำ',
+      'ใบคำขอสินเชื่อ',
+      'สัญญาเช่าซื้อ',
+      'รับชำระงวด',
+      'โอนย้ายสินค้า',
+      'Cash Sales',
+      'คืนเงินมัดจำ',
+    ],
+  },
+  {
+    group: 'คลังสินค้า',
+    color: 'text-emerald-500',
+    bg: 'bg-emerald-50',
+    border: 'border-emerald-100',
+    icon: Package,
+    items: [
+      'สต็อกรถมอเตอร์ไซค์',
+      'โอนย้ายระหว่างสาขา',
+      'รับสินค้าเข้าคลัง',
+      'ตรวจนับสต็อก',
+      'สอบถามสินค้าคงเหลือ',
+      'ติดตามสถานะรถ',
+    ],
+  },
+  {
+    group: 'การเงิน & บัญชี',
+    color: 'text-violet-500',
+    bg: 'bg-violet-50',
+    border: 'border-violet-100',
+    icon: CreditCard,
+    items: [
+      'รับชำระเงิน',
+      'ลูกหนี้การค้า',
+      'ใบลดหนี้ (Credit Note)',
+      'รายงานการเงิน',
+      'ภาษีและเอกสาร',
+    ],
+  },
+  {
+    group: 'ของแถม & พรีเมี่ยม',
+    color: 'text-amber-500',
+    bg: 'bg-amber-50',
+    border: 'border-amber-100',
+    icon: GitBranch,
+    items: [
+      'จัดการของแถม',
+      'อะไหล่สมนาคุณ',
+      'ค่าเสื่อมราคา',
+      'โอนย้ายของแถม',
+      'รายงานพรีเมี่ยม',
+    ],
+  },
+  {
+    group: 'สอบถามข้อมูล',
+    color: 'text-cyan-500',
+    bg: 'bg-cyan-50',
+    border: 'border-cyan-100',
+    icon: Search,
+    items: [
+      'สอบถามสต็อกรถ',
+      'สอบถามตามเงื่อนไข',
+      'ติดตามรถระหว่างทาง',
+      'รถพร้อมขาย',
+      'สต็อก ณ วันที่',
+    ],
+  },
+  {
+    group: 'ตั้งค่าระบบ',
+    color: 'text-slate-500',
+    bg: 'bg-slate-50',
+    border: 'border-slate-100',
+    icon: Settings,
+    items: [
+      'ตั้งค่าองค์กร / สาขา',
+      'ตั้งค่าสินค้า',
+      'ตั้งค่าการขาย',
+      'ตั้งค่าเอกสาร',
+      'ตั้งค่าการเงิน',
+      'ตั้งค่า Web / ธีม',
+      'Scoring & Rejection',
+    ],
+  },
+  {
+    group: 'สิทธิ์และความปลอดภัย',
+    color: 'text-red-500',
+    bg: 'bg-red-50',
+    border: 'border-red-100',
+    icon: Shield,
+    items: [
+      'จัดการ User & Role',
+      'Permission Matrix',
+      'Template สิทธิ์',
+      'Audit Log',
+      'ประวัติการ Login',
+      'System Monitor',
+    ],
+  },
+  {
+    group: 'รายงาน & วิเคราะห์',
+    color: 'text-orange-500',
+    bg: 'bg-orange-50',
+    border: 'border-orange-100',
+    icon: BarChart2,
+    items: [
+      'รายงานการขาย',
+      'Report Builder',
+      'Dashboard สรุปยอด',
+      'ติดตาม KPI',
+    ],
+  },
+];
 
-interface DashboardStats {
-  totalMotorcycles: number;
-  totalSales: number;
-  totalStock: number;
-  totalPremiums: number;
-  pendingOrders: number;
-}
-
-const isProductsApiEnabled = (): boolean => {
-  return String((import.meta as any).env.VITE_ENABLE_PRODUCTS_API || '').toLowerCase() === 'true';
-};
+const TECH_STACK = [
+  { name: 'Rust', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-original.svg' },
+  { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
+  { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg' },
+  { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
+  { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
+  { name: 'Tailwind', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg' },
+  { name: 'Vite', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg' },
+  { name: 'Linux', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg' },
+  { name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg' },
+  { name: 'Grafana', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grafana/grafana-original.svg' },
+  { name: 'Jenkins', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jenkins/jenkins-original.svg' },
+];
 
 const Dashboard = () => {
-  const { account: _account } = useAuth();
-  
-  const [_stats, setStats] = useState<DashboardStats>({
-    totalMotorcycles: 0,
-    totalSales: 0,
-    totalStock: 0,
-    totalPremiums: 0,
-    pendingOrders: 0,
-  });
-  const [_loading, setLoading] = useState(true);
+  const [brandColor, setBrandColor] = useState('#f97316');
 
   useEffect(() => {
-    fetchStats();
+    const saved = getSafeStorageItem('primaryColor');
+    if (saved) setBrandColor(saved);
   }, []);
-
-  const fetchStats = async () => {
-    try {
-      if (!isProductsApiEnabled()) {
-        setStats({
-          totalMotorcycles: 0,
-          totalSales: 0,
-          totalStock: 0,
-          totalPremiums: 52,
-          pendingOrders: 0,
-        });
-        return;
-      }
-
-      const motorcycles = await motorcyclesAPI.getAll();
-      setStats({
-        totalMotorcycles: motorcycles.length,
-        totalSales: 128, // ui
-        totalStock: motorcycles.filter(m => m.cc > 100).length || 45, 
-        totalPremiums: 52,
-        pendingOrders: 12, 
-      });
-    } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="bg-white min-h-screen">
       <HeroSection />
+
+      {/* Tagline */}
+      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-32 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,#f0fdf4,transparent)] pointer-events-none" />
+        <div className="relative z-10 w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center text-center gap-6">
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-400">อิ้งกุ้ยเฮง · UKH System</p>
+          <h2 className="text-5xl sm:text-6xl lg:text-[5.5rem] xl:text-[6.5rem] font-black tracking-tight leading-[1.05] text-zinc-900 max-w-4xl">
+            ระบบจัดการธุรกิจ,
+            <br />
+            <span style={{ color: brandColor, opacity: 0.35 }}>ครบในที่เดียว</span>
+          </h2>
+        </div>
+      </section>
+
+      {/* Tech Stack Section */}
+      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-6 overflow-hidden">
+        <style>{`
+          @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+          .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marquee 20s linear infinite;
+          }
+          .marquee-track:hover {
+            animation-play-state: paused;
+          }
+        `}</style>
+        <div className="marquee-track">
+          {[...TECH_STACK, ...TECH_STACK].map((tech, i) => (
+            <div key={i} className="group flex items-center justify-center px-10 cursor-default">
+              <img
+                src={tech.icon}
+                alt={tech.name}
+                className="w-9 h-9 object-contain grayscale opacity-30 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-24 border-t border-zinc-100">
+        <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
+          <div className="mb-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-400 mb-3">ความสามารถของระบบ</p>
+              <h3 className="text-3xl sm:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
+                ครอบคลุมทุก<br className="sm:hidden" />กระบวนการธุรกิจ
+              </h3>
+            </div>
+            <p className="text-sm text-zinc-400 max-w-xs sm:text-right">ทุก module เชื่อมต่อกันอัตโนมัติ ไม่ต้องกรอกข้อมูลซ้ำ</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-100 border border-zinc-100 rounded-2xl overflow-hidden">
+            {FEATURES.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div key={feat.group} className="bg-white p-7 flex flex-col gap-5 transition-colors group relative overflow-hidden">
+                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-zinc-200 group-hover:w-full transition-all duration-500 ease-out" />
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-4 h-4 text-zinc-300 group-hover:text-zinc-500 transition-colors" />
+                    <span className="text-sm font-medium text-zinc-500">{feat.group}</span>
+                  </div>
+                  <ul className="flex flex-col gap-2">
+                    {feat.items.map((item) => (
+                      <li key={item} className="flex items-center gap-2.5 text-[12px] text-zinc-400 font-normal">
+                        <span className="w-[3px] h-[3px] rounded-full bg-zinc-200 flex-shrink-0" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <BrandValues />
     </div>
   );

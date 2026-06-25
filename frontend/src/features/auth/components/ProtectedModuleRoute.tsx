@@ -16,18 +16,18 @@ interface ProtectedModuleRouteProps {
  * - ถ้าเปิด dev bypass จะอนุญาตเข้าถึงทุกโมดูล
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
-  const { isAuthenticated, loading, modules } = useAuth();
+  const { isAuthenticated, loading, modules, requiresCompanySelection } = useAuth();
 
   if (loading) {
     return null;
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !requiresCompanySelection) {
     return <Navigate to="/login" replace />;
   }
 
   // Dev bypass: อนุญาตเข้าถึงทุกโมดูลเมื่อเปิด bypass mode
-  const hasModuleAccess = isAuthBypassEnabled() || modules.length > 0;
+  const hasModuleAccess = isAuthBypassEnabled() || modules.length > 0 || requiresCompanySelection;
 
   if (!hasModuleAccess) {
     return (

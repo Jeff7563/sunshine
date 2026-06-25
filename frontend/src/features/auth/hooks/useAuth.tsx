@@ -14,6 +14,7 @@ interface AuthContextType {
   roleCodes: string[];
   isAuthenticated: boolean;
   loading: boolean;
+  requiresCompanySelection: boolean;
   login: (
     credentials: LoginCredentials,
   ) => Promise<{ success: boolean; error?: string }>;
@@ -31,12 +32,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
+  const [requiresCompanySelection, setRequiresCompanySelection] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
 
   const clearSessionState = () => {
     setAccount(null);
     setModules([]);
     setRoleCodes([]);
+    setRequiresCompanySelection(false);
   };
 
   const clearAuthState = () => {
@@ -95,12 +98,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           setAccount(account);
           setModules(session.modules || []);
           setRoleCodes(session.roleCodes || []);
+          setRequiresCompanySelection(false);
         } else {
           clearAuthState();
         }
       } catch (error) {
         console.error("Failed to load account:", error);
-        clearAuthState();
+        if (error instanceof Error && /Company ID is required/i.test(error.message)) {
+          setRequiresCompanySelection(true);
+        } else {
+          clearAuthState();
+        }
       }
       setLoading(false);
     };
@@ -167,8 +175,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccount(account);
       setModules(session.modules || []);
       setRoleCodes(session.roleCodes || []);
+      setRequiresCompanySelection(false);
     } catch (error) {
       console.error("Failed to refresh user:", error);
+      if (error instanceof Error && /Company ID is required/i.test(error.message)) {
+        setRequiresCompanySelection(true);
+      }
     }
   };
 
@@ -207,6 +219,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     refreshUser,
     hasPermission,
     isAdmin,
+    requiresCompanySelection,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

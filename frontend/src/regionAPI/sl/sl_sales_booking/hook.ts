@@ -7,8 +7,6 @@ import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem,
 import { Alert } from '@/utils/sweetalert';
 import { useCurrentBranch } from '@/regionAPI/auth/hook';
 
-import { MOCK_SALES_BOOKINGS } from '@/features/sales/mocks';
-
 // ── Constants ────────────────────────────────────────────────────────────────
 
 export const emptyAccessory: Omit<SalesBookingAccessoryItem, 'id'> = {
@@ -82,7 +80,11 @@ const emptyForm = (): SalesBookingFormData => ({
 });
 
 const generateBookingCode = (existingCodes: string[], branchCode: string): string => {
-  const prefix = `${branchCode || 'BK'}-`;
+  const now = new Date();
+  const buddhistYear = now.getFullYear() + 543;
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const prefix = `${branchCode || 'BK'}-${buddhistYear}-${month}-${day}-`;
   const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const used = new Set(existingCodes.filter(Boolean));
   const seqs = existingCodes
@@ -103,7 +105,7 @@ const calcTotals = (form: SalesBookingFormData) => {
 // ── useSalesBooking ──────────────────────────────────────────────────────────
 
 export const useSalesBooking = () => {
-  const [items, setItems] = useState<SalesBookingItem[]>(MOCK_SALES_BOOKINGS as any);
+  const [items, setItems] = useState<SalesBookingItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredItems = useMemo(() => {
@@ -193,6 +195,7 @@ export const useSalesBookingForm = (
 
   const handleNew = () => {
     const startNew = () => {
+      console.log('[handleNew] branch_id:', branch_id, 'branch_code:', branch_code, 'branch_name:', branch_name);
       const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
       resetForm();
       setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '' }));

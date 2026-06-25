@@ -412,8 +412,8 @@ export const MODULE_CONFIGS: AppModule[] = [
                   },
                   {
                         method: 'GET',
-                        url: "/api/ctm/customer-doc-contract-status-types",
-                        description: "ดึงข้อมูล customer-doc-contract-status-types"
+                        url: "/api/doc/contract-status-types",
+                        description: "ดึงข้อมูล doc-contract-status-types"
                   },
                   {
                         method: 'GET',

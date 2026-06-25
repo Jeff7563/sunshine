@@ -25,9 +25,7 @@ const PickingSlipPage: React.FC = () => {
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
 
     // Data States
-    const [records, setRecords] = useState<any[]>([
-        { id: 1, docNo: 'PK-26060001', date: '2026-06-12', customerName: 'นายสมชาย ร่ำรวย', centerLabel: 'ศูนย์บริการ', status: 'สำเร็จ' }
-    ]);
+    const [records, setRecords] = useState<any[]>([]);
     const [form, setForm] = useState<PickingSlipFormType>(INITIAL_FORM);
     const [items, setItems] = useState<PickingSlipItem[]>([]);
 
@@ -69,13 +67,13 @@ const PickingSlipPage: React.FC = () => {
     const handleAddItem = () => {
         const nextItem: PickingSlipItem = {
             id: Date.now().toString(),
-            code: `PRD-${String(items.length + 1).padStart(3, '0')}`,
-            name: 'สินค้าเบิกแบบตัวอย่าง',
-            qty: 1,
-            unit: 'ชิ้น',
-            price: 1_500,
+            code: '',
+            name: '',
+            qty: 0,
+            unit: '',
+            price: 0,
             discount: 0,
-            total: 1_500,
+            total: 0,
         };
         setItems((prevItems) => [...prevItems, nextItem]);
     };

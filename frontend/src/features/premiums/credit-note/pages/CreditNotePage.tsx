@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbList, TbTruckReturn } from 'react-icons/tb';
+import { TbList, TbTruckReturn, TbPrinter } from 'react-icons/tb';
 
 // Components
 import {
@@ -21,7 +21,7 @@ import { useVatConfig } from '@/regionAPI/vat';
 import CreditNoteItemsTable, { CreditNoteItem } from '../components/CreditNoteItemsTable';
 
 const INITIAL_FORM = {
-    docNo: 'CN-' + Date.now().toString().slice(-6),
+    docNo: '',
     branch: '',        // og_branch_code
     branchName: '',    // og_branch_name (display)
     branchId: null as number | null,  // og_branch_id
@@ -54,9 +54,7 @@ export default function CreditNotePage() {
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
 
     // Data States
-    const [records] = useState<any[]>([
-        { id: 1, docNo: 'CN-26050001', returnDate: '2026-05-15', customerName: 'นายสมชาย ใจดี', reason: 'สินค้าชำรุด' }
-    ]);
+    const [records] = useState<any[]>([]);
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<CreditNoteItem[]>([]);
 
@@ -84,6 +82,28 @@ export default function CreditNotePage() {
         { id: 'items', title: 'รายการรับคืน', subtitle: `${items.length} รายการ`, isActive: entryTab === 'items', onClick: () => setEntryTab('items') }
     ];
 
+    const tools = (
+        <div className="flex flex-col gap-3">
+            <button 
+                type="button"
+                onClick={() => {
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <p className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700 leading-none">พิมพ์ใบส่งสินค้าคืน</p>
+                        <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">พิมพ์เอกสารใบส่งสินค้าคืน</p>
+                    </div>
+                </div>
+            </button>
+        </div>
+    );
+
     return (
         <>
             {view === 'list' ? (
@@ -110,33 +130,12 @@ export default function CreditNotePage() {
                         />
                     }
                     steps={stepItems}
-                    tools={<></>}
+                    tools={tools}
                 >
                     <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-zinc-800">
-                                {entryTab === 'info' ? (
-                                    <><TbTruckReturn className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสารใบลดหนี้</PageTitle></>
-                                ) : (
-                                    <><TbList className="text-primary-500 w-6 h-6" /> <PageTitle>รายการรับคืน</PageTitle></>
-                                )}
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                                    รายการใหม่
-                                </BodyText>
-                            </div>
-                        </div>
                         <div className="p-6">
                             {entryTab === 'info' ? (
-                                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                                    <div className="lg:col-span-9 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                        <CreditNoteForm form={form} setForm={setForm} vatConfigs={vatConfigs} />
-                                    </div>
-                                    <div className="lg:col-span-3">
-                                        <CreditNoteSidebar form={form} setForm={setForm} />
-                                    </div>
-                                </div>
+                                <CreditNoteForm form={form} setForm={setForm} vatConfigs={vatConfigs} />
                             ) : (
                                 <div className="max-w-full">
                                     <CreditNoteItemsTable 

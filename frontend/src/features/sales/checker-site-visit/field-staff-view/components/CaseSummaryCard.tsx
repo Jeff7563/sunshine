@@ -1,7 +1,7 @@
-import { TbBuildingStore, TbCalendar } from 'react-icons/tb';
-import { SectionTitle, BodyText } from '@/components/data-display/Typography';
-import { formatDate } from '@/utils/format';
-import type { SiteVisitTask } from '../../types';
+import { TbBuildingStore, TbCalendar } from "react-icons/tb";
+import { SectionTitle, BodyText } from "@/components/data-display/Typography";
+import { formatDate } from "@/utils/format";
+import type { SiteVisitTask } from "../../types";
 
 interface CaseSummaryCardProps {
   task: SiteVisitTask;
@@ -64,7 +64,7 @@ export function CaseSummaryCard({ task }: CaseSummaryCardProps) {
               rel="noopener noreferrer"
               className="text-xs text-primary-500 hover:underline mt-0.5 block"
             >
-              📍 เปิดใน Google Maps
+              เปิดใน Google Maps
             </a>
           )}
         </div>
@@ -86,10 +86,7 @@ export function CaseSummaryCard({ task }: CaseSummaryCardProps) {
           >
             วันที่มอบหมาย
           </BodyText>
-          <BodyText
-            as="p"
-            className="text-gray-700 flex items-center gap-1"
-          >
+          <BodyText as="p" className="text-gray-700 flex items-center gap-1">
             <TbCalendar size={12} />
             {formatDate(task.assignedDate)}
           </BodyText>

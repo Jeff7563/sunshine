@@ -3,7 +3,6 @@ import { TbArrowLeft, TbRefresh } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
-import { mockTransaction } from '../mocks/mockTransactions';
 import type { SalesTransaction } from '../types';
 import {
   TransactionDataSection,
@@ -18,8 +17,7 @@ const SalesTransactionDetailPage = () => {
   const navigate = useNavigate();
 
   // In real app, fetch transaction by ID from API
-  // const transaction = useTransaction(id);
-  const transaction: SalesTransaction = mockTransaction;
+  const transaction: SalesTransaction | null = null;
 
   // Handle invalid transaction
   if (!transaction || !transaction.id) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbSearch, TbArrowsLeftRight, TbX, TbCalendar, TbChevronRight } from 'react-icons/tb';
+import { TbSearch, TbArrowsLeftRight, TbX, TbCalendar, TbChevronRight } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 
@@ -11,13 +11,16 @@ interface InquiryModalProps {
     setSearchQuery: (query: string) => void;
 }
 
-export const MOCK_TRANSFER_RECORDS = [
-    { id: 1, docNo: 'TR-29040001', date: '2026-04-29', from: 'คลังสินค้าหลัก', to: 'คลังหน้าร้าน', staff: 'สมพร ใจดี', items: 5, status: 'สมบูรณ์' },
-    { id: 2, docNo: 'TR-29040002', date: '2026-04-29', from: 'คลังสินค้าหลัก', to: 'คลังหน้าร้าน', staff: 'สมชาย รักดี', items: 10, status: 'สมบูรณ์' },
-    { id: 3, docNo: 'TR-30040001', date: '2026-04-30', from: 'คลังสินค้าหลัก', to: 'คลังอะไหล่', staff: 'วิไลวรรณ ขยัน', items: 3, status: 'ระหว่างทาง' },
-    { id: 4, docNo: 'TR-01050001', date: '2026-05-01', from: 'คลังหน้าร้าน', to: 'คลังสินค้าหลัก', staff: 'สมพร ใจดี', items: 2, status: 'สมบูรณ์' },
-    { id: 5, docNo: 'TR-02050001', date: '2026-05-02', from: 'คลังสินค้าหลัก', to: 'คลังสินค้าพรีเมียม', staff: 'สมชาย รักดี', items: 8, status: 'ร่าง' },
-];
+export const MOCK_TRANSFER_RECORDS: Array<{
+    id: number;
+    docNo: string;
+    date: string;
+    from: string;
+    to: string;
+    staff: string;
+    items: number;
+    status: string;
+}> = [];
 
 const InquiryModal: React.FC<InquiryModalProps> = ({
     isOpen,
@@ -130,3 +133,4 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
 };
 
 export default InquiryModal;
+

@@ -72,6 +72,9 @@ export function TaskCard({ task, onStart }: TaskCardProps) {
         <BodyText as="span" className="text-xs font-medium text-emerald-600">
           ฿{task.DownPayment.toLocaleString()}
         </BodyText>
+        <BodyText as="span" className="text-xs font-medium text-gray-600">
+          คะแนน: {task.customerScore !== undefined ? task.customerScore : '-'}
+        </BodyText>
       </div>
 
       <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">

@@ -19,11 +19,11 @@ import type { WarehouseItem, WarehouseFormData } from "../types";
 import type { OgBranchRecord as BranchItem } from "@/regionAPI";
 import type { OgMainCompanyRecord as CompanyItem } from "@/regionAPI";
 import { useOgBranch } from "@/regionAPI";
-import {
-  MOCK_WAREHOUSES,
-  MOCK_COMPANIES,
-  INITIAL_WAREHOUSE_FORM,
-} from "@/mocks";
+// Mock data removed - use API instead
+
+const MOCK_WAREHOUSES: any[] = [];
+const MOCK_COMPANIES: any[] = [];
+const INITIAL_WAREHOUSE_FORM = {};
 import { number } from "zod";
 
 const WarehouseSetup = () => {

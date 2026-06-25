@@ -1,7 +1,10 @@
 import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbBuildingStore, TbUsers, TbX } from 'react-icons/tb';
-import { MOCK_BRANCHES, MOCK_EMPLOYEES } from '@/features/premiums/mockData';
+// Mock data removed - use API instead
+
+const MOCK_BRANCHES: any[] = [];
+const MOCK_EMPLOYEES: any[] = [];
 
 export const BranchLookupModal: React.FC<{ 
     onClose: () => void; 

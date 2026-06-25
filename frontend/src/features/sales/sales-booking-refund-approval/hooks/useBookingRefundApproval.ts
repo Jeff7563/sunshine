@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { BookingRefund, mockBookingRefunds, RefundStatus } from '../../sales-booking-refund/mocks/booking-refund.mock';
+import { BookingRefund, RefundStatus } from '../../sales-booking-refund/types/booking-refund.types';
 
 export const useBookingRefundApproval = () => {
-  const [items, setItems] = useState<BookingRefund[]>(mockBookingRefunds);
+  const [items, setItems] = useState<BookingRefund[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Approval screen only sees pending items usually, but we can filter by status

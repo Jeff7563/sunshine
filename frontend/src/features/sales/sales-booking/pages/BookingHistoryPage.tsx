@@ -14,8 +14,7 @@ import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 
-// Hooks / Types / Mocks
-import { MOCK_SALES_BOOKINGS } from '@/features/sales/mocks';
+// Hooks / Types
 
 interface UnifiedBooking {
   id: string | number;
@@ -42,16 +41,7 @@ const BookingHistoryPage = () => {
   // 2. Data Preparation
   const unifiedData: UnifiedBooking[] = useMemo(() => {
     // Map Bookings
-    const bookings: UnifiedBooking[] = MOCK_SALES_BOOKINGS.map(b => ({
-      id: `BK-${b.id}`,
-      docType: 'BOOKING',
-      docNo: b.booking_code,
-      docDate: b.booking_date,
-      customerName: `${b.first_name} ${b.last_name}`,
-      amount: b.grand_total,
-      salesperson: b.salesperson || 'ไม่ระบุ',
-      originalData: b
-    }));
+    const bookings: UnifiedBooking[] = [];
 
     // Generate some mock Deposit/Refund data for demo
     const deposits: UnifiedBooking[] = [

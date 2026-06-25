@@ -10,7 +10,7 @@ import { useSetupCrud } from "../../setup-product/shared/hooks/useSetupCrud";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../shared/components/ActionButtons";
 import type { RejectionReasonItem, RejectionReasonFormData } from "../types";
-import { INITIAL_REJECTION_REASON_FORM } from "../../../../mocks";
+const INITIAL_REJECTION_REASON_FORM = { reason_code: '', name: '', description: '', is_active: true };
 import { useRejectionReason } from "../hooks/useRejectionReason";
 import { rejectionReasonApi } from "../services/rejectionReasonApi";
 import { Alert } from "@/utils/sweetalert";
