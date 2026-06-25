@@ -51,24 +51,11 @@ const INITIAL_FORM = {
     vatType: 'include' as 'include' | 'exclude',
 };
 
-const MOCK_BRANCHES = ['สาขาหลัก (HQ)', 'สาขาเชียงใหม่', 'สาขาขอนแก่น', 'สาขาภูเก็ต'];
-const MOCK_STAFF = [
-    { code: 'SP001', name: 'นายสมชาย ใจดี' },
-    { code: 'SP002', name: 'นางสาวมานี มีทรัพย์' },
-    { code: 'SP137', name: 'นายวิชัย รักงาน' },
-];
-const MOCK_CUSTOMERS = [
-    { code: 'CUS001', name: 'บริษัท ABC จำกัด' },
-    { code: 'CUS002', name: 'บริษัท XYZ จำกัด' },
-    { code: 'CUS003', name: 'ห้างหุ้นส่วนจำกัด สยามเทรด' },
-];
+const MOCK_BRANCHES: string[] = [];
+const MOCK_STAFF: Array<{ code: string; name: string }> = [];
+const MOCK_CUSTOMERS: Array<{ code: string; name: string }> = [];
 const SALES_LEVELS = ['A', 'B', 'C', 'D', 'E'];
-const MOCK_PRODUCTS: Record<string, string> = {
-    'PRD001': 'ผ้าเบรคหน้า HONDA CITY',
-    'PRD002': 'น้ำมันเครื่อง 10W-30 1L',
-    'PRD003': 'กรองอากาศ TOYOTA VIOS',
-    'PRD004': 'หัวเทียน BOSCH NGK',
-};
+const MOCK_PRODUCTS: Record<string, string> = {};
 
 export default function QuotationPage() {
     const [view, setView] = useState<'list' | 'entry'>('list');

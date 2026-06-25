@@ -189,14 +189,11 @@ const ReturnExchangePage = () => {
     };
 
     const downloadSampleExcel = () => {
-        const sampleData = [
-            { 'รหัสสินค้า': 'GIFT-001', 'ชื่อสินค้า': 'หมวกกันน็อค Sunshine V.1', 'จำนวน': 10, 'ราคาต่อหน่วย': 250 },
-            { 'รหัสสินค้า': 'GIFT-002', 'ชื่อสินค้า': 'เสื้อแจ็คเก็ต Sunshine Racing', 'จำนวน': 5, 'ราคาต่อหน่วย': 850 },
-        ];
+        const headers = [{ 'รหัสสินค้า': '', 'ชื่อสินค้า': '', 'จำนวน': '', 'ราคาต่อหน่วย': '' }];
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(sampleData);
+        const ws = XLSX.utils.json_to_sheet(headers);
         XLSX.utils.book_append_sheet(wb, ws, 'Template');
-        XLSX.writeFile(wb, 'sample-return-items.xlsx');
+        XLSX.writeFile(wb, 'return-items-template.xlsx');
     };
 
     // Inquiry columns for lookup
