@@ -162,6 +162,9 @@ export default function SiteVisitSubmitPage() {
       relationship: gRelation,
       phone: gPhone,
       address: gAddress,
+      guarantorAddresses: currentTask.guarantor?.guarantorAddresses?.includes(gAddress)
+        ? currentTask.guarantor.guarantorAddresses
+        : [...(currentTask.guarantor?.guarantorAddresses || []), gAddress],
       idCardNo: gIdCardNo,
       visitStatus: currentTask.guarantor?.visitStatus || "Pending",
       visitOutcome: currentTask.guarantor?.visitOutcome,
@@ -299,6 +302,42 @@ export default function SiteVisitSubmitPage() {
             {/* Left Column: Info, GPS, Outcome */}
             <div className="lg:col-span-7 space-y-5">
               <CaseSummaryCard task={currentTask} />
+
+              {/* Buyer Multiple Address Selector */}
+              {currentTask.buyerAddresses && currentTask.buyerAddresses.length > 0 && (
+                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-2">
+                  <label className="block text-xs font-semibold text-gray-700">
+                    📍 เลือกที่อยู่คนซื้อสำหรับบันทึกผลการลงพื้นที่ ({currentTask.buyerAddresses.length} ที่อยู่)
+                  </label>
+                  <select
+                    value={currentTask.address}
+                    onChange={(e) => {
+                      const newAddress = e.target.value;
+                      const updatedTask = {
+                        ...currentTask,
+                        address: newAddress
+                      };
+                      setCurrentTask(updatedTask);
+                      try {
+                        const tasksRaw = localStorage.getItem("checker:tasks");
+                        const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
+                        const updatedTasks = tasks.map((t: any) => t.id === currentTask.id ? updatedTask : t);
+                        if (!tasks.some((t: any) => t.id === currentTask.id)) {
+                          updatedTasks.push(updatedTask);
+                        }
+                        localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
+                      } catch (err) {
+                        console.error(err);
+                      }
+                    }}
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-gray-250 bg-white outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 transition-all text-gray-800"
+                  >
+                    {currentTask.buyerAddresses.map((addr, idx) => (
+                      <option key={idx} value={addr}>{addr}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               
               <GPSCheckin 
                 lat={lat} 
@@ -601,6 +640,45 @@ export default function SiteVisitSubmitPage() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Guarantor Multiple Address Selector */}
+                  {currentTask.guarantor.guarantorAddresses && currentTask.guarantor.guarantorAddresses.length > 0 && (
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-2">
+                      <label className="block text-xs font-semibold text-gray-700">
+                        📍 เลือกที่อยู่คนค้ำสำหรับบันทึกผลการลงพื้นที่ ({currentTask.guarantor.guarantorAddresses.length} ที่อยู่)
+                      </label>
+                      <select
+                        value={currentTask.guarantor.address}
+                        onChange={(e) => {
+                          const newAddress = e.target.value;
+                          const updatedTask = {
+                            ...currentTask,
+                            guarantor: {
+                              ...currentTask.guarantor!,
+                              address: newAddress
+                            }
+                          };
+                          setCurrentTask(updatedTask);
+                          try {
+                            const tasksRaw = localStorage.getItem("checker:tasks");
+                            const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
+                            const updatedTasks = tasks.map((t: any) => t.id === currentTask.id ? updatedTask : t);
+                            if (!tasks.some((t: any) => t.id === currentTask.id)) {
+                              updatedTasks.push(updatedTask);
+                            }
+                            localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
+                          } catch (err) {
+                            console.error(err);
+                          }
+                        }}
+                        className="w-full px-3 py-2 text-sm rounded-xl border border-gray-250 bg-white outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 transition-all text-gray-800"
+                      >
+                        {currentTask.guarantor.guarantorAddresses.map((addr, idx) => (
+                          <option key={idx} value={addr}>{addr}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   {/* Identical GPS Check-in for Guarantor */}
                   <GPSCheckin 
