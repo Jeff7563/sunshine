@@ -105,14 +105,12 @@ const SalesInstallmentContractPage = () => {
             onSave={formMethods.handleSubmit}
             onNew={() => {
               if (formMethods.isTransactionActive || formMethods.editingId) {
-                import('@/utils/sweetalert').then(({ Alert }) => {
-                  Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่?', 'warning').then(r => {
-                    if (r.isConfirmed) {
-                      formMethods.resetForm();
-                      formMethods.setIsTransactionActive(false);
-                      setActiveTab('customer');
-                    }
-                  });
+                Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่?', 'warning').then(r => {
+                  if (r.isConfirmed) {
+                    formMethods.resetForm();
+                    formMethods.setIsTransactionActive(false);
+                    setActiveTab('customer');
+                  }
                 });
               } else {
                 formMethods.resetForm();
