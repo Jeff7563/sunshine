@@ -11,6 +11,7 @@ import { StatusBadge } from '../components/audit-logs/AuditLogsStatusBadge';
 import { StatCard } from '../components/audit-logs/AuditLogsStatCard';
 import { ActivityTrendChart } from '../components/audit-logs/ActivityTrendChart';
 import { PayloadInspectionModal } from '../components/audit-logs/PayloadInspectionModal';
+import { LiveAlertsSidebar } from '../components/audit-logs/LiveAlertsSidebar';
 
 // ==========================================
 // Mock Data Generator
@@ -110,7 +111,7 @@ export default function AuditLogsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 15;
   const [chartTimeframe, setChartTimeframe] = useState('realtime');
-  const [activeBarLabel, setActiveBarLabel] = useState<string | null>(null);
+  const [activeBarLabel, setActiveBarLabel] = useState<string | null>('วันนี้ (Live)');
   const [showMainDatePicker, setShowMainDatePicker] = useState(false);
   const [mainDateRangeText, setMainDateRangeText] = useState('7 วันล่าสุด');
   const [mainStartDate, setMainStartDate] = useState<Date | null>(new Date(2026, 5, 19));
@@ -144,7 +145,12 @@ export default function AuditLogsPage() {
     setMainStartDate(start);
     setMainEndDate(end);
     setMainViewDate(new Date(start.getFullYear(), start.getMonth(), 1));
-    setActiveBarLabel(null);
+    
+    if (chartTimeframe === 'realtime') {
+      setActiveBarLabel('วันนี้ (Live)');
+    } else {
+      setActiveBarLabel(null);
+    }
   }, [chartTimeframe]);
 
   const isLoading = false;
@@ -439,7 +445,7 @@ export default function AuditLogsPage() {
       `}</style>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
-        <div className="max-w-[1400px] mx-auto space-y-6">
+        <div className="max-w-[1600px] mx-auto space-y-6">
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-white p-6 rounded-lg border border-zinc-200 shadow-sm">
             <div className="space-y-1">
@@ -481,7 +487,8 @@ export default function AuditLogsPage() {
             <StatCard title="สำเร็จ" value={isLoading ? '-' : stats['สำเร็จ']} icon={CheckCircle2} colorClass={{ bg: 'bg-emerald-100', text: 'text-emerald-600' }} />
           </div>
 
-          <div className="bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
+          <div className="flex flex-col xl:flex-row gap-6">
+            <div className="flex-1 bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden flex flex-col min-w-0">
             
             <ActivityTrendChart 
               timeframe={chartTimeframe} 
@@ -671,6 +678,12 @@ export default function AuditLogsPage() {
               </div>
             </div>
 
+            </div>
+
+            {/* Right Sidebar: Live Alerts */}
+            <div className="w-full xl:w-80 flex-shrink-0">
+              <LiveAlertsSidebar logs={logs} isLive={isLive} onLogClick={setSelectedLog} />
+            </div>
           </div>
         </div>
       </div>
