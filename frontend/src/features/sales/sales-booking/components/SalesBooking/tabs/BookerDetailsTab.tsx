@@ -208,6 +208,8 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
         onClose={() => setIsCustomerDetailOpen(false)}
         formData={formData}
       />
+
+      {/* New Customer Popup */}
     </div>
   );
 };

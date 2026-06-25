@@ -82,7 +82,11 @@ const emptyForm = (): SalesBookingFormData => ({
 });
 
 const generateBookingCode = (existingCodes: string[], branchCode: string): string => {
-  const prefix = `${branchCode || 'BK'}-`;
+  const now = new Date();
+  const buddhistYear = now.getFullYear() + 543;
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const prefix = `${branchCode || 'BK'}-${buddhistYear}-${month}-${day}-`;
   const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const used = new Set(existingCodes.filter(Boolean));
   const seqs = existingCodes
@@ -193,7 +197,8 @@ export const useSalesBookingForm = (
 
   const handleNew = () => {
     const startNew = () => {
-const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
+      console.log('[handleNew] branch_id:', branch_id, 'branch_code:', branch_code, 'branch_name:', branch_name);
+      const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
       resetForm();
       setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '' }));
       setActiveTab('booker_details');
