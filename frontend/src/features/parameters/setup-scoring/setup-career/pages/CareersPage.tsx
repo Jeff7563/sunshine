@@ -1,46 +1,54 @@
-import { useEffect, useMemo, useState } from 'react';
-import { TbX, TbBriefcase } from 'react-icons/tb';
+import { useEffect, useMemo, useState } from "react";
+import { TbX, TbBriefcase } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
+import { FaListUl } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import { DashboardMainTable } from '@/components';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useCtmCareer } from '@/regionAPI/ctm/ctm_career';
-import type { CtmCareerRecord, CtmCareerUpsertPayload } from '@/regionAPI/ctm/ctm_career/types';
-import type { ColumnDefinition  } from '@/components';
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
-import { trackChanges, createAuditEntry } from '@/features/parameters/shared/utils/auditLogger';
+import FormInput from "../../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import { DashboardMainTable } from "@/components";
+import { filterItems } from "../../../shared/utils/filterUtils";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useCtmCareer } from "@/regionAPI/ctm/ctm_career";
+import type {
+  CtmCareerRecord,
+  CtmCareerUpsertPayload,
+} from "@/regionAPI/ctm/ctm_career/types";
+import type { ColumnDefinition } from "@/components";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import {
+  trackChanges,
+  createAuditEntry,
+} from "@/features/parameters/shared/utils/auditLogger";
 
 const defaultFormData: CtmCareerUpsertPayload = {
-  code: '',
-  name: '',
+  code: "",
+  name: "",
   score: 0,
   is_active: true,
 };
 
 const CareersPage = () => {
   const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCareer();
+  const { data, loading, error, createItem, updateItem, deleteItem } =
+    useCtmCareer();
   const [items, setItems] = useState<CtmCareerRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CtmCareerUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [formData, setFormData] =
+    useState<CtmCareerUpsertPayload>(defaultFormData);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const filteredItems = useMemo(
     () =>
-        filterItems({
-          items,
-          searchTerm,
-          searchFields: ['name'],
-        }),
-    [items, searchTerm]
+      filterItems({
+        items,
+        searchTerm,
+        searchFields: ["name"],
+      }),
+    [items, searchTerm],
   );
 
   useEffect(() => {
@@ -49,23 +57,27 @@ const CareersPage = () => {
 
   const columns: ColumnDefinition<CtmCareerRecord>[] = [
     {
-      header: 'รหัสอาชีพ',
-      key: 'code',
-      width: '20%',
+      header: "รหัสอาชีพ",
+      key: "code",
+      width: "20%",
     },
     {
-      header: 'ชื่ออาชีพ',
-      key: 'name',
-      width: '30%',
+      header: "ชื่ออาชีพ",
+      key: "name",
+      width: "30%",
     },
     {
-      header: 'คะแนน',
-      key: 'score',
-      align: 'center',
-      width: '20%',
-      render: (item) => String(item.score ?? ''),
+      header: "คะแนน",
+      key: "score",
+      align: "center",
+      width: "20%",
+      render: (item) => (
+        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+          {item.score ?? ""}
+        </span>
+      ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -79,22 +91,10 @@ const CareersPage = () => {
         </span>
       ),
     },
-        {
-      header: "อัพเดตล่าสุด",
-      align: "center",
-      width: "15%",
-      render: (item) => item.updated_at ? new Date(item.updated_at).toLocaleString('th-TH') : '-',
-    },
-    {
-      header: "ผู้แก้ไข",
-      align: "center",
-      width: "15%",
-      render: (item) => item.updated_by || '-',
-    },
     {
       header: "จัดการ",
       align: "center",
-      width: '20%',
+      width: "20%",
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -105,8 +105,15 @@ const CareersPage = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.code.trim() || !formData.name.trim() || isNaN(Number(formData.score))) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน');
+    if (
+      !formData.code.trim() ||
+      !formData.name.trim() ||
+      isNaN(Number(formData.score))
+    ) {
+      Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณากรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน",
+      );
       return false;
     }
     return true;
@@ -130,13 +137,21 @@ const CareersPage = () => {
         await updateItem(editingId, payloadWithCompany);
         const originalItem = items.find((i) => i.id === editingId);
         if (originalItem) {
-          const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
+          const changes = trackChanges(originalItem, formData, [
+            "code",
+            "name",
+            "score",
+            "is_active",
+            "remark",
+          ]);
           if (changes.length > 0) {
             createAuditEntry({
-              action_type: 'UPDATE',
-              module_name: 'SETUP_CAREER',
+              action_type: "UPDATE",
+              module_name: "SETUP_CAREER",
               ref_no: formData.code,
-              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
+              performed_by: account?.acc_fname
+                ? `${account.acc_fname} ${account.acc_lname || ""}`.trim()
+                : account?.acc_user || "System User",
               changes,
             });
           }
@@ -144,23 +159,36 @@ const CareersPage = () => {
       } else {
         await createItem(payloadWithCompany);
         createAuditEntry({
-          action_type: 'CREATE',
-          module_name: 'SETUP_CAREER',
+          action_type: "CREATE",
+          module_name: "SETUP_CAREER",
           ref_no: formData.code,
-          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-          changes: trackChanges({}, formData, ['code', 'name', 'score', 'is_active', 'remark']),
+          performed_by: account?.acc_fname
+            ? `${account.acc_fname} ${account.acc_lname || ""}`.trim()
+            : account?.acc_user || "System User",
+          changes: trackChanges({}, formData, [
+            "code",
+            "name",
+            "score",
+            "is_active",
+            "remark",
+          ]),
         });
       }
 
       await Alert.success(
-        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId !== null
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
 
       resetForm();
     } catch (err) {
-      console.error('Error saving career:', err);
-      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลอาชีพได้');
+      console.error("Error saving career:", err);
+      await Alert.error(
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลอาชีพได้",
+      );
     }
   };
 
@@ -177,30 +205,42 @@ const CareersPage = () => {
       min_income: item.min_income,
       max_income: item.max_income,
     });
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    const result = await Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      "ยืนยันการลบ",
+    );
 
     if (!result.isConfirmed) return;
 
     try {
       await deleteItem(id);
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
-      console.error('Error deleting career:', err);
-      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลอาชีพได้');
+      console.error("Error deleting career:", err);
+      await Alert.error(
+        "ลบไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลอาชีพได้",
+      );
     }
   };
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="อาชีพ" subtitle="จัดการข้อมูลอาชีพที่ใช้ในระบบ" icon={TbBriefcase} />
+      <SetupPageHeader
+        title="อาชีพ"
+        subtitle="จัดการข้อมูลอาชีพที่ใช้ในระบบ"
+        icon={TbBriefcase}
+      />
 
       <FormSection
         id="form-section"
-        title={editingId !== null ? 'แก้ไขข้อมูลอาชีพ' : 'เพิ่มข้อมูลอาชีพใหม่'}
+        title={editingId !== null ? "แก้ไขข้อมูลอาชีพ" : "เพิ่มข้อมูลอาชีพใหม่"}
         icon={TbBriefcase}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -208,26 +248,38 @@ const CareersPage = () => {
             label="รหัสอาชีพ"
             placeholder="ระบุรหัสอาชีพ"
             value={formData.code}
-            onChange={(value) => setFormData({ ...formData, code: String(value) })}
+            onChange={(value) =>
+              setFormData({ ...formData, code: String(value) })
+            }
             required
           />
           <FormInput
             label="ชื่ออาชีพ"
             placeholder="ระบุชื่ออาชีพ"
             value={formData.name}
-            onChange={(value) => setFormData({ ...formData, name: String(value) })}
+            onChange={(value) =>
+              setFormData({ ...formData, name: String(value) })
+            }
             required
           />
           <FormInput
             label="คะแนน"
             type="number"
             placeholder="ระบุคะแนน"
-            value={formData.score === 0 ? '' : formData.score}
-            onChange={(value) => setFormData({ ...formData, score: value === '' ? 0 : Number(value) })}
+            value={formData.score === 0 ? "" : formData.score}
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                score: value === "" ? 0 : Number(value),
+              })
+            }
             required
           />
           <div className="flex items-center">
-            <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
           </div>
         </div>
 
@@ -236,7 +288,7 @@ const CareersPage = () => {
             onClick={handleSubmit}
             className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
-            {editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>
           <button
             onClick={resetForm}
