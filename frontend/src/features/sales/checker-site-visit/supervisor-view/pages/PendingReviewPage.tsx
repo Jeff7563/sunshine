@@ -6,11 +6,10 @@
 // - Filters: branch dropdown, sort (date/amount), search bar
 // ──────────────────────────────────────────────────────────────────────────────
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   TbClipboardList,
   TbArrowRight,
-  TbRefresh,
   TbMapPin,
   TbArrowsSort,
   TbCircleCheck,
@@ -49,6 +48,87 @@ const BRANCHES = [
   "สาขาขอนแก่น (KKN001)",
 ];
 
+const MOCK_REQUESTS: ProductSalesRequest[] = [
+  {
+    id: 201,
+    requestNo: "PR-2026-0101",
+    requestDate: "2026-06-24",
+    customerName: "นาย กิตติศักดิ์ มณีชัย",
+    address: "12/4 ถ.ลาดพร้าว เขตจตุจักร กรุงเทพฯ",
+    phone: "091-111-2233",
+    saleType: "ขายผ่อน",
+    customerScore: 76,
+    DownPayment: 8000,
+    branch: "สาขากรุงเทพ (BKK001)",
+    status: "pending_review",
+    riskLevel: "low",
+    remark: "เอกสารครบ รอตรวจสอบ",
+  },
+  {
+    id: 202,
+    requestNo: "PR-2026-0102",
+    requestDate: "2026-06-23",
+    customerName: "น.ส. นภัสสร บุญมาก",
+    address: "88 หมู่ 6 อ.เมือง เชียงใหม่",
+    phone: "084-345-6677",
+    saleType: "ขายสินเชื่อ",
+    financeCompany: "KBank",
+    customerScore: 58,
+    DownPayment: 12000,
+    branch: "สาขาเชียงใหม่ (CNX001)",
+    status: "pending_review",
+    riskLevel: "high",
+    remark: "คะแนนกลาง-ต่ำ ต้องตรวจสอบเพิ่มเติม",
+  },
+  {
+    id: 203,
+    requestNo: "PR-2026-0103",
+    requestDate: "2026-06-22",
+    customerName: "บริษัท ซีวิว เทรดดิ้ง",
+    address: "9/9 ถ.วิชิตสงคราม อ.เมือง ภูเก็ต",
+    phone: "076-123-456",
+    saleType: "ไฟแนนซ์",
+    financeCompany: "AEON",
+    customerScore: 81,
+    DownPayment: 5000,
+    branch: "สาขาภูเก็ต (HKT001)",
+    status: "pending_visit",
+    riskLevel: "low",
+    assignedTo: "EMP001",
+    assignedToName: "สมชาย ใจดี",
+    assignedDate: "2026-06-23",
+  },
+  {
+    id: 204,
+    requestNo: "PR-2026-0104",
+    requestDate: "2026-06-21",
+    customerName: "นาย อาทิตย์ วรเมธ",
+    address: "21/1 ถ.มิตรภาพ อ.เมือง ขอนแก่น",
+    phone: "093-222-9988",
+    saleType: "ขายสด",
+    customerScore: 44,
+    DownPayment: 0,
+    branch: "สาขาขอนแก่น (KKN001)",
+    status: "pending_review",
+    riskLevel: "high",
+    remark: "ข้อมูลที่อยู่ไม่ชัดเจน",
+  },
+  {
+    id: 205,
+    requestNo: "PR-2026-0105",
+    requestDate: "2026-06-19",
+    customerName: "นางสาว พิมพ์ชนก ชัยวัฒน์",
+    address: "101/5 ถ.พหลโยธิน เขตสายไหม กรุงเทพฯ",
+    phone: "088-909-1010",
+    saleType: "ขายผ่อน",
+    customerScore: 92,
+    DownPayment: 15000,
+    branch: "สาขากรุงเทพ (BKK001)",
+    status: "visit_approved",
+    riskLevel: "low",
+  },
+];
+
 type SortKey = "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "date_desc", label: "วันที่ (ล่าสุด)" },
@@ -59,19 +139,23 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 export default function PendingReviewPage() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { requests, refreshRequests } = useProductRequests();
+  const { requests } = useProductRequests();
 
   const { account } = useAuth();
   const currentUser = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
-    : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
-  const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'pending-review';
+    ? `${account.acc_fname || ""} ${account.acc_lname || ""}`.trim()
+    : localStorage.getItem("userName") ||
+      localStorage.getItem("user_name") ||
+      "ผู้ใช้งาน";
+  const pageKey =
+    typeof window !== "undefined" ? window.location.pathname : "pending-review";
   const { users: activeUsers } = usePresence(
     currentUser,
     pageKey,
-    account?.branch_name || 'Sunshine',
-    account?.department || 'ไม่ระบุแผนก'
+    account?.branch_name || "Sunshine",
+    account?.department || "ไม่ระบุแผนก",
   );
 
   // ── Filter & Sort state ─────────────────────────────────────────────────────
@@ -80,30 +164,37 @@ export default function PendingReviewPage() {
   const [sort, setSort] = useState<SortKey>("date_desc");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [isMock, setIsMock] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const p = new URLSearchParams(window.location.search);
+    const v = p.get("mock");
+    return v === "1" || v === "true" || v === "" || p.has("mock");
+  });
+
+  const dataSource = isMock ? MOCK_REQUESTS : requests;
 
   const counts = useMemo(
     () => ({
-      all: requests.length,
-      pending_visit: requests.filter((r) => r.status === "pending_visit")
+      all: dataSource.length,
+      pending_visit: dataSource.filter((r) => r.status === "pending_visit")
         .length,
-      visit_approved: requests.filter((r) => r.status === "visit_approved")
+      visit_approved: dataSource.filter((r) => r.status === "visit_approved")
         .length,
-      visit_rejected: requests.filter((r) => r.status === "visit_rejected")
+      visit_rejected: dataSource.filter((r) => r.status === "visit_rejected")
         .length,
     }),
-    [requests],
+    [dataSource],
   );
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
-    let list = requests.filter((r) => {
+    let list = dataSource.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (branch !== "ทั้งหมด" && r.branch !== branch) return false;
       if (term) {
         return (
           r.requestNo.toLowerCase().includes(term) ||
           r.customerName.toLowerCase().includes(term) ||
-          r.shopName.toLowerCase().includes(term) ||
           r.phone.includes(term)
         );
       }
@@ -124,7 +215,7 @@ export default function PendingReviewPage() {
       return 0;
     });
     return list;
-  }, [requests, search, statusFilter, branch, sort]);
+  }, [dataSource, search, statusFilter, branch, sort]);
 
   // Reset to page 1 whenever filter changes
   const handleSearch = (v: string) => {
@@ -152,7 +243,7 @@ export default function PendingReviewPage() {
 
   const handleSelect = (item: ProductSalesRequest) =>
     navigate("/sales/installment/credit-approval", {
-      state: { request: item },
+      state: { request: item, from: `${location.pathname}${location.search}` },
     });
 
   // ── Table columns ────────────────────────────────────────────────────────────
@@ -186,9 +277,6 @@ export default function PendingReviewPage() {
           <SectionTitle as="p" className="text-xs text-gray-900 truncate">
             {item.customerName}
           </SectionTitle>
-          <BodyText as="p" className="text-[11px] text-gray-400 truncate">
-            {item.shopName}
-          </BodyText>
         </div>
       ),
     },
@@ -218,7 +306,9 @@ export default function PendingReviewPage() {
       width: "12%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">
-          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์" ? (item.financeCompany || "-") : "-"}
+          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์"
+            ? item.financeCompany || "-"
+            : "-"}
         </BodyText>
       ),
     },
@@ -294,13 +384,13 @@ export default function PendingReviewPage() {
       align: "center" as const,
       width: "14%",
       render: (item: ProductSalesRequest) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
             }}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-gray-50 border border-gray-200
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200
                        text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
             title="ดูใบคำขอ"
           >
@@ -311,7 +401,7 @@ export default function PendingReviewPage() {
             onClick={(e) => {
               e.stopPropagation();
             }}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-gray-50 border border-gray-200
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200
                        text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
             title="ดาวน์โหลดใบคำขอ"
           >
@@ -323,7 +413,7 @@ export default function PendingReviewPage() {
               e.stopPropagation();
               handleSelect(item);
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-50 border border-primary-200
+            className="inline-flex h-8 min-w-[82px] items-center justify-center gap-1 rounded-lg bg-primary-50 border border-primary-200 px-3
                        text-xs font-normal text-primary-600 hover:bg-primary-100 transition-all active:scale-95"
           >
             ประเมิน
@@ -357,16 +447,21 @@ export default function PendingReviewPage() {
         </div>
         <div className="flex items-center gap-3 self-start sm:self-auto">
           {activeUsers && activeUsers.length > 0 && (
-            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+            <ActiveUserPresence
+              users={activeUsers}
+              myId={String(account?.acc_id || "")}
+            />
           )}
           <button
             type="button"
-            onClick={() => refreshRequests()}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2
-                       text-sm font-normal text-gray-600 border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
+            onClick={() => setIsMock((v) => !v)}
+            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2
+                       text-sm font-normal border shadow-sm transition-all active:scale-95
+                       ${isMock ? "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100" : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"}`}
+            title="เปิด/ปิดข้อมูลจำลอง (Mockup)"
           >
-            <TbRefresh size={15} />
-            รีเฟรช
+            <TbClipboardList size={15} />
+            Mockup
           </button>
         </div>
       </header>
@@ -376,28 +471,28 @@ export default function PendingReviewPage() {
         <MetricCard
           icon={<TbClipboardList size={20} />}
           title="งานทั้งหมด"
-          value={`${requests.length} รายการ`}
+          value={`${dataSource.length} รายการ`}
           trend="งานที่ได้รับมอบหมายทั้งหมด"
           trendUp={true}
         />
         <MetricCard
           icon={<TbMapPin size={20} />}
           title="รอลงพื้นที่"
-          value={`${requests.filter((r) => r.status === "pending_visit").length} รายการ`}
+          value={`${dataSource.filter((r) => r.status === "pending_visit").length} รายการ`}
           trend="รอพนักงานลงพื้นที่ตรวจสอบ"
           trendUp={false}
         />
         <MetricCard
           icon={<TbCircleCheck size={20} />}
           title="อนุมัติแล้ว"
-          value={`${requests.filter((r) => r.status === "visit_approved").length} รายการ`}
+          value={`${dataSource.filter((r) => r.status === "visit_approved").length} รายการ`}
           trend="ลงพื้นที่เรียบร้อย - อนุมัติ"
           trendUp={true}
         />
         <MetricCard
           icon={<TbCircleX size={20} />}
           title="ไม่ผ่าน"
-          value={`${requests.filter((r) => r.status === "visit_rejected").length} รายการ`}
+          value={`${dataSource.filter((r) => r.status === "visit_rejected").length} รายการ`}
           trend="ลงพื้นที่เรียบร้อย - ไม่ผ่าน"
           trendUp={false}
         />
@@ -556,4 +651,3 @@ export default function PendingReviewPage() {
     </div>
   );
 }
-

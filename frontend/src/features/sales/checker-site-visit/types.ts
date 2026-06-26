@@ -35,8 +35,7 @@ export interface ProductSalesRequest {
   id: number;
   requestNo: string;           // เลขที่คำขอ
   requestDate: string;         // วันที่ยื่นคำขอ
-  customerName: string;        // ชื่อลูกค้า / ร้านค้า
-  shopName: string;            // ชื่อร้าน
+  customerName: string;        // ชื่อลูกค้า
   address: string;             // ที่อยู่
   buyerAddresses?: string[];   // รายการที่อยู่ผู้ซื้อ
   lat?: number;                // ละติจูดเริ่มต้น
