@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+import { SectionTitle } from "@/components";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TbEraser,
@@ -12,7 +12,9 @@ import CustomerMapPicker from "./CustomerMapPicker";
 import FormInput from "../../../shared/components/FormInput";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 
-const GOOGLE_MAPS_API_KEY = String((import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ?? "").trim();
+const GOOGLE_MAPS_API_KEY = String(
+  (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ?? "",
+).trim();
 
 type AddressQueryOverrides = {
   tambonName?: string;
@@ -64,12 +66,18 @@ type GoogleGeocodeResult = {
   partial_match?: boolean;
 };
 
-const getComponentValue = (components: GoogleAddressComponent[] = [], type: string): string => {
+const getComponentValue = (
+  components: GoogleAddressComponent[] = [],
+  type: string,
+): string => {
   const hit = components.find((item) => item.types?.includes(type));
   return String(hit?.long_name ?? hit?.short_name ?? "");
 };
 
-const scoreGoogleResult = (result: GoogleGeocodeResult, expected: ExpectedArea): number => {
+const scoreGoogleResult = (
+  result: GoogleGeocodeResult,
+  expected: ExpectedArea,
+): number => {
   const components = result.address_components ?? [];
   const province = getComponentValue(components, "administrative_area_level_1");
   const amphur = getComponentValue(components, "administrative_area_level_2");
@@ -79,17 +87,22 @@ const scoreGoogleResult = (result: GoogleGeocodeResult, expected: ExpectedArea):
     getComponentValue(components, "sublocality_level_1");
   const postalCode = getComponentValue(components, "postal_code");
   const streetNumber = getComponentValue(components, "street_number");
-  const locationType = String(result.geometry?.location_type ?? "").toUpperCase();
+  const locationType = String(
+    result.geometry?.location_type ?? "",
+  ).toUpperCase();
 
   let score = 0;
 
-  if (!expected.provinceName || isPlaceMatch(province, expected.provinceName)) score += 6;
+  if (!expected.provinceName || isPlaceMatch(province, expected.provinceName))
+    score += 6;
   else score -= 6;
 
-  if (!expected.amphurName || isPlaceMatch(amphur, expected.amphurName)) score += 5;
+  if (!expected.amphurName || isPlaceMatch(amphur, expected.amphurName))
+    score += 5;
   else score -= 5;
 
-  if (!expected.tambonName || isPlaceMatch(tambon, expected.tambonName)) score += 4;
+  if (!expected.tambonName || isPlaceMatch(tambon, expected.tambonName))
+    score += 4;
   else score -= 4;
 
   if (!expected.zipCode || postalCode === expected.zipCode) score += 3;
@@ -117,13 +130,25 @@ const scoreNominatimResult = (
   const display = String(item.display_name ?? "").toLowerCase();
   let score = 0;
 
-  if (!expected.provinceName || display.includes(normalizePlaceText(expected.provinceName))) score += 4;
+  if (
+    !expected.provinceName ||
+    display.includes(normalizePlaceText(expected.provinceName))
+  )
+    score += 4;
   else score -= 4;
 
-  if (!expected.amphurName || display.includes(normalizePlaceText(expected.amphurName))) score += 3;
+  if (
+    !expected.amphurName ||
+    display.includes(normalizePlaceText(expected.amphurName))
+  )
+    score += 3;
   else score -= 3;
 
-  if (!expected.tambonName || display.includes(normalizePlaceText(expected.tambonName))) score += 3;
+  if (
+    !expected.tambonName ||
+    display.includes(normalizePlaceText(expected.tambonName))
+  )
+    score += 3;
   else score -= 3;
 
   if (!expected.zipCode || display.includes(expected.zipCode)) score += 2;
@@ -190,10 +215,14 @@ const CustomerAddressTab = ({
   // Find the key for "Current Address" (ที่อยู่ปัจจุบัน) dynamically from orderOptions
   // This key controls when the map component should be displayed
   const currentAddressKey = useMemo(
-    () => orderOptions.find((item) => String(item.key).toLowerCase() === "current")?.key ?? null,
-    [orderOptions]
+    () =>
+      orderOptions.find((item) => String(item.key).toLowerCase() === "current")
+        ?.key ?? null,
+    [orderOptions],
   );
-  const canShowMap = currentAddressKey ? selectedOrderKey === currentAddressKey : false;
+  const canShowMap = currentAddressKey
+    ? selectedOrderKey === currentAddressKey
+    : false;
 
   // ── map filter state ──
   const flyToRef = useRef<
@@ -209,9 +238,12 @@ const CustomerAddressTab = ({
   const [lngText, setLngText] = useState("");
 
   const buildAddressQuery = (overrides?: AddressQueryOverrides) => {
-    const tambonName = overrides?.tambonName ?? (mapFilterTambon || current.tambonName);
-    const amphurName = overrides?.amphurName ?? (mapFilterAmphur || current.amphurName);
-    const provinceName = overrides?.provinceName ?? (mapFilterProvince || current.provinceName);
+    const tambonName =
+      overrides?.tambonName ?? (mapFilterTambon || current.tambonName);
+    const amphurName =
+      overrides?.amphurName ?? (mapFilterAmphur || current.amphurName);
+    const provinceName =
+      overrides?.provinceName ?? (mapFilterProvince || current.provinceName);
     const zipCode = normalizeZipForQuery(overrides?.zipCode ?? current.zipCode);
 
     const detailParts = [
@@ -233,18 +265,15 @@ const CustomerAddressTab = ({
   };
 
   const buildAreaOnlyQuery = (overrides?: AddressQueryOverrides) => {
-    const tambonName = overrides?.tambonName ?? (mapFilterTambon || current.tambonName);
-    const amphurName = overrides?.amphurName ?? (mapFilterAmphur || current.amphurName);
-    const provinceName = overrides?.provinceName ?? (mapFilterProvince || current.provinceName);
+    const tambonName =
+      overrides?.tambonName ?? (mapFilterTambon || current.tambonName);
+    const amphurName =
+      overrides?.amphurName ?? (mapFilterAmphur || current.amphurName);
+    const provinceName =
+      overrides?.provinceName ?? (mapFilterProvince || current.provinceName);
     const zipCode = normalizeZipForQuery(overrides?.zipCode ?? current.zipCode);
 
-    return [
-      tambonName,
-      amphurName,
-      provinceName,
-      zipCode,
-      "ประเทศไทย",
-    ]
+    return [tambonName, amphurName, provinceName, zipCode, "ประเทศไทย"]
       .filter(Boolean)
       .join(" ")
       .trim();
@@ -279,9 +308,16 @@ const CustomerAddressTab = ({
             results?: GoogleGeocodeResult[];
           };
 
-          if (geocodeData.status === "OK" && Array.isArray(geocodeData.results) && geocodeData.results.length > 0) {
+          if (
+            geocodeData.status === "OK" &&
+            Array.isArray(geocodeData.results) &&
+            geocodeData.results.length > 0
+          ) {
             const ranked = geocodeData.results
-              .map((item) => ({ item, score: scoreGoogleResult(item, expected) }))
+              .map((item) => ({
+                item,
+                score: scoreGoogleResult(item, expected),
+              }))
               .sort((a, b) => b.score - a.score);
 
             const best = ranked[0];
@@ -312,10 +348,17 @@ const CustomerAddressTab = ({
               headers: { "Accept-Language": "th" },
             },
           );
-          const data = (await res.json()) as Array<{ lat: string; lon: string; display_name?: string }>;
+          const data = (await res.json()) as Array<{
+            lat: string;
+            lon: string;
+            display_name?: string;
+          }>;
           if (data[0]) {
             const ranked = data
-              .map((item) => ({ item, score: scoreNominatimResult(item, expected) }))
+              .map((item) => ({
+                item,
+                score: scoreNominatimResult(item, expected),
+              }))
               .sort((a, b) => b.score - a.score);
 
             const best = ranked[0];
@@ -379,9 +422,9 @@ const CustomerAddressTab = ({
         ? []
         : [
             ...new Set(
-              thaiAddressData.filter(
-                (r) => r.amphurName === mapFilterAmphur,
-              ).map((r) => r.tambonName),
+              thaiAddressData
+                .filter((r) => r.amphurName === mapFilterAmphur)
+                .map((r) => r.tambonName),
             ),
           ].sort(),
     [mapFilterAmphur, thaiAddressData],
@@ -676,6 +719,12 @@ const CustomerAddressTab = ({
                     placeholder="เช่น 123/45"
                   />
                   <FormInput
+                    label="หมู่บ้าน / หมู่ที่"
+                    value={current.village}
+                    onChange={(v) => setField("village", String(v))}
+                    placeholder="ระบุหมู่บ้าน"
+                  />
+                  <FormInput
                     label="ซอย"
                     value={current.soi}
                     onChange={(v) => setField("soi", String(v))}
@@ -687,59 +736,57 @@ const CustomerAddressTab = ({
                     onChange={(v) => setField("road", String(v))}
                     placeholder="ระบุถนน"
                   />
-                  <FormInput
-                    label="หมู่บ้าน / หมู่ที่"
-                    value={current.village}
-                    onChange={(v) => setField("village", String(v))}
-                    placeholder="ระบุหมู่บ้าน"
-                  />
 
                   <div className="sm:col-span-2 xl:col-span-3">
-                    <CustomerProfileLookupField
-                      label="ตำบล"
-                      placeholder="ค้นหาชื่อตำบล"
-                      value={current.tambonName}
-                      displayValue={current.tambonName}
-                      valueKey="tambonName"
-                      labelKey="tambonName"
-                      onChange={(value) => setField("tambonName", value)}
-                      onSelect={handleTambonSelectAndPin}
-                      columns={TAMBON_COLUMNS}
-                      data={tambonLookupData}
-                      title="ค้นหาตำบล"
-                    />
-                  </div>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div>
+                        <CustomerProfileLookupField
+                          label="ตำบล"
+                          placeholder="ค้นหาชื่อตำบล"
+                          value={current.tambonName}
+                          displayValue={current.tambonName}
+                          valueKey="tambonName"
+                          labelKey="tambonName"
+                          onChange={(value) => setField("tambonName", value)}
+                          onSelect={handleTambonSelectAndPin}
+                          columns={TAMBON_COLUMNS}
+                          data={tambonLookupData}
+                          title="ค้นหาตำบล"
+                        />
+                      </div>
 
-                  <div className="sm:col-span-2 xl:col-span-3">
-                    <CustomerProfileLookupField
-                      label="อำเภอ"
-                      placeholder="ค้นหาชื่ออำเภอ"
-                      value={current.amphurName}
-                      displayValue={current.amphurName}
-                      valueKey="amphurName"
-                      labelKey="amphurName"
-                      onChange={(value) => setField("amphurName", value)}
-                      onSelect={handleAmphurSelectAndPin}
-                      columns={AMPHUR_COLUMNS}
-                      data={amphurLookupData}
-                      title="ค้นหาอำเภอ"
-                    />
-                  </div>
+                      <div>
+                        <CustomerProfileLookupField
+                          label="อำเภอ"
+                          placeholder="ค้นหาชื่ออำเภอ"
+                          value={current.amphurName}
+                          displayValue={current.amphurName}
+                          valueKey="amphurName"
+                          labelKey="amphurName"
+                          onChange={(value) => setField("amphurName", value)}
+                          onSelect={handleAmphurSelectAndPin}
+                          columns={AMPHUR_COLUMNS}
+                          data={amphurLookupData}
+                          title="ค้นหาอำเภอ"
+                        />
+                      </div>
 
-                  <div className="sm:col-span-2 xl:col-span-3">
-                    <CustomerProfileLookupField
-                      label="จังหวัด"
-                      placeholder="ค้นหาชื่อจังหวัด"
-                      value={current.provinceName}
-                      displayValue={current.provinceName}
-                      valueKey="provinceName"
-                      labelKey="provinceName"
-                      onChange={(value) => setField("provinceName", value)}
-                      onSelect={handleProvinceSelectAndPin}
-                      columns={PROVINCE_COLUMNS}
-                      data={provinceLookupData}
-                      title="ค้นหาจังหวัด"
-                    />
+                      <div>
+                        <CustomerProfileLookupField
+                          label="จังหวัด"
+                          placeholder="ค้นหาชื่อจังหวัด"
+                          value={current.provinceName}
+                          displayValue={current.provinceName}
+                          valueKey="provinceName"
+                          labelKey="provinceName"
+                          onChange={(value) => setField("provinceName", value)}
+                          onSelect={handleProvinceSelectAndPin}
+                          columns={PROVINCE_COLUMNS}
+                          data={provinceLookupData}
+                          title="ค้นหาจังหวัด"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <FormInput
@@ -762,20 +809,19 @@ const CustomerAddressTab = ({
                     label="โทรศัพท์ 2"
                     value={current.phone2}
                     onChange={(v) => setField("phone2", String(v))}
-                      placeholder="0X-XXX-XXXX"
-                      type="tel"
+                    placeholder="0X-XXX-XXXX"
+                    type="tel"
                     allowDigitsOnly
                     maxLength={10}
                   />
 
                   {/* หมายเหตุ */}
-                  <div className="sm:col-span-2 xl:col-span-3">
+                  <div className="sm:col-span-2 xl:col-span-3 w-[400px]">
                     <FormInput
                       label="หมายเหตุ"
                       value={current.remarks}
                       onChange={(v) => setField("remarks", String(v))}
                       placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสถานที่..."
-                      
                     />
                   </div>
                 </div>
@@ -916,22 +962,22 @@ const CustomerAddressTab = ({
                   </div>
                 ) : null}
               </div>
-              {/* end inner split */}
-              <div className="flex justify-center gap-3 pt-2 sm:col-span-2 xl:col-span-3">
-                {/* Next button - only in page mode */}
-                {!isModal && onNext && (
-                  <button
-                    type="button"
-                    onClick={onNext}
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-primary-600 active:scale-95"
-                    title="ไปยังขั้นตอนถัดไป"
-                  >
-                    <span>ถัดไป</span>
-                    <TbChevronRight size={18} />
-                  </button>
-                )}
-              </div>
             </div>
+
+            {/* Next button - only in page mode */}
+            {!isModal && onNext ? (
+              <div className="mt-6 flex items-center justify-end border-t border-gray-100 pt-5">
+                <button
+                  type="button"
+                  onClick={onNext}
+                  title="ไปยังขั้นตอนถัดไป"
+                  className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-primary-text rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
+                >
+                  <span>ถัดไป</span>
+                  <TbChevronRight size={18} />
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

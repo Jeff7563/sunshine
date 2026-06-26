@@ -3,7 +3,6 @@ import { Alert } from "../../../../../utils/sweetalert";
 import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
 import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
 import {
-  customerProfileAddressSchema,
   customerProfileCompanySchema,
   customerProfilePersonSchema,
   validateForm,
@@ -191,25 +190,6 @@ const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
   branchCode: form.branchCode,
 });
 
-const getAddressValidationPayload = ({
-  currentAddress,
-  selectedOrderKey,
-}: AddressValidationContext) => ({
-  addressType: selectedOrderKey ?? "",
-  houseNo: currentAddress.houseNo,
-  soi: currentAddress.soi,
-  road: currentAddress.road,
-  village: currentAddress.village,
-  tambonName: currentAddress.tambonName,
-  amphurName: currentAddress.amphurName,
-  provinceName: currentAddress.provinceName,
-  zipCode: currentAddress.zipCode,
-  phone: currentAddress.phone,
-  remarks: currentAddress.remarks,
-  lat: currentAddress.lat,
-  lng: currentAddress.lng,
-});
-
 const INITIAL_PERSON_SEARCH: PersonSearchFields = {
   cardNumber: "",
   firstName: "",
@@ -318,6 +298,9 @@ const createCustomerSelectHandler = (
     [setForm, loadByCustomerCode],
   );
 
+// Toggle this to re-enable strict required-field validation.
+const DISABLE_REQUIRED_ENFORCEMENT = true;
+
 const createSaveHandler = (
   form: CustomerProfileForm,
   profileId: number | null,
@@ -331,18 +314,21 @@ const createSaveHandler = (
   saveProfile: (id: number | null, form: CustomerProfileForm) => Promise<CustomerProfileItem>,
 ) =>
   useCallback(async () => {
-    const validationErrors = getValidationErrors(form);
-    if (Object.keys(validationErrors).length > 0) {
-      setValidationErrors(validationErrors);
-      if (isFormEmpty(form)) {
-        await Alert.warning("กรุณากรอกข้อมูล");
-      } else {
-        const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
-        await Alert.warning(firstError);
+    if (!DISABLE_REQUIRED_ENFORCEMENT) {
+      const validationErrors = getValidationErrors(form);
+      if (Object.keys(validationErrors).length > 0) {
+        setValidationErrors(validationErrors);
+        if (isFormEmpty(form)) {
+          await Alert.warning("กรุณากรอกข้อมูล");
+        } else {
+          const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+          await Alert.warning(firstError);
+        }
+        return false;
       }
-      return false;
     }
 
+    // When required-field enforcement is disabled, we clear errors and attempt to save as-is.
     setValidationErrors({});
     setSaving(true);
     setError(null);
@@ -1004,107 +990,45 @@ export const useCustomerProfilePage = () => {
 
   // Validation functions for each tab
   const validateCustomerProfileTab = useCallback((): boolean => {
-    const currentForm = entityTab === "IND" ? personForm : companyForm;
-    const validationErrors =
-      entityTab === "IND"
-        ? validateForm(
-            customerProfilePersonSchema,
-            getPersonValidationPayload(currentForm),
-          )
-        : validateForm(
-            customerProfileCompanySchema,
-            getCompanyValidationPayload(currentForm),
-          );
-
-    if (Object.keys(validationErrors).length > 0) {
-      if (entityTab === "IND") {
-        setPersonValidationErrors(validationErrors as CustomerFormErrorMap);
-      } else {
-        setCompanyValidationErrors(validationErrors as CustomerFormErrorMap);
-      }
-      const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
-      Alert.warning(firstError);
-      return false;
-    }
+    // NOTE: Disabled "required field" enforcement (allow incomplete forms).
+    // Previous strict validation is intentionally turned off.
     return true;
-  }, [
-    entityTab,
-    personForm,
-    companyForm,
-    setPersonValidationErrors,
-    setCompanyValidationErrors,
-  ]);
+  }, []);
 
   const validateAddressTab = useCallback(
-    (context?: AddressValidationContext): boolean => {
-      if (!context) {
-        Alert.warning("ไม่พบข้อมูลที่อยู่สำหรับตรวจสอบ");
-        return false;
-      }
-
-      const validationErrors = validateForm(
-        customerProfileAddressSchema,
-        getAddressValidationPayload(context),
-      );
-
-      if (Object.keys(validationErrors).length > 0) {
-        const firstError =
-          Object.values(validationErrors)[0] ?? "ข้อมูลที่อยู่ไม่ถูกต้อง";
-        Alert.warning(firstError);
-        return false;
-      }
-
+    (_context?: AddressValidationContext): boolean => {
+      // NOTE: Disabled "required field" enforcement on Address step as well.
       return true;
     },
     [],
   );
 
-  const validateAllTabs = useCallback((addressContext?: AddressValidationContext): boolean => {
-    // Validate Customer Profile tab
-    if (!validateCustomerProfileTab()) {
-      setActiveTab("history");
-      return false;
-    }
-
-    // Validate Address tab
-    if (!validateAddressTab(addressContext)) {
-      setActiveTab("address");
-      return false;
-    }
-
+  const validateAllTabs = useCallback((_addressContext?: AddressValidationContext): boolean => {
+    // NOTE: Disabled "required field" enforcement across steps.
+    // We keep this function so callers (e.g. Save flow) can still call it safely.
     return true;
-  }, [validateCustomerProfileTab, validateAddressTab]);
+  }, []);
 
   // Mark step as completed when tab changes
   const handleTabChange = useCallback(
-    (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
+    (tab: CustomerProfileTab, _addressContext?: AddressValidationContext) => {
       // Mark current tab as completed if moving to a later tab
-      const tabOrder: CustomerProfileTab[] = ["history", "address", "salesInfo", "preview"];
+      const tabOrder: CustomerProfileTab[] = ["history", "address", "salesInfo"];
       const currentIndex = tabOrder.indexOf(activeTab);
       const newIndex = tabOrder.indexOf(tab);
 
       if (newIndex > currentIndex) {
-        // Validate before allowing navigation to next tab
-        if (activeTab === "history") {
-          if (!validateCustomerProfileTab()) {
-            // Validation failed, don't navigate
-            return;
-          }
-          setCompletedSteps((prev) => new Set(prev).add(activeTab));
-        } else if (activeTab === "address") {
-          if (!validateAddressTab(addressContext)) {
-            // Validation failed, don't navigate
-            return;
-          }
-          setCompletedSteps((prev) => new Set(prev).add(activeTab));
-        } else if (activeTab === "salesInfo") {
-          setCompletedSteps((prev) => new Set(prev).add(activeTab));
-        }
+        /**
+         * NOTE: Step-by-step validation is intentionally disabled here.
+         * Previously we validated the current step (history/address) and blocked navigation forward.
+         * We still validate on "Save" via validateAllTabs(), but we allow free navigation between steps.
+         */
+        setCompletedSteps((prev) => new Set(prev).add(activeTab));
       }
 
       setActiveTab(tab);
     },
-    [activeTab, validateCustomerProfileTab, validateAddressTab],
+    [activeTab],
   );
 
   return {

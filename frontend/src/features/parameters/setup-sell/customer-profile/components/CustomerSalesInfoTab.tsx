@@ -1,12 +1,29 @@
 import React, { useState } from 'react';
+import NotifySave from '@/components/notifysave/NotifySave';
+import CustomerProfileConfirmModal from './CustomerProfileConfirmModal';
+import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from '../types';
 
 interface CustomerSalesInfoTabProps {
     saving?: boolean;
-    onSave?: () => void;
+    editingId: number | null;
+    entityTab: CustomerEntityTab;
+    onCancel: () => void;
+    onSubmit: () => void;
+    formData: CustomerProfileForm;
+    previewAddresses: Record<string, CustomerAddress | null | undefined>;
     showSalesLevel?: boolean;
 }
 
-const CustomerSalesInfoTab: React.FC<CustomerSalesInfoTabProps> = ({ saving, onSave, showSalesLevel = false }) => {
+const CustomerSalesInfoTab: React.FC<CustomerSalesInfoTabProps> = ({
+    saving,
+    editingId,
+    entityTab,
+    onCancel,
+    onSubmit,
+    formData,
+    previewAddresses,
+    showSalesLevel = false
+}) => {
     const [saleLevel, setSaleLevel] = useState('ระดับ 2');
     const [status, setStatus] = useState('ทั่วไป/เยี่ยมโชว์รูม');
     const [limitCheck, setLimitCheck] = useState('เตือน');
@@ -186,16 +203,35 @@ const CustomerSalesInfoTab: React.FC<CustomerSalesInfoTabProps> = ({ saving, onS
                 </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t pt-6">
-                <button
-                    type="button"
-                    onClick={onSave}
-                    disabled={saving}
-                    className="px-6 py-2 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 shadow-md shadow-primary-100 transition-all active:scale-95 disabled:opacity-50"
-                >
-                    ถัดไป
-                </button>
-            </div>
+            <NotifySave
+                editingId={editingId}
+                onCancel={onCancel}
+                onSubmit={onSubmit}
+                formData={formData}
+                disabled={Boolean(saving)}
+                ConfirmModalComponent={CustomerProfileConfirmModal}
+                onBeforeSubmit={() => ({
+                    __type: "customerProfilePreview",
+                    entityTab,
+                    form: formData,
+                    addresses: previewAddresses,
+                    showSalesLevel,
+                    salesInfo: {
+                        saleLevel,
+                        status,
+                        limitCheck,
+                        salesZone,
+                        discountPercent,
+                        creditDays,
+                        outstandingAmount,
+                        hobby,
+                        lastSaleDate,
+                        creditLimit,
+                        creditBalance,
+                        mailLetter,
+                    },
+                })}
+            />
         </div>
     );
 };

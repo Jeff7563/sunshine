@@ -1,4 +1,4 @@
-import { TbCheck,  TbUser, TbMap2, TbCar } from "react-icons/tb";
+import { TbCheck, TbUser, TbMap2, TbCar } from "react-icons/tb";
 import type { CustomerProfileTab } from "../types";
 
 interface Step {
@@ -30,13 +30,6 @@ const STEPS: Step[] = [
     label: "ข้อมูลการขาย",
     icon: <TbCar size={20} />,
     description: "ระดับการขายและเครดิต",
-  },
-  {
-    id: "preview",
-    number: 4,
-    label: "ตรวจสอบข้อมูล",
-    icon: <TbCheck size={20} />,
-    description: "ตรวจสอบก่อนบันทึก",
   },
 ];
 
