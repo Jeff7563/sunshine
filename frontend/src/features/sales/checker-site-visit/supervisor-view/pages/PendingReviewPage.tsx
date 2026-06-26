@@ -48,87 +48,6 @@ const BRANCHES = [
   "สาขาขอนแก่น (KKN001)",
 ];
 
-const MOCK_REQUESTS: ProductSalesRequest[] = [
-  {
-    id: 201,
-    requestNo: "PR-2026-0101",
-    requestDate: "2026-06-24",
-    customerName: "นาย กิตติศักดิ์ มณีชัย",
-    address: "12/4 ถ.ลาดพร้าว เขตจตุจักร กรุงเทพฯ",
-    phone: "091-111-2233",
-    saleType: "ขายผ่อน",
-    customerScore: 76,
-    DownPayment: 8000,
-    branch: "สาขากรุงเทพ (BKK001)",
-    status: "pending_review",
-    riskLevel: "low",
-    remark: "เอกสารครบ รอตรวจสอบ",
-  },
-  {
-    id: 202,
-    requestNo: "PR-2026-0102",
-    requestDate: "2026-06-23",
-    customerName: "น.ส. นภัสสร บุญมาก",
-    address: "88 หมู่ 6 อ.เมือง เชียงใหม่",
-    phone: "084-345-6677",
-    saleType: "ขายสินเชื่อ",
-    financeCompany: "KBank",
-    customerScore: 58,
-    DownPayment: 12000,
-    branch: "สาขาเชียงใหม่ (CNX001)",
-    status: "pending_review",
-    riskLevel: "high",
-    remark: "คะแนนกลาง-ต่ำ ต้องตรวจสอบเพิ่มเติม",
-  },
-  {
-    id: 203,
-    requestNo: "PR-2026-0103",
-    requestDate: "2026-06-22",
-    customerName: "บริษัท ซีวิว เทรดดิ้ง",
-    address: "9/9 ถ.วิชิตสงคราม อ.เมือง ภูเก็ต",
-    phone: "076-123-456",
-    saleType: "ไฟแนนซ์",
-    financeCompany: "AEON",
-    customerScore: 81,
-    DownPayment: 5000,
-    branch: "สาขาภูเก็ต (HKT001)",
-    status: "pending_visit",
-    riskLevel: "low",
-    assignedTo: "EMP001",
-    assignedToName: "สมชาย ใจดี",
-    assignedDate: "2026-06-23",
-  },
-  {
-    id: 204,
-    requestNo: "PR-2026-0104",
-    requestDate: "2026-06-21",
-    customerName: "นาย อาทิตย์ วรเมธ",
-    address: "21/1 ถ.มิตรภาพ อ.เมือง ขอนแก่น",
-    phone: "093-222-9988",
-    saleType: "ขายสด",
-    customerScore: 44,
-    DownPayment: 0,
-    branch: "สาขาขอนแก่น (KKN001)",
-    status: "pending_review",
-    riskLevel: "high",
-    remark: "ข้อมูลที่อยู่ไม่ชัดเจน",
-  },
-  {
-    id: 205,
-    requestNo: "PR-2026-0105",
-    requestDate: "2026-06-19",
-    customerName: "นางสาว พิมพ์ชนก ชัยวัฒน์",
-    address: "101/5 ถ.พหลโยธิน เขตสายไหม กรุงเทพฯ",
-    phone: "088-909-1010",
-    saleType: "ขายผ่อน",
-    customerScore: 92,
-    DownPayment: 15000,
-    branch: "สาขากรุงเทพ (BKK001)",
-    status: "visit_approved",
-    riskLevel: "low",
-  },
-];
-
 type SortKey = "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "date_desc", label: "วันที่ (ล่าสุด)" },
@@ -164,31 +83,23 @@ export default function PendingReviewPage() {
   const [sort, setSort] = useState<SortKey>("date_asc");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [isMock, setIsMock] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const p = new URLSearchParams(window.location.search);
-    const v = p.get("mock");
-    return v === "1" || v === "true" || v === "" || p.has("mock");
-  });
-
-  const dataSource = isMock ? MOCK_REQUESTS : requests;
 
   const counts = useMemo(
     () => ({
-      all: dataSource.length,
-      pending_visit: dataSource.filter((r) => r.status === "pending_visit")
+      all: requests.length,
+      pending_visit: requests.filter((r) => r.status === "pending_visit")
         .length,
-      visit_approved: dataSource.filter((r) => r.status === "visit_approved")
+      visit_approved: requests.filter((r) => r.status === "visit_approved")
         .length,
-      visit_rejected: dataSource.filter((r) => r.status === "visit_rejected")
+      visit_rejected: requests.filter((r) => r.status === "visit_rejected")
         .length,
     }),
-    [dataSource],
+    [requests],
   );
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
-    let list = dataSource.filter((r) => {
+    let list = requests.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (branch !== "ทั้งหมด" && r.branch !== branch) return false;
       if (term) {
@@ -215,7 +126,7 @@ export default function PendingReviewPage() {
       return 0;
     });
     return list;
-  }, [dataSource, search, statusFilter, branch, sort]);
+  }, [requests, search, statusFilter, branch, sort]);
 
   // Reset to page 1 whenever filter changes
   const handleSearch = (v: string) => {
@@ -452,17 +363,6 @@ export default function PendingReviewPage() {
               myId={String(account?.acc_id || "")}
             />
           )}
-          <button
-            type="button"
-            onClick={() => setIsMock((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2
-                       text-sm font-normal border shadow-sm transition-all active:scale-95
-                       ${isMock ? "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100" : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"}`}
-            title="เปิด/ปิดข้อมูลจำลอง (Mockup)"
-          >
-            <TbClipboardList size={15} />
-            Mockup
-          </button>
         </div>
       </header>
 
@@ -471,28 +371,28 @@ export default function PendingReviewPage() {
         <MetricCard
           icon={<TbClipboardList size={20} />}
           title="งานทั้งหมด"
-          value={`${dataSource.length} รายการ`}
+          value={`${requests.length} รายการ`}
           trend="งานที่ได้รับมอบหมายทั้งหมด"
           trendUp={true}
         />
         <MetricCard
           icon={<TbMapPin size={20} />}
           title="รอลงพื้นที่"
-          value={`${dataSource.filter((r) => r.status === "pending_visit").length} รายการ`}
+          value={`${requests.filter((r) => r.status === "pending_visit").length} รายการ`}
           trend="รอพนักงานลงพื้นที่ตรวจสอบ"
           trendUp={false}
         />
         <MetricCard
           icon={<TbCircleCheck size={20} />}
           title="อนุมัติแล้ว"
-          value={`${dataSource.filter((r) => r.status === "visit_approved").length} รายการ`}
+          value={`${requests.filter((r) => r.status === "visit_approved").length} รายการ`}
           trend="ลงพื้นที่เรียบร้อย - อนุมัติ"
           trendUp={true}
         />
         <MetricCard
           icon={<TbCircleX size={20} />}
           title="ไม่ผ่าน"
-          value={`${dataSource.filter((r) => r.status === "visit_rejected").length} รายการ`}
+          value={`${requests.filter((r) => r.status === "visit_rejected").length} รายการ`}
           trend="ลงพื้นที่เรียบร้อย - ไม่ผ่าน"
           trendUp={false}
         />

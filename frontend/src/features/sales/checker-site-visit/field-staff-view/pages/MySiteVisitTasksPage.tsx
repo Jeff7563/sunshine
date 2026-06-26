@@ -38,112 +38,13 @@ import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 const MY_STAFF_ID = "EMP001";
 const PAGE_SIZE = 10;
 
-const MOCK_MY_TASKS: SiteVisitTask[] = [
-  {
-    id: 101,
-    requestNo: "SV-2026-0001",
-    requestDate: "2026-06-20",
-    customerName: "น.ส. ปวีณ์นุช ศรีสุข",
-    address: "88/12 ถ.รามคำแหง แขวงหัวหมาก เขตบางกะปิ กรุงเทพฯ",
-    phone: "089-123-4567",
-    saleType: "ขายผ่อน",
-    customerScore: 82,
-    DownPayment: 5000,
-    branch: "สาขากรุงเทพ (BKK001)",
-    status: "pending_visit",
-    riskLevel: "low",
-    assignedTo: MY_STAFF_ID,
-    assignedToName: "สมชาย ใจดี",
-    assignedDate: "2026-06-21",
-  },
-  {
-    id: 102,
-    requestNo: "SV-2026-0002",
-    requestDate: "2026-06-18",
-    customerName: "นาย ธนกฤต ภูมิใจ",
-    address: "55 หมู่ 3 ต.สุเทพ อ.เมือง เชียงใหม่",
-    phone: "081-222-3344",
-    saleType: "ขายสินเชื่อ",
-    financeCompany: "KTC",
-    customerScore: 61,
-    DownPayment: 15000,
-    branch: "สาขาเชียงใหม่ (CNX001)",
-    status: "pending_visit",
-    riskLevel: "high",
-    assignedTo: MY_STAFF_ID,
-    assignedToName: "สมชาย ใจดี",
-    assignedDate: "2026-06-19",
-  },
-  {
-    id: 103,
-    requestNo: "SV-2026-0003",
-    requestDate: "2026-06-12",
-    customerName: "นางสาว ศิริพร แสงทอง",
-    address: "101/9 ถ.วิชิตสงคราม อ.กะทู้ ภูเก็ต",
-    phone: "095-888-7777",
-    saleType: "ไฟแนนซ์",
-    financeCompany: "AEON",
-    customerScore: 74,
-    DownPayment: 7000,
-    branch: "สาขาภูเก็ต (HKT001)",
-    status: "visit_approved",
-    riskLevel: "low",
-    assignedTo: MY_STAFF_ID,
-    assignedToName: "สมชาย ใจดี",
-    assignedDate: "2026-06-13",
-    remark: "ผ่านการลงพื้นที่ เอกสารครบ",
-  },
-  {
-    id: 104,
-    requestNo: "SV-2026-0004",
-    requestDate: "2026-06-10",
-    customerName: "นาย เอกชัย วัฒนกิจ",
-    address: "7/1 ถ.มิตรภาพ อ.เมือง ขอนแก่น",
-    phone: "086-555-1212",
-    saleType: "ขายสด",
-    customerScore: 39,
-    DownPayment: 0,
-    branch: "สาขาขอนแก่น (KKN001)",
-    status: "visit_rejected",
-    riskLevel: "high",
-    assignedTo: MY_STAFF_ID,
-    assignedToName: "สมชาย ใจดี",
-    assignedDate: "2026-06-11",
-    remark: "ไม่พบกิจการตามที่แจ้ง / ข้อมูลไม่สอดคล้อง",
-  },
-  {
-    id: 105,
-    requestNo: "SV-2026-0005",
-    requestDate: "2026-06-22",
-    customerName: "บริษัท ไททันเทรด จำกัด",
-    address: "199/2 ถ.พหลโยธิน แขวงสามเสนใน เขตพญาไท กรุงเทพฯ",
-    phone: "02-123-4567",
-    saleType: "ขายผ่อน",
-    customerScore: 90,
-    DownPayment: 12000,
-    branch: "สาขากรุงเทพ (BKK001)",
-    status: "pending_visit",
-    riskLevel: "low",
-    assignedTo: MY_STAFF_ID,
-    assignedToName: "สมชาย ใจดี",
-    assignedDate: "2026-06-23",
-  },
-];
-
 export default function MySiteVisitTasksPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [isMock, setIsMock] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const p = new URLSearchParams(window.location.search);
-    const v = p.get("mock");
-    return v === "1" || v === "true" || v === "" || p.has("mock");
-  });
 
   const { myTasks } = useSiteVisitTasks(MY_STAFF_ID);
-  const dataSource = isMock ? MOCK_MY_TASKS : myTasks;
 
   const { account } = useAuth();
   const currentUser = account
@@ -164,7 +65,7 @@ export default function MySiteVisitTasksPage() {
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
-    return dataSource.filter((t) => {
+    return myTasks.filter((t) => {
       if (statusFilter !== "all" && t.status !== statusFilter) return false;
       if (term)
         return (
@@ -173,19 +74,19 @@ export default function MySiteVisitTasksPage() {
         );
       return true;
     });
-  }, [dataSource, search, statusFilter]);
+  }, [myTasks, search, statusFilter]);
 
   const counts = useMemo(
     () => ({
-      all: dataSource.length,
-      pending_visit: dataSource.filter((t) => t.status === "pending_visit")
+      all: myTasks.length,
+      pending_visit: myTasks.filter((t) => t.status === "pending_visit")
         .length,
-      visit_approved: dataSource.filter((t) => t.status === "visit_approved")
+      visit_approved: myTasks.filter((t) => t.status === "visit_approved")
         .length,
-      visit_rejected: dataSource.filter((t) => t.status === "visit_rejected")
+      visit_rejected: myTasks.filter((t) => t.status === "visit_rejected")
         .length,
     }),
-    [dataSource],
+    [myTasks],
   );
 
   const handleStartVisit = (task: SiteVisitTask) =>
@@ -398,16 +299,6 @@ export default function MySiteVisitTasksPage() {
               myId={String(account?.acc_id || "")}
             />
           )}
-          <button
-            type="button"
-            onClick={() => setIsMock((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-normal shadow-sm border transition-all active:scale-95
-              ${isMock ? "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100" : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"}`}
-            title="เปิด/ปิดข้อมูลจำลอง (Mockup)"
-          >
-            <TbClipboardList className="h-4 w-4" />
-            Mockup
-          </button>
         </div>
       </header>
 
