@@ -484,39 +484,48 @@ export default function MenusTab() {
                       : 'border-slate-100 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
-                      isActiveEdit
-                        ? 'bg-primary-500 text-white'
-                        : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
+                  {/* Left: icon + info */}
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center mt-0.5 transition-colors ${
+                      isActiveEdit ? 'bg-primary-500 text-white' : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
                     }`}>
-                      {FoundIcon ? <FoundIcon strokeWidth={2} className="w-6 h-6" /> : <Box className="w-6 h-6 opacity-50" />}
+                      {FoundIcon ? <FoundIcon strokeWidth={2} className="w-5 h-5" /> : <Box className="w-5 h-5 opacity-50" />}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <p className={`text-sm font-bold transition-colors ${isActiveEdit ? 'text-primary-800' : 'text-slate-800 group-hover:text-primary-600'}`}>
+                    <div className="min-w-0 flex-1">
+                      {/* Row 1: name + code + status */}
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <p className={`text-sm font-bold truncate ${isActiveEdit ? 'text-primary-800' : 'text-slate-800 group-hover:text-primary-600'}`}>
                           {m.menu_name}
                         </p>
-                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded-md font-mono text-[9px] uppercase font-bold tracking-widest">
+                        <span className="shrink-0 px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded font-mono text-[9px] font-bold tracking-widest">
                           {m.menu_code}
                         </span>
-                        {/* Active badge */}
-                        <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
-                          m.is_active
-                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                            : 'bg-red-50 text-red-400 border border-red-100'
+                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                          m.is_active ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-red-50 text-red-400 border border-red-100'
                         }`}>
                           {m.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 font-mono flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                      {/* Row 2: route */}
+                      <p className="text-[10px] text-slate-400 font-mono flex items-center gap-1 mb-1.5 truncate">
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
                         {m.route_path || 'No Route'}
                       </p>
+                      {/* Row 3: action chips */}
+                      {m.actions?.length > 0 && (
+                        <div className="flex gap-1 flex-wrap">
+                          {m.actions.map((act: string) => (
+                            <span key={act} className="px-2 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[9px] font-bold uppercase tracking-wide">
+                              {act}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-end gap-3">
+                  {/* Right: action buttons */}
+                  <div className="flex flex-col items-end gap-2 shrink-0 self-start">
                     <div className="flex gap-1.5">
                       {/* Assign Roles Button */}
                       <button
@@ -556,14 +565,6 @@ export default function MenusTab() {
                       </button>
                     </div>
 
-                    {/* Actions chips */}
-                    <div className="flex flex-wrap gap-1 justify-end max-w-[200px]">
-                      {m.actions?.map((act: string) => (
-                        <span key={act} className="px-1.5 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[8px] uppercase font-bold tracking-wider">
-                          {act}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 </div>
               );

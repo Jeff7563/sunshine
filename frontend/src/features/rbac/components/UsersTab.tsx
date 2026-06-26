@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy, X, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Drawer } from 'vaul';
@@ -42,6 +42,8 @@ export default function UsersTab({
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
   const [editedBranches, setEditedBranches] = useState<number[]>([]);
   const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
+  const permModalUserRef = useRef<any>(null);
+  const copyModalUserRef = useRef<any>(null);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
 
   const [templates, setTemplates] = useState<any[]>([]);
@@ -88,8 +90,9 @@ export default function UsersTab({
   };
 
   const handleCopyFromUser = async () => {
-    if (!copyFromUserId || !selectedUser) return;
-    if (Number(copyFromUserId) === Number(selectedUser.user_id)) {
+    const targetUser = selectedUser ?? copyModalUserRef.current;
+    if (!copyFromUserId || !targetUser) return;
+    if (Number(copyFromUserId) === Number(targetUser.user_id)) {
       toast.error('ไม่สามารถ copy สิทธิ์จากตัวเองได้');
       return;
     }
@@ -101,13 +104,13 @@ export default function UsersTab({
         return;
       }
       const payload = perms.map((p: any) => ({
-        user_id: selectedUser.user_id,
+        user_id: targetUser.user_id,
         resource_id: p.resource_id,
         action_id: p.action_id,
         is_active: p.is_active,
       }));
       await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
-      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${selectedUser.username} (${payload.length} รายการ)`, []);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('Copy สิทธิ์จาก User สำเร็จ!');
     } catch {
       toast.error('ไม่สามารถ copy สิทธิ์จาก User ได้');
@@ -117,7 +120,8 @@ export default function UsersTab({
   };
 
   const handleApplyTemplate = async () => {
-    if (!selectedTemplateId || !selectedUser) return;
+    const targetUser = selectedUser ?? copyModalUserRef.current;
+    if (!selectedTemplateId || !targetUser) return;
     setApplyingTemplate(true);
     try {
       const perms = await rbacAPI.getTemplatePermissions(Number(selectedTemplateId));
@@ -127,14 +131,14 @@ export default function UsersTab({
       }
       
       const payload = perms.map((p: any) => ({
-        user_id: selectedUser.user_id,
+        user_id: targetUser.user_id,
         resource_id: p.resource_id,
         action_id: p.action_id,
         is_active: p.is_active
       }));
 
       await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
-      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${selectedUser.username} (${payload.length} รายการ)`, []);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
       toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');
@@ -186,12 +190,20 @@ export default function UsersTab({
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {matrixData && (
-            <button onClick={() => setShowUserPermissionsModal(true)}
+            <button onClick={() => {
+              permModalUserRef.current = selectedUser; // เก็บ user ก่อนปิด sheet
+              setSelectedUser(null); // ปิด sheet (vaul คืน pointer-events)
+              setTimeout(() => setShowUserPermissionsModal(true), 100);
+            }}
               className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
               <Settings2 className="w-3.5 h-3.5" /> สิทธิ์รายบุคคล
             </button>
           )}
-          <button onClick={() => { setShowCopyModal(true); setPreviewPerms([]); setCopyUserSearch(''); setCopyFromUserId(''); setSelectedTemplateId(''); }}
+          <button onClick={() => {
+            copyModalUserRef.current = selectedUser;
+            setSelectedUser(null);
+            setTimeout(() => { setShowCopyModal(true); setPreviewPerms([]); setCopyUserSearch(''); setCopyFromUserId(''); setSelectedTemplateId(''); }, 100);
+          }}
             className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
             <Copy className="w-3.5 h-3.5" /> Copy สิทธิ์
           </button>
@@ -416,14 +428,14 @@ export default function UsersTab({
       </Drawer.Root>
 
       {/* Copy สิทธิ์ Modal */}
-      {showCopyModal && selectedUser && createPortal(
+      {showCopyModal && (selectedUser ?? copyModalUserRef.current) && createPortal(
         <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 p-4" onClick={() => setShowCopyModal(false)}>
           <div className="bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-xl max-h-[90vh]" onClick={e => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-bold text-slate-800">Copy สิทธิ์</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">ไปให้ {selectedUser?.first_name} {selectedUser?.last_name}</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">ไปให้ {(selectedUser ?? copyModalUserRef.current)?.first_name} {(selectedUser ?? copyModalUserRef.current)?.last_name}</p>
               </div>
               <button onClick={() => setShowCopyModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><X className="w-4 h-4" /></button>
             </div>
@@ -556,13 +568,13 @@ export default function UsersTab({
       )}
 
       {/* UserPermissions Modal */}
-      {showUserPermissionsModal && selectedUser && matrixData && createPortal(
+      {showUserPermissionsModal && (selectedUser ?? permModalUserRef.current) && matrixData && createPortal(
         <UserPermissionMatrixModal
-          user={selectedUser}
+          user={selectedUser ?? permModalUserRef.current}
           actions={matrixData.actions}
           resources={matrixData.resources}
           modules={matrixData.modules}
-          onClose={() => setShowUserPermissionsModal(false)}
+          onClose={() => { setShowUserPermissionsModal(false); permModalUserRef.current = null; }}
         />,
         document.body
       )}

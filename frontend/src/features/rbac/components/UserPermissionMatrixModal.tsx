@@ -117,7 +117,7 @@ export default function UserPermissionMatrixModal({
   );
 
   const moduleGroups = useMemo(() => {
-    const groups = new Map<string, { moduleName: string; roots: ResourceTree[] }>();
+    const groups = new Map<string, { moduleName: string | null; roots: ResourceTree[] }>();
     const getModuleKey = (res: ResourceTree) => {
       const moduleId = Number(res.module_id);
       return Number.isFinite(moduleId) && moduleId > 0 ? String(moduleId) : 'unassigned';
@@ -126,7 +126,7 @@ export default function UserPermissionMatrixModal({
     filteredResources.forEach((res) => {
       const moduleKey = getModuleKey(res);
       const numericModuleId = Number(res.module_id);
-      const moduleName = res.module_name || moduleNameById.get(numericModuleId) || 'UNASSIGNED MODULE';
+      const moduleName = res.module_name || moduleNameById.get(numericModuleId) || null;
       if (!groups.has(moduleKey)) groups.set(moduleKey, { moduleName, roots: [] });
     });
 
@@ -141,7 +141,7 @@ export default function UserPermissionMatrixModal({
       moduleKey,
       moduleName: value.moduleName,
       roots: value.roots.sort((a, b) => a.sort_order !== b.sort_order ? a.sort_order - b.sort_order : a.resource_name.localeCompare(b.resource_name)),
-    })).sort((a, b) => a.moduleName.localeCompare(b.moduleName));
+    })).sort((a, b) => (a.moduleName ?? '').localeCompare(b.moduleName ?? ''));
   }, [filteredResources, visibleResourceIdSet, moduleNameById]);
 
   useEffect(() => {
@@ -275,50 +275,31 @@ export default function UserPermissionMatrixModal({
     return <Fragment key={res.resource_id}>{row}{childNodes.map((c) => renderResourceRow(c))}</Fragment>;
   };
 
-  // Mobile: card
+  // Mobile: flat row (no card)
   const renderResourceCard = (res: ResourceTree): React.ReactNode => {
     if (!visibleResourceIdSet.has(res.resource_id)) return null;
     const childNodes = (childrenByParent.get(res.resource_id) ?? []).filter((c) => visibleResourceIdSet.has(c.resource_id));
     const hasChildren = childNodes.length > 0;
     const expanded = expandedNodes[res.resource_id] ?? true;
-    const grantedCount = safeActions.filter((a) => !!userPermissions[`${res.resource_id}_${a.action_id}`]).length;
 
-    const card = (
-      <div key={res.resource_id} className="border border-slate-200 rounded-2xl bg-white overflow-hidden" style={{ marginLeft: `${res.level * 10}px` }}>
-        <div className="flex items-center gap-2 px-3 py-2.5">
-          {hasChildren && (
-            <button
-              type="button"
-              onClick={() => setExpandedNodes((p) => ({ ...p, [res.resource_id]: !p[res.resource_id] }))}
-              className="w-5 h-5 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"
-            >
-              {expanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-            </button>
-          )}
-          <span className={`flex-1 text-xs truncate ${res.level === 0 ? 'font-bold text-slate-800' : 'font-semibold text-slate-600'}`}>
-            {res.resource_name}
-          </span>
-          <span className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-lg bg-primary-500 text-white font-mono">
-            {res.resource_code}
-          </span>
-          <span className="shrink-0 text-[10px] text-slate-400 tabular-nums">{grantedCount}/{safeActions.length}</span>
+    const row = (
+      <div key={res.resource_id} className="border-b border-slate-100 last:border-0">
+        <div className="flex items-center gap-2 py-2" style={{ paddingLeft: `${16 + res.level * 14}px`, paddingRight: '16px' }}>
+          <button type="button" onClick={() => hasChildren && setExpandedNodes((p) => ({ ...p, [res.resource_id]: !p[res.resource_id] }))}
+            className={`w-3.5 h-3.5 border border-zinc-300 rounded-md flex items-center justify-center shrink-0 ${hasChildren ? 'text-zinc-700' : 'text-transparent cursor-default'}`}>
+            {hasChildren ? (expanded ? <ChevronDown className="w-2.5 h-2.5" /> : <ChevronRight className="w-2.5 h-2.5" />) : <span className="w-1 h-1 bg-zinc-300 rounded-full" />}
+          </button>
+          <span className={`flex-1 truncate text-xs ${res.level === 0 ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-600'}`}>{res.resource_name}</span>
+          <span className="shrink-0 inline-flex items-center rounded-full border border-primary-400 bg-primary-500 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white font-mono">{res.resource_code}</span>
         </div>
-        <div className="flex gap-1.5 px-3 pb-3 flex-wrap">
+        <div className="flex gap-2 pb-2.5" style={{ paddingLeft: `${16 + res.level * 14 + 20}px` }}>
           {safeActions.map((a) => {
             const key = `${res.resource_id}_${a.action_id}`;
             const active = !!userPermissions[key];
             return (
-              <button
-                key={a.action_id}
-                type="button"
-                onClick={() => handleToggle(Number(res.resource_id), Number(a.action_id))}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
-                  active ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-slate-200 text-slate-500'
-                }`}
-              >
-                <span className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center shrink-0 ${active ? 'border-white/60' : 'border-slate-300'}`}>
-                  {active && <span className="w-1.5 h-1.5 rounded-sm bg-white" />}
-                </span>
+              <button key={a.action_id} type="button" onClick={() => handleToggle(Number(res.resource_id), Number(a.action_id))}
+                className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                <span className={`w-5 h-5 rounded border transition-all ${active ? 'bg-primary-500 border-primary-500' : 'bg-white border-zinc-300'}`} />
                 {a.action_code}
               </button>
             );
@@ -327,13 +308,11 @@ export default function UserPermissionMatrixModal({
       </div>
     );
 
-    if (!hasChildren || !expanded) return card;
+    if (!hasChildren || !expanded) return row;
     return (
       <Fragment key={res.resource_id}>
-        {card}
-        <div className="flex flex-col gap-2 mt-2">
-          {childNodes.map((c) => renderResourceCard(c))}
-        </div>
+        {row}
+        {childNodes.map((c) => renderResourceCard(c))}
       </Fragment>
     );
   };
@@ -396,25 +375,23 @@ export default function UserPermissionMatrixModal({
           ) : (
             <>
               {/* ── Mobile: cards (hidden on sm+) ── */}
-              <div className="sm:hidden px-4 py-3 space-y-3">
+              <div className="sm:hidden">
                 {moduleGroups.map((group) => {
                   const isExpanded = expandedModules[group.moduleKey] ?? true;
                   return (
-                    <div key={group.moduleKey} className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
-                        className="w-full flex items-center gap-2 px-4 py-3 bg-slate-800 hover:bg-slate-700 transition-colors"
-                      >
-                        {isExpanded ? <ChevronDown className="w-4 h-4 text-slate-300" /> : <ChevronRight className="w-4 h-4 text-slate-300" />}
-                        <span className="flex-1 text-left text-xs font-black uppercase tracking-widest text-white">{group.moduleName}</span>
-                        <span className="text-[10px] font-bold bg-white/20 text-white rounded-full px-2 py-0.5">{group.roots.length}</span>
-                      </button>
-                      {isExpanded && (
-                        <div className="p-3 flex flex-col gap-2 bg-slate-50">
-                          {group.roots.map((r) => renderResourceCard(r))}
-                        </div>
+                    <div key={group.moduleKey}>
+                      {group.moduleName && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
+                          className="w-full flex items-center gap-2 px-4 py-1.5 bg-zinc-100 border-y border-zinc-200"
+                        >
+                          {isExpanded ? <ChevronDown className="w-3 h-3 text-zinc-500" /> : <ChevronRight className="w-3 h-3 text-zinc-500" />}
+                          <span className="flex-1 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{group.moduleName}</span>
+                          <span className="text-[8px] text-zinc-500 border border-zinc-200 bg-white rounded-full px-1.5 py-0.5">{group.roots.length}</span>
+                        </button>
                       )}
+                      {(isExpanded || !group.moduleName) && group.roots.map((r) => renderResourceCard(r))}
                     </div>
                   );
                 })}
@@ -452,20 +429,22 @@ export default function UserPermissionMatrixModal({
                     const isExpanded = expandedModules[group.moduleKey] ?? true;
                     return (
                       <Fragment key={group.moduleKey}>
-                        <tr className="bg-zinc-100 border-y border-zinc-200">
-                          <td colSpan={safeActions.length + 1} className="py-1.5 px-4">
-                            <button
-                              type="button"
-                              onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
-                              className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700"
-                            >
-                              {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-                              {group.moduleName}
-                              <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-1.5 py-0.5 text-[8px] text-zinc-500">{group.roots.length}</span>
-                            </button>
-                          </td>
-                        </tr>
-                        {isExpanded && group.roots.map((r) => renderResourceRow(r))}
+                        {group.moduleName && (
+                          <tr className="bg-zinc-100 border-y border-zinc-200">
+                            <td colSpan={safeActions.length + 1} className="py-1.5 px-4">
+                              <button
+                                type="button"
+                                onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
+                                className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700"
+                              >
+                                {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                                {group.moduleName}
+                                <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-1.5 py-0.5 text-[8px] text-zinc-500">{group.roots.length}</span>
+                              </button>
+                            </td>
+                          </tr>
+                        )}
+                        {(isExpanded || !group.moduleName) && group.roots.map((r) => renderResourceRow(r))}
                       </Fragment>
                     );
                   })}

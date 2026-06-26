@@ -558,66 +558,44 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
             </table>
           </div>
 
-          {/* Matrix Cards — mobile */}
-          <div className="md:hidden flex-1 overflow-auto space-y-3 pb-2">
+          {/* Mobile flat list */}
+          <div className="md:hidden flex-1 overflow-auto pb-2">
             {moduleGroups.map((group) => {
               const isExpanded = expandedModules[group.moduleKey] ?? true;
               const allResInGroup = group.roots.flatMap(function flat(r: ResourceTree): ResourceTree[] {
                 return [r, ...(childrenByParent.get(r.resource_id) ?? []).flatMap(flat)];
               }).filter(r => visibleResourceIdSet.has(r.resource_id));
               return (
-                <div key={group.moduleKey} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-                  <button type="button" onClick={() => toggleModule(group.moduleKey)}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-zinc-50 border-b border-zinc-200">
-                    <div className="flex items-center gap-2">
-                      {isExpanded ? <ChevronDown className="w-4 h-4 text-zinc-500" /> : <ChevronRight className="w-4 h-4 text-zinc-500" />}
-                      <span className="text-xs font-black uppercase tracking-wider text-zinc-700">{group.moduleName}</span>
-                      <span className="text-[9px] font-bold bg-white border border-zinc-200 text-zinc-500 rounded-full px-1.5 py-0.5">{allResInGroup.length}</span>
-                    </div>
-                    <span className="text-[9px] text-zinc-400 font-medium">{actionColumns.length} actions</span>
-                  </button>
-
-                  {isExpanded && (
-                    <div className="divide-y divide-slate-100">
-                      {allResInGroup.map((res) => {
-                        const grantedCount = actionColumns.filter(({ actionId }) => !!localGrants[`${res.resource_id}-${actionId}`]).length;
-                        return (
-                          <div key={res.resource_id} className="px-4 py-3">
-                            <div className="flex items-center justify-between mb-2.5">
-                              <div className="flex items-center gap-2 min-w-0">
-                                {res.level > 0 && <span className="w-3 h-px bg-slate-200 shrink-0" style={{ marginLeft: `${(res.level - 1) * 12}px` }} />}
-                                <span className={`text-xs font-bold truncate ${res.level === 0 ? 'text-slate-800' : 'text-slate-600'}`}>{res.resource_name}</span>
-                                <span className="font-mono text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded shrink-0">{res.resource_code}</span>
-                              </div>
-                              <span className={`text-[9px] font-bold shrink-0 ml-2 ${grantedCount > 0 ? 'text-primary-600' : 'text-slate-300'}`}>
-                                {grantedCount}/{actionColumns.length}
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {actionColumns.map(({ action, actionId }) => {
-                                const key = `${res.resource_id}-${actionId}`;
-                                const isActive = !!localGrants[key];
-                                return (
-                                  <label key={actionId}
-                                    className={`flex items-center gap-2 px-2.5 py-2 rounded-xl cursor-pointer border transition-all select-none ${
-                                      isActive ? 'bg-primary-500 border-primary-500' : 'bg-slate-50 border-slate-200 active:bg-slate-100'
-                                    }`}>
-                                    <input type="checkbox" checked={isActive}
-                                      onChange={(e) => setMatrixCell(res.resource_id, actionId, e.target.checked)}
-                                      className="sr-only" />
-                                    <span className={`flex-shrink-0 w-4 h-4 rounded border-2 flex items-center justify-center transition-all ${isActive ? 'bg-white border-white' : 'border-slate-300 bg-white'}`}>
-                                      {isActive && <svg className="w-2.5 h-2.5 text-primary-500" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" /></svg>}
-                                    </span>
-                                    <span className={`text-[10px] font-bold truncate ${isActive ? 'text-white' : 'text-slate-500'}`}>{String(action.action_code ?? '')}</span>
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                <div key={group.moduleKey}>
+                  {group.moduleName && (
+                    <button type="button" onClick={() => toggleModule(group.moduleKey)}
+                      className="w-full flex items-center gap-2 px-4 py-1.5 bg-zinc-100 border-y border-zinc-200">
+                      {isExpanded ? <ChevronDown className="w-3 h-3 text-zinc-500" /> : <ChevronRight className="w-3 h-3 text-zinc-500" />}
+                      <span className="flex-1 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{group.moduleName}</span>
+                      <span className="text-[8px] text-zinc-500 border border-zinc-200 bg-white rounded-full px-1.5 py-0.5">{allResInGroup.length}</span>
+                    </button>
                   )}
+                  {(isExpanded || !group.moduleName) && allResInGroup.map((res) => (
+                    <div key={res.resource_id} className="border-b border-slate-100 last:border-0">
+                      <div className="flex items-center gap-2 py-2" style={{ paddingLeft: `${16 + res.level * 14}px`, paddingRight: '16px' }}>
+                        <span className={`flex-1 truncate text-xs ${res.level === 0 ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-600'}`}>{res.resource_name}</span>
+                        <span className="shrink-0 inline-flex items-center rounded-full border border-primary-400 bg-primary-500 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white font-mono">{res.resource_code}</span>
+                      </div>
+                      <div className="flex gap-2 pb-2.5" style={{ paddingLeft: `${16 + res.level * 14 + 8}px` }}>
+                        {actionColumns.map(({ action, actionId }) => {
+                          const key = `${res.resource_id}-${actionId}`;
+                          const isActive = !!localGrants[key];
+                          return (
+                            <button key={actionId} type="button" onClick={() => setMatrixCell(res.resource_id, actionId, !isActive)}
+                              className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                              <span className={`w-5 h-5 rounded border transition-all ${isActive ? 'bg-primary-500 border-primary-500' : 'bg-white border-zinc-300'}`} />
+                              {String(action.action_code ?? '')}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               );
             })}

@@ -186,18 +186,18 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
             </h3>
             <div className="flex items-center gap-2">
               {selectedUserId && (
-                <button 
+                <button
                   onClick={() => setSelectedUserId(undefined)}
                   className="flex items-center gap-2 text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 hover:bg-red-100 transition-colors mr-2"
                 >
-                  Clear Filter ✖
+                  Clear Filter
                 </button>
               )}
-              <button 
+              <button
                 onClick={() => setChartMode(chartMode === 'monthly' ? 'daily' : chartMode === 'daily' ? 'hourly' : 'monthly')}
                 className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 hover:bg-slate-100 transition-colors"
               >
-                {chartMode === 'monthly' ? 'This year' : chartMode === 'daily' ? 'Last 12 days' : 'Last 12 hours'} <span className="text-[10px]">🔄</span>
+                {chartMode === 'monthly' ? 'This year' : chartMode === 'daily' ? 'Last 12 days' : 'Last 12 hours'}
               </button>
               <button className="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
                 <Clock className="w-3.5 h-3.5" />
@@ -233,31 +233,26 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
                 <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 font-bold">Loading Data...</div>
               ) : (
                 chartData.map((item, i) => (
-                  <div key={i} className="flex flex-col gap-1 items-center relative group cursor-pointer">
+                  <div key={i} className="flex flex-col gap-1.5 items-center relative group cursor-pointer">
                     <div className="absolute -top-12 bg-slate-800 text-white text-[10px] p-2 rounded-lg w-max z-20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                       <div className="flex items-center gap-1.5 font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary-500"></span> {item.label} {item.year}: {item.count} Logins
                       </div>
                       <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-800 rotate-45"></div>
                     </div>
-                    
-                    {/* Hover column background */}
                     <div className="absolute -inset-x-2 -inset-y-4 bg-slate-50 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity -z-10"></div>
-                    
                     {[...Array(item.dots)].map((_, j) => (
-                      <div 
-                        key={j} 
-                        className={`w-3.5 sm:w-4.5 h-3.5 sm:h-4.5 rounded-full ${
-                          j > item.dots - 3 && i % 2 === 0 
-                            ? 'bg-primary-100 border border-primary-200' 
+                      <div
+                        key={j}
+                        className={`w-3.5 h-3.5 rounded-full ${
+                          j > item.dots - 3 && i % 2 === 0
+                            ? 'bg-primary-100 border border-primary-200'
                             : 'bg-primary-500'
                         }`}
-                      ></div>
+                      />
                     ))}
-                    {item.dots === 0 && (
-                      <div className="w-3.5 h-3.5 rounded-full bg-slate-100"></div>
-                    )}
-                    <span className="absolute -bottom-6 text-[10px] font-bold text-slate-400 uppercase">
+                    {item.dots === 0 && <div className="w-3.5 h-3.5 rounded-full bg-slate-100" />}
+                    <span className="absolute -bottom-6 text-[10px] font-bold text-slate-400 uppercase whitespace-nowrap">
                       {item.label}
                     </span>
                   </div>
@@ -288,7 +283,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">{log.username}</p>
-                    <p className="text-[10px] text-slate-400 truncate hidden sm:block">{log.ip_address || '-'}</p>
+                    <p className="text-[10px] text-slate-400 truncate font-mono">{log.ip_address || '-'}</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-end shrink-0">
