@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaFloppyDisk } from "react-icons/fa6";
 import ConfirmSubmitModal from "@/components/modals/ConfirmSubmitModal";
+import type React from "react";
 
 interface NotifySaveProps {
   editingId: number | null;
@@ -8,6 +9,13 @@ interface NotifySaveProps {
   onSubmit: () => void;
   formData?: any;
   onBeforeSubmit?: () => Promise<any> | any;
+  disabled?: boolean;
+  ConfirmModalComponent?: React.ComponentType<{
+    isOpen: boolean;
+    onClose: () => void;
+    onConfirm: () => void;
+    data: any;
+  }>;
 }
 
 const NotifySave = ({
@@ -16,9 +24,12 @@ const NotifySave = ({
   onSubmit,
   formData,
   onBeforeSubmit,
+  disabled = false,
+  ConfirmModalComponent,
 }: NotifySaveProps) => {
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState<any>(null);
+  const Modal = ConfirmModalComponent ?? ConfirmSubmitModal;
 
   const handleInitialSubmit = async () => {
     let currentData = formData;
@@ -48,10 +59,11 @@ const NotifySave = ({
 
   return (
     <>
-      <div className="mt-6 flex items-center justify-end gap-3 border-t border-gray-100 pt-5">
+      <div className="mt-6 flex items-center justify-end gap-3  pt-5">
         <button
           onClick={onCancel}
           type="button"
+          disabled={disabled}
           className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
         >
           ยกเลิก
@@ -59,15 +71,25 @@ const NotifySave = ({
         <button
           onClick={handleInitialSubmit}
           type="button"
+          disabled={disabled}
           className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-primary-text rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
         >
-          <FaFloppyDisk className="w-4 h-4" />
-          {editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล"}
+          {disabled ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              กำลังบันทึก...
+            </>
+          ) : (
+            <>
+              <FaFloppyDisk className="w-4 h-4" />
+              {editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล"}
+            </>
+          )}
         </button>
       </div>
 
       {showModal && (
-        <ConfirmSubmitModal
+        <Modal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
           onConfirm={handleConfirm}

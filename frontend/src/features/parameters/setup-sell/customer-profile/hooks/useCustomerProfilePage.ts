@@ -318,6 +318,9 @@ const createCustomerSelectHandler = (
     [setForm, loadByCustomerCode],
   );
 
+// Required-field validation is enabled (step-by-step + before save).
+const DISABLE_REQUIRED_ENFORCEMENT = false;
+
 const createSaveHandler = (
   form: CustomerProfileForm,
   profileId: number | null,
@@ -331,18 +334,21 @@ const createSaveHandler = (
   saveProfile: (id: number | null, form: CustomerProfileForm) => Promise<CustomerProfileItem>,
 ) =>
   useCallback(async () => {
-    const validationErrors = getValidationErrors(form);
-    if (Object.keys(validationErrors).length > 0) {
-      setValidationErrors(validationErrors);
-      if (isFormEmpty(form)) {
-        await Alert.warning("กรุณากรอกข้อมูล");
-      } else {
-        const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
-        await Alert.warning(firstError);
+    if (!DISABLE_REQUIRED_ENFORCEMENT) {
+      const validationErrors = getValidationErrors(form);
+      if (Object.keys(validationErrors).length > 0) {
+        setValidationErrors(validationErrors);
+        if (isFormEmpty(form)) {
+          await Alert.warning("กรุณากรอกข้อมูล");
+        } else {
+          const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+          await Alert.warning(firstError);
+        }
+        return false;
       }
-      return false;
     }
 
+    // When required-field enforcement is disabled, we clear errors and attempt to save as-is.
     setValidationErrors({});
     setSaving(true);
     setError(null);
@@ -1079,23 +1085,17 @@ export const useCustomerProfilePage = () => {
   const handleTabChange = useCallback(
     (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
       // Mark current tab as completed if moving to a later tab
-      const tabOrder: CustomerProfileTab[] = ["history", "address", "salesInfo", "preview"];
+      const tabOrder: CustomerProfileTab[] = ["history", "address", "salesInfo"];
       const currentIndex = tabOrder.indexOf(activeTab);
       const newIndex = tabOrder.indexOf(tab);
 
       if (newIndex > currentIndex) {
         // Validate before allowing navigation to next tab
         if (activeTab === "history") {
-          if (!validateCustomerProfileTab()) {
-            // Validation failed, don't navigate
-            return;
-          }
+          if (!validateCustomerProfileTab()) return;
           setCompletedSteps((prev) => new Set(prev).add(activeTab));
         } else if (activeTab === "address") {
-          if (!validateAddressTab(addressContext)) {
-            // Validation failed, don't navigate
-            return;
-          }
+          if (!validateAddressTab(addressContext)) return;
           setCompletedSteps((prev) => new Set(prev).add(activeTab));
         } else if (activeTab === "salesInfo") {
           setCompletedSteps((prev) => new Set(prev).add(activeTab));
