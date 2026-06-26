@@ -577,11 +577,11 @@ export default function MenusTab() {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-modal bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
             onClick={handleCloseAssign}
           />
           {/* Modal */}
-          <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
+          <div className="fixed z-modal-content inset-0 flex items-center justify-center pointer-events-none">
             <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
@@ -678,7 +678,7 @@ export default function MenusTab() {
       {showModuleModal && (
         <>
           <div className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm" onClick={() => setShowModuleModal(false)} />
-          <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
+          <div className="fixed z-modal-content inset-0 flex items-center justify-center pointer-events-none">
             <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-2xl">
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">

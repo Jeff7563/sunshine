@@ -1,4 +1,4 @@
-import { Clock, Monitor, MoreHorizontal, User, Shield, Activity } from 'lucide-react';
+import { Clock, MoreHorizontal, User, Shield, Activity } from 'lucide-react';
 import { useLoginHistorySummary, useLoginHistory, useLoginHistoryDailySummary, useLoginHistoryHourlySummary } from '@/regionAPI/audit/audit_login_history';
 import { useState } from 'react';
 
@@ -276,39 +276,25 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
             </div>
           </div>
           
-          <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4 px-2">
-            <span className="flex items-center gap-1 w-1/3"><User className="w-3 h-3 text-primary-400" /> User</span>
-            <span className="flex items-center gap-1 w-1/3 justify-center"><Monitor className="w-3 h-3 text-primary-400" /> IP & Status</span>
-            <span className="flex items-center gap-1 w-1/3 justify-end"><Clock className="w-3 h-3 text-primary-400" /> Date</span>
-          </div>
-          
-          <div className="flex flex-col gap-0 overflow-y-auto max-h-[300px] pr-2">
+          <div className="flex flex-col gap-0 overflow-y-auto max-h-[300px] pr-1">
             {loadingRecentLogins ? (
               <div className="py-6 text-center text-xs text-slate-500">Loading...</div>
             ) : recentLogins && recentLogins.length > 0 ? recentLogins.map((log: any, idx: number) => (
-              <div 
-                key={log.id} 
+              <div
+                key={log.id}
                 onClick={() => setSelectedUserId(log.user_id)}
-                className={`flex items-center justify-between py-3 px-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer ${
-                  selectedUserId === log.user_id ? 'bg-primary-50 border-primary-100' : ''
-                } ${idx !== recentLogins.length - 1 ? 'border-b border-slate-50' : ''}`}
+                className={`flex items-center justify-between py-2.5 px-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer gap-2 ${selectedUserId === log.user_id ? 'bg-primary-50' : ''} ${idx !== recentLogins.length - 1 ? 'border-b border-slate-50' : ''}`}
               >
-                <div className="flex items-center gap-3 w-1/3">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">{log.username}</p>
-                    <p className="text-[10px] text-slate-400 truncate">ID: {log.user_id}</p>
+                    <p className="text-[10px] text-slate-400 truncate hidden sm:block">{log.ip_address || '-'}</p>
                   </div>
                 </div>
-                <div className="w-1/3 text-center">
-                  <p className="text-[10px] font-medium text-slate-500">{log.ip_address || 'Unknown IP'}</p>
-                  <p className={`text-[10px] font-bold ${log.status === 'SUCCESS' ? 'text-emerald-500' : 'text-rose-500'}`}>{log.status}</p>
-                </div>
-                <div className="w-1/3 text-right">
-                  <p className="text-[10px] font-medium text-slate-500">
-                    {new Date(log.created_at).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })}
-                  </p>
+                <div className="flex flex-col items-end shrink-0">
+                  <span className={`text-[10px] font-bold ${log.status === 'SUCCESS' ? 'text-emerald-500' : 'text-rose-500'}`}>{log.status}</span>
                   <p className="text-[10px] text-slate-400">
-                    {new Date(log.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(log.created_at).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                   </p>
                 </div>
               </div>
@@ -320,23 +306,38 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
 
       </div>
 
-      {/* Bottom Table Row */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col mt-2">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="text-sm font-bold text-slate-800">Recent Roles</h3>
-          <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
-            <MoreHorizontal className="w-4 h-4" />
-          </button>
+      {/* Bottom — Recent Roles: cards on mobile, table on desktop */}
+      <div className="bg-white border border-slate-100 rounded-2xl p-4 sm:p-6 flex flex-col mt-2">
+        <h3 className="text-sm font-bold text-slate-800 mb-4">Recent Roles</h3>
+
+        {/* Mobile cards */}
+        <div className="sm:hidden flex flex-col gap-2">
+          {recentRoles.length > 0 ? recentRoles.map((r: any) => (
+            <div key={r.role_code} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 text-[10px] font-bold shrink-0">
+                  {r.role_name.charAt(0)}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-700 truncate">{r.role_name}</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{r.role_code}</p>
+                </div>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-1 rounded-lg shrink-0 ${r.is_active ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                {r.is_active ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+          )) : <p className="text-center py-4 text-xs text-slate-400">No roles found</p>}
         </div>
-        
-        <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[600px]">
+
+        {/* Desktop table */}
+        <div className="hidden sm:block overflow-x-auto">
+          <table className="w-full text-left min-w-[400px]">
             <thead>
               <tr className="text-[10px] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-100">
-                <th className="py-3 px-4 font-bold">Role Name</th>
-                <th className="py-3 px-4 font-bold"><span className="flex items-center gap-1">↓ Code</span></th>
-                <th className="py-3 px-4 font-bold"><span className="flex items-center gap-1">↓ Status</span></th>
-                <th className="py-3 px-4 w-10">↓</th>
+                <th className="py-3 px-4">Role Name</th>
+                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -344,28 +345,19 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
                 <tr key={r.role_code} className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-[10px] font-bold">
-                        {r.role_name.charAt(0)}
-                      </div>
+                      <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-[10px] font-bold">{r.role_name.charAt(0)}</div>
                       <span className="text-xs font-bold text-slate-700">{r.role_name}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <span className="text-[10px] font-bold text-slate-500">
-                      {r.role_code}
-                    </span>
-                  </td>
+                  <td className="py-3 px-4"><span className="text-[10px] font-bold text-slate-500">{r.role_code}</span></td>
                   <td className="py-3 px-4">
                     <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${r.is_active ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
                       {r.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right text-slate-400">...</td>
                 </tr>
               )) : (
-                <tr>
-                  <td colSpan={4} className="py-6 text-center text-xs text-slate-500">No roles found</td>
-                </tr>
+                <tr><td colSpan={3} className="py-6 text-center text-xs text-slate-500">No roles found</td></tr>
               )}
             </tbody>
           </table>

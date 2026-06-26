@@ -109,6 +109,19 @@ export default {
         sans: ["var(--font-family-base)", "Kanit", "sans-serif"],
       },
 
+      // ─── Z-Index Layer System ──────────────────────────────────────────────
+      // z-sticky z-navbar z-dropdown z-sheet z-sheet-content z-modal z-modal-content z-toast
+      zIndex: {
+        'sticky':        '100',
+        'navbar':        '200',
+        'dropdown':      '300',
+        'sheet':         '400',
+        'sheet-content': '401',
+        'modal':         '500',
+        'modal-content': '501',
+        'toast':         '600',
+      },
+
       // fontSize: ใช้ค่า Tailwind default (ไม่ override)
       // text-2xl = 24px, text-xl = 20px, text-base = 16px
       // ตรงกับ Typography system (ui-title / ui-section / ui-body)

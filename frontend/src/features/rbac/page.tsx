@@ -338,40 +338,17 @@ const Page = () => {
             </div>
           </div>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('overview')}
-              title="ประวัติ"
-              className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors"
-            >
-              <Clock className="w-4 h-4" />
-            </button>
-            <button
-              title="เพิ่มเติม"
-              className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-            <div className="h-6 w-px bg-slate-200 mx-1" />
-            <button
-              onClick={() => logout()}
-              className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors"
-            >
-              Log out <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </header>
 
         {/* Unified Layout Body */}
         <div className="flex-1 flex flex-col lg:flex-row relative">
           
-          {/* Internal Sidebar (No Background/Borders, part of unified flow) */}
-          <aside className="w-full lg:w-[280px] shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200/60 bg-white/20 p-4 sm:p-6 lg:p-8">
+          {/* Sidebar — desktop: column, mobile: bottom navbar via portal inside component */}
+          <aside className="hidden lg:block w-[280px] shrink-0 border-r border-slate-200/60 bg-white/20 p-8">
             <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
           </aside>
-          
-          {/* Main Content Viewport */}
+          <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} mobileOnly />
+
           <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-white/40">
             <div className="transition-all duration-300 h-full">
               {activeTab === 'overview' && (
