@@ -6,15 +6,13 @@ import {
     StickyFormHeader, ScrollToTop, SectionTitle, BodyText, FormRow, InputNew, StepFormLayout, DashboardMainTable
 } from '@/features/premiums/components';
 
-const dummyItems = [
-    {
-        id: 1,
-        code: 'GIFT-001',
-        name: 'หมวกกันน็อคเต็มใบ Premium',
-        newPrice: { l1: '1,250.00', l2: '1,100.00', l3: '1,000.00' },
-        oldPrice: { l1: '1,100.00', l2: '1,000.00', l3: '900.00' }
-    }
-];
+const dummyItems: Array<{
+    id: number;
+    code: string;
+    name: string;
+    newPrice: { l1: string; l2: string; l3: string };
+    oldPrice: { l1: string; l2: string; l3: string };
+}> = [];
 
 interface PriceUpdateEntryProps {
     onBack: () => void;
@@ -126,14 +124,14 @@ export const PriceUpdateEntry: React.FC<PriceUpdateEntryProps> = ({
                             <FormRow label="วันที่เริ่มมีผล" required>
                                 <InputNew 
                                     type="date" 
-                                    defaultValue="2026-04-25" 
                                     className="text-primary-600 font-medium"
                                 />
                             </FormRow>
                             <FormRow label="พนักงานผู้บันทึก" required>
                                 <InputNew 
-                                    value="SP137 - สมพร ใจดี" 
+                                    value="" 
                                     readOnly 
+                                    placeholder="เลือกพนักงาน..."
                                     className="text-slate-400 font-medium"
                                 />
                             </FormRow>

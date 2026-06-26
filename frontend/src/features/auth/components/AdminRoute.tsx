@@ -18,13 +18,13 @@ interface AdminRouteProps {
  *   ➜ ถ้าต้องปิด guard ชั่วคราว ให้ comment โค้ด if (!isAdmin())
  */
 const AdminRoute = ({ children }: AdminRouteProps) => {
-  const { isAuthenticated, loading, isAdmin } = useAuth();
+  const { isAuthenticated, loading, isAdmin, requiresCompanySelection } = useAuth();
 
   if (loading) {
     return null;
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !requiresCompanySelection) {
     return <Navigate to="/login" replace />;
   }
 

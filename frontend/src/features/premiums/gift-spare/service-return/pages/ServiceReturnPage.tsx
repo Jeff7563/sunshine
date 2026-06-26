@@ -24,9 +24,7 @@ const ServiceReturnPage: React.FC = () => {
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
 
     // Data States
-    const [records, setRecords] = useState<any[]>([
-        { id: 1, docNo: 'RT-26060001', date: '2026-06-12', customerName: 'นายมั่งมี มหาศาล', returnReason: 'สินค้าชำรุด', status: 'สำเร็จ' }
-    ]);
+    const [records, setRecords] = useState<any[]>([]);
     const [form, setForm] = useState<ServiceReturnFormType>(INITIAL_FORM);
     const [items, setItems] = useState<ServiceReturnItem[]>([]);
 
@@ -68,15 +66,15 @@ const ServiceReturnPage: React.FC = () => {
     const handleAddItem = () => {
         const nextItem: ServiceReturnItem = {
             id: Date.now().toString(),
-            code: `PRD-${String(items.length + 1).padStart(3, '0')}`,
-            name: 'สินค้าคืนแบบตัวอย่าง',
-            reqQty: 5,
-            returnQty: 2,
-            net: 3,
-            unitPrice: 1_200,
-            discountPercent: 10,
-            netPrice: 1_080,
-            totalAmount: 2_160,
+            code: '',
+            name: '',
+            reqQty: 0,
+            returnQty: 0,
+            net: 0,
+            unitPrice: 0,
+            discountPercent: 0,
+            netPrice: 0,
+            totalAmount: 0,
         };
         setItems((prevItems) => [...prevItems, nextItem]);
     };

@@ -62,13 +62,13 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
 
                 <LookupField 
                     label="สาขาที่ดำเนินการ"
-                    value={form.branch === 'RT' ? 'สาขา RT (Retail)' : form.branch}
+                    value={form.branch}
                     onClick={() => {}}
                 />
 
                 <LookupField 
                     label="พนักงานผู้ทำรายการ"
-                    value="SP137 (สมพร ใจดี)"
+                    value={form.employee}
                     onClick={() => {}}
                 />
 

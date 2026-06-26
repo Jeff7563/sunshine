@@ -192,10 +192,7 @@ const PremiumsBacklogPage: React.FC = () => {
                 title="ค้นหาและเลือกเลขตัวถัง"
                 search={chassisSearch}
                 setSearch={setChassisSearch}
-                data={[
-                    { tankNo: 'MLH-2024-001', model: 'Honda Wave 110i' },
-                    { tankNo: 'MLH-2024-002', model: 'Yamaha Finn' },
-                ]}
+                data={[]}
                 columns={[
                     { header: 'เลขตัวถัง', key: 'tankNo' },
                     { header: 'รุ่นรถ', key: 'model' }

@@ -4,7 +4,7 @@
  */
 import { useState, useCallback } from 'react';
 import Swal from 'sweetalert2';
-import { TbFileText, TbPlus, TbDownload, TbFileInvoice } from 'react-icons/tb';
+import { TbFileText, TbPlus, TbDownload, TbFileInvoice, TbPrinter } from 'react-icons/tb';
 
 // Components
 import {
@@ -32,18 +32,9 @@ import {
 } from './types';
 import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from './constants';
 
-// Mock data for demo
-const MOCK_WAREHOUSES = [
-    { id: 1, name: 'คลังเก็บสินค้าหลัก', code: 'WH001' },
-    { id: 2, name: 'คลังเก็บสินค้ากิจกรรม', code: 'WH002' },
-    { id: 3, name: 'คลังเก็บสินค้าออนไลน์', code: 'WH003' },
-];
+const MOCK_WAREHOUSES: Array<{ id: number; name: string; code: string }> = [];
 
-const MOCK_CUSTOMERS = [
-    { id: 1, code: 'CUS001', name: 'บริษัท ABC จำกัด', taxId: '0123456789012', address: 'อ.เมือง จ.กรุงเทพ', level: '1' },
-    { id: 2, code: 'CUS002', name: 'บริษัท XYZ จำกัด', taxId: '0987654321098', address: 'อ.ดอนเมือง จ.กรุงเทพ', level: '2' },
-    { id: 3, code: 'CUS003', name: 'ร้านค้าทั่วไป', taxId: '1234567890123', address: 'อ.ไทรม้า จ.สมุทรสาคร', level: '0' },
-];
+const MOCK_CUSTOMERS: Array<{ id: number; code: string; name: string; taxId: string; address: string; level: string }> = [];
 
 export default function TaxInvoicePageTemplate() {
     // API Data
@@ -261,7 +252,7 @@ export default function TaxInvoicePageTemplate() {
     ];
 
     const tools = (
-        <>
+        <div className="flex flex-col gap-3">
             <input type="file" id="tax-excel-import" className="hidden" accept=".xlsx, .xls" onChange={handleImportExcel} />
             <button
                 type="button"
@@ -278,7 +269,22 @@ export default function TaxInvoicePageTemplate() {
                     </div>
                 </div>
             </button>
-        </>
+            <button
+                type="button"
+                onClick={() => Swal.fire('พิมพ์กำกับ', 'กำลังเตรียมไฟล์พิมพ์... (Mock)', 'info')}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-indigo-700">พิมพ์กำกับ</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">ออกเอกสารฉบับพิมพ์</BodyText>
+                    </div>
+                </div>
+            </button>
+        </div>
     );
 
     return (
@@ -303,7 +309,6 @@ export default function TaxInvoicePageTemplate() {
                             onSave={handleSaveDocument}
                             onNew={handleCreateNew}
                             onInquiry={() => Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
-                            onReceivePayment={() => Swal.fire('รับชำระ', 'ฟังก์ชันรับชำระเงิน (Mock)', 'success')}
                             onPrintTaxInvoice={() => Swal.fire('พิมพ์ใบกำกับ', 'กำลังเตรียมไฟล์พิมพ์... (Mock)', 'info')}
                             recorderName="User"
                             recordDate={editingId ? (documents.find(d => d.id === editingId)?.createdDate || '') : new Date().toLocaleString('th-TH')}
@@ -316,18 +321,16 @@ export default function TaxInvoicePageTemplate() {
                     tools={tools}
                 >
                     <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-zinc-800">
-                                {entryTab === 'info' ? (
-                                    <><TbFileText className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลใบกำกับภาษี</PageTitle></>
-                                ) : (
-                                    <><TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้า</PageTitle></>
-                                )}
+                        {entryTab === 'items' && (
+                            <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                                <div className="flex items-center gap-2 text-zinc-800">
+                                    <TbPlus className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้า</PageTitle>
+                                </div>
+                                <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                                    {editingId ? `View Mode / ${form.invoiceNo}` : 'รายการใหม่'}
+                                </BodyText>
                             </div>
-                            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                                {editingId ? `View Mode / ${form.invoiceNo}` : 'รายการใหม่'}
-                            </BodyText>
-                        </div>
+                        )}
                         <div className="p-6 md:p-10">
                         {entryTab === 'info' ? (
                             <div className="w-full mx-auto space-y-8">

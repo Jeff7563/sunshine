@@ -53,12 +53,7 @@ export const BrandModal: React.FC<Omit<SelectionModalProps, 'items'>> = ({
         onClose={onClose}
         title="เลือกยี่ห้อรถ"
         columns={[{ key: 'brand', label: 'ยี่ห้อรถ' }]}
-        data={[
-            { id: 1, brand: 'Honda' },
-            { id: 2, brand: 'Yamaha' },
-            { id: 3, brand: 'Vespa' },
-            { id: 4, brand: 'GPX' },
-        ]}
+        data={[]}
         onSelect={(row: any) => onSelect(row.brand)}
         selectOnRowClick
         headerActions={

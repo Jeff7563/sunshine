@@ -3,13 +3,16 @@
  * โครงหน้าอิง ProductSalesPage + LookupModal จาก components
  */
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { TbClipboardList } from 'react-icons/tb';
-import { LookupModal, type LookupColumn } from '@/features/premiums/components';
+import { TbClipboardList, TbPrinter, TbEdit } from 'react-icons/tb';
+import { LookupModal, type LookupColumn, BodyText } from '@/components';
 import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 import { StepFormLayout } from '@/components';
+import { ModalFrame } from '@/components/ui/Modal';
+import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
 
 import WithdrawalHistory from './components/WithdrawalHistory';
 import WithdrawalForm from './components/WithdrawalForm';
@@ -19,53 +22,21 @@ import WithdrawalInquiryModal from './components/WithdrawalInquiryModal';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVatConfig } from '@/regionAPI/vat';
 
-const WITHDRAWAL_RECORDS = [
-    { docNo: '01PK-260400265', date: '2026-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845, status: 'สำเร็จ' },
-    { docNo: '01PK-260400266', date: '2026-04-23', customer: 'นายสมชาย ใจดี', total: 1250, status: 'รอดำเนินการ' },
-];
+const WITHDRAWAL_RECORDS: Array<{ docNo: string; date: string; customer: string; total: number; status: string }> = [];
 
-const BRANCHES = [
-    { code: '01', name: 'สำนักงานใหญ่' },
-    { code: '02', name: 'สาขาเหนือ' },
-];
+const BRANCHES: Array<{ code: string; name: string }> = [];
 
-// EMPLOYEES จะถูกโหลดจาก API แทน mock data
+const CUSTOMERS: Array<{ code: string; name: string; phone: string }> = [];
 
-const CUSTOMERS = [
-    { code: '01ARS0010716', name: 'นางสาว ดวงดาว ดาวค้างฟ้า', phone: '0812345678' },
-    { code: '01ARS0010717', name: 'นายสมชาย ใจดี', phone: '0899999999' },
-];
+const VEHICLES: Array<{ tankNo: string; model: string }> = [];
 
-const VEHICLES = [
-    { tankNo: 'TNK-0001', model: 'Honda Wave 110i' },
-    { tankNo: 'TNK-0002', model: 'Yamaha Fazzio' },
-];
+const CAMPAIGNS: Array<{ code: string; name: string }> = [];
 
-const CAMPAIGNS = [
-    { code: 'CMP-01', name: 'แคมเปญเปิดตัวรุ่นใหม่' },
-    { code: 'CMP-02', name: 'แคมเปญส่วนลดหน้าร้อน' },
-];
+const CONTRACTS: Array<{ contractNo: string; freebies: Array<{ code: string; name: string; qty: number }> }> = [];
 
-const CONTRACTS = [
-    {
-        contractNo: 'CTR-2604001',
-        freebies: [
-            { code: 'GF-001', name: 'หมวกกันน็อค', qty: 1 },
-            { code: 'GF-002', name: 'เสื้อกันฝน', qty: 1 },
-        ],
-    },
-    {
-        contractNo: 'CTR-2604002',
-        freebies: [{ code: 'GF-003', name: 'กุญแจล็อกดิสก์', qty: 1 }],
-    },
-];
+const SALE_TYPES: Array<{ code: string; name: string }> = [];
 
-const SALE_TYPES = [
-    { code: '01', name: 'ขายสด' },
-    { code: '02', name: 'ขายผ่อน' },
-];
-
-const SHIPPING_LOCATIONS = [{ location: 'คลังสินค้ารัชดา (WH1)' }, { location: 'ส่งที่บ้านลูกค้า' }];
+const SHIPPING_LOCATIONS: Array<{ location: string }> = [];
 
 interface WithdrawalItem {
     code: string;
@@ -82,26 +53,26 @@ interface WithdrawalItem {
 
 const INITIAL_FORM = {
     saleType: 'retail',
-    saleTypeCode: '02',
-    docNo: '01PK-260400265',
-    date: '2026-04-22',
-    branch: '01',
-    salePerson: 'SP137',
+    saleTypeCode: '',
+    docNo: '',
+    date: new Date().toISOString().split('T')[0] ?? '',
+    branch: '',
+    salePerson: '',
     salePersonName: '',
-    customerCode: '01ARS0010716',
-    customerName: 'นางสาว ดวงดาว ดาวค้างฟ้า',
+    customerCode: '',
+    customerName: '',
     campaignCode: '',
     tankNo: '',
     fromHistory: false,
-    discountRule: 'A',
+    discountRule: '',
     shippingLocation: '',
     vatType: 'exclude',
     discountItemBaht: false,
     remark: '',
-    invoiceRef: '01CS-260400243',
+    invoiceRef: '',
     vatRate: 7,
     discountRate: 0,
-    saleLevel: '2',
+    saleLevel: '',
     autoInvoice: false,
     contractNo: '',
 };
@@ -152,6 +123,7 @@ const PremiumsWithdrawalPage = () => {
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [showAddItem, setShowAddItem] = useState(false);
     const [search, setSearch] = useState('');
+    const [showCustomerProfileModal, setShowCustomerProfileModal] = useState(false);
 
     // ดึงรายชื่อ System Users จาก regionAPI/ac
     const { data: employees, fetchUsers } = useSystemUsers();
@@ -307,6 +279,66 @@ const PremiumsWithdrawalPage = () => {
         );
     }
 
+    const tools = (
+        <>
+            <button
+                type="button"
+                onClick={() => {
+                    setActiveTab('items');
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์ใบส่งสินค้า/ใบกำกับ</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์เอกสารใบส่งสินค้าและใบกำกับภาษี</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setActiveTab('form');
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-2"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">พิมพ์ใบเบิกสินค้า</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์ใบเบิกสินค้า (Picking Slip)</BodyText>
+                    </div>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setActiveTab(activeTab === 'form' ? 'items' : 'form');
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group mt-2"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbEdit size={18} />
+                    </div>
+                    <div>
+                        <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">ปรับฟอร์ม</BodyText>
+                        <BodyText as="p" className="text-[11px] text-zinc-500">สลับโหมดฟอร์มข้อมูล / รายการสินค้า</BodyText>
+                    </div>
+                </div>
+            </button>
+        </>
+    );
+
     return (
         <>
             <StepFormLayout
@@ -331,10 +363,20 @@ const PremiumsWithdrawalPage = () => {
                     { id: 'form', title: 'ฟอร์มการเบิก', subtitle: 'ข้อมูลใบเบิก', isActive: activeTab === 'form', onClick: () => setActiveTab('form') },
                     { id: 'items', title: 'รายการสินค้า', subtitle: `${withdrawalItems.length} รายการ`, isActive: activeTab === 'items', onClick: () => setActiveTab('items') },
                 ]}
+                tools={tools}
             >
-                <main className="flex-1 p-6 overflow-auto">
+                <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                    <main className="flex-1 p-6 md:p-10 overflow-auto">
                     {activeTab === 'form' ? (
                         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                            <div className="lg:col-span-3">
+                                <WithdrawalSidebar
+                                    form={form}
+                                    setForm={setForm}
+                                    onInquiry={() => setShowInquiryModal(true)}
+                                    onLookupCustomer={() => setShowCustomerProfileModal(true)}
+                                />
+                            </div>
                             <div className="lg:col-span-9">
                                 <WithdrawalForm
                                     form={form}
@@ -390,23 +432,7 @@ const PremiumsWithdrawalPage = () => {
                                         )
                                     }
                                     onLookupCustomer={() =>
-                                        openLookup(
-                                            'เลือกรหัสลูกค้า',
-                                            [
-                                                { key: 'code', label: 'รหัสลูกค้า' },
-                                                { key: 'name', label: 'ชื่อลูกค้า' },
-                                                { key: 'phone', label: 'เบอร์โทร' },
-                                            ],
-                                            CUSTOMERS,
-                                            item => {
-                                                setForm(f => ({
-                                                    ...f,
-                                                    customerCode: String(item.code),
-                                                    customerName: String(item.name),
-                                                }));
-                                                setLookup(l => ({ ...l, open: false }));
-                                            }
-                                        )
+                                        setShowCustomerProfileModal(true)
                                     }
                                     onLookupVehicle={() =>
                                         openLookup(
@@ -449,13 +475,6 @@ const PremiumsWithdrawalPage = () => {
                                     }
                                 />
                             </div>
-                            <div className="lg:col-span-3">
-                                <WithdrawalSidebar
-                                    form={form}
-                                    setForm={setForm}
-                                    onInquiry={() => setShowInquiryModal(true)}
-                                />
-                            </div>
                         </div>
                     ) : (
                         <div className="space-y-10">
@@ -467,7 +486,8 @@ const PremiumsWithdrawalPage = () => {
                             />
                         </div>
                     )}
-                </main>
+                    </main>
+                </div>
                 <ScrollToTop />
             </StepFormLayout>
 
@@ -500,6 +520,18 @@ const PremiumsWithdrawalPage = () => {
                 onClose={() => setLookup(l => ({ ...l, open: false }))}
                 selectOnRowClick
             />
+
+            {showCustomerProfileModal && createPortal(
+                <ModalFrame
+                    title="ข้อมูลโปรไฟล์ลูกค้า"
+                    subtitle="ค้นหา บันทึก หรือแก้ไขข้อมูลโปรไฟล์ลูกค้า"
+                    maxWidth="full"
+                    onClose={() => setShowCustomerProfileModal(false)}
+                >
+                    <CustomerProfilePage isModal={true} showSalesLevel={true} />
+                </ModalFrame>,
+                document.body
+            )}
         </>
     );
 };

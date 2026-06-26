@@ -68,6 +68,9 @@ export const RequestMobileCard = ({ item, onSelect }: RequestMobileCardProps) =>
       <BodyText as="span" className="text-xs font-medium text-emerald-600">
         ฿{item.DownPayment.toLocaleString()}
       </BodyText>
+      <BodyText as="span" className="text-xs font-medium text-gray-600">
+        คะแนน: {item.customerScore !== undefined ? item.customerScore : '-'}
+      </BodyText>
       <BodyText as="span" className="text-xs text-gray-400 truncate">{item.branch}</BodyText>
     </div>
 

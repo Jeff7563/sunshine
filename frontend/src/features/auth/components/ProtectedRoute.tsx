@@ -15,14 +15,14 @@ interface ProtectedRouteProps {
  *   ➜ ถ้าต้องปิด guard ชั่วคราว ให้ comment โค้ดตรง if (!isAuthenticated)
  */
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, requiresCompanySelection } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return null;
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !requiresCompanySelection) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

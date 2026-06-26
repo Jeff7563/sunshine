@@ -5,15 +5,9 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 
-const ADJUSTMENT_RECORDS = [
-    { docNo: 'AJ-26040001', date: '2026-04-24', staff: 'SP137', reason: 'ปรับยอดจากการตรวจนับ', totalValue: 542.03, status: 'สำเร็จ' },
-    { docNo: 'AJ-26040002', date: '2026-04-25', staff: 'SP102', reason: 'รับคืนสินค้าเสียหาย', totalValue: 220, status: 'รอดำเนินการ' }
-];
+const ADJUSTMENT_RECORDS: Array<{ docNo: string; date: string; staff: string; reason: string; totalValue: number; status: string }> = [];
 
-const ADJUSTMENT_ITEMS = [
-    { id: 1, code: 'PR-001', name: 'หมวกกันน็อก Premium', qty: 1, unit: 'ชิ้น', cost: 300, total: 300 },
-    { id: 2, code: 'PR-002', name: 'ถุงมือขี่รถ', qty: 2, unit: 'ชิ้น', cost: 121.015, total: 242.03 }
-];
+const ADJUSTMENT_ITEMS: Array<{ id: number; code: string; name: string; qty: number; unit: string; cost: number; total: number }> = [];
 
 // นำเข้าคอมโพเนนต์ย่อยที่แยกโฟลเดอร์ออกมา
 import { AdjustmentSummary  } from '../components/AdjustmentSummary';

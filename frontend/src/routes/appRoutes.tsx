@@ -24,7 +24,7 @@ import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-p
 import NamePrefixSetup from '@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
 import CustomerGroupSetup from '@/features/parameters/setup-company/customer-groups/pages/CustomerGroupSetup';
 import CustomerGradeSetup from '@/features/parameters/setup-company/customer-grades/pages/CustomerGradeSetup';
-import { CompanySetupPage } from '@/features/parameters/setup-company';
+import { CompanySetupPage, CompanyPrefixPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from '@/features/menu';
@@ -229,7 +229,9 @@ import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-stat
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
-import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type'
+import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
+import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
+import { PartGroup } from '@/features/parameters/setup-gift/part-group';
 
 const AppRoutes = () => {
   return (
@@ -255,6 +257,10 @@ const AppRoutes = () => {
       />
 
       {/* Protected Routes - require login */}
+      <Route element={<MainLayout />}>
+        <Route path="parameters/setup-sell/customer-profile" element={<CustomerProfilePage />} />
+      </Route>
+
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
 
@@ -312,6 +318,7 @@ const AppRoutes = () => {
           <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
           <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
           <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
+          <Route path="setup-company/company-prefix" element={<CompanyPrefixPage />} />
           <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
           <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
           <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
@@ -321,7 +328,6 @@ const AppRoutes = () => {
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
 
-          <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
           <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
@@ -358,8 +364,10 @@ const AppRoutes = () => {
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
+          <Route path="setup-gift/freebie-group" element={<FreebieGroupPage />} />
           <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
           <Route path="setup-gift/accessory-type" element={<AccessoryTypePage />} />
+          <Route path="setup-gift/part-group" element={<PartGroup />} />
           <Route path="setup-product/segment" element={<SegmentPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
