@@ -8,19 +8,102 @@ import { buildRunningPreview } from '../setup-number/utils/numberFormat';
 import { normalizeDocumentCode } from '../setup-number/utils/validation';
 import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '../setup-number/constants/numberSetup.constants';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useDocSetDocumentPrefixes, DOC_PURPOSES } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { useDocSetDocumentPrefixes } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { useDocPurposes } from '@/regionAPI/doc/doc_purposes';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
+import type { DocPurposeRecord, DocPurposePayload } from '@/regionAPI/doc/doc_purposes';
+
+// ── Purpose Modal ────────────────────────────────────────────────────────────
+
+interface PurposeModalProps {
+  initial?: DocPurposeRecord | null;
+  onSave: (data: DocPurposePayload) => Promise<void>;
+  onClose: () => void;
+}
+
+const PurposeModal = ({ initial, onSave, onClose }: PurposeModalProps) => {
+  const [purposeKey, setPurposeKey] = useState(initial?.purpose_key ?? '');
+  const [label, setLabel] = useState(initial?.label ?? '');
+  const [description, setDescription] = useState(initial?.description ?? '');
+  const [isActive, setIsActive] = useState(initial?.is_active ?? true);
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!purposeKey.trim()) { Swal.fire({ icon: 'warning', title: 'กรุณากรอก Purpose Key', confirmButtonText: 'ตกลง' }); return; }
+    if (!label.trim()) { Swal.fire({ icon: 'warning', title: 'กรุณากรอกชื่อ', confirmButtonText: 'ตกลง' }); return; }
+    setSaving(true);
+    try {
+      await onSave({ purpose_key: purposeKey.trim().toLowerCase().replace(/\s+/g, '_'), label: label.trim(), description: description.trim() || undefined, is_active: isActive });
+      onClose();
+    } catch {
+      Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+          <h3 className="text-base font-semibold text-gray-800">{initial ? 'แก้ไข Purpose' : 'เพิ่ม Purpose'}</h3>
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100"><TbX size={18} /></button>
+        </div>
+        <div className="space-y-4 px-6 py-5">
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">Purpose Key <span className="text-red-500">*</span></label>
+            <input
+              type="text"
+              value={purposeKey}
+              onChange={(e) => setPurposeKey(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+              disabled={!!initial}
+              placeholder="เช่น credit_approval"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 disabled:bg-gray-50 disabled:text-gray-400"
+            />
+            <p className="mt-1 text-xs text-gray-400">ตัวพิมพ์เล็ก a-z, 0-9, _ เท่านั้น ดู <a href="https://github.com" className="text-primary-500">PURPOSE_KEYS.md</a></p>
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">ชื่อ <span className="text-red-500">*</span></label>
+            <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="เช่น ใบอนุมัติสินเชื่อ"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100" />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">รายละเอียด</label>
+            <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="รายละเอียด (ถ้ามี)"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100" />
+          </div>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setIsActive(p => !p)}
+              className={`relative h-6 w-11 rounded-full transition-colors ${isActive ? 'bg-green-500' : 'bg-gray-300'}`}>
+              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${isActive ? 'left-6' : 'left-1'}`} />
+            </button>
+            <span className="text-sm text-gray-600">{isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</span>
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-gray-100 px-6 py-4">
+          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+          <button type="button" onClick={handleSubmit} disabled={saving}
+            className="rounded-lg bg-primary-500 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60">
+            {saving ? 'กำลังบันทึก...' : initial ? 'บันทึก' : 'เพิ่ม'}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
 
 // ── Modal ────────────────────────────────────────────────────────────────────
 
 interface ModalProps {
   initial?: DocSetDocumentPrefixRecord | null;
   groups: string[];
+  purposes: { purpose_key: string; label: string }[];
   onSave: (data: DocSetDocumentPrefixPayload) => Promise<void>;
   onClose: () => void;
 }
 
-const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
+const DocumentModal = ({ initial, groups, purposes, onSave, onClose }: ModalProps) => {
   const [group, setGroup] = useState(initial?.group_name ?? (groups.length === 0 ? '__new__' : ''));
   const [customGroup, setCustomGroup] = useState('');
   const [docName, setDocName] = useState(initial?.doc_name ?? '');
@@ -148,8 +231,8 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
             >
               <option value="">-- ไม่ระบุ --</option>
-              {DOC_PURPOSES.map((p) => (
-                <option key={p.value} value={p.value}>{p.label}</option>
+              {purposes.map((p) => (
+                <option key={p.purpose_key} value={p.purpose_key}>{p.label}</option>
               ))}
             </select>
           </div>
@@ -222,7 +305,8 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
 // ── Main Page ────────────────────────────────────────────────────────────────
 
 const PrefixDocOsPage = () => {
-  const { data, loading, createItem, updateItem, deleteItem, refetch } = useDocSetDocumentPrefixes();
+  const { data, loading, createItem, updateItem, deleteItem } = useDocSetDocumentPrefixes();
+  const { data: purposes, createItem: createPurpose, updateItem: updatePurpose, deleteItem: deletePurpose } = useDocPurposes();
   const { account } = useAuth();
   const branchCode = account?.branch_code || FALLBACK_BRANCH_CODE;
   const formatConfig = initialFormatConfig;
@@ -234,6 +318,7 @@ const PrefixDocOsPage = () => {
 
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [modal, setModal] = useState<{ open: boolean; item?: DocSetDocumentPrefixRecord | null }>({ open: false });
+  const [purposeModal, setPurposeModal] = useState<{ open: boolean; item?: DocPurposeRecord | null }>({ open: false });
 
   const openAdd = () => setModal({ open: true, item: null });
   const openEdit = (item: DocSetDocumentPrefixRecord) => setModal({ open: true, item });
@@ -272,6 +357,22 @@ const PrefixDocOsPage = () => {
     }
   };
 
+  const handleDeletePurpose = async (item: DocPurposeRecord) => {
+    const r = await Swal.fire({
+      icon: 'warning',
+      title: `ลบ "${item.label}"?`,
+      text: 'prefix ที่ใช้ purpose นี้จะถูกเคลียร์ค่า "ใช้กับ" ออก',
+      showCancelButton: true,
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#ef4444',
+    });
+    if (r.isConfirmed) {
+      try { await deletePurpose(item.purpose_id); }
+      catch { Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' }); }
+    }
+  };
+
   const currentGroup = activeGroup ?? groups[0] ?? null;
   const displayItems = currentGroup ? data.filter((d) => d.group_name === currentGroup) : [];
 
@@ -305,6 +406,61 @@ const PrefixDocOsPage = () => {
                 </span>
               </button>
             ))}
+          </div>
+
+          {/* Purpose section */}
+          <div className="mt-6">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Purpose</p>
+                <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500">{purposes.length}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPurposeModal({ open: true, item: null })}
+                className="flex items-center gap-1 rounded-md border border-dashed border-gray-300 px-2 py-1 text-[11px] font-medium text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-all"
+              >
+                <TbPlus size={11} />
+                เพิ่ม
+              </button>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              {purposes.length === 0 && (
+                <div className="rounded-lg border border-dashed border-gray-200 px-3 py-4 text-center">
+                  <p className="text-[11px] text-gray-400">ยังไม่มี purpose</p>
+                  <p className="mt-0.5 text-[10px] text-gray-300">กด "เพิ่ม" เพื่อเริ่มต้น</p>
+                </div>
+              )}
+              {purposes.map((p) => (
+                <div key={p.purpose_id} className="group relative rounded-xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm hover:border-primary-200 hover:shadow-md transition-all">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full ${p.is_active ? 'bg-green-400' : 'bg-gray-300'}`} />
+                        <p className="truncate text-xs font-semibold text-gray-700">{p.label}</p>
+                      </div>
+                      <p className="mt-1 font-mono text-[10px] text-gray-400 bg-gray-50 rounded px-1.5 py-0.5 inline-block">{p.purpose_key}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => setPurposeModal({ open: true, item: p })}
+                        className="rounded-lg p-1.5 text-gray-400 hover:bg-blue-50 hover:text-blue-500 transition-colors"
+                      >
+                        <TbPencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePurpose(p)}
+                        className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                      >
+                        <TbTrash size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -368,11 +524,23 @@ const PrefixDocOsPage = () => {
         <DocumentModal
           initial={modal.item}
           groups={groups}
+          purposes={purposes}
           onSave={async (data) => {
             if (modal.item) await updateItem(modal.item.prefix_id, data);
             else { await createItem(data); setActiveGroup(data.group_name); }
           }}
           onClose={closeModal}
+        />
+      )}
+
+      {purposeModal.open && (
+        <PurposeModal
+          initial={purposeModal.item}
+          onSave={async (data) => {
+            if (purposeModal.item) await updatePurpose(purposeModal.item.purpose_id, data);
+            else await createPurpose(data);
+          }}
+          onClose={() => setPurposeModal({ open: false })}
         />
       )}
     </div>

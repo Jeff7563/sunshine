@@ -7,6 +7,7 @@ import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem,
 import { Alert } from '@/utils/sweetalert';
 import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/hook';
 import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -61,10 +62,15 @@ const emptyForm = (): SalesBookingFormData => ({
   proratePolicyNo: '',
   invoice_no: '',
   invoice_date: '',
+  tax_invoice_no: '',
+  tax_invoice_date: '',
   refund_number: '',
   deposit_refund_date: '',
+  deposit_refund_no: '',
   debt_reduction_number: '',
   debt_reduction_date: '',
+  cn_booking_no: '',
+  cn_booking_date: '',
   total_price: 0,
   total_price_vat: 0,
   standard_price: 0,
@@ -81,7 +87,7 @@ const emptyForm = (): SalesBookingFormData => ({
 });
 
 const generateBookingCode = (existingCodes: string[], branchCode: string): string => {
-  const now = new Date();
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
   const buddhistYear = now.getFullYear() + 543;
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
@@ -97,22 +103,8 @@ const generateBookingCode = (existingCodes: string[], branchCode: string): strin
   return candidate;
 };
 
-const generateCreditApprovalNo = (existingCodes: string[], branchCode: string, docCode: string): string => {
-  const now = new Date();
-  const buddhistYear = now.getFullYear() + 543;
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  const prefix = `${docCode}-${branchCode || 'BK'}-${buddhistYear}-${month}-${day}-`;
-  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const used = new Set(existingCodes.filter(Boolean));
-  const seqs = existingCodes
-    .map((code) => { const m = code.match(new RegExp(`^${escaped}(\\d+)$`)); return m ? Number(m[1]) : 0; })
-    .filter((seq) => Number.isFinite(seq));
-  let nextSeq = (seqs.length ? Math.max(...seqs) : 0) + 1;
-  let candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
-  while (used.has(candidate)) { nextSeq += 1; candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`; }
-  return candidate;
-};
+const generateCreditApprovalNo = (existingCodes: string[], branchCode: string, docCode: string): string =>
+  generateDocNo(existingCodes, branchCode, docCode);
 
 const calcTotals = (form: SalesBookingFormData) => {
   const vehicle_net = form.vehicle_price - form.vehicle_discount;
@@ -227,8 +219,38 @@ export const useSalesBookingForm = (
         return;
       }
 
+      let nextTaxInvoiceNo = '';
+      try {
+        const p = await docSetDocumentPrefixAPI.getByPurpose('tax_invoice');
+        nextTaxInvoiceNo = generateDocNo(items.map((i) => i.tax_invoice_no ?? ''), branch_code ?? '', p.doc_code);
+      } catch { /* ไม่ block */ }
+
+      let nextDepositRefundNo = '';
+      try {
+        const p = await docSetDocumentPrefixAPI.getByPurpose('deposit_refund');
+        nextDepositRefundNo = generateDocNo(items.map((i) => i.deposit_refund_no ?? ''), branch_code ?? '', p.doc_code);
+      } catch { /* ไม่ block */ }
+
+      let nextCnBookingNo = '';
+      try {
+        const p = await docSetDocumentPrefixAPI.getByPurpose('debt_reduction');
+        nextCnBookingNo = generateDocNo(items.map((i) => i.cn_booking_no ?? ''), branch_code ?? '', p.doc_code);
+      } catch { /* ไม่ block */ }
+
       resetForm();
-      setFormData((prev) => ({ ...prev, booking_code: nextCode, credit_approval_no: nextCreditNo, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '', booker_code: currentUserCode, salesperson_code: currentUserCode }));
+      setFormData((prev) => ({
+        ...prev,
+        booking_code: nextCode,
+        credit_approval_no: nextCreditNo,
+        tax_invoice_no: nextTaxInvoiceNo,
+        deposit_refund_no: nextDepositRefundNo,
+        cn_booking_no: nextCnBookingNo,
+        branch_id: branch_id ?? 0,
+        branch_code: branch_code ?? '',
+        branch_name: branch_name ?? '',
+        booker_code: currentUserCode,
+        salesperson_code: currentUserCode,
+      }));
       setActiveTab('booker_details');
       setIsTransactionActive(true);
     };

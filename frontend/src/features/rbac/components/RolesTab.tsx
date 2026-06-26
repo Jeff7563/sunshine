@@ -1,8 +1,12 @@
-
 'use client';
 
-import React from 'react';
-import { Plus, Trash2, Shield, Settings2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Plus, Trash2, Shield, Settings2, X, Pencil } from 'lucide-react';
+import { TbSearch } from 'react-icons/tb';
+import { rbacAPI } from '@/regionAPI/rbac/api';
+import { toast } from 'sonner';
+import { auditLogger } from '@/features/parameters/shared/utils/auditLogger';
 
 interface RolesTabProps {
   roles: any[];
@@ -12,7 +16,198 @@ interface RolesTabProps {
   handleDeleteRole: (roleId: number) => void;
   setMatrixSelectedRole: (roleId: number) => void;
   setActiveTab: (tab: string) => void;
+  onRefetch?: () => void;
 }
+
+const ROLE_COLORS = [
+  'bg-primary-500', 'bg-violet-500', 'bg-emerald-500', 'bg-amber-500',
+  'bg-rose-500', 'bg-sky-500', 'bg-teal-500', 'bg-orange-500',
+];
+
+const getRoleColor = (roleCode: string) =>
+  ROLE_COLORS[roleCode.charCodeAt(0) % ROLE_COLORS.length]!;
+
+const getInitials = (name: string) =>
+  name.split(/[\s_-]/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+// ── Create Modal ─────────────────────────────────────────────────────────────
+
+interface CreateModalProps {
+  newRole: { role_code: string; role_name: string; description: string };
+  setNewRole: React.Dispatch<React.SetStateAction<any>>;
+  handleCreateRole: (e: React.FormEvent) => void;
+  onClose: () => void;
+}
+
+const CreateRoleModal = ({ newRole, setNewRole, handleCreateRole, onClose }: CreateModalProps) => {
+  const handleSubmit = (e: React.FormEvent) => {
+    handleCreateRole(e);
+    onClose();
+  };
+
+  const color = newRole.role_code ? getRoleColor(newRole.role_code) : 'bg-primary-500';
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${color} text-white`}>
+              <Shield size={16} />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">สร้าง Role ใหม่</h3>
+              <p className="text-[11px] text-slate-400">กำหนดสิทธิ์การเข้าถึงระบบ</p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 transition-colors">
+            <X size={18} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-4 px-6 py-5">
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Role Code <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={newRole.role_code}
+                onChange={(e) => setNewRole({ ...newRole, role_code: e.target.value.toUpperCase().replace(/\s/g, '_') })}
+                placeholder="เช่น SALE_MANAGER, ADMIN"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm font-semibold text-primary-600 outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                ชื่อ Role <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={newRole.role_name}
+                onChange={(e) => setNewRole({ ...newRole, role_name: e.target.value })}
+                placeholder="เช่น ผู้จัดการฝ่ายขาย"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">รายละเอียด</label>
+              <textarea
+                value={newRole.description}
+                onChange={(e) => setNewRole({ ...newRole, description: e.target.value })}
+                placeholder="อธิบายขอบเขตสิทธิ์ (ถ้ามี)"
+                rows={3}
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-6 py-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+            >
+              ยกเลิก
+            </button>
+            <button
+              type="submit"
+              className="rounded-xl bg-primary-500 px-6 py-2 text-sm font-bold text-white hover:bg-primary-600 transition-all active:scale-95"
+            >
+              สร้าง Role
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+// ── Edit Modal ────────────────────────────────────────────────────────────────
+
+interface EditModalProps {
+  role: any;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+const EditRoleModal = ({ role, onClose, onSaved }: EditModalProps) => {
+  const [roleName, setRoleName] = useState(role.role_name ?? '');
+  const [description, setDescription] = useState(role.description ?? '');
+  const [saving, setSaving] = useState(false);
+  const color = getRoleColor(role.role_code || '');
+
+  const handleSave = async () => {
+    if (!roleName.trim()) { toast.error('กรุณากรอกชื่อ Role'); return; }
+    setSaving(true);
+    try {
+      await rbacAPI.updateRole(role.role_id, { role_name: roleName.trim(), description: description.trim() });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_ROLE', role.role_code, 'แก้ไขชื่อ Role', []);
+      toast.success('แก้ไข Role สำเร็จ');
+      onSaved();
+      onClose();
+    } catch {
+      toast.error('แก้ไขไม่สำเร็จ');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${color} text-white text-sm font-black`}>
+              {getInitials(role.role_code || '?')}
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">แก้ไข Role</h3>
+              <p className="font-mono text-[11px] text-slate-400">{role.role_code}</p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 transition-colors">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="space-y-4 px-6 py-5">
+          <div>
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">ชื่อ Role <span className="text-rose-500">*</span></label>
+            <input
+              type="text"
+              value={roleName}
+              onChange={(e) => setRoleName(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">รายละเอียด</label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-6 py-4">
+          <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">ยกเลิก</button>
+          <button type="button" onClick={handleSave} disabled={saving}
+            className="rounded-xl bg-primary-500 px-6 py-2 text-sm font-bold text-white hover:bg-primary-600 disabled:opacity-60 transition-all active:scale-95">
+            {saving ? 'กำลังบันทึก...' : 'บันทึก'}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+// ── Main ─────────────────────────────────────────────────────────────────────
 
 export default function RolesTab({
   roles,
@@ -22,138 +217,122 @@ export default function RolesTab({
   handleDeleteRole,
   setMatrixSelectedRole,
   setActiveTab,
+  onRefetch,
 }: RolesTabProps) {
+  const [search, setSearch] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+  const [editingRole, setEditingRole] = useState<any | null>(null);
+
+  const filtered = roles.filter((r) => {
+    const q = search.toLowerCase();
+    return !q || r.role_code?.toLowerCase().includes(q) || r.role_name?.toLowerCase().includes(q);
+  });
+
   return (
-    <div className="flex-1 flex flex-col gap-6 animate-in fade-in duration-500 pb-10">
-      <div className="flex items-center justify-between mb-2 border-b border-slate-100 pb-4">
-        <h2 className="text-xl font-bold tracking-tight text-slate-800">Role Management</h2>
-        <span className="text-xs text-slate-500 font-medium">Create and manage system roles</span>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-black text-slate-800">Role Management</h2>
+          <p className="mt-0.5 text-sm text-slate-500">
+            ทั้งหมด <span className="font-bold text-slate-700">{roles.length}</span> Role
+          </p>
+        </div>
+        <button
+          onClick={() => setShowCreate(true)}
+          className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-primary-600 transition-all active:scale-95"
+        >
+          <Plus size={16} /> สร้าง Role ใหม่
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        {/* Create Role Form */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 flex flex-col">
-          <div className="flex items-start justify-between gap-3 mb-6">
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">Create New Role</h3>
-              <p className="mt-1 text-[10px] text-slate-500 font-medium uppercase tracking-wider">Define role code and details</p>
-            </div>
-            <span className="inline-flex items-center rounded-lg bg-primary-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-primary-600">
-              New Role
-            </span>
-          </div>
+      {/* Search */}
+      <div className="relative">
+        <TbSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          type="text"
+          placeholder="ค้นหา Role Code หรือชื่อ..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+        />
+      </div>
 
-          <form onSubmit={handleCreateRole} className="flex flex-col gap-4 relative z-10">
-            <div>
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1.5 block">Role Code</label>
-              <input
-                type="text"
-                required
-                value={newRole.role_code}
-                onChange={e => setNewRole({ ...newRole, role_code: e.target.value.toUpperCase() })}
-                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none"
-                placeholder="e.g. SALE_MANAGER"
-              />
-            </div>
-            <div>
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1.5 block">Role Name</label>
-              <input
-                type="text"
-                required
-                value={newRole.role_name}
-                onChange={e => setNewRole({ ...newRole, role_name: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none"
-                placeholder="e.g. Sales Manager"
-              />
-            </div>
-            <div>
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1.5 block">Description</label>
-              <textarea
-                value={newRole.description}
-                onChange={e => setNewRole({ ...newRole, description: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none h-24 resize-none"
-                placeholder="Details..."
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl py-3 text-xs font-bold transition-all flex items-center justify-center gap-2 mt-2"
-            >
-              <Plus className="w-4 h-4" />
-              Create Role
-            </button>
-          </form>
+      {/* Grid */}
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-20 text-slate-400">
+          <Shield size={40} className="mb-3 opacity-20" />
+          <p className="text-sm font-semibold">{search ? 'ไม่พบ Role ที่ค้นหา' : 'ยังไม่มี Role'}</p>
+          <p className="mt-1 text-xs">{search ? 'ลองเปลี่ยนคำค้นหา' : 'กด "สร้าง Role ใหม่" เพื่อเริ่มต้น'}</p>
         </div>
-
-        {/* Roles List */}
-        <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">All Roles</h3>
-              <p className="mt-1 text-[10px] text-slate-500 font-medium uppercase tracking-wider">Manage existing roles</p>
-            </div>
-            <span className="inline-flex items-center rounded-lg bg-slate-50 px-3 py-1 text-[10px] font-bold text-slate-500 border border-slate-100">
-              {roles.length} Roles
-            </span>
-          </div>
-
-          <div className="flex-1 overflow-auto p-6 max-h-[600px] custom-scrollbar">
-            {roles.length === 0 ? (
-              <div className="flex flex-col h-full min-h-[300px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 text-center">
-                <Shield className="w-12 h-12 text-slate-300 mb-3" />
-                <p className="text-sm font-bold text-slate-500">No roles found</p>
-                <p className="mt-2 text-xs text-slate-400">Create a new role to get started.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-4">
-                {roles.map((r) => (
-                  <div key={r.role_id} className="group relative rounded-2xl border border-slate-100 bg-white p-5 transition-all hover:shadow-md hover:border-slate-200">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                          <span className="inline-flex items-center rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white">
-                            {r.role_code}
-                          </span>
-                          <span className="inline-flex items-center rounded px-2 py-0.5 text-[10px] font-bold text-slate-400 border border-slate-100">
-                            ID: {r.role_id}
-                          </span>
-                        </div>
-                        <h4 className="text-lg font-bold text-slate-800 truncate">{r.role_name}</h4>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-500 line-clamp-2">{r.description || 'ไม่มีคำอธิบาย...'}</p>
-                      </div>
-
-                      <div className="flex flex-col items-end gap-2">
-                        <button
-                          onClick={() => handleDeleteRole(r.role_id)}
-                          className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-100 text-slate-400 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-500"
-                          aria-label={`delete-role-${r.role_id}`}
-                          title="Delete Role"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-50 pt-4">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Advanced Settings</span>
-                      <button
-                        onClick={() => {
-                          setMatrixSelectedRole(r.role_id);
-                          setActiveTab('matrix');
-                        }}
-                        className="inline-flex items-center gap-2 rounded-lg bg-primary-50 px-3 py-1.5 text-[10px] font-bold text-primary-600 transition-colors hover:bg-primary-100"
-                      >
-                        <Settings2 className="w-3.5 h-3.5" />
-                        Matrix Config
-                      </button>
-                    </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((r) => {
+            const color = getRoleColor(r.role_code || '');
+            const initials = getInitials(r.role_code || r.role_name || '?');
+            return (
+              <div
+                key={r.role_id}
+                className="group relative flex flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:shadow-md hover:border-primary-100"
+              >
+                {/* Top */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${color} text-white text-sm font-black`}>
+                    {initials}
                   </div>
-                ))}
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                    <button onClick={() => setEditingRole(r)} className="rounded-lg p-1.5 text-slate-300 hover:bg-primary-50 hover:text-primary-500 transition-colors">
+                      <Pencil size={14} />
+                    </button>
+                    <button onClick={() => handleDeleteRole(r.role_id)} className="rounded-lg p-1.5 text-slate-300 hover:bg-rose-50 hover:text-rose-500 transition-colors">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Info */}
+                <div className="mt-3 flex-1">
+                  <span className={`inline-block rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold text-white ${color}`}>
+                    {r.role_code}
+                  </span>
+                  <h4 className="mt-1.5 text-sm font-bold text-slate-800 leading-snug">{r.role_name}</h4>
+                  <p className="mt-1 text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                    {r.description || 'ไม่มีรายละเอียด'}
+                  </p>
+                </div>
+
+                {/* Footer */}
+                <div className="mt-4 flex items-center justify-between border-t border-slate-50 pt-3">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">ID: {r.role_id}</span>
+                  <button
+                    onClick={() => { setMatrixSelectedRole(r.role_id); setActiveTab('matrix'); }}
+                    className="flex items-center gap-1.5 rounded-lg bg-primary-50 px-3 py-1.5 text-[11px] font-bold text-primary-600 hover:bg-primary-100 transition-colors"
+                  >
+                    <Settings2 size={12} /> ตั้งค่า Matrix
+                  </button>
+                </div>
               </div>
-            )}
-          </div>
+            );
+          })}
         </div>
-      </div>
+      )}
+
+      {showCreate && (
+        <CreateRoleModal
+          newRole={newRole}
+          setNewRole={setNewRole}
+          handleCreateRole={handleCreateRole}
+          onClose={() => setShowCreate(false)}
+        />
+      )}
+
+      {editingRole && (
+        <EditRoleModal
+          role={editingRole}
+          onClose={() => setEditingRole(null)}
+          onSaved={() => { setEditingRole(null); onRefetch?.(); }}
+        />
+      )}
     </div>
   );
 }

@@ -9,69 +9,68 @@ export default function Sidebar({
   setActiveTab: (tab: string) => void;
   canAccessDevopsTabs: boolean;
 }) {
-  const tabs = [
-    { id: 'overview', label: 'Overview', desc: 'หน้าปัดและประวัติการล็อกอิน', icon: LayoutDashboard, show: true },
-    { id: 'users', label: 'Users', desc: 'จัดการผู้ใช้งาน', icon: Users, show: true },
-    { id: 'templates', label: 'Templates', desc: 'จัดการเทมเพลต', icon: FileText, show: true },
-    { id: 'intra-sync', label: 'Intra Sync', desc: 'ดึงข้อมูลพนักงาน', icon: Database, show: true },
-    { id: 'roles', label: 'Roles', desc: 'กลุ่มบทบาทสิทธิ์', icon: Shield, show: true },
-    { id: 'companies', label: 'Companies', desc: 'จัดการบริษัท', icon: Building2, show: true },
-    { id: 'menus', label: 'Menus', desc: 'จัดการหน้าจอเมนู', icon: Box, show: canAccessDevopsTabs },
-    { id: 'actions', label: 'Actions', desc: 'จัดการประเภทสิทธิ์', icon: Activity, show: canAccessDevopsTabs },
-    { id: 'matrix', label: 'Matrix', desc: 'ตารางสิทธิ์แบบละเอียด', icon: Grid, show: canAccessDevopsTabs },
-  ].filter((t) => t.show);
+  const mainTabs = [
+    { id: 'overview',    label: 'ภาพรวม',        desc: 'Dashboard & ประวัติ',       icon: LayoutDashboard },
+    { id: 'users',       label: 'ผู้ใช้งาน',       desc: 'จัดการบัญชีผู้ใช้',          icon: Users },
+    { id: 'roles',       label: 'กลุ่มสิทธิ์',      desc: 'Role & Permission',         icon: Shield },
+    { id: 'templates',   label: 'เทมเพลต',         desc: 'Template Permission',       icon: FileText },
+    { id: 'companies',   label: 'บริษัท',           desc: 'จัดการบริษัทในระบบ',         icon: Building2 },
+    { id: 'intra-sync',  label: 'Intra Users',     desc: 'ซิงค์ข้อมูลพนักงาน',          icon: Database },
+  ];
+
+  const devTabs = [
+    { id: 'menus',   label: 'Menus',   desc: 'จัดการเมนูและ Module', icon: Box },
+    { id: 'actions', label: 'Actions', desc: 'ประเภท Permission',    icon: Activity },
+    { id: 'matrix',  label: 'Matrix',  desc: 'ตารางสิทธิ์',           icon: Grid },
+  ];
+
+  const NavItem = ({ tab }: { tab: typeof mainTabs[0] }) => {
+    const isActive = activeTab === tab.id;
+    const Icon = tab.icon;
+    return (
+      <button
+        onClick={() => setActiveTab(tab.id)}
+        className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
+          isActive ? 'bg-primary-500 shadow-sm' : 'hover:bg-slate-50'
+        }`}
+      >
+        <div className={`shrink-0 transition-colors ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-primary-500'}`}>
+          <Icon size={17} strokeWidth={2} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={`text-xs font-bold leading-none ${isActive ? 'text-white' : 'text-slate-700'}`}>{tab.label}</p>
+          <p className={`mt-0.5 text-[10px] truncate ${isActive ? 'text-white/70' : 'text-slate-400'}`}>{tab.desc}</p>
+        </div>
+      </button>
+    );
+  };
 
   return (
-    <aside className="w-full h-full flex flex-col gap-1">
-      <div className="mb-6 px-4 py-2 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold">
-          <Shield className="w-4 h-4" />
+    <aside className="flex h-full flex-col gap-1">
+      {/* Brand */}
+      <div className="mb-5 flex items-center gap-3 border-b border-slate-100 px-2 pb-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-500 text-white shadow">
+          <Shield size={16} />
         </div>
         <div>
-          <h2 className="text-sm font-extrabold tracking-tight text-slate-800">
-            RBAC System
-          </h2>
-          <p className="text-[10px] text-slate-400 font-medium">Security Control</p>
+          <h2 className="text-sm font-extrabold tracking-tight text-slate-800">RBAC System</h2>
+          <p className="text-[10px] font-medium text-slate-400">Security Control</p>
         </div>
       </div>
 
-      <div className="px-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3 ml-2">Main Menu</p>
-        <nav className="flex flex-col gap-1">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            const Icon = tab.icon;
-
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`group relative flex items-center gap-3 rounded-xl p-3 w-full text-left transition-all duration-200 ${
-                  isActive
-                    ? 'bg-primary-500'
-                    : 'bg-transparent hover:bg-slate-50'
-                }`}
-              >
-                <div className={`transition-colors ${
-                  isActive ? 'text-white' : 'text-slate-400 group-hover:text-primary-500'
-                }`}>
-                  <Icon size={18} strokeWidth={2} />
-                </div>
-                
-                <div className="flex-1">
-                  <p
-                    className={`text-xs font-bold transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-600 group-hover:text-slate-800'
-                    }`}
-                  >
-                    {tab.label}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </nav>
+      {/* Main nav */}
+      <div className="flex flex-col gap-0.5">
+        <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">เมนูหลัก</p>
+        {mainTabs.map((tab) => <NavItem key={tab.id} tab={tab} />)}
       </div>
+
+      {/* Dev nav */}
+      {canAccessDevopsTabs && (
+        <div className="mt-4 flex flex-col gap-0.5">
+          <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">DevOps</p>
+          {devTabs.map((tab) => <NavItem key={tab.id} tab={tab} />)}
+        </div>
+      )}
     </aside>
   );
 }
