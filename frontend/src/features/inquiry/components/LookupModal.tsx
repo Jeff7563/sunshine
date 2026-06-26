@@ -12,9 +12,9 @@ export interface LookupModalProps {
   open: boolean;
   title: string;
   columns: LookupColumn[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   data: any[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   onSelect: (row: any) => void;
   onClose: () => void;
   /** column key ที่จะ return กลับเป็น display text */

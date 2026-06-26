@@ -560,7 +560,7 @@ export const useStockReceiveForm = () => {
     }));
 
     // 🛡️ SYNC BACK TO HEADER: If header invoice details are empty, populate them from the first vehicle that has them
-    let finalFormData = { ...formData };
+    const finalFormData = { ...formData };
     if (!finalFormData.invoice_no?.trim()) {
       const sampleVehicle = vehicleData.find(v => v.tax_invoice_no || v.invoice_no);
       if (sampleVehicle) {

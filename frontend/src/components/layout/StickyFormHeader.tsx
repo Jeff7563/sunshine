@@ -112,7 +112,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Active Users Presence */}
         {activeUsers && activeUsers.length > 0 && (
           <div className="pr-4 mr-2 border-r border-gray-200">
-            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} myCode={account?.acc_user || ''} />
           </div>
         )}
 

@@ -1,4 +1,3 @@
-import { importFromExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
@@ -15,6 +14,7 @@ import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import VehicleListTable from '../components/VehicleListTable';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
+import ImportExcelModal from '../components/ImportExcelModal';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import { useVendorCompany } from "@/regionAPI";
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -28,6 +28,7 @@ const StockReceivePage = () => {
   const location = useLocation();
   const [filterInvoice, setFilterInvoice] = useState<string>('all');
   const [isVehicleListModalOpen, setIsVehicleListModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
@@ -311,23 +312,10 @@ const StockReceivePage = () => {
         />
       }
     >
-      <input
-        type="file"
-        id="excel-import-input"
-        className="hidden"
-        accept=".xlsx,.xls"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            
-            const items = await importFromExcel(file);
-            handleImportExcel(items, { fileName: file.name, vehicleCount: items.length });
-          } catch {
-            alert('ไม่สามารถนำเข้าข้อมูลได้ กรุณาตรวจสอบไฟล์ Excel อีกครั้ง');
-          }
-        }}
-        onClick={(e) => { (e.target as HTMLInputElement).value = '' }}
+      <ImportExcelModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImport={(items, fileInfo) => handleImportExcel(items, fileInfo)}
       />
       {/* Right Column (Main Form Content) - Handled by activeTab */}
       {/* Right Column (Main Form) */}
@@ -346,7 +334,7 @@ const StockReceivePage = () => {
                     />
                   </div>
                   <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
-                    {!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) && formData.status === 'pending' && (
+                    {!(formData.branch_id && formData.receive_date && formData.source_from) && formData.status === 'pending' && (
                       <div className="flex items-start gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5">
                         <TbInfoCircle size={14} className="shrink-0 mt-0.5" />
                         <BodyText as="span" className="text-[11px] font-medium leading-tight">เลือกสาขาและประเภทก่อนนำเข้า Excel</BodyText>
@@ -364,8 +352,8 @@ const StockReceivePage = () => {
 
                     <Button 
                       icon={TbFileExcel}
-                      onClick={() => document.getElementById('excel-import-input')?.click()}
-                      disabled={!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) || formData.status !== 'pending'}
+                      onClick={() => setIsImportModalOpen(true)}
+                      disabled={!(formData.branch_id && formData.receive_date && formData.source_from) || formData.status !== 'pending'}
                       className="h-8 text-xs bg-emerald-600 text-white hover:bg-emerald-500 border-none transition-colors shadow-sm"
                     >
                       นำเข้า Excel
@@ -380,9 +368,11 @@ const StockReceivePage = () => {
                         พิมพ์บาร์โค้ด
                       </Button>
                     )}
-                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
-                        {editingId || formData.receive_id ? `ข้อมูลใบรับ : ${formData.receive_id}` : 'รายการใหม่'}
-                    </BodyText>
+                    {(editingId || formData.receive_id) && (
+                      <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
+                          ข้อมูลใบรับ : {formData.receive_id}
+                      </BodyText>
+                    )}
                   </div>
                 </div>
 

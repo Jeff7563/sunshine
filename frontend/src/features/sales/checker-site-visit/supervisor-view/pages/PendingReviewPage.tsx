@@ -357,7 +357,7 @@ export default function PendingReviewPage() {
         </div>
         <div className="flex items-center gap-3 self-start sm:self-auto">
           {activeUsers && activeUsers.length > 0 && (
-            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} myCode={account?.acc_user || ''} />
           )}
           <button
             type="button"

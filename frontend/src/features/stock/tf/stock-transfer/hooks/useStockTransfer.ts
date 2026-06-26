@@ -60,7 +60,7 @@ export const useStockTransfer = () => {
 
   const updateItem = useCallback(async (id: number, data: Partial<StockTransferItem>) => {
     try {
-      let finalData = { ...data };
+      const finalData = { ...data };
       if (finalData.status === 'cancelled') {
         const currentItem = items.find(i => i.id === id);
         if (currentItem && currentItem.vehicles) {

@@ -27,29 +27,7 @@ const Footer: React.FC = () => {
 
   const renderSplitTitle = (title: string) => {
     if (!title) return null;
-    if (title.includes(' ')) {
-      const words = title.split(' ');
-      const lastWord = words.pop();
-      const mainPart = words.join(' ') + ' ';
-      return (
-        <>
-          <span>{mainPart}</span>
-          <span style={{ color: brandColor }}>{lastWord}</span>
-        </>
-      );
-    }
-    const splitIndex = title.length > 3 ? title.length - 3 : title.length - 1;
-    if (splitIndex <= 0) {
-      return <span style={{ color: brandColor }}>{title}</span>;
-    }
-    const mainPart = title.substring(0, splitIndex);
-    const lastPart = title.substring(splitIndex);
-    return (
-      <>
-        <span>{mainPart}</span>
-        <span style={{ color: brandColor }}>{lastPart}</span>
-      </>
-    );
+    return <span>{title}</span>;
   };
 
   return (

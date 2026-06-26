@@ -33,7 +33,7 @@ const mapToBackendPayload = (data: CashierRegisterFormData): BackendCashierRegis
 const CASHIER_REGISTER_UI_DATA: BackendCashierRegister[] = [];
 
 // ui data storage (in-memory)
-let uiRegisters: BackendCashierRegister[] = [...CASHIER_REGISTER_UI_DATA];
+const uiRegisters: BackendCashierRegister[] = [...CASHIER_REGISTER_UI_DATA];
 let nextId = Math.max(...uiRegisters.map((r) => r.cashier_register_id ?? 0)) + 1;
 
 // Simulate API delay

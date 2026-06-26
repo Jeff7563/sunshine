@@ -304,7 +304,7 @@ export default function SiteVisitSubmitPage() {
           </BodyText>
         </div>
         {activeUsers && activeUsers.length > 0 && (
-          <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} />
+          <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} myCode={account?.acc_user || ''} />
         )}
         <RiskBadge riskLevel={currentTask.riskLevel} />
       </div>

@@ -52,7 +52,7 @@ const AccIntraTab: React.FC = () => {
 
   // Sort Data
   const sortedUsers = useMemo(() => {
-    let sortableUsers = [...filteredUsers];
+    const sortableUsers = [...filteredUsers];
     if (sortConfig !== null) {
       sortableUsers.sort((a, b) => {
         let aValue: any = a[sortConfig.key];

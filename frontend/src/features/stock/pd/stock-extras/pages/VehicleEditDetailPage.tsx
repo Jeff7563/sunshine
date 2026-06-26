@@ -223,7 +223,7 @@ const VehicleEditDetailPage = () => {
     }
   }
 
-  let receiverDisplay = '';
+  const receiverDisplay = '';
   // if (formData.receiver_code) {
   //   const emp = employees?.find(e => e.employee_code === formData.receiver_code);
   //   if (emp) {

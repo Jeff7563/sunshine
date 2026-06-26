@@ -72,6 +72,7 @@ export interface StockReceiveItem {
   invoice_no?: string;
   invoice_date?: string;
   invoice_issuer_name?: string;
+  is_separate_invoice?: boolean;
   condition: string;
   source_from?: string;
   status: 'pending' | 'received' | 'cancelled';
@@ -97,6 +98,7 @@ export interface StockReceiveFormData {
   invoice_no: string;
   invoice_date: string;
   invoice_issuer_name: string;
+  is_separate_invoice?: boolean;
   condition: string;
   source_from?: string;
   status: 'pending' | 'received' | 'cancelled';
