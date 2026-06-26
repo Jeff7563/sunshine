@@ -1,5 +1,5 @@
 import { exportToExcel } from '@/features/stock/utils/excelUtils';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
@@ -16,7 +16,11 @@ import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
-import type { MasterVehicle } from '@/features/stock/types';
+
+import { useChassisEngineValidation } from './useChassisEngineValidation';
+import { useVehicleFormSync } from './useVehicleFormSync';
+import { useReceiveFilters } from './useReceiveFilters';
+import { emptyReceiveForm, emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
 
 export interface ModalsState {
   branch: boolean;
@@ -30,38 +34,6 @@ export interface ModalsState {
   vehicle: boolean;
 }
 
-const currentYear = new Date().getFullYear();
-
-const emptyReceiveForm: StockReceiveFormData = {
-  receive_id: '', receive_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 1, supplier_id: '', creditor_name: '',
-  delivery_no: '', delivery_date: '', warehouse_id: 0,
-  invoice_no: '', invoice_date: '', invoice_issuer_name: '',
-  condition: 'รถใหม่',
-  source_from: 'พร้อมขาย',
-  status: 'pending', remark: '',
-  created_by: 'ผู้ดูแลระบบ',
-  created_date: new Date().toISOString().split('T')[0],
-};
-
-const emptyVehicleForm: ReceiveVehicleFormData = {
-  chassis_no: '', engine_no: '', license_plate: '', brand: '', model_desc: '', sub_model: '', color: '',
-  type_code: '', engine_size: 0, manufacture_year: currentYear, mileage: 0,
-  Tax_Expire_Dat: '', location: '',
-  sale_price_vat: 0, receive_condition: '', current_status: '', source_from: '', remark: '',
-  stock_status: 'พร้อมขาย',
-  aging_days: 0, created_by: 'ผู้ดูแลระบบ', created_date: new Date().toISOString(),
-  // New cost & reference fields
-  cost_before_vat: 0, cost_vat: 0, cost_total: 0,
-  repair_before_vat: 0, repair_vat: 0, repair_total: 0,
-  total_before_vat: 0, total_vat: 0, total_cost: 0,
-  tax_invoice_no: '', tax_invoice_date: '',
-  transfer_no: '', transfer_date: '',
-  credit_note_no: '', credit_note_date: '',
-  product_type: '',
-  contract_no: ''
-};
-
 export type ReceiveFormErrors = {
   branch_id?: string;
   receive_date?: string;
@@ -72,7 +44,6 @@ export type ReceiveFormErrors = {
 export const useStockReceiveForm = () => {
   const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
   
-  // Phase 1: Parameter Master Data Integration
   const { data: branches = [] } = useOgBranch();
   const { data: warehouses = [] } = useStWarehouses();
   const { data: brands = [] } = usePdProductBrand();
@@ -85,7 +56,7 @@ export const useStockReceiveForm = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
-  // === State ===
+  // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -93,24 +64,13 @@ export const useStockReceiveForm = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
-  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
-    mode: 'range',
-    from: '',
-    to: ''
-  });
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'range', from: '', to: '' });
   const [receiveErrors, setReceiveErrors] = useState<ReceiveFormErrors>({});
 
   // Lookup Modals State
   const [modals, setModals] = useState<ModalsState>({
-    branch: false,
-    warehouse: false,
-    creditor: false,
-    invoice_issuer: false,
-    brand: false,
-    model: false,
-    color: false,
-    storage: false,
-    vehicle: false
+    branch: false, warehouse: false, creditor: false, invoice_issuer: false,
+    brand: false, model: false, color: false, storage: false, vehicle: false
   });
 
   const setModalOpen = (key: keyof ModalsState, isOpen: boolean) => {
@@ -118,32 +78,64 @@ export const useStockReceiveForm = () => {
   };
 
   // Form State
-  const [formData, setFormData] = useState<StockReceiveFormData>(() => ({ ...emptyReceiveForm, created_by: userName }));
-  const [originalData, setOriginalData] = useState<StockReceiveItem | null>(null); // สำหรับทำ Audit Diff
+  const [formData, setFormData] = useState<StockReceiveFormData>(() => createReceiveFormWithUser(userName));
+  const [originalData, setOriginalData] = useState<StockReceiveItem | null>(null);
   const [vehicleList, setVehicleList] = useState<ReceiveVehicleItem[]>([]);
-  const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>(() => ({ ...emptyVehicleForm, created_by: userName }));
+  const [vehicleForm, setVehicleForm] = useState<ReceiveVehicleFormData>(() => createVehicleFormWithUser(userName));
   const [editingVehicleId, setEditingVehicleId] = useState<number | null>(null);
 
-  // ── Excel Import State ──
+  // Excel Import State
   const [importedFile, setImportedFile] = useState<ImportedFileInfo | null>(null);
   const [previewImportData, setPreviewImportData] = useState<{ 
     items: (ReceiveVehicleItem & { importError?: string })[]; 
     fileInfo: ImportedFileInfo; 
   } | null>(null);
 
-  // ── Chassis & Engine Real-time Check State ──
+  // Master Vehicles
   const { vehicles: masterVehicles, refresh: refreshMasterVehicles } = useVehicleMaster();
-  const [chassisStatus, setChassisStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
-  const [engineStatus, setEngineStatus] = useState<'duplicate-unsold' | 'duplicate-sold' | null>(null);
 
-  // ── Auto-refresh Master Vehicles when Form opens ──
+  // === Custom Hooks ===
+  const {
+    chassisStatus, setChassisStatus,
+    engineStatus, setEngineStatus,
+    handleChassisBlur, handleEngineBlur,
+    getAutoFillDataFromMaster
+  } = useChassisEngineValidation({
+    vehicleForm,
+    vehicleList,
+    editingVehicleId,
+    masterVehicles,
+    editingId,
+    formDataReceiveId: formData.receive_id,
+    allItems
+  });
+
+  useVehicleFormSync({
+    formData,
+    vehicleForm,
+    setVehicleForm,
+    vehicleList,
+    setVehicleList,
+    editingVehicleId,
+    isFormOpen,
+    warehouses
+  });
+
+  const { filteredItems } = useReceiveFilters({
+    items,
+    searchTerm,
+    statusFilter,
+    dateFilterVal
+  });
+
+  // Auto-refresh Master Vehicles when Form opens
   useEffect(() => {
     if (isFormOpen) {
       refreshMasterVehicles();
     }
   }, [isFormOpen, refreshMasterVehicles]);
 
-  // Logic: Auto Generate Receive ID if empty
+  // Auto Generate Receive ID
   const { generateDocumentNumber } = useDocumentGenerator();
 
   useEffect(() => {
@@ -172,11 +164,12 @@ export const useStockReceiveForm = () => {
     }
   }, [isFormOpen, editingId, formData.receive_id, isTransactionActive, formData.branch_id, branches, warehouses, formData.condition, account?.branch_id, account?.branch_code, generateDocumentNumber]);
 
-  // === Effects ===
+  // Fetch items on status filter change
   useEffect(() => {
     fetchItems(statusFilter);
   }, [fetchItems, statusFilter]);
 
+  // Update created_by when userName changes
   useEffect(() => {
     if (userName !== 'ไม่ระบุ' && !editingId) {
       setFormData(p => (['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p));
@@ -184,214 +177,12 @@ export const useStockReceiveForm = () => {
     }
   }, [userName, editingId]);
 
-  // ── Real-time Chassis Duplicate Check ──
+  // Auto-populate Invoice Issuer when Supplier changes
   useEffect(() => {
-    const chassis = (vehicleForm.chassis_no || '').trim().toUpperCase();
-    if (!chassis) {
-      setChassisStatus(null);
-      return;
+    if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
+      setFormData(prev => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
     }
-    
-    // 1. Check in current vehicleList (unsaved rows in form)
-    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.chassis_no.toUpperCase() === chassis);
-    if (inCurrentList) {
-      setChassisStatus('duplicate-unsold');
-      return;
-    }
-    
-    // 2. Check in master database
-    const existing = masterVehicles.find((v: MasterVehicle) => v.chassis_no.toUpperCase() === chassis);
-    if (!existing) {
-      setChassisStatus(null);
-      return;
-    }
-    
-    // If editing an existing receive document, exclude own vehicles from duplicate trigger
-    const isOwnVehicle = editingId && existing.receive_id === formData.receive_id;
-    if (isOwnVehicle) {
-      setChassisStatus(null);
-      return;
-    }
-    
-    // Check if the associated bill is cancelled
-    const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
-    if (assocBill?.status === 'cancelled') {
-      setChassisStatus(null);
-      return;
-    }
-    
-    const isSold = !!existing.contract_no;
-    setChassisStatus(isSold ? 'duplicate-sold' : 'duplicate-unsold');
-  }, [vehicleForm.chassis_no, vehicleList, editingVehicleId, masterVehicles, editingId, formData.receive_id, allItems]);
-
-  // ── Real-time Engine Duplicate Check ──
-  useEffect(() => {
-    const engine = (vehicleForm.engine_no || '').trim().toUpperCase();
-    if (!engine) {
-      setEngineStatus(null);
-      return;
-    }
-    
-    // 1. Check in current vehicleList (unsaved rows in form)
-    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.engine_no.toUpperCase() === engine);
-    if (inCurrentList) {
-      setEngineStatus('duplicate-unsold');
-      return;
-    }
-    
-    // 2. Check in master database
-    const existing = masterVehicles.find((v: MasterVehicle) => v.engine_no?.toUpperCase() === engine);
-    if (!existing) {
-      setEngineStatus(null);
-      return;
-    }
-    
-    // If editing an existing receive document, exclude own vehicles from duplicate trigger
-    const isOwnVehicle = editingId && existing.receive_id === formData.receive_id;
-    if (isOwnVehicle) {
-      setEngineStatus(null);
-      return;
-    }
-    
-    // Check if the associated bill is cancelled
-    const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
-    if (assocBill?.status === 'cancelled') {
-      setEngineStatus(null);
-      return;
-    }
-    
-    const isSold = !!existing.contract_no;
-    setEngineStatus(isSold ? 'duplicate-sold' : 'duplicate-unsold');
-  }, [vehicleForm.engine_no, vehicleList, editingVehicleId, masterVehicles, editingId, formData.receive_id, allItems]);
-
-  useEffect(() => {
-    if (formData.receive_date) {
-      const receiveDate = new Date(formData.receive_date);
-      if (Number.isNaN(receiveDate.getTime())) return;
-      const today = new Date();
-      receiveDate.setHours(0, 0, 0, 0);
-      today.setHours(0, 0, 0, 0);
-      const diffDays = Math.max(0, Math.floor((today.getTime() - receiveDate.getTime()) / (1000 * 60 * 60 * 24)));
-      if (vehicleForm.aging_days !== diffDays) {
-        setVehicleForm(prev => ({ ...prev, aging_days: diffDays }));
-      }
-    }
-  }, [formData.receive_date, vehicleForm.aging_days]);
-
-  useEffect(() => {
-    if (!editingVehicleId && formData.source_from) {
-      setVehicleForm(prev => ({ ...prev, source_from: formData.source_from || 'พร้อมขาย' }));
-    }
-  }, [formData.source_from, editingVehicleId]);
-
-  // ── Sync Header Tax Details to Vehicle Level (Requirement #33) ──
-  const lastSyncedHeaderRef = useRef({
-    invoice_no: undefined as string | undefined,
-    invoice_date: undefined as string | undefined,
-    invoice_issuer_name: undefined as string | undefined
-  });
-
-  // Reset comparison ref when form closes/resets
-  useEffect(() => {
-    if (!isFormOpen) {
-      lastSyncedHeaderRef.current = {
-        invoice_no: undefined,
-        invoice_date: undefined,
-        invoice_issuer_name: undefined
-      };
-    }
-  }, [isFormOpen]);
-
-  // 🔄 SYNC: คัดลอกเลขใบกำกับจากหัวบิล ลงไปที่รายการรถทุกคันอัตโนมัติ
-  useEffect(() => {
-    const invNo = (formData.invoice_no || '').trim();
-    const invDate = formData.invoice_date || '';
-    const invIssuer = formData.invoice_issuer_name || '';
-
-    // Initialize ref on first run when form opens
-    if (lastSyncedHeaderRef.current.invoice_no === undefined) {
-      lastSyncedHeaderRef.current = {
-        invoice_no: invNo,
-        invoice_date: invDate,
-        invoice_issuer_name: invIssuer
-      };
-      return;
-    }
-
-    const hasHeaderChanged = 
-      lastSyncedHeaderRef.current.invoice_no !== invNo ||
-      lastSyncedHeaderRef.current.invoice_date !== invDate ||
-      lastSyncedHeaderRef.current.invoice_issuer_name !== invIssuer;
-
-    if (hasHeaderChanged) {
-      // 1. อัปเดตรถทุกคันในตาราง ให้ตรงกับหัวบิลที่แก้ไข (รวมถึงกรณีที่ถูกเคลียร์ว่าง)
-      if (vehicleList.length > 0 && !editingVehicleId) {
-        setVehicleList(prev => prev.map(v => ({
-          ...v,
-          invoice_no: invNo,
-          invoice_date: invDate,
-          invoice_issuer_name: invIssuer,
-        })));
-      }
-
-      // 2. อัปเดตเตรียมไว้ในฟอร์มเพิ่มรถคันถัดไปด้วยครับ (เคลียร์หรืออัปเดตตามหัวบิล)
-      setVehicleForm(prev => ({
-        ...prev,
-        invoice_no: invNo,
-        invoice_date: invDate,
-        invoice_issuer_name: invIssuer,
-      }));
-
-      // บันทึกค่าล่าสุดที่ซิงค์เสร็จแล้ว
-      lastSyncedHeaderRef.current = {
-        invoice_no: invNo,
-        invoice_date: invDate,
-        invoice_issuer_name: invIssuer
-      };
-    }
-  }, [formData.invoice_no, formData.invoice_date, formData.invoice_issuer_name, editingVehicleId, vehicleList.length]);
-
-  // 🔄 SYNC: คัดลอกคลังสินค้าจากหัวบิล (Tab 1) ลงไปที่สถานที่เก็บ (location) ของรถทุกคันอัตโนมัติ
-  useEffect(() => {
-    if (!formData.warehouse_id) return;
-    const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
-    const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
-    if (!defaultLocation) return;
-
-    // 1. อัปเดตรถทุกคันในตาราง (ถ้ามีคลังสินค้าในหัวบิล)
-    if (vehicleList.length > 0 && !editingVehicleId) {
-      setVehicleList(prev => prev.map(v => ({
-        ...v,
-        location: defaultLocation || v.location,
-      })));
-    }
-
-    // 2. อัปเดตเตรียมไว้ในฟอร์มเพิ่มรถคันถัดไปด้วยครับ
-    setVehicleForm(prev => ({
-      ...prev,
-      location: defaultLocation || prev.location,
-    }));
-  }, [formData.warehouse_id, warehouses, editingVehicleId, vehicleList.length]);
-
-  // Logic: "เมื่อกรอกเกรดขาออก หรือ ประเภทที่มาเปลี่ยน เปลี่ยนสถานะออโต้"
-  useEffect(() => {
-    // 🚩 กฎใหม่: ถ้าประเภทที่มาเป็น "พร้อมขาย" ให้ตั้งสถานะเป็น "พร้อมขาย" เลยครับนาย
-    if (formData.source_from === 'พร้อมขาย') {
-      if (vehicleForm.stock_status !== 'พร้อมขาย') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
-      }
-      return;
-    }
-
-    // กฎเดิม: ถ้าไม่ใช่พร้อมขาย ให้ดูที่เกรดขาออก
-    if (vehicleForm.current_status && vehicleForm.current_status !== '') {
-      if (vehicleForm.stock_status !== 'Ready for Sale') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'Ready for Sale' }));
-      }
-    } else if (vehicleForm.stock_status !== 'In Stock') {
-      setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
-    }
-  }, [vehicleForm.current_status]);
+  }, [formData.supplier_id, formData.creditor_name]);
 
   // === Handlers ===
   const validateForm = () => {
@@ -412,11 +203,11 @@ export const useStockReceiveForm = () => {
   };
 
   const resetForm = () => {
-    setFormData({ ...emptyReceiveForm, created_by: userName });
+    setFormData(createReceiveFormWithUser(userName));
     setOriginalData(null);
     setIsTransactionActive(false);
     setVehicleList([]);
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName });
+    setVehicleForm(createVehicleFormWithUser(userName));
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});
@@ -434,13 +225,10 @@ export const useStockReceiveForm = () => {
       delivery_date: item.delivery_date || '', warehouse_id: item.warehouse_id || 0,
       invoice_no: item.invoice_no ?? '', invoice_date: item.invoice_date ?? '',
       invoice_issuer_name: item.invoice_issuer_name ?? '',
-      condition: item.condition,
-      source_from: item.source_from || 'พร้อมขาย',
+      condition: item.condition, source_from: item.source_from || 'พร้อมขาย',
       status: item.status, remark: item.remark ?? '',
-      cancel_reason: item.cancel_reason,
-      cancelled_by: item.cancelled_by,
-      cancelled_date: item.cancelled_date,
-      created_by: item.created_by ?? 'ไม่ระบุ',
+      cancel_reason: item.cancel_reason, cancelled_by: item.cancelled_by,
+      cancelled_date: item.cancelled_date, created_by: item.created_by ?? 'ไม่ระบุ',
       created_date: item.created_date ?? item.receive_date,
     });
     setVehicleList([...item.vehicles]);
@@ -461,20 +249,15 @@ export const useStockReceiveForm = () => {
     const item = items.find(i => i.id === id);
     if (!item) return;
 
-    // Requirement #13: ป้องกันยกเลิกใบที่ขายแล้ว
     const hasSoldVehicle = item.vehicles.some(v => !!v.contract_no);
     if (hasSoldVehicle) {
       Alert.error('ไม่สามารถยกเลิกได้', 'ใบรับรถนี้มีรถบางคันที่เปิดขายไปแล้ว จึงไม่อนุญาตให้ยกเลิกเอกสารได้');
       return;
     }
 
-    // Requirement #50: Audit Log for Cancellation
     const auditLog = createAuditEntry({
-      action_type: 'CANCEL',
-      module_name: 'stock-receive',
-      ref_no: item.receive_id || String(id),
-      performed_by: userName,
-      reason: reason
+      action_type: 'CANCEL', module_name: 'stock-receive',
+      ref_no: item.receive_id || String(id), performed_by: userName, reason
     });
     console.log('[CANCEL AUDIT LOG]:', auditLog);
     
@@ -501,12 +284,10 @@ export const useStockReceiveForm = () => {
       { label: 'ผู้บันทึก / วันที่บันทึก', value: `${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span>` },
       { label: 'สาขารับเข้า', value: branchName },
       { label: 'คลังสินค้า', value: warehouseName },
-      
       { label: 'รหัส/ชื่อผู้จำหน่าย', value: `${formData.supplier_id ? `[${formData.supplier_id}] ` : ''}${formData.creditor_name || '-'}` },
       { label: 'วันที่รับเข้า', value: formData.receive_date || '-' },
       { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.delivery_date || '-'})</span>` },
       { label: 'ใบกำกับภาษี / วันที่', value: `${formData.invoice_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.invoice_date || '-'})</span>` },
-      
       { label: 'ผู้ออกใบกำกับภาษี', value: formData.invoice_issuer_name || '-' },
       { label: 'สภาพรถรับเข้า', value: formData.condition || '-' },
       { label: 'ประเภทที่มา', value: formData.source_from || '-' },
@@ -514,48 +295,27 @@ export const useStockReceiveForm = () => {
     ];
 
     const result = (await showVehicleConfirmAlert({
-      headerFields,
-      vehicleList: vehicleList as any,
-      title: 'ตรวจสอบและยืนยันการบันทึก',
-      headerTitle: 'บันทึกข้อมูลเอกสารรับสินค้า',
+      headerFields, vehicleList: vehicleList as any,
+      title: 'ตรวจสอบและยืนยันการบันทึก', headerTitle: 'บันทึกข้อมูลเอกสารรับสินค้า',
     })) as any;
 
     if (!result?.isConfirmed) return;
 
-
     const vehicleData: ReceiveVehicleFormData[] = vehicleList.map(v => ({
       ...v,
-      license_plate: v.license_plate ?? '',
-      sub_model: v.sub_model ?? '',
-      type_code: v.type_code ?? '',
-      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '',
-      receive_condition: v.receive_condition ?? '',
-      current_status: v.current_status ?? '',
-      source_from: v.source_from ?? '',
-      remark: v.remark ?? '',
-      aging_days: v.aging_days ?? 0,
-      created_by: v.created_by ?? formData.created_by,
+      license_plate: v.license_plate ?? '', sub_model: v.sub_model ?? '', type_code: v.type_code ?? '',
+      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '', receive_condition: v.receive_condition ?? '',
+      current_status: v.current_status ?? '', source_from: v.source_from ?? '', remark: v.remark ?? '',
+      aging_days: v.aging_days ?? 0, created_by: v.created_by ?? formData.created_by,
       created_date: v.created_date ?? formData.created_date,
-      // Cost & Reference fallbacks
-      cost_before_vat: v.cost_before_vat ?? 0,
-      cost_vat: v.cost_vat ?? 0,
-      cost_total: v.cost_total ?? 0,
-      repair_before_vat: v.repair_before_vat ?? 0,
-      repair_vat: v.repair_vat ?? 0,
-      repair_total: v.repair_total ?? 0,
-      total_before_vat: v.total_before_vat ?? 0,
-      total_vat: v.total_vat ?? 0,
-      total_cost: v.total_cost ?? 0,
-      tax_invoice_no: v.tax_invoice_no ?? '',
-      tax_invoice_date: v.tax_invoice_date ?? '',
-      transfer_no: v.transfer_no ?? '',
-      transfer_date: v.transfer_date ?? '',
-      credit_note_no: v.credit_note_no ?? '',
-      credit_note_date: v.credit_note_date ?? '',
-      product_type: v.product_type ?? ''
+      cost_before_vat: v.cost_before_vat ?? 0, cost_vat: v.cost_vat ?? 0, cost_total: v.cost_total ?? 0,
+      repair_before_vat: v.repair_before_vat ?? 0, repair_vat: v.repair_vat ?? 0, repair_total: v.repair_total ?? 0,
+      total_before_vat: v.total_before_vat ?? 0, total_vat: v.total_vat ?? 0, total_cost: v.total_cost ?? 0,
+      tax_invoice_no: v.tax_invoice_no ?? '', tax_invoice_date: v.tax_invoice_date ?? '',
+      transfer_no: v.transfer_no ?? '', transfer_date: v.transfer_date ?? '',
+      credit_note_no: v.credit_note_no ?? '', credit_note_date: v.credit_note_date ?? '', product_type: v.product_type ?? ''
     }));
 
-    // 🛡️ SYNC BACK TO HEADER: If header invoice details are empty, populate them from the first vehicle that has them
     const finalFormData = { ...formData };
     if (!finalFormData.invoice_no?.trim()) {
       const sampleVehicle = vehicleData.find(v => v.tax_invoice_no || v.invoice_no);
@@ -567,28 +327,21 @@ export const useStockReceiveForm = () => {
     }
 
     if (editingId) {
-      // Requirement #49: Audit Log for UPDATE
       const trackedFields = ['branch_id', 'warehouse_id', 'supplier_id', 'invoice_no', 'remark'];
       const changes = originalData ? trackChanges(originalData, finalFormData, trackedFields) : [];
       
       const auditLog = createAuditEntry({
-        action_type: 'UPDATE',
-        module_name: 'stock-receive',
-        ref_no: finalFormData.receive_id,
-        performed_by: userName,
-        reason: 'แก้ไขข้อมูลใบรับสินค้า',
-        changes
+        action_type: 'UPDATE', module_name: 'stock-receive',
+        ref_no: finalFormData.receive_id, performed_by: userName,
+        reason: 'แก้ไขข้อมูลใบรับสินค้า', changes
       });
       console.log('[UPDATE AUDIT LOG]:', auditLog);
       
       updateItem(editingId, finalFormData, vehicleData);
     } else {
-      // Requirement #48: Audit Log for CREATE
       const auditLog = createAuditEntry({
-        action_type: 'CREATE',
-        module_name: 'stock-receive',
-        ref_no: finalFormData.receive_id,
-        performed_by: userName,
+        action_type: 'CREATE', module_name: 'stock-receive',
+        ref_no: finalFormData.receive_id, performed_by: userName,
         reason: `รับรถใหม่จำนวน ${vehicleData.length} คัน`
       });
       console.log('[CREATE AUDIT LOG]:', auditLog);
@@ -605,7 +358,6 @@ export const useStockReceiveForm = () => {
     const chassis = vehicleForm.chassis_no.trim().toUpperCase();
     const engine = vehicleForm.engine_no.trim().toUpperCase();
 
-    // 0. 🛡️ Block if there is a known duplicate in the master DB (unsold)
     if (chassisStatus === 'duplicate-unsold') {
       Alert.error('เลขตัวถังซ้ำ', `เลขตัวถัง ${chassis} ยังไม่ได้ขาย มีอยู่ในระบบแล้ว ไม่สามารถบันทึกซ้ำได้`);
       return;
@@ -615,7 +367,6 @@ export const useStockReceiveForm = () => {
       return;
     }
 
-    // 1. 🔍 Duplicate Check in the CURRENT FORM LIST (Table below)
     const isChassisDup = vehicleList.some((v) => 
       v.chassis_no.toUpperCase() === chassis && (editingVehicleId !== null ? v.id !== editingVehicleId : true)
     );
@@ -632,7 +383,6 @@ export const useStockReceiveForm = () => {
       return;
     }
 
-    // 2. 🔍 Also check against global Master Database (Safety Check)
     const existsInMaster = masterVehicles.find(v => 
       v.chassis_no.toUpperCase() === chassis || v.engine_no?.toUpperCase() === engine
     );
@@ -644,7 +394,6 @@ export const useStockReceiveForm = () => {
        return;
     }
 
-    // ✅ Everything OK -> Add or Update the row
     if (editingVehicleId !== null) {
       const newList = [...vehicleList];
       const idx = newList.findIndex(v => v.id === editingVehicleId);
@@ -657,7 +406,6 @@ export const useStockReceiveForm = () => {
       setVehicleList(prev => [...prev, { ...vehicleForm, id: Date.now(), condition: formData.condition }]);
     }
 
-    // ✨ Reset form for next car (Keep invoice info from header)
     const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
     const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
 
@@ -689,11 +437,9 @@ export const useStockReceiveForm = () => {
       if (!chassis) {
         error = 'ไม่มีเลขตัวถัง';
       } else {
-        // Check current list
         const isChassisDupInList = vehicleList.some(v => v.chassis_no.toUpperCase() === chassis);
         if (isChassisDupInList) error = 'เลขตัวถังซ้ำกับในรายการที่คีย์อยู่';
         
-        // Check master
         if (!error) {
           const masterDup = masterVehicles.find(mv => mv.chassis_no.toUpperCase() === chassis);
           const assocChassisBill = masterDup ? allItems.find(i => i.receive_id === masterDup.receive_id) : null;
@@ -706,11 +452,9 @@ export const useStockReceiveForm = () => {
       }
 
       return {
-        ...item,
-        id: item.id || (Date.now() + idx),
+        ...item, id: item.id || (Date.now() + idx),
         location: defaultLocation || item.location || '',
-        tax_invoice_no: item.tax_invoice_no,
-        tax_invoice_date: item.tax_invoice_date,
+        tax_invoice_no: item.tax_invoice_no, tax_invoice_date: item.tax_invoice_date,
         importError: error
       };
     });
@@ -727,10 +471,7 @@ export const useStockReceiveForm = () => {
 
     if (validItems.length > 0) {
       setVehicleList(prev => [...prev, ...validItems]);
-      setImportedFile({
-        ...previewImportData.fileInfo,
-        vehicleCount: validItems.length
-      });
+      setImportedFile({ ...previewImportData.fileInfo, vehicleCount: validItems.length });
       Alert.success(`นำเข้าข้อมูลรถจำนวน ${validItems.length} รายการเรียบร้อยแล้ว`);
       setActiveTab('vehicle_list');
     }
@@ -749,94 +490,14 @@ export const useStockReceiveForm = () => {
 
   const closePreviewModal = () => setPreviewImportData(null);
 
-  /** onBlur เลขตัวถัง: ตรวจกับ DB ว่าซ้ำไหม และตรวจใน List ปัจจุบันด้วย */
-  const handleChassisBlur = () => {
-    const chassis = vehicleForm.chassis_no.trim().toUpperCase();
-    if (!chassis) { setChassisStatus(null); return; }
-
-    // 1. ตรวจใน List ปัจจุบัน (ที่กำลังคีย์ในหน้านี้แต่ยังไม่บันทึก)
-    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.chassis_no.toUpperCase() === chassis);
-    if (inCurrentList) {
-      setChassisStatus('duplicate-unsold');
-      return;
-    }
-
-    // 2. ค้นหารถใน Master (ที่บันทึกไปแล้วในบิลอื่น)
-    const existing = masterVehicles.find((v: MasterVehicle) => v.chassis_no.toUpperCase() === chassis);
-
-    if (!existing) {
-      setChassisStatus(null);
-    } else {
-      const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
-      const isBillCancelled = assocBill && assocBill.status === 'cancelled';
-      
-      if (isBillCancelled) {
-        setChassisStatus(null);
-      } else {
-        const isSold = !!existing.contract_no;
-        if (!isSold) {
-          setChassisStatus('duplicate-unsold');
-        } else {
-          setChassisStatus('duplicate-sold');
-          // Auto-fill...
-          setVehicleForm(prev => ({
-            ...prev,
-            brand: existing.brand_name || prev.brand,
-            model_desc: existing.model_name || prev.model_desc,
-            sub_model: existing.sub_model || prev.sub_model,
-            color: existing.color_name || prev.color,
-            engine_no: existing.engine_no || prev.engine_no,
-          }));
-        }
-      }
-    }
-  };
-
-  /** onBlur เลขเครื่อง: ตรวจสอบความซ้ำซ้อนทั้งใน List และ Master */
-  const handleEngineBlur = () => {
-    const engine = vehicleForm.engine_no.trim().toUpperCase();
-    if (!engine) { setEngineStatus(null); return; }
-
-    // 1. ตรวจใน List ปัจจุบัน
-    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.engine_no.toUpperCase() === engine);
-    if (inCurrentList) {
-      setEngineStatus('duplicate-unsold');
-      return;
-    }
-
-    // 2. ตรวจใน Master
-    const existing = masterVehicles.find((v: MasterVehicle) => v.engine_no?.toUpperCase() === engine);
-
-    if (!existing) {
-      setEngineStatus(null);
-    } else {
-      const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
-      const isBillCancelled = assocBill && assocBill.status === 'cancelled';
-      
-      if (isBillCancelled) {
-        setEngineStatus(null);
-      } else {
-        const isSold = !!existing.contract_no;
-        if (!isSold) {
-          setEngineStatus('duplicate-unsold');
-        } else {
-          setEngineStatus('duplicate-sold');
-        }
-      }
-    }
-  };
-
   const handleExportExcel = async () => {
     if (vehicleList.length === 0) {
       Alert.info('ไม่มีข้อมูล', 'กรุณาเพิ่มรายการชุดข้อมูลก่อนทำการส่งออก');
       return;
     }
     try {
-      
       const dataToExport = vehicleList.map(v => ({
-        ...v,
-        receive_id: formData.receive_id,
-        receive_date: formData.receive_date,
+        ...v, receive_id: formData.receive_id, receive_date: formData.receive_date,
         branch_name: branches.find(b => b.og_branch_id === formData.branch_id)?.og_branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
@@ -846,84 +507,22 @@ export const useStockReceiveForm = () => {
     }
   };
 
-  const filteredItems = items.filter(i => {
-    const rId = i.receive_id || '';
-    const sId = i.supplier_id || '';
-    const cName = i.creditor_name || '';
-    const dNo = i.delivery_no || '';
-    
-    const matchesSearch = rId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      cName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      dNo.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
-    
-    // Date Filtering Logic
-    let matchesDate = true;
-    if (i.receive_date) {
-      const rDate = i.receive_date.split('T')[0] ?? '';
-      if (dateFilterVal.mode === 'range') {
-        if (dateFilterVal.from) {
-          matchesDate = matchesDate && rDate >= dateFilterVal.from;
-        }
-        if (dateFilterVal.to) {
-          matchesDate = matchesDate && rDate <= dateFilterVal.to;
-        }
-      } else if (dateFilterVal.mode === 'lt') {
-        if (dateFilterVal.value) {
-          matchesDate = matchesDate && rDate < dateFilterVal.value;
-        }
-      } else if (dateFilterVal.mode === 'gt') {
-        if (dateFilterVal.value) {
-          matchesDate = matchesDate && rDate > dateFilterVal.value;
-        }
-      }
-    }
-    
-    return matchesSearch && matchesStatus && matchesDate;
-  });
-
-  // Effect: Auto-populate Invoice Issuer when Supplier changes
-  useEffect(() => {
-    if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
-      setFormData(prev => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
-    }
-  }, [formData.supplier_id, formData.creditor_name]);
-
   return {
-    // Data
-    items: items || [], 
-    allItems: allItems || [],
-    filteredItems: filteredItems || [],
-    branches: branches || [], 
-    warehouses: warehouses || [], 
-    brands: brands || [], 
-    models: models || [], 
-    colors: colors || [], 
-    userName,
-    // UI State
+    items: items || [], allItems: allItems || [], filteredItems: filteredItems || [],
+    branches: branches || [], warehouses: warehouses || [], brands: brands || [], 
+    models: models || [], colors: colors || [], userName,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
-    statusFilter, setStatusFilter,
-    dateFilterVal, setDateFilterVal,
+    statusFilter, setStatusFilter, dateFilterVal, setDateFilterVal,
     modals, setModalOpen,
-    // Form State
     formData, setFormData, vehicleList, setVehicleList,
     vehicleForm, setVehicleForm, editingVehicleId, setEditingVehicleId,
-    receiveErrors, setReceiveErrors,
-    importedFile, setImportedFile,
-    chassisStatus, setChassisStatus,
-    engineStatus, setEngineStatus,
+    receiveErrors, setReceiveErrors, importedFile, setImportedFile,
+    chassisStatus, setChassisStatus, engineStatus, setEngineStatus,
     previewImportData,
-    // Handlers
     resetForm, handleEdit, handleDelete, handleCancelRequest, handleSave,
-    handleImportExcel,
-    confirmImportExcel,
-    closePreviewModal,
-    handleCancelImport,
-    handleExportExcel,
-    handleChassisBlur, handleEngineBlur,
+    handleImportExcel, confirmImportExcel, closePreviewModal, handleCancelImport,
+    handleExportExcel, handleChassisBlur, handleEngineBlur,
     validateForm, onAddVehicle, fetchItems,
     isTransactionActive, setIsTransactionActive
   };
