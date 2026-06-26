@@ -5,7 +5,8 @@
 import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem, CustomerDetailInfo } from './types';
 import { Alert } from '@/utils/sweetalert';
-import { useCurrentBranch } from '@/regionAPI/auth/hook';
+import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/hook';
+import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -96,6 +97,23 @@ const generateBookingCode = (existingCodes: string[], branchCode: string): strin
   return candidate;
 };
 
+const generateCreditApprovalNo = (existingCodes: string[], branchCode: string, docCode: string): string => {
+  const now = new Date();
+  const buddhistYear = now.getFullYear() + 543;
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const prefix = `${docCode}-${branchCode || 'BK'}-${buddhistYear}-${month}-${day}-`;
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const used = new Set(existingCodes.filter(Boolean));
+  const seqs = existingCodes
+    .map((code) => { const m = code.match(new RegExp(`^${escaped}(\\d+)$`)); return m ? Number(m[1]) : 0; })
+    .filter((seq) => Number.isFinite(seq));
+  let nextSeq = (seqs.length ? Math.max(...seqs) : 0) + 1;
+  let candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
+  while (used.has(candidate)) { nextSeq += 1; candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`; }
+  return candidate;
+};
+
 const calcTotals = (form: SalesBookingFormData) => {
   const vehicle_net = form.vehicle_price - form.vehicle_discount;
   const accessory_total = form.accessories.reduce((sum, a) => sum + (a.unit_price * a.quantity - a.discount), 0);
@@ -155,6 +173,8 @@ export const useSalesBookingForm = (
   setActiveTab: (tab: 'booker_details' | 'accessories' | 'vehicle_details') => void,
 ) => {
   const { branch_id, branch_code, branch_name } = useCurrentBranch();
+  const currentUser = useCurrentUser();
+  const currentUserCode = currentUser?.acc_user ?? '';
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>(emptyForm());
@@ -194,11 +214,21 @@ export const useSalesBookingForm = (
   };
 
   const handleNew = () => {
-    const startNew = () => {
+    const startNew = async () => {
       console.log('[handleNew] branch_id:', branch_id, 'branch_code:', branch_code, 'branch_name:', branch_name);
       const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
+
+      let nextCreditNo = '';
+      try {
+        const prefix = await docSetDocumentPrefixAPI.getByPurpose('credit_approval');
+        nextCreditNo = generateCreditApprovalNo(items.map((item) => item.credit_approval_no ?? ''), branch_code ?? '', prefix.doc_code);
+      } catch {
+        Alert.error('ไม่พบ prefix สำหรับใบอนุมัติสินเชื่อ', 'กรุณาไปตั้งค่าที่ Prefix Doc OS ก่อน');
+        return;
+      }
+
       resetForm();
-      setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '' }));
+      setFormData((prev) => ({ ...prev, booking_code: nextCode, credit_approval_no: nextCreditNo, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '', booker_code: currentUserCode, salesperson_code: currentUserCode }));
       setActiveTab('booker_details');
       setIsTransactionActive(true);
     };

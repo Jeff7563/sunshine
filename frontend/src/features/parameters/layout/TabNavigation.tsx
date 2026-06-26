@@ -5,8 +5,8 @@ import {
   TbPackage,
   TbMapPin,
   TbGift,
-  TbFileText,
   TbPalette,
+  TbFileText,
 } from "react-icons/tb";
 
 import SubNavbar, { SubNavbarItem } from "@/components/navigation/SubNavbar";
@@ -248,12 +248,9 @@ const parametersMenuItems: SubNavbarItem[] = [
   },
   {
     id: "document-setup",
-    label: "จักการเอกสาร",
+    label: "จัดการเอกสาร",
     icon: TbFileText,
-    children: [
-      { path: "/parameters/setup-document/setup-document", label: "จัดการเอกสาร" },
-      { path: "/parameters/setup-document/setup-number", label: "เลขที่เอกสาร" },
-    ],
+    path: "/parameters/setup-document/prefix-doc-os",
   },
   {
     id: "gift-setup",
