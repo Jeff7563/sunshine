@@ -5,14 +5,18 @@ import { Alert } from '@/utils/sweetalert';
 export function usePhotoUpload() {
   const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
+  const addFiles = (files: File[]) => {
     const MAX_SIZE = 20 * 1024 * 1024; // 20 MB
 
     const validFiles: File[] = [];
     const invalidFiles: File[] = [];
+    const nonImageFiles: File[] = [];
 
     files.forEach((file) => {
+      if (!file.type?.startsWith('image/')) {
+        nonImageFiles.push(file);
+        return;
+      }
       if (file.size > MAX_SIZE) {
         invalidFiles.push(file);
       } else {
@@ -20,19 +24,19 @@ export function usePhotoUpload() {
       }
     });
 
+    if (nonImageFiles.length > 0) {
+      const fileNames = nonImageFiles.map((f) => f.name).join(', ');
+      Alert.warning(
+        'ไฟล์ไม่รองรับ',
+        `รองรับเฉพาะไฟล์รูปภาพเท่านั้น: ${fileNames}`
+      );
+    }
+
     if (invalidFiles.length > 0) {
       const fileNames = invalidFiles.map((f) => f.name).join(', ');
       Alert.warning(
         'ขนาดไฟล์เกินขีดจำกัด',
         `ไฟล์ดังต่อไปนี้มีขนาดเกิน 20MB และจะไม่ถูกอัปโหลด: ${fileNames}`
-      );
-    }
-
-    if (validFiles.length > 0) {
-      const totalSizeMB = validFiles.reduce((sum, f) => sum + f.size, 0) / (1024 * 1024);
-      Alert.success(
-        'อัปโหลดรูปภาพสำเร็จ',
-        `จำนวน ${validFiles.length} ใบ (ขนาดรวม ${totalSizeMB.toFixed(2)} MB)`
       );
     }
 
@@ -50,6 +54,10 @@ export function usePhotoUpload() {
         ]);
       reader.readAsDataURL(file);
     });
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    addFiles(Array.from(e.target.files ?? []));
     e.target.value = '';
   };
 
@@ -58,5 +66,5 @@ export function usePhotoUpload() {
 
   const clearPhotos = () => setPhotos([]);
 
-  return { photos, handlePhotoChange, removePhoto, clearPhotos };
+  return { photos, addFiles, handlePhotoChange, removePhoto, clearPhotos };
 }

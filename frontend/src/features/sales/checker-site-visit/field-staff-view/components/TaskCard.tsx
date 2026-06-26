@@ -1,4 +1,4 @@
-import { TbMapPin, TbArrowRight, TbEye, TbDownload } from 'react-icons/tb';
+import { TbMapPin, TbArrowRight, TbEye, TbDownload, TbFileExport } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { formatDate } from '@/utils/format';
 import type { SiteVisitTask } from '../../types';
@@ -95,6 +95,14 @@ export function TaskCard({ task, onStart }: TaskCardProps) {
             title="ดาวน์โหลดใบคำขอ"
           >
             <TbDownload size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); }}
+            className="p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 active:scale-95"
+            title="Export"
+          >
+            <TbFileExport size={15} />
           </button>
           {!isDone && (
             <div className="ml-1 flex items-center justify-center p-1 group-hover:text-primary-400 transition-colors">
