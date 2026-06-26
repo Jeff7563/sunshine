@@ -8,9 +8,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   TbArrowLeft,
   TbClipboardCheck,
-  TbCircleCheck,
-  TbCircleX,
-  TbSend,
   TbUser,
   TbUserCheck,
   TbUserPlus,
@@ -29,6 +26,8 @@ import { RiskBadge } from "../../components";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
+import NotifySave from "@/components/notifysave/NotifySave";
+import type { UploadedPhoto } from "../../types";
 
 const MY_STAFF_ID = "EMP001";
 const MY_STAFF_NAME = "สมศักดิ์ ดีงาม";
@@ -183,6 +182,29 @@ export default function SiteVisitSubmitPage() {
     navigate("/sales/checker-site-visit/my-tasks");
   };
 
+  const buildBuyerConfirmData = async () => {
+    if (submitting) return false;
+    if (!outcome) {
+      Alert.warning("กรุณาเลือกผลการลงพื้นที่", 'เลือก "อนุมัติ" หรือ "ไม่ผ่าน"');
+      return false;
+    }
+    if (!remarks.trim()) {
+      Alert.warning("กรุณากรอกหมายเหตุ", "กรอกรายละเอียดประกอบการตัดสินใจ");
+      return false;
+    }
+
+    return {
+      requestNo: currentTask.requestNo,
+      customerName: currentTask.customerName,
+      outcome: outcome === "approve" ? "อนุมัติ" : "ไม่ผ่าน",
+      visitDate,
+      gpsLat: lat,
+      gpsLng: lng,
+      photosCount: photos.length,
+      remarks,
+    };
+  };
+
   // ── Guarantor Profile Save Handler ──
   const handleSaveGuarantorProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -284,6 +306,28 @@ export default function SiteVisitSubmitPage() {
     } catch (err) {
       console.error("Failed to save guarantor visit", err);
     }
+  };
+
+  const buildGuarantorConfirmData = async () => {
+    if (!gvOutcome) {
+      Alert.warning("กรุณาเลือกผลการลงพื้นที่ผู้ค้ำ", 'เลือก "อนุมัติ" หรือ "ไม่ผ่าน"');
+      return false;
+    }
+    if (!gvNotes.trim()) {
+      Alert.warning("กรุณากรอกบันทึกการตรวจสอบ", "กรอกข้อแนะนำหรือบันทึกสภาพสถานที่ของผู้ค้ำ");
+      return false;
+    }
+
+    return {
+      requestNo: currentTask.requestNo,
+      guarantorName: currentTask.guarantor?.name || "-",
+      outcome: gvOutcome === "approve" ? "อนุมัติ" : "ไม่ผ่าน",
+      visitDate: gvDate,
+      visitGpsLat: guarantorGps.lat || currentTask.guarantor?.visitGpsLat || null,
+      visitGpsLng: guarantorGps.lng || currentTask.guarantor?.visitGpsLng || null,
+      photosCount: gvPhotos.length,
+      visitNotes: gvNotes,
+    };
   };
 
   return (
@@ -476,36 +520,12 @@ export default function SiteVisitSubmitPage() {
 
               {/* Submit Button */}
               <div className="sticky bottom-4 z-10 lg:relative lg:bottom-0 lg:z-0">
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={submitting || !outcome || !remarks.trim()}
-                  className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-base font-medium shadow-xl transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed
-                    ${
-                      outcome === "approve"
-                        ? "bg-emerald-500 text-white shadow-emerald-200/70 hover:bg-emerald-600"
-                        : outcome === "disapprove"
-                          ? "bg-red-500 text-white shadow-red-200/70 hover:bg-red-600"
-                          : "bg-primary-500 text-white shadow-primary-200/70 hover:bg-primary-600"
-                    }`}
-                >
-                  {submitting ? (
-                    <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : outcome === "approve" ? (
-                    <TbCircleCheck size={22} />
-                  ) : outcome === "disapprove" ? (
-                    <TbCircleX size={22} />
-                  ) : (
-                    <TbSend size={22} />
-                  )}
-                  {submitting
-                    ? "กำลังบันทึก..."
-                    : outcome === "approve"
-                      ? "บันทึก & ส่ง — อนุมัติ"
-                      : outcome === "disapprove"
-                        ? "บันทึก & ส่ง — ไม่ผ่าน"
-                        : "บันทึก & ส่งผล"}
-                </button>
+                <NotifySave
+                  editingId={null}
+                  onCancel={() => navigate("/sales/checker-site-visit/my-tasks")}
+                  onSubmit={handleSubmit}
+                  onBeforeSubmit={buildBuyerConfirmData}
+                />
               </div>
             </div>
           </div>
@@ -838,32 +858,12 @@ export default function SiteVisitSubmitPage() {
 
                   {/* Identical Submit Button for Guarantor */}
                   <div className="sticky bottom-4 z-10 lg:relative lg:bottom-0 lg:z-0">
-                    <button
-                      type="button"
-                      onClick={handleSaveGuarantorVisit}
-                      disabled={!gvOutcome || !gvNotes.trim()}
-                      className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-base font-medium shadow-xl transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed
-                        ${
-                          gvOutcome === "approve"
-                            ? "bg-emerald-500 text-white shadow-emerald-200/70 hover:bg-emerald-600"
-                            : gvOutcome === "disapprove"
-                              ? "bg-red-500 text-white shadow-red-200/70 hover:bg-red-600"
-                              : "bg-primary-500 text-white shadow-primary-200/70 hover:bg-primary-600"
-                        }`}
-                    >
-                      {gvOutcome === "approve" ? (
-                        <TbCircleCheck size={22} />
-                      ) : gvOutcome === "disapprove" ? (
-                        <TbCircleX size={22} />
-                      ) : (
-                        <TbSend size={22} />
-                      )}
-                      {gvOutcome === "approve"
-                        ? "บันทึกผลคนค้ำ — อนุมัติ"
-                        : gvOutcome === "disapprove"
-                          ? "บันทึกผลคนค้ำ — ไม่ผ่าน"
-                          : "บันทึกผลลงพื้นที่คนค้ำ"}
-                    </button>
+                    <NotifySave
+                      editingId={null}
+                      onCancel={() => navigate("/sales/checker-site-visit/my-tasks")}
+                      onSubmit={handleSaveGuarantorVisit}
+                      onBeforeSubmit={buildGuarantorConfirmData}
+                    />
                   </div>
                 </div>
               </div>

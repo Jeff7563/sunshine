@@ -28,13 +28,7 @@ export function usePhotoUpload() {
       );
     }
 
-    if (validFiles.length > 0) {
-      const totalSizeMB = validFiles.reduce((sum, f) => sum + f.size, 0) / (1024 * 1024);
-      Alert.success(
-        'อัปโหลดรูปภาพสำเร็จ',
-        `จำนวน ${validFiles.length} ใบ (ขนาดรวม ${totalSizeMB.toFixed(2)} MB)`
-      );
-    }
+   
 
     validFiles.forEach((file) => {
       const reader = new FileReader();
