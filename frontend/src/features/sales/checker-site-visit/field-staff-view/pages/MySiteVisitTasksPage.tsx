@@ -13,6 +13,7 @@ import {
   TbArrowRight,
   TbEye,
   TbDownload,
+  TbFileExport,
 } from "react-icons/tb";
 import type { SiteVisitTask } from "../../types";
 import {
@@ -334,6 +335,16 @@ export default function MySiteVisitTasksPage() {
               title="ดาวน์โหลดใบคำขอ"
             >
               <TbDownload size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
+              title="Export"
+            >
+              <TbFileExport size={15} />
             </button>
             {isDone ? (
               <span

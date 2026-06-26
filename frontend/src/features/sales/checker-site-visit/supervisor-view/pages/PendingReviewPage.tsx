@@ -161,7 +161,7 @@ export default function PendingReviewPage() {
   // ── Filter & Sort state ─────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
   const [branch, setBranch] = useState("ทั้งหมด");
-  const [sort, setSort] = useState<SortKey>("date_desc");
+  const [sort, setSort] = useState<SortKey>("date_asc");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isMock, setIsMock] = useState(() => {
@@ -557,12 +557,12 @@ export default function PendingReviewPage() {
             onChange={handleSort}
             icon={<TbArrowsSort size={13} />}
           />
-          {(branch !== "ทั้งหมด" || sort !== "date_desc") && (
+          {(branch !== "ทั้งหมด" || sort !== "date_asc") && (
             <button
               type="button"
               onClick={() => {
                 setBranch("ทั้งหมด");
-                setSort("date_desc");
+                setSort("date_asc");
                 setCurrentPage(1);
               }}
               className="text-xs font-normal text-gray-400 hover:text-gray-700 underline transition-colors"
