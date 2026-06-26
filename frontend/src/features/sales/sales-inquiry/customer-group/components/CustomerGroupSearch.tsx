@@ -3,30 +3,10 @@ import { SectionTitle } from '@/components/data-display/Typography';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 
-// Mock Data
-const mockGroups = [
-  { id: 1, groupCode: 'G01', groupName: 'กลุ่มลูกค้าทั่วไป' },
-  { id: 2, groupCode: 'G02', groupName: 'กลุ่มลูกค้า VIP' },
-  { id: 3, groupCode: 'G03', groupName: 'กลุ่มลูกค้าองค์กร' },
-];
-
-const mockGrades = [
-  { id: 1, grade: 'A', gradeName: 'ลูกค้าชั้นดีเยี่ยม' },
-  { id: 2, grade: 'B', gradeName: 'ลูกค้าชั้นดี' },
-  { id: 3, grade: 'C', gradeName: 'ลูกค้าทั่วไป' },
-];
-
-const mockDistricts = [
-  { id: 1, districtCode: 'D01', districtName: 'บางกะปิ' },
-  { id: 2, districtCode: 'D02', districtName: 'ลาดพร้าว' },
-  { id: 3, districtCode: 'D03', districtName: 'จตุจักร' },
-];
-
-const mockProvinces = [
-  { id: 1, provinceCode: 'BKK', provinceName: 'กรุงเทพมหานคร' },
-  { id: 2, provinceCode: 'NBI', provinceName: 'นนทบุรี' },
-  { id: 3, provinceCode: 'CRI', provinceName: 'เชียงราย' },
-];
+const groupsData: any[] = [];
+const gradesData: any[] = [];
+const districtsData: any[] = [];
+const provincesData: any[] = [];
 
 export const CustomerGroupSearch: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -190,7 +170,7 @@ export const CustomerGroupSearch: React.FC = () => {
           { key: 'groupCode', label: 'รหัสกลุ่มลูกค้า', width: '30%' },
           { key: 'groupName', label: 'ชื่อกลุ่มลูกค้า' }
         ]}
-        data={mockGroups}
+        data={groupsData}
         onSelect={(row) => {
           handleChange('groupCode', row.groupCode);
           handleChange('groupName', row.groupName);
@@ -205,7 +185,7 @@ export const CustomerGroupSearch: React.FC = () => {
           { key: 'grade', label: 'เกรด', width: '30%' },
           { key: 'gradeName', label: 'รายละเอียด' }
         ]}
-        data={mockGrades}
+        data={gradesData}
         onSelect={(row) => {
           handleChange('grade', row.grade);
           handleChange('gradeName', row.gradeName);
@@ -220,7 +200,7 @@ export const CustomerGroupSearch: React.FC = () => {
           { key: 'districtCode', label: 'รหัสอำเภอ', width: '30%' },
           { key: 'districtName', label: 'ชื่ออำเภอ' }
         ]}
-        data={mockDistricts}
+        data={districtsData}
         onSelect={(row) => {
           handleChange('districtCode', row.districtCode);
           handleChange('districtName', row.districtName);
@@ -235,7 +215,7 @@ export const CustomerGroupSearch: React.FC = () => {
           { key: 'provinceCode', label: 'รหัสจังหวัด', width: '30%' },
           { key: 'provinceName', label: 'ชื่อจังหวัด' }
         ]}
-        data={mockProvinces}
+        data={provincesData}
         onSelect={(row) => {
           handleChange('provinceCode', row.provinceCode);
           handleChange('provinceName', row.provinceName);

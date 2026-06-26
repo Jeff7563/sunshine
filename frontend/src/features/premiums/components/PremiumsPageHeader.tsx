@@ -42,5 +42,5 @@ function PresenceSlot() {
 
   if (!users || users.length === 0) return null;
 
-  return <ActiveUserPresence users={users} myId={String(account?.acc_id || '')} />;
+  return <ActiveUserPresence users={users} myId={String(account?.acc_id || '')} myCode={account?.acc_user || ''} />;
 }

@@ -1,20 +1,7 @@
 import { MdCancel } from 'react-icons/md';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 
-const mockCanceled = [
-  {
-    id: 1,
-    contractNo: 'CON-23005',
-    branch: 'สาขาบางนา',
-    customerCode: 'CUS-2023055',
-    saleType: 'ขายผ่อน',
-    chassisNo: 'MRH555555555',
-    saleDate: '10/10/2566',
-    cancelDate: '20/12/2566',
-    reason: 'ลูกค้าเปลี่ยนใจ',
-    canceledBy: 'EMP-001',
-  }
-];
+const canceledData: any[] = [];
 
 export const CanceledAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoading }) => {
   return (
@@ -35,7 +22,7 @@ export const CanceledAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
           { header: 'สาเหตุที่เลิกใช้', key: 'reason', className: 'text-red-500' },
           { header: 'รหัสผู้บันทึกเลิกใช้', key: 'canceledBy' },
         ]}
-        data={mockCanceled}
+        data={canceledData}
         emptyMessage="ไม่พบข้อมูลบัญชีที่เลิกใช้แล้ว"
       isWhiteHeader={true}
       />

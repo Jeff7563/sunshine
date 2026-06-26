@@ -54,7 +54,7 @@ const CheckGuarantorReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(_filters) => {
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       customFilters={
         <div className="contents">

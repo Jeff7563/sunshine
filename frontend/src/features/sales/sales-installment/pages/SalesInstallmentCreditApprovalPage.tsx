@@ -12,10 +12,7 @@ import { useCreditApprovalForm } from '../hooks/useCreditApprovalForm';
 import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
 import { CREDIT_APPROVAL_TABS } from '../components/CreditApprovalTabs/constants';
 import { useStaffAssignment } from '@/features/sales/checker-site-visit/hooks';
-// Mock data removed - use API instead
 
-const MOCK_REQUESTS: any[] = [];
-const MOCK_STAFF: any[] = [];
 import type { RiskLevel, ProductSalesRequest } from '@/features/sales/checker-site-visit/types';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
@@ -79,14 +76,14 @@ export default function SalesInstallmentCreditApprovalPage() {
       assignId = `BR-${selectedStaffId}`;
       assignName = selectedStaffId;
     } else {
-      const staff = MOCK_STAFF.find((s) => s.id === selectedStaffId)!;
-      assignId = staff.id;
-      assignName = `${staff.name} (Checker)`;
+      const staff = eligibleStaff.find((s: any) => s.id === selectedStaffId);
+      assignId = staff?.id ?? selectedStaffId;
+      assignName = staff ? `${staff.name} (Checker)` : selectedStaffId;
     }
 
     try {
       const raw = localStorage.getItem("checker:requests");
-      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : MOCK_REQUESTS;
+      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : [];
       const updated = list.map((r) =>
         r.id === request.id
           ? {

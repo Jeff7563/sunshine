@@ -18,10 +18,7 @@ import {
   TbShieldExclamation,
 } from "react-icons/tb";
 import type { RiskLevel, ProductSalesRequest } from "../../types";
-// Mock data removed - use API instead
 
-const MOCK_REQUESTS: any[] = [];
-const MOCK_STAFF: any[] = [];
 import {
   PageTitle,
   SectionTitle,
@@ -35,8 +32,7 @@ import { InfoRow } from "../components";
 export default function RiskAssignmentPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const request: ProductSalesRequest =
-    location.state?.request ?? MOCK_REQUESTS[0];
+  const request: ProductSalesRequest = location.state?.request;
 
   const [riskLevel, setRiskLevel] = useState<RiskLevel | null>(null);
   const [selectedStaffId, setSelectedStaffId] = useState<string>("");
@@ -67,14 +63,14 @@ export default function RiskAssignmentPage() {
       assignId = `BR-${selectedStaffId}`;
       assignName = selectedStaffId;
     } else {
-      const staff = MOCK_STAFF.find((s) => s.id === selectedStaffId)!;
-      assignId = staff.id;
-      assignName = `${staff.name} (Checker)`;
+      const staff = eligibleStaff.find((s: any) => s.id === selectedStaffId);
+      assignId = staff?.id ?? selectedStaffId;
+      assignName = staff ? `${staff.name} (Checker)` : selectedStaffId;
     }
 
     try {
       const raw = localStorage.getItem("checker:requests");
-      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : MOCK_REQUESTS;
+      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : [];
       const updated = list.map((r) =>
         r.id === request.id
           ? {

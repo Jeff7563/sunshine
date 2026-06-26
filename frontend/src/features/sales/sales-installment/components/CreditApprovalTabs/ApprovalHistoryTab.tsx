@@ -18,23 +18,7 @@ export const ApprovalHistoryTab = () => {
     { key: 'status', header: 'สถานะสัญญา(ปกติ/ยึด)', headerClassName: thCls },
   ];
 
-  // Mock data
-  const data = [
-    {
-      id: 1,
-      branch: 'B001',
-      contractType: 'ไฟแนนซ์',
-      salesDate: '2023-01-15',
-      contractNo: 'C001',
-      salesPrice: '500,000',
-      paidAmount: '150,000',
-      outstandingBalance: '350,000',
-      remainingDebtor: '350,000',
-      contractStatus: 'ผู้ซื้อ',
-      carCondition: 'ใหม่',
-      status: 'ปกติ',
-    }
-  ];
+  const data: any[] = [];
 
   return (
     <div className="space-y-5 animate-in slide-in-from-bottom-4 duration-500 hover:shadow-md transition-shadow">

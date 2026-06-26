@@ -8,23 +8,23 @@ interface ContractDetailsModalProps {
 export const ContractDetailsModal: React.FC<ContractDetailsModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
-  const mockDetails = {
-    branch: 'สำนักงานใหญ่',
-    contractNo: 'CON-001',
-    customerCode: 'CUS-001',
-    customerName: 'สมชาย ใจดี',
-    saleDate: '15/05/2026',
-    salePrice: 55000,
-    tsale: 55000,
-    chassisNo: 'CH-99991',
-    engineNo: 'EG-77721',
-    refNo: 'REF-001',
-    brand: 'Honda',
-    model: 'Wave 125i',
-    type: 'รถจักรยานยนต์',
-    color: 'แดง-ดำ',
-    productType: 'MC (รถจักรยานยนต์)',
-    condition: 'ใหม่ (N)'
+  const details = {
+    branch: '-',
+    contractNo: '-',
+    customerCode: '-',
+    customerName: '-',
+    saleDate: '-',
+    salePrice: 0,
+    tsale: 0,
+    chassisNo: '-',
+    engineNo: '-',
+    refNo: '-',
+    brand: '-',
+    model: '-',
+    type: '-',
+    color: '-',
+    productType: '-',
+    condition: '-'
   };
 
   const formatCurrency = (val: number) => 
@@ -52,7 +52,7 @@ export const ContractDetailsModal: React.FC<ContractDetailsModalProps> = ({ isOp
                 ข้อมูลรายละเอียดสัญญาและตัวรถ
               </h2>
               <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                รหัสอ้างอิงสัญญาเลขที่: <span className="font-bold text-zinc-700">{mockDetails.contractNo}</span>
+                รหัสอ้างอิงสัญญาเลขที่: <span className="font-bold text-zinc-700">{details.contractNo}</span>
               </p>
             </div>
           </div>
@@ -79,31 +79,31 @@ export const ContractDetailsModal: React.FC<ContractDetailsModalProps> = ({ isOp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">เลขที่สัญญา</span>
-                  <span className="text-sm font-semibold text-zinc-700 font-mono">{mockDetails.contractNo}</span>
+                  <span className="text-sm font-semibold text-zinc-700 font-mono">{details.contractNo}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">สาขาที่ทำสัญญา</span>
-                  <span className="text-sm font-semibold text-zinc-700">{mockDetails.branch}</span>
+                  <span className="text-sm font-semibold text-zinc-700">{details.branch}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">วันที่ขาย</span>
-                  <span className="text-sm font-semibold text-zinc-700">{mockDetails.saleDate}</span>
+                  <span className="text-sm font-semibold text-zinc-700">{details.saleDate}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">รหัสลูกค้า</span>
-                  <span className="text-sm font-semibold text-zinc-700 font-mono">{mockDetails.customerCode}</span>
+                  <span className="text-sm font-semibold text-zinc-700 font-mono">{details.customerCode}</span>
                 </div>
                 <div className="space-y-1 sm:col-span-2 bg-zinc-50/50 p-2.5 rounded-xl border border-zinc-100">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">ชื่อลูกค้า</span>
-                  <span className="text-sm font-bold text-zinc-800">{mockDetails.customerName}</span>
+                  <span className="text-sm font-bold text-zinc-800">{details.customerName}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">ราคาขายรวมภาษี</span>
-                  <span className="text-sm font-bold text-primary-600">{formatCurrency(mockDetails.salePrice)}</span>
+                  <span className="text-sm font-bold text-primary-600">{formatCurrency(details.salePrice)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">ยอดจัด TSALE</span>
-                  <span className="text-sm font-bold text-primary-600">{formatCurrency(mockDetails.tsale)}</span>
+                  <span className="text-sm font-bold text-primary-600">{formatCurrency(details.tsale)}</span>
                 </div>
               </div>
             </div>
@@ -119,31 +119,31 @@ export const ContractDetailsModal: React.FC<ContractDetailsModalProps> = ({ isOp
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
                 <div className="space-y-1 sm:col-span-2">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">ยี่ห้อ / รุ่น</span>
-                  <span className="text-sm font-bold text-zinc-800">{mockDetails.brand} {mockDetails.model}</span>
+                  <span className="text-sm font-bold text-zinc-800">{details.brand} {details.model}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">เลขตัวถัง</span>
-                  <span className="text-sm font-semibold text-zinc-700 font-mono">{mockDetails.chassisNo}</span>
+                  <span className="text-sm font-semibold text-zinc-700 font-mono">{details.chassisNo}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">เลขเครื่องยนต์</span>
-                  <span className="text-sm font-semibold text-zinc-700 font-mono">{mockDetails.engineNo}</span>
+                  <span className="text-sm font-semibold text-zinc-700 font-mono">{details.engineNo}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">สีตัวรถ</span>
-                  <span className="text-sm font-semibold text-zinc-700">{mockDetails.color}</span>
+                  <span className="text-sm font-semibold text-zinc-700">{details.color}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">ประเภทรถ</span>
-                  <span className="text-sm font-semibold text-zinc-700">{mockDetails.type}</span>
+                  <span className="text-sm font-semibold text-zinc-700">{details.type}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">ประเภทสินค้า</span>
-                  <span className="text-sm font-semibold text-zinc-700 font-mono">{mockDetails.productType}</span>
+                  <span className="text-sm font-semibold text-zinc-700 font-mono">{details.productType}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">สภาพรถ</span>
-                  <span className="text-sm font-semibold text-zinc-700">{mockDetails.condition}</span>
+                  <span className="text-sm font-semibold text-zinc-700">{details.condition}</span>
                 </div>
               </div>
             </div>

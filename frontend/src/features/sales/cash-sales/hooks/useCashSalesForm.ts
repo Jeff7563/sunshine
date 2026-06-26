@@ -105,7 +105,7 @@ export const useCashSalesForm = () => {
     if (result.isConfirmed) {
       Alert.success('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว');
       resetForm();
-      navigate('/sales/cash/dashboard'); // Mock return URL
+      navigate('/sales/cash/dashboard');
     }
   };
 

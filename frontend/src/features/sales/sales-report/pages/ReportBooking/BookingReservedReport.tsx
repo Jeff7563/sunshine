@@ -52,7 +52,7 @@ const BookingReservedReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(_filters) => {
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       rightPanelContent={
         <div className="space-y-8 mt-2">

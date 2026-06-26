@@ -17,8 +17,7 @@ import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-// Mock useEmployee
-const useEmployee = () => ({ data: [] as { employee_code: string, first_name: string, last_name: string }[] });
+
 import { BodyText } from '@/components/data-display/Typography';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -57,7 +56,7 @@ const StockRepairPage = () => {
   const { items, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useSetupBranch();
   const { vehicles, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
-  const { data: employees } = useEmployee();
+  const employees: any[] = [];
 
   // Handle vehicle master error
   useEffect(() => {
@@ -110,7 +109,7 @@ const StockRepairPage = () => {
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
   
-  // @ts-ignore
+  // @ts-expect-error ignore for now
   const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 

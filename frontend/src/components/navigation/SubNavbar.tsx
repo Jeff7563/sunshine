@@ -186,7 +186,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
   }, [items.length]);
 
   return (
-    <nav ref={navRef} className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
+    <nav ref={navRef} className="relative z-[50] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
       <div className="flex items-center">
         {/* Brand */}
         <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">

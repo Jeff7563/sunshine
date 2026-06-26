@@ -33,10 +33,7 @@ const evaluators = [
   { id: 'e2', name: 'ผู้ประเมิน B' },
 ];
 
-const customers = [
-  { id: 'c1', name: 'นายสมชาย ใจดี' },
-  { id: 'c2', name: 'นางสาวสมหญิง แสนดี' },
-];
+const customers: any[] = [];
 
 const conditionOptions = [
   { value: 'excellent', label: 'ดีเยี่ยม (A)' },

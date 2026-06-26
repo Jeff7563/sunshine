@@ -13,9 +13,6 @@ export const InstallmentTableModal: React.FC<InstallmentTableModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  // Data array
-  const mockInstallments: any[] = [];
-
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       {/* Backdrop */}
@@ -53,7 +50,7 @@ export const InstallmentTableModal: React.FC<InstallmentTableModalProps> = ({
               { header: 'เลขที่ใบกำกับ', key: 'invoiceNo', sortable: true },
               { header: 'วันที่ใบกำกับ', key: 'invoiceDate', sortable: true },
             ]}
-            data={mockInstallments}
+            data={[]}
           />
         </div>
 

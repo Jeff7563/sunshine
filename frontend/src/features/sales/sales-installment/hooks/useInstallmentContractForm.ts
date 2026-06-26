@@ -224,7 +224,7 @@ export function useInstallmentContractForm(
       { label: 'สาขา', value: String(formData.branch_id) || '-' },
       { label: 'เลขที่สัญญา', value: formData.contract_no || '-' },
       { label: 'วันที่ทำสัญญา', value: formData.contract_date || '-' },
-      { label: 'ชื่อ-นามสกุลลูกค้า', value: `${formData.first_name} ${formData.last_name}` || '-' },
+      { label: 'ชื่อ-นามสกุลลูกค้า', value: (formData.first_name || formData.last_name) ? `${formData.first_name} ${formData.last_name}` : '-' },
       { label: 'พนักงานขาย', value: formData.salesperson_code || '-' },
     ];
 

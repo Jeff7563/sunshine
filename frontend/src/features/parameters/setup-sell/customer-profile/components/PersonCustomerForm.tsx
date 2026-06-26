@@ -352,15 +352,6 @@ const PersonCustomerForm = ({
           />
         </div>
 
-        {/* ภาพบัตร */}
-        <div className="md:col-span-2 lg:col-span-3">
-          <SmartImageUploader
-            label="ภาพบัตร (ID Card Picture)"
-            value={form.id_card_picture}
-            onChange={(dataUrl) => onFieldChange("id_card_picture", dataUrl)}
-          />
-        </div>
-
         {/* Next button */}
         <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">
           {onNext && (

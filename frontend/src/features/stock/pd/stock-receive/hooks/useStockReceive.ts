@@ -170,13 +170,14 @@ export const useStockReceive = () => {
       Alert.success('เธขเธเน€เธฅเธดเธเน€เธญเธเธชเธฒเธฃเน€เธฃเธตเธขเธเธฃเนเธญเธข');
     } catch (err) {
       Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธขเธเน€เธฅเธดเธเนเธ”เน');
+
     } finally {
       setLoading(false);
     }
   }, [account, fetchItems, pagination.currentPage, pagination.pageSize, userName, deleteVehicle]);
 
   /**
-   * ๐งพ เธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅเนเธเธเธณเธเธฑเธเธ เธฒเธฉเธตเธฃเธ–
+   * อัปเดตข้อมูลใบกำกับภาษีรถ
    */
   const updateInvoices = useCallback(async (receiveId: string, vehiclesWithInvoices: any[]) => {
     setLoading(true);

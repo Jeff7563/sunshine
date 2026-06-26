@@ -145,7 +145,7 @@ export interface SalesTransaction extends SalesTransactionData {
 // ─── Filter Category for Selection Cards ───────────────────────────────────────────
 export type SalesCategoryFilter = 'all' | 'cash' | 'in_house' | 'finance' | 'wholesale';
 
-// ─── Mock Category Data for Selection Cards ─────────────────────────────────────────
+// ─── Category Data for Selection Cards ──────────────────────────────────────────────
 export interface SalesCategoryData {
   key: SalesCategoryFilter;
   label: string;

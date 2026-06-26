@@ -1,16 +1,14 @@
 import { useState, useMemo } from 'react';
-// Mock data removed - use API instead
 
-const MOCK_REQUESTS: any[] = [];
 import type { ProductSalesRequest } from '../types';
 
 export function useProductRequests() {
   const [requests, setRequests] = useState<ProductSalesRequest[]>(() => {
     try {
       const raw = localStorage.getItem('checker:requests');
-      return raw ? JSON.parse(raw) : MOCK_REQUESTS;
+      return raw ? JSON.parse(raw) : [];
     } catch {
-      return MOCK_REQUESTS;
+      return [];
     }
   });
 
@@ -22,9 +20,9 @@ export function useProductRequests() {
   const refreshRequests = () => {
     try {
       const raw = localStorage.getItem('checker:requests');
-      setRequests(raw ? JSON.parse(raw) : MOCK_REQUESTS);
+      setRequests(raw ? JSON.parse(raw) : []);
     } catch {
-      setRequests(MOCK_REQUESTS);
+      setRequests([]);
     }
   };
 

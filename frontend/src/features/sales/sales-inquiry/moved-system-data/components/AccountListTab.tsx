@@ -19,40 +19,13 @@ export const AccountListTab: React.FC<AccountListTabProps> = ({ isLoading = fals
     { key: 'closeReason', header: 'สาเหตุการปิดบัญชี', align: 'left', width: '250px' }
   ];
 
-  const mockData = [
-    {
-      id: 1,
-      contractNo: 'CON-M-001',
-      branch: '01',
-      customerCode: 'CUS001',
-      saleType: 'เช่าซื้อ',
-      chassisNo: 'VIN1234567890',
-      saleDate: '01/01/2023',
-      movedDate: '15/05/2024',
-      movedBy: 'ADM01',
-      closeReason: 'ปิดบัญชีปกติ'
-    },
-    {
-      id: 2,
-      contractNo: 'CON-M-002',
-      branch: '02',
-      customerCode: 'CUS002',
-      saleType: 'สด',
-      chassisNo: 'VIN0987654321',
-      saleDate: '05/03/2023',
-      movedDate: '20/06/2024',
-      movedBy: 'ADM02',
-      closeReason: 'รถยึดเปลี่ยนสภาพเป็นรถเก่า'
-    }
-  ];
-
   return (
     <div className="flex flex-col gap-2">
       <DashboardMainTable
         title="รายการบัญชี"
         icon={MdListAlt}
         columns={columns}
-        data={isLoading ? [] : mockData}
+        data={[]}
         emptyMessage={isLoading ? "กำลังค้นหาข้อมูล..." : "ไม่พบข้อมูลรายการบัญชี"}
       isWhiteHeader={true}
       />
