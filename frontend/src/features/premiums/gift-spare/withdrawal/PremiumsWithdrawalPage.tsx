@@ -22,53 +22,21 @@ import WithdrawalInquiryModal from './components/WithdrawalInquiryModal';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVatConfig } from '@/regionAPI/vat';
 
-const WITHDRAWAL_RECORDS = [
-    { docNo: '01PK-260400265', date: '2026-04-22', customer: 'นางสาว ดวงดาว ดาวค้างฟ้า', total: 1845, status: 'สำเร็จ' },
-    { docNo: '01PK-260400266', date: '2026-04-23', customer: 'นายสมชาย ใจดี', total: 1250, status: 'รอดำเนินการ' },
-];
+const WITHDRAWAL_RECORDS: Array<{ docNo: string; date: string; customer: string; total: number; status: string }> = [];
 
-const BRANCHES = [
-    { code: '01', name: 'สำนักงานใหญ่' },
-    { code: '02', name: 'สาขาเหนือ' },
-];
+const BRANCHES: Array<{ code: string; name: string }> = [];
 
-// EMPLOYEES จะถูกโหลดจาก API แทน mock data
+const CUSTOMERS: Array<{ code: string; name: string; phone: string }> = [];
 
-const CUSTOMERS = [
-    { code: '01ARS0010716', name: 'นางสาว ดวงดาว ดาวค้างฟ้า', phone: '0812345678' },
-    { code: '01ARS0010717', name: 'นายสมชาย ใจดี', phone: '0899999999' },
-];
+const VEHICLES: Array<{ tankNo: string; model: string }> = [];
 
-const VEHICLES = [
-    { tankNo: 'TNK-0001', model: 'Honda Wave 110i' },
-    { tankNo: 'TNK-0002', model: 'Yamaha Fazzio' },
-];
+const CAMPAIGNS: Array<{ code: string; name: string }> = [];
 
-const CAMPAIGNS = [
-    { code: 'CMP-01', name: 'แคมเปญเปิดตัวรุ่นใหม่' },
-    { code: 'CMP-02', name: 'แคมเปญส่วนลดหน้าร้อน' },
-];
+const CONTRACTS: Array<{ contractNo: string; freebies: Array<{ code: string; name: string; qty: number }> }> = [];
 
-const CONTRACTS = [
-    {
-        contractNo: 'CTR-2604001',
-        freebies: [
-            { code: 'GF-001', name: 'หมวกกันน็อค', qty: 1 },
-            { code: 'GF-002', name: 'เสื้อกันฝน', qty: 1 },
-        ],
-    },
-    {
-        contractNo: 'CTR-2604002',
-        freebies: [{ code: 'GF-003', name: 'กุญแจล็อกดิสก์', qty: 1 }],
-    },
-];
+const SALE_TYPES: Array<{ code: string; name: string }> = [];
 
-const SALE_TYPES = [
-    { code: '01', name: 'ขายสด' },
-    { code: '02', name: 'ขายผ่อน' },
-];
-
-const SHIPPING_LOCATIONS = [{ location: 'คลังสินค้ารัชดา (WH1)' }, { location: 'ส่งที่บ้านลูกค้า' }];
+const SHIPPING_LOCATIONS: Array<{ location: string }> = [];
 
 interface WithdrawalItem {
     code: string;
@@ -85,26 +53,26 @@ interface WithdrawalItem {
 
 const INITIAL_FORM = {
     saleType: 'retail',
-    saleTypeCode: '02',
-    docNo: '01PK-260400265',
-    date: '2026-04-22',
-    branch: '01',
-    salePerson: 'SP137',
+    saleTypeCode: '',
+    docNo: '',
+    date: new Date().toISOString().split('T')[0] ?? '',
+    branch: '',
+    salePerson: '',
     salePersonName: '',
-    customerCode: '01ARS0010716',
-    customerName: 'นางสาว ดวงดาว ดาวค้างฟ้า',
+    customerCode: '',
+    customerName: '',
     campaignCode: '',
     tankNo: '',
     fromHistory: false,
-    discountRule: 'A',
+    discountRule: '',
     shippingLocation: '',
     vatType: 'exclude',
     discountItemBaht: false,
     remark: '',
-    invoiceRef: '01CS-260400243',
+    invoiceRef: '',
     vatRate: 7,
     discountRate: 0,
-    saleLevel: '2',
+    saleLevel: '',
     autoInvoice: false,
     contractNo: '',
 };

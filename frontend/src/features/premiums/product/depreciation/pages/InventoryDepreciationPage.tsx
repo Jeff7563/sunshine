@@ -11,15 +11,9 @@ import {
 import { ScrollToTop, StepFormLayout } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
 
-const DEPRECIATION_RECORDS = [
-    { docNo: 'DP-260400042', date: '2026-04-29', staff: 'SP137', branch: 'RT', itemsCount: 2, totalValue: 5770, status: 'สำเร็จ' },
-    { docNo: 'DP-260400043', date: '2026-04-30', staff: 'SP102', branch: 'HQ', itemsCount: 1, totalValue: 950, status: 'รอดำเนินการ' },
-];
+const DEPRECIATION_RECORDS: Array<{ docNo: string; date: string; staff: string; branch: string; itemsCount: number; totalValue: number; status: string }> = [];
 
-const DEPRECIATION_PRODUCTS = [
-    { code: 'GF-001', name: 'หมวกกันน็อก Premium', category: 'ของแถม', stock: 12, unitPrice: 1500 },
-    { code: 'SP-002', name: 'ชุดเครื่องมืออเนกประสงค์', category: 'อะไหล่', stock: 8, unitPrice: 2200 },
-];
+const DEPRECIATION_PRODUCTS: Array<{ code: string; name: string; category: string; stock: number; unitPrice: number }> = [];
 
 // Import Modular Components
 import DepreciationHistory from '../components/DepreciationHistory';
@@ -42,11 +36,11 @@ const InventoryDepreciationPage = () => {
     }, [selectedItemCode]);
 
     const [form, setForm] = useState({
-        branch: 'RT',
-        employee: 'SP137',
-        depDate: '2026-04-29',
-        docNo: 'DP-260400042',
-        warehouse: '01 (สำนักงานใหญ่)',
+        branch: '',
+        employee: '',
+        depDate: new Date().toISOString().split('T')[0] ?? '',
+        docNo: '',
+        warehouse: '',
         remark: '',
         refDoc: '',
         depType: 'normal'

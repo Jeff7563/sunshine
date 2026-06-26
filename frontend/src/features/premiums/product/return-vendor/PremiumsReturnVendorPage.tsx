@@ -14,7 +14,7 @@ const MOCK_SUPPLIERS: any[] = [];
 import { ReturnVendorSummary } from './components/ReturnVendorSummary';
 import ReturnVendorForm, { type ReturnVendorItem } from './components/ReturnVendorForm';
 import { InquiryModal } from './components/InquiryModal';
-import { INITIAL_FORM, INQUIRY_RECORDS_UI_ONLY, DEMO_ITEMS } from './constants';
+import { INITIAL_FORM, INQUIRY_RECORDS_UI_ONLY, type ReturnVendorInquiryRecord } from './constants';
 
 type LookupState = {
     open: boolean;
@@ -42,7 +42,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
     });
 
     const [form, setForm] = useState({ ...INITIAL_FORM });
-    const [items, setItems] = useState<ReturnVendorItem[]>(DEMO_ITEMS);
+    const [items, setItems] = useState<ReturnVendorItem[]>([]);
 
     const openLookup = (
         title: string,
@@ -75,7 +75,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
         window.scrollTo(0, 0);
     };
 
-    const loadRecord = (record: (typeof INQUIRY_RECORDS_UI_ONLY)[0]) => {
+    const loadRecord = (record: ReturnVendorInquiryRecord) => {
         setEditingId(record.id);
         setForm({
             ...form,
@@ -86,7 +86,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
             supplierName: record.supplierName,
             returnDate: record.date,
         });
-        setItems(DEMO_ITEMS);
+        setItems([]);
         setActiveTab('info');
         setShowInquiryModal(false);
         setView('entry');

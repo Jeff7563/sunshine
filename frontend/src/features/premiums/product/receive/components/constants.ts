@@ -5,9 +5,9 @@ export const PRODUCTS_UI_ONLY: any[] = [];
 export const WAREHOUSES_UI_ONLY: any[] = [];
 
 export const INITIAL_FORM = {
-    branch: 'RT',
+    branch: '',
     poNo: '',
-    employee: 'SP137',
+    employee: '',
     deliveryNote: '',
     invoiceNo: '',
     credit: 0,
@@ -22,11 +22,11 @@ export const INITIAL_FORM = {
     dueDate: '',
     vatRate: 7.00,
     receiveNo: '',
-    paymentType: 'credit', 
-    vatType: 'exclude', 
+    paymentType: 'credit',
+    vatType: 'exclude',
     discountItemBaht: false,
-    warehouseCode: 'RT',
-    warehouseName: 'คลังหน้าร้าน (Main)',
+    warehouseCode: '',
+    warehouseName: '',
     remark: '',
     recordedBy: '',
     recordedAt: ''

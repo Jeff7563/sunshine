@@ -94,10 +94,7 @@ const PremiumsReceivePage = () => {
     const [poSearch, setPOSearch] = useState('');
 
     // Data States
-    const [records, setRecords] = useState<any[]>([
-        { id: 1, docNo: '99IP-260400042', receiveDate: '2026-04-11', supplier: 'บริษัท ไทยฮอนด้า จำกัด', productCode: '61100-K2J-TH0ZB', qty: 20, warehouse: 'RT', status: 'เรียบร้อย', recordedBy: 'SP137 (แอดมิน)', recordedAt: '11/04/2026 09:30' },
-        { id: 2, docNo: '99IP-260400041', receiveDate: '2026-04-10', supplier: 'บริษัท เอ.พี. ฮอนด้า จำกัด', productCode: '64330-K58-TC0ZD', qty: 30, warehouse: 'WH1', status: 'เรียบร้อย', recordedBy: 'SP044 (เจ้าหน้าที่)', recordedAt: '10/04/2026 14:15' },
-    ]);
+    const [records, setRecords] = useState<any[]>([]);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<any[]>([]);
@@ -257,7 +254,7 @@ const PremiumsReceivePage = () => {
                 productCode: items[0]?.productCode || '-',
                 qty: items.reduce((sum, it) => sum + it.qty, 0),
                 warehouse: form.branch,
-                updatedBy: 'SP137 (แอดมิน)',
+                updatedBy: currentUser,
                 updatedAt: new Date().toLocaleString('th-TH')
             } : r));
             void Swal.fire('สำเร็จ', 'แก้ไขรายการเรียบร้อยแล้ว', 'success').then(() => setMyStatus('viewing'));
@@ -271,7 +268,7 @@ const PremiumsReceivePage = () => {
                 qty: items.reduce((sum, it) => sum + it.qty, 0),
                 warehouse: form.branch,
                 status: 'เรียบร้อย',
-                recordedBy: 'SP137 (แอดมิน)',
+                recordedBy: currentUser,
                 recordedAt: new Date().toLocaleString('th-TH')
             };
             setRecords([newRecord, ...records]);
@@ -308,31 +305,17 @@ const PremiumsReceivePage = () => {
             supplierName: record.supplier || record.supplierName,
             branch: record.warehouse
         });
-        setItems([
-            { id: Date.now(), productCode: record.productCode || 'PRD-001', productName: 'สินค้าพรีเมียมตัวอย่าง', qty: record.qty || 10, unitPrice: 150, totalPrice: (record.qty || 10) * 150, warehouse: record.warehouse || 'RT' }
-        ]);
+        setItems([]);
         setView('entry');
         setShowInquiryModal(false);
     };
 
     const downloadSampleExcel = () => {
-        const sampleData = [
-            { 'รหัสสินค้า': 'GIFT-001', 'ชื่อสินค้า': 'หมวกกันน็อค Sunshine V.1', 'จำนวน': 10, 'ราคาต่อหน่วย': 250, 'คลัง': 'RT' },
-            { 'รหัสสินค้า': 'GIFT-002', 'ชื่อสินค้า': 'เสื้อแจ็คเก็ต Sunshine Racing', 'จำนวน': 5, 'ราคาต่อหน่วย': 850, 'คลัง': 'RT' },
-        ];
+        const headers = [{ 'รหัสสินค้า': '', 'ชื่อสินค้า': '', 'จำนวน': '', 'ราคาต่อหน่วย': '', 'คลัง': '' }];
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(sampleData);
+        const ws = XLSX.utils.json_to_sheet(headers);
         XLSX.utils.book_append_sheet(wb, ws, 'Template');
-        XLSX.writeFile(wb, 'sample-receive-items.xlsx');
-    };
-
-    const loadDemoItems = () => {
-        const demoItems = [
-            { id: Date.now() + 1, productCode: 'GIFT-001', productName: 'หมวกกันน็อค Sunshine V.1', qty: 10, unitPrice: 250, totalPrice: 2500, warehouse: 'RT' },
-            { id: Date.now() + 2, productCode: 'GIFT-002', productName: 'เสื้อแจ็คเก็ต Sunshine Racing', qty: 5, unitPrice: 850, totalPrice: 4250, warehouse: 'RT' }
-        ];
-        setItems([...items, ...demoItems]);
-        void Swal.fire({ title: 'โหลดข้อมูลตัวอย่างสำเร็จ', icon: 'success', timer: 2000, showConfirmButton: false });
+        XLSX.writeFile(wb, 'receive-items-template.xlsx');
     };
 
     // --- Render Component ---
@@ -543,7 +526,6 @@ const PremiumsReceivePage = () => {
                                     setEditingItem(null);
                                     setShowProductManagementModal(true);
                                 }}
-                                onLoadDemo={loadDemoItems}
                                 onDownloadSample={downloadSampleExcel}
                                 editingId={editingId}
                                 records={records}
