@@ -40,7 +40,7 @@ export default function PriceEvaluationRequestPage() {
       const items = raw ? JSON.parse(raw) : [];
       const next = [{ id: Date.now(), ...payload }, ...items];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {}
+    } catch (e) { console.error(e); }
     
     Alert.success('บันทึกสำเร็จ', 'บันทึกคำขอประเมินราคาเรียบร้อยแล้ว').then(() => {
         resetForm();

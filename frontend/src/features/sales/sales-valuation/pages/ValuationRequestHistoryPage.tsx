@@ -40,7 +40,7 @@ export default function ValuationRequestHistoryPage() {
     try {
       const raw = localStorage.getItem('sales:quotations');
       if (raw) return JSON.parse(raw);
-    } catch {}
+    } catch (e) { console.error(e); }
     return [];
   });
 

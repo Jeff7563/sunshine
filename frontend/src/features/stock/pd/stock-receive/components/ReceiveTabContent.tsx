@@ -337,7 +337,7 @@ const ReceiveTabContent = ({
                       type="text"
                       value={formData.invoice_no}
                       onChange={(e) => { 
-                        const val = e.target.value.replace(/[\/-]/g, '');
+                        const val = e.target.value.replace(/-/g, '').replace(/\//g, '');
                         setFormData((p) => ({ ...p, invoice_no: val })); 
                         setInvoiceDuplicate(null); 
                       }}
