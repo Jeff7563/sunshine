@@ -77,7 +77,7 @@ export default function SiteVisitSubmitPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const { lat, lng, error: gpsError, loading: gpsLoading, fetchGPS } = useGeolocation();
-  const { photos, handlePhotoChange, removePhoto } = usePhotoUpload();
+  const { photos, addFiles: addBuyerPhotos, removePhoto } = usePhotoUpload();
 
   // ── Guarantor Form States ──
   const [isEditingGuarantor, setIsEditingGuarantor] = useState(false);
@@ -99,6 +99,53 @@ export default function SiteVisitSubmitPage() {
   const [gvPhotos, setGvPhotos] = useState<UploadedPhoto[]>(currentTask.guarantor?.visitPhotos || []);
 
   const guarantorGps = useGeolocation();
+
+  const addGuarantorPhotos = (files: File[]) => {
+    const MAX_SIZE = 20 * 1024 * 1024; // 20 MB
+    const validFiles: File[] = [];
+    const invalidFiles: File[] = [];
+    const nonImageFiles: File[] = [];
+
+    files.forEach((file) => {
+      if (!file.type?.startsWith("image/")) {
+        nonImageFiles.push(file);
+        return;
+      }
+      if (file.size > MAX_SIZE) {
+        invalidFiles.push(file);
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    if (nonImageFiles.length > 0) {
+      const fileNames = nonImageFiles.map((f) => f.name).join(", ");
+      Alert.warning("ไฟล์ไม่รองรับ", `รองรับเฉพาะไฟล์รูปภาพเท่านั้น: ${fileNames}`);
+    }
+
+    if (invalidFiles.length > 0) {
+      const fileNames = invalidFiles.map((f) => f.name).join(", ");
+      Alert.warning(
+        "ขนาดไฟล์เกินขีดจำกัด",
+        `ไฟล์ดังต่อไปนี้มีขนาดเกิน 20MB และจะไม่ถูกอัปโหลด: ${fileNames}`
+      );
+    }
+
+    validFiles.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (ev) =>
+        setGvPhotos((prev) => [
+          ...prev,
+          {
+            id: `${Date.now()}-${Math.random()}`,
+            url: ev.target?.result as string,
+            fileName: file.name,
+            takenAt: new Date().toISOString(),
+          },
+        ]);
+      reader.readAsDataURL(file);
+    });
+  };
 
   useEffect(() => {
     if (submitting) {
@@ -490,8 +537,9 @@ export default function SiteVisitSubmitPage() {
             <div className="lg:col-span-5 space-y-5">
               <PhotoEvidence 
                 photos={photos} 
-                onPhotoChange={handlePhotoChange} 
+                onFilesSelected={addBuyerPhotos}
                 onRemovePhoto={removePhoto} 
+                disabled={submitting}
               />
 
               {/* Remarks */}
@@ -810,24 +858,7 @@ export default function SiteVisitSubmitPage() {
                   {/* Identical Photo Evidence for Guarantor */}
                   <PhotoEvidence 
                     photos={gvPhotos} 
-                    onPhotoChange={(e) => {
-                      const files = Array.from(e.target.files ?? []);
-                      files.forEach((file) => {
-                        const reader = new FileReader();
-                        reader.onload = (ev) => {
-                          setGvPhotos((prev) => [
-                            ...prev,
-                            {
-                              id: `${Date.now()}-${Math.random()}`,
-                              url: ev.target?.result as string,
-                              fileName: file.name,
-                              takenAt: new Date().toISOString(),
-                            },
-                          ]);
-                        };
-                        reader.readAsDataURL(file);
-                      });
-                    }} 
+                    onFilesSelected={addGuarantorPhotos}
                     onRemovePhoto={(id) => setGvPhotos((prev) => prev.filter((p) => p.id !== id))} 
                   />
 
