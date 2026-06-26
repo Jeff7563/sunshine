@@ -1,24 +1,15 @@
-/**
- * ส่วนแสดงผลรายการสรุป (Summary View) สำหรับการปรับปรุงสต๊อก
- * ประกอบด้วย Header, ข้อมูลสถิติ และ ตารางรายการประวัติ
- */
-import React from 'react';
-import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock, TbSearch } from 'react-icons/tb';
-import { 
-    DashboardMainTable, 
-    ScrollToTop, 
-    SearchBar, 
-    SummaryCard,
-    PremiumsPageHeader,
-    FeatureCard
-} from '@/features/premiums/components';
+import React, { useState } from 'react';
+import { TbAdjustments, TbDownload, TbFolder, TbEdit, TbX } from 'react-icons/tb';
+import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
+import FeatureCard from '@/components/data-display/FeatureCard';
 
 interface AdjustmentSummaryProps {
-    onNew: () => void;           // ฟังก์ชันเมื่อกดสร้างใบปรับปรุงใหม่
-    onEdit: (record: any) => void; // ฟังก์ชันเมื่อกดเลือกรายการมาแก้ไข
-    records: any[];              // ข้อมูลรายการทั้งหมด
-    search: string;               // ข้อความที่ค้นหา
-    setSearch: (val: string) => void; // ฟังก์ชันอัปเดตการค้นหา
+    onNew: () => void;
+    onEdit: (record: any) => void;
+    records: any[];
+    search: string;
+    setSearch: (val: string) => void;
+    onDelete?: (id: number, e: React.MouseEvent) => void;
 }
 
 export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
@@ -26,81 +17,99 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
     onEdit,
     records,
     search,
-    setSearch
+    setSearch,
+    onDelete
 }) => {
-    return (
-        <div className="p-8 bg-white min-h-screen font-sans space-y-8">
-            <div className="max-w-[1600px] mx-auto space-y-8">
-                
-                {/* ส่วนหัวหน้าจอ (Header) */}
-                <PremiumsPageHeader 
-                    icon={TbAdjustments} 
-                    title="บันทึกปรับปรุงยอดสินค้า" 
-                    onBack={() => window.history.back()}
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'ปรับปรุงสต๊อกสินค้า', active: true }
-                    ]} 
-                />
+    const [dateFilter, setDateFilter] = useState<any>({
+        mode: 'range',
+        from: '',
+        to: ''
+    });
 
-                {/* ส่วนสร้างใบปรับปรุงใหม่ (FeatureCard) และ สรุปสถิติ */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-                    <div className="md:col-span-1">
-                        <FeatureCard 
-                            variant="accent"
-                            icon={TbPlus}
-                            title="สร้างใบปรับปรุงใหม่"
-                            description="ลงทะเบียนรายการปรับปรุงสต๊อกสินค้าพรีเมียม"
-                            onClick={onNew}
-                        />
-                    </div>
-                    
-                    <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-6">
-                        <SummaryCard label="รายการปรับปรุงปีนี้" value="156" unit="รายการ" icon={TbHistory} color="orange" />
-                        <SummaryCard label="ยอดรวมปรับเพิ่ม" value="฿24,500" unit="บาท" icon={TbTrendingUp} color="emerald" />
-                        <SummaryCard label="ยอดรวมปรับลด" value="฿8,240" unit="บาท" icon={TbTrendingUp} color="red" />
-                        <SummaryCard label="รอการอนุมัติ" value="2" unit="รายการ" icon={TbClock} color="amber" />
-                    </div>
+    return (
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                {/* Header Section Standard V4 */}
+                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <PageHeader
+                        icon={TbAdjustments}
+                        title="บันทึกปรับปรุงยอดสินค้า"
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'ปรับปรุงสต๊อกสินค้า', active: true }
+                        ]}
+                    />
                 </div>
 
-                {/* ตารางแสดงประวัติการปรับปรุงสต๊อก */}
-                <DashboardMainTable 
+                {/* Action Buttons Section */}
+                <div className="max-w-md">
+                    <FeatureCard
+                        icon={TbAdjustments}
+                        title="บันทึกปรับปรุงยอดสินค้า"
+                        description="สร้างรายการปรับปรุงยอดสต๊อกสินค้าพรีเมียม"
+                        variant="accent"
+                        onClick={onNew}
+                    />
+                </div>
+
+                {/* History Table Standard V4 */}
+                <DashboardMainTable
                     title="รายการใบปรับปรุงล่าสุด"
-                    subtitle="Recent Stock Adjustment Records"
-                    icon={TbAdjustments}
-                    data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.reason.toLowerCase().includes(search.toLowerCase()))}
+                    subtitle="RECENT STOCK ADJUSTMENT RECORDS"
+                    icon={TbFolder}
+                    data={records.filter(r => 
+                        r.docNo.toLowerCase().includes(search.toLowerCase()) || 
+                        (r.reason && r.reason.toLowerCase().includes(search.toLowerCase()))
+                    )}
                     searchConfig={{
                         value: search,
                         onChange: (val) => setSearch(val),
                         placeholder: "ค้นหาเลขที่เอกสาร, เหตุผล..."
                     }}
+                    onAsk={() => window.alert('สอบถามข้อมูล')}
+                    dateFilter={{
+                        value: dateFilter,
+                        onChange: (val) => setDateFilter(val),
+                        label: 'กรองวันที่'
+                    }}
+                    headerActions={
+                        <button
+                            type="button"
+                            className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
+                        >
+                            <TbDownload size={18} /> Export
+                        </button>
+                    }
                     columns={[
-                        { 
-                            header: 'เลขที่เอกสาร', 
-                            key: 'docNo', 
-                            className: 'text-primary-600 font-semibold tracking-tight group-hover:underline',
+                        {
+                            header: 'เลขที่ใบปรับปรุง',
+                            key: 'docNo',
+                            className: 'text-primary-600 font-bold group-hover:underline',
                             width: '180px'
                         },
-                        { header: 'วันที่', key: 'date', width: '140px' },
-                        { header: 'พนักงาน', key: 'staff', width: '150px' },
-                        { header: 'เหตุผลการปรับปรุง', key: 'reason' },
-                        { 
-                            header: 'มูลค่ารวม', 
-                            render: (item: any) => item.totalValue.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+                        { header: 'วันที่ปรับปรุง', key: 'date', width: '140px' },
+                        { header: 'พนักงาน', key: 'staff', width: '180px' },
+                        { header: 'สาเหตุการปรับ', key: 'reason' },
+                        {
+                            header: 'ยอดรวม',
+                            render: (item: any) => item.totalValue ? item.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '0.00',
                             align: 'right',
-                            className: 'font-semibold text-slate-900'
+                            className: 'font-bold text-slate-900',
+                            width: '140px'
                         },
-                        { 
-                            header: 'สถานะ', 
+                        {
+                            header: 'สถานะ',
                             render: (item: any) => (
-                                <span className="px-4 py-1.5 bg-primary-50 text-primary-600 rounded-full text-[10px] font-semibold uppercase tracking-widest border border-primary-100 shadow-sm">
-                                    {item.status}
+                                <span className="px-4 py-1 rounded-full text-[10px] font-bold uppercase border bg-primary-50 text-primary-600 border-primary-100">
+                                    {item.status || 'เรียบร้อย'}
                                 </span>
                             ),
-                            align: 'center'
+                            align: 'center',
+                            width: '120px'
                         }
                     ]}
-                    onRowClick={(r: any) => onEdit(r)} // คลิกที่แถวเพื่อเข้าหน้าบันทึก (Entry)
+                    onRowClick={onEdit}
+                    isWhiteHeader={true}
                 />
             </div>
             <ScrollToTop />

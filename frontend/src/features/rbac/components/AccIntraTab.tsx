@@ -270,6 +270,7 @@ const AccIntraTab: React.FC = () => {
                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
                 className="p-1 rounded hover:bg-slate-200 disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
+                aria-label="หน้าก่อนหน้า"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -284,6 +285,7 @@ const AccIntraTab: React.FC = () => {
                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                 disabled={currentPage === totalPages || totalPages === 0}
                 className="p-1 rounded hover:bg-slate-200 disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
+                aria-label="หน้าถัดไป"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

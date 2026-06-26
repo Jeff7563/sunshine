@@ -110,7 +110,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <h3 className="text-sm font-bold text-slate-800">Total Users</h3>
-            <button className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+            <button type="button" className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors" aria-label="ดูรายละเอียดผู้ใช้">
               <User className="w-3 h-3 text-primary-500" />
             </button>
           </div>
@@ -134,7 +134,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <h3 className="text-sm font-bold text-slate-800">Active Now</h3>
-            <button className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+            <button type="button" className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors" aria-label="ดูผู้ใช้ที่ออนไลน์">
               <Activity className="w-3 h-3 text-emerald-500" />
             </button>
           </div>
@@ -155,7 +155,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
         <div className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex justify-between items-start">
             <h3 className="text-sm font-bold text-slate-800">Roles Configured</h3>
-            <button className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+            <button type="button" className="w-6 h-6 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors" aria-label="ดูบทบาท">
               <Shield className="w-3 h-3" />
             </button>
           </div>
@@ -199,10 +199,10 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
               >
                 {chartMode === 'monthly' ? 'This year' : chartMode === 'daily' ? 'Last 12 days' : 'Last 12 hours'} <span className="text-[10px]">🔄</span>
               </button>
-              <button className="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+              <button type="button" className="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors" aria-label="ดูประวัติเวลา">
                 <Clock className="w-3.5 h-3.5" />
               </button>
-              <button className="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+              <button type="button" className="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors" aria-label="ตัวเลือกเพิ่มเติม">
                 <MoreHorizontal className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -324,7 +324,7 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
       <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col mt-2">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-sm font-bold text-slate-800">Recent Roles</h3>
-          <button className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+          <button type="button" className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors" aria-label="ตัวเลือกเพิ่มเติม">
             <MoreHorizontal className="w-4 h-4" />
           </button>
         </div>
@@ -343,8 +343,8 @@ export default function OverviewTab({ users = [], roles = [], activeUsersCount =
               {recentRoles.length > 0 ? recentRoles.map((r: any) => (
                 <tr key={r.role_code} className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
                   <td className="py-3 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-[10px] font-bold">
+                    <div className="flex items-center gap-4">
+                      <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-[10px] font-bold shrink-0">
                         {r.role_name.charAt(0)}
                       </div>
                       <span className="text-xs font-bold text-slate-700">{r.role_name}</span>

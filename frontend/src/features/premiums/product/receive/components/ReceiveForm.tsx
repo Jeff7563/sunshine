@@ -118,8 +118,8 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                     </button>
                                 </div>
                             </FormField>
-                            <FormField label="บริษัท">
-                                <InputField value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
+                            <FormField label="ชื่อ">
+                                <InputField value={form.supplierName} readOnly placeholder="ชื่อจะปรากฏที่นี่..." />
                             </FormField>
                             <FormField label="เลขที่ใบส่งของ" required>
                                 <InputField

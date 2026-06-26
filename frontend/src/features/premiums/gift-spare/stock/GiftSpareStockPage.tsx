@@ -37,7 +37,6 @@ const GiftSpareStockPage = () => {
     const [search, setSearch] = useState('');
     const [showDiscontinued, setShowDiscontinued] = useState(true);
     const [pageSize, setPageSize] = useState<number>(10);
-    const [alertPageSize, setAlertPageSize] = useState<number>(5);
 
     // Form States
     const [cutForm, setCutForm] = useState({ itemCode: '', qty: 1, contractNo: '', port: '' });
@@ -119,8 +118,6 @@ const GiftSpareStockPage = () => {
                 onToggleDiscontinued={setShowDiscontinued}
                 pageSize={pageSize}
                 onPageSizeChange={setPageSize}
-                alertPageSize={alertPageSize}
-                onAlertPageSizeChange={setAlertPageSize}
                 onExport={handleExport}
                 onStatusChange={handleStatusChange}
                 getDaysSince={getDaysSince}

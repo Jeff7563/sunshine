@@ -44,7 +44,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
     return (
         <div className="w-full">
             {entryTab === 'setup' ? (
-                <div className="p-8 animate-in slide-in-from-bottom-4 duration-500 rounded-[2rem]">
+                <div className="animate-in slide-in-from-bottom-4 duration-500">
                     <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10 pb-6 border-b border-gray-100">
                         <div className="flex items-center gap-4">
                             <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
@@ -174,7 +174,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     )}
                 </div>
             ) : entryTab === 'info' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 p-8 rounded-[2rem]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                     <div className="md:col-span-2">
                         <FormRow label="ชื่อแคมเปญ" required>
                             <InputNew
@@ -342,7 +342,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     </div>
                 </div>
             ) : entryTab === 'products' ? (
-                <div className="p-8 animate-in slide-in-from-bottom-4 duration-500 rounded-[2rem]">
+                <div className="animate-in slide-in-from-bottom-4 duration-500">
                     <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10 pb-6 border-b border-gray-100">
                         <div className="flex items-center gap-4">
                             <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />

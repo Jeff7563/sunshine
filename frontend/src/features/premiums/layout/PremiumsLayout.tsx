@@ -11,6 +11,7 @@ import {
   TbPlus,
   TbSettings,
   TbClock,
+  TbTruckDelivery,
 } from 'react-icons/tb';
 
 import SubNavbar, { SubNavbarItem } from '@/components/navigation/SubNavbar';
@@ -32,6 +33,16 @@ const premiumMenuItems: SubNavbarItem[] = [
     path: '/premiums/receive',
     children: [
       {
+        label: 'ขายสินค้าหน้าร้าน',
+        path: '#',
+        children: [
+          { path: '/premiums/withdrawal', label: 'ออกใบเบิกสินค้า' },
+          { path: '/premiums/return-exchange', label: 'ใบรับคืนสินค้าจากหน้าร้าน' },
+          { path: '/premiums/tax-invoice-stock-cut', label: 'ออกใบกำกับภาษี (ตัดสต็อก)' },
+          { path: '/premiums/return', label: 'บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)' },
+        ],
+      },
+      {
         label: 'รับเข้าสินค้าเข้าสต็อก',
         path: '#',
         children: [
@@ -39,16 +50,8 @@ const premiumMenuItems: SubNavbarItem[] = [
           { path: '/premiums/credit-note', label: 'บันทึกรับของคืนจากลูกค้า/ออกใบลดหนี้' },
         ],
       },
-      {
-        label: 'ขายสินค้าหน้าร้าน',
-        path: '#',
-        children: [
-          { path: '/premiums/withdrawal', label: 'บันทึกเบิกอุปกรณ์ + ของแถม' },
-          { path: '/premiums/return-exchange', label: 'ใบรับคืนสินค้าจากหน้าร้าน' },
-          { path: '/premiums/tax-invoice-stock-cut', label: 'ออกใบกำกับภาษี (ตัดสต็อก)' },
-          { path: '/premiums/return', label: 'บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)' },
-        ],
-      },
+      { path: '/premiums/equipment-gift-withdrawal', label: 'บันทึกเบิกของแถม+อุปกรณ์' },
+      { path: '/premiums/withdrawal-return', label: 'รับคืนสินค้าจากการเบิกอุปกรณ์+แถม' },
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน' },
       {
         label: 'ขายสินค้าให้ศูนย์บริการ',
@@ -63,20 +66,41 @@ const premiumMenuItems: SubNavbarItem[] = [
     ],
   },
   {
-    id: 'stock-mgmt-more',
-    label: 'การจัดการสต็อก',
-    icon: TbBox,
+    id: 'transfer-mgmt',
+    label: 'โอนย้าย',
+    icon: TbTruckDelivery,
     path: '/premiums/warehouse-status',
     children: [
       { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้าทั้งหมด' },
+      { path: '/premiums/transfer', label: 'โอนย้ายของแถมระหว่างคลัง' },
+      { path: '/premiums/transfer-branch', label: 'บันทึกการโอนย้ายสินค้าต่างสาขา' },
+      { path: '/premiums/transfer-receive', label: 'บันทึกรับการโอนย้ายสินค้าต่างสาขา' },
+      { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
+      { path: '/premiums?view=track-order', label: 'ติดตามใบสั่งซื้อ' },
+    ],
+  },
+  {
+    id: 'stock-mgmt-more',
+    label: 'การจัดการสต็อก',
+    icon: TbBox,
+    path: '/premiums/product-management',
+    children: [
       { path: '/premiums/product-management', label: 'จัดการข้อมูลสินค้า' },
       { path: '/premiums/backlog', label: 'บันทึกจ่ายค้างของแถม' },
-      { path: '/premiums/transfer', label: 'โอนย้ายของแถมระหว่างคลัง' },
       { path: '/premiums/depreciation', label: 'บันทึกค่าเสื่อมสภาพ' },
-      { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
+    ],
+  },
+  {
+    id: 'product-adjustment',
+    label: 'รายการปรับปรุงสินค้า',
+    icon: TbBox,
+    path: '/premiums/adjustment',
+    children: [
       { path: '/premiums/adjustment', label: 'ปรับปรุงสต๊อก (Adjustment)' },
-      { path: '/premiums/price-update', label: 'บันทึกราคาขายใหม่' },
-      { path: '/premiums?view=track-order', label: 'ติดตามใบสั่งซื้อ' },
+      { path: '/premiums/price-update', label: 'บันทึกการปรับปรุงสินค้า' },
+      { path: '/premiums/new-sell-price', label: 'บันทึกราคาใหม่' },
+      { path: '/premiums/stock-check-export', label: 'Export Data เช็คสต็อก' },
+      { path: '/premiums/stock-count-variance', label: 'บันทึกผลต่างตรวจนับสต็อก' },
     ],
   },
   {
@@ -127,11 +151,36 @@ const PremiumsLayout = () => {
   const viewMode = query.get('view') || '';
 
   // ค้นหาเมนูและเมนูย่อยที่กำลังใช้งานอยู่ เพื่อนำมาแสดงในชื่อ
-  const activeItem = premiumMenuItems.find((item) => item.children?.some((child) => location.pathname === child.path))
-    || premiumMenuItems.find((item) => item.path === location.pathname && item.children)
-    || premiumMenuItems.find((item) => item.path === location.pathname && !item.children);
+  let activeItem: SubNavbarItem | undefined;
+  let activeChild: any | undefined;
 
-  const activeChild = activeItem?.children?.find((child) => location.pathname === child.path);
+  for (const item of premiumMenuItems) {
+    if (item.path === location.pathname) {
+      activeItem = item;
+      break;
+    }
+    if (item.children) {
+      for (const child of item.children) {
+        if (child.path === location.pathname) {
+          activeItem = item;
+          activeChild = child;
+          break;
+        }
+        if (child.children) {
+          for (const subChild of child.children) {
+            if (subChild.path === location.pathname) {
+              activeItem = item;
+              activeChild = subChild;
+              break;
+            }
+          }
+        }
+        if (activeItem) break;
+      }
+    }
+    if (activeItem) break;
+  }
+
   const displayLabel = activeChild?.label || activeItem?.label || 'จัดการของแถม';
 
   return (

@@ -3,8 +3,8 @@
  * ทำหน้าที่รับข้อมูลการขาย เช่น ข้อมูลลูกค้า และรายการสินค้าที่ต้องการขาย
  */
 import React from 'react';
-import { TbReceipt, TbInfoCircle } from 'react-icons/tb';
-import { SectionTitle, BodyText, FormRow as BaseFormRow, InputNew as BaseInputNew } from '@/features/premiums/components';
+import { TbInfoCircle } from 'react-icons/tb';
+import { BodyText, FormRow as BaseFormRow, InputNew as BaseInputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
 
 export const FormRow = BaseFormRow;
@@ -39,24 +39,6 @@ const SalesForm: React.FC<SalesFormProps> = ({
         <div className="space-y-10 animate-in fade-in duration-700">
             {/* Section 1: ข้อมูลหัวการขาย */}
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-10 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
-                    <TbReceipt size={160} />
-                </div>
-
-                <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                        <TbReceipt size={32} />
-                    </div>
-                    <div>
-                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลหัวการขาย</SectionTitle>
-                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
-                            Sales Header Information & Customer Details
-                        </BodyText>
-                        <BodyText className="text-xs font-semibold text-slate-400 mt-2">
-                            ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
-                        </BodyText>
-                    </div>
-                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                     <FormRow label="สาขาที่ขาย" required>
@@ -155,17 +137,6 @@ const SalesForm: React.FC<SalesFormProps> = ({
 
             {/* Section 2: รายละเอียดสินค้า */}
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-10 relative overflow-hidden">
-                <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                    <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-500 shrink-0 shadow-inner">
-                        <TbInfoCircle size={32} />
-                    </div>
-                    <div>
-                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">รายละเอียดสินค้า</SectionTitle>
-                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
-                            Product Selection & Transactional Values
-                        </BodyText>
-                    </div>
-                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                     <FormRow label="รหัสสินค้า" required>

@@ -21,7 +21,7 @@ const ServiceReturnSidebar: React.FC<ServiceReturnSidebarProps> = ({ form, setFo
             <div className="space-y-6">
                 {/* จ่ายเข้าศูนย์ */}
                 <div className="space-y-3">
-                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-3">
                         <TbBuildingWarehouse size={14} /> แหล่งรับคืน
                     </BodyText>
                     <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
@@ -44,21 +44,21 @@ const ServiceReturnSidebar: React.FC<ServiceReturnSidebarProps> = ({ form, setFo
 
                 {/* ประเภทการชำระ & ป้อนจำนวนเงินแบบ */}
                 <div className="space-y-3">
-                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-3">
                         <TbReceipt size={14} /> ประเภทการป้อนเงิน (VAT)
                     </BodyText>
                     <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                         <button
                             type="button"
-                            onClick={() => patch({ vatType: 'include' })}
-                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
+                            onClick={() => patch({ vatType: 'inc' })}
+                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'inc' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                         >
                             รวม VAT
                         </button>
                         <button
                             type="button"
-                            onClick={() => patch({ vatType: 'exclude' })}
-                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
+                            onClick={() => patch({ vatType: 'ex' })}
+                            className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'ex' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                         >
                             แยก VAT
                         </button>
@@ -66,7 +66,7 @@ const ServiceReturnSidebar: React.FC<ServiceReturnSidebarProps> = ({ form, setFo
                 </div>
 
                 <div className="space-y-2 pt-4 border-t border-slate-100">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-2">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-3">
                         <TbInfoCircle size={14} /> หมายเหตุเพิ่มเติม
                     </label>
                     <textarea

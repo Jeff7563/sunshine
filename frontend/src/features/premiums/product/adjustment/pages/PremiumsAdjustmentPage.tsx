@@ -5,10 +5,6 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 
-const ADJUSTMENT_RECORDS: Array<{ docNo: string; date: string; staff: string; reason: string; totalValue: number; status: string }> = [];
-
-const ADJUSTMENT_ITEMS: Array<{ id: number; code: string; name: string; qty: number; unit: string; cost: number; total: number }> = [];
-
 // นำเข้าคอมโพเนนต์ย่อยที่แยกโฟลเดอร์ออกมา
 import { AdjustmentSummary  } from '../components/AdjustmentSummary';
 import { AdjustmentEntry  } from '../components/AdjustmentEntry';
@@ -20,9 +16,8 @@ const PremiumsAdjustmentPage = () => {
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
-
-    // ข้อมูลสินค้าที่แสดงในตาราง (State)
-    const [items] = useState(ADJUSTMENT_ITEMS);
+    const [records] = useState<any[]>([]);
+    const [items] = useState<any[]>([]);
 
     // --- 2. ฟังก์ชันการทำงาน (Logic Handlers) ---
     
@@ -80,7 +75,7 @@ const PremiumsAdjustmentPage = () => {
                 <AdjustmentSummary 
                     onNew={handleNew}
                     onEdit={handleEdit}
-                    records={ADJUSTMENT_RECORDS}
+                    records={records}
                     search={search}
                     setSearch={setSearch}
                 />

@@ -24,6 +24,17 @@ export interface ResourceTree {
   module_name: string;
 }
 
+const TREE_INDENT_CLASS: Record<number, string> = {
+  0: 'pl-0',
+  1: 'pl-3',
+  2: 'pl-6',
+  3: 'pl-9',
+  4: 'pl-12',
+  5: 'pl-[3.75rem]',
+  6: 'pl-[4.5rem]',
+};
+const treeIndentClass = (level: number) => TREE_INDENT_CLASS[Math.min(level, 6)] ?? 'pl-[4.5rem]';
+
 export default function UserPermissionMatrixModal({
   user,
   actions,
@@ -310,7 +321,7 @@ export default function UserPermissionMatrixModal({
               สาขา: {user.branch || user.branch_name || (user.branch_id != null ? `BR ${user.branch_id}` : '-')}
             </p>
           </div>
-          <button onClick={onClose} className="text-zinc-500 transition-colors">
+          <button type="button" onClick={onClose} className="text-zinc-500 transition-colors" aria-label="ปิด">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -397,7 +408,7 @@ export default function UserPermissionMatrixModal({
                         const row = (
                           <tr key={res.resource_id} className="transition-colors">
                             <td className="py-1.5 px-3 font-semibold">
-                              <div className="flex items-center justify-between gap-1.5" style={{ paddingLeft: `${res.level * 12}px` }}>
+                              <div className={`flex items-center justify-between gap-1.5 ${treeIndentClass(res.level)}`}>
                                 <div className="flex items-center gap-2 min-w-0">
                                   <button
                                     type="button"

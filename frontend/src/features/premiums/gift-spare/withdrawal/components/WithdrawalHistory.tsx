@@ -33,11 +33,11 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                 <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PageHeader
                         icon={TbClipboardList}
-                        title="บันทึกเบิกอุปกรณ์ + ของแถม"
+                        title="ออกใบเบิกสินค้า"
                         onBack={() => window.history.back()}
                         breadcrumbs={[
                             { label: 'พรีเมียม / ของแถม' },
-                            { label: 'บันทึกเบิกอุปกรณ์ + ของแถม', active: true }
+                            { label: 'ออกใบเบิกสินค้า', active: true }
                         ]}
                     />
                 </div>
@@ -46,8 +46,8 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                 <div className="max-w-md">
                     <FeatureCard
                         icon={TbClipboardList}
-                        title="เบิกอุปกรณ์ + ของแถมใหม่"
-                        description="บันทึกเบิกอุปกรณ์และของแถมใหม่"
+                        title="ออกใบเบิกสินค้าใหม่"
+                        description="บันทึกออกใบเบิกสินค้าอุปกรณ์และของแถม"
                         variant="accent"
                         onClick={onNew}
                     />

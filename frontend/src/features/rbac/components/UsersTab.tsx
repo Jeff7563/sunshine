@@ -206,7 +206,7 @@ export default function UsersTab({
                       : 'border-transparent bg-white hover:bg-slate-50 hover:border-slate-200'
                     }`}
                   >
-                    <div className="flex-1 flex items-center gap-3 text-left min-w-0">
+                    <div className="flex-1 flex items-center gap-4 text-left min-w-0">
                       <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
                         isSelected 
                         ? 'bg-primary-100 text-primary-700' 
@@ -227,6 +227,7 @@ export default function UsersTab({
                     </div>
                     <div className="shrink-0 flex items-center ml-2">
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (handleToggleUserStatus) {
@@ -236,6 +237,7 @@ export default function UsersTab({
                         className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none ${
                           u.is_active ? 'bg-emerald-500' : 'bg-slate-300'
                         }`}
+                        aria-label={u.is_active ? `ปิดใช้งาน ${u.username}` : `เปิดใช้งาน ${u.username}`}
                       >
                         <span className={`inline-block h-3 w-3 transform rounded-full transition-all bg-white ${
                           u.is_active ? 'translate-x-1.5' : '-translate-x-1.5'
@@ -262,7 +264,7 @@ export default function UsersTab({
               
               {/* Profile Header and Global Save */}
               <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-6">
                   <div className="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center text-lg font-bold">
                     {selectedUser.username.substring(0, 2).toUpperCase()}
                   </div>
@@ -463,7 +465,7 @@ export default function UsersTab({
                 <h3 className="text-sm font-bold text-slate-800">Copy สิทธิ์</h3>
                 <p className="text-[11px] text-slate-400 mt-0.5">ไปให้ {selectedUser.first_name} {selectedUser.last_name}</p>
               </div>
-              <button onClick={() => setShowCopyModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><X className="w-4 h-4" /></button>
+              <button type="button" onClick={() => setShowCopyModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400" aria-label="ปิด"><X className="w-4 h-4" /></button>
             </div>
 
             <div className="p-4 flex flex-col gap-3">
@@ -477,6 +479,7 @@ export default function UsersTab({
                 <select
                   value={selectedTemplateId}
                   onChange={(e) => { setSelectedTemplateId(e.target.value ? Number(e.target.value) : ''); setPreviewPerms([]); }}
+                  aria-label="เลือก Template"
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:outline-none focus:border-primary-400"
                 >
                   <option value="">เลือก Template...</option>

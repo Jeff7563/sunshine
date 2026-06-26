@@ -92,10 +92,10 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans">
-            {/* Header */}
-            <div className="bg-white border-b border-zinc-200">
-                <div className="max-w-[1600px] mx-auto px-6 py-1">
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                {/* Header Section Standard V4 */}
+                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PremiumsPageHeader
                         icon={TbBuildingWarehouse}
                         title="สถานะคลังสินค้าทั้งหมด"
@@ -103,11 +103,10 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                             { label: 'พรีเมียม / ของแถม' },
                             { label: 'สถานะคลังสินค้าทั้งหมด', active: true }
                         ]}
+                        noIconBorder={true}
                     />
                 </div>
-            </div>
 
-            <div className="max-w-[1600px] mx-auto px-6 py-8 space-y-8 animate-in fade-in duration-700">
                 {/* FeatureCard & Summary Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
                     <div className="md:col-span-1">
@@ -149,24 +148,23 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                 </div>
 
                 {/* Dashboard Table */}
-                <div className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm overflow-hidden">
-                    <DashboardMainTable
-                        title="รายการคลังสินค้า"
-                        subtitle={`จำนวนทั้งหมด ${stats.totalWarehouses} แห่ง`}
-                        icon={TbBuildingWarehouse}
-                        columns={tableColumns}
-                        data={filteredWarehouses}
-                        onRowClick={onSelect}
-                        headerActions={
-                            <SearchBar
-                                value={search}
-                                onChange={setSearch}
-                                placeholder="พิมพ์ชื่อคลัง หรือสถานที่..."
-                                width="w-64"
-                            />
-                        }
-                    />
-                </div>
+                <DashboardMainTable
+                    title="รายการคลังสินค้า"
+                    subtitle={`จำนวนทั้งหมด ${stats.totalWarehouses} แห่ง`}
+                    icon={TbBuildingWarehouse}
+                    columns={tableColumns}
+                    data={filteredWarehouses}
+                    onRowClick={onSelect}
+                    isWhiteHeader={true}
+                    headerActions={
+                        <SearchBar
+                            value={search}
+                            onChange={setSearch}
+                            placeholder="พิมพ์ชื่อคลัง หรือสถานที่..."
+                            width="w-64"
+                        />
+                    }
+                />
             </div>
             <ScrollToTop />
         </div>

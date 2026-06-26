@@ -192,8 +192,10 @@ const ActionsTab: React.FC<ActionsTabProps> = () => {
             <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
               <h3 className="font-bold text-slate-800">{editingAction ? 'Edit Action' : 'Create New Action'}</h3>
               <button
+                type="button"
                 onClick={() => setShowModal(false)}
                 className="p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-600 rounded-lg transition-colors"
+                aria-label="ปิด"
               >
                 <X className="w-5 h-5" />
               </button>

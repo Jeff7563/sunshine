@@ -1,28 +1,29 @@
 /**
  * หน้า "รายการสินค้าระหว่างทาง" (In-Transit Items Page)
- * ทำหน้าที่จัดการและติดตามสถานะสินค้าพรีเมียมหรืออะไหล่ที่อยู่ระหว่างการโอนย้าย/จัดส่ง
- * คุณสมบัติหลัก:
- * 1. ตรวจสอบรายการสินค้าที่ส่งออกจากต้นทางแล้วแต่ยังไม่ถึงปลายทาง (In-Transit)
- * 2. ระบบยืนยันการรับสินค้าเข้าสต๊อก (Receive Confirmation) ผ่าน Modal
- * 3. ค้นหาและกรองรายการตามเลขที่ใบโอน หรือข้อมูลตัวถัง/สินค้า
- * 4. แสดงภาพรวมสถิติจำนวนรายการที่ค้างรับ
+ * โครงหน้า list อิง WarehouseTransferPage
  */
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { TbTruckDelivery, TbSearch, TbFileText, TbDownload, TbCalendar } from 'react-icons/tb';
-import { 
-    StickyFormHeader, 
-    ScrollToTop, 
-    SectionTitle, 
-    BodyText, 
-    StepFormLayout, 
+import {
+    TbTruckDelivery,
+    TbFileText,
+    TbDownload,
+    TbCalendar,
+    TbBox,
+    TbCheck,
+    TbArrowsLeftRight,
+    TbX,
+} from 'react-icons/tb';
+import Swal from 'sweetalert2';
+import {
+    ScrollToTop,
     DashboardMainTable,
-    SearchBar,
     FeatureCard,
-    SummaryCard
+    SummaryCard,
+    PremiumsPageHeader,
 } from '@/features/premiums/components';
 
 interface InTransitRow {
+    id?: string | number;
     transfer_code: string;
     transfer_date: string;
     transfer_type: string;
@@ -33,92 +34,60 @@ interface InTransitRow {
 }
 
 const InTransitItemsPage = () => {
-    const navigate = useNavigate();
     const [search, setSearch] = useState('');
+    const [showExportPreview, setShowExportPreview] = useState(false);
+    const [exportType, setExportType] = useState<'excel' | 'pdf'>('excel');
 
-    // ui data
-    const rows: InTransitRow[] = [
-        {
-            transfer_code: 'TR-2604001',
-            transfer_date: '2026-04-20',
-            transfer_type: 'คลัง -> คลัง',
-            from_name: 'คลังหลัก',
-            to_name: 'สาขาย่อย A',
-            approver: 'Admin',
-            qty: 5
-        }
-    ];
+    const handleConfirmExport = () => {
+        setShowExportPreview(false);
+        void Swal.fire('สำเร็จ', `ส่งออกไฟล์ ${exportType.toUpperCase()} เรียบร้อยแล้ว`, 'success');
+    };
 
-    const filteredRows = rows.filter(r => 
-        r.transfer_code.toLowerCase().includes(search.toLowerCase()) ||
-        r.from_name.toLowerCase().includes(search.toLowerCase()) ||
-        r.to_name.toLowerCase().includes(search.toLowerCase())
+    const rows: InTransitRow[] = [];
+
+    const filteredRows = rows.filter(
+        r =>
+            r.transfer_code.toLowerCase().includes(search.toLowerCase()) ||
+            r.from_name.toLowerCase().includes(search.toLowerCase()) ||
+            r.to_name.toLowerCase().includes(search.toLowerCase()),
     );
 
-    const steps = [
-        {
-            id: 'in-transit',
-            title: 'สินค้าระหว่างทาง',
-            subtitle: `${filteredRows.length} รายการ`,
-            isActive: true,
-            onClick: () => undefined,
-        },
-    ];
-
-    const tools = (
-        <>
-            <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
-                <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-lg">
-                        <TbTruckDelivery />
-                    </div>
-                    <div className="min-w-0">
-                        <BodyText className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">Inventory Status</BodyText>
-                        <BodyText className="mt-2 text-sm font-semibold text-slate-900">สินค้าระหว่างทาง</BodyText>
-                        <BodyText className="mt-2 text-xs text-zinc-500 leading-relaxed">ตรวจสอบรายการที่ส่งออกจากต้นทางแล้วแต่ยังไม่ถึงปลายทาง</BodyText>
-                    </div>
-                </div>
-            </div>
-
-            <div className="space-y-3">
-                <FeatureCard
-                    variant="accent"
-                    icon={TbDownload}
-                    title="Export Data"
-                    description="ดาวน์โหลดรายการเป็นไฟล์ Excel"
-                    onClick={() => {}}
-                />
-                <FeatureCard
-                    variant="default"
-                    icon={TbFileText}
-                    title="พิมพ์ใบสรุปรายการ"
-                    description="สร้างไฟล์ PDF สรุปรายการค้างรับ"
-                    onClick={() => {}}
-                />
-            </div>
-        </>
-    );
+    const totalQty = rows.reduce((acc, curr) => acc + curr.qty, 0);
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans">
-            <StepFormLayout
-                header={
-                    <StickyFormHeader
-                        title="รายการสินค้าระหว่างทาง"
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <PremiumsPageHeader
                         icon={TbTruckDelivery}
-                        onBack={() => navigate('/premiums')}
-                        topOffset="top-[64px]"
+                        title="รายการสินค้าระหว่างทาง"
+                        onBack={() => window.history.back()}
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'สินค้าระหว่างทาง', active: true },
+                        ]}
+                        noIconBorder={true}
                     />
-                }
-                steps={steps}
-                tools={tools}
-            >
-                <div className="space-y-8 animate-in fade-in duration-700">
-                    {/* Summary Section */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+                    <div className="md:col-span-1">
+                        <FeatureCard
+                            variant="accent"
+                            icon={TbDownload}
+                            title="Export รายการ"
+                            description="ดาวน์โหลดรายการสินค้าระหว่างทางเป็น Excel"
+                            onClick={() => {
+                                setExportType('excel');
+                                setShowExportPreview(true);
+                            }}
+                        />
+                    </div>
+
+                    <div className="md:col-span-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
                         <SummaryCard
-                            icon={TbFileText}
-                            label="จำนวนใบโอนระหว่างทาง"
+                            icon={TbArrowsLeftRight}
+                            label="ใบโอนระหว่างทาง"
                             value={rows.length}
                             unit="ใบ"
                             color="orange"
@@ -126,92 +95,177 @@ const InTransitItemsPage = () => {
                         />
                         <SummaryCard
                             icon={TbTruckDelivery}
-                            label="จำนวนสินค้าทั้งหมด"
-                            value={rows.reduce((acc, curr) => acc + curr.qty, 0)}
+                            label="สินค้าระหว่างทาง"
+                            value={totalQty}
                             unit="รายการ"
                             color="blue"
-                            isActive={false}
                         />
-                    </div>
-
-                    {/* Main Table */}
-                    <div className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm overflow-hidden">
-                        <DashboardMainTable<InTransitRow>
-                            title="รายการสินค้าระหว่างทาง"
-                            subtitle="IN-TRANSIT INVENTORY LIST"
-                            icon={TbTruckDelivery}
-                            data={filteredRows}
-                            headerActions={
-                                <>
-                                    <SearchBar
-                                        value={search}
-                                        onChange={setSearch}
-                                        placeholder="ค้นหาเลขที่โอน, ต้นทาง, ปลายทาง..."
-                                        width="w-80"
-                                    />
-                                    <button 
-                                        onClick={() => {}} 
-                                        className="h-10 px-6 rounded-xl bg-slate-800 text-white flex items-center justify-center gap-2 font-bold text-xs hover:bg-slate-900 transition-all shadow-sm active:scale-95"
-                                    >
-                                        <TbFileText size={16} /> Export PDF
-                                    </button>
-                                </>
-                            }
-                            columns={[
-                                {
-                                    header: 'เลขที่โอน / ใบส่งของ',
-                                    key: 'transfer_code',
-                                    render: (item) => (
-                                        <div className="flex flex-col">
-                                            <span className="text-primary-600 font-bold tracking-tight group-hover:underline">{item.transfer_code}</span>
-                                            <div className="flex items-center gap-2 text-gray-400 text-xs mt-0.5">
-                                                <TbCalendar size={14} />
-                                                <span>{item.transfer_date}</span>
-                                            </div>
-                                        </div>
-                                    ),
-                                    width: '200px'
-                                },
-                                {
-                                    header: 'ประเภทการโอน',
-                                    key: 'transfer_type',
-                                    render: (item) => (
-                                        <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-gray-200">
-                                            {item.transfer_type}
-                                        </span>
-                                    ),
-                                    width: '150px'
-                                },
-                                {
-                                    header: 'ต้นทาง (From)',
-                                    key: 'from_name',
-                                    render: (item) => <span className="font-bold text-slate-700">{item.from_name}</span>
-                                },
-                                {
-                                    header: 'ปลายทาง (To)',
-                                    key: 'to_name',
-                                    render: (item) => <span className="font-bold text-slate-700">{item.to_name}</span>
-                                },
-                                {
-                                    header: 'ผู้อนุมัติ',
-                                    key: 'approver',
-                                    render: (item) => <span className="text-gray-500 font-medium">{item.approver}</span>,
-                                    width: '120px'
-                                },
-                                {
-                                    header: 'จำนวน',
-                                    key: 'qty',
-                                    render: (item) => (
-                                        <div className="inline-block px-4 py-2 bg-primary-50 rounded-xl text-primary-600 font-black">{item.qty}</div>
-                                    ),
-                                    align: 'center',
-                                    width: '100px'
-                                }
-                            ]}
-                        />
+                        <SummaryCard icon={TbCheck} label="โอนย้ายสำเร็จ" value={0} unit="รายการ" color="emerald" />
+                        <SummaryCard icon={TbBox} label="สินค้ารอรับเข้า" value={0} unit="รายการ" color="purple" />
                     </div>
                 </div>
-            </StepFormLayout>
+
+                <DashboardMainTable<InTransitRow>
+                    title="รายการสินค้าระหว่างทาง"
+                    subtitle="IN-TRANSIT INVENTORY LIST"
+                    icon={TbTruckDelivery}
+                    data={filteredRows}
+                    isWhiteHeader={true}
+                    emptyMessage="ไม่พบรายการสินค้าระหว่างทาง"
+                    searchConfig={{
+                        value: search,
+                        onChange: setSearch,
+                        placeholder: 'ค้นหาเลขที่โอน, ต้นทาง, ปลายทาง...',
+                    }}
+                    headerActions={
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setExportType('pdf');
+                                setShowExportPreview(true);
+                            }}
+                            className="h-10 px-4 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-bold flex items-center gap-2 transition-all shadow-sm"
+                        >
+                            <TbFileText size={16} />
+                            <span>Export PDF</span>
+                        </button>
+                    }
+                    columns={[
+                        {
+                            header: 'เลขที่โอน / ใบส่งของ',
+                            key: 'transfer_code',
+                            render: item => (
+                                <div className="flex flex-col">
+                                    <span className="text-primary-600 font-bold tracking-tight">
+                                        {item.transfer_code}
+                                    </span>
+                                    <div className="flex items-center gap-2 text-gray-400 text-xs mt-0.5">
+                                        <TbCalendar size={14} />
+                                        <span>{item.transfer_date}</span>
+                                    </div>
+                                </div>
+                            ),
+                            width: '200px',
+                        },
+                        {
+                            header: 'ประเภทการโอน',
+                            key: 'transfer_type',
+                            render: item => (
+                                <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-bold uppercase tracking-wider border border-slate-200">
+                                    {item.transfer_type}
+                                </span>
+                            ),
+                            width: '150px',
+                        },
+                        {
+                            header: 'ต้นทาง (From)',
+                            key: 'from_name',
+                            render: item => (
+                                <span className="font-bold text-slate-700">{item.from_name}</span>
+                            ),
+                        },
+                        {
+                            header: 'ปลายทาง (To)',
+                            key: 'to_name',
+                            render: item => (
+                                <span className="font-bold text-slate-700">{item.to_name}</span>
+                            ),
+                        },
+                        {
+                            header: 'ผู้อนุมัติ',
+                            key: 'approver',
+                            render: item => (
+                                <span className="text-gray-500 font-medium">{item.approver}</span>
+                            ),
+                            width: '120px',
+                        },
+                        {
+                            header: 'จำนวน',
+                            key: 'qty',
+                            render: item => (
+                                <div className="inline-block px-4 py-2 bg-primary-50 rounded-xl text-primary-600 font-black">
+                                    {item.qty}
+                                </div>
+                            ),
+                            align: 'center',
+                            width: '100px',
+                        },
+                    ]}
+                />
+            </div>
+            
+            {showExportPreview && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={() => setShowExportPreview(false)} />
+                    <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
+                                    <TbDownload size={20} />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-gray-800">พรีวิวข้อมูลก่อนส่งออก ({exportType.toUpperCase()})</h3>
+                                    <p className="text-xs text-gray-500">ตรวจสอบความถูกต้องของรายการสินค้าระหว่างทางทั้งหมด {filteredRows.length} รายการ</p>
+                                </div>
+                            </div>
+                            <button onClick={() => setShowExportPreview(false)} className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-50">
+                                <TbX size={24} />
+                            </button>
+                        </div>
+                        
+                        <div className="flex-1 overflow-auto p-6">
+                            {filteredRows.length > 0 ? (
+                                <table className="w-full text-sm text-left">
+                                    <thead className="text-xs text-gray-500 uppercase bg-gray-50/50 sticky top-0">
+                                        <tr>
+                                            <th className="px-4 py-3 font-bold rounded-l-lg">เลขที่โอน</th>
+                                            <th className="px-4 py-3 font-bold">ประเภท</th>
+                                            <th className="px-4 py-3 font-bold">ต้นทาง</th>
+                                            <th className="px-4 py-3 font-bold">ปลายทาง</th>
+                                            <th className="px-4 py-3 font-bold text-center rounded-r-lg">จำนวน</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredRows.map((row, idx) => (
+                                            <tr key={idx} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                                                <td className="px-4 py-3 font-medium text-gray-900">{row.transfer_code}</td>
+                                                <td className="px-4 py-3 text-gray-600">{row.transfer_type}</td>
+                                                <td className="px-4 py-3 text-gray-600">{row.from_name}</td>
+                                                <td className="px-4 py-3 text-gray-600">{row.to_name}</td>
+                                                <td className="px-4 py-3 text-center font-bold text-primary-600">{row.qty}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            ) : (
+                                <div className="text-center py-10 text-gray-500">
+                                    ไม่มีรายการที่จะส่งออก
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="p-6 border-t border-gray-100 flex justify-end gap-3 bg-gray-50/50 rounded-b-2xl">
+                            <button
+                                type="button"
+                                onClick={() => setShowExportPreview(false)}
+                                className="px-5 py-2.5 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+                            >
+                                ยกเลิก
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleConfirmExport}
+                                disabled={filteredRows.length === 0}
+                                className="px-5 py-2.5 rounded-xl font-bold text-white bg-primary-600 hover:bg-primary-700 transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <TbCheck size={18} />
+                                ยืนยันการส่งออก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            
             <ScrollToTop />
         </div>
     );
