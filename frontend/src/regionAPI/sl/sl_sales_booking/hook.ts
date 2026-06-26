@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem, CustomerDetailInfo } from './types';
 import { Alert } from '@/utils/sweetalert';
-import { useCurrentBranch } from '@/regionAPI/auth/hook';
+import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/hook';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -155,6 +155,8 @@ export const useSalesBookingForm = (
   setActiveTab: (tab: 'booker_details' | 'accessories' | 'vehicle_details') => void,
 ) => {
   const { branch_id, branch_code, branch_name } = useCurrentBranch();
+  const currentUser = useCurrentUser();
+  const currentUserCode = currentUser?.acc_user ?? '';
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>(emptyForm());
@@ -198,7 +200,7 @@ export const useSalesBookingForm = (
       console.log('[handleNew] branch_id:', branch_id, 'branch_code:', branch_code, 'branch_name:', branch_name);
       const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
       resetForm();
-      setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '' }));
+      setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '', booker_code: currentUserCode, salesperson_code: currentUserCode }));
       setActiveTab('booker_details');
       setIsTransactionActive(true);
     };

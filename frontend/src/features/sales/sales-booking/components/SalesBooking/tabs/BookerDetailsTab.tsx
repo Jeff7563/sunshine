@@ -95,7 +95,7 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-100">
           <LookupField
             label="รหัสผู้รับจอง"
-            value={formData.receiver_code || ''}
+            value={formData.booker_code || ''}
             onClick={() => setModal('receiver', true)}
             placeholder="ผู้รับจอง"
           />
@@ -115,22 +115,7 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
       </FormSection>
 
       <FormSection title="ข้อมูลการเงิน และ สถานะ" cols={1}>
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="w-full md:w-64">
-            <SelectField
-              label="สถานะอนุมัติ"
-              value={formData.approval_status || 'WAITING'}
-              onChange={(e) => set('approval_status', e.target.value)}
-              options={[
-                { value: 'HAS_STOCK', label: 'มีสินค้า' },
-                { value: 'WAITING', label: 'รอสั่งสินค้า' },
-                { value: 'REJECTED', label: 'ไม่อนุมัติ' },
-              ]}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10 mt-8 pt-6 border-t border-slate-100">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-10 pt-6 border-t border-slate-100">
           {/* Tax Invoice */}
           <div>
             <div className="flex items-center gap-2 mb-4">
