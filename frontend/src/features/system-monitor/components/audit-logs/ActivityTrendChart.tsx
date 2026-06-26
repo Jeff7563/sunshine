@@ -82,7 +82,7 @@ export const ActivityTrendChart = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
         <div className="flex items-center gap-2">
           <Typography variant="caption" weight="semibold" color="text-zinc-500" className="uppercase tracking-wider">ปริมาณกิจกรรม (Activity Volume)</Typography>
-          <span className="text-[10px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full font-semibold border border-blue-200">สูงสุด: {chartData.peak}</span>
+          <span className="text-[10px] text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full font-semibold border border-primary-200">สูงสุด: {chartData.peak}</span>
         </div>
         
         <div className="flex items-center gap-3">
@@ -135,7 +135,7 @@ export const ActivityTrendChart = ({
                 <div className="h-16 w-full flex items-end justify-center relative group cursor-pointer">
                   <div 
                     onClick={() => visibleLabels[i] && onBarClick?.(visibleLabels[i]!)}
-                    className={`w-full hover:bg-blue-400 transition-all duration-500 rounded-t-sm ${activeBarLabel === visibleLabels[i] ? 'bg-blue-600' : timeframe === 'realtime' && actualIndex === 6 ? 'bg-emerald-400' : 'bg-blue-100'}`} 
+                    className={`w-full hover:bg-primary-400 transition-all duration-500 rounded-t-sm ${activeBarLabel === visibleLabels[i] ? 'bg-primary-600' : timeframe === 'realtime' && actualIndex === 6 ? 'bg-emerald-400' : 'bg-primary-100'}`} 
                     style={{ height: `${h}%` }}
                   >
                     <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-zinc-800 text-white text-[10px] px-2 py-1 rounded pointer-events-none whitespace-nowrap z-10 transition-opacity shadow-md">

@@ -27,9 +27,9 @@ const FIELD_LABELS: Record<string, string> = {
 // ⚠️ [NOTE P0] ใช้ Record<string, unknown> ไม่ได้เพราะต้องรองรับ object หลายรูปแบบจากทุก module
 // ไว้เป็น `any` ชั่วคราว (eslint-disable-next-line สำหรับจัดการ warning)
 export const trackChanges = (
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   original: Record<string, any>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   updated: Record<string, any>,
   fieldsToTrack: string[]
 ): AuditFieldChange[] => {

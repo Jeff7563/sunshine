@@ -110,7 +110,7 @@ export function LiveAlertsSidebar({ logs, isLive, onLogClick }: { logs: any[], i
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-start">
-                          <p className="text-sm font-medium text-zinc-900 truncate pr-2 group-hover:text-blue-600 transition-colors">
+                          <p className="text-sm font-medium text-zinc-900 truncate pr-2 group-hover:text-primary-600 transition-colors">
                             {log.action} {log.module}
                           </p>
                           <span className="flex-shrink-0 text-[10px] text-zinc-400 flex items-center gap-1">

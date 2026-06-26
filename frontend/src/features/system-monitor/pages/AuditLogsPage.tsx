@@ -129,7 +129,7 @@ export default function AuditLogsPage() {
     }
   };
 
-  const applyPreset = (preset: string, isMain?: boolean) => {
+  const applyPreset = (preset: string) => {
     const today = new Date(2026, 5, 25);
     let start = new Date(today);
     let end = new Date(today);
@@ -198,8 +198,8 @@ export default function AuditLogsPage() {
               isStart = isSelected; isEnd = isSelected;
             }
             let bgClass = "text-zinc-700 hover:bg-zinc-100 cursor-pointer rounded";
-            if (isStart || isEnd) bgClass = "bg-blue-600 text-white font-medium rounded shadow-sm";
-            else if (isSelected) bgClass = "bg-blue-50 text-blue-700";
+            if (isStart || isEnd) bgClass = "bg-primary-600 text-white font-medium rounded shadow-sm";
+            else if (isSelected) bgClass = "bg-primary-50 text-primary-700";
             return (
               <div key={`day-${day}`} className={`py-1 ${bgClass}`} onClick={() => clickHandler(renderYear, renderMonth, day)}>
                 {day}
@@ -314,7 +314,7 @@ export default function AuditLogsPage() {
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-white p-6 rounded-lg border border-zinc-200 shadow-sm">
             <div className="space-y-1">
-              <Typography variant="caption" weight="semibold" color="text-blue-600" className="uppercase tracking-wider">
+              <Typography variant="caption" weight="semibold" color="text-primary-600" className="uppercase tracking-wider">
                 ความปลอดภัยและการตรวจสอบระบบ
               </Typography>
               <Typography variant="h1" weight="semibold">แดชบอร์ดตรวจสอบประวัติ (Audit Logs)</Typography>
@@ -337,7 +337,7 @@ export default function AuditLogsPage() {
               
               <button 
                 onClick={() => setIsExportModalOpen(true)}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors shadow-sm"
+                className="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-md transition-colors shadow-sm"
               >
                 <Download className="w-4 h-4 mr-2" />
                 ส่งออก CSV
@@ -346,7 +346,7 @@ export default function AuditLogsPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="เหตุการณ์ทั้งหมด" value={isLoading ? '-' : stats.All} icon={BarChart3} colorClass={{ bg: 'bg-blue-100', text: 'text-blue-600', trendClass: 'bg-blue-50 text-blue-600 border-blue-200' }} trend={isLive ? 'อัปเดตอัตโนมัติ...' : 'ทั้งหมด'} />
+            <StatCard title="เหตุการณ์ทั้งหมด" value={isLoading ? '-' : stats.All} icon={BarChart3} colorClass={{ bg: 'bg-primary-100', text: 'text-primary-600', trendClass: 'bg-primary-50 text-primary-600 border-primary-200' }} trend={isLive ? 'อัปเดตอัตโนมัติ...' : 'ทั้งหมด'} />
             <StatCard title="การแจ้งเตือน (ล้มเหลว)" value={isLoading ? '-' : stats['ล้มเหลว']} icon={ShieldAlert} colorClass={{ bg: 'bg-rose-100', text: 'text-rose-600', trendClass: 'bg-rose-50 text-rose-600 border-rose-200' }} trend="ต้องตรวจสอบ" />
             <StatCard title="การลบข้อมูล" value={isLoading ? '-' : stats['ลบข้อมูล']} icon={Trash2} colorClass={{ bg: 'bg-zinc-100', text: 'text-zinc-700' }} />
             <StatCard title="สำเร็จ" value={isLoading ? '-' : stats['สำเร็จ']} icon={CheckCircle2} colorClass={{ bg: 'bg-emerald-100', text: 'text-emerald-600' }} />
@@ -369,10 +369,10 @@ export default function AuditLogsPage() {
                 return (
                   <button 
                     key={tab} onClick={() => setActiveTab(tab)}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap rounded-t-md ${isActive ? 'border-blue-600 text-blue-600 bg-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'}`}
+                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap rounded-t-md ${isActive ? 'border-primary-600 text-primary-600 bg-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'}`}
                   >
                     {displayNames[tab]}
-                    <span className={`inline-flex items-center justify-center px-1.5 py-0.5 text-xs rounded-full ${isActive ? 'bg-blue-100 text-blue-700' : 'bg-zinc-200 text-zinc-600'}`}>
+                    <span className={`inline-flex items-center justify-center px-1.5 py-0.5 text-xs rounded-full ${isActive ? 'bg-primary-100 text-primary-700' : 'bg-zinc-200 text-zinc-600'}`}>
                       {stats[tab as keyof typeof stats]}
                     </span>
                   </button>
@@ -386,14 +386,14 @@ export default function AuditLogsPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input 
                     type="text" placeholder="ค้นหา รหัสอ้างอิง, ผู้ใช้, หรือ โมดูล..." 
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-md pl-9 pr-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-sm"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-md pl-9 pr-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all shadow-sm"
                     value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
                 
                 <div className="relative hidden sm:block">
                   <select 
-                    className="appearance-none bg-zinc-50 border border-zinc-300 text-zinc-900 text-sm rounded-md pl-9 pr-8 py-2 focus:outline-none focus:border-blue-500 cursor-pointer shadow-sm"
+                    className="appearance-none bg-zinc-50 border border-zinc-300 text-zinc-900 text-sm rounded-md pl-9 pr-8 py-2 focus:outline-none focus:border-primary-500 cursor-pointer shadow-sm"
                     value={filterModule}
                     onChange={(e) => setFilterModule(e.target.value)}
                   >
@@ -407,13 +407,13 @@ export default function AuditLogsPage() {
 
               <div className="flex w-full sm:w-auto items-center gap-2 relative">
                 {activeBarLabel && (
-                  <span className="hidden sm:inline-flex items-center text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md border border-blue-200 shadow-sm animate-in fade-in zoom-in-95">
+                  <span className="hidden sm:inline-flex items-center text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-md border border-primary-200 shadow-sm animate-in fade-in zoom-in-95">
                     กรองตาม: {activeBarLabel}
-                    <button onClick={() => setActiveBarLabel(null)} className="ml-1 text-blue-400 hover:text-blue-600 hover:bg-blue-100 rounded-full p-0.5 transition-colors"><X className="w-3 h-3" /></button>
+                    <button onClick={() => setActiveBarLabel(null)} className="ml-1 text-primary-400 hover:text-primary-600 hover:bg-primary-100 rounded-full p-0.5 transition-colors"><X className="w-3 h-3" /></button>
                   </span>
                 )}
                 <div 
-                  className="w-full sm:w-64 bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-blue-400 shadow-sm transition-colors"
+                  className="w-full sm:w-64 bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm transition-colors"
                   onClick={() => setShowMainDatePicker(!showMainDatePicker)}
                 >
                   <div className="flex items-center gap-2">
@@ -427,14 +427,14 @@ export default function AuditLogsPage() {
                   <div className="absolute top-full right-0 mt-2 bg-white border border-zinc-200 rounded-lg shadow-xl w-[320px] sm:w-[600px] z-50 flex overflow-hidden animate-in fade-in slide-in-from-top-2">
                     <div className="w-40 border-r border-zinc-200 p-2 hidden sm:flex flex-col gap-1 bg-zinc-50">
                       {['วันนี้', 'เมื่อวาน', '7 วันล่าสุด', '30 วันล่าสุด', '90 วันล่าสุด', 'เดือนนี้', 'ไตรมาสนี้'].map((preset) => (
-                        <label key={preset} className="flex items-center gap-2 p-2 hover:bg-zinc-200 rounded cursor-pointer text-sm" onClick={() => applyPreset(preset, true)}>
+                        <label key={preset} className="flex items-center gap-2 p-2 hover:bg-zinc-200 rounded cursor-pointer text-sm" onClick={() => applyPreset(preset)}>
                           <input type="radio" name="mainDatePreset" className="accent-blue-600" />
                           <span className="text-zinc-700">{preset}</span>
                         </label>
                       ))}
-                      <label className="flex items-center gap-2 p-2 bg-blue-50 rounded cursor-pointer text-sm border border-blue-200">
+                      <label className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer text-sm border border-primary-200">
                         <input type="radio" name="mainDatePreset" defaultChecked className="accent-blue-600" />
-                        <span className="text-blue-700 font-medium">กำหนดเอง</span>
+                        <span className="text-primary-700 font-medium">กำหนดเอง</span>
                       </label>
                     </div>
                     
@@ -455,7 +455,7 @@ export default function AuditLogsPage() {
                               setMainEndDate(mainTempEndDate || mainTempStartDate);
                               setShowMainDatePicker(false);
                             }} 
-                            className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 font-medium shadow-sm"
+                            className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 font-medium shadow-sm"
                           >
                             อัปเดต
                           </button>
@@ -470,7 +470,7 @@ export default function AuditLogsPage() {
             <div className="flex-1">
               {isLoading ? (
                 <div className="p-12 text-center text-zinc-500">
-                  <Loader2 className="w-8 h-8 mx-auto mb-4 animate-spin text-blue-500" />
+                  <Loader2 className="w-8 h-8 mx-auto mb-4 animate-spin text-primary-500" />
                   <Typography variant="body" weight="medium">กำลังโหลดข้อมูล...</Typography>
                 </div>
               ) : paginatedLogs.length === 0 ? (
@@ -483,7 +483,7 @@ export default function AuditLogsPage() {
                   {paginatedLogs.map((log) => (
                     <div 
                       key={log.id} 
-                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-zinc-50 transition-colors group cursor-pointer ${log.id.startsWith('new') ? 'animate-in fade-in slide-in-from-top-2 duration-500 bg-blue-50' : ''}`}
+                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-zinc-50 transition-colors group cursor-pointer ${log.id.startsWith('new') ? 'animate-in fade-in slide-in-from-top-2 duration-500 bg-primary-50' : ''}`}
                       onClick={() => setSelectedLog(log)}
                     >
                       <div className="flex items-start gap-4">
@@ -492,19 +492,19 @@ export default function AuditLogsPage() {
                         ) : log.status === 'สำเร็จ' ? (
                           <div className="mt-1 flex-shrink-0 text-emerald-600 bg-emerald-100 p-1.5 rounded-md border border-emerald-200"><Check className="w-4 h-4" /></div>
                         ) : (
-                          <div className="mt-1 flex-shrink-0 text-blue-600 bg-blue-100 p-1.5 rounded-md border border-blue-200"><Activity className="w-4 h-4" /></div>
+                          <div className="mt-1 flex-shrink-0 text-primary-600 bg-primary-100 p-1.5 rounded-md border border-primary-200"><Activity className="w-4 h-4" /></div>
                         )}
                         
                         <div className="flex flex-col">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <span className="font-semibold text-zinc-900 text-sm group-hover:text-blue-600 transition-colors">ทำการ {log.action} ในระบบ {log.module}</span>
+                            <span className="font-semibold text-zinc-900 text-sm group-hover:text-primary-600 transition-colors">ทำการ {log.action} ในระบบ {log.module}</span>
                             <StatusBadge status={log.status} />
                           </div>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-                            <span className="font-mono text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">{log.id}</span>
+                            <span className="font-mono text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200">{log.id}</span>
                             <span>·</span>
                             <span className="flex items-center gap-1">
-                              <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 inline-block"></span>
+                              <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-primary-500 to-indigo-500 inline-block"></span>
                               <strong className="text-zinc-700 font-medium">{log.user}</strong>
                             </span>
                             <span>·</span>

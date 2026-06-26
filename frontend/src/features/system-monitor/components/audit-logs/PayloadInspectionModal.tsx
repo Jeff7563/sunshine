@@ -66,7 +66,7 @@ export const PayloadInspectionModal = ({ log, onClose }: any) => {
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <Typography variant="h2" weight="semibold">ตรวจสอบข้อมูล (Payload inspection)</Typography>
-              <span className="font-mono text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded text-xs border border-blue-200">{log.id}</span>
+              <span className="font-mono text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded text-xs border border-primary-200">{log.id}</span>
             </div>
             <Typography variant="caption" color="text-zinc-500" className="mt-1">
               ดำเนินการโดย <strong className="text-zinc-900">{log.user}</strong> เมื่อ {new Date(log.timestamp).toLocaleString('th-TH')}
@@ -109,7 +109,7 @@ export const PayloadInspectionModal = ({ log, onClose }: any) => {
                   <input 
                     type="text" 
                     placeholder="ค้นหา (เช่น *.json)" 
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-md pl-8 pr-3 py-1.5 text-xs text-zinc-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                    className="w-full bg-zinc-50 border border-zinc-200 rounded-md pl-8 pr-3 py-1.5 text-xs text-zinc-900 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -130,14 +130,14 @@ export const PayloadInspectionModal = ({ log, onClose }: any) => {
                           onClick={() => handleScrollTo(file.id)}
                           className="flex items-center justify-between px-2 py-1.5 hover:bg-zinc-100 cursor-pointer rounded group"
                         >
-                          <div className={`flex items-center gap-1.5 overflow-hidden ${activeFileId === file.id ? 'font-semibold text-blue-700' : ''}`}>
-                            <FileText className={`w-3.5 h-3.5 flex-shrink-0 ${activeFileId === file.id ? 'text-blue-600' : 'text-blue-500'}`} />
-                            <Typography variant="caption" className={`truncate transition-colors ${activeFileId === file.id ? 'text-blue-700' : 'group-hover:text-blue-700'}`}>{file.name}</Typography>
+                          <div className={`flex items-center gap-1.5 overflow-hidden ${activeFileId === file.id ? 'font-semibold text-primary-700' : ''}`}>
+                            <FileText className={`w-3.5 h-3.5 flex-shrink-0 ${activeFileId === file.id ? 'text-primary-600' : 'text-primary-500'}`} />
+                            <Typography variant="caption" className={`truncate transition-colors ${activeFileId === file.id ? 'text-primary-700' : 'group-hover:text-primary-700'}`}>{file.name}</Typography>
                           </div>
                           <div className="flex items-center gap-1.5 text-[10px] font-mono flex-shrink-0">
                             {file.stats.added > 0 && <span className="text-emerald-600">+{file.stats.added}</span>}
                             {file.stats.removed > 0 && <span className="text-rose-600">{file.stats.removed > 0 ? `-${file.stats.removed}` : ''}</span>}
-                            <div className="w-1.5 h-1.5 rounded-sm bg-blue-500 ml-1 opacity-80" title="Changes"></div>
+                            <div className="w-1.5 h-1.5 rounded-sm bg-primary-500 ml-1 opacity-80" title="Changes"></div>
                           </div>
                         </div>
                       ))}
@@ -186,11 +186,11 @@ export const PayloadInspectionModal = ({ log, onClose }: any) => {
                   <div className="absolute top-full right-0 mt-2 bg-zinc-800 text-zinc-200 border border-zinc-700 rounded-md shadow-2xl w-64 z-50 overflow-hidden text-sm animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="p-3 border-b border-zinc-700 text-xs font-semibold text-zinc-400 uppercase tracking-wider">Compare changes</div>
                     <div className="p-2 flex flex-col gap-1">
-                      <button onClick={() => setViewMode('side-by-side')} className="flex items-center justify-between w-full px-3 py-1.5 text-left rounded hover:bg-blue-600 hover:text-white transition-colors">
+                      <button onClick={() => setViewMode('side-by-side')} className="flex items-center justify-between w-full px-3 py-1.5 text-left rounded hover:bg-primary-600 hover:text-white transition-colors">
                         Side-by-side
                         {viewMode === 'side-by-side' && <div className="w-1.5 h-1.5 bg-current rounded-full" />}
                       </button>
-                      <button onClick={() => setViewMode('inline')} className={`flex items-center justify-between w-full px-3 py-1.5 text-left rounded transition-colors ${viewMode === 'inline' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/50' : 'hover:bg-zinc-700'}`}>
+                      <button onClick={() => setViewMode('inline')} className={`flex items-center justify-between w-full px-3 py-1.5 text-left rounded transition-colors ${viewMode === 'inline' ? 'bg-primary-600/20 text-primary-400 border border-primary-500/50' : 'hover:bg-zinc-700'}`}>
                         Inline
                         {viewMode === 'inline' && <div className="w-1.5 h-1.5 bg-current rounded-full" />}
                       </button>
@@ -198,12 +198,12 @@ export const PayloadInspectionModal = ({ log, onClose }: any) => {
                     <div className="p-2 border-t border-zinc-700 flex flex-col gap-1">
                       <label className="flex items-center gap-2 px-2 py-1.5 hover:bg-zinc-700 rounded cursor-pointer">
                         <input type="checkbox" className="hidden" checked={showWhitespace} onChange={(e) => setShowWhitespace(e.target.checked)} />
-                        {showWhitespace ? <CheckSquare className="w-4 h-4 text-blue-400" /> : <Square className="w-4 h-4 text-zinc-500" />}
+                        {showWhitespace ? <CheckSquare className="w-4 h-4 text-primary-400" /> : <Square className="w-4 h-4 text-zinc-500" />}
                         Show whitespace changes
                       </label>
                       <label className="flex items-center gap-2 px-2 py-1.5 hover:bg-zinc-700 rounded cursor-pointer">
                         <input type="checkbox" className="hidden" checked={showOneFile} onChange={(e) => setShowOneFile(e.target.checked)} />
-                        {showOneFile ? <CheckSquare className="w-4 h-4 text-blue-400" /> : <Square className="w-4 h-4 text-zinc-500" />}
+                        {showOneFile ? <CheckSquare className="w-4 h-4 text-primary-400" /> : <Square className="w-4 h-4 text-zinc-500" />}
                         Show one file at a time
                       </label>
                     </div>
@@ -330,7 +330,7 @@ export const PayloadInspectionModal = ({ log, onClose }: any) => {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 text-white px-5 py-2.5 rounded-lg shadow-xl z-[200] animate-in fade-in slide-in-from-bottom-5 duration-200 text-sm font-medium flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></div>
+          <div className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse"></div>
           {toastMessage}
         </div>
       )}

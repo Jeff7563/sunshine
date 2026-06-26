@@ -169,8 +169,8 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
               isStart = isSelected; isEnd = isSelected;
             }
             let bgClass = "text-zinc-700 hover:bg-zinc-100 cursor-pointer rounded";
-            if (isStart || isEnd) bgClass = "bg-blue-600 text-white font-medium rounded shadow-sm";
-            else if (isSelected) bgClass = "bg-blue-50 text-blue-700";
+            if (isStart || isEnd) bgClass = "bg-primary-600 text-white font-medium rounded shadow-sm";
+            else if (isSelected) bgClass = "bg-primary-50 text-primary-700";
             return (
               <div key={`day-${day}`} className={`py-1 ${bgClass}`} onClick={() => handleDateClick(renderYear, renderMonth, day)}>
                 {day}
@@ -202,17 +202,17 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
 
             <div className="p-5 space-y-6">
               <div className="flex border-b border-zinc-200">
-                <button onClick={() => setExportTab('system')} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${exportTab === 'system' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-zinc-500 hover:text-zinc-900'}`}>
+                <button onClick={() => setExportTab('system')} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${exportTab === 'system' ? 'border-primary-600 text-primary-600 bg-primary-50' : 'border-transparent text-zinc-500 hover:text-zinc-900'}`}>
                   ประวัติระบบ (System Logs)
                 </button>
-                <button onClick={() => setExportTab('security')} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${exportTab === 'security' ? 'border-blue-600 text-blue-600 bg-blue-50' : 'border-transparent text-zinc-500 hover:text-zinc-900'}`}>
+                <button onClick={() => setExportTab('security')} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${exportTab === 'security' ? 'border-primary-600 text-primary-600 bg-primary-50' : 'border-transparent text-zinc-500 hover:text-zinc-900'}`}>
                   การแจ้งเตือนความปลอดภัย
                 </button>
               </div>
 
               <div className="space-y-2">
                 <Typography variant="caption" weight="semibold" className="uppercase text-zinc-500">โมดูลที่ต้องการ (Target Module)</Typography>
-                <div className="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-blue-400 shadow-sm">
+                <div className="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm">
                   <div className="flex items-center gap-2">
                     <div className="w-5 h-5 bg-zinc-100 rounded flex items-center justify-center"><Activity className="w-3 h-3 text-zinc-600" /></div>
                     <span>ทุกโมดูล (Finance, HR, System, Authentication)</span>
@@ -224,7 +224,7 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2 relative">
                   <Typography variant="caption" weight="semibold" className="uppercase text-zinc-500">ช่วงเวลา (Date range)</Typography>
-                  <div className="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-blue-400 shadow-sm" onClick={() => setShowDatePicker(!showDatePicker)}>
+                  <div className="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm" onClick={() => setShowDatePicker(!showDatePicker)}>
                     <div className="flex items-center gap-2">
                       <CalendarDays className="w-4 h-4 text-zinc-500" />
                       <span>{selectedDateRange}</span>
@@ -241,9 +241,9 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
                             <span className="text-zinc-700">{preset}</span>
                           </label>
                         ))}
-                        <label className="flex items-center gap-2 p-2 bg-blue-50 rounded cursor-pointer text-sm border border-blue-200">
+                        <label className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer text-sm border border-primary-200">
                           <input type="radio" name="datePreset" defaultChecked className="accent-blue-600" />
-                          <span className="text-blue-700 font-medium">กำหนดเอง</span>
+                          <span className="text-primary-700 font-medium">กำหนดเอง</span>
                         </label>
                       </div>
                       <div className="flex-1 p-4 bg-white flex flex-col">
@@ -261,7 +261,7 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
                                 setSelectedDateRange(`${formatShortDate(tempStartDate!)} - ${formatShortDate(tempEndDate || tempStartDate!)}`);
                                 setShowDatePicker(false);
                               }} 
-                              className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 font-medium shadow-sm"
+                              className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 font-medium shadow-sm"
                             >อัปเดต</button>
                           </div>
                         </div>
@@ -272,7 +272,7 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
 
                 <div className="space-y-2">
                   <Typography variant="caption" weight="semibold" className="uppercase text-zinc-500">ประเภทข้อมูล</Typography>
-                  <div className="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-blue-400 shadow-sm">
+                  <div className="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm">
                     <span>ข้อมูลและเหตุการณ์ทั้งหมด</span>
                     <ChevronDown className="w-4 h-4 text-zinc-400" />
                   </div>
@@ -283,14 +283,14 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
                 <div className="space-y-3">
                   <Typography variant="caption" weight="semibold" className="uppercase text-zinc-500">รูปแบบการนำเสนอ</Typography>
                   <label className="flex items-start gap-3 cursor-pointer group" onClick={() => setExportPresentation('lifetime')}>
-                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportPresentation === 'lifetime' ? 'border-blue-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
+                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportPresentation === 'lifetime' ? 'border-primary-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-zinc-900">รวมทั้งหมด (Lifetime)</span>
                       <span className="text-xs text-zinc-500">ข้อมูลรวมทั้งหมดจนถึงปัจจุบัน</span>
                     </div>
                   </label>
                   <label className="flex items-start gap-3 cursor-pointer group" onClick={() => setExportPresentation('daily')}>
-                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportPresentation === 'daily' ? 'border-blue-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
+                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportPresentation === 'daily' ? 'border-primary-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-zinc-900">รายวัน (Daily)</span>
                       <span className="text-xs text-zinc-500">แยกแผ่นสรุปข้อมูลตามวัน</span>
@@ -300,14 +300,14 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
                 <div className="space-y-3">
                   <Typography variant="caption" weight="semibold" className="uppercase text-zinc-500">ความละเอียด</Typography>
                   <label className="flex items-start gap-3 cursor-pointer group" onClick={() => setExportGranularity('detailed')}>
-                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportGranularity === 'detailed' ? 'border-blue-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
+                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportGranularity === 'detailed' ? 'border-primary-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-zinc-900">เจาะลึก (Detailed)</span>
                       <span className="text-xs text-zinc-500">รวม Payload แบบเต็มและประวัติเชิงลึก</span>
                     </div>
                   </label>
                   <label className="flex items-start gap-3 cursor-pointer group" onClick={() => setExportGranularity('summarized')}>
-                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportGranularity === 'summarized' ? 'border-blue-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
+                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportGranularity === 'summarized' ? 'border-primary-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-zinc-900">สรุป (Summarized)</span>
                       <span className="text-xs text-zinc-500">เหมาะสำหรับการทำรายงานทั่วไป</span>
@@ -317,14 +317,14 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
                 <div className="space-y-3">
                   <Typography variant="caption" weight="semibold" className="uppercase text-zinc-500">ตัวกรองพิเศษ</Typography>
                   <label className="flex items-start gap-3 cursor-pointer group" onClick={() => setExportFilter('time')}>
-                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportFilter === 'time' ? 'border-blue-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
+                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportFilter === 'time' ? 'border-primary-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-zinc-900">ตามเวลาเกิดเหตุ</span>
                       <span className="text-xs text-zinc-500">คัดกรองจากวันที่สร้าง Log</span>
                     </div>
                   </label>
                   <label className="flex items-start gap-3 cursor-pointer group" onClick={() => setExportFilter('security')}>
-                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportFilter === 'security' ? 'border-blue-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
+                    <div className={`mt-0.5 w-4 h-4 rounded-full border-4 transition-colors ${exportFilter === 'security' ? 'border-primary-600 bg-white' : 'border-zinc-300 group-hover:border-zinc-500'}`}></div>
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-zinc-900">เฉพาะความเสี่ยง</span>
                       <span className="text-xs text-zinc-500">กรองเอาเฉพาะ Log แจ้งเตือนเท่านั้น</span>
@@ -336,7 +336,7 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
 
             <div className="flex justify-end gap-3 p-4 border-t border-zinc-200 bg-zinc-50 rounded-b-lg">
               <button onClick={handleClose} className="px-4 py-2 text-sm font-medium bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 transition-colors shadow-sm">ยกเลิก</button>
-              <button onClick={handleGenerateExport} className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors shadow-sm">สร้างเอกสาร (Generate)</button>
+              <button onClick={handleGenerateExport} className="px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors shadow-sm">สร้างเอกสาร (Generate)</button>
             </div>
           </div>
         </div>
@@ -359,15 +359,15 @@ export function AuditLogExportModal({ isOpen, onClose, filteredLogs }: Props) {
 
           <div className="bg-zinc-50 p-3 rounded border border-zinc-200 mb-4">
             <div className="flex items-center gap-2 mb-1">
-              <FileCode2 className="w-3.5 h-3.5 text-blue-600" />
+              <FileCode2 className="w-3.5 h-3.5 text-primary-600" />
               <Typography variant="caption" weight="medium" color="text-zinc-700">Audit Logs • {selectedDateRange}</Typography>
             </div>
             <div className="flex items-center justify-between text-zinc-500 text-[11px]">
               <span>สร้างเมื่อ {new Date().toLocaleDateString('th-TH')}</span>
-              <span className="font-mono text-blue-600 font-semibold">{exportProgress}%</span>
+              <span className="font-mono text-primary-600 font-semibold">{exportProgress}%</span>
             </div>
             <div className="mt-2 h-1.5 w-full bg-zinc-200 rounded-full overflow-hidden">
-              <div className="h-full bg-blue-600 transition-all duration-300 ease-out relative" style={{ width: `${exportProgress}%` }}>
+              <div className="h-full bg-primary-600 transition-all duration-300 ease-out relative" style={{ width: `${exportProgress}%` }}>
                 {exportStep === 'processing' && <div className="absolute inset-0 bg-white/20 animate-pulse"></div>}
               </div>
             </div>
