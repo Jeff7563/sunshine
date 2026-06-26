@@ -1,44 +1,69 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbFileText, TbSettings, TbCheck, TbAlertCircle, TbPlus, TbPencil, TbTrash, TbX } from 'react-icons/tb';
+import { TbFileText, TbSettings, TbPlus, TbPencil, TbTrash, TbX } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import PageHeader from '../../../../components/layout/PageHeader';
-import { useNumberSetup } from '../setup-number/hooks/useNumberSetup';
+import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
 import { buildRunningPreview } from '../setup-number/utils/numberFormat';
 import { normalizeDocumentCode } from '../setup-number/utils/validation';
-import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE } from '../setup-number/constants/numberSetup.constants';
+import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '../setup-number/constants/numberSetup.constants';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { DocumentItem } from '../setup-number/types';
+import { useDocSetDocumentPrefixes, DOC_PURPOSES } from '@/regionAPI/doc/doc_set_document_prefixes';
+import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
 
 // ── Modal ────────────────────────────────────────────────────────────────────
 
 interface ModalProps {
-  initial?: DocumentItem | null;
+  initial?: DocSetDocumentPrefixRecord | null;
   groups: string[];
-  onSave: (data: Omit<DocumentItem, 'id'>) => void;
+  onSave: (data: DocSetDocumentPrefixPayload) => Promise<void>;
   onClose: () => void;
 }
 
 const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
-  const [group, setGroup] = useState(initial?.group ?? (groups.length === 0 ? '__new__' : ''));
+  const [group, setGroup] = useState(initial?.group_name ?? (groups.length === 0 ? '__new__' : ''));
   const [customGroup, setCustomGroup] = useState('');
-  const [label, setLabel] = useState(initial?.label ?? '');
-  const [code, setCode] = useState(initial?.code ?? '');
+  const [docName, setDocName] = useState(initial?.doc_name ?? '');
+  const [code, setCode] = useState(initial?.doc_code ?? '');
+  const [purpose, setPurpose] = useState(initial?.purpose ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [run, setRun] = useState(initial?.run ?? true);
+  const [isActive, setIsActive] = useState(initial?.is_active ?? true);
+  const [saving, setSaving] = useState(false);
+  const [confirmData, setConfirmData] = useState<DocSetDocumentPrefixPayload | null>(null);
 
   const isNewGroup = group === '__new__' || groups.length === 0;
   const resolvedGroup = isNewGroup ? customGroup.trim() : group;
 
   const handleSubmit = () => {
     if (!resolvedGroup) { Swal.fire({ icon: 'warning', title: 'กรุณาระบุกลุ่มเอกสาร', confirmButtonText: 'ตกลง' }); return; }
-    if (!label.trim()) { Swal.fire({ icon: 'warning', title: 'กรุณากรอกชื่อเอกสาร', confirmButtonText: 'ตกลง' }); return; }
+    if (!docName.trim()) { Swal.fire({ icon: 'warning', title: 'กรุณากรอกชื่อเอกสาร', confirmButtonText: 'ตกลง' }); return; }
     if (!code.trim()) { Swal.fire({ icon: 'warning', title: 'กรุณากรอกรหัสเอกสาร', confirmButtonText: 'ตกลง' }); return; }
-    onSave({ group: resolvedGroup, label: label.trim(), code: normalizeDocumentCode(code), description: description.trim(), run });
-    onClose();
+    setConfirmData({
+      group_name: resolvedGroup,
+      doc_name: docName.trim(),
+      doc_code: normalizeDocumentCode(code),
+      purpose: purpose || undefined,
+      description: description.trim() || undefined,
+      is_active: isActive,
+    });
   };
 
-  return createPortal(
+  const handleConfirm = async () => {
+    if (!confirmData) return;
+    setSaving(true);
+    try {
+      await onSave(confirmData);
+      onClose();
+    } catch {
+      Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' });
+    } finally {
+      setSaving(false);
+      setConfirmData(null);
+    }
+  };
+
+  return <>
+  {createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
         {/* Header */}
@@ -95,8 +120,8 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
             <label className="mb-1.5 block text-sm font-medium text-gray-700">ชื่อเอกสาร <span className="text-red-500">*</span></label>
             <input
               type="text"
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
+              value={docName}
+              onChange={(e) => setDocName(e.target.value)}
               placeholder="ชื่อเอกสาร"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
             />
@@ -104,7 +129,7 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
 
           {/* รหัส */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">รหัสเอกสาร (A-Z) <span className="text-red-500">*</span></label>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">รหัสเอกสาร (A-Z, 0-9, -) <span className="text-red-500">*</span></label>
             <input
               type="text"
               value={code}
@@ -112,6 +137,21 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
               placeholder="รหัสเอกสาร"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-center font-mono font-semibold text-primary-600 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
             />
+          </div>
+
+          {/* วัตถุประสงค์ */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">ใช้กับ (Purpose)</label>
+            <select
+              value={purpose}
+              onChange={(e) => setPurpose(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
+            >
+              <option value="">-- ไม่ระบุ --</option>
+              {DOC_PURPOSES.map((p) => (
+                <option key={p.value} value={p.value}>{p.label}</option>
+              ))}
+            </select>
           </div>
 
           {/* รายละเอียด */}
@@ -130,12 +170,12 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setRun((p) => !p)}
-              className={`relative h-6 w-11 rounded-full transition-colors ${run ? 'bg-green-500' : 'bg-gray-300'}`}
+              onClick={() => setIsActive((p) => !p)}
+              className={`relative h-6 w-11 rounded-full transition-colors ${isActive ? 'bg-green-500' : 'bg-gray-300'}`}
             >
-              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${run ? 'left-6' : 'left-1'}`} />
+              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${isActive ? 'left-6' : 'left-1'}`} />
             </button>
-            <span className="text-sm text-gray-600">{run ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</span>
+            <span className="text-sm text-gray-600">{isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</span>
           </div>
         </div>
 
@@ -151,59 +191,89 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="rounded-lg bg-primary-500 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600 transition-all"
+            disabled={saving}
+            className="rounded-lg bg-primary-500 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600 transition-all disabled:opacity-60"
           >
-            {initial ? 'บันทึก' : 'เพิ่ม'}
+            {saving ? 'กำลังบันทึก...' : initial ? 'บันทึก' : 'เพิ่ม'}
           </button>
         </div>
       </div>
     </div>,
     document.body
-  );
+  )}
+
+  {confirmData && (
+    <ConfirmSubmitModal
+      isOpen={!!confirmData}
+      onClose={() => setConfirmData(null)}
+      onConfirm={handleConfirm}
+      data={{
+        'กลุ่มเอกสาร': confirmData.group_name,
+        'ชื่อเอกสาร': confirmData.doc_name,
+        'รหัสเอกสาร': confirmData.doc_code,
+        'รายละเอียด': confirmData.description ?? '',
+        'สถานะ': confirmData.is_active ?? true,
+      }}
+    />
+  )}
+  </>;
 };
 
 // ── Main Page ────────────────────────────────────────────────────────────────
 
 const PrefixDocOsPage = () => {
-  const {
-    documents,
-    groups,
-    formatConfig,
-    addDocument,
-    updateDocument,
-    deleteDocument,
-    toggleRun,
-    updateCode,
-  } = useNumberSetup();
-
+  const { data, loading, createItem, updateItem, deleteItem, refetch } = useDocSetDocumentPrefixes();
   const { account } = useAuth();
-  const branchCode = account?.branch_code || formatConfig.branchCode || FALLBACK_BRANCH_CODE;
+  const branchCode = account?.branch_code || FALLBACK_BRANCH_CODE;
+  const formatConfig = initialFormatConfig;
+
+  const groups = useMemo(
+    () => Array.from(new Set(data.map((d) => d.group_name))).filter(Boolean),
+    [data],
+  );
 
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
-  const [modal, setModal] = useState<{ open: boolean; item?: DocumentItem | null }>({ open: false });
+  const [modal, setModal] = useState<{ open: boolean; item?: DocSetDocumentPrefixRecord | null }>({ open: false });
 
   const openAdd = () => setModal({ open: true, item: null });
-  const openEdit = (item: DocumentItem) => setModal({ open: true, item });
+  const openEdit = (item: DocSetDocumentPrefixRecord) => setModal({ open: true, item });
   const closeModal = () => setModal({ open: false });
 
-  const handleDelete = async (item: DocumentItem) => {
+  const handleToggle = async (item: DocSetDocumentPrefixRecord) => {
+    try {
+      await updateItem(item.prefix_id, {
+        group_name: item.group_name,
+        doc_name: item.doc_name,
+        doc_code: item.doc_code,
+        description: item.description,
+        is_active: !item.is_active,
+      });
+    } catch {
+      Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' });
+    }
+  };
+
+  const handleDelete = async (item: DocSetDocumentPrefixRecord) => {
     const r = await Swal.fire({
       icon: 'warning',
-      title: `ลบ "${item.label}"?`,
+      title: `ลบ "${item.doc_name}"?`,
       text: 'ไม่สามารถกู้คืนได้',
       showCancelButton: true,
       confirmButtonText: 'ลบ',
       cancelButtonText: 'ยกเลิก',
       confirmButtonColor: '#ef4444',
     });
-    if (r.isConfirmed) deleteDocument(item.id);
+    if (r.isConfirmed) {
+      try {
+        await deleteItem(item.prefix_id);
+      } catch {
+        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' });
+      }
+    }
   };
 
-  // จัดกลุ่ม
   const currentGroup = activeGroup ?? groups[0] ?? null;
-  const displayItems = currentGroup
-    ? documents.filter((d) => d.group === currentGroup)
-    : documents.filter((d) => !d.group);
+  const displayItems = currentGroup ? data.filter((d) => d.group_name === currentGroup) : [];
 
   return (
     <div className="min-w-full">
@@ -216,7 +286,8 @@ const PrefixDocOsPage = () => {
         <div className="w-48 shrink-0">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">กลุ่มเอกสาร</p>
           <div className="flex flex-col gap-1">
-            {groups.length === 0 && (
+            {loading && <p className="text-xs text-gray-400 px-2">กำลังโหลด...</p>}
+            {!loading && groups.length === 0 && (
               <p className="text-xs text-gray-400 px-2">ยังไม่มีกลุ่ม</p>
             )}
             {groups.map((g) => (
@@ -230,7 +301,7 @@ const PrefixDocOsPage = () => {
               >
                 <span className="truncate">{g}</span>
                 <span className={`text-xs ${currentGroup === g ? 'text-white/70' : 'text-gray-400'}`}>
-                  {documents.filter((d) => d.group === g).length}
+                  {data.filter((d) => d.group_name === g).length}
                 </span>
               </button>
             ))}
@@ -256,7 +327,7 @@ const PrefixDocOsPage = () => {
           </div>
 
           {/* Empty state */}
-          {documents.length === 0 && (
+          {!loading && data.length === 0 && (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 py-20 text-gray-400">
               <TbFileText size={40} className="mb-3 opacity-30" />
               <p className="text-sm font-medium">ยังไม่มีเอกสาร</p>
@@ -279,11 +350,11 @@ const PrefixDocOsPage = () => {
           <div className="space-y-2">
             {displayItems.map((item) => (
               <DocumentRow
-                key={item.id}
+                key={item.prefix_id}
                 item={item}
                 branchCode={branchCode}
                 formatConfig={formatConfig}
-                onToggle={() => toggleRun(item.id)}
+                onToggle={() => handleToggle(item)}
                 onEdit={() => openEdit(item)}
                 onDelete={() => handleDelete(item)}
               />
@@ -297,9 +368,9 @@ const PrefixDocOsPage = () => {
         <DocumentModal
           initial={modal.item}
           groups={groups}
-          onSave={(data) => {
-            if (modal.item) updateDocument(modal.item.id, data);
-            else { addDocument(data); setActiveGroup(data.group); }
+          onSave={async (data) => {
+            if (modal.item) await updateItem(modal.item.prefix_id, data);
+            else { await createItem(data); setActiveGroup(data.group_name); }
           }}
           onClose={closeModal}
         />
@@ -311,9 +382,9 @@ const PrefixDocOsPage = () => {
 // ── Row component ─────────────────────────────────────────────────────────────
 
 interface RowProps {
-  item: DocumentItem;
+  item: DocSetDocumentPrefixRecord;
   branchCode: string;
-  formatConfig: ReturnType<typeof useNumberSetup>['formatConfig'];
+  formatConfig: typeof initialFormatConfig;
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -322,7 +393,7 @@ interface RowProps {
 const DocumentRow = ({ item, branchCode, formatConfig, onToggle, onEdit, onDelete }: RowProps) => {
   const preview = buildRunningPreview({
     branchCode,
-    docCode: item.code || FALLBACK_DOCUMENT_CODE,
+    docCode: item.doc_code || FALLBACK_DOCUMENT_CODE,
     separator: formatConfig.separator,
     yearFormat: formatConfig.yearFormat,
     includeMonth: formatConfig.includeMonth,
@@ -330,21 +401,21 @@ const DocumentRow = ({ item, branchCode, formatConfig, onToggle, onEdit, onDelet
   });
 
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)_52px_64px] items-center gap-3 rounded-xl border px-4 py-3 transition-all ${item.run ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
+    <div className={`grid grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)_52px_64px] items-center gap-3 rounded-xl border px-4 py-3 transition-all ${item.is_active ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
       {/* ชื่อ + รายละเอียด */}
       <div className="min-w-0">
-        <p className="text-sm font-medium text-gray-800 truncate">{item.label}</p>
+        <p className="text-sm font-medium text-gray-800 truncate">{item.doc_name}</p>
         {item.description && <p className="text-xs text-gray-400 truncate">{item.description}</p>}
       </div>
 
       {/* รหัส */}
       <div className="flex justify-center">
-        <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-semibold text-primary-600">{item.code}</span>
+        <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-semibold text-primary-600">{item.doc_code}</span>
       </div>
 
       {/* preview */}
       <div className="flex justify-center">
-        <span className={`rounded-md px-3 py-1 font-mono text-xs font-semibold tracking-wider ${item.run ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-300 line-through'}`}>
+        <span className={`rounded-md px-3 py-1 font-mono text-xs font-semibold tracking-wider ${item.is_active ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-300 line-through'}`}>
           {preview}
         </span>
       </div>
@@ -354,9 +425,9 @@ const DocumentRow = ({ item, branchCode, formatConfig, onToggle, onEdit, onDelet
         <button
           type="button"
           onClick={onToggle}
-          className={`relative h-6 w-11 rounded-full transition-colors ${item.run ? 'bg-green-500' : 'bg-gray-300'}`}
+          className={`relative h-6 w-11 rounded-full transition-colors ${item.is_active ? 'bg-green-500' : 'bg-gray-300'}`}
         >
-          <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${item.run ? 'left-6' : 'left-1'}`} />
+          <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${item.is_active ? 'left-6' : 'left-1'}`} />
         </button>
       </div>
 
