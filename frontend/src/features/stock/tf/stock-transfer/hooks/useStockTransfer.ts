@@ -52,15 +52,13 @@ export const useStockTransfer = () => {
       const newItem = await stockTransferApi.create(payload);
       setItems((prev) => [...prev, newItem]);
       return newItem;
-    } catch (err: any) {
-      throw err;
-    }
+    } catch (err: any) { console.error(err); throw err; }
   }, [updateStockStatus]);
 
 
   const updateItem = useCallback(async (id: number, data: Partial<StockTransferItem>) => {
     try {
-      let finalData = { ...data };
+      const finalData = { ...data };
       if (finalData.status === 'cancelled') {
         const currentItem = items.find(i => i.id === id);
         if (currentItem && currentItem.vehicles) {
@@ -71,9 +69,7 @@ export const useStockTransfer = () => {
       const updatedItem = await stockTransferApi.update(id, finalData);
       setItems((prev) => prev.map((item) => (item.id === id ? updatedItem : item)));
       return updatedItem;
-    } catch (err: any) {
-      throw err;
-    }
+    } catch (err: any) { console.error(err); throw err; }
   }, []);
 
  
@@ -89,9 +85,7 @@ export const useStockTransfer = () => {
       const result = await stockTransferApi.approve(id, { approved_by: approvedBy, vehicles: updatedVehicles });
       await fetchItems();
       return result;
-    } catch (err: any) {
-      throw err;
-    }
+    } catch (err: any) { console.error(err); throw err; }
   }, [fetchItems]);
 
  
@@ -112,9 +106,7 @@ export const useStockTransfer = () => {
 
       await fetchItems();
       return result;
-    } catch (err: any) {
-      throw err;
-    }
+    } catch (err: any) { console.error(err); throw err; }
   }, [fetchItems, items, updateStockStatus]);
 
 
@@ -145,3 +137,4 @@ export const useStockTransfer = () => {
     clearAll
   };
 };
+

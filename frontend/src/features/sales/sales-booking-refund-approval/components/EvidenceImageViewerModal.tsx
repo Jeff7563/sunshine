@@ -24,7 +24,6 @@ export const EvidenceImageViewerModal: React.FC<EvidenceImageViewerModalProps> =
 
   if (!item) return null;
 
-  // Type assertion for key access since our mock types are loose
   const evidenceImages = item.evidence_images as Record<string, string>;
   const imageUrl = currentKey ? evidenceImages[currentKey] : '';
   const allKeys = Object.keys(evidenceImages || {});

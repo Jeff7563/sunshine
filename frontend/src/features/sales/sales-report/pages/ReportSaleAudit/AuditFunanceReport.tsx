@@ -64,7 +64,7 @@ const AuditFunanceReport = () => {
       columns={columns}
       onProcess={(_filters) => {
         // Note: Fetch data based on filters
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       customFilters={
         <div className="contents">

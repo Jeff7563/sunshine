@@ -17,51 +17,7 @@ import { useSalesDashboardStore } from '../../../sales-dashboard/store';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-const MOCK_DATA = [
-  {
-    id: 1,
-    contractNo: 'CT-2026-0001',
-    docNo: 'MRR-2026-0001',
-    month: 'พฤษภาคม',
-    year: '2569',
-    branch: 'สาขาหลัก',
-    customerName: 'สมชาย ใจดี',
-    vehicle: 'Honda Wave 125i',
-    totalRevenue: 52500,
-    totalCost: 38000,
-    netProfit: 14500,
-    status: 'เสร็จสิ้น',
-  },
-  {
-    id: 2,
-    contractNo: 'CT-2026-0002',
-    docNo: 'MRR-2026-0002',
-    month: 'พฤษภาคม',
-    year: '2569',
-    branch: 'สาขาเหนือ',
-    customerName: 'วิมล รักดี',
-    vehicle: 'Yamaha NMAX 155',
-    totalRevenue: 78200,
-    totalCost: 60000,
-    netProfit: 18200,
-    status: 'รอดำเนินการ',
-  },
-  {
-    id: 3,
-    contractNo: 'CT-2026-0003',
-    docNo: 'MRR-2026-0003',
-    month: 'เมษายน',
-    year: '2569',
-    branch: 'สาขาหลัก',
-    customerName: 'ประเสริฐ มีสุข',
-    vehicle: 'Honda PCX 160',
-    totalRevenue: 95000,
-    totalCost: 71000,
-    netProfit: 24000,
-    status: 'เสร็จสิ้น',
-  },
-];
+const items: any[] = [];
 
 // ─── Metric Card ──────────────────────────────────────────────────────────────
 const MetricCard = ({
@@ -104,7 +60,7 @@ const MonthlyIncomeDashboard = () => {
   const [statusFilter, setStatusFilter] = useState<any>('all');
 
   const filteredData = useMemo(() => {
-    return MOCK_DATA.filter(item => {
+    return items.filter(item => {
       if (statusFilter === 'all') return true;
       if (statusFilter === 'done') return item.status === 'เสร็จสิ้น';
       if (statusFilter === 'pending') return item.status === 'รอดำเนินการ';
@@ -120,11 +76,11 @@ const MonthlyIncomeDashboard = () => {
   });
 
   const summary = {
-    total: MOCK_DATA.length,
-    totalRevenue: MOCK_DATA.reduce((a, c) => a + c.totalRevenue, 0),
-    completed: MOCK_DATA.filter(i => i.status === 'เสร็จสิ้น').length,
-    pending: MOCK_DATA.filter(i => i.status === 'รอดำเนินการ').length,
-    netProfit: MOCK_DATA.reduce((a, c) => a + c.netProfit, 0),
+    total: items.length,
+    totalRevenue: items.reduce((a, c) => a + c.totalRevenue, 0),
+    completed: items.filter(i => i.status === 'เสร็จสิ้น').length,
+    pending: items.filter(i => i.status === 'รอดำเนินการ').length,
+    netProfit: items.reduce((a, c) => a + c.netProfit, 0),
   };
 
   const columns = [

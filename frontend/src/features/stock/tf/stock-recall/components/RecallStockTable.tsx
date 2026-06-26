@@ -162,8 +162,12 @@ const RecallStockTable = ({
                 <tr key={v.id} className={`transition-all border-b border-zinc-100 last:border-0 ${isSelected ? 'bg-primary-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-primary-50/20'}`}
                   onClick={() => { 
                     if (isReadOnly) return;
-                    const n = new Set(selectedIds); 
-                    n.has(v.id) ? n.delete(v.id) : n.add(v.id); 
+                    const n = new Set(selectedIds);
+                    if (n.has(v.id)) {
+                      n.delete(v.id);
+                    } else {
+                      n.add(v.id);
+                    }
                     setSelectedIds(n); 
                   }}>
                   <td className="px-4 py-3 text-center border-r border-zinc-100">

@@ -17,10 +17,10 @@ const ContractPreviewModal = ({
   open,
   onClose,
   contractNo,
-  customerName = 'คุณสมชาย ดีใจ',
-  contractDate = '07/05/2026',
-  saleType = 'H - เช่าซื้อ',
-  status = 'เปิดสัญญาแล้ว'
+  customerName = '-',
+  contractDate = '-',
+  saleType = '-',
+  status = '-'
 }: ContractPreviewModalProps) => {
   if (!open) return null;
 

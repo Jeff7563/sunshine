@@ -6,11 +6,6 @@ interface GuaranteedAccountTabProps {
 }
 
 export const GuaranteedAccountTab: React.FC<GuaranteedAccountTabProps> = ({ isLoading }) => {
-  const mockData = [
-    { id: 1, contractNo: '010H-150400029', branch: '01', customerCode: '01ARS0000144', firstName: 'ชูชาติ', lastName: 'คำชมภู', salesType: 'ขายผ่อน', chassisNo: 'CH-123456', salesDate: '01/04/2560', outstandingBalance: '150,000.00', relationship: 'บิดา' },
-    { id: 2, contractNo: 'OM-4042', branch: '01', customerCode: '1ARSL0023852', firstName: 'ผล', lastName: 'คำชมภู', salesType: 'ขายผ่อน', chassisNo: 'CH-987654', salesDate: '15/06/2562', outstandingBalance: '80,000.00', relationship: 'พี่ชาย' },
-  ];
-
   return (
     <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
       <DashboardMainTable
@@ -30,7 +25,7 @@ export const GuaranteedAccountTab: React.FC<GuaranteedAccountTabProps> = ({ isLo
           { header: 'ลูกหนี้คงเหลือ', key: 'outstandingBalance', align: 'right', className: 'font-bold text-green-600' },
           { header: 'ความสัมพันธ์', key: 'relationship' },
         ]}
-        data={mockData}
+        data={[]}
         emptyMessage="ไม่พบบัญชีที่ค้ำประกัน"
       isWhiteHeader={true}
       />

@@ -19,9 +19,9 @@ export interface LookupModalProps {
   open: boolean;
   title: string;
   columns: LookupColumn[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   data: any[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   onSelect: (row: any) => void;
   onClose: () => void;
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */

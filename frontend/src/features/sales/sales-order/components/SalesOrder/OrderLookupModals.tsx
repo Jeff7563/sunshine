@@ -194,7 +194,6 @@ export const OrderLookupModals = ({
         />
       )}
 
-      {/* Basic mock for CashPayment Modal used in PaymentTab */}
       <LookupModal
         open={cashPaymentOpen}
         onClose={() => setCashPaymentOpen(false)}

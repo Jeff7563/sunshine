@@ -27,8 +27,8 @@ const processImageToContours = (cv: any, src: any, scale: number) => {
   cv.findContours(edges, contours, hierarchy, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
 
   const imgArea = resized.rows * resized.cols;
-  let contourMats: { contour: any, area: number }[] = [];
-  let tempHull = new cv.Mat();
+  const contourMats: { contour: any, area: number }[] = [];
+  const tempHull = new cv.Mat();
   
   for (let i = 0; i < contours.size(); ++i) {
     const contour = contours.get(i);
@@ -79,7 +79,7 @@ const evaluateApprox = (cv: any, approx: any, scale: number): {x: number, y: num
 
 const findCardPolygon = (cv: any, contourMats: { contour: any, area: number }[], scale: number) => {
   let points: {x: number, y: number}[] | null = null;
-  let approx = new cv.Mat();
+  const approx = new cv.Mat();
   
   for (let i = 0; i < Math.min(contourMats.length, 5); i++) {
       const contourObj = contourMats[i];
@@ -113,7 +113,7 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
       const points = findCardPolygon(cv, contourMats, scale);
       
       src.delete();
-      for (let c of contourMats) {
+      for (const c of contourMats) {
           c.contour.delete();
       }
       

@@ -84,13 +84,13 @@ export default function SalesInstallmentCreditRequestPage() {
     { value: '10', label: 'ปัด 10 บาท' },
   ];
 
-  const mocks = {
+  const options = {
     PRODUCT_TYPE_OPTIONS, BRAND_OPTIONS, MODEL_OPTIONS,
     VARIANT_OPTIONS, COLOR_OPTIONS, SIZE_OPTIONS, CUSTOMER_CAR_USAGE,
     roundOptions, thCls, TableRow
   };
 
   return (
-    <CreditRequestForm formState={formState} mocks={mocks} setViewMode={() => navigate('/sales/installment/dashboard')} />
+    <CreditRequestForm formState={formState} options={options} setViewMode={() => navigate('/sales/installment/dashboard')} />
   );
 }

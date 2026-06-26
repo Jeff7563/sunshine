@@ -11,10 +11,6 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
   
   
 
-  const mockData = [
-    { id: 1, guarantorCode: '1ARSL0023853', title: 'นาย', firstName: 'ผล', lastName: 'คำชมภู', nickname: '', dob: '12/05/2520', cardType: 'บัตรประชาชน', cardNo: '1100200300400', issueBy: 'อำเภอเมือง', issueDate: '01/01/2560', expireDate: '01/01/2570', age: 47, nationality: 'ไทย', occupation: 'พนักงานบริษัท', workplace: 'บริษัท ABC จำกัด', supervisor: 'นายหัวหน้า งานดี', grade: 'A', group: 'VIP' },
-  ];
-
   return (
     <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
       
@@ -44,7 +40,7 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
           { header: 'เกรดลูกค้า', key: 'grade', render: (item) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-primary-600'}`}>{item.grade}</span> },
           { header: 'กลุ่มลูกค้า', key: 'group' },
         ]}
-        data={mockData}
+        data={[]}
         emptyMessage="ไม่พบข้อมูลผู้ค้ำประกัน"
       isWhiteHeader={true}
       />
@@ -64,45 +60,31 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-6">
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">บ้านเลขที่</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                123/45
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">ถนน</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                สุขุมวิท
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">ตำบล</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                บางนาเหนือ
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">ชื่ออำเภอ</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                เขตบางนา
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">ชื่อจังหวัด</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                กรุงเทพมหานคร
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">รหัสไปรษณีย์</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                10260
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-gray-500">โทรศัพท์</span>
-              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">
-                081-234-5678
-              </div>
+              <div className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-800 h-10 flex items-center">-</div>
             </div>
           </div>
         </div>

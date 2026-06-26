@@ -45,29 +45,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
 
     const renderSplitTitle = (title: string) => {
         if (!title) return null;
-        if (title.includes(' ')) {
-            const words = title.split(' ');
-            const lastWord = words.pop();
-            const mainPart = words.join(' ') + ' ';
-            return (
-                <>
-                    <span>{mainPart}</span>
-                    <span className="text-primary-500">{lastWord}</span>
-                </>
-            );
-        }
-        const splitIndex = title.length > 3 ? title.length - 3 : title.length - 1;
-        if (splitIndex <= 0) {
-            return <span className="text-primary-500">{title}</span>;
-        }
-        const mainPart = title.substring(0, splitIndex);
-        const lastPart = title.substring(splitIndex);
-        return (
-            <>
-                <span>{mainPart}</span>
-                <span className="text-primary-500">{lastPart}</span>
-            </>
-        );
+        return <span>{title}</span>;
     };
 
     const permissionLabels = (permissions: any) => {
@@ -126,9 +104,9 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                 className="fixed left-0 top-0 h-screen z-[200] flex flex-col bg-white border-r border-zinc-200/80 transition-all duration-300 ease-in-out w-[72px] hover:w-[280px] group shadow-xl"
             >
                 {/* Logo Area */}
-                <div className="h-16 flex items-center shrink-0 border-b border-zinc-200/80 px-3">
-                    <Link to="/" className="flex items-center min-w-0 w-full">
-                        <div className="w-[48px] flex items-center justify-center shrink-0">
+                <div className="h-16 relative flex items-center shrink-0 border-b border-zinc-200/80 px-3 overflow-hidden">
+                    <Link to="/" className="relative w-full h-full flex items-center">
+                        <div className="absolute top-1/2 -translate-y-1/2 left-0 transition-all duration-300 ease-in-out group-hover:left-[calc(100%-48px)] flex items-center justify-center w-[48px]">
                             {/* 
                               * NOTE สำหรับขึ้น Production:
                               * ดึง Logo URL และ Browser Title (ชื่อบริษัท) จาก localStorage ที่เก็บไว้หลัง Login สำเร็จ
@@ -138,7 +116,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 <img 
                                     src={getSafeStorageItem('logoUrl')!} 
                                     alt="Logo" 
-                                    className="h-10 w-10 object-contain rounded-xl shadow-sm" 
+                                    className="h-9 w-9 object-contain transition-transform duration-300" 
                                     onError={(e) => {
                                         e.currentTarget.onerror = null;
                                         e.currentTarget.src = '/branding/logos/default-logo.png';
@@ -146,20 +124,17 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 />
                             ) : (
                                 <div 
-                                    className="h-10 w-10 rounded-xl text-[color:var(--color-primary-text,#fff)] font-black text-lg flex items-center justify-center shadow-sm shadow-primary-600/20 shrink-0"
-                                    style={{ backgroundColor: 'var(--color-primary-500)' }}
+                                    className="h-9 w-9 text-primary-600 font-black text-2xl flex items-center justify-center shrink-0 transition-transform duration-300"
                                 >
                                     {(getSafeStorageItem('browserTitle') || 'UIUKH').charAt(0)}
                                 </div>
                             )}
                         </div>
-                        <div className="flex-1 overflow-hidden min-w-0">
-                            <div className="w-[200px] flex flex-col justify-center">
-                                <p className="text-[14px] tracking-wide font-extrabold uppercase text-zinc-900 leading-tight truncate">
-                                    {renderSplitTitle(getSafeStorageItem('browserTitle') || 'UIUKH')}
-                                </p>
-                                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">CONTROL CENTER</p>
-                            </div>
+                        <div className="absolute top-1/2 -translate-y-1/2 left-[48px] group-hover:left-0 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out w-[200px] flex flex-col justify-center overflow-hidden">
+                            <p className="text-[14px] tracking-wide font-extrabold uppercase text-zinc-900 leading-tight truncate">
+                                {renderSplitTitle(getSafeStorageItem('browserTitle') || 'UIUKH')}
+                            </p>
+                            <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">CONTROL CENTER</p>
                         </div>
                     </Link>
                 </div>

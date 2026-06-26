@@ -4,7 +4,7 @@ import { Button, DatePicker } from '@/components/forms';
 import { FormField as Field, InputField, LookupField, LookupModal, SectionTitle } from '@/components';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 import { MonthYearPicker, BranchPickerModal } from './IncomeLookupModals';
-import { MOCK_CONTRACTS } from './IncomeContractConstants';
+import { contracts } from './IncomeContractConstants';
 
 export const IncomeContractForm = ({
     form, 
@@ -231,7 +231,7 @@ export const IncomeContractForm = ({
                     { key: 'chassisNo', label: 'เลขตัวถัง', width: '30%' },
                     { key: 'customerName', label: 'ชื่อลูกค้า' },
                 ]}
-                data={MOCK_CONTRACTS}
+                data={contracts}
                 onSelect={(row) => handleSelectContract(row)}
             />
             <LookupModal

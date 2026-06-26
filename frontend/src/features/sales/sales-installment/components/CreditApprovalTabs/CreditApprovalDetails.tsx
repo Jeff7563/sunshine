@@ -17,7 +17,8 @@ import { ApprovalResultTab } from './ApprovalResultTab';
 export const CreditApprovalDetails = ({
   formData,
   setFormData,
-  activeTab
+  activeTab,
+  resultPanelProps,
 }: any) => {
 
   const formState = {
@@ -44,7 +45,7 @@ export const CreditApprovalDetails = ({
       case 'history':
         return <ApprovalHistoryTab />;
       case 'result':
-        return <ApprovalResultTab formState={formState} />;
+        return <ApprovalResultTab formState={formState} {...(resultPanelProps || {})} />;
       default:
         return null;
     }

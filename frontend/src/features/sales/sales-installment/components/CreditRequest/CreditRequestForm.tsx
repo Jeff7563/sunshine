@@ -18,7 +18,7 @@ import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 
 export const CreditRequestForm = ({
-  formState, mocks, setViewMode, title = "บันทึกใบคำขอสินเชื่อ", isHirePurchase = false, isFinance = false
+  formState, options, setViewMode, title = "บันทึกใบคำขอสินเชื่อ", isHirePurchase = false, isFinance = false
 }: any) => {
   const {
     activeTab, setActiveTab, formData, isTransactionActive, editingId, handleNew
@@ -69,23 +69,23 @@ export const CreditRequestForm = ({
             />
           )}
 
-          <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} isHirePurchase={isHirePurchase} isFinance={isFinance} />
+          <TopSection formState={formState} setModalOpen={formState.setModalOpen} options={options} isHirePurchase={isHirePurchase} isFinance={isFinance} />
           
           <div className="flex-1 min-h-0 bg-gray-50/30 p-8 rounded-b-xl border-t border-gray-100">
             <div className="space-y-4">
-              {currentTab === 'occupation' && <OccupationTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-              {currentTab === 'address' && <AddressTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-              {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-              {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-              {currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-              {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-              {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+              {currentTab === 'occupation' && <OccupationTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
+              {currentTab === 'address' && <AddressTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
+              {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
+              {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
+              {currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
+              {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
+              {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />}
             </div>
           </div>
         </div>
       </StepFormLayout>
 
-      <CreditLookupModals {...formState} {...mocks} />
+      <CreditLookupModals {...formState} {...options} />
 
       {isNewCustomerModalOpen && createPortal(
         <ModalFrame

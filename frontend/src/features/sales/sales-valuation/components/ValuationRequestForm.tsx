@@ -31,10 +31,7 @@ const users = [
   { id: 'u2', name: 'พนักงานขาย B' },
 ];
 
-const customers = [
-  { id: 'c1', name: 'นายสมชาย ใจดี' },
-  { id: 'c2', name: 'นางสาวสมหญิง แสนดี' },
-];
+const customers: any[] = [];
 
 const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData }, ref) => {
   const [lookupOpen, setLookupOpen] = useState(false);

@@ -63,40 +63,9 @@ const SumBankReport = () => {
 
   const rows = useMemo<Row[]>(() => {
     if (reportType === 'summary') {
-      return [
-        {
-          id: 1,
-          branch: 'แผนกลูกหนี้สินเชื่อ',
-          salePrice: 276000,
-          downPayment: 33000,
-          outstandingBalance: 292000,
-          paymentAmount: 325000,
-          registeredDebt: 235600,
-          overdueAmount: 235600,
-          shortContractCount: 0,
-          shortContractAmount: 0,
-          mediumContractCount: 0,
-          mediumContractAmount: 0,
-          longContractCount: 6,
-          longContractAmount: 235600,
-          totalCount: 6,
-          totalAmount: 235600,
-        },
-      ];
+      return [];
     }
-
-    return [
-      {
-        id: 1,
-        contractNo: '12345',
-        branch: 'แผนกลูกหนี้สินเชื่อ',
-        customerName: 'นายสมชาย ใจกล้า',
-        salePrice: 276000,
-        downPayment: 33000,
-        balance: 292000,
-        dueDate: '04/03/2026',
-      },
-    ];
+    return [];
   }, [reportType]);
 
   const totalSummary = useMemo(() => {

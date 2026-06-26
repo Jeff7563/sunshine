@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { TbFolder, TbSearch, TbX, TbFileText, TbCalendarMonth, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
-import { MOCK_CONTRACTS } from './IncomeContractConstants';
+import { contracts } from './IncomeContractConstants';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 
 export function BranchPickerModal({
@@ -215,7 +215,7 @@ export function ContractPickerModal({
     const [search, setSearch] = useState('');
     if (!open) return null;
 
-    const filtered = MOCK_CONTRACTS.filter(
+    const filtered = contracts.filter(
         (c: any) =>
             c.contractNo.toLowerCase().includes(search.toLowerCase()) ||
             c.customerName.toLowerCase().includes(search.toLowerCase()),

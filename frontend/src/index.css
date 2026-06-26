@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  input[type="checkbox"] {
+    @apply appearance-none w-4 h-4 cursor-pointer border border-slate-300 rounded bg-white checked:bg-primary-500 checked:border-primary-500 hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all;
+  }
+}
 body {
 	font-family: 'Kanit', sans-serif;
 }
