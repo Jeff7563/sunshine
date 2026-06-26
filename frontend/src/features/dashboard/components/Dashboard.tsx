@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { getSafeStorageItem } from '@/utils/theme';import HeroSection from './HeroSection';
-import BrandValues from './BrandValues';
 import { ShoppingCart, Package, BarChart2, Settings, CreditCard, Search, Shield, GitBranch } from 'lucide-react';
 
 const FEATURES = [
@@ -147,21 +146,10 @@ const Dashboard = () => {
   }, []);
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white min-h-screen" style={{ '--brand-color': brandColor } as React.CSSProperties}>
       <HeroSection />
 
-      {/* Tagline */}
-      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-32 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,#f0fdf4,transparent)] pointer-events-none" />
-        <div className="relative z-10 w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 flex flex-col items-center text-center gap-6">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-400">อิ้งกุ้ยเฮง · UKH System</p>
-          <h2 className="text-5xl sm:text-6xl lg:text-[5.5rem] xl:text-[6.5rem] font-black tracking-tight leading-[1.05] text-zinc-900 max-w-4xl">
-            ระบบจัดการธุรกิจ,
-            <br />
-            <span style={{ color: brandColor, opacity: 0.35 }}>ครบในที่เดียว</span>
-          </h2>
-        </div>
-      </section>
+
 
       {/* Tech Stack Section */}
       <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-6 overflow-hidden">
@@ -173,22 +161,50 @@ const Dashboard = () => {
           .marquee-track {
             display: flex;
             width: max-content;
-            animation: marquee 20s linear infinite;
+            animation: marquee 50s linear infinite;
           }
-          .marquee-track:hover {
+          .track-wrapper:hover .marquee-track {
             animation-play-state: paused;
           }
+          .sweep-mask {
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, black 50%, transparent 60%, transparent 100%);
+            -webkit-mask-size: 200% 100%;
+            -webkit-mask-repeat: no-repeat;
+            animation: sweepMask 4s infinite linear;
+          }
+          @keyframes sweepMask {
+            0% { -webkit-mask-position: 150% 0; }
+            100% { -webkit-mask-position: -50% 0; }
+          }
         `}</style>
-        <div className="marquee-track">
-          {[...TECH_STACK, ...TECH_STACK].map((tech, i) => (
-            <div key={i} className="group flex items-center justify-center px-10 cursor-default">
-              <img
-                src={tech.icon}
-                alt={tech.name}
-                className="w-9 h-9 object-contain grayscale opacity-30 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
-              />
+        <div className="relative track-wrapper group/track">
+          {/* Grayscale layer */}
+          <div className="marquee-track">
+            {[...TECH_STACK, ...TECH_STACK, ...TECH_STACK, ...TECH_STACK].map((tech, i) => (
+              <div key={i} className="group/logo flex items-center justify-center px-10 cursor-default">
+                <img
+                  src={tech.icon}
+                  alt={tech.name}
+                  className="w-9 h-9 object-contain grayscale opacity-15 group-hover/track:grayscale-0 group-hover/track:opacity-100 group-hover/logo:scale-125 group-hover/logo:drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)] transition-all duration-300"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Colored layer wrapper with sweeping mask */}
+          <div className="absolute inset-0 pointer-events-none sweep-mask group-hover/track:opacity-0 transition-opacity duration-300">
+            <div className="marquee-track">
+              {[...TECH_STACK, ...TECH_STACK, ...TECH_STACK, ...TECH_STACK].map((tech, i) => (
+                <div key={i} className="flex items-center justify-center px-10 cursor-default">
+                  <img
+                    src={tech.icon}
+                    alt={tech.name}
+                    className="w-9 h-9 object-contain scale-110 drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)] transition-all duration-300"
+                  />
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
@@ -210,15 +226,15 @@ const Dashboard = () => {
               const Icon = feat.icon;
               return (
                 <div key={feat.group} className="bg-white p-7 flex flex-col gap-5 transition-colors group relative overflow-hidden">
-                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-zinc-200 group-hover:w-full transition-all duration-500 ease-out" />
+                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-zinc-200 group-hover:w-full transition-all duration-500 ease-out group-hover:bg-[var(--brand-color)]" />
                   <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 text-zinc-300 group-hover:text-zinc-500 transition-colors" />
+                    <Icon className="w-4 h-4 text-zinc-300 group-hover:text-[var(--brand-color)] transition-colors" />
                     <span className="text-sm font-medium text-zinc-500">{feat.group}</span>
                   </div>
                   <ul className="flex flex-col gap-2">
                     {feat.items.map((item) => (
                       <li key={item} className="flex items-center gap-2.5 text-[12px] text-zinc-400 font-normal">
-                        <span className="w-[3px] h-[3px] rounded-full bg-zinc-200 flex-shrink-0" />
+                        <span className="w-[3px] h-[3px] rounded-full bg-zinc-200 flex-shrink-0 group-hover:bg-[var(--brand-color)] transition-colors" />
                         {item}
                       </li>
                     ))}
@@ -230,7 +246,7 @@ const Dashboard = () => {
         </div>
       </section>
 
-      <BrandValues />
+
     </div>
   );
 };
