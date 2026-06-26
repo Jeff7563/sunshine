@@ -72,7 +72,7 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
                     type="text"
                     value={customGroup}
                     onChange={(e) => setCustomGroup(e.target.value)}
-                    placeholder="ชื่อกลุ่มใหม่ เช่น กฎหมาย"
+                    placeholder="ชื่อกลุ่มเอกสาร"
                     className="mt-2 w-full rounded-lg border border-primary-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
                     autoFocus
                   />
@@ -83,7 +83,7 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
                 type="text"
                 value={customGroup}
                 onChange={(e) => setCustomGroup(e.target.value)}
-                placeholder="ชื่อกลุ่มใหม่ เช่น กฎหมาย"
+                placeholder="ชื่อกลุ่มเอกสาร"
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
                 autoFocus
               />
@@ -97,7 +97,7 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="เช่น กฎหมายหนี้"
+              placeholder="ชื่อเอกสาร"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
             />
           </div>
@@ -109,8 +109,7 @@ const DocumentModal = ({ initial, groups, onSave, onClose }: ModalProps) => {
               type="text"
               value={code}
               onChange={(e) => setCode(normalizeDocumentCode(e.target.value))}
-              placeholder="เช่น LW"
-              maxLength={3}
+              placeholder="รหัสเอกสาร"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-center font-mono font-semibold text-primary-600 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
             />
           </div>
@@ -180,6 +179,7 @@ const PrefixDocOsPage = () => {
   const { account } = useAuth();
   const branchCode = account?.branch_code || formatConfig.branchCode || FALLBACK_BRANCH_CODE;
 
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [modal, setModal] = useState<{ open: boolean; item?: DocumentItem | null }>({ open: false });
 
   const openAdd = () => setModal({ open: true, item: null });
@@ -200,11 +200,10 @@ const PrefixDocOsPage = () => {
   };
 
   // จัดกลุ่ม
-  const grouped = groups.map((g) => ({
-    group: g,
-    items: documents.filter((d) => d.group === g),
-  }));
-  const ungrouped = documents.filter((d) => !d.group);
+  const currentGroup = activeGroup ?? groups[0] ?? null;
+  const displayItems = currentGroup
+    ? documents.filter((d) => d.group === currentGroup)
+    : documents.filter((d) => !d.group);
 
   return (
     <div className="min-w-full">
@@ -212,75 +211,84 @@ const PrefixDocOsPage = () => {
         <PageHeader icon={TbSettings} title="Prefix Doc OS" subtitle="ตั้งค่า prefix และเลขที่เอกสาร" />
       </div>
 
-      <div className="px-8 pb-8">
-        {/* Header */}
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-xs text-gray-400">รายการเอกสารทั้งหมด จัดกลุ่มตามประเภท</p>
-          <button
-            type="button"
-            onClick={openAdd}
-            className="flex items-center gap-1.5 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary-600 transition-all"
-          >
-            <TbPlus size={16} />
-            เพิ่มเอกสาร
-          </button>
+      <div className="px-8 pb-8 flex gap-6">
+        {/* Sidebar กลุ่ม */}
+        <div className="w-48 shrink-0">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">กลุ่มเอกสาร</p>
+          <div className="flex flex-col gap-1">
+            {groups.length === 0 && (
+              <p className="text-xs text-gray-400 px-2">ยังไม่มีกลุ่ม</p>
+            )}
+            {groups.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setActiveGroup(g)}
+                className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-all ${
+                  currentGroup === g ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <span className="truncate">{g}</span>
+                <span className={`text-xs ${currentGroup === g ? 'text-white/70' : 'text-gray-400'}`}>
+                  {documents.filter((d) => d.group === g).length}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Empty state */}
-        {documents.length === 0 && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 py-20 text-gray-400">
-            <TbFileText size={40} className="mb-3 opacity-30" />
-            <p className="text-sm font-medium">ยังไม่มีเอกสาร</p>
-            <p className="mt-1 text-xs">กด "เพิ่มเอกสาร" เพื่อเริ่มต้น</p>
-          </div>
-        )}
-
-        {/* Grouped list */}
-        <div className="space-y-6">
-          {grouped.map(({ group, items }) => (
-            <div key={group}>
-              <div className="mb-2 flex items-center gap-2">
-                <span className="rounded-md bg-primary-50 px-2.5 py-0.5 text-xs font-semibold text-primary-600">{group}</span>
-                <span className="text-xs text-gray-400">{items.length} รายการ</span>
-              </div>
-              <div className="space-y-2">
-                {items.map((item) => (
-                  <DocumentRow
-                    key={item.id}
-                    item={item}
-                    branchCode={branchCode}
-                    formatConfig={formatConfig}
-                    onToggle={() => toggleRun(item.id)}
-                    onCodeChange={(code) => updateCode(item.id, code)}
-                    onEdit={() => openEdit(item)}
-                    onDelete={() => handleDelete(item)}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-
-          {ungrouped.length > 0 && (
+        {/* Main panel */}
+        <div className="flex-1 min-w-0">
+          {/* Header */}
+          <div className="mb-4 flex items-center justify-between">
             <div>
-              <div className="mb-2 flex items-center gap-2">
-                <span className="rounded-md bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-500">ไม่มีกลุ่ม</span>
-              </div>
-              <div className="space-y-2">
-                {ungrouped.map((item) => (
-                  <DocumentRow
-                    key={item.id}
-                    item={item}
-                    branchCode={branchCode}
-                    formatConfig={formatConfig}
-                    onToggle={() => toggleRun(item.id)}
-                    onCodeChange={(code) => updateCode(item.id, code)}
-                    onEdit={() => openEdit(item)}
-                    onDelete={() => handleDelete(item)}
-                  />
-                ))}
-              </div>
+              <h3 className="text-base font-semibold text-gray-800">{currentGroup ?? 'เอกสาร'}</h3>
+              <p className="text-xs text-gray-400">{displayItems.length} รายการ</p>
+            </div>
+            <button
+              type="button"
+              onClick={openAdd}
+              className="flex items-center gap-1.5 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary-600 transition-all"
+            >
+              <TbPlus size={16} />
+              เพิ่มเอกสาร
+            </button>
+          </div>
+
+          {/* Empty state */}
+          {documents.length === 0 && (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 py-20 text-gray-400">
+              <TbFileText size={40} className="mb-3 opacity-30" />
+              <p className="text-sm font-medium">ยังไม่มีเอกสาร</p>
+              <p className="mt-1 text-xs">กด "เพิ่มเอกสาร" เพื่อเริ่มต้น</p>
             </div>
           )}
+
+          {/* Table header */}
+          {displayItems.length > 0 && (
+            <div className="mb-1 grid grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)_52px_64px] items-center gap-3 px-4 text-xs font-semibold uppercase tracking-wider text-gray-400">
+              <span>ชื่อเอกสาร</span>
+              <span className="text-center">รหัส</span>
+              <span className="text-center">ตัวอย่างเลขที่</span>
+              <span className="text-center">สถานะ</span>
+              <span />
+            </div>
+          )}
+
+          {/* List */}
+          <div className="space-y-2">
+            {displayItems.map((item) => (
+              <DocumentRow
+                key={item.id}
+                item={item}
+                branchCode={branchCode}
+                formatConfig={formatConfig}
+                onToggle={() => toggleRun(item.id)}
+                onEdit={() => openEdit(item)}
+                onDelete={() => handleDelete(item)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -291,7 +299,7 @@ const PrefixDocOsPage = () => {
           groups={groups}
           onSave={(data) => {
             if (modal.item) updateDocument(modal.item.id, data);
-            else addDocument(data);
+            else { addDocument(data); setActiveGroup(data.group); }
           }}
           onClose={closeModal}
         />
@@ -307,12 +315,11 @@ interface RowProps {
   branchCode: string;
   formatConfig: ReturnType<typeof useNumberSetup>['formatConfig'];
   onToggle: () => void;
-  onCodeChange: (code: string) => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-const DocumentRow = ({ item, branchCode, formatConfig, onToggle, onCodeChange, onEdit, onDelete }: RowProps) => {
+const DocumentRow = ({ item, branchCode, formatConfig, onToggle, onEdit, onDelete }: RowProps) => {
   const preview = buildRunningPreview({
     branchCode,
     docCode: item.code || FALLBACK_DOCUMENT_CODE,
@@ -323,47 +330,38 @@ const DocumentRow = ({ item, branchCode, formatConfig, onToggle, onCodeChange, o
   });
 
   return (
-    <div className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-all ${item.run ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
-      {/* toggle */}
-      <button
-        type="button"
-        onClick={onToggle}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${item.run ? 'bg-green-500' : 'bg-gray-300'}`}
-      >
-        <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${item.run ? 'left-6' : 'left-1'}`} />
-      </button>
-
-      {/* label + description */}
-      <div className="flex-1 min-w-0">
+    <div className={`grid grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)_52px_64px] items-center gap-3 rounded-xl border px-4 py-3 transition-all ${item.run ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
+      {/* ชื่อ + รายละเอียด */}
+      <div className="min-w-0">
         <p className="text-sm font-medium text-gray-800 truncate">{item.label}</p>
         {item.description && <p className="text-xs text-gray-400 truncate">{item.description}</p>}
       </div>
 
-      {/* code input */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        <span className="text-xs text-gray-400">รหัส</span>
-        <input
-          type="text"
-          value={item.code}
-          onChange={(e) => onCodeChange(normalizeDocumentCode(e.target.value))}
-          maxLength={3}
-          className="w-14 rounded-lg border border-gray-300 px-2 py-1 text-center text-sm font-mono font-semibold text-primary-600 outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
-        />
+      {/* รหัส */}
+      <div className="flex justify-center">
+        <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-semibold text-primary-600">{item.code}</span>
       </div>
 
       {/* preview */}
-      <span className={`min-w-[150px] rounded-md px-3 py-1 text-center font-mono text-xs font-semibold tracking-wider shrink-0 ${item.run ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-300 line-through'}`}>
-        {preview}
-      </span>
+      <div className="flex justify-center">
+        <span className={`rounded-md px-3 py-1 font-mono text-xs font-semibold tracking-wider ${item.run ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-300 line-through'}`}>
+          {preview}
+        </span>
+      </div>
 
-      {/* status icon */}
-      {item.run
-        ? <TbCheck size={15} className="shrink-0 text-green-500" />
-        : <TbAlertCircle size={15} className="shrink-0 text-gray-300" />
-      }
+      {/* toggle สถานะ */}
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={onToggle}
+          className={`relative h-6 w-11 rounded-full transition-colors ${item.run ? 'bg-green-500' : 'bg-gray-300'}`}
+        >
+          <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${item.run ? 'left-6' : 'left-1'}`} />
+        </button>
+      </div>
 
       {/* actions */}
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center justify-center gap-1">
         <button type="button" onClick={onEdit} className="rounded-lg p-1.5 text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-all">
           <TbPencil size={15} />
         </button>
