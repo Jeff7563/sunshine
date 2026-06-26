@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TbFolder } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
 import { DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
@@ -177,16 +177,15 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  {formData.receive_id && (
-                    <FormField label="เลขที่ใบรับ">
-                      <input
-                        type="text"
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-                        value={formData.receive_id}
-                        readOnly
-                      />
-                    </FormField>
-                  )}
+                  <FormField label="เลขที่ใบรับ">
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
+                      value={formData.receive_id || ''}
+                      placeholder="ระบบจะสร้างอัตโนมัติเมื่อบันทึก"
+                      readOnly
+                    />
+                  </FormField>
 
                   <FormField label="คลังหลัก">
                     <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
@@ -210,19 +209,6 @@ const ReceiveTabContent = ({
                     </div>
                   </FormField>
 
-                  <FormField label="ประเภทสินค้า" required error={errors.source_from}>
-                      <InlineCreateSelect
-                        options={sourceOptions}
-                        value={formData.source_from || ''}
-                        onChange={(val) => {
-                          setFormData({ ...formData, source_from: String(val) });
-                          onClearError('source_from');
-                        }}
-                        placeholder="-- โปรดเลือกประเภท --"
-                        noCreate={true}
-                      />
-                  </FormField>
-
                   <FormField label="ประเภทรถ">
                     <SegmentedControl<string>
                       options={[
@@ -238,11 +224,25 @@ const ReceiveTabContent = ({
                         setFormData((p) => ({ 
                           ...p, 
                           condition: val,
-                          source_from: val === 'รถใหม่' ? 'พร้อมขาย' : p.source_from,
+                          source_from: val === 'รถใหม่' ? '900' : p.source_from,
                           warehouse_id: newWarehouse
                         }));
                       }}
                     />
+                  </FormField>
+
+                  <FormField label="ประเภทสินค้า" required error={errors.source_from}>
+                      <InlineCreateSelect
+                        options={sourceOptions}
+                        value={formData.condition === 'รถใหม่' ? '900' : (formData.source_from || '')}
+                        onChange={(val) => {
+                          setFormData({ ...formData, source_from: String(val) });
+                          onClearError('source_from');
+                        }}
+                        placeholder="-- โปรดเลือกประเภท --"
+                        noCreate={true}
+                        disabled={formData.condition === 'รถใหม่'}
+                      />
                   </FormField>
             </FormSection>
 

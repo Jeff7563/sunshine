@@ -669,11 +669,11 @@ export const useStockReceiveForm = () => {
       ...emptyVehicleForm, 
       created_by: userName, 
       source_from: formData.source_from || 'พร้อมขาย',
-      invoice_no: (formData.invoice_no || '').trim(),
-      invoice_date: formData.invoice_date || '',
+      invoice_no: (formData.delivery_no || '').trim(),
+      invoice_date: formData.delivery_date || '',
       invoice_issuer_name: formData.invoice_issuer_name || '',
-      tax_invoice_no: (formData.invoice_no || '').trim(),
-      tax_invoice_date: formData.invoice_date || '',
+      tax_invoice_no: formData.is_separate_invoice ? (formData.invoice_no || '').trim() : (formData.delivery_no || '').trim(),
+      tax_invoice_date: formData.is_separate_invoice ? (formData.invoice_date || '') : (formData.delivery_date || ''),
       location: defaultLocation || '',
     });
     setChassisStatus(null);
@@ -683,7 +683,6 @@ export const useStockReceiveForm = () => {
   const handleImportExcel = (importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
     if (importedItems.length === 0) return;
 
-    const selectedSource = formData.source_from || 'พร้อมขาย';
     const selectedWarehouse = warehouses.find(w => w.id === formData.warehouse_id);
     const defaultLocation = selectedWarehouse ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name : '';
 
@@ -693,8 +692,6 @@ export const useStockReceiveForm = () => {
 
       if (!chassis) {
         error = 'ไม่มีเลขตัวถัง';
-      } else if (item.stock_status !== selectedSource && item.source_from !== selectedSource) {
-        error = `สถานะไม่ตรงกับ "${selectedSource}"`;
       } else {
         // Check current list
         const isChassisDupInList = vehicleList.some(v => v.chassis_no.toUpperCase() === chassis);
@@ -716,6 +713,8 @@ export const useStockReceiveForm = () => {
         ...item,
         id: item.id || (Date.now() + idx),
         location: defaultLocation || item.location || '',
+        tax_invoice_no: !formData.is_separate_invoice ? item.invoice_no : (item.tax_invoice_no || item.invoice_no),
+        tax_invoice_date: !formData.is_separate_invoice ? item.invoice_date : (item.tax_invoice_date || item.invoice_date),
         importError: error
       };
     });

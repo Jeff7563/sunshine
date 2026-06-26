@@ -13,7 +13,7 @@ interface ActiveUserPresenceProps {
 }
 
 const STATUS_CONFIG: Record<UserStatus, { label: string; color: string; pulse: boolean }> = {
-    viewing:   { label: 'กำลังดูข้อมูล',     color: '#22c55e', pulse: false },
+    viewing:   { label: 'กำลังดูข้อมูล',     color: '#22c55e', pulse: true  },
     editing:   { label: 'กำลังแก้ไข...',     color: '#f59e0b', pulse: true  },
     saving:    { label: 'กำลังบันทึก...',    color: '#3b82f6', pulse: true  },
     approving: { label: 'กำลังกดอนุมัติ...', color: '#8b5cf6', pulse: true  },
@@ -50,7 +50,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
                         <div key={u.id} className="relative group cursor-pointer transition-transform hover:scale-110 hover:z-20">
                             <div
                                 className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px] font-black shadow-sm select-none transition-colors"
-                                style={{ backgroundColor: u.avatar_color || 'var(--color-primary-500)' }}
+                                style={{ backgroundColor: 'var(--color-primary-500)' }}
                             >
                                 {getInitials(u.name)}
                             </div>
