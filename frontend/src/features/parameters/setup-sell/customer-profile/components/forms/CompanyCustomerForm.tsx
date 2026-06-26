@@ -1,9 +1,9 @@
 import { TbBuildingSkyscraper, TbChevronRight } from "react-icons/tb";
-import type { CustomerProfileForm } from '../types';
-import FormInput from '../../../shared/components/FormInput';
-import CustomerProfileLookupField from './CustomerProfileLookupField';
-import SectionHeader from './SectionHeader';
-import { SmartImageUploader } from "../../../../../components/forms/id-scanner/SmartImageUploader";
+import type { CustomerProfileForm } from "../../types";
+import FormInput from "../../../../shared/components/FormInput";
+import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
+import SectionHeader from "../layout/SectionHeader";
+import { SmartImageUploader } from "@/components/forms/id-scanner/SmartImageUploader";
 
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
@@ -207,7 +207,9 @@ const CompanyCustomerForm = ({
                 <SmartImageUploader
                     label="ภาพบัตร (ID Card Picture)"
                     value={form.id_card_picture}
-                    onChange={(dataUrl) => onFieldChange("id_card_picture", dataUrl)}
+                    onChange={(dataUrl: string) =>
+                        onFieldChange("id_card_picture", dataUrl)
+                    }
                 />
             </div>
 

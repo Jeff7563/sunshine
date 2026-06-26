@@ -1,12 +1,11 @@
 import { TbUserSquareRounded, TbChevronRight } from "react-icons/tb";
-import type { CustomerProfileForm } from "../types";
-import FormInput from "../../../shared/components/FormInput";
-import SegmentedControl from "../../../../../components/forms/SegmentedControl";
-import CustomerProfileLookupField from "./CustomerProfileLookupField";
-import SectionHeader from "./SectionHeader";
-import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
+import type { CustomerProfileForm } from "../../types";
+import FormInput from "../../../../shared/components/FormInput";
+import SegmentedControl from "@/components/forms/SegmentedControl";
+import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
+import SectionHeader from "../layout/SectionHeader";
+import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../../constants";
 import { Alert } from "@/utils/sweetalert";
-import { SmartImageUploader } from "../../../../../components/forms/id-scanner/SmartImageUploader";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -152,7 +151,7 @@ const PersonCustomerForm = ({
           </div>
           <SegmentedControl
             value={currentCardType}
-            onChange={(value) => onFieldChange("cardType", String(value))}
+            onChange={(value: string) => onFieldChange("cardType", String(value))}
             options={customerCardTypeOptions || []}
             disabled={disabled}
             className="bg-white w-[800px] h-10"
