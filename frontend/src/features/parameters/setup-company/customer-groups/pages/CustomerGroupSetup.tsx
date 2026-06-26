@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, useRef } from "react";
-import { TbX, TbUsers } from "react-icons/tb";
+import { useEffect, useMemo, useState } from "react";
+import { TbUsers } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -23,7 +23,7 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 const defaultFormData: CustomerGroupFormState = {
   group_code: "",
   group_name: "",
-  discount: 0,
+  discount: "",
   is_active: true,
 };
 
@@ -43,7 +43,6 @@ const CustomerGroupSetup = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [isSaving, setIsSaving] = useState(false);
 
   // Map backend record to local interface
   const items = useMemo<CustomerGroupItem[]>(() => {
@@ -51,7 +50,7 @@ const CustomerGroupSetup = () => {
       id: item.id,
       group_code: item.code,
       group_name: item.name,
-      discount: 0, // Backend does not support discount, defaulting to 0
+      discount: item.discount ?? 0,
       is_active: item.is_active,
     }));
   }, [data]);
@@ -80,12 +79,20 @@ const CustomerGroupSetup = () => {
     {
       header: "รหัสกลุ่ม",
       key: "group_code",
-      width: "25%",
+      width: "20%",
     },
     {
       header: 'ชื่อกลุ่ม',
       key: 'group_name',
-      width: '55%',
+      width: '50%',
+    },
+    {
+      header: "% ส่วนลด",
+      key: "discount",
+      align: "center",
+      width: "10%",
+      render: (item) =>
+        Number(item.discount ?? 0) === 0 ? <span /> : <span>{Number(item.discount)}</span>,
     },
     {
       header: "สถานะ",
@@ -115,9 +122,16 @@ const CustomerGroupSetup = () => {
   ];
 
   const validateFormData = (): boolean => {
+    const discountParsed =
+      typeof formData.discount === "string"
+        ? formData.discount.trim() === ""
+          ? 0
+          : Number(formData.discount)
+        : formData.discount;
+
     const errors = validateForm(customerGroupSchema, {
       ...formData,
-      discount: typeof formData.discount === "string" ? parseFloat(formData.discount) : formData.discount,
+      discount: discountParsed,
     });
     if (Object.keys(errors).length > 0) {
       const firstError = Object.values(errors).find(
@@ -140,11 +154,20 @@ const CustomerGroupSetup = () => {
   const handleSubmit = async () => {
     if (!validateFormData()) return;
 
-    setIsSaving(true);
     try {
+      const discountParsed =
+        typeof formData.discount === "string"
+          ? formData.discount.trim() === ""
+            ? 0
+            : Number(formData.discount)
+          : formData.discount;
+
       const payload = {
         code: formData.group_code,
         name: formData.group_name,
+        ...(typeof discountParsed === "number" && Number.isFinite(discountParsed)
+          ? { discount: discountParsed }
+          : {}),
         is_active: formData.is_active ?? true,
       };
 
@@ -168,8 +191,6 @@ const CustomerGroupSetup = () => {
           ? err.message
           : "ไม่สามารถบันทึกข้อมูลกลุ่มลูกค้าได้",
       );
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -178,7 +199,7 @@ const CustomerGroupSetup = () => {
     setFormData({
       group_code: item.group_code,
       group_name: item.group_name,
-      discount: item.discount,
+      discount: item.discount === 0 ? "" : item.discount,
       is_active: item.is_active ?? true,
     });
     document
@@ -233,7 +254,7 @@ const CustomerGroupSetup = () => {
         }
         icon={TbUsers}
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <FormInput
             label="รหัสกลุ่ม"
             placeholder="ระบุรหัสกลุ่มลูกค้า"
@@ -251,6 +272,18 @@ const CustomerGroupSetup = () => {
               setFormData({ ...formData, group_name: String(value) })
             }
             required
+          />
+          <FormInput
+            label="% ส่วนลด"
+            placeholder="0-100"
+            type="number"
+            value={formData.discount}
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                discount: value === "" ? "" : String(value),
+              })
+            }
           />
           <div className="flex items-center">
             <IsActive

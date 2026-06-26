@@ -55,7 +55,7 @@ const CustomerProfileStepper = ({
 }: CustomerProfileStepperProps) => {
   const getStepStatus = (step: Step): "completed" | "current" | "pending" => {
     if (step.id === activeTab) return "current";
-    if (completedSteps.has(step.id)) return "completed";
+    if (completedSteps.has(step.id as CustomerProfileTab)) return "completed";
     return "pending";
   };
 

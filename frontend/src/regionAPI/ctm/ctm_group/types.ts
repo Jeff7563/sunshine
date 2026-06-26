@@ -6,6 +6,7 @@ export interface CtmGroupRecord {
   id: number;
   code: string;
   name: string;
+  discount?: number;
   remark?: string;
   is_active: boolean;
 }
@@ -13,6 +14,7 @@ export interface CtmGroupRecord {
 export interface CtmGroupUpsertPayload {
   code: string;
   name: string;
+  discount?: number;
   remark?: string;
   is_active?: boolean;
 }
