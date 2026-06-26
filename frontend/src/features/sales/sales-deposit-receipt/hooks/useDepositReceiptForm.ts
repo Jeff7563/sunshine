@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
 export interface DepositReceipt {
   id: string;
   branch_code: string;
@@ -54,6 +56,8 @@ import { useNavigate } from 'react-router-dom';
 
 export function useDepositReceiptForm() {
   const navigate = useNavigate();
+  const { account } = useAuth();
+  const branchCode = account?.branch_code ?? '';
   const [data, setData] = useState<DepositReceipt>({ ...INITIAL_RECEIPT });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -95,8 +99,11 @@ export function useDepositReceiptForm() {
   };
 
   const handleNew = () => {
-    const startNew = () => {
+    const startNew = async () => {
       resetForm();
+      const docNo = await fetchDocNoByPurpose('deposit_receipt', [], branchCode);
+      if (!docNo) return;
+      setData(prev => ({ ...prev, deposit_doc_no: docNo }));
       setData(prev => ({ ...prev, deposit_doc_no: `DP-${Date.now().toString().slice(-6)}` }));
       setActiveTab('reference_and_customer');
       setIsTransactionActive(true);

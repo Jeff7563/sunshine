@@ -182,8 +182,7 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
       }))
       .sort((a, b) => (a.moduleName ?? 'zzz').localeCompare(b.moduleName ?? 'zzz'));
 
-    const allUnassigned = result.every(g => g.moduleName === null);
-    return result.map(g => ({ ...g, hideHeader: allUnassigned }));
+    return result.map(g => ({ ...g, hideHeader: g.moduleName === null }));
   }, [filteredResources, visibleIdSet, moduleNameById]);
 
   const changedCount = useMemo(() => {
@@ -262,6 +261,7 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
     } catch (err: any) { Alert.error('Failed to delete template', err.message); }
   };
 
+  // Desktop: table row
   const renderResourceRow = (res: ResourceTree): React.ReactNode => {
     if (!visibleIdSet.has(res.resource_id)) return null;
     const childNodes = (childrenByParent.get(res.resource_id) ?? []).filter((c) => visibleIdSet.has(c.resource_id));
@@ -295,59 +295,98 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
     return <Fragment key={res.resource_id}>{row}{childNodes.map((c) => renderResourceRow(c))}</Fragment>;
   };
 
+  // Mobile: flat list row
+  const renderResourceMobile = (res: ResourceTree): React.ReactNode => {
+    if (!visibleIdSet.has(res.resource_id)) return null;
+    const childNodes = (childrenByParent.get(res.resource_id) ?? []).filter((c) => visibleIdSet.has(c.resource_id));
+    const hasChildren = childNodes.length > 0;
+    const expanded = expandedNodes[res.resource_id] ?? true;
+    const row = (
+      <div key={res.resource_id} className="border-b border-slate-100 last:border-0">
+        <div className="flex items-center gap-2 py-2" style={{ paddingLeft: `${16 + res.level * 14}px`, paddingRight: '16px' }}>
+          <button type="button" onClick={() => hasChildren && setExpandedNodes((p) => ({ ...p, [res.resource_id]: !p[res.resource_id] }))}
+            className={`w-3.5 h-3.5 border border-zinc-300 rounded-md flex items-center justify-center shrink-0 ${hasChildren ? 'text-zinc-700' : 'text-transparent cursor-default'}`}>
+            {hasChildren ? (expanded ? <ChevronDown className="w-2.5 h-2.5" /> : <ChevronRight className="w-2.5 h-2.5" />) : <span className="w-1 h-1 bg-zinc-300 rounded-full" />}
+          </button>
+          <span className={`flex-1 truncate text-xs ${res.level === 0 ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-600'}`}>{res.resource_name}</span>
+          <span className="shrink-0 inline-flex items-center rounded-full border border-primary-400 bg-primary-500 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white font-mono">{res.resource_code}</span>
+        </div>
+        <div className="flex gap-2 pb-2.5" style={{ paddingLeft: `${16 + res.level * 14 + 20}px` }}>
+          {safeActions.map((a) => {
+            const key = `${res.resource_id}_${a.action_id}`;
+            const active = !!templatePermissions[key];
+            return (
+              <button key={a.action_id} type="button" onClick={() => handleToggle(Number(res.resource_id), Number(a.action_id))}
+                className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                <span className={`w-5 h-5 rounded border transition-all ${active ? 'bg-primary-500 border-primary-500' : 'bg-white border-zinc-300'}`} />
+                {a.action_code}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+    if (!hasChildren || !expanded) return row;
+    return <Fragment key={res.resource_id}>{row}{childNodes.map((c) => renderResourceMobile(c))}</Fragment>;
+  };
+
   if (loading) return <div className="text-xs text-zinc-500 p-4">Loading templates...</div>;
 
   return (
     <div className="flex flex-col h-full gap-0">
-      {/* Single toolbar row */}
-      <div className="flex items-center gap-2 mb-3">
-        <Shield className="w-4 h-4 text-primary-500 shrink-0" />
-        <select
-          value={selectedTemplate?.template_id ?? ''}
-          onChange={(e) => {
-            const t = templates.find((t) => t.template_id === Number(e.target.value));
-            setSelectedTemplate(t ?? null);
-          }}
-          className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary-400 outline-none"
-        >
-          <option value="">-- เลือก Template --</option>
-          {templates.map((t) => (
-            <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
-          ))}
-        </select>
-        {selectedTemplate && (
-          <>
-            <button onClick={() => handleOpenModal(selectedTemplate)} className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 transition-colors" title="แก้ไข">
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-            <button onClick={() => handleDelete(selectedTemplate.template_id)} className="p-1.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50 transition-colors" title="ลบ">
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </>
-        )}
-        <button onClick={() => handleOpenModal()} className="flex items-center gap-1 px-2.5 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-semibold hover:bg-primary-600 transition-colors">
-          <Plus className="w-3 h-3" /> New
-        </button>
-        <div className="flex-1" />
+      {/* Toolbar */}
+      <div className="flex flex-col gap-2 mb-3">
+        {/* Row 1: template select + actions */}
+        <div className="flex items-center gap-2">
+          <Shield className="w-4 h-4 text-primary-500 shrink-0" />
+          <select
+            value={selectedTemplate?.template_id ?? ''}
+            onChange={(e) => {
+              const t = templates.find((t) => t.template_id === Number(e.target.value));
+              setSelectedTemplate(t ?? null);
+            }}
+            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary-400 outline-none flex-1 min-w-0"
+          >
+            <option value="">-- เลือก Template --</option>
+            {templates.map((t) => (
+              <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
+            ))}
+          </select>
+          {selectedTemplate && (
+            <>
+              <button onClick={() => handleOpenModal(selectedTemplate)} className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 transition-colors shrink-0" title="แก้ไข">
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={() => handleDelete(selectedTemplate.template_id)} className="p-1.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50 transition-colors shrink-0" title="ลบ">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+          <button onClick={() => handleOpenModal()} className="flex items-center gap-1 px-2.5 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-semibold hover:bg-primary-600 transition-colors shrink-0">
+            <Plus className="w-3 h-3" /> New
+          </button>
+        </div>
+
+        {/* Row 2: filter + search + save (แยกแถวบนมือถือ) */}
         {selectedTemplate && !matrixLoading && (
-          <>
-            <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 cursor-pointer">
+          <div className="flex items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 cursor-pointer shrink-0">
               <input type="checkbox" checked={onlyGranted} onChange={(e) => setOnlyGranted(e.target.checked)} className="w-3 h-3 accent-primary-500" />
-              มีสิทธิ์เท่านั้น
+              มีสิทธิ์
             </label>
-            <div className="relative">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search..."
-                className="pl-7 pr-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs w-40 focus:outline-none focus:border-slate-400" />
+                className="w-full pl-7 pr-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs focus:outline-none focus:border-slate-400" />
             </div>
             {changedCount > 0 && (
               <button onClick={handleSave} disabled={saving}
-                className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-semibold hover:bg-primary-600 disabled:opacity-60 transition-colors">
+                className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-semibold hover:bg-primary-600 disabled:opacity-60 transition-colors shrink-0">
                 <Save className="w-3 h-3" />
                 {saving ? 'บันทึก...' : `บันทึก (${changedCount})`}
               </button>
             )}
-          </>
+          </div>
         )}
       </div>
 
@@ -358,54 +397,75 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
       ) : matrixLoading ? (
         <div className="flex-1 flex items-center justify-center text-xs text-zinc-500">กำลังโหลด...</div>
       ) : (
-        <div className="flex-1 flex flex-col gap-2 min-h-0">
+        <div className="flex-1 flex flex-col gap-2 min-h-0 overflow-auto border border-zinc-200 rounded-xl bg-white">
 
-          {/* Matrix table */}
-          <div className="overflow-auto border border-zinc-200 rounded-xl bg-white flex-1">
-            <table className="w-full text-left border-collapse min-w-[700px]">
-              <thead>
-                <tr className="border-b border-slate-200 text-[10px] text-slate-500 font-medium uppercase tracking-[0.14em] bg-slate-50 sticky top-0 z-10">
-                  <th className="py-2 px-3 min-w-[240px]">Resource & Hierarchy</th>
-                  {safeActions.map((a) => (
-                    <th key={a.action_id} className="py-2 px-1.5 text-center min-w-[80px]">
-                      <div className="flex flex-col items-center gap-0.5">
-                        <span>{a.action_code}</span>
-                        <button type="button" onClick={() => toggleColumn(Number(a.action_id))}
-                          className={`px-1.5 py-0.5 border rounded-lg text-[8px] uppercase tracking-wide ${isAllSelected(Number(a.action_id)) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white text-zinc-500 border-zinc-300'}`}>
-                          ทั้งคอลัมน์
-                        </button>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 text-xs">
-                {moduleGroups.map((group) => {
-                  const isExpanded = expandedModules[group.moduleKey] ?? true;
-                  return (
-                    <Fragment key={group.moduleKey}>
-                      {!group.hideHeader && (
-                        <tr className="bg-zinc-100 border-y border-zinc-200">
-                          <td colSpan={safeActions.length + 1} className="py-1.5 px-4">
-                            <button type="button" onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
-                              className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">
-                              {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-                              {group.moduleName ?? 'UNASSIGNED'}
-                              <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-1.5 py-0.5 text-[8px] text-zinc-500">{group.roots.length}</span>
-                            </button>
-                          </td>
-                        </tr>
-                      )}
-                      {(isExpanded || group.hideHeader) && group.roots.map((r) => renderResourceRow(r))}
-                    </Fragment>
-                  );
-                })}
-                {filteredResources.length === 0 && (
-                  <tr><td colSpan={safeActions.length + 1} className="py-10 text-center text-xs text-zinc-500">ไม่พบ resource</td></tr>
-                )}
-              </tbody>
-            </table>
+          {/* Mobile list */}
+          <div className="sm:hidden">
+            {moduleGroups.map((group) => {
+              const isExpanded = expandedModules[group.moduleKey] ?? true;
+              return (
+                <div key={group.moduleKey}>
+                  {!group.hideHeader && (
+                    <button type="button" onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
+                      className="w-full flex items-center gap-2 px-4 py-1.5 bg-zinc-100 border-y border-zinc-200">
+                      {isExpanded ? <ChevronDown className="w-3 h-3 text-zinc-500" /> : <ChevronRight className="w-3 h-3 text-zinc-500" />}
+                      <span className="flex-1 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{group.moduleName ?? 'UNASSIGNED'}</span>
+                      <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-1.5 py-0.5 text-[8px] text-zinc-500">{group.roots.length}</span>
+                    </button>
+                  )}
+                  {(isExpanded || group.hideHeader) && group.roots.map((r) => renderResourceMobile(r))}
+                </div>
+              );
+            })}
+            {filteredResources.length === 0 && (
+              <div className="py-10 text-center text-xs text-zinc-500">ไม่พบ resource</div>
+            )}
           </div>
+
+          {/* Desktop table */}
+          <table className="hidden sm:table w-full text-left border-collapse" style={{ minWidth: `${240 + safeActions.length * 80}px` }}>
+            <thead>
+              <tr className="border-b border-slate-200 text-[10px] text-slate-500 font-medium uppercase tracking-[0.14em] bg-slate-50 sticky top-0 z-10">
+                <th className="py-2 px-3 min-w-[240px]">Resource & Hierarchy</th>
+                {safeActions.map((a) => (
+                  <th key={a.action_id} className="py-2 px-1.5 text-center min-w-[80px]">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <span>{a.action_code}</span>
+                      <button type="button" onClick={() => toggleColumn(Number(a.action_id))}
+                        className={`px-1.5 py-0.5 border rounded-lg text-[8px] uppercase tracking-wide ${isAllSelected(Number(a.action_id)) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white text-zinc-500 border-zinc-300'}`}>
+                        ทั้งคอลัมน์
+                      </button>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100 text-xs">
+              {moduleGroups.map((group) => {
+                const isExpanded = expandedModules[group.moduleKey] ?? true;
+                return (
+                  <Fragment key={group.moduleKey}>
+                    {!group.hideHeader && (
+                      <tr className="bg-zinc-100 border-y border-zinc-200">
+                        <td colSpan={safeActions.length + 1} className="py-1.5 px-4">
+                          <button type="button" onClick={() => setExpandedModules((p) => ({ ...p, [group.moduleKey]: !p[group.moduleKey] }))}
+                            className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">
+                            {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                            {group.moduleName ?? 'UNASSIGNED'}
+                            <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-1.5 py-0.5 text-[8px] text-zinc-500">{group.roots.length}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+                    {(isExpanded || group.hideHeader) && group.roots.map((r) => renderResourceRow(r))}
+                  </Fragment>
+                );
+              })}
+              {filteredResources.length === 0 && (
+                <tr><td colSpan={safeActions.length + 1} className="py-10 text-center text-xs text-zinc-500">ไม่พบ resource</td></tr>
+              )}
+            </tbody>
+          </table>
         </div>
       )}
 

@@ -73,10 +73,15 @@ export interface SalesBookingFormData {
   proratePolicyNo: string;
   invoice_no: string;
   invoice_date: string;
+  tax_invoice_no: string;
+  tax_invoice_date: string;
   refund_number: string;
   deposit_refund_date: string;
+  deposit_refund_no: string;
   debt_reduction_number: string;
   debt_reduction_date: string;
+  cn_booking_no: string;
+  cn_booking_date: string;
   total_price: number;
   total_price_vat: number;
   standard_price: number;

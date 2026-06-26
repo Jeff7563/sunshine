@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect, ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { IconType } from "react-icons";
 import { SectionTitle, BodyText } from '../data-display/Typography';
-import { TbChevronDown, TbChevronRight } from "react-icons/tb";
+import { TbChevronDown, TbChevronRight, TbGridDots, TbX } from "react-icons/tb";
+import { Drawer } from 'vaul';
 
 export interface SubNavbarChild {
   label: string;
@@ -31,6 +32,8 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const [openSubMenus, setOpenSubMenus] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(items.length);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [mobileOpenGroup, setMobileOpenGroup] = useState<string | null>(null);
   const containerRef = useRef<HTMLUListElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
@@ -186,8 +189,95 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
   }, [items.length]);
 
   return (
-    <nav ref={navRef} className="relative z-[50] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
-      <div className="flex items-center">
+    <nav ref={navRef} className="relative z-[50] bg-white rounded-none lg:rounded-2xl shadow-sm border-b lg:border border-gray-100 mx-0 lg:mx-8 mt-0 lg:mt-6 mb-0 lg:mb-4">
+      {/* Mobile: brand + menu button */}
+      <div className="lg:hidden flex items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-2">
+          <div className="w-1 h-5 bg-primary-500 rounded-full shrink-0" />
+          <span className="text-sm font-black uppercase tracking-tight text-gray-900">{activeLabel}</span>
+        </div>
+        <button
+          onClick={() => setMobileSheetOpen(true)}
+          className="flex items-center gap-2 bg-gray-950 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95"
+        >
+          <TbGridDots className="w-4 h-4" />
+          เพิ่มเติม
+        </button>
+      </div>
+
+      {/* Mobile sheet — vaul */}
+      <Drawer.Root open={mobileSheetOpen} onOpenChange={setMobileSheetOpen} handleOnly modal={false}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-sheet bg-black/40 backdrop-blur-sm" />
+          <Drawer.Content className="fixed bottom-0 inset-x-0 z-sheet-content bg-white rounded-t-3xl shadow-2xl outline-none flex flex-col" style={{ maxHeight: '80dvh' }}>
+            <Drawer.Handle className="mx-auto mt-3 mb-2 h-1 w-12 rounded-full bg-gray-200 shrink-0" />
+
+            {/* header */}
+            <div className="flex items-center justify-between px-5 pb-3 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <div className="w-1 h-5 bg-primary-500 rounded-full" />
+                <span className="text-sm font-black uppercase tracking-tight text-gray-900">{activeLabel}</span>
+              </div>
+              <button onClick={() => setMobileSheetOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-500">
+                <TbX className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* items */}
+            <div className="overflow-y-auto px-4 py-4 space-y-1" style={{ maxHeight: 'calc(80dvh - 90px)' }}>
+              {items.map((item) => {
+                const Icon = item.icon;
+                const active = isMenuActive(item);
+                const hasChildren = !!item.children?.length;
+                const isOpen = mobileOpenGroup === item.id;
+
+                if (!hasChildren) {
+                  return (
+                    <Link key={item.id} to={item.path!} onClick={() => setMobileSheetOpen(false)}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${active ? 'bg-primary-500 text-white' : 'bg-gray-50 text-gray-700 active:bg-gray-100'}`}>
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${active ? 'bg-white/20' : 'bg-white shadow-sm'}`}>
+                        <Icon className={`w-4.5 h-4.5 ${active ? 'text-white' : 'text-primary-600'}`} />
+                      </div>
+                      <span className={`text-sm font-bold ${active ? 'text-white' : 'text-gray-800'}`}>{item.label}</span>
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div key={item.id}>
+                    <button onClick={() => setMobileOpenGroup(isOpen ? null : item.id)}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${active ? 'bg-primary-500 text-white' : 'bg-gray-50 text-gray-700 active:bg-gray-100'}`}>
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${active ? 'bg-white/20' : 'bg-white shadow-sm'}`}>
+                        <Icon className={`w-4.5 h-4.5 ${active ? 'text-white' : 'text-primary-600'}`} />
+                      </div>
+                      <span className={`text-sm font-bold flex-1 text-left ${active ? 'text-white' : 'text-gray-800'}`}>{item.label}</span>
+                      <TbChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''} ${active ? 'text-white/70' : 'text-gray-400'}`} />
+                    </button>
+                    {isOpen && (
+                      <div className="ml-4 mt-1 space-y-0.5 border-l-2 border-gray-100 pl-3">
+                        {item.children!.map((child) => {
+                          const childActive = child.path ? location.pathname === child.path || location.pathname.startsWith(child.path + '/') : false;
+                          return (
+                            <Link key={child.path || child.label} to={child.path || '#'}
+                              onClick={() => setMobileSheetOpen(false)}
+                              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition-all ${childActive ? 'bg-primary-50 text-primary-600 font-bold' : 'text-gray-600 font-medium active:bg-gray-50'}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${childActive ? 'bg-primary-500' : 'bg-gray-300'}`} />
+                              {child.label}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+
+      {/* Desktop: full navbar */}
+      <div className="hidden lg:flex items-center">
         {/* Brand */}
         <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
           <div className="w-1 h-5 bg-primary-600 rounded-full transition-all shrink-0" />
@@ -308,7 +398,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
             </li>
           )}
         </ul>
-      </div>
+      </div>{/* end desktop flex */}
     </nav>
   );
 };

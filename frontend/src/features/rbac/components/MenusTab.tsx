@@ -27,6 +27,8 @@ export default function MenusTab() {
   const [showModuleModal, setShowModuleModal] = useState(false);
   const [newModule, setNewModule] = useState({ module_code: '', module_name: '' });
   const [savingModule, setSavingModule] = useState(false);
+  const [renamingModuleId, setRenamingModuleId] = useState<number | null>(null);
+  const [renameValue, setRenameValue] = useState('');
 
   // Edit State
   const [isEditing, setIsEditing] = useState(false);
@@ -136,6 +138,19 @@ export default function MenusTab() {
       toast.error('สร้าง Module ไม่สำเร็จ');
     } finally {
       setSavingModule(false);
+    }
+  };
+
+  const handleRenameModule = async (moduleId: number) => {
+    if (!renameValue.trim()) return;
+    try {
+      await rbacAPI.updateModule(moduleId, { module_name: renameValue.trim() });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MODULE', String(moduleId), 'เปลี่ยนชื่อ Module', []);
+      toast.success('เปลี่ยนชื่อ Module สำเร็จ');
+      setRenamingModuleId(null);
+      fetchModules();
+    } catch {
+      toast.error('เปลี่ยนชื่อไม่สำเร็จ');
     }
   };
 
@@ -469,39 +484,48 @@ export default function MenusTab() {
                       : 'border-slate-100 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
-                      isActiveEdit
-                        ? 'bg-primary-500 text-white'
-                        : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
+                  {/* Left: icon + info */}
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center mt-0.5 transition-colors ${
+                      isActiveEdit ? 'bg-primary-500 text-white' : 'bg-slate-50 border border-slate-100 text-slate-500 group-hover:bg-slate-100'
                     }`}>
-                      {FoundIcon ? <FoundIcon strokeWidth={2} className="w-6 h-6" /> : <Box className="w-6 h-6 opacity-50" />}
+                      {FoundIcon ? <FoundIcon strokeWidth={2} className="w-5 h-5" /> : <Box className="w-5 h-5 opacity-50" />}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <p className={`text-sm font-bold transition-colors ${isActiveEdit ? 'text-primary-800' : 'text-slate-800 group-hover:text-primary-600'}`}>
+                    <div className="min-w-0 flex-1">
+                      {/* Row 1: name + code + status */}
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <p className={`text-sm font-bold truncate ${isActiveEdit ? 'text-primary-800' : 'text-slate-800 group-hover:text-primary-600'}`}>
                           {m.menu_name}
                         </p>
-                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded-md font-mono text-[9px] uppercase font-bold tracking-widest">
+                        <span className="shrink-0 px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-slate-600 rounded font-mono text-[9px] font-bold tracking-widest">
                           {m.menu_code}
                         </span>
-                        {/* Active badge */}
-                        <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
-                          m.is_active
-                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                            : 'bg-red-50 text-red-400 border border-red-100'
+                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                          m.is_active ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-red-50 text-red-400 border border-red-100'
                         }`}>
                           {m.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 font-mono flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                      {/* Row 2: route */}
+                      <p className="text-[10px] text-slate-400 font-mono flex items-center gap-1 mb-1.5 truncate">
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
                         {m.route_path || 'No Route'}
                       </p>
+                      {/* Row 3: action chips */}
+                      {m.actions?.length > 0 && (
+                        <div className="flex gap-1 flex-wrap">
+                          {m.actions.map((act: string) => (
+                            <span key={act} className="px-2 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[9px] font-bold uppercase tracking-wide">
+                              {act}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-end gap-3">
+                  {/* Right: action buttons */}
+                  <div className="flex flex-col items-end gap-2 shrink-0 self-start">
                     <div className="flex gap-1.5">
                       {/* Assign Roles Button */}
                       <button
@@ -541,14 +565,6 @@ export default function MenusTab() {
                       </button>
                     </div>
 
-                    {/* Actions chips */}
-                    <div className="flex flex-wrap gap-1 justify-end max-w-[200px]">
-                      {m.actions?.map((act: string) => (
-                        <span key={act} className="px-1.5 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded text-[8px] uppercase font-bold tracking-wider">
-                          {act}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 </div>
               );
@@ -562,11 +578,11 @@ export default function MenusTab() {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-modal bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
             onClick={handleCloseAssign}
           />
           {/* Modal */}
-          <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
+          <div className="fixed z-modal-content inset-0 flex items-center justify-center pointer-events-none">
             <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
@@ -662,64 +678,97 @@ export default function MenusTab() {
       {/* ===== Create Module Modal ===== */}
       {showModuleModal && (
         <>
-          <div
-            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
-            onClick={() => setShowModuleModal(false)}
-          />
-          <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-sm bg-white rounded-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+          <div className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm" onClick={() => setShowModuleModal(false)} />
+          <div className="fixed z-modal-content inset-0 flex items-center justify-center pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center">
                     <Box className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-800">Create Module</p>
-                    <p className="text-[10px] text-slate-500 font-medium">เพิ่มหมวดหมู่เมนูใหม่</p>
+                    <p className="text-sm font-bold text-slate-800">จัดการ Module</p>
+                    <p className="text-[10px] text-slate-400">เพิ่มหรือเปลี่ยนชื่อหมวดหมู่เมนู</p>
                   </div>
                 </div>
-                <button onClick={() => setShowModuleModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors">
+                <button onClick={() => setShowModuleModal(false)} className="rounded-lg p-1.5 hover:bg-slate-100 text-slate-400 transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-6 flex flex-col gap-4">
+              {/* Existing modules */}
+              {modules.length > 0 && (
+                <div className="px-6 pt-4 pb-2">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Module ที่มีอยู่</p>
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                    {modules.map((mod) => (
+                      <div key={mod.module_id} className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                        <span className="shrink-0 font-mono text-[10px] font-bold text-primary-600 bg-primary-50 rounded px-1.5 py-0.5">{mod.module_code}</span>
+                        {renamingModuleId === mod.module_id ? (
+                          <>
+                            <input
+                              autoFocus
+                              type="text"
+                              value={renameValue}
+                              onChange={(e) => setRenameValue(e.target.value)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') handleRenameModule(mod.module_id); if (e.key === 'Escape') setRenamingModuleId(null); }}
+                              className="flex-1 rounded-lg border border-primary-300 bg-white px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-primary-100"
+                            />
+                            <button onClick={() => handleRenameModule(mod.module_id)} className="rounded-lg bg-primary-500 px-2 py-1 text-[10px] font-bold text-white hover:bg-primary-600">บันทึก</button>
+                            <button onClick={() => setRenamingModuleId(null)} className="rounded-lg border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-500 hover:bg-slate-100">ยกเลิก</button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="flex-1 text-xs font-medium text-slate-700">{mod.module_name}</span>
+                            <button
+                              onClick={() => { setRenamingModuleId(mod.module_id); setRenameValue(mod.module_name); }}
+                              className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-primary-500 transition-colors"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="p-6 pt-4 flex flex-col gap-4 border-t border-slate-100 mt-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">สร้าง Module ใหม่</p>
                 <div>
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Module Code <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     value={newModule.module_code}
-                    onChange={(e) => setNewModule({ ...newModule, module_code: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none uppercase"
-                    placeholder="e.g. PARAMETERS"
+                    onChange={(e) => setNewModule({ ...newModule, module_code: e.target.value.toUpperCase() })}
+                    className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none font-mono"
+                    placeholder="เช่น PARAMETERS"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Module Name <span className="text-red-500">*</span></label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ชื่อ Module <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     value={newModule.module_name}
                     onChange={(e) => setNewModule({ ...newModule, module_name: e.target.value })}
                     className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none"
-                    placeholder="e.g. ตั้งค่าระบบ"
+                    placeholder="เช่น ตั้งค่าระบบ"
                   />
                 </div>
               </div>
 
               <div className="flex gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50">
-                <button
-                  onClick={() => setShowModuleModal(false)}
-                  className="flex-1 bg-white border border-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-50 transition-colors"
-                >
-                  ยกเลิก
+                <button onClick={() => setShowModuleModal(false)} className="flex-1 bg-white border border-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-50 transition-colors">
+                  ปิด
                 </button>
                 <button
                   onClick={handleSaveModule}
                   disabled={savingModule}
-                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-primary-200"
+                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  {savingModule ? 'Saving...' : 'บันทึก'}
+                  {savingModule ? 'กำลังสร้าง...' : 'สร้าง Module'}
                 </button>
               </div>
             </div>

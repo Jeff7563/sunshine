@@ -1,7 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy, X, ChevronRight } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Drawer } from 'vaul';
 import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 import UserPermissionMatrixModal from './UserPermissionMatrixModal';
 import { rbacAPI } from '@/regionAPI/rbac/api';
@@ -40,6 +42,8 @@ export default function UsersTab({
   const [editedCompanies, setEditedCompanies] = useState<number[]>([]);
   const [editedBranches, setEditedBranches] = useState<number[]>([]);
   const [showUserPermissionsModal, setShowUserPermissionsModal] = useState(false);
+  const permModalUserRef = useRef<any>(null);
+  const copyModalUserRef = useRef<any>(null);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
 
   const [templates, setTemplates] = useState<any[]>([]);
@@ -86,8 +90,9 @@ export default function UsersTab({
   };
 
   const handleCopyFromUser = async () => {
-    if (!copyFromUserId || !selectedUser) return;
-    if (Number(copyFromUserId) === Number(selectedUser.user_id)) {
+    const targetUser = selectedUser ?? copyModalUserRef.current;
+    if (!copyFromUserId || !targetUser) return;
+    if (Number(copyFromUserId) === Number(targetUser.user_id)) {
       toast.error('ไม่สามารถ copy สิทธิ์จากตัวเองได้');
       return;
     }
@@ -99,13 +104,13 @@ export default function UsersTab({
         return;
       }
       const payload = perms.map((p: any) => ({
-        user_id: selectedUser.user_id,
+        user_id: targetUser.user_id,
         resource_id: p.resource_id,
         action_id: p.action_id,
         is_active: p.is_active,
       }));
       await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
-      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${selectedUser.username} (${payload.length} รายการ)`, []);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('Copy สิทธิ์จาก User สำเร็จ!');
     } catch {
       toast.error('ไม่สามารถ copy สิทธิ์จาก User ได้');
@@ -115,7 +120,8 @@ export default function UsersTab({
   };
 
   const handleApplyTemplate = async () => {
-    if (!selectedTemplateId || !selectedUser) return;
+    const targetUser = selectedUser ?? copyModalUserRef.current;
+    if (!selectedTemplateId || !targetUser) return;
     setApplyingTemplate(true);
     try {
       const perms = await rbacAPI.getTemplatePermissions(Number(selectedTemplateId));
@@ -125,14 +131,14 @@ export default function UsersTab({
       }
       
       const payload = perms.map((p: any) => ({
-        user_id: selectedUser.user_id,
+        user_id: targetUser.user_id,
         resource_id: p.resource_id,
         action_id: p.action_id,
         is_active: p.is_active
       }));
 
       await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
-      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${selectedUser.username} (${payload.length} รายการ)`, []);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
       toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');
@@ -161,19 +167,129 @@ export default function UsersTab({
     void auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `บันทึก Roles/Companies/Branches ของ ${selectedUser.username}`, []);
   };
 
-  return (
-    <div className="flex-1 flex flex-col gap-6 pb-10">
-      <div className="flex items-center justify-between mb-2 border-b border-slate-100 pb-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-800">User Management</h2>
-          <p className="text-sm text-slate-500 mt-1">Manage user roles and company access.</p>
+  const DetailPanel = ({ onClose }: { onClose?: () => void }) => (
+    <div className="flex flex-col gap-4">
+      {/* Profile Header */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          {onClose && (
+            <button onClick={onClose} className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+          )}
+          <div className="w-10 h-10 rounded-full bg-primary-500 text-white flex items-center justify-center text-base font-bold shrink-0">
+            {selectedUser!.username.substring(0, 2).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-800 truncate">{selectedUser!.first_name} {selectedUser!.last_name}</h2>
+              <span className={`w-2 h-2 rounded-full shrink-0 ${selectedUser!.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+            </div>
+            <p className="text-[10px] text-slate-400 truncate">@{selectedUser!.username} • {selectedUser!.department_key || '-'}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {matrixData && (
+            <button onClick={() => {
+              permModalUserRef.current = selectedUser; // เก็บ user ก่อนปิด sheet
+              setSelectedUser(null); // ปิด sheet (vaul คืน pointer-events)
+              setTimeout(() => setShowUserPermissionsModal(true), 100);
+            }}
+              className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
+              <Settings2 className="w-3.5 h-3.5" /> สิทธิ์รายบุคคล
+            </button>
+          )}
+          <button onClick={() => {
+            copyModalUserRef.current = selectedUser;
+            setSelectedUser(null);
+            setTimeout(() => { setShowCopyModal(true); setPreviewPerms([]); setCopyUserSearch(''); setCopyFromUserId(''); setSelectedTemplateId(''); }, 100);
+          }}
+            className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
+            <Copy className="w-3.5 h-3.5" /> Copy สิทธิ์
+          </button>
+          <button onClick={handleSaveAll}
+            className="px-3 py-1.5 bg-primary-500 hover:bg-primary-600 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5">
+            <Save className="w-3.5 h-3.5" /> บันทึก
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* User Selection List (Left Column) */}
+      {/* Roles & Companies */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4">
+          <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2 mb-3"><Shield className="w-3.5 h-3.5 text-slate-400" /> Assigned Roles</h3>
+          <div className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
+            {roles.map((r: any) => {
+              const hasRole = editedRoles.includes(r.role_code);
+              return (
+                <label key={r.role_code} className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none ${hasRole ? 'bg-primary-50 border border-primary-200' : 'border border-transparent hover:bg-slate-50'}`}>
+                  <span className={`flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${hasRole ? 'bg-primary-500 border-primary-500' : 'border-slate-300 bg-white'}`}>
+                    {hasRole && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" /></svg>}
+                  </span>
+                  <input type="checkbox" checked={hasRole} onChange={(e) => { if (e.target.checked) setEditedRoles([...editedRoles, r.role_code]); else setEditedRoles(editedRoles.filter(c => c !== r.role_code)); }} className="sr-only" />
+                  <span className={`text-xs font-mono ${hasRole ? 'font-bold text-primary-700' : 'text-slate-600'}`}>{r.role_code}</span>
+                  {r.role_name && <span className="text-[10px] text-slate-400 truncate">{r.role_name}</span>}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4">
+          <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2 mb-3"><Building2 className="w-3.5 h-3.5 text-slate-400" /> Assigned Companies</h3>
+          <div className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
+            {companies.map((c: any) => {
+              const cId = c.OgMainCompanyId || c.company_os_id || c.id;
+              const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
+              const hasCompany = editedCompanies.includes(cId);
+              return (
+                <label key={cId} className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none ${hasCompany ? 'bg-primary-50 border border-primary-200' : 'border border-transparent hover:bg-slate-50'}`}>
+                  <span className={`flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${hasCompany ? 'bg-primary-500 border-primary-500' : 'border-slate-300 bg-white'}`}>
+                    {hasCompany && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" /></svg>}
+                  </span>
+                  <input type="checkbox" checked={hasCompany} onChange={(e) => { if (e.target.checked) setEditedCompanies([...editedCompanies, cId]); else setEditedCompanies(editedCompanies.filter(id => id !== cId)); }} className="sr-only" />
+                  <span className={`text-xs ${hasCompany ? 'font-semibold text-primary-700' : 'text-slate-600'}`}>{cName}</span>
+                </label>
+              );
+            })}
+            {companies.length === 0 && <p className="text-xs text-slate-400 py-4 text-center">ไม่มีบริษัท</p>}
+          </div>
+        </div>
+      </div>
+
+      {/* Branches */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2 mb-3"><Building2 className="w-3.5 h-3.5 text-slate-400" /> Assigned Branches</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 max-h-48 overflow-y-auto pr-1">
+          {branchesList.map((b: any) => {
+            const bId = b.branch_id; const bName = b.branch_name; const hasBranch = editedBranches.includes(bId);
+            return (
+              <label key={bId} className={`flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer transition-all select-none ${hasBranch ? 'bg-primary-50 border border-primary-200' : 'border border-transparent hover:bg-slate-50'}`}>
+                <span className={`flex-shrink-0 w-4 h-4 rounded border-2 flex items-center justify-center transition-all ${hasBranch ? 'bg-primary-500 border-primary-500' : 'border-slate-300 bg-white'}`}>
+                  {hasBranch && <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" /></svg>}
+                </span>
+                <input type="checkbox" checked={hasBranch} onChange={(e) => { if (e.target.checked) setEditedBranches([...editedBranches, bId]); else setEditedBranches(editedBranches.filter(id => id !== bId)); }} className="sr-only" />
+                <span className={`text-xs truncate ${hasBranch ? 'font-semibold text-primary-700' : 'text-slate-600'}`}>{bName}</span>
+              </label>
+            );
+          })}
+          {branchesList.length === 0 && <p className="text-xs text-slate-400 py-4 text-center col-span-full">ไม่มีสาขา</p>}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex-1 flex flex-col gap-4 pb-10">
+      <div className="border-b border-slate-100 pb-4">
+        <h2 className="text-base font-bold text-slate-800">User Management</h2>
+        <p className="text-xs text-slate-500 mt-0.5">จัดการสิทธิ์และการเข้าถึงของผู้ใช้งาน</p>
+      </div>
+
+      {/* ── Desktop layout ─────────────────────────────── */}
+      <div className="hidden lg:grid lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
-          <div className="sticky top-[100px] flex flex-col gap-4">
+          <div className="sticky top-4 flex flex-col gap-4">
             
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -257,211 +373,69 @@ export default function UsersTab({
 
         {/* User Details & Permissions (Right Column) */}
         <div className="lg:col-span-8 xl:col-span-9 flex flex-col h-full">
-          {selectedUser ? (
-            <div className="flex flex-col gap-4">
-              
-              {/* Profile Header and Global Save */}
-              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center text-lg font-bold">
-                    {selectedUser.username.substring(0, 2).toUpperCase()}
-                  </div>
-                  
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-lg font-bold text-slate-800 leading-none">
-                        {selectedUser.first_name} {selectedUser.last_name}
-                      </h2>
-                      <div 
-                        className={`w-2.5 h-2.5 rounded-full ${selectedUser.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`} 
-                        title={selectedUser.is_active ? 'Active' : 'Inactive'}
-                      ></div>
-                    </div>
-                    
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
-                      <span className="text-xs text-slate-500 font-medium">@{selectedUser.username}</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-xs text-slate-600">
-                        {selectedUser.department_key || 'No Department'}
-                      </span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-xs text-slate-600">
-                        {selectedUser.branch_name || 'No Branch'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {matrixData && (
-                    <button
-                      onClick={() => setShowUserPermissionsModal(true)}
-                      className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                    >
-                      <Settings2 className="w-4 h-4" /> สิทธิ์รายบุคคล
-                    </button>
-                  )}
-
-                  {/* Copy สิทธิ์ button */}
-                  <button
-                    onClick={() => { setShowCopyModal(true); setPreviewPerms([]); setCopyUserSearch(''); setCopyFromUserId(''); setSelectedTemplateId(''); }}
-                    className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                  >
-                    <Copy className="w-4 h-4" /> Copy สิทธิ์
-                  </button>
-                  <button
-                    onClick={handleSaveAll}
-                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-bold transition-colors flex items-center gap-2"
-                  >
-                    <Save className="w-4 h-4" /> Save All
-                  </button>
-                </div>
-              </div>
-
-              {/* Two Column Grid for Roles & Companies */}
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                
-                {/* Roles Management */}
-                <div className="bg-white rounded-xl border border-slate-200 p-5">
-                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-                    <Shield className="w-4 h-4 text-slate-400" /> Assigned Roles
-                  </h3>
-                  
-                  <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
-                    {roles.map((r: any) => {
-                      const hasRole = editedRoles.includes(r.role_code);
-                      return (
-                        <label
-                          key={r.role_code}
-                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={hasRole}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setEditedRoles([...editedRoles, r.role_code]);
-                              } else {
-                                setEditedRoles(editedRoles.filter((code) => code !== r.role_code));
-                              }
-                            }}
-                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
-                          />
-                          <span className={`text-sm ${hasRole ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
-                            {r.role_code}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Companies Management */}
-                <div className="bg-white rounded-xl border border-slate-200 p-5">
-                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-                    <Building2 className="w-4 h-4 text-slate-400" /> Assigned Companies
-                  </h3>
-                  
-                  <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
-                    {companies.map((c: any) => {
-                      const cId = c.OgMainCompanyId || c.company_os_id || c.id;
-                      const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
-                      const hasCompany = editedCompanies.includes(cId);
-                      return (
-                        <label
-                          key={cId}
-                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={hasCompany}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setEditedCompanies([...editedCompanies, cId]);
-                              } else {
-                                setEditedCompanies(editedCompanies.filter((id) => id !== cId));
-                              }
-                            }}
-                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
-                          />
-                          <span className={`text-sm ${hasCompany ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
-                            {cName}
-                          </span>
-                        </label>
-                      );
-                    })}
-                    {companies.length === 0 && (
-                      <div className="text-center py-6 text-sm text-slate-500">
-                        No companies found
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Branches Management */}
-                <div className="bg-white rounded-xl border border-slate-200 p-5 xl:col-span-2">
-                  <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-                    <Building2 className="w-4 h-4 text-slate-400" /> Assigned Branches
-                  </h3>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
-                    {branchesList.map((b: any) => {
-                      const bId = b.branch_id;
-                      const bName = b.branch_name;
-                      const hasBranch = editedBranches.includes(bId);
-                      return (
-                        <label
-                          key={bId}
-                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={hasBranch}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setEditedBranches([...editedBranches, bId]);
-                              } else {
-                                setEditedBranches(editedBranches.filter((id) => id !== bId));
-                              }
-                            }}
-                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
-                          />
-                          <span className={`text-sm truncate ${hasBranch ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
-                            {bName}
-                          </span>
-                        </label>
-                      );
-                    })}
-                    {branchesList.length === 0 && (
-                      <div className="text-center py-6 text-sm text-slate-500 col-span-full">
-                        No branches found
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
+          {selectedUser ? <DetailPanel /> : (
             <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-slate-200 rounded-xl bg-slate-50/50 p-8">
               <UserIcon className="w-12 h-12 text-slate-300 mb-4" />
               <h3 className="text-lg font-bold text-slate-700">Select a user</h3>
-              <p className="text-sm text-slate-500 mt-1">
-                Choose a user from the directory to manage their access.
-              </p>
+              <p className="text-sm text-slate-500 mt-1">Choose a user from the directory to manage their access.</p>
             </div>
           )}
         </div>
       </div>
 
+      {/* ── Mobile layout ───────────────────────────────── */}
+      <div className="lg:hidden flex flex-col gap-3">
+        {/* Search */}
+        <div className="relative">
+          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input type="text" placeholder="ค้นหาผู้ใช้..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 text-sm outline-none focus:border-primary-400" />
+        </div>
+
+        {/* User list */}
+        <div className="flex flex-col gap-2">
+          {filteredUsers.map((u: any) => (
+            <button key={u.user_id} onClick={() => setSelectedUser(u)}
+              className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 text-left active:bg-slate-50 transition-colors">
+              <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-sm shrink-0">
+                {u.username.substring(0, 2).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-slate-800 truncate">{u.username}</p>
+                <p className="text-[10px] text-slate-400 truncate">{u.department_key || '-'} • {u.branch_name || '-'}</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className={`w-2 h-2 rounded-full ${u.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                <ChevronRight className="w-4 h-4 text-slate-300" />
+              </div>
+            </button>
+          ))}
+          {filteredUsers.length === 0 && <p className="text-center py-8 text-sm text-slate-400">ไม่พบผู้ใช้</p>}
+        </div>
+      </div>
+
+      {/* Mobile bottom sheet — vaul (swipe to close, portal built-in) */}
+      <Drawer.Root open={!!selectedUser && window.innerWidth < 1024} onOpenChange={(o) => { if (!o) setSelectedUser(null); }} handleOnly modal={false}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-sheet bg-black/40 backdrop-blur-sm" onClick={() => setSelectedUser(null)} />
+          <Drawer.Content className="fixed bottom-0 inset-x-0 z-sheet-content bg-slate-50 rounded-t-3xl outline-none flex flex-col" style={{ maxHeight: '90dvh' }}>
+            <Drawer.Handle className="mx-auto mt-3 mb-1 h-1 w-12 rounded-full bg-slate-300 shrink-0" />
+            <div className="overflow-y-auto px-4 pb-8 pt-2 flex-1">
+              {selectedUser && <DetailPanel onClose={() => setSelectedUser(null)} />}
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+
       {/* Copy สิทธิ์ Modal */}
-      {showCopyModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowCopyModal(false)}>
+      {showCopyModal && (selectedUser ?? copyModalUserRef.current) && createPortal(
+        <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 p-4" onClick={() => setShowCopyModal(false)}>
           <div className="bg-white rounded-2xl w-full max-w-3xl flex flex-col overflow-hidden shadow-xl max-h-[90vh]" onClick={e => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-bold text-slate-800">Copy สิทธิ์</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">ไปให้ {selectedUser.first_name} {selectedUser.last_name}</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">ไปให้ {(selectedUser ?? copyModalUserRef.current)?.first_name} {(selectedUser ?? copyModalUserRef.current)?.last_name}</p>
               </div>
               <button onClick={() => setShowCopyModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><X className="w-4 h-4" /></button>
             </div>
@@ -496,7 +470,7 @@ export default function UsersTab({
                   </div>
                   {copyUserSearch && !copyFromUserId && (
                     <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
-                      {users.filter(u => u.user_id !== selectedUser.user_id).filter(u => {
+                      {users.filter(u => u.user_id !== selectedUser?.user_id).filter(u => {
                         const q = copyUserSearch.toLowerCase();
                         return u.first_name?.toLowerCase().includes(q) || u.last_name?.toLowerCase().includes(q) || u.username?.toLowerCase().includes(q);
                       }).map(u => (
@@ -581,7 +555,7 @@ export default function UsersTab({
             <div className="px-5 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2">
               <button onClick={() => setShowCopyModal(false)} className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">ยกเลิก</button>
               <button
-                onClick={() => { copyMode === 'template' ? handleApplyTemplate() : handleCopyFromUser(); setShowCopyModal(false); }}
+                onClick={() => { if (copyMode === 'template') handleApplyTemplate(); else handleCopyFromUser(); setShowCopyModal(false); }}
                 disabled={(copyMode === 'template' ? !selectedTemplateId || applyingTemplate : !copyFromUserId || copyingUser)}
                 className="px-4 py-2 text-sm font-semibold text-white bg-primary-500 rounded-lg hover:bg-primary-600 disabled:opacity-50 flex items-center gap-2"
               >
@@ -589,17 +563,20 @@ export default function UsersTab({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {showUserPermissionsModal && selectedUser && matrixData && (
+      {/* UserPermissions Modal */}
+      {showUserPermissionsModal && (selectedUser ?? permModalUserRef.current) && matrixData && createPortal(
         <UserPermissionMatrixModal
-          user={selectedUser}
+          user={selectedUser ?? permModalUserRef.current}
           actions={matrixData.actions}
           resources={matrixData.resources}
           modules={matrixData.modules}
-          onClose={() => setShowUserPermissionsModal(false)}
-        />
+          onClose={() => { setShowUserPermissionsModal(false); permModalUserRef.current = null; }}
+        />,
+        document.body
       )}
     </div>
   );

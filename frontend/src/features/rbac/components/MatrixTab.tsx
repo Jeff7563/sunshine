@@ -506,8 +506,8 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
       {matrixSelectedRole ? (
         <div className="flex-1 flex flex-col gap-2 min-h-0">
 
-          {/* Matrix Table */}
-          <div className="flex-1 overflow-auto rounded-xl border border-slate-200 bg-white min-h-0">
+          {/* Matrix Table — desktop */}
+          <div className="hidden md:flex flex-1 overflow-auto rounded-xl border border-slate-200 bg-white min-h-0">
             <table className="w-full text-left border-collapse min-w-[700px]">
               <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
                 <tr className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
@@ -556,6 +556,55 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile flat list */}
+          <div className="md:hidden flex-1 overflow-auto pb-2">
+            {moduleGroups.map((group) => {
+              const isExpanded = expandedModules[group.moduleKey] ?? true;
+              const allResInGroup = group.roots.flatMap(function flat(r: ResourceTree): ResourceTree[] {
+                return [r, ...(childrenByParent.get(r.resource_id) ?? []).flatMap(flat)];
+              }).filter(r => visibleResourceIdSet.has(r.resource_id));
+              return (
+                <div key={group.moduleKey}>
+                  {group.moduleName && (
+                    <button type="button" onClick={() => toggleModule(group.moduleKey)}
+                      className="w-full flex items-center gap-2 px-4 py-1.5 bg-zinc-100 border-y border-zinc-200">
+                      {isExpanded ? <ChevronDown className="w-3 h-3 text-zinc-500" /> : <ChevronRight className="w-3 h-3 text-zinc-500" />}
+                      <span className="flex-1 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-700">{group.moduleName}</span>
+                      <span className="text-[8px] text-zinc-500 border border-zinc-200 bg-white rounded-full px-1.5 py-0.5">{allResInGroup.length}</span>
+                    </button>
+                  )}
+                  {(isExpanded || !group.moduleName) && allResInGroup.map((res) => (
+                    <div key={res.resource_id} className="border-b border-slate-100 last:border-0">
+                      <div className="flex items-center gap-2 py-2" style={{ paddingLeft: `${16 + res.level * 14}px`, paddingRight: '16px' }}>
+                        <span className={`flex-1 truncate text-xs ${res.level === 0 ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-600'}`}>{res.resource_name}</span>
+                        <span className="shrink-0 inline-flex items-center rounded-full border border-primary-400 bg-primary-500 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white font-mono">{res.resource_code}</span>
+                      </div>
+                      <div className="flex gap-2 pb-2.5" style={{ paddingLeft: `${16 + res.level * 14 + 8}px` }}>
+                        {actionColumns.map(({ action, actionId }) => {
+                          const key = `${res.resource_id}-${actionId}`;
+                          const isActive = !!localGrants[key];
+                          return (
+                            <button key={actionId} type="button" onClick={() => setMatrixCell(res.resource_id, actionId, !isActive)}
+                              className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                              <span className={`w-5 h-5 rounded border transition-all ${isActive ? 'bg-primary-500 border-primary-500' : 'bg-white border-zinc-300'}`} />
+                              {String(action.action_code ?? '')}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+            {visibleResources.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+                <Search className="w-8 h-8 mb-3 opacity-50" />
+                <span className="text-xs font-bold uppercase tracking-widest">ไม่พบข้อมูลที่ค้นหา</span>
+              </div>
+            )}
           </div>
 
           {/* Save buttons */}

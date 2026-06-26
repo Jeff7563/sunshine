@@ -1,4 +1,4 @@
-import { TbCheck,  TbUser, TbMap2, TbCar } from "react-icons/tb";
+import { TbCheck, TbUser, TbMap2, TbCar } from "react-icons/tb";
 import type { CustomerProfileTab } from "../types";
 
 interface Step {
@@ -31,13 +31,6 @@ const STEPS: Step[] = [
     icon: <TbCar size={20} />,
     description: "ระดับการขายและเครดิต",
   },
-  {
-    id: "preview",
-    number: 4,
-    label: "ตรวจสอบข้อมูล",
-    icon: <TbCheck size={20} />,
-    description: "ตรวจสอบก่อนบันทึก",
-  },
 ];
 
 interface CustomerProfileStepperProps {
@@ -55,7 +48,7 @@ const CustomerProfileStepper = ({
 }: CustomerProfileStepperProps) => {
   const getStepStatus = (step: Step): "completed" | "current" | "pending" => {
     if (step.id === activeTab) return "current";
-    if (completedSteps.has(step.id)) return "completed";
+    if (completedSteps.has(step.id as CustomerProfileTab)) return "completed";
     return "pending";
   };
 
