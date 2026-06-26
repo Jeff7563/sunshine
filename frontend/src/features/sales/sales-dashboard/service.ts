@@ -1,7 +1,7 @@
 import { requestJson } from '@/regionAPI/shared/fetch';
 import type { SalesDashboardCase, SalesDashboardFilters } from './types';
 
-const useMock = (import.meta.env.VITE_SALES_DASHBOARD_USE_MOCK === 'true') || import.meta.env.DEV;
+const useLocalFallback = (import.meta.env.VITE_SALES_DASHBOARD_USE_LOCAL === 'true') || import.meta.env.DEV;
 
 const buildQueryParams = (filters: SalesDashboardFilters) => {
   const params: Record<string, string> = {};
@@ -23,7 +23,7 @@ const buildQueryParams = (filters: SalesDashboardFilters) => {
 export const fetchSalesDashboardCases = async (
   filters: SalesDashboardFilters,
 ): Promise<SalesDashboardCase[]> => {
-  if (useMock) {
+  if (useLocalFallback) {
     return new Promise((resolve) => {
       let filtered: SalesDashboardCase[] = [];
       
@@ -75,7 +75,7 @@ export const fetchSalesDashboardCases = async (
 };
 
 export const cancelSalesDashboardCase = async (id: number): Promise<void> => {
-  if (useMock) {
+  if (useLocalFallback) {
     return;
   }
 
@@ -86,7 +86,7 @@ export const updateOpenForSaleStatus = async (
   id: number,
   openForSale: boolean,
 ): Promise<void> => {
-  if (useMock) {
+  if (useLocalFallback) {
     return;
   }
 

@@ -23,40 +23,6 @@ const SelectInput = ({ label, value, onChange, options, className = '' }: any) =
   </div>
 );
 
-// Mock Data for the grid
-const MOCK_DATA = [
-  {
-    id: 1,
-    branch: 'B001',
-    contractType: 'เช่าซื้อ',
-    carCondition: 'ใหม่',
-    reqNo: 'CR6705-0001',
-    reqDate: '2024-05-01',
-    buyerName: 'สมชาย ใจดี',
-    createdBy: 'admin',
-    checkerInfo: 'สมศรี มีสุข / 2024-05-01 10:30',
-    waitTime: '2 ชม.',
-    approverInfo: 'ผจก. สาขา / 2024-05-01 14:00',
-    checkToApproveTime: '3.5 ชม.',
-    status: 'อนุมัติแล้ว',
-  },
-  {
-    id: 2,
-    branch: 'B001',
-    contractType: 'เช่าซื้อ',
-    carCondition: 'เก่า',
-    reqNo: 'CR6705-0002',
-    reqDate: '2024-05-02',
-    buyerName: 'สมหญิง รักดี',
-    createdBy: 'user1',
-    checkerInfo: '-',
-    waitTime: '1 วัน',
-    approverInfo: '-',
-    checkToApproveTime: '-',
-    status: 'รอพิจารณา',
-  }
-];
-
 export default function SalesInstallmentCreditInquiryPage() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -257,7 +223,7 @@ export default function SalesInstallmentCreditInquiryPage() {
             title="รายการใบคำขอสินเชื่อ"
             icon={TbFileSearch}
             columns={columns}
-            data={isSearching ? [] : MOCK_DATA}
+            data={[]}
             emptyMessage="ไม่พบข้อมูลใบคำขอที่ตรงกับเงื่อนไข"
             isWhiteHeader={true}
           />

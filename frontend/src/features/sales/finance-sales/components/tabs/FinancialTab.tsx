@@ -7,7 +7,6 @@ import DatePicker from "@/components/forms/DatePicker";
 export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
-  // Auto-calculate logic (mock simple calculations for VAT 7%)
   useEffect(() => {
     if (readOnly) return;
     const calculateVAT = (amountBeforeTax: string | number) => {
@@ -32,7 +31,6 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
     }
 
     // Calculate Remaining Balance (ยอดจัดคงเหลือ)
-    // Formula mock: Price Total - Down Total - Discount (ช่วยดาวน์) - จ่ายงวดล่วงหน้า (if applied to balance)
     const priceTotal = Number(formData.financePriceTotal) || 0;
     const downTotal = Number(formData.downTotal) || 0;
     const discount = Number(formData.downDiscount) || 0;

@@ -17,9 +17,7 @@ import {
   TbEdit,
   TbPhone,
 } from "react-icons/tb";
-// Mock data removed - use API instead
 
-const MOCK_TASKS: any[] = [];
 import type { SiteVisitTask, VisitOutcome } from "../../types";
 import { SectionTitle, BodyText } from "@/components/data-display/Typography";
 import { Alert } from "@/utils/sweetalert";
@@ -30,13 +28,13 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
-const MY_STAFF_ID = "EMP001";
-const MY_STAFF_NAME = "สมศักดิ์ ดีงาม";
+const MY_STAFF_ID = "";
+const MY_STAFF_NAME = "";
 
 export default function SiteVisitSubmitPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const task: SiteVisitTask = location.state?.task ?? MOCK_TASKS[0];
+  const task: SiteVisitTask = location.state?.task;
 
   const { account } = useAuth();
   const currentUser = account

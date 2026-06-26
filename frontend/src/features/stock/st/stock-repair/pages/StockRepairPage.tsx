@@ -17,8 +17,7 @@ import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
 
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-// Mock useEmployee
-const useEmployee = () => ({ data: [] as { employee_code: string, first_name: string, last_name: string }[] });
+import { useOgEmployee } from '@/regionAPI/og';
 import { BodyText } from '@/components/data-display/Typography';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -57,7 +56,7 @@ const StockRepairPage = () => {
   const { items, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
   const { items: branches } = useSetupBranch();
   const { vehicles, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } = useVehicleMaster();
-  const { data: employees } = useEmployee();
+  const { data: employees } = useOgEmployee();
 
   // Handle vehicle master error
   useEffect(() => {

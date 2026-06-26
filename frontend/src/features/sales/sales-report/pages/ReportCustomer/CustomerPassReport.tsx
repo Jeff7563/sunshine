@@ -60,7 +60,7 @@ const CustomerPassReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(_filters) => {
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       hideDefaultFilters={true}
       customFilters={
@@ -139,7 +139,7 @@ const CustomerPassReport = () => {
               </select>
             </div>
             <button
-              onClick={() => setProcessedData([{ id: 1, data: 'Mock Data' }])}
+              onClick={() => setProcessedData([])}
               className="h-11 w-full rounded-lg bg-primary-500 text-primary-text font-bold hover:bg-primary-600 transition-colors"
             >
               แสดงผล

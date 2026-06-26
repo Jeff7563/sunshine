@@ -4,51 +4,7 @@ import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 
 
 
-// Mock Data for the table
-const mockCustomers = [
-  {
-    id: 1,
-    customerCode: 'CUS-2024001',
-    prefix: 'นาย',
-    firstName: 'สมชาย',
-    lastName: 'ใจดี',
-    idCard: '1100200300400',
-    nickname: 'ชาย',
-    birthDate: '12/05/2530',
-    cardType: 'บัตรประชาชน',
-    issuedBy: 'อำเภอเมือง',
-    issueDate: '01/01/2560',
-    expireDate: '01/01/2570',
-    age: 37,
-    nationality: 'ไทย',
-    occupation: 'พนักงานบริษัท',
-    workplace: 'บริษัท ABC จำกัด',
-    manager: 'นายหัวหน้า งานดี',
-    grade: 'A',
-    group: 'VIP',
-  },
-  {
-    id: 2,
-    customerCode: 'CUS-2024002',
-    prefix: 'นางสาว',
-    firstName: 'สมหญิง',
-    lastName: 'รักดี',
-    idCard: '1100200300501',
-    nickname: 'หญิง',
-    birthDate: '25/08/2535',
-    cardType: 'บัตรประชาชน',
-    issuedBy: 'เขตดินแดง',
-    issueDate: '15/03/2562',
-    expireDate: '15/03/2572',
-    age: 32,
-    nationality: 'ไทย',
-    occupation: 'ค้าขาย',
-    workplace: 'ตลาดสด',
-    manager: '-',
-    grade: 'B',
-    group: 'ทั่วไป',
-  }
-];
+const customersData: any[] = [];
 
 export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoading }) => {
   return (
@@ -89,7 +45,7 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
           },
           { header: 'กลุ่มลูกค้า', key: 'group' },
         ]}
-        data={mockCustomers}
+        data={customersData}
         emptyMessage="ไม่พบข้อมูลประวัติลูกค้า"
       isWhiteHeader={true}
       />

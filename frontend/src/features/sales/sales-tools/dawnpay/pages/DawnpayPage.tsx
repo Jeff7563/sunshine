@@ -29,45 +29,7 @@ const DawnpayPage = () => {
   const [progress, setProgress] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Mock data for lookup - replace with actual API call
-  const lookupData: DawnpayContract[] = [
-    {
-      id: 1,
-      contract_number: "CT2024001",
-      customer_code: "C001",
-      customer_name: "สมชาย",
-      customer_surname: "ใจดี",
-      chassis_number: "CH001",
-      booking_number: "BK001",
-      registration_number: "กข1234",
-      amount: 15000,
-      status: "active",
-    },
-    {
-      id: 2,
-      contract_number: "CT2024002",
-      customer_code: "C002",
-      customer_name: "วิภาวี",
-      customer_surname: "สุขใจ",
-      chassis_number: "CH002",
-      booking_number: "BK002",
-      registration_number: "กค5678",
-      amount: 25000,
-      status: "active",
-    },
-    {
-      id: 3,
-      contract_number: "CT2024003",
-      customer_code: "C003",
-      customer_name: "นาย",
-      customer_surname: "ประยุทธ์",
-      chassis_number: "CH003",
-      booking_number: "BK003",
-      registration_number: "กง9012",
-      amount: 30000,
-      status: "pending",
-    },
-  ];
+  const lookupData: DawnpayContract[] = [];
 
   const getContractDisplay = (contractNumber: string) => {
     if (!contractNumber) return "";

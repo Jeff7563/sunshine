@@ -8,15 +8,8 @@ import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { formatDate } from '@/utils/format';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
-const mockRequests = [
-  { id: 1, requestNo: 'REQ-2026-001', requestDate: '2026-06-01', branch: 'สาขากรุงเทพ', requester: 'พนักงานขาย A', customer: 'นายสมชาย ใจดี', vehicleModel: 'Honda Civic 2026', status: 'รอการประเมิน', remark: '' },
-  { id: 2, requestNo: 'REQ-2026-002', requestDate: '2026-06-04', branch: 'สาขาชลบุรี', requester: 'พนักงานขาย B', customer: 'นางสาวสมหญิง แสนดี', vehicleModel: 'Toyota Yaris 2025', status: 'กำลังดำเนินการ', remark: '' },
-];
-
-const mockRecords = [
-  { id: 1, evaluationNo: 'EVT-2026-001', evaluationDate: '2026-06-02', branch: 'สาขากรุงเทพ', evaluator: 'ผู้ประเมิน A', customer: 'นายสมชาย ใจดี', vehicleModel: 'Honda Civic 2026', chassisNo: 'CIV2026001', evaluatedPrice: '850000', status: 'ประเมินแล้ว' },
-  { id: 2, evaluationNo: 'EVT-2026-002', evaluationDate: '2026-06-05', branch: 'สาขาชลบุรี', evaluator: 'ผู้ประเมิน B', customer: 'นางสาวสมหญิง แสนดี', vehicleModel: 'Toyota Yaris 2025', chassisNo: 'YAR2025002', evaluatedPrice: '720000', status: 'ประเมินแล้ว' },
-];
+const emptyRequests: any[] = [];
+const emptyRecords: any[] = [];
 
 interface UnifiedValuation {
   id: number;
@@ -36,11 +29,11 @@ export default function ValuationRequestHistoryPage() {
   const navigate = useNavigate();
 
   const [requests] = useState(() => {
-    try { const raw = localStorage.getItem('sales:valuation-requests'); return raw ? JSON.parse(raw) : mockRequests; } catch { return mockRequests; }
+    try { const raw = localStorage.getItem('sales:valuation-requests'); return raw ? JSON.parse(raw) : emptyRequests; } catch { return emptyRequests; }
   });
 
   const [records] = useState(() => {
-    try { const raw = localStorage.getItem('sales:valuation-records'); return raw ? JSON.parse(raw) : mockRecords; } catch { return mockRecords; }
+    try { const raw = localStorage.getItem('sales:valuation-records'); return raw ? JSON.parse(raw) : emptyRecords; } catch { return emptyRecords; }
   });
 
   const [quotations] = useState(() => {
@@ -48,10 +41,7 @@ export default function ValuationRequestHistoryPage() {
       const raw = localStorage.getItem('sales:quotations');
       if (raw) return JSON.parse(raw);
     } catch {}
-    return [
-      { id: 101, quotation_code: 'QT-2026-06-0001', quotation_date: '2026-06-05', branch_name: 'สาขาสำนักงานใหญ่', salesperson_name: 'พนักงานขาย A', customer_name: 'นายสมชาย ใจดี', brand: 'Honda', model: 'Civic 2026', grand_total: 850000, status: 'draft' },
-      { id: 102, quotation_code: 'QT-2026-06-0002', quotation_date: '2026-06-05', branch_name: 'สาขาสำนักงานใหญ่', salesperson_name: 'พนักงานขาย B', customer_name: 'นางสาวสมหญิง แสนดี', brand: 'Toyota', model: 'Yaris 2025', grand_total: 720000, status: 'active' }
-    ];
+    return [];
   });
 
   const allItems: UnifiedValuation[] = useMemo(() => {

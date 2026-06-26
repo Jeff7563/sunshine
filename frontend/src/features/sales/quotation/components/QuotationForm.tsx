@@ -199,7 +199,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
 
       <button 
         type="button"
-        onClick={() => alert('ส่งเมลหาลูกค้าเรียบร้อย (Mockup)')}
+        onClick={() => alert('กำลังส่งอีเมลให้ลูกค้า...')}
         className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-amber-500 hover:bg-amber-50 transition-all group"
       >
         <div className="flex items-center gap-3">

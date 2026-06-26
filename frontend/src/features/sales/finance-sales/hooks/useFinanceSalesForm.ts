@@ -111,7 +111,7 @@ export const useFinanceSalesForm = () => {
     if (result.isConfirmed) {
       Alert.success('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว');
       resetForm();
-      navigate('/sales/finance/dashboard'); // Mock return URL
+      navigate('/sales/finance/dashboard');
     }
   };
 

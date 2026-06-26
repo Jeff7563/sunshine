@@ -84,7 +84,7 @@ export default function SalesHirePurchaseRequestPage() {
     { value: '10', label: 'ปัด 10 บาท' },
   ];
 
-  const mocks = {
+  const options = {
     PRODUCT_TYPE_OPTIONS, BRAND_OPTIONS, MODEL_OPTIONS,
     VARIANT_OPTIONS, COLOR_OPTIONS, SIZE_OPTIONS, CUSTOMER_CAR_USAGE,
     roundOptions, thCls, TableRow
@@ -93,7 +93,7 @@ export default function SalesHirePurchaseRequestPage() {
   return (
     <CreditRequestForm 
       formState={formState} 
-      mocks={mocks} 
+      options={options} 
       setViewMode={() => navigate('/sales/installment/dashboard')} 
       title="บันทึกใบคำขอเช่าซื้อ" 
       isHirePurchase={true} 

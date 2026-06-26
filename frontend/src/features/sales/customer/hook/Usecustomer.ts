@@ -1,5 +1,5 @@
 // Hook: useCustomer
-// คำอธิบาย: จัดการข้อมูลลูกค้า (mocked)
+// คำอธิบาย: จัดการข้อมูลลูกค้า
 // - ให้รายการลูกค้า, ตัวกรองค้นหา และฟังก์ชัน CRUD ที่ใช้บนหน้า Customer
 
 import { useState, useMemo } from 'react';

@@ -263,9 +263,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
               className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs outline-none focus:border-primary-500 transition-all"
             >
               <option value="">ทั้งหมด</option>
-              {/* Branch options will be mapped here if we fetch them, but for now just text input or mock */}
-              <option value="1">สำนักงานใหญ่</option>
-              <option value="2">สาขาบางนา</option>
             </select>
           </div>
           <div className="space-y-1">
@@ -276,8 +273,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
               className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs outline-none focus:border-primary-500 transition-all"
             >
               <option value="">ทั้งหมด</option>
-              <option value="1">คลังสินค้าหลัก (Main WH)</option>
-              <option value="2">คลังพักสินค้า A</option>
             </select>
           </div>
           <div className="space-y-1">

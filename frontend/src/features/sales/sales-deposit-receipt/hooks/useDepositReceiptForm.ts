@@ -27,7 +27,7 @@ export interface DepositReceipt {
   payment_method?: string;
 }
 
-const MOCK_DEPOSIT_RECEIPT: DepositReceipt = {
+const INITIAL_RECEIPT: DepositReceipt = {
   id: '',
   branch_code: '',
   deposit_date: '',
@@ -54,7 +54,7 @@ import { useNavigate } from 'react-router-dom';
 
 export function useDepositReceiptForm() {
   const navigate = useNavigate();
-  const [data, setData] = useState<DepositReceipt>({ ...MOCK_DEPOSIT_RECEIPT });
+  const [data, setData] = useState<DepositReceipt>({ ...INITIAL_RECEIPT });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState<'reference_and_customer' | 'deposit_type' | 'tax_and_amount'>('reference_and_customer');
@@ -89,7 +89,7 @@ export function useDepositReceiptForm() {
   };
 
   const resetForm = () => {
-    setData({ ...MOCK_DEPOSIT_RECEIPT });
+    setData({ ...INITIAL_RECEIPT });
     setEditingId(null);
     setIsTransactionActive(false);
   };
@@ -97,7 +97,6 @@ export function useDepositReceiptForm() {
   const handleNew = () => {
     const startNew = () => {
       resetForm();
-      // Generate a mock ID for demo
       setData(prev => ({ ...prev, deposit_doc_no: `DP-${Date.now().toString().slice(-6)}` }));
       setActiveTab('reference_and_customer');
       setIsTransactionActive(true);

@@ -96,7 +96,6 @@ export function useBookingRefundForm(item?: BookingRefund) {
   const handleNew = () => {
     const startNew = () => {
       resetForm();
-      // Generate mock ID
       setFormData((prev: any) => ({ ...prev, refund_no: `RRF-${Date.now().toString().slice(-6)}` }));
       setActiveTab('document_details');
       setIsTransactionActive(true);

@@ -28,36 +28,12 @@ export const ContractTableTab: React.FC<ContractTableTabProps> = ({ isLoading = 
     { key: 'invoiceDate', header: 'วันที่ใบกำกับ', align: 'center', width: '120px' }
   ];
 
-  const mockData = [
-    {
-      id: 1,
-      contractNo: 'CON-M-001',
-      branch: '01',
-      installmentNo: '1',
-      dueDate: '01/02/2023',
-      dueAmount: '5,350.00',
-      installmentTax: '350.00',
-      installmentValue: '5,000.00',
-      principal: '4,500.00',
-      interest: '500.00',
-      paymentDate: '01/02/2023',
-      paidThisInstallment: '5,350.00',
-      paidTax: '350.00',
-      paidValue: '5,000.00',
-      taxRate: '7%',
-      lateDays: '0',
-      advanceDays: '0',
-      invoiceNo: 'INV-001',
-      invoiceDate: '01/02/2023'
-    }
-  ];
-
   return (
     <DashboardMainTable
       title="ตารางสัญญา"
       icon={MdTableChart}
       columns={columns}
-      data={isLoading ? [] : mockData}
+      data={[]}
       emptyMessage={isLoading ? "กำลังค้นหาข้อมูล..." : "ไม่พบข้อมูลตารางสัญญา"}
       isWhiteHeader={true}
     />

@@ -30,18 +30,17 @@ export const SalesFinancePage = () => {
 		setViewMode('finance_form');
 	}, [setViewMode]);
 
-	// MOCK DATA
-	const branchLookupData = [{ id: 1, branch_code: 'B001', branch_name: 'สาขาสำนักงานใหญ่' }];
-	const bookingLookupData = [{ bookingNo: 'BK6705-0001' }];
-	const quotationLookupData = [{ quotationNo: 'QT6705-0001' }];
-	const customerLookupData = [{ customerCode: 'C001', customerName: 'บริษัท ตัวอย่าง จำกัด' }];
-	const prefixLookupData = [{ prefix: 'นาย' }, { prefix: 'นาง' }, { prefix: 'นางสาว' }];
-	const chassisLookupData = [{ chassisNo: 'CH123456789' }];
-	const licensePlateLookupData = [{ licensePlate: '1กข 1234' }];
-	const paymentMethodLookupData = [{ paymentMethod: 'เงินสด' }, { paymentMethod: 'เงินโอน' }];
-	const salespersonLookupData = [{ salespersonId: 'SP001' }];
-	const salesActivityLookupData = [{ salesActivity: 'กิจกรรม A' }];
-	const referrerLookupData = [{ referrer: 'ผู้แนะนำ A' }];
+	const branchLookupData: any[] = [];
+	const bookingLookupData: any[] = [];
+	const quotationLookupData: any[] = [];
+	const customerLookupData: any[] = [];
+	const prefixLookupData: any[] = [];
+	const chassisLookupData: any[] = [];
+	const licensePlateLookupData: any[] = [];
+	const paymentMethodLookupData: any[] = [];
+	const salespersonLookupData: any[] = [];
+	const salesActivityLookupData: any[] = [];
+	const referrerLookupData: any[] = [];
 
 	const addAccessory = () => {
 		if (!newAcc.code || !newAcc.name) return;

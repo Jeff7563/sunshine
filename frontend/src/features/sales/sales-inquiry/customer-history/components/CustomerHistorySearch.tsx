@@ -19,17 +19,13 @@ interface CustomerHistorySearchProps {
   onClear?: () => void;
 }
 
-const mockLookupColumns = [
+const lookupColumns = [
   { key: 'customerCode', label: 'รหัสลูกค้า', width: '150px' },
   { key: 'customerName', label: 'ชื่อ-นามสกุล' },
   { key: 'idCard', label: 'เลขประจำตัว' },
 ];
 
-const mockLookupData = [
-  { id: 1, customerCode: 'CUS-2024001', customerName: 'นาย สมชาย ใจดี', idCard: '1100200300400' },
-  { id: 2, customerCode: 'CUS-2024002', customerName: 'นางสาว สมหญิง รักดี', idCard: '1100200300501' },
-  { id: 3, customerCode: 'CUS-2024003', customerName: 'นาย สมศักดิ์ มั่งมี', idCard: '1100200300602' },
-];
+const lookupData: any[] = [];
 
 export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ activeTab }) => {
   const [customerCode, setCustomerCode] = useState('');
@@ -45,8 +41,8 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
       <LookupModal
         open={isLookupOpen}
         title="ค้นหาข้อมูลลูกค้า"
-        columns={mockLookupColumns}
-        data={mockLookupData}
+        columns={lookupColumns}
+        data={lookupData}
         onClose={() => setIsLookupOpen(false)}
         onSelect={(row) => {
           setCustomerCode(row.customerCode);

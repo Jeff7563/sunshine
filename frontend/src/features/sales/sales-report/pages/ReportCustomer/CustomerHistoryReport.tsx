@@ -96,7 +96,7 @@ const CustomerHistoryReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(_filters) => {
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       hideDefaultFilters={true}
       customFilters={

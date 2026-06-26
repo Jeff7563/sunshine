@@ -54,7 +54,7 @@ export const CreditLookupModals = ({
         open={showCustomerLookup}
         title="ค้นหาลูกค้า"
         columns={[{ key: 'code', label: 'รหัสลูกค้า', width: '120px' }, { key: 'name', label: 'ชื่อลูกค้า' }]}
-        data={[{ code: 'CUS001', name: 'นายสมชาย ใจดี' }, { code: 'CUS002', name: 'นางสาวสมหญิง รักดี' }]}
+        data={[]}
         onSelect={(row) => { setField('customerCode', row.code); setField('customerId', row.code); setField('customerName', row.name); setShowCustomerLookup(false); }}
         onClose={() => setShowCustomerLookup(false)}
       />

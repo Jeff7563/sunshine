@@ -47,7 +47,7 @@ const SumIncomeReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={() => {
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       hideDefaultFilters={true}
       customFilters={
@@ -125,7 +125,7 @@ const SumIncomeReport = () => {
             <div className="flex items-end">
               <button
                 type="button"
-                onClick={() => setProcessedData([{ id: 1, data: 'Mock Data' }])}
+                onClick={() => setProcessedData([])}
                 className="w-full h-11 rounded-lg bg-primary-500 text-primary-text font-bold hover:bg-primary-600 transition-colors"
               >
                 แสดงผล
