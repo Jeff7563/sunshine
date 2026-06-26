@@ -331,8 +331,6 @@ export const useStockReceiveForm = () => {
           invoice_no: invNo,
           invoice_date: invDate,
           invoice_issuer_name: invIssuer,
-          tax_invoice_no: invNo,
-          tax_invoice_date: invDate,
         })));
       }
 
@@ -342,8 +340,6 @@ export const useStockReceiveForm = () => {
         invoice_no: invNo,
         invoice_date: invDate,
         invoice_issuer_name: invIssuer,
-        tax_invoice_no: invNo,
-        tax_invoice_date: invDate,
       }));
 
       // บันทึกค่าล่าสุดที่ซิงค์เสร็จแล้ว
@@ -713,8 +709,8 @@ export const useStockReceiveForm = () => {
         ...item,
         id: item.id || (Date.now() + idx),
         location: defaultLocation || item.location || '',
-        tax_invoice_no: !formData.is_separate_invoice ? item.invoice_no : (item.tax_invoice_no || item.invoice_no),
-        tax_invoice_date: !formData.is_separate_invoice ? item.invoice_date : (item.tax_invoice_date || item.invoice_date),
+        tax_invoice_no: item.tax_invoice_no,
+        tax_invoice_date: item.tax_invoice_date,
         importError: error
       };
     });

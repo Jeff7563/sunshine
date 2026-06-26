@@ -328,11 +328,11 @@ const ReceiveTabContent = ({
                         className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                         disabled={isReadOnly}
                       />
-                      <span className="text-sm font-medium text-slate-700 select-none">แยกใบกำกับภาษี (เลขที่ใบกำกับภาษีไม่ตรงกับใบส่งสินค้า)</span>
+                      <span className="text-sm font-medium text-slate-700 select-none">แยกใบแจ้งหนี้กับใบส่งสินค้า</span>
                     </label>
                   </FormField>
 
-                  <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ซ้ำ` : undefined}>
+                  <FormField label="เลขที่ใบแจ้งหนี้" error={invoiceDuplicate ? `⚠️ เลขใบแจ้งหนี้ ${invoiceDuplicate} ซ้ำ` : undefined}>
                     <input
                       type="text"
                       value={formData.invoice_no}
@@ -342,13 +342,13 @@ const ReceiveTabContent = ({
                         setInvoiceDuplicate(null); 
                       }}
                       onBlur={handleInvoiceBlur}
-                      placeholder="ระบุเลขที่ใบกำกับภาษี..."
+                      placeholder="ระบุเลขที่ใบแจ้งหนี้..."
                       disabled={isReadOnly || !formData.is_separate_invoice}
                       className={`w-full px-3 py-2 rounded-lg border focus:ring-0 outline-none transition-all text-sm font-normal uppercase ${isReadOnly || !formData.is_separate_invoice ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white border-primary-200 focus:border-primary-500 shadow-inner shadow-primary-50/50'}`}
                     />
                   </FormField>
 
-                  <FormField label="วันที่ใบกำกับภาษี">
+                  <FormField label="วันที่ใบแจ้งหนี้">
                     <DatePicker
                       value={formData.invoice_date || ''}
                       onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
@@ -358,14 +358,14 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  <FormField label="ผู้ออกใบกำกับภาษี">
+                  <FormField label="ผู้ออกใบแจ้งหนี้">
                     <div className="flex rounded-lg overflow-hidden border border-primary-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                       <input
                         type="text"
                         readOnly
                         disabled={isReadOnly}
                         value={formData.invoice_issuer_name || ''}
-                        placeholder="เลือกผู้ออกใบกำกับภาษี..."
+                        placeholder="เลือกผู้ออกใบแจ้งหนี้..."
                         onClick={isReadOnly ? undefined : onOpenInvoiceIssuerModal}
                         className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white ${isReadOnly ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                       />

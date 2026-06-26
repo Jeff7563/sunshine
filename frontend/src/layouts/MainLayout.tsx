@@ -21,7 +21,7 @@ const MainLayout = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col w-full min-w-0 transition-all duration-300 ease-in-out pl-[72px]">
         <main className="flex-1 w-full bg-white overflow-x-hidden">
-          <div className="min-h-[calc(100vh-10rem)] max-w-[1680px] mx-auto w-full relative print:min-h-0 print:h-auto">
+          <div className="min-h-[calc(100vh-10rem)] max-w-[1680px] mx-auto w-full relative pb-24 print:min-h-0 print:h-auto print:pb-0">
             <Outlet />
           </div>
         </main>

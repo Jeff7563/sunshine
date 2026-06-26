@@ -33,6 +33,8 @@ const EXCEL_FIELD_MAP: { [key: string]: string } = {
   'วันที่Inv': 'invoice_date',
   'เลขที่ใบกำกับ': 'tax_invoice_no',
   'วันที่ใบกำกับ': 'tax_invoice_date',
+  'เลขที่ใบแจ้งหนี้': 'invoice_no',
+  'เลขที่ใบกำกับภาษี': 'tax_invoice_no',
   'เลขที่แจ้งย้าย': 'transfer_no',
   'วันที่แจ้งย้าย': 'transfer_date',
   'รหัสเจ้าหนี้': 'supplier_id',
@@ -236,12 +238,12 @@ export const importFromExcel = async (file: File): Promise<ReceiveVehicleItem[]>
         obj['Engine No.'] = obj['Engine No.'].replace(/-\s+/, '-');
       }
       // Cleanup Invoice No. and Tax Invoice No. (remove leading #)
-      if (obj['Invoice No.'] && typeof obj['Invoice No.'] === 'string') {
-        obj['Invoice No.'] = obj['Invoice No.'].replace(/^#/, '');
-      }
-      if (obj['Tax Invoice No.'] && typeof obj['Tax Invoice No.'] === 'string') {
-        obj['Tax Invoice No.'] = obj['Tax Invoice No.'].replace(/^#/, '');
-      }
+      const cleanInvoice = (key: string) => {
+        if (obj[key] && typeof obj[key] === 'string') {
+          obj[key] = obj[key].replace(/^#/, '');
+        }
+      };
+      ['Invoice No.', 'Tax Invoice No.', 'เลขที่Invoi', 'เลขที่ใบกำกับ', 'เลขที่ใบแจ้งหนี้', 'เลขที่ใบกำกับภาษี'].forEach(cleanInvoice);
       
       // Ignore rows without critical data
       if (!obj['Frame No.'] && !obj['Engine No.'] && !obj['Model']) continue;

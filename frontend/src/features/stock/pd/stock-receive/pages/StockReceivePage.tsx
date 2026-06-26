@@ -623,8 +623,8 @@ const StockReceivePage = () => {
 
       {/* Vehicle List Modal */}
       {isVehicleListModalOpen && (
-        <ModalFrame title="" onClose={() => setIsVehicleListModalOpen(false)}>
-          <div className="-mt-8 p-1">
+        <ModalFrame title="รายการรับรถ" maxWidth="8xl" onClose={() => setIsVehicleListModalOpen(false)}>
+          <div className="-mt-4 p-1">
             <VehicleListTable
               vehicleList={vehicleList}
               editingVehicleId={editingVehicleId}

@@ -41,11 +41,34 @@ const VehicleListTable = ({
 
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
     index: true, brand: true, model: true, color: true, chassis_no: true, engine_no: true, engine_size: true,
-    invoice: true, invoice_date: true, invoice_issuer: true, year: true, location: true, mileage: true, condition: true, status: true, aging_days: true, receive_condition: true, current_status: true, price: true, actions: true
+    invoice: true, tax_invoice: true, invoice_date: true, invoice_issuer: true, year: true, location: true, mileage: true, condition: true, status: true, aging_days: true, receive_condition: true, current_status: true, price: true, actions: true
   });
   const [isColumnDropdownOpen, setIsColumnDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTaxInvoice, setSelectedTaxInvoice] = useState('');
 
-  const filteredVehicles = vehicleList;
+  // Extract unique tax invoice numbers
+  const uniqueTaxInvoices = Array.from(
+    new Set(vehicleList.map(v => v.tax_invoice_no).filter(Boolean))
+  ) as string[];
+
+  const filteredVehicles = vehicleList.filter(v => {
+    // 1. Filter by Tax Invoice Dropdown
+    const inv = v.tax_invoice_no;
+    if (selectedTaxInvoice && inv !== selectedTaxInvoice) return false;
+
+    // 2. Filter by Search Query
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      v.chassis_no?.toLowerCase().includes(q) ||
+      v.engine_no?.toLowerCase().includes(q) ||
+      v.tax_invoice_no?.toLowerCase().includes(q) ||
+      v.invoice_no?.toLowerCase().includes(q) ||
+      v.model_desc?.toLowerCase().includes(q) ||
+      v.brand?.toLowerCase().includes(q)
+    );
+  });
 
   // Reset to page 1 if list length significantly changes or becomes shorter than current range
   useEffect(() => {
@@ -103,10 +126,19 @@ const VehicleListTable = ({
     },
     {
       id: 'invoice',
+      header: 'เลขที่ใบแจ้งหนี้',
+      accessor: (item) => (
+        <BodyText as="span" className="px-2 py-1 bg-amber-50 text-amber-700 rounded-md text-[11px] font-medium border border-amber-200">
+          {item.invoice_no || '-'}
+        </BodyText>
+      ),
+    },
+    {
+      id: 'tax_invoice',
       header: 'เลขที่ใบกำกับภาษี',
       accessor: (item) => (
         <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-medium border border-slate-200">
-          {item.tax_invoice_no || item.invoice_no || 'ระบุเลขที่...'}
+          {item.tax_invoice_no || '-'}
         </BodyText>
       ),
     },
@@ -226,14 +258,42 @@ const VehicleListTable = ({
 
   return (
     <div className="flex flex-col gap-4 mt-6">
-      <div className="flex justify-end relative">
-        <button 
-          onClick={() => setIsColumnDropdownOpen(!isColumnDropdownOpen)}
-          className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
-        >
-          เลือกคอลัมน์ที่ต้องการแสดง
-        </button>
-        {isColumnDropdownOpen && (
+      <div className="flex justify-between items-center relative gap-3">
+        <div className="flex items-center gap-3 flex-1 max-w-2xl">
+          {uniqueTaxInvoices.length > 0 && (
+            <select
+              value={selectedTaxInvoice}
+              onChange={(e) => {
+                setSelectedTaxInvoice(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 min-w-[200px] text-slate-700 font-medium shadow-sm"
+            >
+              <option value="">ทั้งหมด (ทุกใบกำกับภาษี)</option>
+              {uniqueTaxInvoices.map((inv) => (
+                <option key={inv} value={inv}>ใบกำกับภาษี: {inv}</option>
+              ))}
+            </select>
+          )}
+          <input
+            type="text"
+            placeholder="ค้นหา เลขถัง, เลขเครื่อง, ใบแจ้งหนี้, ใบกำกับภาษี, รุ่น..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400 shadow-sm"
+          />
+        </div>
+        <div>
+          <button 
+            onClick={() => setIsColumnDropdownOpen(!isColumnDropdownOpen)}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+          >
+            เลือกคอลัมน์ที่ต้องการแสดง
+          </button>
+          {isColumnDropdownOpen && (
           <div className="absolute top-full mt-2 right-0 bg-white border border-slate-200 shadow-xl rounded-xl p-4 z-50 w-64 grid grid-cols-2 gap-2">
             {allColumns.map(col => col.id && (
               <label key={col.id} className="flex items-center gap-2 text-sm cursor-pointer">
@@ -248,6 +308,7 @@ const VehicleListTable = ({
             ))}
           </div>
         )}
+        </div>
       </div>
 
       <DashboardMainTable
@@ -287,7 +348,7 @@ const VehicleListTable = ({
                       onClick={() => setCurrentPage(pageNum)}
                       className={`w-8 h-8 rounded-lg text-sm font-semibold transition-all ${
                         currentPage === pageNum
-                          ? 'bg-primary-500 text-white shadow-lg shadow-primary-200'
+                          ? 'bg-primary-500 text-white'
                           : 'bg-white border border-gray-300 text-gray-600 hover:border-primary-400 hover:text-primary-600'
                       }`}
                     >
