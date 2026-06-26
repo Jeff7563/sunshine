@@ -27,6 +27,8 @@ export default function MenusTab() {
   const [showModuleModal, setShowModuleModal] = useState(false);
   const [newModule, setNewModule] = useState({ module_code: '', module_name: '' });
   const [savingModule, setSavingModule] = useState(false);
+  const [renamingModuleId, setRenamingModuleId] = useState<number | null>(null);
+  const [renameValue, setRenameValue] = useState('');
 
   // Edit State
   const [isEditing, setIsEditing] = useState(false);
@@ -136,6 +138,19 @@ export default function MenusTab() {
       toast.error('สร้าง Module ไม่สำเร็จ');
     } finally {
       setSavingModule(false);
+    }
+  };
+
+  const handleRenameModule = async (moduleId: number) => {
+    if (!renameValue.trim()) return;
+    try {
+      await rbacAPI.updateModule(moduleId, { module_name: renameValue.trim() });
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_MODULE', String(moduleId), 'เปลี่ยนชื่อ Module', []);
+      toast.success('เปลี่ยนชื่อ Module สำเร็จ');
+      setRenamingModuleId(null);
+      fetchModules();
+    } catch {
+      toast.error('เปลี่ยนชื่อไม่สำเร็จ');
     }
   };
 
@@ -662,64 +677,97 @@ export default function MenusTab() {
       {/* ===== Create Module Modal ===== */}
       {showModuleModal && (
         <>
-          <div
-            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
-            onClick={() => setShowModuleModal(false)}
-          />
+          <div className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm" onClick={() => setShowModuleModal(false)} />
           <div className="fixed z-[201] inset-0 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-sm bg-white rounded-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+            <div className="pointer-events-auto w-full max-w-md bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-primary-500 text-white flex items-center justify-center">
                     <Box className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-800">Create Module</p>
-                    <p className="text-[10px] text-slate-500 font-medium">เพิ่มหมวดหมู่เมนูใหม่</p>
+                    <p className="text-sm font-bold text-slate-800">จัดการ Module</p>
+                    <p className="text-[10px] text-slate-400">เพิ่มหรือเปลี่ยนชื่อหมวดหมู่เมนู</p>
                   </div>
                 </div>
-                <button onClick={() => setShowModuleModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors">
+                <button onClick={() => setShowModuleModal(false)} className="rounded-lg p-1.5 hover:bg-slate-100 text-slate-400 transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-6 flex flex-col gap-4">
+              {/* Existing modules */}
+              {modules.length > 0 && (
+                <div className="px-6 pt-4 pb-2">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Module ที่มีอยู่</p>
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                    {modules.map((mod) => (
+                      <div key={mod.module_id} className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                        <span className="shrink-0 font-mono text-[10px] font-bold text-primary-600 bg-primary-50 rounded px-1.5 py-0.5">{mod.module_code}</span>
+                        {renamingModuleId === mod.module_id ? (
+                          <>
+                            <input
+                              autoFocus
+                              type="text"
+                              value={renameValue}
+                              onChange={(e) => setRenameValue(e.target.value)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') handleRenameModule(mod.module_id); if (e.key === 'Escape') setRenamingModuleId(null); }}
+                              className="flex-1 rounded-lg border border-primary-300 bg-white px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-primary-100"
+                            />
+                            <button onClick={() => handleRenameModule(mod.module_id)} className="rounded-lg bg-primary-500 px-2 py-1 text-[10px] font-bold text-white hover:bg-primary-600">บันทึก</button>
+                            <button onClick={() => setRenamingModuleId(null)} className="rounded-lg border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-500 hover:bg-slate-100">ยกเลิก</button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="flex-1 text-xs font-medium text-slate-700">{mod.module_name}</span>
+                            <button
+                              onClick={() => { setRenamingModuleId(mod.module_id); setRenameValue(mod.module_name); }}
+                              className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-primary-500 transition-colors"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="p-6 pt-4 flex flex-col gap-4 border-t border-slate-100 mt-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">สร้าง Module ใหม่</p>
                 <div>
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Module Code <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     value={newModule.module_code}
-                    onChange={(e) => setNewModule({ ...newModule, module_code: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none uppercase"
-                    placeholder="e.g. PARAMETERS"
+                    onChange={(e) => setNewModule({ ...newModule, module_code: e.target.value.toUpperCase() })}
+                    className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none font-mono"
+                    placeholder="เช่น PARAMETERS"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Module Name <span className="text-red-500">*</span></label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ชื่อ Module <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     value={newModule.module_name}
                     onChange={(e) => setNewModule({ ...newModule, module_name: e.target.value })}
                     className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none"
-                    placeholder="e.g. ตั้งค่าระบบ"
+                    placeholder="เช่น ตั้งค่าระบบ"
                   />
                 </div>
               </div>
 
               <div className="flex gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50">
-                <button
-                  onClick={() => setShowModuleModal(false)}
-                  className="flex-1 bg-white border border-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-50 transition-colors"
-                >
-                  ยกเลิก
+                <button onClick={() => setShowModuleModal(false)} className="flex-1 bg-white border border-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-50 transition-colors">
+                  ปิด
                 </button>
                 <button
                   onClick={handleSaveModule}
                   disabled={savingModule}
-                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-primary-200"
+                  className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  {savingModule ? 'Saving...' : 'บันทึก'}
+                  {savingModule ? 'กำลังสร้าง...' : 'สร้าง Module'}
                 </button>
               </div>
             </div>

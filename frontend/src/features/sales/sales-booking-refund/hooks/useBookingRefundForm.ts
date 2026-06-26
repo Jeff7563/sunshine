@@ -2,9 +2,13 @@ import { useState, useEffect } from 'react';
 import { BookingRefund } from '../types/booking-refund.types';
 import { Alert } from '@/utils/sweetalert';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
 
 export function useBookingRefundForm(item?: BookingRefund) {
   const navigate = useNavigate();
+  const { account } = useAuth();
+  const branchCode = account?.branch_code ?? '';
   const [editingId, setEditingId] = useState<string | null>(item ? item.refund_no : null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState<'document_details' | 'financial_details' | 'attachments'>('document_details');
@@ -94,10 +98,11 @@ export function useBookingRefundForm(item?: BookingRefund) {
   };
 
   const handleNew = () => {
-    const startNew = () => {
+    const startNew = async () => {
       resetForm();
-      // Generate mock ID
-      setFormData((prev: any) => ({ ...prev, refund_no: `RRF-${Date.now().toString().slice(-6)}` }));
+      const refundNo = await fetchDocNoByPurpose('deposit_refund', [], branchCode);
+      if (!refundNo) return;
+      setFormData((prev: any) => ({ ...prev, refund_no: refundNo }));
       setActiveTab('document_details');
       setIsTransactionActive(true);
     };

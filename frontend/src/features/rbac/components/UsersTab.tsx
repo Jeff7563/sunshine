@@ -327,29 +327,27 @@ export default function UsersTab({
                     <Shield className="w-4 h-4 text-slate-400" /> Assigned Roles
                   </h3>
                   
-                  <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+                  <div className="flex flex-col gap-1 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
                     {roles.map((r: any) => {
                       const hasRole = editedRoles.includes(r.role_code);
                       return (
                         <label
                           key={r.role_code}
-                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none ${hasRole ? 'bg-primary-50 border border-primary-200' : 'border border-transparent hover:bg-slate-50'}`}
                         >
-                          <input
-                            type="checkbox"
-                            checked={hasRole}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setEditedRoles([...editedRoles, r.role_code]);
-                              } else {
-                                setEditedRoles(editedRoles.filter((code) => code !== r.role_code));
-                              }
-                            }}
-                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
-                          />
-                          <span className={`text-sm ${hasRole ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
-                            {r.role_code}
+                          <span className={`flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${hasRole ? 'bg-primary-500 border-primary-500' : 'border-slate-300 bg-white'}`}>
+                            {hasRole && (
+                              <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+                              </svg>
+                            )}
                           </span>
+                          <input type="checkbox" checked={hasRole} onChange={(e) => {
+                            if (e.target.checked) setEditedRoles([...editedRoles, r.role_code]);
+                            else setEditedRoles(editedRoles.filter((code) => code !== r.role_code));
+                          }} className="sr-only" />
+                          <span className={`text-sm font-mono ${hasRole ? 'font-bold text-primary-700' : 'text-slate-600'}`}>{r.role_code}</span>
+                          {r.role_name && <span className="text-xs text-slate-400 truncate">{r.role_name}</span>}
                         </label>
                       );
                     })}
@@ -361,8 +359,8 @@ export default function UsersTab({
                   <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
                     <Building2 className="w-4 h-4 text-slate-400" /> Assigned Companies
                   </h3>
-                  
-                  <div className="flex flex-col gap-1.5 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+
+                  <div className="flex flex-col gap-1 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
                     {companies.map((c: any) => {
                       const cId = c.OgMainCompanyId || c.company_os_id || c.id;
                       const cName = c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`;
@@ -370,30 +368,25 @@ export default function UsersTab({
                       return (
                         <label
                           key={cId}
-                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none ${hasCompany ? 'bg-primary-50 border border-primary-200' : 'border border-transparent hover:bg-slate-50'}`}
                         >
-                          <input
-                            type="checkbox"
-                            checked={hasCompany}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setEditedCompanies([...editedCompanies, cId]);
-                              } else {
-                                setEditedCompanies(editedCompanies.filter((id) => id !== cId));
-                              }
-                            }}
-                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
-                          />
-                          <span className={`text-sm ${hasCompany ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
-                            {cName}
+                          <span className={`flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${hasCompany ? 'bg-primary-500 border-primary-500' : 'border-slate-300 bg-white'}`}>
+                            {hasCompany && (
+                              <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+                              </svg>
+                            )}
                           </span>
+                          <input type="checkbox" checked={hasCompany} onChange={(e) => {
+                            if (e.target.checked) setEditedCompanies([...editedCompanies, cId]);
+                            else setEditedCompanies(editedCompanies.filter((id) => id !== cId));
+                          }} className="sr-only" />
+                          <span className={`text-sm ${hasCompany ? 'font-semibold text-primary-700' : 'text-slate-600'}`}>{cName}</span>
                         </label>
                       );
                     })}
                     {companies.length === 0 && (
-                      <div className="text-center py-6 text-sm text-slate-500">
-                        No companies found
-                      </div>
+                      <div className="text-center py-6 text-sm text-slate-400">ไม่มีบริษัท</div>
                     )}
                   </div>
                 </div>
@@ -403,8 +396,8 @@ export default function UsersTab({
                   <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
                     <Building2 className="w-4 h-4 text-slate-400" /> Assigned Branches
                   </h3>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
                     {branchesList.map((b: any) => {
                       const bId = b.branch_id;
                       const bName = b.branch_name;
@@ -412,30 +405,25 @@ export default function UsersTab({
                       return (
                         <label
                           key={bId}
-                          className={`flex items-center gap-3 py-1.5 px-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50`}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none ${hasBranch ? 'bg-primary-50 border border-primary-200' : 'border border-transparent hover:bg-slate-50'}`}
                         >
-                          <input
-                            type="checkbox"
-                            checked={hasBranch}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setEditedBranches([...editedBranches, bId]);
-                              } else {
-                                setEditedBranches(editedBranches.filter((id) => id !== bId));
-                              }
-                            }}
-                            className={`w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 transition-all`}
-                          />
-                          <span className={`text-sm truncate ${hasBranch ? 'font-bold text-slate-800' : 'text-slate-700'}`}>
-                            {bName}
+                          <span className={`flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${hasBranch ? 'bg-primary-500 border-primary-500' : 'border-slate-300 bg-white'}`}>
+                            {hasBranch && (
+                              <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M2 6l3 3 5-5" />
+                              </svg>
+                            )}
                           </span>
+                          <input type="checkbox" checked={hasBranch} onChange={(e) => {
+                            if (e.target.checked) setEditedBranches([...editedBranches, bId]);
+                            else setEditedBranches(editedBranches.filter((id) => id !== bId));
+                          }} className="sr-only" />
+                          <span className={`text-sm truncate ${hasBranch ? 'font-semibold text-primary-700' : 'text-slate-600'}`}>{bName}</span>
                         </label>
                       );
                     })}
                     {branchesList.length === 0 && (
-                      <div className="text-center py-6 text-sm text-slate-500 col-span-full">
-                        No branches found
-                      </div>
+                      <div className="text-center py-6 text-sm text-slate-400 col-span-full">ไม่มีสาขา</div>
                     )}
                   </div>
                 </div>

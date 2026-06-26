@@ -426,6 +426,7 @@ const Page = () => {
                   setActiveTab={setActiveTab}
                   newRole={newRole}
                   setNewRole={setNewRole}
+                  onRefetch={fetchRoles}
                 />
               )}
 
