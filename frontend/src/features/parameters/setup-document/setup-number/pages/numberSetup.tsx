@@ -7,7 +7,7 @@ import TabsBar from '../components/TabsBar';
 import type { TabId } from '../types';
 import { useNumberSetup } from '../hooks/useNumberSetup';
 
-const NumberSetup: React.FC = () => {
+export const NumberSetupContent: React.FC = () => {
   const {
     tabs,
     activeTab,
@@ -137,4 +137,5 @@ const NumberSetup: React.FC = () => {
   );
 };
 
+const NumberSetup: React.FC = () => <NumberSetupContent />;
 export default NumberSetup;
