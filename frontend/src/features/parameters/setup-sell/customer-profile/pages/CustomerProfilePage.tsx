@@ -18,9 +18,9 @@ import CustomerSalesInfoTab from "../components/CustomerSalesInfoTab";
 import NotifySave from "@/components/notifysave/NotifySave";
 import CustomerProfileConfirmModal from "../components/CustomerProfileConfirmModal";
 import { useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
-import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
+import { useCustomerProfilePage } from "@/regionAPI/ctm/ctm_customers";
 import { useCtmPartyType } from "@/regionAPI/ctm";
-import { CustomerEntityTab } from "../types";
+import type { CustomerEntityTab } from "@/regionAPI/ctm/ctm_customers";
 
 const TARGET_PARTY_CODES = ["IND", "CORP"];
 

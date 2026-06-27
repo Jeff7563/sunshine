@@ -4,7 +4,6 @@ import FormInput from "../../../shared/components/FormInput";
 import SegmentedControl from "../../../../../components/forms/SegmentedControl";
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
-import { NEIGHBOR_COUNTRIES } from "../constants";
 import { Alert } from "@/utils/sweetalert";
 
 interface PersonCustomerFormProps {
@@ -55,18 +54,7 @@ const PersonCustomerForm = ({
 
   const countryLookupData = customerCountryLookupData
     .filter((item) => !(isPassport && item.country_code === "Thailand"))
-    .sort((a, b) => {
-      if (isAlienCard) {
-        const aPriority = NEIGHBOR_COUNTRIES.includes(
-          String(a.country_code) as (typeof NEIGHBOR_COUNTRIES)[number],
-        ) ? 0 : 1;
-        const bPriority = NEIGHBOR_COUNTRIES.includes(
-          String(b.country_code) as (typeof NEIGHBOR_COUNTRIES)[number],
-        ) ? 0 : 1;
-        if (aPriority !== bPriority) return aPriority - bPriority;
-      }
-      return String(a.country_name).localeCompare(String(b.country_name));
-    });
+    .sort((a, b) => String(a.country_name).localeCompare(String(b.country_name)));
 
   const idFieldLabel = isThaiIdCard
     ? "เลขบัตรประชาชน"

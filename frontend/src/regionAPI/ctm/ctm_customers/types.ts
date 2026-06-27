@@ -130,3 +130,24 @@ export interface CreditHistoryRecord {
   contractItemStatus: string;
   contractStatus: string;
 }
+
+
+export type CustomerProfileTab = 'history' | 'address' | 'salesInfo';
+
+export interface PersonSearchFields {
+  cardNumber: string;
+  firstName: string;
+  lastName: string;
+  customerGroup: string;
+  customerGrade: string;
+}
+
+export interface CompanySearchFields {
+  taxId: string;
+  companyName: string;
+  directorName: string;
+  customerGroup: string;
+  customerGrade: string;
+}
+
+export type CustomerEntityTab = string;

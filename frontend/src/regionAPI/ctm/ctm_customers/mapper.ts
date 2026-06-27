@@ -171,3 +171,26 @@ export const mapRecordToProfileItem = (item: Record<string, unknown>): CustomerP
     id_card_picture: String(item.id_card_picture ?? ''),
   };
 };
+
+const convertBeYearToCe = (dateStr: string | undefined | null): string => {
+  if (!dateStr) return '';
+  return dateStr.trim().replace(/^(\d{4})/, (_, y) => {
+    const n = parseInt(y, 10);
+    return String(n >= 2400 ? n - 543 : n).padStart(4, '0');
+  });
+};
+
+export const mapProfileItemToForm = (item: CustomerProfileItem): CustomerProfileForm => {
+  const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = item;
+  return {
+    ...createInitialForm(),
+    ...rest,
+    cardNumber: String(rest.cardNumber ?? ''),
+    cardType: String(rest.cardType ?? 'THAICARD'),
+    country: String(rest.country ?? 'Thailand'),
+    nationality: String(rest.nationality ?? 'ไทย'),
+    birthday: convertBeYearToCe(rest.birthday),
+    cardIssuedDate: convertBeYearToCe(rest.cardIssuedDate),
+    cardExpiryDate: convertBeYearToCe(rest.cardExpiryDate),
+  };
+};
