@@ -299,7 +299,7 @@ export default function CustomerProfilePage({
                 <CreditHistoryTable />
               </div>
             </div>
-          </div>
+         </div>
         )}
       </div>
     );
