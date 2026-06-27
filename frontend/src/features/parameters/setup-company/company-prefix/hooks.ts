@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import type { CompanyPrefixItem, CompanyPrefixFormData } from "./types";
+import { ogPrefixesCompanyAPI } from "@/regionAPI/og/og_prefixes_company";
+import { toast } from "sonner";
 
 const INITIAL_PREFIX_FORM: CompanyPrefixFormData = {
   prefix_code: "",
@@ -8,9 +10,6 @@ const INITIAL_PREFIX_FORM: CompanyPrefixFormData = {
   prefix_remark: "",
   is_active: true,
 };
-
-// Mock data for development - replace with actual API call when backend is ready
-const MOCK_COMPANY_PREFIXES: CompanyPrefixItem[] = [];
 
 export const useCompanyPrefixCrud = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -23,12 +22,11 @@ export const useCompanyPrefixCrud = () => {
     updateField,
     setItems,
     pagination,
-    handleSubmit,
     handleEdit,
-    handleDelete,
+    handleDelete: baseHandleDelete,
     resetForm,
   } = useSetupCrud<CompanyPrefixItem, CompanyPrefixFormData>({
-    initialData: MOCK_COMPANY_PREFIXES,
+    initialData: [],
     initialForm: INITIAL_PREFIX_FORM,
     searchFields: ["prefix_code", "prefix_name", "prefix_remark"],
     idField: "prefix_id",
@@ -52,22 +50,66 @@ export const useCompanyPrefixCrud = () => {
     entityLabel: "คำนำหน้าบริษัท",
   });
 
-  // Load data on mount
-  useEffect(() => {
-    const loadData = async () => {
-      setIsLoading(true);
-      try {
-        // Replace with actual API call when backend is ready
-        setItems(MOCK_COMPANY_PREFIXES);
-      } catch (error) {
-        console.error("Failed to load company prefixes:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const loadData = async () => {
+    setIsLoading(true);
+    try {
+      const items = await ogPrefixesCompanyAPI.listPrefixesCompany();
+      setItems(items.map((item) => ({
+        id: item.id ?? 0,
+        prefix_id: item.id ?? 0,
+        prefix_code: item.code_prefix,
+        prefix_name: item.prefix_name,
+        prefix_remark: "",
+        is_active: item.is_active,
+      })));
+    } catch (error) {
+      console.error("Failed to load company prefixes:", error);
+      toast.error("โหลดข้อมูลไม่สำเร็จ");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     loadData();
-  }, [setItems]);
+  }, []);
+
+  const handleSubmit = async () => {
+    if (!formData.prefix_name) {
+      toast.error("กรุณาระบุชื่อคำนำหน้า");
+      return;
+    }
+    try {
+      const payload = {
+        code_prefix: formData.prefix_code,
+        prefix_name: formData.prefix_name,
+        is_active: formData.is_active,
+      };
+      if (editingId !== null) {
+        await ogPrefixesCompanyAPI.updatePrefixesCompany(editingId, payload);
+        toast.success("แก้ไขข้อมูลสำเร็จ");
+      } else {
+        await ogPrefixesCompanyAPI.createPrefixesCompany(payload);
+        toast.success("บันทึกข้อมูลสำเร็จ");
+      }
+      resetForm();
+      await loadData();
+    } catch (error) {
+      console.error(error);
+      toast.error("บันทึกข้อมูลไม่สำเร็จ");
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await ogPrefixesCompanyAPI.deletePrefixesCompany(id);
+      toast.success("ลบข้อมูลสำเร็จ");
+      await loadData();
+    } catch (error) {
+      console.error(error);
+      toast.error("ลบข้อมูลไม่สำเร็จ");
+    }
+  };
 
   return {
     editingId,
