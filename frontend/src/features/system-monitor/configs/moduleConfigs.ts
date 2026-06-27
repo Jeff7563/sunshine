@@ -276,10 +276,10 @@ export const MODULE_CONFIGS: AppModule[] = [
         name: 'เจ้าหนี้ (Vendor Companies)',
         description: 'จัดการข้อมูลเจ้าหนี้ / บริษัทคู่ค้า',
         endpoints: [
-          { method: 'GET', url: '/company/vendors', description: 'ดึงรายการผู้ขาย/เจ้าหนี้ทั้งหมด' },
+          { method: 'GET', url: '/api/og-vendors', description: 'ดึงรายการผู้ขาย/เจ้าหนี้ทั้งหมด' },
           { 
             method: 'POST', 
-            url: '/company/vendors', 
+            url: '/api/og-vendors', 
             description: 'เพิ่มข้อมูลผู้ขาย/เจ้าหนี้ใหม่',
             sampleData: {
               "vendor_name": "ABC Supplier Co., Ltd.",
@@ -300,7 +300,7 @@ export const MODULE_CONFIGS: AppModule[] = [
           },
           { 
             method: 'PUT', 
-            url: '/company/vendors/:id', 
+            url: '/api/og-vendors/:id', 
             description: 'แก้ไขข้อมูลผู้ขาย/เจ้าหนี้',
             sampleData: {
               "vendor_name": "ABC Supplier Co., Ltd. (Updated)",
@@ -319,7 +319,7 @@ export const MODULE_CONFIGS: AppModule[] = [
               "is_active": true
             }
           },
-          { method: 'DELETE', url: '/company/vendors/:id', description: 'ลบข้อมูลผู้ขาย/เจ้าหนี้' }
+          { method: 'DELETE', url: '/api/og-vendors/:id', description: 'ลบข้อมูลผู้ขาย/เจ้าหนี้' }
         ]
       },
       {

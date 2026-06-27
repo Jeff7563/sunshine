@@ -14,7 +14,7 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
 export const pdMasterVehicleAPI = {
     list: async (): Promise<PdMasterVehicle[]> => {
         const res = await requestJson<ApiResponse<PdMasterVehicle[]> | PdMasterVehicle[]>(
-            '/master-vehicles',
+            '/api/pd/master-vehicles',
             { method: 'GET' },
             'Failed to fetch vehicles'
         );
@@ -22,7 +22,7 @@ export const pdMasterVehicleAPI = {
     },
     create: async (data: CreateVehicleRequest): Promise<PdMasterVehicle | null> => {
         const res = await requestJson<ApiResponse<PdMasterVehicle> | PdMasterVehicle>(
-            '/master-vehicles',
+            '/api/pd/master-vehicles',
             { method: 'POST', body: JSON.stringify(data) },
             'Failed to create vehicle'
         );
@@ -30,7 +30,7 @@ export const pdMasterVehicleAPI = {
     },
     update: async (id: number, data: Partial<CreateVehicleRequest>): Promise<PdMasterVehicle | null> => {
         const res = await requestJson<ApiResponse<PdMasterVehicle> | PdMasterVehicle>(
-            `/master-vehicles/${id}`,
+            `/api/pd/master-vehicles/${id}`,
             { method: 'PUT', body: JSON.stringify(data) },
             'Failed to update vehicle'
         );
@@ -38,7 +38,7 @@ export const pdMasterVehicleAPI = {
     },
     delete: async (id: number): Promise<void> => {
         await requestJson(
-            `/master-vehicles/${id}`,
+            `/api/pd/master-vehicles/${id}`,
             { method: 'DELETE' },
             'Failed to delete vehicle'
         );

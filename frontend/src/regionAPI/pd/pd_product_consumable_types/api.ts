@@ -9,7 +9,7 @@ import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayl
 export const pdProductConsumableTypesAPI = {
   listConsumables: async (): Promise<PdProductConsumableTypesRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/pd_product_consumable_types',
+      '/api/pd-product-consumable-types',
       { method: 'GET' },
       'Failed to fetch consumable types'
     );
@@ -18,7 +18,7 @@ export const pdProductConsumableTypesAPI = {
 
   createConsumable: async (payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/pd_product_consumable_types',
+      '/api/pd-product-consumable-types',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -32,7 +32,7 @@ export const pdProductConsumableTypesAPI = {
 
   updateConsumable: async (id: number, payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/pd_product_consumable_types/${id}`,
+      `/api/pd-product-consumable-types/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -46,7 +46,7 @@ export const pdProductConsumableTypesAPI = {
 
   deleteConsumable: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/pd_product_consumable_types/${id}`,
+      `/api/pd-product-consumable-types/${id}`,
       { method: 'DELETE' },
       'Failed to delete consumable type'
     );

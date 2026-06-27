@@ -14,7 +14,7 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
 export const pdMasterAccessoryAPI = {
     list: async (): Promise<PdMasterAccessory[]> => {
         const res = await requestJson<ApiResponse<PdMasterAccessory[]> | PdMasterAccessory[]>(
-            '/master-accessories',
+            '/api/pd/master-accessories',
             { method: 'GET' },
             'Failed to fetch accessories'
         );
@@ -22,7 +22,7 @@ export const pdMasterAccessoryAPI = {
     },
     create: async (data: CreateAccessoryRequest): Promise<PdMasterAccessory | null> => {
         const res = await requestJson<ApiResponse<PdMasterAccessory> | PdMasterAccessory>(
-            '/master-accessories',
+            '/api/pd/master-accessories',
             { method: 'POST', body: JSON.stringify(data) },
             'Failed to create accessory'
         );
@@ -30,7 +30,7 @@ export const pdMasterAccessoryAPI = {
     },
     update: async (id: number, data: Partial<CreateAccessoryRequest>): Promise<PdMasterAccessory | null> => {
         const res = await requestJson<ApiResponse<PdMasterAccessory> | PdMasterAccessory>(
-            `/master-accessories/${id}`,
+            `/api/pd/master-accessories/${id}`,
             { method: 'PUT', body: JSON.stringify(data) },
             'Failed to update accessory'
         );
@@ -38,7 +38,7 @@ export const pdMasterAccessoryAPI = {
     },
     delete: async (id: number): Promise<void> => {
         await requestJson(
-            `/master-accessories/${id}`,
+            `/api/pd/master-accessories/${id}`,
             { method: 'DELETE' },
             'Failed to delete accessory'
         );

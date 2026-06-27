@@ -14,7 +14,7 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
 export const stAccessoryStockMovementAPI = {
     list: async (): Promise<StAccessoryStockMovement[]> => {
         const res = await requestJson<ApiResponse<StAccessoryStockMovement[]> | StAccessoryStockMovement[]>(
-            '/accessory-stock-movements',
+            '/api/st/accessory-stock-movements',
             { method: 'GET' },
             'Failed to fetch accessory stock movements'
         );

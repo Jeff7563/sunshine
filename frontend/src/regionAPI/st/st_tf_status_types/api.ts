@@ -5,7 +5,7 @@ import type { StTfStatusTypesRecord, StTfStatusTypesUpsertPayload } from './type
 export const stTfStatusTypesAPI = {
   list: async (): Promise<StTfStatusTypesRecord[]> => {
     const res = await requestJson<StApiResponse<StTfStatusTypesRecord[]> | StTfStatusTypesRecord[]>(
-      '/st_tf_status_types',
+      '/api/st-tf-status-types',
       { method: 'GET' },
       'Failed to fetch transfer status types'
     );
@@ -14,7 +14,7 @@ export const stTfStatusTypesAPI = {
 
   create: async (payload: StTfStatusTypesUpsertPayload): Promise<StTfStatusTypesRecord> => {
     const res = await requestJson<StApiResponse<StTfStatusTypesRecord> | StTfStatusTypesRecord>(
-      '/st_tf_status_types',
+      '/api/st-tf-status-types',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create transfer status type'
     );
@@ -25,7 +25,7 @@ export const stTfStatusTypesAPI = {
 
   update: async (id: number, payload: StTfStatusTypesUpsertPayload): Promise<StTfStatusTypesRecord> => {
     const res = await requestJson<StApiResponse<StTfStatusTypesRecord> | StTfStatusTypesRecord>(
-      `/st_tf_status_types/${id}`,
+      `/api/st-tf-status-types/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update transfer status type'
     );
@@ -35,6 +35,6 @@ export const stTfStatusTypesAPI = {
   },
 
   delete: async (id: number): Promise<void> => {
-    await requestJson<unknown>(`/st_tf_status_types/${id}`, { method: 'DELETE' }, 'Failed to delete transfer status type');
+    await requestJson<unknown>(`/api/st-tf-status-types/${id}`, { method: 'DELETE' }, 'Failed to delete transfer status type');
   },
 };

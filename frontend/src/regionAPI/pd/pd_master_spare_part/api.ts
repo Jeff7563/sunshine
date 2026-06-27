@@ -14,7 +14,7 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
 export const pdMasterSparePartAPI = {
     list: async (): Promise<PdMasterSparePart[]> => {
         const res = await requestJson<ApiResponse<PdMasterSparePart[]> | PdMasterSparePart[]>(
-            '/master-spare-parts',
+            '/api/pd/master-spare-parts',
             { method: 'GET' },
             'Failed to fetch spare parts'
         );
@@ -22,7 +22,7 @@ export const pdMasterSparePartAPI = {
     },
     create: async (data: CreateSparePartRequest): Promise<PdMasterSparePart | null> => {
         const res = await requestJson<ApiResponse<PdMasterSparePart> | PdMasterSparePart>(
-            '/master-spare-parts',
+            '/api/pd/master-spare-parts',
             { method: 'POST', body: JSON.stringify(data) },
             'Failed to create spare part'
         );
@@ -30,7 +30,7 @@ export const pdMasterSparePartAPI = {
     },
     update: async (id: number, data: Partial<CreateSparePartRequest>): Promise<PdMasterSparePart | null> => {
         const res = await requestJson<ApiResponse<PdMasterSparePart> | PdMasterSparePart>(
-            `/master-spare-parts/${id}`,
+            `/api/pd/master-spare-parts/${id}`,
             { method: 'PUT', body: JSON.stringify(data) },
             'Failed to update spare part'
         );
@@ -38,7 +38,7 @@ export const pdMasterSparePartAPI = {
     },
     delete: async (id: number): Promise<void> => {
         await requestJson(
-            `/master-spare-parts/${id}`,
+            `/api/pd/master-spare-parts/${id}`,
             { method: 'DELETE' },
             'Failed to delete spare part'
         );

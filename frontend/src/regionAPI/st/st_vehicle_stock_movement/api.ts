@@ -14,7 +14,7 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
 export const stVehicleStockMovementAPI = {
     list: async (): Promise<StVehicleStockMovement[]> => {
         const res = await requestJson<ApiResponse<StVehicleStockMovement[]> | StVehicleStockMovement[]>(
-            '/vehicle-stock-movements',
+            '/api/st/vehicle-stock-movements',
             { method: 'GET' },
             'Failed to fetch vehicle stock movements'
         );
@@ -23,7 +23,7 @@ export const stVehicleStockMovementAPI = {
 
     receiveVehicles: async (req: ReceiveVehiclesRequest): Promise<void> => {
         await requestJson(
-            '/vehicle-stock-movements/receive',
+            '/api/st/vehicle-stock-movements/receive',
             { method: 'POST', body: JSON.stringify(req) },
             'Failed to receive vehicles'
         );
@@ -31,7 +31,7 @@ export const stVehicleStockMovementAPI = {
 
     transferVehicle: async (req: TransferVehicleRequest): Promise<void> => {
         await requestJson(
-            '/vehicle-stock-movements/transfer',
+            '/api/st/vehicle-stock-movements/transfer',
             { method: 'POST', body: JSON.stringify(req) },
             'Failed to transfer vehicle'
         );
