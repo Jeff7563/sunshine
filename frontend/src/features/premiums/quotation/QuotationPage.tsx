@@ -4,25 +4,23 @@
  */
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import * as XLSX from 'xlsx';
 import {
     TbFileDescription,
-    TbList,
     TbFolder,
-    TbPlus,
-    TbTrash,
-    TbEdit,
     TbSearch,
 } from 'react-icons/tb';
 import { StepFormLayout, ScrollToTop } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
-import { BodyText, PageTitle } from '@/components/data-display/Typography';
 import QuotationHistory from './components/QuotationHistory';
+import QuotationItemsTable from './components/QuotationItemsTable';
 
 // ─── types ───────────────────────────────────────────────────────────────────
 export interface QuotationItem {
     id: number;
     productCode: string;
     productName: string;
+    stock?: number;
     qtyOrder: number;
     qtyReceive: number;
     net: number;
@@ -54,7 +52,6 @@ const INITIAL_FORM = {
 const MOCK_BRANCHES: string[] = [];
 const MOCK_STAFF: Array<{ code: string; name: string }> = [];
 const MOCK_CUSTOMERS: Array<{ code: string; name: string }> = [];
-const SALES_LEVELS = ['A', 'B', 'C', 'D', 'E'];
 const MOCK_PRODUCTS: Record<string, string> = {};
 
 export default function QuotationPage() {
@@ -65,6 +62,7 @@ export default function QuotationPage() {
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<QuotationItem[]>([]);
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [showAddItem, setShowAddItem] = useState(false);
 
     // item modal state
     const [showItemModal, setShowItemModal] = useState(false);
@@ -126,11 +124,27 @@ export default function QuotationPage() {
         return Math.max(0, price);
     };
 
+    const exportToExcel = () => {
+        const rows = records.map(r => ({
+            'เลขที่ใบเสนอ': r.docNo,
+            'วันที่เสนอ': r.quoteDate,
+            'รหัสลูกค้า': r.customerCode,
+            'ชื่อลูกค้า': r.customerName,
+            'ยอดรวม': r.totalPrice ?? 0,
+            'สถานะ': r.status || 'บันทึกแล้ว',
+        }));
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, 'History');
+        XLSX.writeFile(wb, 'quotation-history.xlsx');
+    };
+
     // ─── handlers ─────────────────────────────────────────────────────────────
     const handleNew = () => {
         setForm({ ...INITIAL_FORM, docNo: `QT-${Date.now().toString().slice(-6)}` });
         setItems([]);
         setEditingId(null);
+        setShowAddItem(false);
         setActiveStep('header');
         setView('entry');
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -165,6 +179,8 @@ export default function QuotationPage() {
                     id: editingId || Date.now(),
                     items,
                     totalPrice: totalWithVat,
+                    total: totalWithVat,
+                    status: 'บันทึกแล้ว',
                 };
                 if (editingId) {
                     setRecords(rs => rs.map(r => r.id === editingId ? newRec : r));
@@ -240,7 +256,7 @@ export default function QuotationPage() {
 
     // ─── render list ──────────────────────────────────────────────────────────
     if (view === 'list') {
-        return <QuotationHistory records={records} onNew={handleNew} onEdit={handleEdit} />;
+        return <QuotationHistory records={records} onNew={handleNew} onEdit={handleEdit} onExport={exportToExcel} />;
     }
 
     // ─── render entry ─────────────────────────────────────────────────────────
@@ -263,21 +279,7 @@ export default function QuotationPage() {
                 tools={<></>}
             >
                 <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-                    {/* content header bar */}
-                    <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-zinc-800">
-                            {activeStep === 'header' ? (
-                                <><TbFileDescription className="text-primary-500 w-6 h-6" /><PageTitle>เลขที่ใบเสนอราคา</PageTitle></>
-                            ) : (
-                                <><TbList className="text-primary-500 w-6 h-6" /><PageTitle>รายการใบเสนอราคา</PageTitle></>
-                            )}
-                        </div>
-                        <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                            {editingId ? `แก้ไข / ${form.docNo}` : 'รายการใหม่'}
-                        </BodyText>
-                    </div>
-
-                    <div className="p-6 md:p-8">
+                    <div className="p-6">
                         {activeStep === 'header' ? (
                             <HeaderTab
                                 form={form}
@@ -285,22 +287,22 @@ export default function QuotationPage() {
                                 onLookupBranch={lookupBranch}
                                 onLookupStaff={lookupStaff}
                                 onLookupCustomer={lookupCustomer}
-                                SALES_LEVELS={SALES_LEVELS}
                             />
                         ) : (
-                            <ItemsTab
-                                items={items}
-                                form={form}
-                                subTotal={subTotal}
-                                vatAmount={vatAmount}
-                                totalBeforeDisc={totalBeforeDisc}
-                                discAmount={discAmount}
-                                remaining={remaining}
-                                totalWithVat={totalWithVat}
-                                onAddItem={openAddItem}
-                                onEditItem={openEditItem}
-                                onDeleteItem={deleteItem}
-                            />
+                            <div className="space-y-10">
+                                <QuotationItemsTable
+                                    items={items}
+                                    showAddItem={showAddItem}
+                                    setShowAddItem={setShowAddItem}
+                                    onConfirmAddItem={openAddItem}
+                                    onEditItem={openEditItem}
+                                    onDeleteItem={deleteItem}
+                                    subTotal={subTotal}
+                                    vatAmount={vatAmount}
+                                    discAmount={discAmount}
+                                    totalWithVat={totalWithVat}
+                                />
+                            </div>
                         )}
                     </div>
                 </div>
@@ -309,7 +311,7 @@ export default function QuotationPage() {
             {/* Item Modal */}
             {showItemModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 p-8 animate-in fade-in zoom-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-2 sm:mx-4 p-4 sm:p-6 lg:p-8 animate-in fade-in zoom-in duration-200">
                         <h2 className="text-lg font-bold text-slate-800 mb-6">
                             {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้า'}
                         </h2>
@@ -325,7 +327,7 @@ export default function QuotationPage() {
                                             onChange={e => handleProductCodeChange(e.target.value)}
                                             placeholder="PRD001"
                                         />
-                                        <button className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600">
+                                        <button type="button" className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600" aria-label="ค้นหาสินค้า">
                                             <TbSearch size={16} />
                                         </button>
                                     </div>
@@ -352,8 +354,9 @@ export default function QuotationPage() {
                                 { label: '0.00 (อื่นๆ)', key: 'otherDisc', type: 'number' },
                             ].map(field => (
                                 <div key={field.key}>
-                                    <label className="text-xs font-medium text-slate-500 mb-1 block">{field.label}</label>
+                                    <label htmlFor={`item-${field.key}`} className="text-xs font-medium text-slate-500 mb-1 block">{field.label}</label>
                                     <input
+                                        id={`item-${field.key}`}
                                         type={field.type}
                                         className="no-spinner w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                         value={(itemForm as any)[field.key]}
@@ -394,7 +397,7 @@ export default function QuotationPage() {
 }
 
 // ─── HeaderTab ────────────────────────────────────────────────────────────────
-function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCustomer, SALES_LEVELS }: any) {
+function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCustomer }: any) {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* left: main fields */}
@@ -408,7 +411,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                 readOnly
                                 placeholder="เลือกสาขาที่เสนอ..."
                             />
-                            <button onClick={onLookupBranch} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors">
+                            <button type="button" onClick={onLookupBranch} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors" aria-label="เลือกสาขา">
                                 <TbFolder size={18} />
                             </button>
                         </div>
@@ -423,7 +426,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                     readOnly
                                     placeholder="รหัสพนักงาน..."
                                 />
-                                <button onClick={onLookupStaff} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors">
+                                <button type="button" onClick={onLookupStaff} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors" aria-label="เลือกพนักงาน">
                                     <TbFolder size={18} />
                                 </button>
                             </div>
@@ -445,7 +448,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                     readOnly
                                     placeholder="รหัสลูกค้า..."
                                 />
-                                <button onClick={onLookupCustomer} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors">
+                                <button type="button" onClick={onLookupCustomer} className="px-3 bg-primary-500 text-primary-text rounded-r-xl hover:bg-primary-600 transition-colors" aria-label="เลือกลูกค้า">
                                     <TbFolder size={18} />
                                 </button>
                             </div>
@@ -459,17 +462,20 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                     </FieldRow>
 
                     <div className="grid grid-cols-2 gap-5">
-                        <FieldRow label="วันที่เสนอ" required>
+                        <FieldRow label="วันที่เสนอ" required htmlFor="quote-date">
                             <input
+                                id="quote-date"
                                 type="date"
+                                aria-label="วันที่เสนอ"
                                 className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                 value={form.quoteDate}
                                 onChange={e => setForm((f: any) => ({ ...f, quoteDate: e.target.value }))}
                             />
                         </FieldRow>
 
-                        <FieldRow label="เลขที่ใบเสนอ">
+                        <FieldRow label="เลขที่ใบเสนอ" htmlFor="quote-no">
                             <input
+                                id="quote-no"
                                 className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                 value={form.quoteNo}
                                 onChange={e => setForm((f: any) => ({ ...f, quoteNo: e.target.value }))}
@@ -477,21 +483,25 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                             />
                         </FieldRow>
 
-                        <FieldRow label="% ส่วนลด">
+                        <FieldRow label="% ส่วนลด" htmlFor="quote-discount">
                             <input
+                                id="quote-discount"
                                 type="number"
                                 min={0} max={100} step={0.01}
+                                aria-label="เปอร์เซ็นต์ส่วนลด"
                                 className="no-spinner flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                 value={form.discountPercent}
                                 onChange={e => setForm((f: any) => ({ ...f, discountPercent: parseFloat(e.target.value) || 0 }))}
                             />
                         </FieldRow>
 
-                        <FieldRow label="อัตราภาษี">
+                        <FieldRow label="อัตราภาษี" htmlFor="quote-vat-rate">
                             <div className="flex flex-1 items-center gap-2">
                                 <input
+                                    id="quote-vat-rate"
                                     type="number"
                                     min={0} max={100}
+                                    aria-label="อัตราภาษี"
                                     className="no-spinner flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                     value={form.vatRate}
                                     onChange={e => setForm((f: any) => ({ ...f, vatRate: parseFloat(e.target.value) || 0 }))}
@@ -543,114 +553,11 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
     );
 }
 
-// ─── ItemsTab ─────────────────────────────────────────────────────────────────
-function ItemsTab({ items, form, subTotal, vatAmount, totalBeforeDisc, discAmount, remaining, totalWithVat, onAddItem, onEditItem, onDeleteItem }: any) {
-    return (
-        <div className="space-y-6">
-            <div className="flex justify-end">
-                <button
-                    onClick={onAddItem}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-600 transition-all shadow-sm active:scale-95"
-                >
-                    <TbPlus size={16} /> เพิ่มรายการสินค้า
-                </button>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-                <table className="w-full text-sm min-w-[1100px]">
-                    <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200">
-                            {['ลำดับ', 'รหัสสินค้า', 'ยอดสั่ง', 'ยอดรับ', 'Net', 'ราคา/หน่วย', '% ลด1', '% ลด2', '% ลด3', '0.00', 'ราคาสุทธิ/หน่วย', 'รวมราคา', 'จัดการ'].map(h => (
-                                <th key={h} className="px-3 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.length === 0 ? (
-                            <tr>
-                                <td colSpan={13} className="py-16 text-center text-slate-400 text-sm">
-                                    ยังไม่มีรายการสินค้า กรุณากดปุ่ม "เพิ่มรายการสินค้า"
-                                </td>
-                            </tr>
-                        ) : items.map((item: QuotationItem, idx: number) => (
-                            <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                                <td className="px-3 py-3 text-center text-slate-400 text-xs">{idx + 1}</td>
-                                <td className="px-3 py-3 text-center font-bold text-primary-600 text-xs">{item.productCode}</td>
-                                <td className="px-3 py-3 text-right font-medium text-slate-700">{item.qtyOrder.toLocaleString()}</td>
-                                <td className="px-3 py-3 text-right text-slate-500">{item.qtyReceive.toLocaleString()}</td>
-                                <td className="px-3 py-3 text-right text-slate-500">{item.net.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right text-slate-700">{item.pricePerUnit.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right text-slate-500">{item.disc1.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right text-slate-500">{item.disc2.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right text-slate-500">{item.disc3.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right text-slate-500">{item.otherDisc.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right font-bold text-slate-800">{item.netPricePerUnit.toFixed(2)}</td>
-                                <td className="px-3 py-3 text-right font-bold text-primary-600">฿{item.totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                <td className="px-3 py-3">
-                                    <div className="flex items-center justify-center gap-1.5">
-                                        <button onClick={() => onEditItem(item)} className="p-1.5 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 rounded-lg transition-all">
-                                            <TbEdit size={15} />
-                                        </button>
-                                        <button onClick={() => onDeleteItem(item.id)} className="p-1.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 rounded-lg transition-all">
-                                            <TbTrash size={15} />
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* Summary */}
-            <div className="mt-10 pt-10 border-t border-slate-100 flex justify-end">
-                <div className="w-full max-w-2xl bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden group">
-                    {/* Decorative glow */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 transition-opacity group-hover:opacity-20" />
-                    
-                    <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-                        <div className="flex justify-between items-center py-2 border-b border-white/5">
-                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">มูลค่าสินค้า</span>
-                            <span className="text-xl font-black">฿{subTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/5">
-                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ภาษีมูลค่าเพิ่ม ({form.vatRate}%)</span>
-                            <span className="text-xl font-black text-primary-400">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/5">
-                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ยอดรวมก่อนลด</span>
-                            <span className="text-xl font-black">฿{totalBeforeDisc.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/5">
-                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ส่วนลด ({form.discountPercent}%)</span>
-                            <span className="text-xl font-black text-rose-400">฿{discAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-2 border-b border-white/5">
-                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">คงเหลือ</span>
-                            <span className="text-xl font-black">฿{remaining.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                        </div>
-                        <div className="md:col-span-2 pt-6 flex justify-between items-end">
-                            <div className="flex flex-col gap-1">
-                                <span className="text-xs font-black text-primary-400 uppercase tracking-[0.2em]">ราคารวมภาษี</span>
-                                <BodyText className="text-5xl font-black tracking-tighter leading-none text-white">
-                                    {totalWithVat.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                </BodyText>
-                            </div>
-                            <span className="text-lg font-black text-slate-500 uppercase tracking-widest mb-1">THB</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
 // ─── FieldRow helper ──────────────────────────────────────────────────────────
-function FieldRow({ label, children, required }: { label: string; children: React.ReactNode; required?: boolean }) {
+function FieldRow({ label, children, required, htmlFor }: { label: string; children: React.ReactNode; required?: boolean; htmlFor?: string }) {
     return (
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-            <label className="text-sm font-medium text-slate-600 md:w-36 lg:w-40 shrink-0">
+            <label htmlFor={htmlFor} className="text-sm font-medium text-slate-600 md:w-36 lg:w-40 shrink-0">
                 {label}{required && <span className="text-rose-500 ml-1">*</span>}
             </label>
             <div className="flex-1 flex">

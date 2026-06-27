@@ -63,7 +63,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
                 <div className="p-10 bg-[#1a1a1a] flex justify-between items-center text-white">
@@ -97,7 +97,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                         {customers.filter(c => c.name.includes(searchQuery) || c.id.includes(searchQuery)).map(customer => (
                             <div 
                                 key={customer.id} 
-                                className="group bg-white border border-slate-100 p-8 rounded-[32px] hover:border-primary-200 hover:shadow-xl hover:shadow-primary-100/30 transition-all cursor-pointer relative overflow-hidden active:scale-95"
+                                className="group bg-white border border-slate-100 p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[32px] hover:border-primary-200 hover:shadow-xl hover:shadow-primary-100/30 transition-all cursor-pointer relative overflow-hidden active:scale-95"
                                 onClick={() => handleSelectCustomer(customer)}
                             >
                                 <div className="flex flex-col gap-5">

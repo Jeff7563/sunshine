@@ -1,8 +1,9 @@
 import React from 'react';
-import { TbTruckDelivery, TbHistory, TbClipboardCheck, TbUser, TbFileText, TbCalendar } from 'react-icons/tb';
+import { TbTruckDelivery, TbDownload, TbFileText, TbCalendar } from 'react-icons/tb';
 
 import { ScrollToTop } from '@/components/layout';
-import { SummaryCard, FeatureCard, DashboardMainTable, StatusBadge } from '@/components/data-display';
+import { DashboardMainTable, StatusBadge } from '@/components/data-display';
+import FeatureCard from '@/components/data-display/FeatureCard';
 import { PremiumsPageHeader } from '@/features/premiums/components';
 
 interface BacklogSummaryProps {
@@ -25,61 +26,35 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
     const handleNew = onCreate || onNew || (() => window.alert('บันทึกจ่ายค้างของแถม'));
 
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
-            <div className="max-w-[1600px] mx-auto space-y-8">
-                
-                {/* ส่วนหัวหน้าจอ (Header) */}
-                <PremiumsPageHeader 
-                    icon={TbTruckDelivery} 
-                    title="บันทึกจ่ายค้างของแถม" 
-                    onBack={() => window.history.back()}
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'บันทึกจ่ายค้างของแถม', active: true }
-                    ]} 
-                />
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
 
-                {/* ส่วนสร้างรายการใหม่ (FeatureCard) และ สรุปสถิติ */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-                    <div className="md:col-span-1">
-                        <FeatureCard 
-                            variant="accent"
-                            icon={TbTruckDelivery}
-                            title="บันทึกจ่ายค้างของแถม"
-                            description="บันทึกรายการจ่ายค้างจากผู้จำหน่าย"
-                            onClick={handleNew}
-                        />
-                    </div>
-                    
-                    <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <SummaryCard
-                            icon={TbHistory}
-                            label="ค้างจ่ายสะสม"
-                            value={42}
-                            unit="รายการ"
-                            color="orange"
-                            isActive={true}
-                        />
-                        <SummaryCard
-                            icon={TbClipboardCheck}
-                            label="จ่ายแล้ววันนี้"
-                            value={5}
-                            unit="รายการ"
-                            color="emerald"
-                            isActive={false}
-                        />
-                        <SummaryCard
-                            icon={TbUser}
-                            label="ลูกค้าที่รอของ"
-                            value={18}
-                            unit="คน"
-                            color="blue"
-                            isActive={false}
-                        />
-                    </div>
+                {/* Header in white rounded box (matching receive UI) */}
+                <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <PremiumsPageHeader
+                        icon={TbTruckDelivery}
+                        title="บันทึกจ่ายค้างของแถม"
+                        onBack={() => window.history.back()}
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'บันทึกจ่ายค้างของแถม', active: true }
+                        ]}
+                        noIconBorder={true}
+                    />
                 </div>
 
-                {/* ตารางแสดงรายการจ่ายค้างล่าสุด */}
+                {/* FeatureCard standalone (matching receive UI) */}
+                <div className="max-w-md">
+                    <FeatureCard
+                        variant="accent"
+                        icon={TbTruckDelivery}
+                        title="บันทึกจ่ายค้างของแถม"
+                        description="บันทึกรายการจ่ายค้างจากผู้จำหน่าย"
+                        onClick={handleNew}
+                    />
+                </div>
+
+                {/* Main Table (matching receive UI) */}
                 <DashboardMainTable
                     title="รายการใบจ่ายค้างล่าสุด"
                     subtitle="RECENT BACKLOG DISTRIBUTION HISTORY"
@@ -90,6 +65,15 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                         onChange: (val) => setSearch(val),
                         placeholder: "ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
                     }}
+                    headerActions={
+                        <button
+                            onClick={() => window.alert('Export Excel')}
+                            className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
+                        >
+                            <TbDownload size={18} /> Export
+                        </button>
+                    }
+                    isWhiteHeader={true}
                     columns={[
                         {
                             header: 'เลขที่เอกสาร',
@@ -138,4 +122,3 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
         </div>
     );
 };
-

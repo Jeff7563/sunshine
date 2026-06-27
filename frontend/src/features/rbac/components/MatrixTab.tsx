@@ -19,6 +19,17 @@ interface MatrixTabProps {
   handleMatrixUpdate: () => void | Promise<void>;
 }
 
+const TREE_INDENT_CLASS: Record<number, string> = {
+  0: 'pl-0',
+  1: 'pl-6',
+  2: 'pl-12',
+  3: 'pl-[4.5rem]',
+  4: 'pl-24',
+  5: 'pl-[7.5rem]',
+  6: 'pl-36',
+};
+const treeIndentClass = (level: number) => TREE_INDENT_CLASS[Math.min(level, 6)] ?? 'pl-36';
+
 interface ResourceTree {
   resource_id: number;
   parent_resource_id: number | null;
@@ -394,7 +405,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     const row = (
       <tr key={res.resource_id} className="transition-colors hover:bg-slate-50/50">
         <td className="py-1.5 px-3 font-semibold">
-          <div className="flex items-center justify-between gap-2" style={{ paddingLeft: `${res.level * 24}px` }}>
+          <div className={`flex items-center justify-between gap-2 ${treeIndentClass(res.level)}`}>
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
@@ -477,6 +488,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
         <select
           value={matrixSelectedRole || ''}
           onChange={e => setMatrixSelectedRole(Number(e.target.value))}
+          aria-label="เลือก Role"
           className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary-400 outline-none"
         >
           {safeRoles.map((r) => {

@@ -5,8 +5,8 @@
 import React, { useState } from 'react';
 import { TbTruckDelivery, TbFileText, TbSearch } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { LookupModal } from '@/features/premiums/components';
-import { StickyFormHeader } from '@/features/premiums/components';
+import { LookupModal, StickyFormHeader } from '@/features/premiums/components';
+import { StepFormLayout } from '@/components';
 
 import TrackingSearch from './TrackingSearch';
 import TrackingResult from './TrackingResult';
@@ -125,8 +125,15 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
         runSearch(next);
     };
 
+    const stepItems = [
+        { id: 'track', title: 'ติดตามใบสั่งซื้อ', subtitle: 'ค้นหาด้วยรหัส', isActive: activeTab === 'track', onClick: () => setActiveTab('track') },
+        { id: 'inTransit', title: 'รายการระหว่างทาง', subtitle: 'ดูสินค้าที่กำลังจัดส่ง', isActive: activeTab === 'inTransit', onClick: () => setActiveTab('inTransit') }
+    ];
+
     return (
-        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans">
+        <div className="font-sans">
+            <StepFormLayout
+                header={
             <StickyFormHeader
                 title="ติดตามใบสั่งซื้อ"
                 icon={TbTruckDelivery}
@@ -148,39 +155,12 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 saveButtonClassName="px-5 py-2 bg-primary-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                 topOffset="top-[64px]"
             />
-
-            <div className="flex gap-8 px-10 border-b border-gray-200">
-                <button
-                    type="button"
-                    onClick={() => {
-                        setActiveTab('track');
-                        window.scrollTo(0, 0);
-                    }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${
-                        activeTab === 'track'
-                            ? 'text-primary-600 border-primary-600'
-                            : 'text-slate-400 border-transparent hover:text-slate-600'
-                    }`}
-                >
-                    <TbSearch size={20} /> ติดตามใบสั่งซื้อ
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        setActiveTab('inTransit');
-                        window.scrollTo(0, 0);
-                    }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${
-                        activeTab === 'inTransit'
-                            ? 'text-primary-600 border-primary-600'
-                            : 'text-slate-400 border-transparent hover:text-slate-600'
-                    }`}
-                >
-                    <TbFileText size={20} /> รายการระหว่างทาง
-                </button>
-            </div>
-
-            <main className="flex-1 p-10 overflow-auto">
+        }
+        steps={stepItems}
+        tools={null}
+    >
+        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+            <div className="p-6">
                 {activeTab === 'track' ? (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                         <div className="lg:col-span-4">
@@ -205,7 +185,9 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                         onExport={handleInTransitExport}
                     />
                 )}
-            </main>
+            </div>
+        </div>
+    </StepFormLayout>
 
             <LookupModal
                 open={showOrderModal}

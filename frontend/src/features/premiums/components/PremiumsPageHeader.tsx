@@ -16,17 +16,19 @@ interface PageHeaderProps {
   breadcrumbs?: BreadcrumbItem[];
   onBack?: () => void;
   children?: React.ReactNode;
+  noIconBorder?: boolean;
 }
 
-export const PremiumsPageHeader = ({ icon, title, breadcrumbs, onBack, children }: PageHeaderProps) => (
-  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+export const PremiumsPageHeader = ({ icon, title, breadcrumbs, onBack, children, noIconBorder }: PageHeaderProps) => (
+  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
     <PageHeader
       icon={icon}
       title={title}
       breadcrumbs={breadcrumbs}
       onBack={onBack}
+      noIconBorder={noIconBorder}
     />
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
       {/* Active presence for the current page */}
       <PresenceSlot />
       {children}

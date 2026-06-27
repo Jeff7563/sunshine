@@ -1,4 +1,4 @@
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
+﻿import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 
 interface PaginationProps {
   currentPage: number;
@@ -40,7 +40,7 @@ const Pagination = ({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-gray-100">
       <div className="flex items-center gap-2 text-sm text-gray-500">
-        <span>แสดง</span>
+        <span>เนเธชเธ”เธ</span>
         <select
           value={pageSize}
           onChange={(e) => {
@@ -55,10 +55,10 @@ const Pagination = ({
             </option>
           ))}
         </select>
-        <span>รายการ</span>
+        <span>เธฃเธฒเธขเธเธฒเธฃ</span>
         <span className="text-gray-400">|</span>
         <span>
-          {startItem}–{endItem} จาก {totalItems} รายการ
+          {startItem}โ€“{endItem} เธเธฒเธ {totalItems} เธฃเธฒเธขเธเธฒเธฃ
         </span>
       </div>
 
@@ -74,7 +74,7 @@ const Pagination = ({
         {getPageNumbers().map((page, idx) =>
           page === '...' ? (
             <span key={`ellipsis-${idx}`} className="px-2 py-1 text-sm text-gray-400">
-              …
+              โ€ฆ
             </span>
           ) : (
             <button

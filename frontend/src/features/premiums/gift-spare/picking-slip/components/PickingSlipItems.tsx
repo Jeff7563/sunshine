@@ -1,155 +1,173 @@
-
-import React from 'react';
-import { TbLayoutGrid, TbPlus, TbTrash, TbEdit } from 'react-icons/tb';
-import { DashboardMainTable, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle } from '@/components';
+import React, { useState } from 'react';
+import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch } from 'react-icons/tb';
+import { DashboardMainTable } from '@/features/premiums/components';
 import { PickingSlipItem } from '../constants';
 
 interface PickingSlipItemsProps {
     items: PickingSlipItem[];
     onAddItem: () => void;
     onRemoveItem: (id: string) => void;
+    handleSwapItem: (index: number) => void;
 }
 
 const PickingSlipItems: React.FC<PickingSlipItemsProps> = ({
     items,
     onAddItem,
-    onRemoveItem
+    onRemoveItem,
+    handleSwapItem
 }) => {
-    const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
-    const totalDiscount = items.reduce((sum, item) => sum + item.discount, 0);
-    const netTotal = items.reduce((sum, item) => sum + item.total, 0);
+    const [showAddItem, setShowAddItem] = useState(false);
+
+    // Calculations
+    const totalQty = items.reduce((sum, item) => sum + Number(item.orderQty || 0), 0);
+    const calculatedBeforeDiscount = items.reduce((sum, item) => sum + Number(item.total || (item.orderQty * 1025) || 0), 0);
+    const totalBeforeDiscount = calculatedBeforeDiscount > 0 ? calculatedBeforeDiscount : 0;
+    const totalDiscount = totalBeforeDiscount * 0.1; // 10%
+    const netBalance = totalBeforeDiscount - totalDiscount;
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-700">
-            <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
-                <div className="flex flex-col gap-6 p-8 border-b border-slate-100 md:flex-row md:items-center md:justify-between">
-                    <div className="flex items-start gap-4">
-                        <div className="w-14 h-14 rounded-3xl bg-primary-50 text-primary-600 flex items-center justify-center shadow-inner">
-                            <TbLayoutGrid size={26} />
+        <div id="items-table-section" className="space-y-6">
+            {showAddItem && (
+                <div className="border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 bg-white shadow-sm">
+                    <SectionTitle as="h4" className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
+                        <TbPlus className="text-primary-500" size={24} /> เพิ่มรายการสินค้าที่เบิกใหม่
+                    </SectionTitle>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                        <div className="md:col-span-5">
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2 block">ค้นหาสินค้า (รหัส / ชื่อ)</label>
+                            <div className="relative">
+                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                <input type="text" className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="พิมพ์เพื่อค้นหาสินค้า..." autoFocus />
+                            </div>
                         </div>
-                        <div>
-                            <SectionTitle className="text-xl font-bold text-slate-900 tracking-tight">
-                                รายการจ่ายสินค้า
-                            </SectionTitle>
-                            <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-2">
-                                ตรวจสอบและจัดการรายละเอียดรายการสินค้าในใบจ่าย
-                            </BodyText>
+                        <div className="md:col-span-3">
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2 block">จำนวน (ชิ้น)</label>
+                            <input type="number" min="1" className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="1" defaultValue="1" />
+                        </div>
+                        <div className="md:col-span-4 flex items-end gap-3">
+                            <button
+                                onClick={() => setShowAddItem(false)}
+                                className="h-12 px-6 bg-slate-100 text-slate-500 rounded-2xl text-sm font-black hover:bg-slate-200 transition-all flex-1"
+                            >
+                                ยกเลิก
+                            </button>
+                            <button
+                                onClick={() => {
+                                    onAddItem();
+                                    setShowAddItem(false);
+                                }}
+                                className="h-12 px-6 bg-primary-500 text-primary-text rounded-2xl text-sm font-black hover:bg-black shadow-lg shadow-primary-200 transition-all flex-1 flex items-center justify-center gap-2"
+                            >
+                                <TbCheck size={18} /> บันทึก
+                            </button>
                         </div>
                     </div>
-
-                    <button
-                        type="button"
-                        onClick={onAddItem}
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-primary-text rounded-xl font-bold text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-100"
-                    >
-                        <TbPlus size={18} /> เพิ่มรายการเบ็ดเตล็ด
-                    </button>
                 </div>
+            )}
 
-                <DashboardMainTable
-                    title="ตารางรายการสินค้า"
-                    subtitle="ITEMIZED PICKING LIST"
-                    icon={TbLayoutGrid}
-                    isWhiteHeader={false}
-                    data={items}
-                    emptyMessage="ยังไม่มีรายการสินค้า กรุณาเพิ่มรายการเพื่อดำเนินการต่อ"
-                    columns={[
-                        {
-                            header: 'ลำดับ',
-                            render: (_item, index) => <span className="text-slate-200 font-bold">{index + 1}</span>,
-                            width: '70px',
-                            align: 'center',
-                        },
-                        {
-                            header: 'รหัส / รายการสินค้า',
-                            render: (item: PickingSlipItem) => (
-                                <div>
-                                    <div className="text-primary-300 font-bold text-sm">{item.code}</div>
-                                    <div className="text-slate-300 text-xs font-semibold mt-0.5">{item.name}</div>
-                                </div>
-                            ),
-                        },
-                        {
-                            header: 'จำนวน',
-                            render: (item: PickingSlipItem) => (
-                                <span className="font-bold text-white">
-                                    {item.qty} <span className="text-slate-300 text-xs">{item.unit}</span>
-                                </span>
-                            ),
-                            align: 'center',
-                            width: '100px',
-                        },
-                        {
-                            header: 'ราคา/หน่วย',
-                            render: (item: PickingSlipItem) => (
-                                <span className="text-slate-300 font-bold">฿{item.price.toLocaleString()}</span>
-                            ),
-                            align: 'right',
-                            width: '120px',
-                        },
-                        {
-                            header: 'ส่วนลด',
-                            render: (item: PickingSlipItem) => (
-                                <span className={item.discount > 0 ? 'text-rose-400 font-bold' : 'text-slate-500'}>
-                                    {item.discount > 0 ? `-${item.discount.toLocaleString()}` : '-'}
-                                </span>
-                            ),
-                            align: 'right',
-                            width: '100px',
-                        },
-                        {
-                            header: 'ยอดรวม',
-                            render: (item: PickingSlipItem) => (
-                                <span className="font-bold text-primary-300">฿{item.total.toLocaleString()}</span>
-                            ),
-                            align: 'right',
-                            width: '120px',
-                        },
-                        {
-                            header: 'จัดการ',
-                            render: (item: PickingSlipItem) => (
-                                <div className="flex items-center justify-center gap-2">
-                                    <button className="p-2 text-slate-300 hover:text-primary-300 transition-all rounded-lg" title="แก้ไข">
-                                        <TbEdit size={18} />
-                                    </button>
-                                    <button onClick={() => onRemoveItem(item.id)} className="p-2 text-slate-300 hover:text-rose-400 transition-all rounded-lg" title="ลบ">
-                                        <TbTrash size={18} />
-                                    </button>
-                                </div>
-                            ),
-                            align: 'center',
-                            width: '100px',
-                        }
-                    ]}
-                    headerActions={
+            {items.length > 0 && (
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5">
+                    <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8 text-left">
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>
+                            <span className="text-xl font-black text-slate-800">{totalQty.toLocaleString()} ชิ้น</span>
+                        </div>
+                        <div className="w-px h-10 bg-slate-200 hidden lg:block"></div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมก่อนลด</span>
+                            <span className="text-lg font-bold text-slate-700">฿{totalBeforeDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ส่วนลดรวม</span>
+                            <span className="text-lg font-bold text-rose-500">-฿{totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดคงเหลือ</span>
+                            <span className="text-lg font-bold text-slate-700">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="w-px h-10 bg-slate-200 hidden xl:block"></div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ราคารวมภาษี</span>
+                            <span className="text-2xl font-black text-primary-600">฿{netBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <DashboardMainTable
+                title="รายการสินค้าที่จ่าย"
+                subtitle={`จำนวนทั้งหมด ${items.length} รายการ`}
+                icon={TbLayoutGrid}
+                isWhiteHeader={true}
+                data={items}
+                headerActions={
+                    <div className="flex gap-3">
                         <button
-                            type="button"
-                            onClick={onAddItem}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-600 transition-all shadow-sm"
+                            onClick={() => setShowAddItem(!showAddItem)}
+                            className={`px-6 py-3 border rounded-xl font-black text-xs transition-all shadow-sm flex items-center gap-2 ${showAddItem ? 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-primary-600'}`}
                         >
-                            <TbPlus size={16} /> เพิ่มรายการ
+                            {showAddItem ? <TbX size={16} /> : <TbPlus size={16} className="text-primary-500" />}
+                            {showAddItem ? 'ปิดหน้าต่าง' : 'เพิ่มรายการ'}
                         </button>
-                    }
-                    footer={
-                        items.length > 0 ? (
-                            <div className="bg-slate-950 text-white px-8 py-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                                <div className="flex flex-col gap-2">
-                                    <span className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">จำนวนรวม</span>
-                                    <span className="text-2xl font-black text-white">{totalQty} ชิ้น</span>
-                                </div>
-                                <div className="flex flex-col gap-2">
-                                    <span className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">ส่วนลดรวม</span>
-                                    <span className="text-2xl font-black text-rose-400">฿{totalDiscount.toLocaleString()}</span>
-                                </div>
-                                <div className="flex flex-col gap-2 text-right">
-                                    <span className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">มูลค่าสุทธิ</span>
-                                    <span className="text-3xl font-black text-primary-300">฿{netTotal.toLocaleString()}</span>
-                                </div>
+                        <button className="px-6 py-3 bg-slate-900 text-white rounded-xl font-black text-xs hover:bg-slate-800 transition-all shadow-lg flex items-center gap-2">
+                            <TbCheck size={16} /> ตรวจสอบสต๊อก
+                        </button>
+                    </div>
+                }
+                columns={[
+                    {
+                        header: 'รหัสสินค้า / รายการ',
+                        render: (item: any) => (
+                            <div className="flex flex-col gap-1">
+                                <span className="text-primary-600 font-black text-sm">{item.code || '-'}</span>
+                                <span className="text-slate-400 text-xs font-semibold">{item.name || 'ไม่มีชื่อสินค้า'}</span>
                             </div>
-                        ) : null
+                        )
+                    },
+                    {
+                        header: 'สต็อก', render: (item: any) => (
+                            <span className={`font-black ${item.stock === 0 ? 'text-rose-500' : 'text-primary-600'}`}>
+                                {item.stock || 0}
+                            </span>
+                        ), align: 'right'
+                    },
+                    { header: 'ยอดสั่ง', key: 'orderQty', align: 'right', className: 'text-slate-700' },
+                    { header: 'ยอดรับ', key: 'receiveQty', align: 'right', className: 'text-slate-700' },
+                    { header: 'Net', key: 'net', align: 'center', className: 'text-slate-400 font-black bg-slate-50/50' },
+                    {
+                        header: 'B/O', key: 'bo', render: (item: any) => (
+                            <span className={`font-black ${item.bo === 'Y' ? 'text-rose-500' : 'text-slate-300'}`}>
+                                {item.bo || 'N'}
+                            </span>
+                        ), align: 'center'
+                    },
+                    { header: 'ฟรี', key: 'free', align: 'center', className: 'text-rose-500 font-black' },
+                    {
+                        header: 'จัดการ',
+                        render: (item: any, index: number) => (
+                            <div className="flex gap-2 justify-center">
+                                <button
+                                    onClick={() => handleSwapItem(index)}
+                                    className="p-2 bg-slate-50 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all border border-slate-100"
+                                    title="เปลี่ยนสินค้า / จัดการ B/O"
+                                >
+                                    <TbLayoutGrid size={16} />
+                                </button>
+                                <button
+                                    onClick={() => onRemoveItem(item.id)}
+                                    className="p-2 bg-slate-50 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all border border-slate-100"
+                                    title="ลบ"
+                                >
+                                    <TbX size={16} />
+                                </button>
+                            </div>
+                        ),
+                        align: 'center'
                     }
-                />
-            </div>
+                ]}
+                footer={null}
+            />
         </div>
     );
 };

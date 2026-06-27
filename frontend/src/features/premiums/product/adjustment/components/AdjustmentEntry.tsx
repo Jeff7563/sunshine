@@ -1,98 +1,111 @@
-/**
- * ส่วนหน้าจอสำหรับบันทึกข้อมูล (Entry/Form View)
- * ประกอบด้วย Sticky Header, ข้อมูลพื้นฐานการปรับปรุง และ ตารางรายการสินค้า
- */
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-    TbAdjustments, TbPackage, TbPlus, TbTrash, TbInfoCircle, TbArrowUp, TbArrowDown, TbSearch
+    TbAdjustments, TbPackage, TbPlus, TbTrash, TbInfoCircle, TbArrowUp, TbArrowDown, TbSearch, TbX, TbPrinter, TbFolder
 } from 'react-icons/tb';
 import { 
-    StickyFormHeader, ScrollToTop, SectionTitle, BodyText, FormRow, InputNew, DashboardMainTable, StepFormLayout, FeatureCard 
+    StickyFormHeader, ScrollToTop, SectionTitle, BodyText, DashboardMainTable, StepFormLayout 
 } from '@/features/premiums/components';
+import { FormSection, FormField, LookupField, InputField } from '@/components';
 import { BranchLookupModal, EmployeeLookupModal } from './LookupModals';
 import { ProductLookupModal } from './ProductLookupModal';
+import DatePicker from '@/components/forms/DatePicker';
 
 interface AdjustmentEntryProps {
-    onBack: () => void;           // กลับไปหน้า List
-    onSave: () => void;           // บันทึกข้อมูล
-    items: any[];                 // รายการสินค้าในตาราง
+    onBack: () => void;
+    onSave: () => void;
+    items: any[];
 }
 
 export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
     onBack,
     onSave,
-    items
+    items: initialItems
 }) => {
-    const [adjType, setAdjType] = React.useState<'inc' | 'dec'>('inc');
-    const [isProductModalOpen, setIsProductModalOpen] = React.useState(false);
+    const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
+    const [isProductModalOpen, setIsProductModalOpen] = useState(false);
 
-    // State สำหรับเก็บข้อมูลที่เลือกจาก Lookup
-    const [branch, setBranch] = React.useState('01 (สำนักงานใหญ่)');
-    const [employee, setEmployee] = React.useState('C0151 (สาวิตรี มาลจบ)');
+    // Form states
+    const [branch, setBranch] = useState('');
+    const [employee, setEmployee] = useState('');
+    const [date, setDate] = useState('');
+    const [refNo, setRefNo] = useState('');
+    const [reason, setReason] = useState('');
 
-    // State สำหรับควบคุมการเปิด/ปิด Modal
-    const [showBranchModal, setShowBranchModal] = React.useState(false);
-    const [showEmployeeModal, setShowEmployeeModal] = React.useState(false);
+    // Modals control
+    const [showBranchModal, setShowBranchModal] = useState(false);
+    const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+    const [showDatePickerModal, setShowDatePickerModal] = useState(false);
+
+    // Items list state
+    const [localItems, setLocalItems] = useState<any[]>([]);
+
+    // Product clicked show outside table state
+    const [selectedPartNo, setSelectedPartNo] = useState('');
+    const [selectedProductName, setSelectedProductName] = useState('');
+
+    const handleAddItem = () => {
+        setIsProductModalOpen(true);
+    };
+
+    const handleProductSelect = (product: any) => {
+        const newItem = {
+            id: Date.now(),
+            code: product.code || 'GF-NEW',
+            name: product.name || 'สินค้าใหม่',
+            qty: 1,
+            unit: product.unit || 'ชิ้น',
+            cost: product.cost || 100,
+            total: product.cost || 100
+        };
+        setLocalItems([...localItems, newItem]);
+        setIsProductModalOpen(false);
+    };
+
+    const handleDeleteItem = (id: number) => {
+        setLocalItems(localItems.filter(item => item.id !== id));
+        if (selectedPartNo === localItems.find(item => item.id === id)?.code) {
+            setSelectedPartNo('');
+            setSelectedProductName('');
+        }
+    };
+
+    // Calculate sum of total adjusted values
+    const netTotal = localItems.reduce((sum, item) => sum + (item.qty * item.cost), 0);
 
     const steps = [
         {
-            id: 'header',
-            title: 'ข้อมูลใบปรับปรุง',
-            subtitle: 'ข้อมูลพื้นฐานการปรับปรุง',
-            isActive: true,
-            onClick: () => document.getElementById('section-header')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+            id: 'info',
+            title: 'เลขที่ใบปรับปรุง',
+            subtitle: 'ข้อมูลใบปรับปรุง',
+            isActive: activeTab === 'info',
+            onClick: () => setActiveTab('info'),
         },
         {
             id: 'items',
             title: 'รายการสินค้า',
-            subtitle: `${items.length} รายการ`,
-            isActive: false,
-            onClick: () => document.getElementById('section-items')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+            subtitle: `${localItems.length} รายการ`,
+            isActive: activeTab === 'items',
+            onClick: () => setActiveTab('items'),
         }
     ];
 
     const tools = (
-        <div className="space-y-6">
-            <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
-                <div className="flex items-start gap-4 mb-4">
-                    <div className="w-11 h-11 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-lg">
-                        <TbAdjustments />
+        <div className="space-y-4">
+            <button
+                type="button"
+                onClick={() => window.alert(`พิมพ์ใบปรับปรุงเลขที่: ${refNo || 'ยังไม่มีเลขที่ใบปรับปรุง'}`)}
+                className="w-full text-left p-3.5 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group bg-white shadow-sm"
+            >
+                <div className="flex items-center gap-6">
+                    <div className="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={20} />
                     </div>
-                    <div className="min-w-0">
-                        <BodyText className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">ประเภทการปรับปรุง</BodyText>
-                    </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 p-1.5 bg-zinc-50 rounded-2xl border border-zinc-100 w-full">
-                    <button
-                        onClick={() => setAdjType('inc')}
-                        className={`flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${adjType === 'inc' ? 'bg-primary-500 text-white shadow-md' : 'text-primary-300 hover:text-primary-400'}`}
-                    >
-                        <TbArrowUp size={16} /> ปรับเพิ่ม
-                    </button>
-                    <button
-                        onClick={() => setAdjType('dec')}
-                        className={`flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${adjType === 'dec' ? 'bg-primary-500 text-white shadow-md' : 'text-primary-300 hover:text-primary-400'}`}
-                    >
-                        <TbArrowDown size={16} /> ปรับลด
-                    </button>
-                </div>
-            </div>
-
-            <div className="bg-slate-900 rounded-xl p-6 text-white shadow-lg">
-                <div className="space-y-4">
-                    <div className="flex justify-between items-center py-2 border-b border-white/5">
-                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">จำนวนรายการ</span>
-                        <span className="text-sm font-black">{items.length} รายการ</span>
-                    </div>
-                    <div className="pt-2">
-                        <span className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em] mb-1 block">มูลค่ารวมปรับปรุง</span>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-black text-white tracking-tighter">542.03</span>
-                            <span className="text-xs font-bold text-primary-500 uppercase tracking-widest">THB</span>
-                        </div>
+                    <div className="text-left">
+                        <span className="text-[13px] font-bold text-zinc-700 group-hover:text-primary-700 block">พิมพ์ใบปรับปรุง</span>
+                        <span className="text-[11px] text-zinc-500 block">เลขที่: {refNo || '-'}</span>
                     </div>
                 </div>
-            </div>
+            </button>
         </div>
     );
 
@@ -101,6 +114,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
             <ProductLookupModal
                 isOpen={isProductModalOpen}
                 onClose={() => setIsProductModalOpen(false)}
+                onSelect={handleProductSelect}
             />
             {showBranchModal && (
                 <BranchLookupModal
@@ -115,6 +129,32 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                 />
             )}
 
+            {/* DatePicker Lookup Dialog */}
+            {showDatePickerModal && (
+                <div className="fixed inset-0 bg-black/50 z-[99999] flex items-center justify-center p-4">
+                    <div className="bg-white p-6 rounded-2xl shadow-xl max-w-sm w-full">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-sm font-bold text-slate-800">เลือกวันที่ปรับปรุง</h3>
+                            <button
+                                type="button"
+                                onClick={() => setShowDatePickerModal(false)}
+                                className="text-slate-400 hover:text-slate-600"
+                                aria-label="ปิด"
+                            >
+                                <TbX size={18} />
+                            </button>
+                        </div>
+                        <DatePicker 
+                            value={date} 
+                            onChange={(val) => {
+                                setDate(val);
+                                setShowDatePickerModal(false);
+                            }} 
+                        />
+                    </div>
+                </div>
+            )}
+
             <StepFormLayout
                 header={
                     <StickyFormHeader
@@ -125,7 +165,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                         onInquiry={() => {}}
                         recorderName="SP137 (แอดมิน)"
                         recordDate={new Date().toLocaleDateString('th-TH')}
-                        docNo="AJ-2404XXXX"
+                        docNo={refNo}
                         docLabel="เลขที่ใบปรับปรุง"
                         topOffset="top-[64px]"
                     />
@@ -133,136 +173,187 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                 steps={steps}
                 tools={tools}
             >
-                <div className="w-full flex flex-col gap-8">
-                    <div id="section-header" className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm p-10 relative overflow-hidden animate-in fade-in duration-500">
-                        <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
-                            <TbAdjustments size={160} />
-                        </div>
-
-                        <div className="flex items-start gap-5 mb-12 pb-8 border-b border-zinc-100 relative z-10">
-                                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                                    <TbAdjustments size={32} />
+                <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                    <main className="flex-1 p-6 md:p-10 overflow-auto">
+                        {activeTab === 'info' ? (
+                            <div className="w-full space-y-8 text-left">
+                                {/* Warning Banner */}
+                                <div className="flex items-center gap-2 text-rose-600 font-semibold text-xs py-1">
+                                    <TbInfoCircle className="shrink-0" size={16} />
+                                    <span>คำเตือนระบบ: ให้ทำรายการเพิ่มยอดหรือลดยอดเท่านั้น ไม่อนุญาตให้ลบหรือแก้ไขรายการหลังบันทึก</span>
                                 </div>
-                                <div>
-                                    <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลพื้นฐานการปรับปรุง</SectionTitle>
-                                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
-                                        Adjustment Header Information & Audit Data
-                                    </BodyText>
-                                </div>
-                            </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                                <FormRow label="สาขาที่ทำรายการ" required>
-                                    <InputNew 
-                                        hasBtn 
-                                        readOnly 
-                                        value={branch} 
-                                        onBtnClick={() => setShowBranchModal(true)}
-                                        placeholder="เลือกสาขา..."
-                                    />
-                                </FormRow>
-                                <FormRow label="พนักงานรับผิดชอบ" required>
-                                    <InputNew 
-                                        hasBtn 
-                                        readOnly 
-                                        value={employee} 
-                                        onBtnClick={() => setShowEmployeeModal(true)}
-                                        placeholder="เลือกพนักงาน..."
-                                    />
-                                </FormRow>
-                                <FormRow label="วันที่ปรับปรุง" required>
-                                    <InputNew type="date" defaultValue="2026-04-24" />
-                                </FormRow>
-                                <FormRow label="อ้างอิงเลขที่ปรับปรุง">
-                                    <InputNew placeholder="ระบุเลขที่อ้างอิง..." />
-                                </FormRow>
+                                <div className="relative z-10 pt-4">
+                                    <FormSection title="รายละเอียดใบปรับปรุง" cols={3}>
+                                        <FormField label="รหัสสาขา" required>
+                                            <LookupField
+                                                value={branch}
+                                                placeholder="เลือกสาขา..."
+                                                onClick={() => setShowBranchModal(true)}
+                                            />
+                                        </FormField>
 
-                                <div className="md:col-span-2 space-y-4 mt-4">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">เหตุผลการปรับปรุงยอด</label>
-                                    <textarea
-                                        className="w-full h-32 px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
-                                        placeholder="ระบุสาเหตุหรือรายละเอียดการปรับปรุงยอดสต๊อก..."
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                        <FormField label="รหัสพนักงาน" required>
+                                            <LookupField
+                                                value={employee}
+                                                placeholder="เลือกพนักงาน..."
+                                                onClick={() => setShowEmployeeModal(true)}
+                                            />
+                                        </FormField>
 
-                    <div id="section-items" className="animate-in fade-in duration-500">
-                        <DashboardMainTable
-                                title="รายการสินค้าที่ปรับยอด"
-                                subtitle="ADJUSTMENT ITEMS LIST"
-                                icon={TbPackage}
-                                data={items}
-                                columns={[
-                                    {
-                                        header: 'ลำดับ',
-                                        render: (_item, index) => <span className="text-slate-300 font-bold">{index + 1}</span>,
-                                        width: '70px',
-                                        align: 'center',
-                                    },
-                                    {
-                                        header: 'รหัสสินค้า / รายการ',
-                                        render: (item: any) => (
-                                            <div className="flex flex-col">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-primary-600 font-bold">{item.code}</span>
-                                                    <TbSearch className="text-slate-300 cursor-pointer hover:text-primary-500" size={14} />
-                                                </div>
-                                                <span className="text-slate-400 text-xs font-bold mt-0.5">{item.name}</span>
-                                            </div>
-                                        ),
-                                    },
-                                    {
-                                        header: 'จำนวนปรับ (+/-)',
-                                        render: (item: any) => (
-                                            <div className="flex items-center justify-center gap-2">
-                                                <input 
-                                                    type="number" 
-                                                    defaultValue={item.qty} 
-                                                    className="w-20 px-3 py-1.5 bg-primary-50/50 border border-primary-100 rounded-xl text-center text-primary-600 font-black text-sm outline-none focus:bg-white focus:ring-2 focus:ring-primary-500/10 transition-all shadow-inner" 
+                                        <FormField label="วันที่ปรับปรุง" required>
+                                            <LookupField
+                                                value={date}
+                                                placeholder="เลือกวันที่ปรับปรุง..."
+                                                onClick={() => setShowDatePickerModal(true)}
+                                            />
+                                        </FormField>
+
+                                        <FormField label="เลขที่ปรับปรุง">
+                                            <InputField
+                                                readOnly
+                                                value={refNo}
+                                                placeholder="เลขที่ใบปรับปรุง..."
+                                            />
+                                        </FormField>
+
+                                        <div className="md:col-span-3">
+                                            <FormField label="สาเหตุการปรับ">
+                                                <textarea
+                                                    value={reason}
+                                                    onChange={(e) => setReason(e.target.value)}
+                                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all outline-none resize-none"
+                                                    rows={4}
+                                                    placeholder="กรอกรายละเอียดสาเหตุการปรับปรุงยอดสต๊อก..."
                                                 />
-                                                <span className="text-[10px] font-bold text-slate-400 uppercase">{item.unit}</span>
+                                            </FormField>
+                                        </div>
+                                    </FormSection>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="w-full space-y-8 text-left">
+                                {/* Partno & Product Name Display */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <FormField label="ชื่อสินค้า">
+                                        <InputField 
+                                            readOnly 
+                                            value={selectedProductName} 
+                                            placeholder="ชื่อสินค้า..." 
+                                        />
+                                    </FormField>
+                                    <FormField label="ไปที่ Partno">
+                                        <InputField 
+                                            value={selectedPartNo} 
+                                            onChange={(e) => setSelectedPartNo(e.target.value)}
+                                            placeholder="กรอกรหัสสินค้า..." 
+                                        />
+                                    </FormField>
+                                </div>
+
+                                <DashboardMainTable
+                                    title="รายการสินค้าที่ปรับยอด"
+                                    subtitle="ADJUSTMENT ITEMS LIST"
+                                    icon={TbPackage}
+                                    isWhiteHeader={true}
+                                    data={localItems}
+                                    headerActions={
+                                        <div className="flex gap-3">
+                                            <div 
+                                                onClick={handleAddItem}
+                                                className="flex h-[42px] rounded-xl overflow-hidden border border-gray-200 bg-white shadow-sm cursor-pointer hover:border-primary-500 transition-all select-none"
+                                            >
+                                                <span className="px-4 py-2.5 text-xs font-bold text-gray-500 flex items-center">
+                                                    Next Item
+                                                </span>
+                                                <div className="w-12 flex items-center justify-center shrink-0 bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 transition-colors">
+                                                    <TbFolder size={20} />
+                                                </div>
                                             </div>
-                                        ),
-                                        align: 'center',
-                                        width: '160px',
-                                    },
-                                    {
-                                        header: 'ต้นทุน/หน่วย',
-                                        render: (item: any) => <span className="text-slate-500 font-bold">฿{item.cost.toLocaleString()}</span>,
-                                        align: 'right',
-                                        width: '140px',
-                                    },
-                                    {
-                                        header: 'มูลค่ารวม',
-                                        render: (item: any) => <span className="font-black text-slate-900">฿{item.total.toLocaleString()}</span>,
-                                        align: 'right',
-                                        width: '140px',
-                                    },
-                                    {
-                                        header: 'จัดการ',
-                                        render: () => (
-                                            <button className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm active:scale-90">
-                                                <TbTrash size={18} />
-                                            </button>
-                                        ),
-                                        align: 'center',
-                                        width: '80px',
+                                        </div>
                                     }
-                                ]}
-                                headerActions={
-                                    <button 
-                                        onClick={() => setIsProductModalOpen(true)}
-                                        className="px-6 py-2.5 bg-primary-600 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-100 flex items-center gap-2"
-                                    >
-                                        <TbPlus size={18} /> เพิ่มรายการ (F2)
-                                    </button>
-                                }
-                    />
+                                    columns={[
+                                        {
+                                            header: 'รหัสสินค้า',
+                                            render: (item: any) => (
+                                                <button
+                                                    onClick={() => {
+                                                        setSelectedPartNo(item.code);
+                                                        setSelectedProductName(item.name);
+                                                    }}
+                                                    className="text-primary-600 font-bold hover:underline focus:outline-none text-left"
+                                                >
+                                                    {item.code}
+                                                </button>
+                                            ),
+                                            width: '150px'
+                                        },
+                                        {
+                                            header: 'จำนวนปรับ[+ .- ]',
+                                            render: (item: any) => (
+                                                <div className="flex items-center gap-2 justify-center">
+                                                    <input
+                                                        type="number"
+                                                        value={item.qty}
+                                                        aria-label={`จำนวนปรับ ${item.code}`}
+                                                        onChange={(e) => {
+                                                            const newQty = Number(e.target.value);
+                                                            setLocalItems(localItems.map(it => it.id === item.id ? { ...it, qty: newQty, total: newQty * it.cost } : it));
+                                                        }}
+                                                        className="w-24 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-center font-bold text-sm outline-none focus:bg-white focus:ring-2 focus:ring-primary-500/10 transition-all"
+                                                    />
+                                                    <span className="text-xs text-slate-400">{item.unit}</span>
+                                                </div>
+                                            ),
+                                            align: 'center',
+                                            width: '180px'
+                                        },
+                                        {
+                                            header: 'ต้นทุน/หน่วย',
+                                            render: (item: any) => <span className="text-slate-500 font-bold">฿{item.cost.toLocaleString()}</span>,
+                                            align: 'right',
+                                            width: '140px',
+                                        },
+                                        {
+                                            header: 'รวมมูลค่าที่ปรับ',
+                                            render: (item: any) => <span className="font-black text-slate-900">฿{(item.qty * item.cost).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                            align: 'right',
+                                            width: '150px',
+                                        },
+                                        {
+                                            header: 'จัดการ',
+                                            render: (item: any) => (
+                                                <button 
+                                                    onClick={() => handleDeleteItem(item.id)}
+                                                    className="p-2 bg-slate-50 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all border border-slate-100"
+                                                    title="Delete Item"
+                                                >
+                                                    <TbTrash size={16} /> Delete Item
+                                                </button>
+                                            ),
+                                            align: 'center',
+                                            width: '150px',
+                                        }
+                                    ]}
+                                    footer={
+                                        localItems.length > 0 ? (
+                                            <div className="bg-slate-50/50 border-t border-slate-100 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5 flex justify-end gap-10">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-xs font-bold uppercase tracking-widest text-slate-400">รวมสุทธิ</span>
+                                                    <span className="text-xl font-black text-primary-600">฿{netTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                            </div>
+                                        ) : null
+                                    }
+                                />
+                            </div>
+                        )}
+                    </main>
                 </div>
             </StepFormLayout>
             <ScrollToTop />
         </div>
     );
 };
+
+export default AdjustmentEntry;

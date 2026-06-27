@@ -29,10 +29,10 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
       <div className="flex flex-col h-full bg-white">
         {header}
 
-        <div className="flex-1 p-6 flex gap-6 max-w-[1600px] mx-auto w-full">
+        <div className="flex-1 flex flex-col gap-4 p-4 md:flex-row md:gap-6 md:p-6 max-w-[1600px] mx-auto w-full min-w-0">
           {/* Left Column (Steps & Tools) */}
           {(steps.length > 0 || tools) && (
-            <div className="w-[300px] shrink-0 flex flex-col gap-6 sticky top-24 h-max pb-6 pr-2">
+            <div className="w-full shrink-0 flex flex-col gap-4 md:w-[280px] lg:w-[300px] lg:sticky lg:top-24 lg:h-max lg:pb-6 lg:pr-2">
               
               {/* Step Card */}
               {steps.length > 0 && (

@@ -19,7 +19,7 @@ const CreditNoteSidebar: React.FC<CreditNoteSidebarProps> = ({
     setForm,
 }) => {
     return (
-        <div className="flex flex-col space-y-8 relative overflow-hidden text-left bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+        <div className="flex flex-col space-y-8 relative overflow-hidden text-left bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm">
             <div className="space-y-2 pb-6 border-b border-slate-200/80">
                 <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">เลขที่ใบลดหนี้</BodyText>
                 <BodyText className="text-3xl font-medium text-primary-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>

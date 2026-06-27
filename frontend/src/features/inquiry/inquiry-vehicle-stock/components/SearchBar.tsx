@@ -1,4 +1,4 @@
-import { TbFolder } from 'react-icons/tb';
+﻿import { TbFolder } from 'react-icons/tb';
 import { LookupModal } from '@/components';
 import type { InquiryResultItem } from '../../types';
 import { VEHICLE_LOOKUP_COLUMNS } from '../constants';
@@ -42,7 +42,7 @@ const SearchBar = ({
                         <div className="flex w-full group">
                             <input
                                 type="text"
-                                placeholder="ระบุค่าที่ต้องการค้นหา..."
+                                placeholder="เธฃเธฐเธเธธเธเนเธฒเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃเธเนเธเธซเธฒ..."
                                 value={searchValue}
                                 onChange={(e) => setSearchValue(e.target.value)}
                                 className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all"
@@ -61,14 +61,14 @@ const SearchBar = ({
                         disabled={loading}
                         className="px-8 h-[42px] sm:self-end bg-primary-500 text-primary-text rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-primary-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                        {loading ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
+                        {loading ? 'เธเธณเธฅเธฑเธเธเนเธเธซเธฒ...' : 'เธเนเธเธซเธฒเธเนเธญเธกเธนเธฅ'}
                     </button>
                 </div>
             </div>
 
             <LookupModal
                 open={showLookupModal}
-                title="ค้นหาข้อมูลรถ"
+                title="เธเนเธเธซเธฒเธเนเธญเธกเธนเธฅเธฃเธ–"
                 columns={VEHICLE_LOOKUP_COLUMNS}
                 data={results}
                 onSelect={onVehicleSelect}

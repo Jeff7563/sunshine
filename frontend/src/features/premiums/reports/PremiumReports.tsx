@@ -9,9 +9,17 @@
  * 5. จัดการการส่งผ่าน Props และ Configuration ไปยังคอมโพเนนต์รายงานที่เกี่ยวข้อง
  */
 import PremiumReportPage from './PremiumReportPage';
-import InventoryBalanceReport from './InventoryBalanceReport';
-import MovementReport from './MovementReport';
-import ReceivingReport from './ReceivingReport';
+import ReceiveReport from './receive/ReceiveReportPage';
+import StockBalanceReport from './stock-balance/StockBalanceReportPage';
+import MovementReport from './movement/MovementReportPage';
+import NonMovingReport from './non-moving/NonMovingReportPage';
+import TransferReport from './transfer/TransferReportPage';
+import MovementSummaryReport from './movement-summary/MovementSummaryReportPage';
+import GiveawayTradeReport from './giveaway-trade/GiveawayTradeReportPage';
+import GiveawaySalesReport from './giveaway-sales/GiveawaySalesReportPage';
+import ReturnExchangeReport from './return-exchange/ReturnExchangeReportPage';
+import AdjustmentReport from './adjustment/AdjustmentReportPage';
+import PromotionPerformanceReport from './promotion-performance/PromotionPerformanceReportPage';
 import { findPremiumReportByPath } from './reportDefinitions';
 
 const getReportConfig = (path: string) => {
@@ -34,12 +42,12 @@ const getReportConfig = (path: string) => {
 
 // --- 1. รายงานการรับเข้า (Goods Receiving Report) ---
 export const ReceiveReportPage = () => (
-    <ReceivingReport />
+    <ReceiveReport />
 );
 
 // --- 2. รายงานสินค้าคงเหลือ (Inventory Balance) ---
 export const StockBalanceReportPage = () => (
-    <InventoryBalanceReport />
+    <StockBalanceReport />
 );
 
 // --- 3. รายงานสต็อกการเคลื่อนไหว (Stock Movement/Card) ---
@@ -49,31 +57,35 @@ export const MovementReportPage = () => (
 
 // --- 4. รายงานการโอนย้าย (Transfer Report) ---
 export const TransferReportPage = () => (
-    <PremiumReportPage {...getReportConfig('transfer')} />
+    <TransferReport />
 );
 
-// --- 5. รายงานขายแถม (Giveaway Sales Analysis) ---
+// --- 5. รายงานการขายสินค้ารายตัว (Individual Sales Report) ---
 export const GiveawaySalesReportPage = () => (
-    <PremiumReportPage {...getReportConfig('giveaway-sales')} />
+    <GiveawaySalesReport />
 );
 
 export const ReturnExchangeReportPage = () => (
-    <PremiumReportPage {...getReportConfig('return-exchange')} />
+    <ReturnExchangeReport />
 );
 
 export const AdjustmentReportPage = () => (
-    <PremiumReportPage {...getReportConfig('adjustment')} />
+    <AdjustmentReport />
 );
 
 // --- 6. รายงานสินค้าที่ไม่เคลื่อนไหว (Non-moving/Aging) ---
 export const NonMovingReportPage = () => (
-    <PremiumReportPage {...getReportConfig('non-moving')} />
+    <NonMovingReport />
 );
 
 export const GiveawayTradeReportPage = () => (
-    <PremiumReportPage {...getReportConfig('giveaway-trade')} />
+    <GiveawayTradeReport />
 );
 
 export const PromotionPerformanceReportPage = () => (
-    <PremiumReportPage {...getReportConfig('promotion-performance')} />
+    <PromotionPerformanceReport />
+);
+
+export const MovementSummaryReportPage = () => (
+    <MovementSummaryReport />
 );

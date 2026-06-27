@@ -32,7 +32,7 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
@@ -132,7 +132,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
@@ -146,7 +146,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                         <TbX size={20} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
@@ -210,7 +210,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
@@ -224,7 +224,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                         <TbX size={20} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
@@ -316,7 +316,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
@@ -441,7 +441,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
@@ -455,7 +455,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                         <TbX size={20} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
@@ -519,7 +519,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
@@ -533,7 +533,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                         <TbX size={20} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
@@ -603,7 +603,7 @@ export const POModal: React.FC<POModalProps> = ({
 }) => {
     if (!show) return null;
     return (
-        <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[145] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
@@ -617,7 +617,7 @@ export const POModal: React.FC<POModalProps> = ({
                         <TbX size={20} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input

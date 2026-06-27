@@ -45,7 +45,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">

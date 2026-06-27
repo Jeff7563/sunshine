@@ -22,6 +22,8 @@ export { default as ActionSpeedDial } from '@/components/navigation/ActionSpeedD
 export { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
 export { FormRow, InputNew } from './FormFields';
 export { default as PremiumsInquiryModal } from './PremiumsInquiryModal';
+export { default as ReportPageShell, reportActionButtons } from './ReportPageShell';
+export * from './responsive';
 export type {
   InquirySearchOption,
   InquiryTableColumn,

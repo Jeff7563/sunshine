@@ -10,6 +10,7 @@ const REPORT_DATA_UI_ONLY: AuditRecord[] = [];
 import ReportHeader from './components/ReportHeader';
 import ReportFilters from './components/ReportFilters';
 import ReportTable from './components/ReportTable';
+import { ScrollToTop } from '@/features/premiums/components';
 
 interface ReportPageProps {
     title: string;
@@ -25,10 +26,13 @@ const PremiumReportPage = ({ title, description, type = 'general' }: ReportPageP
     }, [type]);
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-700">
-            <ReportHeader title={title} description={description} />
-            <ReportFilters type={type} search={search} setSearch={setSearch} />
-            <ReportTable type={type} data={reportData} />
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                <ReportHeader title={title} description={description} />
+                <ReportFilters type={type} search={search} setSearch={setSearch} />
+                <ReportTable type={type} data={reportData} />
+            </div>
+            <ScrollToTop />
         </div>
     );
 };

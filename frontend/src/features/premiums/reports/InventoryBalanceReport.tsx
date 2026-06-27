@@ -26,8 +26,8 @@ const InventoryBalanceReport = () => {
     const [showResult, setShowResult] = useState(false);
 
     return (
-        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-            <div className="max-w-[1600px] mx-auto space-y-8">
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
                 <InventoryReportHeader onProcess={() => setShowResult(true)} />
 
                 <InventoryReportFilters 

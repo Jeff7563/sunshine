@@ -97,6 +97,7 @@ export interface DashboardMainTableProps<T> {
   error?: string | null;
   emptyMessage?: string;
   onRowClick?: (item: T) => void;
+  onRowDoubleClick?: (item: T) => void;
 
   // Pagination
   pagination?: {
@@ -278,6 +279,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
   loading = false,
   emptyMessage = 'ไม่พบข้อมูลในระบบ',
   onRowClick,
+  onRowDoubleClick,
   pagination,
   footer,
   isWhiteHeader = false,
@@ -460,10 +462,11 @@ function DashboardMainTable<T extends { id?: number | string }>({
                 data={data}
                 emptyMessage={emptyMessage}
                 onRowClick={onRowClick}
+                onRowDoubleClick={onRowDoubleClick}
                 rowClassName={(item: T) => {
                   const isCancelled = (item as any).status === 'cancelled' || (item as any).current_status === 'C' || (item as any).stock_status === 'รถคืน';
                   const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
-                  return `transition-colors ${onRowClick ? 'hover:bg-primary-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
+                  return `transition-colors ${onRowClick || onRowDoubleClick ? 'hover:bg-primary-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
                 }}
                 summaryRow={summaryRow}
               />

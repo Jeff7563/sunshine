@@ -20,6 +20,7 @@ export interface DataGridProps<T> {
   /** Optional filter function applied before sorting/pagination */
   filterFn?: (item: T) => boolean;
   onRowClick?: (item: T) => void;
+  onRowDoubleClick?: (item: T) => void;
   rowClassName?: (item: T) => string;
   containerClassName?: string;
   defaultSortKey?: string;
@@ -33,6 +34,7 @@ export default function DataGrid<T extends { id?: number | string }>({
   emptyMessage = 'ไม่พบข้อมูล',
   filterFn,
   onRowClick,
+  onRowDoubleClick,
   rowClassName,
   containerClassName = 'w-full',
   defaultSortKey,
@@ -133,9 +135,10 @@ export default function DataGrid<T extends { id?: number | string }>({
               <tr
                 key={row.id ?? rIndex}
                 onClick={() => onRowClick?.(row)}
+                onDoubleClick={() => onRowDoubleClick?.(row)}
                 className={`
                   border-b border-gray-100 transition-colors even:bg-slate-50/50
-                  ${onRowClick ? 'cursor-pointer' : ''}
+                  ${onRowClick || onRowDoubleClick ? 'cursor-pointer' : ''}
                   ${rowClassName ? rowClassName(row) : 'hover:bg-primary-50/40'}
                 `}
               >

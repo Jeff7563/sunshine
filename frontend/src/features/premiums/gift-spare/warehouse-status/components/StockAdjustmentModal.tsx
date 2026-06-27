@@ -62,7 +62,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                     </button>
                 </div>
 
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     {/* Item Info Summary */}
                     <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 flex items-center justify-between">
                         <div>

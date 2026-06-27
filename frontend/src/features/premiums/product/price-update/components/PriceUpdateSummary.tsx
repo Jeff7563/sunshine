@@ -32,8 +32,8 @@ export const PriceUpdateSummary: React.FC<PriceUpdateSummaryProps> = ({
     setSearch
 }) => {
     return (
-        <div className="p-8 bg-white min-h-screen font-sans space-y-8">
-            <div className="max-w-[1600px] mx-auto space-y-8">
+        <div className="p-4 sm:p-6 lg:p-8 bg-white min-h-screen font-sans space-y-8">
+            <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
                 
                 {/* Header Section */}
                 <PremiumsPageHeader 
