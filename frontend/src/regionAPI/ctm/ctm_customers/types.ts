@@ -27,7 +27,7 @@ export interface CtmCustomerPhotoUploadResult {
   url: string;
 }
 
-export type CustomerType = 'person' | 'company';
+export type CustomerType = 'IND' | 'CORP';
 export type OrganizationType = 'head-office' | 'branch';
 export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
 

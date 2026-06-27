@@ -159,15 +159,16 @@ export const useCustomerProfilePage = () => {
     return exact ? mapRecordToProfileItem(exact as unknown as CustomerRecordInput) : null;
   }, [refetchCustomers]);
 
-  const saveProfile = useCallback(async (id: number | null, data: CustomerProfileForm): Promise<CustomerProfileItem> => {
-    const payload: Record<string, unknown> = { ...(data as unknown as Record<string, unknown>) };
-    const lat = payload['lat'];
-    const lng = payload['lng'];
-    if (lat != null && lng != null) payload['gps'] = { lat, lng };
-
-    const row = id === null ? await createCustomer(payload) : await updateCustomer(id, payload);
-    return mapRecordToProfileItem(row as unknown as CustomerRecordInput);
-  }, [createCustomer, updateCustomer]);
+  const makeProfileSaver = useCallback((customerType: 'IND' | 'CORP') =>
+    async (id: number | null, data: CustomerProfileForm): Promise<CustomerProfileItem> => {
+      const payload: Record<string, unknown> = { ...(data as unknown as Record<string, unknown>), customerType };
+      const lat = payload['lat'];
+      const lng = payload['lng'];
+      if (lat != null && lng != null) payload['gps'] = { lat, lng };
+      const row = id === null ? await createCustomer(payload) : await updateCustomer(id, payload);
+      return mapRecordToProfileItem(row as unknown as CustomerRecordInput);
+    },
+  [createCustomer, updateCustomer]);
 
   // ── shared options ────────────────────────────────────────────────────────
 
@@ -247,7 +248,7 @@ export const useCustomerProfilePage = () => {
       f.birthday, f.age, f.cardIssuedDate, f.cardExpiryDate, f.idCardAddress,
     ].every((v) => String(v ?? "").trim() === ""),
     filterCustomers: (c, s) =>
-      c.customerType === "person" &&
+      (c.customerType === "IND" || c.customerType === "person") &&
       (!s.cardNumber || String(c.cardNumber ?? "").includes(s.cardNumber) || String(c.customerCode ?? "").includes(s.cardNumber)) &&
       includesText(c.firstName, s.firstName) &&
       includesText(c.lastName, s.lastName) &&
@@ -255,7 +256,7 @@ export const useCustomerProfilePage = () => {
       (!s.customerGrade || String(c.customerGrade ?? "") === s.customerGrade),
     getAllProfiles,
     getByCustomerCode,
-    saveProfile,
+    saveProfile: makeProfileSaver('IND'),
   });
 
   const setPersonField = useCallback(function <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) {
@@ -414,7 +415,7 @@ export const useCustomerProfilePage = () => {
       f.idCardAddress, f.contactPerson, f.mobilePhone, f.companyType,
     ].every((v) => String(v ?? "").trim() === ""),
     filterCustomers: (c, s) =>
-      c.customerType === "company" &&
+      (c.customerType === "CORP" || c.customerType === "company") &&
       (!s.taxId || String(c.taxId ?? "").includes(s.taxId) || String(c.customerCode ?? "").includes(s.taxId)) &&
       includesText(c.fullName || c.firstName, s.companyName) &&
       includesText(c.directorName, s.directorName) &&
@@ -422,7 +423,7 @@ export const useCustomerProfilePage = () => {
       (!s.customerGrade || String(c.customerGrade ?? "") === s.customerGrade),
     getAllProfiles,
     getByCustomerCode,
-    saveProfile,
+    saveProfile: makeProfileSaver('CORP'),
   });
 
   const setCompanyField = useCallback(function <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) {

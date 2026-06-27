@@ -2,7 +2,7 @@
 // File: ctm\ctm_customers\mapper.ts
 // Purpose: Map API records to CustomerProfileForm and build the initial form state.
 
-import type { CustomerProfileForm, CustomerProfileItem } from './types';
+import type { CustomerProfileForm, CustomerProfileItem, CustomerType } from './types';
 import { calculateAgeFromBirthday, splitFullName } from './utils';
 
 export const CUSTOMER_INITIAL_FORM: CustomerProfileForm = {
@@ -13,7 +13,7 @@ export const CUSTOMER_INITIAL_FORM: CustomerProfileForm = {
   fullName: '',
   firstName: '',
   lastName: '',
-  customerType: 'person',
+  customerType: 'IND',
   isWholesale: false,
   taxId: null,
   receivableAccountCode: '',
@@ -104,7 +104,7 @@ export const mapRecordToProfileItem = (item: Record<string, unknown>): CustomerP
     customerGroup: String(item.customer_group ?? item.customerGroup ?? ''),
     customerGrade: String(item.customer_grade ?? item.customerGrade ?? ''),
     creditApprovalNo: String(item.credit_approval_no ?? item.creditApprovalNo ?? ''),
-    customerType: item.customer_type === 'company' || item.customerType === 'company' ? 'company' : 'person',
+    customerType: String(item.customer_type ?? item.customerType ?? 'IND') as CustomerType,
     isWholesale: Boolean(item.is_wholesale ?? item.isWholesale ?? false),
     taxId: item.tax_id != null ? String(item.tax_id) : item.taxId != null ? String(item.taxId) : null,
     receivableAccountCode: String(item.receivable_account_code ?? item.receivableAccountCode ?? ''),
