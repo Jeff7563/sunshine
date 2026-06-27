@@ -280,7 +280,7 @@ export const useStockReceiveForm = () => {
     const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
     
     const headerFields: ConfirmHeaderField[] = [
-      { label: 'เลขที่ใบรับ', value: formData.receive_id || '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>' },
+      { label: 'เลขที่รับ', value: formData.receive_id || '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>' },
       { label: 'ผู้บันทึก / วันที่บันทึก', value: `${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span>` },
       { label: 'สาขารับเข้า', value: branchName },
       { label: 'คลังสินค้า', value: warehouseName },

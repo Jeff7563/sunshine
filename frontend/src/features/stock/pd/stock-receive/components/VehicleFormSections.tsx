@@ -83,7 +83,7 @@ const VehicleFormSections = ({
     <div className="relative z-10">
       <div className="pt-4">
         <FormSection title="สเปกและรายละเอียด" cols={3}>
-              <FormField label="ยี่ห้อรถ" required>
+              <FormField label="ยี่ห้อ" required>
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm h-[38px]">
                   <div className="flex-1 w-0">
                     <InlineCreateSelect
@@ -277,13 +277,13 @@ const VehicleFormSections = ({
 
 
 
-              <FormField label="ประเภทสินค้า">
+              <FormField label="กลุ่มสินค้า">
                 <div className="h-[38px]">
                   <InlineCreateSelect
                     options={sourceOptions.filter(o => o.value).map(o => ({ value: o.value, label: o.label }))}
                     value={vehicleForm.source_from || 'พร้อมขาย'}
                     onChange={(val) => setVehicleForm(p => ({ ...p, source_from: String(val) }))}
-                    placeholder="เลือกประเภทสินค้า..."
+                    placeholder="เลือกกลุ่มสินค้า..."
                     noCreate={true}
                     className="w-full"
                     triggerClassName="!min-h-[38px] !h-[38px] !py-0 !text-sm"

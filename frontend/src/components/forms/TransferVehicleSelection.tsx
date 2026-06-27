@@ -114,7 +114,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       },
     },
     {
-      header: 'จากคลัง',
+      header: 'ย้ายจากคลัง',
       render: (v) => (
         <span className="text-[13px] font-medium text-gray-800 leading-tight">
           {(fromWarehouseName || warehouses.find((w: any) => w.id === v.from_warehouse_id)?.warehouse_name) ?? `ID: ${v.from_warehouse_id || '-'}`}
@@ -128,7 +128,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       ),
     },
     {
-      header: 'รุ่น / สีรถ',
+      header: 'รุ่น',
       render: (v) => (
         <div>
           <div className="text-[13px] font-medium text-gray-800 mb-0.5">{v.model_desc || v.model_name}</div>
@@ -137,26 +137,26 @@ function TransferVehicleSelection<T extends Vehicle>({
       ),
     },
     {
-      header: 'แบบ (TH)',
+      header: 'แบบ',
       render: (v) => (
         <div className="text-[13px] font-medium text-primary-600 uppercase tracking-widest">{v.type_code || '-'}</div>
       ),
     },
     {
-      header: 'ขนาดเครื่อง',
+      header: 'CC',
       align: 'center',
       render: (v) => (
         <span className="font-medium text-gray-500 tabular-nums text-[13px]">{v.engine_size || '-'} CC</span>
       ),
     },
     {
-      header: 'เลขตัวถัง (VIN)',
+      header: 'เลขตัวถัง',
       render: (v) => (
         <span className="font-medium text-gray-900 text-[13px] tracking-tight">{v.chassis_no}</span>
       ),
     },
     {
-      header: 'ประเภทสินค้า',
+      header: 'กลุ่มสินค้า',
       align: 'center',
       render: (v) => (
         <span className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest ${
@@ -169,7 +169,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       ),
     },
     {
-      header: 'สถานะ',
+      header: 'สถานะโอนย้าย',
       align: 'center',
       render: (v) => {
         if (v._isSelected) {

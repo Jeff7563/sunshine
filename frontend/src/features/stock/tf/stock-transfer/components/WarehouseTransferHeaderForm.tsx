@@ -30,7 +30,7 @@ const WarehouseTransferHeaderForm = ({
             
             {/* Column 1: ข้อมูลเอกสาร */}
             <DashboardGridColumn title="ข้อมูลเอกสาร">
-              <FormField label="เลขที่เอกสาร">
+              <FormField label="เลขที่โอนย้าย">
                 <input
                   type="text"
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
@@ -59,7 +59,7 @@ const WarehouseTransferHeaderForm = ({
 
             {/* Column 2: สาขาและคลังสินค้า */}
             <DashboardGridColumn title="สาขาและคลังสินค้า">
-              <FormField label="สาขาที่โอน" required>
+              <FormField label="สาขาที่โอนย้าย" required>
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
@@ -80,7 +80,7 @@ const WarehouseTransferHeaderForm = ({
                 </div>
               </FormField>
 
-              <FormField label="จากคลังต้นทาง" required>
+              <FormField label="ย้ายจากคลัง" required>
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
@@ -101,7 +101,7 @@ const WarehouseTransferHeaderForm = ({
                 </div>
               </FormField>
 
-              <FormField label="ไปคลังปลายทาง" required>
+              <FormField label="ไปยังคลัง" required>
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"

@@ -125,7 +125,7 @@ const ReportCancelLogPage = () => {
           </button>
           <PageHeader
             icon={TbHistory}
-            title="รายงานการยกเลิกเอกสารสต็อก"
+            title="ตารางเก็บการยกเลิก"
             breadcrumbs={[
               { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
               { label: backLabel, onClick: () => navigate(parentPath) },

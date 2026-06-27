@@ -264,10 +264,10 @@ const StockRepairPage = () => {
             onVoid={(!editingId || isReadOnly) ? undefined : () => handleOpenVoidModal(editingId)}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
-            docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
+            docNo={formData.job_no || '--'} docLabel="เลขที่บันทึกต้นทุนค่าซ่อม" saveLabel="บันทึกงานซ่อม"
             leftActions={
               <InquiryButton title="สอบถามรายการซ่อม"
-                columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                columns={[{ key: 'job_no', label: 'เลขที่บันทึกต้นทุนค่าซ่อม', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นย่อย' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
                 data={items} onSelect={handleEdit} />
             }
           />
@@ -350,7 +350,7 @@ const StockRepairPage = () => {
         }))} 
         columns={[
           { key: 'chassis_no', label: 'เลขตัวถัง', width: '180px' }, 
-          { key: 'contract_no', label: 'เลขที่สัญญา', width: '150px' },
+          { key: 'contract_no', label: 'เลขที่สัญญาขาย', width: '150px' },
           { key: 'brand', label: 'ยี่ห้อ / รุ่น' }
         ]} 
         onSelect={(v: any) => { 

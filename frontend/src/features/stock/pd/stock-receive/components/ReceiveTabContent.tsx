@@ -177,7 +177,7 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  <FormField label="เลขที่ใบรับ">
+                  <FormField label="เลขที่รับ">
                     <input
                       type="text"
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
@@ -187,7 +187,7 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  <FormField label="คลังหลัก">
+                  <FormField label="คลังหลักที่รับรถ">
                     <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                       <input
                         type="text"
@@ -231,7 +231,7 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  <FormField label="ประเภทสินค้า" required error={errors.source_from}>
+                  <FormField label="กลุ่มสินค้า" required error={errors.source_from}>
                       <InlineCreateSelect
                         options={sourceOptions}
                         value={formData.condition === 'รถใหม่' ? '900' : (formData.source_from || '')}
@@ -294,7 +294,7 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  <FormField label="วันที่ส่งของ">
+                  <FormField label="วันที่ส่งสินค้า">
                     <DatePicker
                       value={formData.delivery_date || ''}
                       onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
@@ -332,7 +332,7 @@ const ReceiveTabContent = ({
                     </label>
                   </FormField>
 
-                  <FormField label="เลขที่ใบแจ้งหนี้" error={invoiceDuplicate ? `⚠️ เลขใบแจ้งหนี้ ${invoiceDuplicate} ซ้ำ` : undefined}>
+                  <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับภาษี ${invoiceDuplicate} ซ้ำ` : undefined}>
                     <input
                       type="text"
                       value={formData.invoice_no}
@@ -342,13 +342,13 @@ const ReceiveTabContent = ({
                         setInvoiceDuplicate(null); 
                       }}
                       onBlur={handleInvoiceBlur}
-                      placeholder="ระบุเลขที่ใบแจ้งหนี้..."
+                      placeholder="ระบุเลขที่ใบกำกับภาษี..."
                       disabled={isReadOnly || !formData.is_separate_invoice}
                       className={`w-full px-3 py-2 rounded-lg border focus:ring-0 outline-none transition-all text-sm font-normal uppercase ${isReadOnly || !formData.is_separate_invoice ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white border-primary-200 focus:border-primary-500 shadow-inner shadow-primary-50/50'}`}
                     />
                   </FormField>
 
-                  <FormField label="วันที่ใบแจ้งหนี้">
+                  <FormField label="วันที่ใบกำกับภาษี">
                     <DatePicker
                       value={formData.invoice_date || ''}
                       onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
@@ -358,14 +358,14 @@ const ReceiveTabContent = ({
                     />
                   </FormField>
 
-                  <FormField label="ผู้ออกใบแจ้งหนี้">
+                  <FormField label="ชื่อผู้ออกใบกำกับภาษี">
                     <div className="flex rounded-lg overflow-hidden border border-primary-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                       <input
                         type="text"
                         readOnly
                         disabled={isReadOnly}
                         value={formData.invoice_issuer_name || ''}
-                        placeholder="เลือกผู้ออกใบแจ้งหนี้..."
+                        placeholder="เลือกชื่อผู้ออกใบกำกับภาษี..."
                         onClick={isReadOnly ? undefined : onOpenInvoiceIssuerModal}
                         className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white ${isReadOnly ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                       />

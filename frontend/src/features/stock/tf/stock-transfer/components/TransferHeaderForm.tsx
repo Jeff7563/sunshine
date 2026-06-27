@@ -54,7 +54,7 @@ const TransferHeaderForm = ({
               </FormField>
 
               <LookupInput
-                label="สาขาต้นทาง"
+                label="โอนจากสาขา"
                 value={fromBranchName}
                 onClick={() => setModal('fromBranch', true)}
                 placeholder="เลือกสาขาต้นทาง..."
@@ -62,7 +62,7 @@ const TransferHeaderForm = ({
               />
 
               <LookupInput
-                label="สาขาปลายทาง"
+                label="ย้ายไปสาขา"
                 value={toBranchName}
                 onClick={handleModal('toBranch')}
                 placeholder="เลือกสาขาปลายทาง..."
@@ -70,7 +70,7 @@ const TransferHeaderForm = ({
               />
 
               <LookupInput
-                label="คลังส่งออก"
+                label="คลัง (สาขาโอน)"
                 value={fromWarehouseName}
                 onClick={() => setModal('fromWarehouse', true)}
                 placeholder="เลือกคลังส่งออก..."
@@ -78,7 +78,7 @@ const TransferHeaderForm = ({
               />
 
               <LookupInput
-                label="คลังรับรถ"
+                label="คลัง (สาขาย้าย)"
                 value={toWarehouseName}
                 onClick={handleModal('toWarehouse')}
                 placeholder="เลือกคลังรับรถ..."
@@ -88,7 +88,7 @@ const TransferHeaderForm = ({
 
             {/* Column 2: เจ้าหน้าที่ที่เกี่ยวข้อง */}
             <DashboardGridColumn title="เจ้าหน้าที่ที่เกี่ยวข้อง">
-              <FormField label="พนักงานส่งมอบ">
+              <FormField label="พนักงานที่โอน">
                 <input
                   type="text"
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
@@ -127,10 +127,10 @@ const TransferHeaderForm = ({
             {/* Column 3: ข้อมูลแนบ */}
             <DashboardGridColumn title="ข้อมูลแนบ">
               <LookupInput
-                label="อ้างอิงใบเรียกเก็บ (Recall)"
+                label="เลขที่เรียกเก็บ"
                 value={formData.recall_no}
                 onClick={handleModal('recall')}
-                placeholder="ระบุใบเรียกเก็บ (ถ้ามี)..."
+                placeholder="ระบุเลขที่เรียกเก็บ (ถ้ามี)..."
                 disabled={isReadOnly}
               />
 

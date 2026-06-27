@@ -266,7 +266,7 @@ const VehicleEditChassisPage = () => {
                         {/* Integrated Chassis Change Preview */}
                         <div className="pt-4 border-t border-gray-100 space-y-4">
                            <div className="space-y-1">
-                              <p className="text-[13px] font-medium text-gray-500">เลขตัวถังปัจจุบัน</p>
+                              <p className="text-[13px] font-medium text-gray-500">เลขตัวถังเดิม</p>
                               <p className="text-sm font-semibold text-gray-600 break-all leading-relaxed font-mono">{formData.chassis_no_old || '-'}</p>
                            </div>
 
@@ -314,7 +314,7 @@ const VehicleEditChassisPage = () => {
                      
                      <div className="flex-1 w-full flex flex-row items-start gap-3 relative z-10">
                         <span className="px-4 py-2.5 rounded-xl text-[13px] font-bold text-blue-600 bg-white border border-blue-200 shadow-sm whitespace-nowrap mt-0.5">
-                           ตัวถังปัจจุบัน
+                           เลขตัวถังเดิม
                         </span>
                         <div className="flex-1 min-w-0">
                            <LookupField
@@ -343,7 +343,7 @@ const VehicleEditChassisPage = () => {
                            />
                         </div>
                         <span className="px-4 py-2.5 rounded-xl text-[13px] font-bold text-blue-600 bg-white border border-blue-200 shadow-sm whitespace-nowrap mt-0.5">
-                           ตัวถังใหม่
+                           เลขตัวถังใหม่
                         </span>
                      </div>
                   </div>

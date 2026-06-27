@@ -196,7 +196,7 @@ export const useStockCostForm = () => {
     const headerFields = [
       { label: 'เลขที่ต้นทุน (CST)', value: formData.cost_code || '-' },
       { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
-      { label: 'วันที่บันทึก', value: formData.record_date || '-' },
+      { label: 'วันที่บันทึกรับต้นทุน', value: formData.record_date || '-' },
       { label: 'สาขาที่บันทึก', value: branchName },
       { label: 'ผู้จำหน่าย/เจ้าหนี้', value: formData.creditor_name || '-' },
       { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },

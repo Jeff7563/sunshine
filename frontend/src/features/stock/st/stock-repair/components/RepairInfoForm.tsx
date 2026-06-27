@@ -47,7 +47,7 @@ const RepairInfoForm = ({
       <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลงานซ่อมรถ" cols={3}>
         <InputField
-          label="เลขที่ JOB (Auto-run)"
+          label="เลขที่บันทึกต้นทุนค่าซ่อม"
           value={formData.job_no || 'ระบบสร้างอัตโนมัติ'}
           readOnly
           className="bg-slate-50 font-normal"
@@ -63,7 +63,7 @@ const RepairInfoForm = ({
         />
 
         <InputField
-          label="วันที่บันทึก *"
+          label="วันที่บันทึก"
           type="date"
           value={formData.record_date}
           onChange={e => setFormData({ ...formData, record_date: e.target.value })}
@@ -72,16 +72,16 @@ const RepairInfoForm = ({
         />
 
         <LookupField
-          label="สาขาที่รับงาน *"
+          label="รหัสสาขาที่บันทึก"
           value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
           onClick={() => !isReadOnly && setBranchModalOpen(true)}
           disabled={isReadOnly}
           required
-          placeholder="เลือกสาขาที่รับงาน..."
+          placeholder="เลือกรหัสสาขาที่บันทึก..."
         />
 
         <LookupField
-          label="หมายเลขตัวถัง (CHASSIS NO.) *"
+          label="หมายเลขตัวถัง"
           value={formData.chassis_no}
 
           onClick={() => !isReadOnly && setChassisModalOpen(true)}
@@ -91,7 +91,7 @@ const RepairInfoForm = ({
         />
 
         <InputField
-          label="เลขที่สัญญา (CONTRACT NO.)"
+          label="เลขที่สัญญาขาย"
           value={formData.contract_no || ''}
           readOnly
           placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
@@ -99,16 +99,16 @@ const RepairInfoForm = ({
         />
 
         <InputField
-          label="ยี่ห้อรถ"
+          label="ยี่ห้อ"
           value={formData.brand}
           onChange={e => setFormData({ ...formData, brand: e.target.value })}
           readOnly={isReadOnly}
-          placeholder="ระบุยี่ห้อรถ..."
+          placeholder="ระบุยี่ห้อ..."
           className="uppercase font-normal"
         />
 
         <InputField
-          label="รุ่น"
+          label="รุ่นย่อย"
           value={formData.model_desc}
           onChange={e => setFormData({ ...formData, model_desc: e.target.value })}
           readOnly={isReadOnly}
@@ -126,7 +126,7 @@ const RepairInfoForm = ({
         />
 
         <InputField
-          label="สีตัวรถ"
+          label="สี"
           value={formData.color}
           onChange={e => setFormData({ ...formData, color: e.target.value })}
           readOnly={isReadOnly}
@@ -167,11 +167,11 @@ const RepairInfoForm = ({
 
       <FormSection title="ผู้รับผิดชอบ และ การตั้งค่าภาษี" cols={3}>
         <LookupField
-          label="ผู้บันทึก"
+          label="รหัสพนักงานที่บันทึก"
           value={staffDisplay}
           onClick={() => !isReadOnly && setStaffModalOpen(true)}
           disabled={isReadOnly}
-          placeholder="เลือกผู้บันทึก..."
+          placeholder="เลือกรหัสพนักงานที่บันทึก..."
         />
         <LookupField
           label="ช่างประจำงาน"
@@ -182,7 +182,7 @@ const RepairInfoForm = ({
         />
 
         <div className="space-y-2">
-          <BodyText as="span" className="font-medium text-gray-700 block cursor-pointer">อัตรา VAT</BodyText>
+          <BodyText as="span" className="font-medium text-gray-700 block cursor-pointer">อัตราภาษี</BodyText>
           <div className="flex items-center h-10 px-2">
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input

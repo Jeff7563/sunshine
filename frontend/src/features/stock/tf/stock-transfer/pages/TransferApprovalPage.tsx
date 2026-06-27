@@ -60,7 +60,7 @@ const getColumns = (
     render: (item) => <BodyText as="span" className="font-medium text-primary-600 tracking-tight text-sm">{item.transfer_no}</BodyText>
   },
   {
-    header: 'วันที่โอน',
+    header: 'วันที่โอนย้าย',
     align: 'center',
     render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-500 tabular-nums">{item.transfer_date}</BodyText>
   },
@@ -162,7 +162,7 @@ const getColumns = (
 
 const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
   {
-    header: 'No.',
+    header: 'ลำดับ',
     align: 'center',
     width: '50px',
     render: (_, i) => <BodyText className="text-xs font-medium text-slate-400">{i + 1}</BodyText>
@@ -172,7 +172,7 @@ const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
     render: (v) => <BodyText className="text-sm font-medium text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
   },
   {
-    header: 'รุ่นรถ / สี',
+    header: 'รุ่น',
     render: (v) => (
       <div className="flex flex-col">
         <BodyText className="text-sm font-medium text-slate-800 mb-0.5">{v.model_desc}</BodyText>
@@ -181,24 +181,24 @@ const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
     )
   },
   {
-    header: 'แบบ (TH)',
+    header: 'แบบ',
     render: (v) => <BodyText className="text-sm font-medium text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
-    header: 'ขนาด CC',
+    header: 'CC',
     align: 'center',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
   },
   {
-    header: 'เลขตัวถัง (VIN)',
+    header: 'เลขตัวถัง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
   },
   {
-    header: 'เลขเครื่องยนต์',
+    header: 'เลขเครื่อง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
   },
   {
-    header: 'สถานะ',
+    header: 'สถานะโอนย้าย',
     align: 'center',
     render: (v) => (
       (v.transfer_status === 'รอโอนย้าย' || v.transfer_status === 'Pending') ? (

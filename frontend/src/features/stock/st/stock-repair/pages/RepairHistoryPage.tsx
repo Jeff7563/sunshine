@@ -268,7 +268,7 @@ const RepairHistoryPage = () => {
                   : ''
               }
               columns={[
-                { header: 'เลขที่ JOB', key: 'job_no', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.job_no}</BodyText> },
+                { header: 'เลขที่บันทึกต้นทุนค่าซ่อม', key: 'job_no', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.job_no}</BodyText> },
                 { header: 'วันที่บันทึก', key: 'record_date', width: '12%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</BodyText> },
                 { header: 'หมายเลขตัวถัง', key: 'chassis_no', width: '18%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-600 tracking-tight whitespace-nowrap">{item.chassis_no}</BodyText> },
                 { header: 'ยี่ห้อ/รุ่น', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 truncate max-w-[150px]">{item.brand} {item.model_desc}</BodyText> },

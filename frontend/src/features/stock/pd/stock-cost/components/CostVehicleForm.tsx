@@ -136,7 +136,7 @@ const CostVehicleForm = ({
       render: (row) => <BodyText className="text-gray-800 uppercase truncate max-w-[150px] font-medium">{row.model_desc || (row as any).model || '-'}</BodyText>
     },
     {
-      header: 'สี / สเปก',
+      header: 'สี',
       render: (row) => (
         <div className="flex flex-col gap-0.5">
           <BodyText as="span" className="text-gray-750 uppercase text-xs font-medium">{row.color || '-'}</BodyText>
@@ -161,7 +161,7 @@ const CostVehicleForm = ({
       )
     },
     {
-      header: 'ต้นทุนก่อนภาษี (บาท) *',
+      header: 'ราคาก่อนภาษี',
       width: '220px',
       align: 'right',
       render: (row) => (
@@ -184,7 +184,7 @@ const CostVehicleForm = ({
       )
     },
     {
-      header: `ภาษี (${vatRate}%)`,
+      header: 'ภาษี',
       width: '140px',
       align: 'right',
       render: (row) => {
@@ -197,7 +197,7 @@ const CostVehicleForm = ({
       }
     },
     {
-      header: 'ต้นทุนรวมสุทธิ',
+      header: 'รวมสุทธิ',
       width: '160px',
       align: 'right',
       render: (row) => {

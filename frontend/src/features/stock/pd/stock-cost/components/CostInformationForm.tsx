@@ -98,7 +98,7 @@ const CostInformationForm = ({
         <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={3}>
 
 
-            <FormField label="วันที่บันทึก" required>
+            <FormField label="วันที่บันทึกรับต้นทุน" required>
               <DateInput
                 value={formData.record_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, record_date: val }))}
@@ -127,7 +127,7 @@ const CostInformationForm = ({
               </div>
             </FormField>
 
-            <FormField label="บันทึกที่สาขา">
+            <FormField label="สาขา">
               <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
@@ -147,18 +147,18 @@ const CostInformationForm = ({
               </div>
             </FormField>
 
-            <FormField label="เลขที่ใบส่งของ">
+            <FormField label="เลขที่ใบส่งสินค้า">
               <input
                 type="text"
                 value={formData.delivery_no || ''}
                 onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
-                placeholder="ระบุเลขที่ใบส่งของ..."
+                placeholder="ระบุเลขที่ใบส่งสินค้า..."
                 disabled={isReadOnly}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
               />
             </FormField>
 
-            <FormField label="วันที่รับรถ">
+            <FormField label="วันที่ส่งสินค้า">
               <DateInput
                 value={formData.delivery_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, delivery_date: val }))}
@@ -167,13 +167,13 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="ผู้รับสินค้า">
+            <FormField label="พนักงานรับสินค้า">
               <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
                   readOnly
                   value={getEmployeeDisplay(formData.receiver_id)}
-                  placeholder="เลือกผู้รับสินค้า..."
+                  placeholder="เลือกพนักงานรับสินค้า..."
                   onClick={setEmployeeModalOpen}
                   className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
                 />
@@ -232,7 +232,7 @@ const CostInformationForm = ({
               </div>
             </FormField>
 
-            <FormField label="จำนวนวัน (วัน)">
+            <FormField label="จำนวนวันเครดิต">
               <input
                 type="text"
                 inputMode="numeric"
@@ -243,7 +243,7 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="วันครบกำหนด">
+            <FormField label="วันที่ครบกำหนดชำระ">
               <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-semibold cursor-default select-none h-[42px] flex items-center">
                 {dueDate ? formatDisplayDate(dueDate) : '-'}
               </div>
@@ -302,7 +302,7 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="ลงวันที่ใบกำกับ">
+            <FormField label="วันที่ใบกำกับภาษี">
               <DateInput
                 value={formData.tax_invoice_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, tax_invoice_date: val }))}
@@ -311,7 +311,7 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="วันที่ได้รับจริง">
+            <FormField label="วันที่รับใบกำกับภาษี">
               <DateInput
                 value={formData.tax_received_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, tax_received_date: val }))}

@@ -202,8 +202,8 @@ const CostHistoryPage = () => {
               }
               columns={[
                 { header: 'เลขที่ต้นทุน', key: 'cost_code', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.cost_code}</BodyText> },
-                { header: 'เลขที่ใบรับ', key: 'receive_ref_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.receive_ref_no}</BodyText> },
-                { header: 'วันที่บันทึก', key: 'record_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</BodyText> },
+                { header: 'เลขที่รับ', key: 'receive_ref_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.receive_ref_no}</BodyText> },
+                { header: 'วันที่บันทึกรับต้นทุน', key: 'record_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</BodyText> },
                 { header: 'ผู้จำหน่าย', width: '20%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 uppercase truncate max-w-[250px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
                 { header: 'ยอดเงินรวม', align: 'right', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{(Number(item.total_amount_inc_tax) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} บาท</BodyText> },
                 { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },

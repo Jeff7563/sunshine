@@ -129,14 +129,14 @@ const RecallStockTable = ({
               <th className="px-4 py-3 w-14 text-center border-r border-zinc-200">เลือก</th>
               <th className="px-4 py-3 border-r border-zinc-200">เลขตัวถัง</th>
               <th className="px-4 py-3 border-r border-zinc-200">เลขเครื่อง</th>
-              <th className="px-4 py-3 border-r border-zinc-200">ทะเบียน</th>
+              <th className="px-4 py-3 border-r border-zinc-200">เลขทะเบียน</th>
               <th className="px-4 py-3 border-r border-zinc-200">ยี่ห้อ</th>
               <th className="px-4 py-3 border-r border-zinc-200">รุ่น</th>
               <th className="px-4 py-3 border-r border-zinc-200">สี</th>
               <th className="px-4 py-3 text-center border-r border-zinc-200">คลัง</th>
               <th className="px-4 py-3 text-center border-r border-zinc-200 cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
                 <div className="flex items-center justify-center gap-1.5">
-                  อายุสต็อก
+                  จำนวนวันที่รถอยู่สต็อก
                   {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
                   {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
                   {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
@@ -145,7 +145,7 @@ const RecallStockTable = ({
               <th className="px-4 py-3 text-center border-r border-zinc-200">สถานะ</th>
               <th className="px-4 py-3 text-center cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
                 <div className="flex items-center justify-center gap-1.5">
-                  วันที่
+                  วันที่ปิด/วันที่โอน
                   {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
                   {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
                   {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}

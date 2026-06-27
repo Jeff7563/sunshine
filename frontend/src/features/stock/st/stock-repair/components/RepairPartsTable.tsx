@@ -349,7 +349,7 @@ const RepairPartsTable = ({
             </BodyText>
           </div>
           <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
-            <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ภาษีมูลค่าเพิ่ม ({vatRate}%)</BodyText>
+            <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ภาษีมูลค่าเพิ่ม</BodyText>
             <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
               {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
             </BodyText>

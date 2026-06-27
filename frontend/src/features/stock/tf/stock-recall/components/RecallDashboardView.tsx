@@ -171,7 +171,7 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
                   render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{item.recall_date}</BodyText> 
                 },
                 { 
-                  header: 'สาขาต้นทาง', 
+                  header: 'สาขาที่โอนออก', 
                   key: 'from_branch_name', 
                   width: '25%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
