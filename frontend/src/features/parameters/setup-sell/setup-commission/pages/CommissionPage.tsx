@@ -3,11 +3,11 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import { LookupInput, DashboardMainTable } from "@/components";
 import IsActive from "../../../shared/components/IsActive";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import { useSlCommission } from "@/regionAPI/sl/sl_commission";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
+
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -42,7 +42,6 @@ const getModelDisplay = (modelId: number) => {
 };
 
 const CommissionPage = () => {
-  const [showForm, setShowForm] = useState(false);
 
   const {
     editingId,
@@ -114,7 +113,6 @@ const CommissionPage = () => {
       } else {
         await createData(payload);
       }
-      setShowForm(false);
     },
     onDelete: async (id) => {
       await deleteData(id);
@@ -195,10 +193,7 @@ const CommissionPage = () => {
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
-            onEdit={() => {
-              handleEdit(item);
-              setShowForm(true);
-            }}
+            onEdit={() => handleEdit(item)}
             onDelete={() => handleDelete(item.commission_id)}
           />
         </div>
@@ -208,7 +203,6 @@ const CommissionPage = () => {
 
   const handleCancelForm = () => {
     resetForm();
-    setShowForm(false);
   };
 
   return (
@@ -219,8 +213,8 @@ const CommissionPage = () => {
         icon={FaMoneyBillWave}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+
+      <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
@@ -316,7 +310,7 @@ const CommissionPage = () => {
             onSubmit={handleSubmit}
             formData={formData}/>
         </FormSection>
-      )}
+
 
       <DashboardMainTable<CommissionItem>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -333,9 +327,6 @@ const CommissionPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา ยี่ห้อ, รุ่น, ค่าคอม..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
           </>
         }
         pagination={{

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbCoins } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -25,7 +24,6 @@ const defaultFormData: DepositTypeFormData = {
 const DepositTypesPage = () => {
   const { data, loading } = useDepositType();
   const [items, setItems] = useState<DepositTypeItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<DepositTypeFormData>(defaultFormData);
@@ -113,7 +111,6 @@ const DepositTypesPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -159,7 +156,6 @@ const DepositTypesPage = () => {
       name: item.name,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -186,13 +182,7 @@ const DepositTypesPage = () => {
     }
   };
 
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
-    </>
-  );
+  const headerActions = <></>;
 
   return (
     <div className="space-y-6">
@@ -202,8 +192,7 @@ const DepositTypesPage = () => {
         icon={TbCoins}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           ref={formSectionRef}
           title={
             editingId !== null
@@ -261,7 +250,6 @@ const DepositTypesPage = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายการประเภทเงินมัดจำ"

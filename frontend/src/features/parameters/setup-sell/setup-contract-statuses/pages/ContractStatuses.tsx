@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbFileText } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -25,7 +24,6 @@ const defaultFormData: DocContractStatusTypeUpsertPayload = {
 const ContractStatuses = () => {
   const { data, loading, createItem, updateItem, deleteItem } = useDocContractStatusType();
   const [items, setItems] = useState<DocContractStatusTypeRecord[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<DocContractStatusTypeUpsertPayload>(defaultFormData);
   const [searchTerm] = useState("");
@@ -89,7 +87,6 @@ const ContractStatuses = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -122,7 +119,6 @@ const ContractStatuses = () => {
       remark: item.remark || "notify",
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -138,13 +134,7 @@ const ContractStatuses = () => {
     }
   };
 
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
-    </>
-  );
+  const headerActions = <></>;
 
   return (
     <div className="space-y-6">
@@ -154,8 +144,7 @@ const ContractStatuses = () => {
         icon={TbFileText}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           ref={formSectionRef}
           title={editingId !== null ? "แก้ไขข้อมูลสถานะสัญญา" : "เพิ่มข้อมูลสถานะสัญญาใหม่"}
           icon={TbFileText}
@@ -228,7 +217,6 @@ const ContractStatuses = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายการสถานะสัญญา"

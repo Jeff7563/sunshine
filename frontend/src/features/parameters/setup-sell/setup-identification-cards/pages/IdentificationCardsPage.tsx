@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbId } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -27,7 +26,6 @@ const defaultFormData: IdentificationCardFormData = {
 const IdentificationCardsPage = () => {
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCardCitizenType();
   const [items, setItems] = useState<IdentificationCardItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<IdentificationCardFormData>(defaultFormData);
@@ -86,7 +84,6 @@ const IdentificationCardsPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -132,7 +129,6 @@ const IdentificationCardsPage = () => {
       citizen_type_code: item.citizen_type_code,
       citizen_type_name: item.citizen_type_name,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -171,8 +167,7 @@ const IdentificationCardsPage = () => {
         icon={TbId}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           id="form-section"
           title={
             editingId !== null
@@ -218,7 +213,6 @@ const IdentificationCardsPage = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable<IdentificationCardItem>
         title="รายการประเภทบัตรประจำตัว"
@@ -235,9 +229,6 @@ const IdentificationCardsPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส หรือชื่อประเภทบัตร..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
           </>
         }
       />

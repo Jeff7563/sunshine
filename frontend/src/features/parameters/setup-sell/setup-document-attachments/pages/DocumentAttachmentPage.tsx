@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TbX, TbPaperclip, TbPhoto } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput, SectionTitle } from '@/components';
@@ -113,7 +112,6 @@ const documentLookupColumns: LookupColumn[] = [
 const DocumentAttachmentPage = () => {
   const { data, loading } = useDocumentAttachment();
   const [items, setItems] = useState<DocumentAttachmentItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<DocumentAttachmentFormData>(defaultFormData);
@@ -152,7 +150,6 @@ const DocumentAttachmentPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   // ── CRUD ─────────────────────────────────────────────────────────────────
@@ -190,7 +187,6 @@ const DocumentAttachmentPage = () => {
   const handleEdit = (item: DocumentAttachmentItem) => {
     setEditingId(item.id);
     setFormData({ ...item });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -255,13 +251,7 @@ const DocumentAttachmentPage = () => {
     },
   ];
 
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
-    </>
-  );
+  const headerActions = <></>;
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
@@ -272,8 +262,7 @@ const DocumentAttachmentPage = () => {
         icon={TbPaperclip}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           ref={formSectionRef}
           title={
             editingId !== null
@@ -472,7 +461,6 @@ const DocumentAttachmentPage = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายการเอกสารแนบ"
