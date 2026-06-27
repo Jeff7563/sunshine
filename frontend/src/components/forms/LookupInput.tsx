@@ -17,6 +17,7 @@ interface LookupInputProps<T extends object> {
   selectOnRowClick?: boolean;
   onAdd?: () => void;
   selectedRowId?: number | string | null;
+  allowManualInput?: boolean;
 }
 
 const LookupInput = <T extends object>({
@@ -31,8 +32,10 @@ const LookupInput = <T extends object>({
   required = false,
   lazy = false,
   selectOnRowClick = false,
+  onChange,
   onAdd,
   selectedRowId = null,
+  allowManualInput = false,
 }: LookupInputProps<T>) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -58,11 +61,12 @@ const LookupInput = <T extends object>({
         <div className="flex flex-grow shadow-sm">
           <input
             type="text"
-            readOnly
+            readOnly={!allowManualInput}
             placeholder={placeholder}
             value={displayValue || value || ""}
-            onClick={() => setShowModal(true)}
-            className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all cursor-pointer bg-slate-50/50"
+            onClick={!allowManualInput ? () => setShowModal(true) : undefined}
+            onChange={allowManualInput && onChange ? (e) => onChange(e.target.value) : undefined}
+            className={`flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all ${allowManualInput ? 'bg-white cursor-text' : 'cursor-pointer bg-slate-50/50'}`}
           />
 
           <button

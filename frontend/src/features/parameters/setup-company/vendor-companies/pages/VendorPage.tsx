@@ -3,6 +3,7 @@ import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
 import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
+import { useOgVendorTypes } from "@/regionAPI/og/og_vendor_types";
 import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -31,10 +32,6 @@ import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
 import { vendorCompanySchema } from "../../../../../utils/validation";
 
-const VENDOR_TYPE_OPTIONS = [
-  { value: "company", label: "นิติบุคคล" },
-  { value: "individual", label: "บุคคลธรรมดา" },
-] as const;
 
 // Lookup columns
 const COMPANY_LOOKUP_COLUMNS: LookupColumn[] = [
@@ -96,6 +93,7 @@ const VendorPage = () => {
   const { data: vendorCompanyTypes } = useOgVendorCompanyTypes();
   const { data: orgTypes } = useOgOrgTypes();
   const { data: paymentTypes } = useOgVendorPaymentTypes();
+  const { data: vendorTypes } = useOgVendorTypes();
 
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
@@ -372,6 +370,7 @@ const VendorPage = () => {
                     setFormData({ ...formData, vendor_name: String(value) })
                   }
                   onSelect={handleCompanySelect}
+                  allowManualInput
                   lookupColumns={COMPANY_LOOKUP_COLUMNS}
                   lookupData={companies || []}
                   lookupTitle="ค้นหาบริษัท"
@@ -408,9 +407,9 @@ const VendorPage = () => {
                   }
                   className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
                 >
-                  {VENDOR_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                  {vendorTypes.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.name}
                     </option>
                   ))}
                 </select>
