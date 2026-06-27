@@ -40,6 +40,7 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const defaultFormData: InsuranceCompanyFormData = {
   insurverse_company_code: "",
+  insurverse_prefix_name: "",
   insurverse_company_name: "",
   insurverse_address_line1: "",
   insurverse_address_line2: "",
@@ -306,6 +307,23 @@ const InsuranceSetup = () => {
               onChange={(value) => setFormData({ ...formData, insurverse_company_code: String(value) })}
               required
             />
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-gray-700 whitespace-nowrap">คำนำหน้าบริษัท</span>
+              <select
+                value={formData.insurverse_prefix_name ?? ""}
+                onChange={(e) => setFormData({ ...formData, insurverse_prefix_name: e.target.value })}
+                className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm bg-white"
+              >
+                <option value="">-- ไม่ระบุ --</option>
+                <option value="บริษัท">บริษัท</option>
+                <option value="บริษัท มหาชน จำกัด">บริษัท มหาชน จำกัด</option>
+                <option value="ห้างหุ้นส่วนจำกัด">ห้างหุ้นส่วนจำกัด</option>
+                <option value="ห้างหุ้นส่วนสามัญ">ห้างหุ้นส่วนสามัญ</option>
+                <option value="ห้างหุ้นส่วนสามัญนิติบุคคล">ห้างหุ้นส่วนสามัญนิติบุคคล</option>
+                <option value="สมาคม">สมาคม</option>
+                <option value="มูลนิธิ">มูลนิธิ</option>
+              </select>
+            </div>
             <FormInput
               label="ชื่อบริษัท"
               placeholder="ระบุชื่อบริษัท"

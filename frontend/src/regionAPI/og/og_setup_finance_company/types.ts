@@ -5,6 +5,7 @@
 export interface OgSetupFinanceCompanyRecord {
   id?: number;
   company_code: string;
+  prefix_name?: string;
   company_name: string;
   address_line1: string;
   address_line2: string;
@@ -22,6 +23,7 @@ export interface OgSetupFinanceCompanyRecord {
 export interface OgSetupFinanceCompanyUpsertPayload {
   id?: number;
   company_code: string;
+  prefix_name?: string;
   company_name: string;
   address_line1: string;
   address_line2?: string;

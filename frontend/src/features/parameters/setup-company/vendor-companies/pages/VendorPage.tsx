@@ -50,6 +50,7 @@ const BANK_LOOKUP_COLUMNS: LookupColumn[] = [
 ];
 
 const defaultFormData: VendorCompanyFormData = {
+  prefix_name: "",
   vendor_name: "",
   address: "",
   phone_no: "",
@@ -338,6 +339,26 @@ const VendorPage = () => {
             </SectionTitle>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+              <div>
+                <span className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  คำนำหน้าบริษัท
+                </span>
+                <select
+                  value={formData.prefix_name ?? ""}
+                  onChange={(e) => setFormData({ ...formData, prefix_name: e.target.value })}
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
+                >
+                  <option value="">-- ไม่ระบุ --</option>
+                  <option value="บริษัท">บริษัท</option>
+                  <option value="บริษัท มหาชน จำกัด">บริษัท มหาชน จำกัด</option>
+                  <option value="ห้างหุ้นส่วนจำกัด">ห้างหุ้นส่วนจำกัด</option>
+                  <option value="ห้างหุ้นส่วนสามัญ">ห้างหุ้นส่วนสามัญ</option>
+                  <option value="ห้างหุ้นส่วนสามัญนิติบุคคล">ห้างหุ้นส่วนสามัญนิติบุคคล</option>
+                  <option value="สมาคม">สมาคม</option>
+                  <option value="มูลนิธิ">มูลนิธิ</option>
+                </select>
+              </div>
+
               <div>
                 <LookupInput
                   label="ชื่อเจ้าหนี้ / บริษัท"
