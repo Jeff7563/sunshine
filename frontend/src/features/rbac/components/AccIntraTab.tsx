@@ -52,7 +52,7 @@ const AccIntraTab: React.FC = () => {
 
   // Sort Data
   const sortedUsers = useMemo(() => {
-    let sortableUsers = [...filteredUsers];
+    const sortableUsers = [...filteredUsers];
     if (sortConfig !== null) {
       sortableUsers.sort((a, b) => {
         let aValue: any = a[sortConfig.key];
@@ -165,8 +165,50 @@ const AccIntraTab: React.FC = () => {
       )}
 
       <div className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="overflow-auto custom-scrollbar flex-1">
-          <table className="w-full text-left border-collapse min-w-[800px]">
+
+        {/* Mobile cards */}
+        <div className="sm:hidden flex-1 overflow-y-auto divide-y divide-slate-100">
+          {isLoading ? (
+            <div className="py-16 text-center">
+              <Loader2 className="w-8 h-8 text-primary-500 animate-spin mx-auto mb-3" />
+              <p className="text-slate-500 text-sm">กำลังโหลด...</p>
+            </div>
+          ) : currentItems.length === 0 ? (
+            <div className="py-12 text-center text-sm text-slate-400">ไม่พบข้อมูล</div>
+          ) : currentItems.map((user, idx) => (
+            <div key={user.username || idx} className="p-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-sm shrink-0">
+                {(user.username || '?').substring(0, 2).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold text-slate-800 truncate">{user.username}</p>
+                <p className="text-[10px] text-slate-500 truncate">{user.first_name} {user.last_name}</p>
+                <p className="text-[10px] text-slate-400 truncate">{user.department_name || '-'} • {user.branch_name || '-'}</p>
+              </div>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <div className="flex items-center gap-1">
+                  <div className={`w-1.5 h-1.5 rounded-full ${user.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                  <span className="text-[10px] text-slate-500">{user.is_active ? 'Active' : '-'}</span>
+                </div>
+                <button
+                  onClick={async () => {
+                    try {
+                      await rbacAPI.addIntraUser({ username: user.username, first_name: user.first_name, last_name: user.last_name, dep_id: user.dep_id, branch_id: user.branch_id, department_name: user.department_name, branch_name: user.branch_name });
+                      toast.success(`เพิ่ม ${user.username} แล้ว`);
+                    } catch (error: any) { toast.error(`ไม่สำเร็จ: ${error.message || ''}`); }
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-1 bg-primary-50 hover:bg-primary-100 text-primary-700 rounded-lg text-[10px] font-semibold transition-colors"
+                >
+                  <UserPlus className="w-3 h-3" /> เพิ่ม
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden sm:block overflow-auto flex-1">
+          <table className="w-full text-left border-collapse min-w-[700px]">
             <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 select-none">
               <tr>
                 <th className="px-5 py-3 text-xs font-semibold text-slate-500 cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => handleSort('username')}>
@@ -189,25 +231,17 @@ const AccIntraTab: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {isLoading ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-16 text-center">
-                    <Loader2 className="w-8 h-8 text-primary-500 animate-spin mx-auto mb-3" />
-                    <p className="text-slate-500 font-medium text-sm">Connecting to Intranet database...</p>
-                  </td>
-                </tr>
+                <tr><td colSpan={6} className="px-5 py-16 text-center">
+                  <Loader2 className="w-8 h-8 text-primary-500 animate-spin mx-auto mb-3" />
+                  <p className="text-slate-500 font-medium text-sm">Connecting to Intranet database...</p>
+                </td></tr>
               ) : currentItems.length === 0 && !errorMsg ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-16 text-center text-slate-500 font-medium">ไม่พบข้อมูลที่ค้นหา</td>
-                </tr>
+                <tr><td colSpan={6} className="px-5 py-16 text-center text-slate-500 font-medium">ไม่พบข้อมูลที่ค้นหา</td></tr>
               ) : (
                 currentItems.map((user, idx) => (
                   <tr key={user.username || idx} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-5 py-3">
-                      <span className="font-semibold text-slate-800">{user.username}</span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <span className="text-slate-700">{user.first_name || '-'} {user.last_name || ''}</span>
-                    </td>
+                    <td className="px-5 py-3"><span className="font-semibold text-slate-800">{user.username}</span></td>
+                    <td className="px-5 py-3"><span className="text-slate-700">{user.first_name || '-'} {user.last_name || ''}</span></td>
                     <td className="px-5 py-3">
                       <div className="flex flex-col">
                         <span className="text-slate-700">{user.department_name || '-'}</span>
@@ -222,7 +256,7 @@ const AccIntraTab: React.FC = () => {
                     </td>
                     <td className="px-5 py-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
-                        <div className={`w-2 h-2 rounded-full ${user.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
+                        <div className={`w-2 h-2 rounded-full ${user.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                         <span className="text-xs text-slate-600">{user.is_active ? 'Active' : 'Inactive'}</span>
                       </div>
                     </td>
@@ -230,19 +264,9 @@ const AccIntraTab: React.FC = () => {
                       <button
                         onClick={async () => {
                           try {
-                            
-                            await rbacAPI.addIntraUser({
-                              username: user.username,
-                              first_name: user.first_name,
-                              last_name: user.last_name,
-                              dep_id: user.dep_id,
-                              branch_id: user.branch_id,
-                              department_name: user.department_name,
-                              branch_name: user.branch_name,
-                            });
+                            await rbacAPI.addIntraUser({ username: user.username, first_name: user.first_name, last_name: user.last_name, dep_id: user.dep_id, branch_id: user.branch_id, department_name: user.department_name, branch_name: user.branch_name });
                             toast.success(`เพิ่มผู้ใช้ ${user.username} เรียบร้อยแล้ว`);
                           } catch (error: any) {
-                            console.error(error);
                             toast.error(`ไม่สามารถเพิ่มผู้ใช้ได้: ${error.message || 'Unknown error'}`);
                           }
                         }}

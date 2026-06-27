@@ -86,7 +86,7 @@ const OtherStatusReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={() => {
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
+        setProcessedData([]);
       }}
       hideDefaultFilters={true}
       customFilters={

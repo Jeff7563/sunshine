@@ -35,6 +35,7 @@ import {
   DesignStyleModal,
   ExcelTemplatePreviewModal,
   ImportPreviewModal,
+  ImportExcelDropOverlay,
 } from "../components";
 import type { ImportPreviewRow, PriceFormData, PriceItem, ImportPreviewSheet } from "../types";
 import { downloadExcelTemplate } from "../utils/excelTemplates";
@@ -524,11 +525,12 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     });
   };
 
-  const handleImportExcel = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const importExcelFile = async (file: File) => {
+    const lowerName = (file.name || "").toLowerCase();
+    if (!lowerName.endsWith(".xlsx") && !lowerName.endsWith(".xls")) {
+      Alert.warning("ไฟล์ไม่รองรับ", "กรุณาเลือกไฟล์ Excel (.xlsx หรือ .xls)");
+      return;
+    }
     try {
       const buffer = await file.arrayBuffer();
       const workbook = XLSX.read(buffer, { type: "array" });
@@ -585,8 +587,16 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     } catch (err) {
       console.error("Import excel failed", err);
       Alert.error("นำเข้าไฟล์ไม่สำเร็จ", "ไม่สามารถอ่านไฟล์ Excel ได้");
+    }
+  };
+
+  const handleImportExcel = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      await importExcelFile(file);
     } finally {
-      if (event.target) event.target.value = "";
+      event.target.value = "";
     }
   };
 
@@ -689,6 +699,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
   return (
     <div className="space-y-6">
+      <ImportExcelDropOverlay onFileDropped={importExcelFile} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SetupPageHeader
           title="ตั้งค่าราคามาตรฐาน"

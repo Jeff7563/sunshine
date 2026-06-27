@@ -10,6 +10,7 @@ interface BackendCtmGroup {
   id: number;
   code: string;
   name: string;
+  discount?: number;
   remark?: string;
   is_active: boolean;
 }
@@ -18,6 +19,7 @@ const toCtmGroupRecord = (item: BackendCtmGroup): CtmGroupRecord => ({
   id: item.id,
   code: item.code,
   name: item.name,
+  discount: typeof item.discount === 'number' ? item.discount : 0,
   remark: item.remark || '',
   is_active: item.is_active,
 });

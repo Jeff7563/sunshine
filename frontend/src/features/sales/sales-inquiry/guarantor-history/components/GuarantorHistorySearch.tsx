@@ -19,16 +19,13 @@ interface GuarantorHistorySearchProps {
   onClear?: () => void;
 }
 
-const mocks = [
+const lookupColumns = [
   { key: 'guarantorCode', label: 'รหัสผู้ค้ำประกัน', width: '150px' },
   { key: 'guarantorName', label: 'ชื่อ-นามสกุล' },
   { key: 'idCard', label: 'เลขประจำตัว' },
 ];
 
-const mockLookupData = [
-  { id: 1, guarantorCode: '1ARSL0023853', guarantorName: 'นาย ผล คำชมภู', idCard: '1100200300400' },
-  { id: 2, guarantorCode: '1ARSL0023854', guarantorName: 'นาง สมหญิง รักดี', idCard: '1100200300501' },
-];
+const lookupData: any[] = [];
 
 export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ activeTab }) => {
   const [guarantorCode, setGuarantorCode] = useState('');
@@ -43,8 +40,8 @@ export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ 
       <LookupModal
         open={isLookupOpen}
         title="ค้นหาข้อมูลผู้ค้ำประกัน"
-        columns={mocks}
-        data={mockLookupData}
+        columns={lookupColumns}
+        data={lookupData}
         onClose={() => setIsLookupOpen(false)}
         onSelect={(row) => {
           setGuarantorCode(row.guarantorCode);

@@ -185,7 +185,7 @@ function parseThaiName(text: string): string | null {
     }
   }
 
-  let potentialLine = bestLine;
+  const potentialLine = bestLine;
 
   // Title prefix regex (search from left to right)
   const prefixRegex = /(นาย|นาง|นางสาว|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ย|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง[\u0E30-\u0E4C]*ส[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ว|พล\s*\.\s*ต|พ\.ต|ร\s*\.\s*ต|ด\.ต|น\s*\.?\s*ส\s*\.?|นย|นง|นงสาว|น\.ส\.|(?:\s|^)น(?:\s|\.|$))/;
@@ -217,7 +217,7 @@ function parseThaiName(text: string): string | null {
   const allMatches = [...text.matchAll(fallbackRegex)];
   const matches = allMatches.filter(m => m.index !== undefined && m.index < text.length * 0.7);
   if (matches.length > 0 && matches[0]) {
-    let fullName = cleanThaiString(`${matches[0][1]} ${matches[0][2]}`);
+    const fullName = cleanThaiString(`${matches[0][1]} ${matches[0][2]}`);
     if (fullName.length > 3) return correctTitlePrefix(fullName);
   }
 
@@ -309,7 +309,7 @@ function extractDateFromLabel(text: string, labelRegex: RegExp, searchWindow = [
       // 2. Try Thai date format: D (month) YYYY
       const thaiMatch = new RegExp(String.raw`(\d{1,2})\s*(${THAI_MONTH})\s*(\d{4})`, 'i').exec(lineText);
       if (thaiMatch && thaiMatch[1] && thaiMatch[2] && thaiMatch[3] && !/[a-zA-Z]/.test(thaiMatch[2])) {
-        let month = thaiMatch[2].replace(/[.\s]/g, '');
+        const month = thaiMatch[2].replace(/[.\s]/g, '');
         const monthMapping: Record<string, string> = {
           'มค': 'ม.ค.', 'กพ': 'ก.พ.', 'มีค': 'มี.ค.', 'เมย': 'เม.ย.', 'พค': 'พ.ค.', 'มิย': 'มิ.ย.', 'มย': 'มิ.ย.',
           'กค': 'ก.ค.', 'สค': 'ส.ค.', 'กย': 'ก.ย.', 'ตค': 'ต.ค.', 'พย': 'พ.ย.', 'ธค': 'ธ.ค.'
@@ -590,7 +590,7 @@ let cachedDates: { day: string, month: string, year: number }[] = [];
 
 function getSortedDates(text: string): { day: string, month: string, year: number }[] {
   // Merge spaces inside 4-digit years (e.g., "25 64" -> "2564", "20 21" -> "2021")
-  let preCleaned = text
+  const preCleaned = text
     .replace(/(25|20)\s+(\d{2})\b/g, '$1$2')
     .replace(/(\d)[oO]/g, '$10')
     .replace(/[oO](\d)/g, '0$1')

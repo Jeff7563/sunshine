@@ -223,7 +223,7 @@ const VehicleEditDetailPage = () => {
     }
   }
 
-  let receiverDisplay = '';
+  const receiverDisplay = '';
   // if (formData.receiver_code) {
   //   const emp = employees?.find(e => e.employee_code === formData.receiver_code);
   //   if (emp) {
@@ -238,7 +238,7 @@ const VehicleEditDetailPage = () => {
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
   
-  // @ts-ignore
+  // @ts-expect-error ignore for now
   const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
@@ -559,43 +559,7 @@ const VehicleEditDetailPage = () => {
                 <TbInfoCircle className="text-primary-500" size={20} />
                 <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ประวัติการแก้ไขข้อมูลรายละเอียดรถ (Audit Trail)</SectionTitle>
               </div>
-              <AuditLogTimeline 
-                logs={[
-                  {
-                    log_id: '3',
-                    action_type: 'UPDATE',
-                    module_name: 'vehicle-edit-detail',
-                    ref_no: formData.chassis_no,
-                    performed_by: 'กิตติศักดิ์ รักดี (S003)',
-                    performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), 
-                    reason: 'แก้ไขเลขเครื่องยนต์เนื่องจากบันทึกผิดพลาดในขั้นตอนรับรถ',
-                    changes: [
-                      { field_name: 'engine_no', field_label: 'เลขเครื่องยนต์', old_value: 'ENG-OLD-123', new_value: formData.engine_no }
-                    ]
-                  },
-                  {
-                    log_id: '2',
-                    action_type: 'UPDATE',
-                    module_name: 'stock-transfer',
-                    ref_no: formData.chassis_no,
-                    performed_by: 'สมชาย สายซ่อม (S001)',
-                    performed_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(), 
-                    reason: 'โอนย้ายรถจากคลังสำนักงานใหญ่ เข้าคลังสาขาเชียงใหม่',
-                    changes: [
-                      { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังกลาง (W01)', new_value: 'คลังสาขาเชียงใหม่ (W03)' }
-                    ]
-                  },
-                  {
-                    log_id: '1',
-                    action_type: 'CREATE',
-                    module_name: 'stock-receive',
-                    ref_no: formData.chassis_no,
-                    performed_by: 'SYSTEM AUTO',
-                    performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), 
-                    reason: 'รับรถใหม่เข้าสต็อก (RCV-2026-0002)'
-                  }
-                ]} 
-              />
+              <AuditLogTimeline logs={[]} />
             </div>
           </div>
         )}

@@ -104,24 +104,56 @@ export function CompaniesTab() {
 
   return (
     <div className="flex flex-col h-full bg-slate-50/50">
-      <div className="p-6 border-b border-slate-200 bg-white flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-indigo-500" />
+      <div className="p-4 sm:p-6 border-b border-slate-200 bg-white flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base sm:text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-indigo-500 shrink-0" />
             Company Management
           </h2>
-          <p className="text-sm text-slate-500 mt-1">Manage system-wide companies and their details</p>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 hidden sm:block">Manage system-wide companies and their details</p>
         </div>
         <button
           onClick={openAddModal}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all hover:shadow flex items-center gap-2"
+          className="px-3 sm:px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-all hover:shadow flex items-center gap-1.5 shrink-0"
         >
-          <Plus className="w-4 h-4" /> Add Company
+          <Plus className="w-4 h-4" /> <span className="hidden sm:inline">Add Company</span><span className="sm:hidden">เพิ่ม</span>
         </button>
       </div>
 
-      <div className="flex-1 overflow-auto p-6">
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="flex-1 overflow-auto p-3 sm:p-6">
+
+        {/* Mobile cards */}
+        <div className="sm:hidden flex flex-col gap-2">
+          {isLoading ? (
+            <div className="py-12 text-center"><Loader2 className="w-6 h-6 text-indigo-500 animate-spin mx-auto" /></div>
+          ) : errorMsg ? (
+            <p className="text-center py-8 text-sm text-rose-500">{errorMsg}</p>
+          ) : companies.length === 0 ? (
+            <p className="text-center py-12 text-sm text-slate-400">No companies found</p>
+          ) : companies.map((c) => (
+            <div key={c.company_os_id} className="bg-white rounded-xl border border-slate-200 p-3 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
+                <Building2 className="w-4 h-4 text-indigo-500" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold text-slate-800 truncate">{c.company_name}</p>
+                <p className="text-[10px] text-slate-400 font-mono">#{c.company_os_id} • {c.tax_id || 'ไม่มี Tax ID'}</p>
+                {c.email && <p className="text-[10px] text-slate-500 truncate mt-0.5">{c.email}</p>}
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button onClick={() => openEditModal(c)} className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={() => handleDelete(c.company_os_id, c.company_name)} className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden sm:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase text-[10px]">
               <tr>
@@ -134,20 +166,14 @@ export function CompaniesTab() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center">
-                    <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mx-auto mb-3" />
-                    <p className="text-slate-500 font-medium">Loading companies...</p>
-                  </td>
-                </tr>
+                <tr><td colSpan={5} className="px-6 py-12 text-center">
+                  <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mx-auto mb-3" />
+                  <p className="text-slate-500 font-medium">Loading companies...</p>
+                </td></tr>
               ) : errorMsg ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-rose-500 font-medium">{errorMsg}</td>
-                </tr>
+                <tr><td colSpan={5} className="px-6 py-8 text-center text-rose-500 font-medium">{errorMsg}</td></tr>
               ) : companies.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-slate-400 font-medium">No companies found</td>
-                </tr>
+                <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400 font-medium">No companies found</td></tr>
               ) : (
                 companies.map((c) => (
                   <tr key={c.company_os_id} className="hover:bg-slate-50/50 transition-colors">
@@ -162,18 +188,10 @@ export function CompaniesTab() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => openEditModal(c)}
-                          className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                          title="Edit Company"
-                        >
+                        <button onClick={() => openEditModal(c)} className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Edit Company">
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => handleDelete(c.company_os_id, c.company_name)}
-                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                          title="Delete Company"
-                        >
+                        <button onClick={() => handleDelete(c.company_os_id, c.company_name)} className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Delete Company">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -203,9 +221,9 @@ export function CompaniesTab() {
               </button>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex-1 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-3 sm:space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company Name *</label>
                   <input
                     type="text"
@@ -241,7 +259,7 @@ export function CompaniesTab() {
                   />
                 </div>
 
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tax ID</label>
                   <input
                     type="text"
@@ -252,7 +270,7 @@ export function CompaniesTab() {
                   />
                 </div>
 
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Address</label>
                   <textarea
                     value={formData.address_line}
@@ -262,7 +280,7 @@ export function CompaniesTab() {
                   />
                 </div>
                 
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">License Key</label>
                   <input
                     type="text"

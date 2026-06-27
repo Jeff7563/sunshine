@@ -18,37 +18,12 @@ export const CanceledContractTab: React.FC<CanceledContractTabProps> = ({ isLoad
     { key: 'deletedBy', header: 'รหัสผู้ลบรายการ', align: 'center', width: '150px' }
   ];
 
-  const mockData = [
-    {
-      id: 1,
-      contractNo: 'CON-2024-001',
-      branch: '01',
-      customerCode: 'CUS001',
-      saleType: 'สด',
-      chassisNo: 'VIN1234567890',
-      saleDate: '01/05/2024',
-      deleteDate: '10/05/2024',
-      deletedBy: 'ADM01'
-    },
-    {
-      id: 2,
-      contractNo: 'CON-2024-002',
-      branch: '02',
-      customerCode: 'CUS002',
-      saleType: 'ผ่อน',
-      chassisNo: 'VIN0987654321',
-      saleDate: '05/05/2024',
-      deleteDate: '15/05/2024',
-      deletedBy: 'ADM02'
-    }
-  ];
-
   return (
     <DashboardMainTable
       title="รายการสัญญาที่ถูกยกเลิก"
       icon={MdCancelPresentation}
       columns={columns}
-      data={isLoading ? [] : mockData}
+      data={[]}
       emptyMessage={isLoading ? "กำลังค้นหาข้อมูล..." : "ไม่พบข้อมูลสัญญาที่ถูกยกเลิก"}
       isWhiteHeader={true}
     />

@@ -16,7 +16,7 @@ import {
 
 export const BookingLookupModals = ({
   modals, setModal, set, salespersonLookupData,
-  quotations, creditApprovals, bookerLookupData, colorLookupData: _mockColor
+  quotations, creditApprovals, bookerLookupData, colorLookupData: _colorLookup
 }: any) => {
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 

@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Z-Index Layer System ────────────────────────────────────────────────────
+ * ใช้ var(--z-*) แทนการพิมพ์ตัวเลขตรงๆ เพื่อให้ทุกชั้นมีระบบและไม่ชนกัน
+ *
+ *  base       0   — เนื้อหาปกติ
+ *  sticky    100  — sticky header / sidebar
+ *  navbar    200  — main navbar / top bar
+ *  dropdown  300  — dropdown, popover, tooltip
+ *  sheet     400  — bottom sheet, side drawer (backdrop 400, content 401)
+ *  modal     500  — dialog / modal (backdrop 500, content 501)
+ *  toast     600  — toast notification (sonner)
+ */
+:root {
+  --z-base:     0;
+  --z-sticky:   100;
+  --z-navbar:   200;
+  --z-dropdown: 300;
+  --z-sheet:    400;
+  --z-modal:    500;
+  --z-toast:    600;
+}
+
+@layer base {
+  input[type="checkbox"] {
+    @apply appearance-none w-4 h-4 cursor-pointer border border-slate-300 rounded bg-white checked:bg-primary-500 checked:border-primary-500 hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 transition-all;
+  }
+}
 body {
 	font-family: 'Kanit', sans-serif;
 }

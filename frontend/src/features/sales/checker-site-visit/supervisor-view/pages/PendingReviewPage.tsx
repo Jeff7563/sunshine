@@ -6,11 +6,10 @@
 // - Filters: branch dropdown, sort (date/amount), search bar
 // ──────────────────────────────────────────────────────────────────────────────
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   TbClipboardList,
   TbArrowRight,
-  TbRefresh,
   TbMapPin,
   TbArrowsSort,
   TbCircleCheck,
@@ -34,6 +33,9 @@ import {
   STATUS_CONFIG,
   type FilterStatus,
 } from "../../constants/statusConfigs";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { usePresence } from "@/regionAPI/presence/hook";
+import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PAGE_SIZE = 10;
@@ -56,13 +58,29 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 export default function PendingReviewPage() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { requests, refreshRequests } = useProductRequests();
+  const { requests } = useProductRequests();
+
+  const { account } = useAuth();
+  const currentUser = account
+    ? `${account.acc_fname || ""} ${account.acc_lname || ""}`.trim()
+    : localStorage.getItem("userName") ||
+      localStorage.getItem("user_name") ||
+      "ผู้ใช้งาน";
+  const pageKey =
+    typeof window !== "undefined" ? window.location.pathname : "pending-review";
+  const { users: activeUsers } = usePresence(
+    currentUser,
+    pageKey,
+    account?.branch_name || "Sunshine",
+    account?.department || "ไม่ระบุแผนก",
+  );
 
   // ── Filter & Sort state ─────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
   const [branch, setBranch] = useState("ทั้งหมด");
-  const [sort, setSort] = useState<SortKey>("date_desc");
+  const [sort, setSort] = useState<SortKey>("date_asc");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -88,7 +106,6 @@ export default function PendingReviewPage() {
         return (
           r.requestNo.toLowerCase().includes(term) ||
           r.customerName.toLowerCase().includes(term) ||
-          r.shopName.toLowerCase().includes(term) ||
           r.phone.includes(term)
         );
       }
@@ -137,7 +154,7 @@ export default function PendingReviewPage() {
 
   const handleSelect = (item: ProductSalesRequest) =>
     navigate("/sales/installment/credit-approval", {
-      state: { request: item },
+      state: { request: item, from: `${location.pathname}${location.search}` },
     });
 
   // ── Table columns ────────────────────────────────────────────────────────────
@@ -171,9 +188,6 @@ export default function PendingReviewPage() {
           <SectionTitle as="p" className="text-xs text-gray-900 truncate">
             {item.customerName}
           </SectionTitle>
-          <BodyText as="p" className="text-[11px] text-gray-400 truncate">
-            {item.shopName}
-          </BodyText>
         </div>
       ),
     },
@@ -203,7 +217,9 @@ export default function PendingReviewPage() {
       width: "12%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">
-          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์" ? (item.financeCompany || "-") : "-"}
+          {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์"
+            ? item.financeCompany || "-"
+            : "-"}
         </BodyText>
       ),
     },
@@ -279,13 +295,13 @@ export default function PendingReviewPage() {
       align: "center" as const,
       width: "14%",
       render: (item: ProductSalesRequest) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
             }}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-gray-50 border border-gray-200
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200
                        text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
             title="ดูใบคำขอ"
           >
@@ -296,7 +312,7 @@ export default function PendingReviewPage() {
             onClick={(e) => {
               e.stopPropagation();
             }}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-gray-50 border border-gray-200
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200
                        text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
             title="ดาวน์โหลดใบคำขอ"
           >
@@ -308,7 +324,7 @@ export default function PendingReviewPage() {
               e.stopPropagation();
               handleSelect(item);
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-50 border border-primary-200
+            className="inline-flex h-8 min-w-[82px] items-center justify-center gap-1 rounded-lg bg-primary-50 border border-primary-200 px-3
                        text-xs font-normal text-primary-600 hover:bg-primary-100 transition-all active:scale-95"
           >
             ประเมิน
@@ -340,15 +356,14 @@ export default function PendingReviewPage() {
             รายการใบคำขอที่ยื่นเข้ามาใหม่ รอการตรวจสอบและประเมินความเสี่ยง
           </BodyText>
         </div>
-        <button
-          type="button"
-          onClick={() => refreshRequests()}
-          className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2
-                     text-sm font-normal text-gray-600 border border-gray-200 hover:bg-gray-50 transition-all active:scale-95"
-        >
-          <TbRefresh size={15} />
-          รีเฟรช
-        </button>
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          {activeUsers && activeUsers.length > 0 && (
+            <ActiveUserPresence
+              users={activeUsers}
+              myId={String(account?.acc_id || "")}
+            />
+          )}
+        </div>
       </header>
 
       {/* ── Metric Cards ── */}
@@ -442,12 +457,12 @@ export default function PendingReviewPage() {
             onChange={handleSort}
             icon={<TbArrowsSort size={13} />}
           />
-          {(branch !== "ทั้งหมด" || sort !== "date_desc") && (
+          {(branch !== "ทั้งหมด" || sort !== "date_asc") && (
             <button
               type="button"
               onClick={() => {
                 setBranch("ทั้งหมด");
-                setSort("date_desc");
+                setSort("date_asc");
                 setCurrentPage(1);
               }}
               className="text-xs font-normal text-gray-400 hover:text-gray-700 underline transition-colors"
@@ -536,4 +551,3 @@ export default function PendingReviewPage() {
     </div>
   );
 }
-

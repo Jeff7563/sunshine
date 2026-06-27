@@ -1,32 +1,7 @@
 import { MdShoppingCart } from 'react-icons/md';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 
-const mockPurchased = [
-  {
-    id: 1,
-    contractNo: 'CON-24001',
-    branch: 'สาขาสำนักงานใหญ่',
-    customerCode: 'CUS-2024001',
-    saleType: 'ขายผ่อน',
-    chassisNo: 'MRH123456789',
-    saleDate: '01/01/2567',
-    remainingBalance: '150,000.00',
-    overdueAmount: '0.00',
-    status: 'ปกติ',
-  },
-  {
-    id: 2,
-    contractNo: 'CON-24005',
-    branch: 'สาขาบางนา',
-    customerCode: 'CUS-2024001',
-    saleType: 'ขายสด',
-    chassisNo: 'MRH987654321',
-    saleDate: '15/02/2567',
-    remainingBalance: '0.00',
-    overdueAmount: '0.00',
-    status: 'ปิดบัญชี',
-  }
-];
+const purchasedData: any[] = [];
 
 export const PurchasedAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoading }) => {
   return (
@@ -55,7 +30,7 @@ export const PurchasedAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoadi
             )
           },
         ]}
-        data={mockPurchased}
+        data={purchasedData}
         emptyMessage="ไม่พบข้อมูลรายการบัญชีที่ซื้อ"
       isWhiteHeader={true}
       />

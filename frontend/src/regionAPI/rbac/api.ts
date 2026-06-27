@@ -31,6 +31,9 @@ export const rbacAPI = {
   deleteRole: async (id: number): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'DELETE' }, 'Failed to delete role');
   },
+  updateRole: async (id: number, payload: { role_name?: string; description?: string }): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update role');
+  },
   assignRolePermissions: async (payload: RbacAssignRolePermissionsRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/roles/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign role permissions');
   },
@@ -66,6 +69,10 @@ export const rbacAPI = {
   },
   createModule: async (payload: Record<string, unknown>): Promise<RbacModule> => {
     const res = await requestJson<ApiResponse<RbacModule> | RbacModule>('/api/rbac/modules', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create module');
+    return unwrapRow(res) as RbacModule;
+  },
+  updateModule: async (moduleId: number, payload: { module_name: string }): Promise<RbacModule> => {
+    const res = await requestJson<ApiResponse<RbacModule> | RbacModule>(`/api/rbac/modules/${moduleId}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update module');
     return unwrapRow(res) as RbacModule;
   },
   listMenus: async (): Promise<unknown[]> => {

@@ -5,9 +5,7 @@ import {
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
 } from 'react-icons/tb';
 import { LookupField, LookupModal } from '@/components/forms';
-// Mock data removed - use API instead
 
-const MOCK_SALES_INSTALLMENT_CONTRACT: any = {};
 import { SectionTitle } from '@/components/data-display/Typography';
 import { StepFormLayout, StickyFormHeader } from '@/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -81,13 +79,13 @@ const emptyForm: ContractFormData = {
 type FieldLookupType = 'contract_status' | 'checker_code' | 'sales_activity_code' | 'collector_code' | 'payment_method_code' | 'salesperson_code' | 'customer_code_tab';
 
 const LOOKUP_CONFIG = {
-  contract_status: { title: 'ค้นหาสถานะสัญญา', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อสถานะ'}], data: [{code: 'N', name: 'ปกติ'}, {code: 'C', name: 'ยกเลิก'}] },
-  checker_code: { title: 'ค้นหา Checker', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [{code: 'CK01', name: 'สมชาย เช็คเกอร์'}] },
-  sales_activity_code: { title: 'ค้นหากิจกรรมการขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'กิจกรรม'}], data: [{code: 'ACT1', name: 'ออกบูธ'}] },
-  collector_code: { title: 'ค้นหาพนักงานเก็บเงิน', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [{code: 'COL1', name: 'สมใจ เก็บเงิน'}] },
-  payment_method_code: { title: 'ค้นหาวิธีการชำระ', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'วิธีการ'}], data: [{code: 'CASH', name: 'เงินสด'}, {code: 'TR', name: 'โอนเงิน'}] },
-  salesperson_code: { title: 'ค้นหาพนักงานขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [{code: 'SP01', name: 'ยอดขาย ดีเด่น'}] },
-  customer_code_tab: { title: 'ค้นหารหัสลูกค้า', columns: [{key: 'code', label: 'รหัสลูกค้า'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [{code: 'CUS-001', name: 'สมชาย ใจดี'}] },
+  contract_status: { title: 'ค้นหาสถานะสัญญา', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อสถานะ'}], data: [] as {code: string, name: string}[] },
+  checker_code: { title: 'ค้นหา Checker', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
+  sales_activity_code: { title: 'ค้นหากิจกรรมการขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'กิจกรรม'}], data: [] as {code: string, name: string}[] },
+  collector_code: { title: 'ค้นหาพนักงานเก็บเงิน', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
+  payment_method_code: { title: 'ค้นหาวิธีการชำระ', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'วิธีการ'}], data: [] as {code: string, name: string}[] },
+  salesperson_code: { title: 'ค้นหาพนักงานขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
+  customer_code_tab: { title: 'ค้นหารหัสลูกค้า', columns: [{key: 'code', label: 'รหัสลูกค้า'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
 };
 
 const SalesEditInstallmentPage: React.FC = () => {
@@ -150,7 +148,6 @@ const SalesEditInstallmentPage: React.FC = () => {
   const handleContractSelect = (item: any) => {
     setFormData({ 
       ...emptyForm, 
-      ...MOCK_SALES_INSTALLMENT_CONTRACT,
       contract_no: item.contractNo,
       first_name: item.firstName,
       last_name: item.lastName,
@@ -490,18 +487,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           { key: 'reservationNo', label: 'เลขใบจอง' },
           { key: 'saleType', label: 'ประเภทการขาย' }
         ]}
-        data={[
-          { 
-            branch: 'สำนักงานใหญ่', 
-            contractNo: 'CON-001', 
-            customerCode: 'CUS-001',
-            firstName: 'สมชาย',
-            lastName: 'ใจดี',
-            chassisNo: 'CH-99991',
-            reservationNo: 'RES-001',
-            saleType: 'ขายผ่อน'
-          }
-        ]}
+        data={[]}
         onSelect={handleContractSelect}
       />
 

@@ -6,7 +6,7 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { BranchPickerModal } from '../components/IncomeContract/IncomeLookupModals';
 import { LookupModal } from '@/components';
-import { MOCK_CONTRACTS } from '../components/IncomeContract/IncomeContractConstants';
+import { contracts } from '../components/IncomeContract/IncomeContractConstants';
 import { BodyText } from '@/components/data-display/Typography';
 
 const MonthlyIncomeRecordPage = () => {
@@ -118,7 +118,7 @@ const MonthlyIncomeRecordPage = () => {
                     { key: 'chassisNo', label: 'เลขตัวถัง', width: '30%' },
                     { key: 'customerName', label: 'ชื่อลูกค้า' },
                 ]}
-                data={MOCK_CONTRACTS}
+                data={contracts}
                 onSelect={(row) => handleSelectContract(row)}
             />
             <LookupModal

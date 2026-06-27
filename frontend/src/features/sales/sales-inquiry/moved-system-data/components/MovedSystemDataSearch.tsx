@@ -41,10 +41,7 @@ export const MovedSystemDataSearch: React.FC = () => {
               { key: 'id', label: 'รหัสลูกค้า', width: '30%' },
               { key: 'name', label: 'ชื่อลูกค้า', width: '70%' }
             ]}
-            data={[
-              { id: 'CUS-001', name: 'นายสมชาย ใจดี' },
-              { id: 'CUS-002', name: 'นางสาวสมหญิง รักดี' }
-            ]}
+            data={[]}
             onSelect={(row) => {
               handleChange('customerCode', row.id);
               setIsCustomerModalOpen(false);

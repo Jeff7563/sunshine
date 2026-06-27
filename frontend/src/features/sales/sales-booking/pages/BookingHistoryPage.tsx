@@ -42,31 +42,8 @@ const BookingHistoryPage = () => {
   const unifiedData: UnifiedBooking[] = useMemo(() => {
     // Map Bookings
     const bookings: UnifiedBooking[] = [];
-
-    // Generate some mock Deposit/Refund data for demo
-    const deposits: UnifiedBooking[] = [
-      {
-        id: 'DP-1',
-        docType: 'DEPOSIT',
-        docNo: 'DP-2024-001',
-        docDate: '2024-11-02',
-        customerName: 'สมชาย ใจดี',
-        amount: 5000,
-        salesperson: 'สมหมาย ขายดี'
-      }
-    ];
-
-    const refunds: UnifiedBooking[] = [
-      {
-        id: 'RF-1',
-        docType: 'REFUND_REQ',
-        docNo: 'RF-2024-001',
-        docDate: '2024-11-10',
-        customerName: 'วิมล รักดี',
-        amount: 2000,
-        salesperson: 'สมหมาย ขายดี'
-      }
-    ];
+    const deposits: UnifiedBooking[] = [];
+    const refunds: UnifiedBooking[] = [];
 
     return [...bookings, ...deposits, ...refunds];
   }, []);

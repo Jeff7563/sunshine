@@ -1,557 +1,563 @@
-import { useState, useMemo } from 'react';
-import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
-import type { AuditActionLog } from '@/regionAPI/audit/audit_action_log/types';
+import { useState, useMemo, useEffect } from 'react';
 import { 
-  Search, Filter, RefreshCw, X, FileText, ChevronRight, History, ArrowUpDown, Edit, User, Calendar, Box, Hash, LayoutDashboard, Shield, ShieldAlert, Activity, CheckCircle2
+  BarChart3, CheckCircle2, AlertTriangle, Play,
+  Trash2, Download, Search, ChevronDown, ChevronLeft, ChevronRight,
+  FileCode2, ShieldAlert, Check, CalendarDays,
+  Activity, X, Filter, Loader2
 } from 'lucide-react';
 
-const formatDate = (isoString: string) => {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  }).format(new Date(isoString)).replace(',', '');
-};
+import { Typography } from '../components/audit-logs/AuditLogsTypography';
+import { StatusBadge } from '../components/audit-logs/AuditLogsStatusBadge';
+import { StatCard } from '../components/audit-logs/AuditLogsStatCard';
+import { ActivityTrendChart } from '../components/audit-logs/ActivityTrendChart';
+import { PayloadInspectionModal } from '../components/audit-logs/PayloadInspectionModal';
+import { LiveAlertsSidebar } from '../components/audit-logs/LiveAlertsSidebar';
+import { AuditLogExportModal } from '../components/audit-logs/AuditLogExportModal';
+import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
 
-const formatTimeOnly = (isoString: string) => {
-  return new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  }).format(new Date(isoString));
-};
+const modulesList = ['Finance', 'HR', 'Inventory', 'System', 'Authentication'];
+
+
+// ==========================================
+// Main App Component
+// ==========================================
 
 export default function AuditLogsPage() {
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const { data: actionLogs, isLoading: isLogsLoading } = useActionLogs();
+
+  const logs = useMemo(() => {
+    if (!actionLogs) return [];
+    return actionLogs.map((item: any) => ({
+      id: item.log_id || String(item.id),
+      timestamp: item.performed_at || item.created_at,
+      user: item.performed_by || 'Unknown',
+      ipAddress: '-',
+      module: item.module_name || 'System',
+      action: item.action_type || 'Unknown',
+      status: 'สำเร็จ',
+      details: {
+        userAgent: '-',
+        endpoint: '-',
+        reason: item.reason || '-',
+        files: item.changes && item.changes.length > 0 ? [{
+          id: item.log_id,
+          name: item.ref_no || 'Document',
+          path: item.doc_no || '-',
+          stats: { added: 0, removed: 0 },
+          diff: item.changes.map((c: any, i: number) => ({ type: 'unchanged', l: i+1, r: i+1, text: `${c.field_label || c.field_name}: ${c.old_value} -> ${c.new_value}`}))
+        }] : []
+      }
+    }));
+  }, [actionLogs]);
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedModule, setSelectedModule] = useState<string>('ALL');
-  const [selectedAction, setSelectedAction] = useState<string>('ALL');
-  const [selectedLog, setSelectedLog] = useState<AuditActionLog | null>(null);
-  const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' } | null>({ key: 'performed_at', direction: 'desc' });
+  const [activeTab, setActiveTab] = useState('All');
+  const [selectedLog, setSelectedLog] = useState<any>(null);
+  const [filterModule, setFilterModule] = useState('All');
   
-  // Build filters for React Query
-  const filters: any = { limit: 500 };
-  if (selectedModule !== 'ALL') filters.module_name = selectedModule;
-  if (selectedAction !== 'ALL') filters.action_type = selectedAction;
-  if (searchTerm) filters.performed_by = searchTerm;
-  if (startDate) filters.start_date = new Date(startDate).toISOString();
-  if (endDate) {
-    const end = new Date(endDate);
-    end.setHours(23, 59, 59, 999);
-    filters.end_date = end.toISOString();
-  }
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
-  // React Query 🔥
-  const { data: logs = [], isLoading: loading, refetch } = useActionLogs(filters);
+  const [isLive, setIsLive] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 15;
+  const [chartTimeframe, setChartTimeframe] = useState('realtime');
+  const [activeBarLabel, setActiveBarLabel] = useState<string | null>('วันนี้ (Live)');
+  const [showMainDatePicker, setShowMainDatePicker] = useState(false);
+  const [mainDateRangeText, setMainDateRangeText] = useState('7 วันล่าสุด');
+  const [mainStartDate, setMainStartDate] = useState<Date | null>(new Date(2026, 5, 19));
+  const [mainEndDate, setMainEndDate] = useState<Date | null>(new Date(2026, 5, 25));
+  const [mainTempStartDate, setMainTempStartDate] = useState<Date | null>(new Date(2026, 5, 19));
+  const [mainTempEndDate, setMainTempEndDate] = useState<Date | null>(new Date(2026, 5, 25));
+  const [mainSelectionStep, setMainSelectionStep] = useState('start');
+  const [mainViewDate, setMainViewDate] = useState(new Date(2026, 5, 1));
 
-  const handleSort = (key: string) => {
-    let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
+  useEffect(() => {
+    const today = new Date(2026, 5, 25);
+    const start = new Date(today);
+    const end = new Date(today);
+
+    if (chartTimeframe === 'hour') {
+      setMainDateRangeText('24 ชั่วโมงล่าสุด');
+      start.setHours(today.getHours() - 24);
+    } else if (chartTimeframe === 'day') {
+      setMainDateRangeText('30 วันล่าสุด');
+      start.setDate(today.getDate() - 29);
+    } else if (chartTimeframe === 'month') {
+      setMainDateRangeText('12 เดือนล่าสุด');
+      start.setMonth(today.getMonth() - 11);
+      start.setDate(1);
+    } else {
+      setMainDateRangeText('7 วันล่าสุด');
+      start.setDate(today.getDate() - 6);
     }
-    setSortConfig({ key, direction });
+    setMainTempStartDate(start);
+    setMainTempEndDate(end);
+    setMainStartDate(start);
+    setMainEndDate(end);
+    setMainViewDate(new Date(start.getFullYear(), start.getMonth(), 1));
+    
+    if (chartTimeframe === 'realtime') {
+      setActiveBarLabel('วันนี้ (Live)');
+    } else {
+      setActiveBarLabel(null);
+    }
+  }, [chartTimeframe]);
+
+  const isLoading = isLogsLoading;
+
+  const formatShortDate = (date: Date) => {
+    if (!date) return '';
+    const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
   };
 
-  const modules = useMemo(() => Array.from(new Set(logs.map(log => log.module_name))).sort(), [logs]);
-  const actions = useMemo(() => Array.from(new Set(logs.map(log => log.action_type))).sort(), [logs]);
+  const handleMainDateClick = (year: number, month: number, day: number) => {
+    const clickedDate = new Date(year, month, day);
+    
+    if (mainSelectionStep === 'start' || !mainTempStartDate) {
+      setMainTempStartDate(clickedDate);
+      setMainTempEndDate(null);
+      setMainSelectionStep('end');
+    } else {
+      if (clickedDate < mainTempStartDate) {
+        setMainTempStartDate(clickedDate);
+        setMainTempEndDate(null);
+      } else {
+        setMainTempEndDate(clickedDate);
+        setMainSelectionStep('start'); 
+      }
+    }
+  };
+
+  const applyPreset = (preset: string) => {
+    const today = new Date(2026, 5, 25);
+    let start = new Date(today);
+    let end = new Date(today);
+
+    if (preset === 'วันนี้') {
+      // today
+    } else if (preset === 'เมื่อวาน') {
+      start.setDate(today.getDate() - 1);
+      end.setDate(today.getDate() - 1);
+    } else if (preset === '7 วันล่าสุด') {
+      start.setDate(today.getDate() - 6);
+    } else if (preset === '30 วันล่าสุด') {
+      start.setDate(today.getDate() - 29);
+    } else if (preset === '90 วันล่าสุด') {
+      start.setDate(today.getDate() - 89);
+    } else if (preset === 'เดือนนี้') {
+      start = new Date(today.getFullYear(), today.getMonth(), 1);
+      end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    } else if (preset === 'ไตรมาสนี้') {
+      const quarter = Math.floor(today.getMonth() / 3);
+      start = new Date(today.getFullYear(), quarter * 3, 1);
+      end = new Date(today.getFullYear(), (quarter + 1) * 3, 0);
+    }
+
+    setMainTempStartDate(start);
+    setMainTempEndDate(end);
+    setMainViewDate(new Date(start.getFullYear(), start.getMonth(), 1));
+    setMainSelectionStep('start');
+  };
+
+  const renderMonth = (viewDate: Date, isRight: boolean) => {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth() + (isRight ? 1 : 0);
+    const renderYear = month > 11 ? year + 1 : year;
+    const renderMonth = month > 11 ? 0 : month;
+    
+    const daysInMonth = new Date(renderYear, renderMonth + 1, 0).getDate();
+    const startDay = new Date(renderYear, renderMonth, 1).getDay();
+    
+    const startDate = mainTempStartDate;
+    const endDate = mainTempEndDate;
+    const clickHandler = handleMainDateClick;
+    const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    
+    return (
+      <div className={`flex-1 ${isRight ? 'hidden sm:block' : ''}`}>
+        <div className="flex justify-between items-center mb-4">
+          {!isRight ? <ChevronLeft className="w-4 h-4 text-zinc-400 cursor-pointer hover:text-zinc-900" onClick={() => setMainViewDate(new Date(mainViewDate.getFullYear(), mainViewDate.getMonth() - 1, 1))} /> : <div className="w-4"></div>}
+          <span className="text-sm font-medium">{monthNames[renderMonth]} {renderYear}</span>
+          {isRight ? <ChevronRight className="w-4 h-4 text-zinc-400 cursor-pointer hover:text-zinc-900" onClick={() => setMainViewDate(new Date(mainViewDate.getFullYear(), mainViewDate.getMonth() + 1, 1))} /> : <div className="w-4"></div>}
+        </div>
+        <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2 text-zinc-500">
+          <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+        </div>
+        <div className="grid grid-cols-7 gap-1 text-center text-sm">
+          {Array.from({length: startDay}, (_, i) => <div key={`empty-${i}`} />)}
+          {Array.from({length: daysInMonth}, (_, i) => i + 1).map(day => {
+            const currentDate = new Date(renderYear, renderMonth, day);
+            let isSelected = false; let isStart = false; let isEnd = false;
+            if (startDate && endDate) {
+              isSelected = currentDate >= startDate && currentDate <= endDate;
+              isStart = currentDate.getTime() === startDate.getTime();
+              isEnd = currentDate.getTime() === endDate.getTime();
+            } else if (startDate) {
+              isSelected = currentDate.getTime() === startDate.getTime();
+              isStart = isSelected; isEnd = isSelected;
+            }
+            let bgClass = "text-zinc-700 hover:bg-zinc-100 cursor-pointer rounded";
+            if (isStart || isEnd) bgClass = "bg-primary-600 text-white font-medium rounded shadow-sm";
+            else if (isSelected) bgClass = "bg-primary-50 text-primary-700";
+            return (
+              <div key={`day-${day}`} className={`py-1 ${bgClass}`} onClick={() => clickHandler(renderYear, renderMonth, day)}>
+                {day}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const stats = useMemo(() => {
+    return {
+      All: logs.length,
+      'สำเร็จ': logs.filter(l => l.status === 'สำเร็จ').length,
+      'ล้มเหลว': logs.filter(l => l.status === 'ล้มเหลว').length,
+      'กำลังดำเนินการ': logs.filter(l => l.status === 'กำลังดำเนินการ').length,
+      'ลบข้อมูล': logs.filter(l => l.status === 'ลบข้อมูล').length,
+    };
+  }, [logs]);
 
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
-      const matchSearch = 
-        log.log_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.ref_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.performed_by.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchTab = activeTab === 'All' || log.status === activeTab;
+      const matchModule = filterModule === 'All' || log.module === filterModule;
+      const matchSearch = log.user.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          log.id.includes(searchTerm) || 
+                          log.action.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchModule = selectedModule === 'ALL' || log.module_name === selectedModule;
-      const matchAction = selectedAction === 'ALL' || log.action_type === selectedAction;
+      // Filter by Date Range
+      let matchDate = true;
+      if (mainStartDate && mainEndDate) {
+        const logDate = new Date(log.timestamp);
+        const logDateMidnight = new Date(logDate.getFullYear(), logDate.getMonth(), logDate.getDate());
+        const startMidnight = new Date(mainStartDate.getFullYear(), mainStartDate.getMonth(), mainStartDate.getDate());
+        const endMidnight = new Date(mainEndDate.getFullYear(), mainEndDate.getMonth(), mainEndDate.getDate());
+        matchDate = logDateMidnight >= startMidnight && logDateMidnight <= endMidnight;
+      }
 
-      return matchSearch && matchModule && matchAction;
-    });
-  }, [logs, searchTerm, selectedModule, selectedAction]);
-
-  const sortedLogs = useMemo(() => {
-    let sortableItems = [...filteredLogs];
-    if (sortConfig !== null) {
-      sortableItems.sort((a: any, b: any) => {
-        const aValue = a[sortConfig.key];
-        const bValue = b[sortConfig.key];
-        if (aValue < bValue) {
-          return sortConfig.direction === 'asc' ? -1 : 1;
+      // Filter by Clicked Bar in Activity Volume chart
+      let matchBar = true;
+      if (activeBarLabel) {
+        const logDate = new Date(log.timestamp);
+        if (chartTimeframe === 'hour') {
+          const hourStr = logDate.getHours().toString().padStart(2, '0') + ':00';
+          matchBar = hourStr === activeBarLabel;
+        } else if (chartTimeframe === 'day') {
+          const dayStr = `วันที่ ${logDate.getDate()}`;
+          matchBar = dayStr === activeBarLabel;
+        } else if (chartTimeframe === 'month') {
+          const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+          const monthStr = months[logDate.getMonth()];
+          matchBar = monthStr === activeBarLabel;
+        } else {
+          // realtime (7 days)
+          const today = new Date(2026, 5, 25);
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
+          
+          let dayLabel = '';
+          const logDateMidnight = new Date(logDate.getFullYear(), logDate.getMonth(), logDate.getDate()).getTime();
+          const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+          const yesterdayMidnight = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate()).getTime();
+          
+          if (logDateMidnight === todayMidnight) {
+            dayLabel = 'วันนี้ (Live)';
+          } else if (logDateMidnight === yesterdayMidnight) {
+            dayLabel = 'เมื่อวาน';
+          } else {
+            const diffDays = Math.round((todayMidnight - logDateMidnight) / (1000 * 60 * 60 * 24));
+            if (diffDays >= 2 && diffDays <= 6) {
+              dayLabel = `${diffDays} วันก่อน`;
+            }
+          }
+          matchBar = dayLabel === activeBarLabel;
         }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'asc' ? 1 : -1;
-        }
-        return 0;
-      });
-    }
-    return sortableItems;
-  }, [filteredLogs, sortConfig]);
+      }
 
-  // Find historical logs for the selected record
-  const historyLogs = useMemo(() => {
-    if (!selectedLog || !selectedLog.ref_no) return [];
-    return logs
-      .filter(log => log.ref_no === selectedLog.ref_no && log.module_name === selectedLog.module_name)
-      .sort((a, b) => new Date(b.performed_at).getTime() - new Date(a.performed_at).getTime());
-  }, [selectedLog, logs]);
-
-  const getActionColor = (action: string) => {
-    if (action.includes('CREATE') || action.includes('ADD') || action.includes('INSERT')) return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-    if (action.includes('UPDATE') || action.includes('EDIT')) return 'bg-amber-100 text-amber-700 border-amber-200';
-    if (action.includes('DELETE') || action.includes('REMOVE')) return 'bg-rose-100 text-rose-700 border-rose-200';
-    return 'bg-blue-100 text-blue-700 border-blue-200';
-  };
-
-  const getStatusDot = (action: string) => {
-    if (action.includes('CREATE') || action.includes('ADD')) return 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
-    if (action.includes('UPDATE') || action.includes('EDIT')) return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]';
-    if (action.includes('DELETE') || action.includes('REMOVE')) return 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]';
-    return 'bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]';
-  };
-
-  // Calculate Dashboard Metrics
-  const metrics = useMemo(() => {
-    const total = logs.length;
-    let creates = 0;
-    let updates = 0;
-    let deletes = 0;
-
-    logs.forEach(log => {
-      if (log.action_type.includes('CREATE') || log.action_type.includes('ADD') || log.action_type.includes('INSERT')) creates++;
-      else if (log.action_type.includes('UPDATE') || log.action_type.includes('EDIT')) updates++;
-      else if (log.action_type.includes('DELETE') || log.action_type.includes('REMOVE')) deletes++;
+      return matchTab && matchModule && matchSearch && matchDate && matchBar;
     });
+  }, [logs, activeTab, filterModule, searchTerm, mainStartDate, mainEndDate, activeBarLabel, chartTimeframe]);
 
-    const createPct = total ? Math.round((creates / total) * 100) : 0;
-    const updatePct = total ? Math.round((updates / total) * 100) : 0;
-    const deletePct = total ? Math.round((deletes / total) * 100) : 0;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, filterModule, searchTerm, mainStartDate, mainEndDate, activeBarLabel]);
 
-    return { total, creates, updates, deletes, createPct, updatePct, deletePct };
-  }, [logs]);
+  const totalPages = Math.ceil(filteredLogs.length / itemsPerPage);
+  const paginatedLogs = filteredLogs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const timeAgo = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date(); 
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    if (diffInSeconds < 60) return `เมื่อสักครู่`;
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} นาทีที่แล้ว`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} ชั่วโมงที่แล้ว`;
+    return `${Math.floor(diffInSeconds / 86400)} วันที่แล้ว`;
+  };
 
   return (
-    <div className="p-6 flex flex-col h-[calc(100vh-64px)] w-full bg-gray-50/30">
-      {/* Dashboard Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-white rounded-xl shadow-sm border border-gray-100">
-            <LayoutDashboard className="w-6 h-6 text-primary-600" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Audit Log Overview</h1>
-            <p className="text-sm font-medium text-gray-500">ติดตามความเคลื่อนไหวและการใช้งานระบบ</p>
-          </div>
-        </div>
-        <button 
-          onClick={() => refetch()}
-          disabled={loading}
-          className="mt-4 md:mt-0 flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 hover:border-primary-300 hover:bg-primary-50 text-gray-700 hover:text-primary-700 transition-all disabled:opacity-50 text-sm font-bold rounded-xl shadow-sm"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh Data
-        </button>
-      </div>
+    <div className="w-full h-full min-h-full bg-white text-zinc-900 font-sans flex flex-col overflow-hidden">
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+      `}</style>
 
-      {/* Dashboard Widgets */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        {/* Card 1: Total Activities */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-primary-50 rounded-full blur-3xl opacity-50 group-hover:bg-primary-100 transition-colors"></div>
-          <div className="flex justify-between items-start relative z-10">
-            <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Activities</p>
-              <h2 className="text-4xl font-black text-gray-800 tracking-tight">{metrics.total.toLocaleString()}</h2>
-            </div>
-            <div className="p-2.5 bg-primary-50 text-primary-600 rounded-xl">
-              <Activity className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-6 flex items-center gap-2 text-xs font-medium text-gray-500 relative z-10">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" /> All systems functioning normally
-          </div>
-        </div>
-
-        {/* Card 2: Security & Protection */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-emerald-50 rounded-full blur-3xl opacity-50 group-hover:bg-emerald-100 transition-colors"></div>
-          <div className="flex justify-between items-start relative z-10">
-            <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">System Protected</p>
-              <h2 className="text-4xl font-black text-gray-800 tracking-tight">{metrics.creates.toLocaleString()}</h2>
-            </div>
-            <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
-              <Shield className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-6 flex items-center gap-2 text-xs font-medium text-gray-500 relative z-10">
-            <span className="text-emerald-600 font-bold">+{metrics.createPct}%</span> New records created safely
-          </div>
-        </div>
-
-        {/* Card 3: Action Breakdown with SVG Doughnut Chart */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-amber-50 rounded-full blur-3xl opacity-50"></div>
-          <div className="flex justify-between items-start relative z-10 mb-6">
-            <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Action Breakdown</p>
-              <h2 className="text-xl font-bold text-gray-800 tracking-tight">Distribution</h2>
-            </div>
-            <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-          </div>
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
+        <div className="max-w-[1600px] mx-auto space-y-6">
           
-          <div className="relative z-10 flex items-center justify-between gap-6 mt-1">
-            {/* Beautiful SVG Doughnut Chart */}
-            <div className="relative w-28 h-28 flex-shrink-0">
-              <svg className="w-full h-full -rotate-90 drop-shadow-sm" viewBox="0 0 100 100">
-                {/* Background Ring */}
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" strokeWidth="12" />
-                
-                {/* Create Ring (Emerald) */}
-                {metrics.createPct > 0 && (
-                  <circle 
-                    cx="50" cy="50" r="40" fill="none" 
-                    stroke="#34d399" strokeWidth="12" strokeLinecap="round"
-                    strokeDasharray={`${(metrics.createPct / 100) * 251.2} 251.2`}
-                    style={{ transformOrigin: '50px 50px' }}
-                  />
-                )}
-                
-                {/* Update Ring (Amber) */}
-                {metrics.updatePct > 0 && (
-                  <circle 
-                    cx="50" cy="50" r="40" fill="none" 
-                    stroke="#fbbf24" strokeWidth="12" strokeLinecap="round"
-                    strokeDasharray={`${(metrics.updatePct / 100) * 251.2} 251.2`}
-                    style={{ transformOrigin: '50px 50px', transform: `rotate(${(metrics.createPct / 100) * 360}deg)` }}
-                  />
-                )}
-                
-                {/* Delete Ring (Rose) */}
-                {metrics.deletePct > 0 && (
-                  <circle 
-                    cx="50" cy="50" r="40" fill="none" 
-                    stroke="#fb7185" strokeWidth="12" strokeLinecap="round"
-                    strokeDasharray={`${(metrics.deletePct / 100) * 251.2} 251.2`}
-                    style={{ transformOrigin: '50px 50px', transform: `rotate(${((metrics.createPct + metrics.updatePct) / 100) * 360}deg)` }}
-                  />
-                )}
-              </svg>
-              
-              {/* Inner Hole Text */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-black text-gray-800 tracking-tighter leading-none">{metrics.total}</span>
-                <span className="text-[8px] uppercase tracking-widest text-gray-400 font-bold mt-0.5">Logs</span>
-              </div>
-            </div>
-
-            {/* Legend */}
-            <div className="flex flex-col gap-3.5 flex-1">
-              <div className="flex items-center justify-between group">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"></div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-600">Create</span>
-                </div>
-                <span className="text-xs font-black text-emerald-500">{metrics.createPct}%</span>
-              </div>
-              <div className="flex items-center justify-between group">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]"></div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-600">Update</span>
-                </div>
-                <span className="text-xs font-black text-amber-500">{metrics.updatePct}%</span>
-              </div>
-              <div className="flex items-center justify-between group">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.6)]"></div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-600">Delete</span>
-                </div>
-                <span className="text-xs font-black text-rose-500">{metrics.deletePct}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        
-        {/* Table Toolbar */}
-        <div className="p-5 border-b border-gray-100 flex flex-col md:flex-row gap-4 bg-gray-50/50">
-          <div className="relative md:w-96">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input 
-              type="text" 
-              placeholder="Search by Computer, User, Ref No..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 text-sm font-medium transition-all shadow-sm"
-            />
-          </div>
-          
-          <div className="flex gap-4 md:ml-auto">
-            <div className="relative">
-              <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <select 
-                value={selectedModule}
-                onChange={(e) => setSelectedModule(e.target.value)}
-                className="pl-10 pr-10 py-2.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 text-sm font-medium appearance-none cursor-pointer shadow-sm transition-all text-gray-700"
-              >
-                <option value="ALL">All Modules</option>
-                {modules.map(m => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </div>
-            <div className="relative">
-              <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <select 
-                value={selectedAction}
-                onChange={(e) => setSelectedAction(e.target.value)}
-                className="pl-10 pr-10 py-2.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 text-sm font-medium appearance-none cursor-pointer shadow-sm transition-all text-gray-700"
-              >
-                <option value="ALL">All Actions</option>
-                {actions.map(a => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="flex-1 overflow-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-gray-100">
-              <tr>
-                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] cursor-pointer hover:text-gray-600 transition-colors" onClick={() => handleSort('action_type')}>
-                  <div className="flex items-center justify-start gap-2">STATUS <ArrowUpDown className="w-3 h-3" /></div>
-                </th>
-                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] cursor-pointer hover:text-gray-600 transition-colors" onClick={() => handleSort('module_name')}>
-                  <div className="flex items-center justify-start gap-2">ITEM <ArrowUpDown className="w-3 h-3" /></div>
-                </th>
-                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] cursor-pointer hover:text-gray-600 transition-colors" onClick={() => handleSort('ref_no')}>
-                  <div className="flex items-center justify-start gap-2">COMPUTER / REF <ArrowUpDown className="w-3 h-3" /></div>
-                </th>
-                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] cursor-pointer hover:text-gray-600 transition-colors" onClick={() => handleSort('performed_by')}>
-                  <div className="flex items-center justify-start gap-2">USER <ArrowUpDown className="w-3 h-3" /></div>
-                </th>
-                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] cursor-pointer hover:text-gray-600 transition-colors" onClick={() => handleSort('performed_at')}>
-                  <div className="flex items-center justify-start gap-2">TIME <ArrowUpDown className="w-3 h-3" /></div>
-                </th>
-                <th className="px-6 py-4 text-right"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50/50">
-              {loading && logs.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center">
-                    <RefreshCw className="w-8 h-8 text-primary-200 animate-spin mx-auto mb-4" />
-                    <p className="text-sm font-bold text-gray-400">Loading audit records...</p>
-                  </td>
-                </tr>
-              ) : sortedLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center">
-                    <Box className="w-8 h-8 text-gray-200 mx-auto mb-4" />
-                    <p className="text-sm font-bold text-gray-400">No records found matching criteria</p>
-                  </td>
-                </tr>
-              ) : (
-                sortedLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-gray-50/50 transition-colors group cursor-pointer" onClick={() => setSelectedLog(log)}>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-2 h-2 rounded-full ${getStatusDot(log.action_type)}`}></div>
-                        <span className="text-xs font-bold text-gray-700 uppercase tracking-widest">{log.action_type}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-bold text-gray-800">{log.module_name}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="font-mono text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200">
-                        {log.ref_no}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-medium text-gray-600">{log.performed_by}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-500 font-medium">
-                        {formatTimeOnly(log.performed_at)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); setSelectedLog(log); }}
-                        className="opacity-0 group-hover:opacity-100 text-[10px] font-bold text-primary-600 uppercase tracking-[0.2em] hover:text-primary-800 transition-all flex items-center justify-end w-full gap-1 bg-primary-50 px-3 py-1.5 rounded-full"
-                      >
-                        Details <ChevronRight className="w-3 h-3" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Modal - Unchanged Details & Timeline logic, but expanded to max-w-7xl and adjusted right column width */}
-      {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onClick={() => setSelectedLog(null)}></div>
-          
-          {/* INCREASED WIDTH TO 7XL AS REQUESTED */}
-          <div className="relative w-full max-w-7xl max-h-[90vh] bg-white shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200 rounded-2xl overflow-hidden border border-gray-200">
-            {/* Header */}
-            <div className="px-6 py-5 border-b border-gray-100 flex items-start justify-between bg-gray-50/50 z-10 shrink-0">
-              <div className="flex gap-4">
-                <div className="mt-1">
-                  <div className={`p-3 rounded-xl border bg-white shadow-sm ${getActionColor(selectedLog.action_type)}`}>
-                    <FileText className="w-6 h-6" />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center gap-3 mb-1.5">
-                    <h3 className="text-xl font-black text-gray-900 tracking-tight">{selectedLog.module_name}</h3>
-                    <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border ${getActionColor(selectedLog.action_type)}`}>
-                      {selectedLog.action_type}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-5 text-sm text-gray-500 font-medium">
-                    <span className="flex items-center gap-2"><Hash className="w-4 h-4 text-gray-400" /> <span className="font-mono text-gray-700 bg-white border border-gray-200 px-1.5 rounded">{selectedLog.ref_no}</span></span>
-                    <span className="flex items-center gap-2"><User className="w-4 h-4 text-gray-400" /> {selectedLog.performed_by}</span>
-                    <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-gray-400" /> {formatDate(selectedLog.performed_at)}</span>
-                  </div>
-                </div>
-              </div>
-              <button 
-                onClick={() => setSelectedLog(null)}
-                className="p-2 bg-white border border-gray-200 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-colors shadow-sm"
-              >
-                <X className="h-5 w-5" />
-              </button>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-white p-6 rounded-lg border border-zinc-200 shadow-sm">
+            <div className="space-y-1">
+              <Typography variant="caption" weight="semibold" color="text-primary-600" className="uppercase tracking-wider">
+                ความปลอดภัยและการตรวจสอบระบบ
+              </Typography>
+              <Typography variant="h1" weight="semibold">แดชบอร์ดตรวจสอบประวัติ (Audit Logs)</Typography>
+              <Typography variant="body" color="text-zinc-500" className="block max-w-xl mt-1">
+                ภาพรวมความปลอดภัยและการใช้งานระบบ ดูบันทึกเหตุการณ์ต่างๆ ในรูปแบบ Real-time พร้อมข้อมูลทางเทคนิคเชิงลึก
+              </Typography>
             </div>
             
-            {/* Body */}
-            <div className="flex-1 overflow-y-auto bg-white p-6 flex flex-col lg:flex-row gap-8">
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => setIsLive(!isLive)}
+                className={`inline-flex items-center px-4 py-2 text-sm font-medium rounded-md transition-all border ${
+                  isLive 
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm' 
+                    : 'bg-white border-zinc-300 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50'
+                }`}
+              >
+                {isLive ? <><Activity className="w-4 h-4 mr-2 animate-pulse text-emerald-600" /> อัปเดตสด: เปิด</> : <><Play className="w-4 h-4 mr-2" /> อัปเดตสด: ปิด</>}
+              </button>
               
-              {/* Left Column: Details & Diff */}
-              <div className="flex-1 bg-transparent flex flex-col gap-6">
-                <div className="flex items-center gap-2">
-                  <Edit className="w-5 h-5 text-gray-400" />
-                  <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">เปรียบเทียบข้อมูล (Changes)</h4>
+              <button 
+                onClick={() => setIsExportModalOpen(true)}
+                className="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-md transition-colors shadow-sm"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                ส่งออก CSV
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard title="เหตุการณ์ทั้งหมด" value={isLoading ? '-' : stats.All} icon={BarChart3} colorClass={{ bg: 'bg-primary-100', text: 'text-primary-600', trendClass: 'bg-primary-50 text-primary-600 border-primary-200' }} trend={isLive ? 'อัปเดตอัตโนมัติ...' : 'ทั้งหมด'} />
+            <StatCard title="การแจ้งเตือน (ล้มเหลว)" value={isLoading ? '-' : stats['ล้มเหลว']} icon={ShieldAlert} colorClass={{ bg: 'bg-rose-100', text: 'text-rose-600', trendClass: 'bg-rose-50 text-rose-600 border-rose-200' }} trend="ต้องตรวจสอบ" />
+            <StatCard title="การลบข้อมูล" value={isLoading ? '-' : stats['ลบข้อมูล']} icon={Trash2} colorClass={{ bg: 'bg-zinc-100', text: 'text-zinc-700' }} />
+            <StatCard title="สำเร็จ" value={isLoading ? '-' : stats['สำเร็จ']} icon={CheckCircle2} colorClass={{ bg: 'bg-emerald-100', text: 'text-emerald-600' }} />
+          </div>
+
+          <div className="flex flex-col xl:flex-row gap-6">
+            <div className="flex-1 bg-white border border-zinc-200 rounded-lg shadow-sm overflow-hidden flex flex-col min-w-0">
+            
+            <ActivityTrendChart 
+              timeframe={chartTimeframe} 
+              setTimeframe={setChartTimeframe} 
+              activeBarLabel={activeBarLabel}
+              onBarClick={(label) => setActiveBarLabel(prev => prev === label ? null : label)}
+            />
+
+            <div className="flex border-b border-zinc-200 bg-zinc-50 overflow-x-auto custom-scrollbar px-2 pt-2">
+              {['All', 'สำเร็จ', 'กำลังดำเนินการ', 'ล้มเหลว', 'ลบข้อมูล'].map(tab => {
+                const isActive = activeTab === tab;
+                const displayNames: any = { 'All': 'ภาพรวม', 'สำเร็จ': 'สำเร็จ', 'กำลังดำเนินการ': 'ดำเนินการ', 'ล้มเหลว': 'ล้มเหลว', 'ลบข้อมูล': 'ลบข้อมูล' };
+                return (
+                  <button 
+                    key={tab} onClick={() => setActiveTab(tab)}
+                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap rounded-t-md ${isActive ? 'border-primary-600 text-primary-600 bg-white' : 'border-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'}`}
+                  >
+                    {displayNames[tab]}
+                    <span className={`inline-flex items-center justify-center px-1.5 py-0.5 text-xs rounded-full ${isActive ? 'bg-primary-100 text-primary-700' : 'bg-zinc-200 text-zinc-600'}`}>
+                      {stats[tab as keyof typeof stats]}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="p-4 border-b border-zinc-200 flex flex-col sm:flex-row gap-3 items-center justify-between bg-white">
+              <div className="flex w-full sm:w-auto items-center gap-3">
+                <div className="relative w-full sm:w-80">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                  <input 
+                    type="text" placeholder="ค้นหา รหัสอ้างอิง, ผู้ใช้, หรือ โมดูล..." 
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-md pl-9 pr-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all shadow-sm"
+                    value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                  />
                 </div>
                 
-                {selectedLog.reason && (
-                  <div className="bg-amber-50/50 border border-amber-100 p-4 rounded-xl flex items-start gap-3 shadow-sm">
-                    <div className="mt-0.5 text-amber-500"><FileText className="w-4 h-4" /></div>
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-amber-600/70 tracking-widest mb-1">เหตุผล / หมายเหตุ</p>
-                      <p className="text-sm text-amber-900">{selectedLog.reason}</p>
-                    </div>
-                  </div>
+                <div className="relative hidden sm:block">
+                  <select 
+                    className="appearance-none bg-zinc-50 border border-zinc-300 text-zinc-900 text-sm rounded-md pl-9 pr-8 py-2 focus:outline-none focus:border-primary-500 cursor-pointer shadow-sm"
+                    value={filterModule}
+                    onChange={(e) => setFilterModule(e.target.value)}
+                  >
+                    <option value="All">ทุกโมดูล (All Modules)</option>
+                    {modulesList.map(mod => <option key={mod} value={mod}>{mod}</option>)}
+                  </select>
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
+                </div>
+              </div>
+
+              <div className="flex w-full sm:w-auto items-center gap-2 relative">
+                {activeBarLabel && (
+                  <span className="hidden sm:inline-flex items-center text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-md border border-primary-200 shadow-sm animate-in fade-in zoom-in-95">
+                    กรองตาม: {activeBarLabel}
+                    <button onClick={() => setActiveBarLabel(null)} className="ml-1 text-primary-400 hover:text-primary-600 hover:bg-primary-100 rounded-full p-0.5 transition-colors"><X className="w-3 h-3" /></button>
+                  </span>
                 )}
-
-                {(!selectedLog.changes || selectedLog.changes.length === 0) ? (
-                  <div className="bg-gray-50/50 border border-gray-200 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center text-gray-400 flex-1">
-                    <div className="w-16 h-16 bg-white shadow-sm border border-gray-100 rounded-full flex items-center justify-center mb-4">
-                      <Box className="w-8 h-8 text-gray-300" />
-                    </div>
-                    <p className="text-base font-bold text-gray-600">ไม่มีข้อมูลการเปลี่ยนแปลง</p>
-                    <p className="text-sm mt-1 text-gray-400 text-center max-w-sm">รายการนี้ไม่มีการแก้ไขข้อมูลฟิลด์ใดๆ หรือเป็นการสร้างข้อมูลใหม่ที่ไม่มีประวัติเปรียบเทียบ</p>
+                <div 
+                  className="w-full sm:w-64 bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm transition-colors"
+                  onClick={() => setShowMainDatePicker(!showMainDatePicker)}
+                >
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="w-4 h-4 text-zinc-500" />
+                    <span className="text-zinc-900 truncate">{mainDateRangeText}</span>
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    {selectedLog.changes.map((change, idx) => (
-                      <div key={idx} className="font-mono text-sm border border-gray-200 rounded-lg overflow-hidden shadow-sm">
-                        <div className="bg-gray-50/80 px-4 py-2.5 border-b border-gray-200 text-gray-700 flex justify-between items-center">
-                          <span className="font-bold font-sans text-sm">{change.field_label || change.field_name}</span>
-                          <span className="text-gray-400 text-xs">{change.field_name}</span>
-                        </div>
-                        <div className="flex flex-col">
-                          {change.old_value ? (
-                            <div className="flex group bg-[#ffeef0] hover:bg-[#ffdce0] transition-colors text-[#b31d28]">
-                              <div className="w-10 flex-shrink-0 border-r border-[#fca1a8] bg-[#ffdce0] text-[#b31d28] flex items-center justify-center select-none text-xs">
-                                -
-                              </div>
-                              <div className="px-4 py-1.5 whitespace-pre-wrap break-all flex-1">{change.old_value}</div>
-                            </div>
-                          ) : (
-                            <div className="flex group bg-[#ffeef0] hover:bg-[#ffdce0] transition-colors text-[#b31d28]">
-                              <div className="w-10 flex-shrink-0 border-r border-[#fca1a8] bg-[#ffdce0] text-[#b31d28] flex items-center justify-center select-none text-xs">
-                                -
-                              </div>
-                              <div className="px-4 py-1.5 whitespace-pre-wrap break-all flex-1 italic opacity-50">ไม่มีข้อมูล</div>
-                            </div>
-                          )}
-
-                          {change.new_value ? (
-                            <div className="flex group bg-[#e6ffed] hover:bg-[#cdffd8] transition-colors text-[#22863a]">
-                              <div className="w-10 flex-shrink-0 border-r border-[#acf2bd] bg-[#cdffd8] text-[#22863a] flex items-center justify-center select-none text-xs">
-                                +
-                              </div>
-                              <div className="px-4 py-1.5 whitespace-pre-wrap break-all flex-1">{change.new_value}</div>
-                            </div>
-                          ) : (
-                            <div className="flex group bg-[#e6ffed] hover:bg-[#cdffd8] transition-colors text-[#22863a]">
-                              <div className="w-10 flex-shrink-0 border-r border-[#acf2bd] bg-[#cdffd8] text-[#22863a] flex items-center justify-center select-none text-xs">
-                                +
-                              </div>
-                              <div className="px-4 py-1.5 whitespace-pre-wrap break-all flex-1 italic opacity-50">ไม่มีข้อมูล</div>
-                            </div>
-                          )}
+                  <ChevronDown className="w-4 h-4 text-zinc-400 flex-shrink-0" />
+                </div>
+                
+                {showMainDatePicker && (
+                  <div className="absolute top-full right-0 mt-2 bg-white border border-zinc-200 rounded-lg shadow-xl w-[320px] sm:w-[600px] z-50 flex overflow-hidden animate-in fade-in slide-in-from-top-2">
+                    <div className="w-40 border-r border-zinc-200 p-2 hidden sm:flex flex-col gap-1 bg-zinc-50">
+                      {['วันนี้', 'เมื่อวาน', '7 วันล่าสุด', '30 วันล่าสุด', '90 วันล่าสุด', 'เดือนนี้', 'ไตรมาสนี้'].map((preset) => (
+                        <label key={preset} className="flex items-center gap-2 p-2 hover:bg-zinc-200 rounded cursor-pointer text-sm" onClick={() => applyPreset(preset)}>
+                          <input type="radio" name="mainDatePreset" className="accent-blue-600" />
+                          <span className="text-zinc-700">{preset}</span>
+                        </label>
+                      ))}
+                      <label className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer text-sm border border-primary-200">
+                        <input type="radio" name="mainDatePreset" defaultChecked className="accent-blue-600" />
+                        <span className="text-primary-700 font-medium">กำหนดเอง</span>
+                      </label>
+                    </div>
+                    
+                    <div className="flex-1 p-4 bg-white flex flex-col">
+                      <div className="flex gap-6 flex-1">
+                        {renderMonth(mainViewDate, false)}
+                        {renderMonth(mainViewDate, true)}
+                      </div>
+                      <div className="mt-4 pt-4 border-t border-zinc-200 flex justify-between items-center">
+                        <span className="text-xs text-zinc-500 hidden sm:block">
+                          {mainTempStartDate ? formatShortDate(mainTempStartDate) : 'วันเริ่มต้น'} - {mainTempEndDate ? formatShortDate(mainTempEndDate) : 'วันสิ้นสุด'}<br/>อ้างอิงตามเวลาท้องถิ่น
+                        </span>
+                        <div className="flex gap-2 w-full sm:w-auto justify-end">
+                          <button onClick={() => setShowMainDatePicker(false)} className="px-3 py-1.5 text-sm border border-zinc-300 rounded hover:bg-zinc-50 font-medium">ยกเลิก</button>
+                          <button onClick={() => {
+                              setMainDateRangeText(`${formatShortDate(mainTempStartDate!)} - ${formatShortDate(mainTempEndDate || mainTempStartDate!)}`);
+                              setMainStartDate(mainTempStartDate);
+                              setMainEndDate(mainTempEndDate || mainTempStartDate);
+                              setShowMainDatePicker(false);
+                            }} 
+                            className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 font-medium shadow-sm"
+                          >
+                            อัปเดต
+                          </button>
                         </div>
                       </div>
-                    ))}
+                    </div>
                   </div>
                 )}
               </div>
+            </div>
 
-              {/* Right Column: History - WIDENED TO MATCH 7XL */}
-              <div className="lg:w-[350px] xl:w-[400px] bg-gray-50/50 p-6 rounded-xl border border-gray-100 flex flex-col shrink-0">
-                <div className="flex items-center gap-2 mb-6 border-b border-gray-200 pb-4">
-                  <History className="w-5 h-5 text-gray-400" />
-                  <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">ประวัติย้อนหลัง (Timeline)</h4>
-                  <span className="ml-auto bg-white border border-gray-200 text-gray-500 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm">{historyLogs.length}</span>
+            <div className="flex-1">
+              {isLoading ? (
+                <div className="p-12 text-center text-zinc-500">
+                  <Loader2 className="w-8 h-8 mx-auto mb-4 animate-spin text-primary-500" />
+                  <Typography variant="body" weight="medium">กำลังโหลดข้อมูล...</Typography>
                 </div>
-                
-                <div className="flex-1 overflow-y-auto pr-2">
-                  <div className="relative border-l-2 border-gray-200 ml-4 space-y-8">
-                    {historyLogs.map((hLog) => {
-                      const isCurrent = hLog.id === selectedLog.id;
-                      return (
-                        <div key={hLog.id} className={`relative pl-8 ${isCurrent ? 'opacity-100' : 'opacity-60 hover:opacity-100 transition-opacity cursor-pointer'}`} onClick={() => setSelectedLog(hLog)}>
-                          <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 border-white ${isCurrent ? 'bg-primary-500 ring-4 ring-primary-100' : 'bg-gray-300'}`}></div>
-                          
-                          <div className={`p-4 rounded-xl border ${isCurrent ? 'bg-white border-primary-200 shadow-md' : 'bg-white/60 border-transparent hover:border-gray-200 hover:bg-white shadow-sm'} transition-all`}>
-                            <div className="flex items-center justify-between mb-2">
-                              <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md border ${getActionColor(hLog.action_type)}`}>
-                                {hLog.action_type}
-                              </span>
-                              <span className="text-[10px] font-bold text-gray-400">{formatDate(hLog.performed_at)}</span>
-                            </div>
-                            
-                            <p className="text-xs font-medium text-gray-800 flex items-center gap-1.5 mt-2">
-                              <User className="w-3 h-3 text-gray-400" />
-                              {hLog.performed_by}
-                            </p>
-                            
-                            {hLog.reason && (
-                              <p className="text-[11px] text-gray-600 mt-3 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
-                                <span className="font-bold text-gray-400 uppercase mr-1">เหตุผล:</span>
-                                {hLog.reason}
-                              </p>
-                            )}
+              ) : paginatedLogs.length === 0 ? (
+                <div className="p-12 text-center text-zinc-500">
+                  <Activity className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                  <Typography variant="body" weight="medium">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</Typography>
+                </div>
+              ) : (
+                <div className="divide-y divide-zinc-100">
+                  {paginatedLogs.map((log) => (
+                    <div 
+                      key={log.id} 
+                      className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-zinc-50 transition-colors group cursor-pointer ${log.id.startsWith('new') ? 'animate-in fade-in slide-in-from-top-2 duration-500 bg-primary-50' : ''}`}
+                      onClick={() => setSelectedLog(log)}
+                    >
+                      <div className="flex items-start gap-4">
+                        {log.status === 'ล้มเหลว' ? (
+                          <div className="mt-1 flex-shrink-0 text-rose-600 bg-rose-100 p-1.5 rounded-md border border-rose-200"><AlertTriangle className="w-4 h-4" /></div>
+                        ) : log.status === 'สำเร็จ' ? (
+                          <div className="mt-1 flex-shrink-0 text-emerald-600 bg-emerald-100 p-1.5 rounded-md border border-emerald-200"><Check className="w-4 h-4" /></div>
+                        ) : (
+                          <div className="mt-1 flex-shrink-0 text-primary-600 bg-primary-100 p-1.5 rounded-md border border-primary-200"><Activity className="w-4 h-4" /></div>
+                        )}
+                        
+                        <div className="flex flex-col">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="font-semibold text-zinc-900 text-sm group-hover:text-primary-600 transition-colors">ทำการ {log.action} ในระบบ {log.module}</span>
+                            <StatusBadge status={log.status} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                            <span className="font-mono text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200">{log.id}</span>
+                            <span>·</span>
+                            <span className="flex items-center gap-1">
+                              <span className="w-4 h-4 rounded-full bg-gradient-to-tr from-primary-500 to-indigo-500 inline-block"></span>
+                              <strong className="text-zinc-700 font-medium">{log.user}</strong>
+                            </span>
+                            <span>·</span>
+                            <span>IP: {log.ipAddress}</span>
+                            <span>·</span>
+                            <span className={timeAgo(log.timestamp) === 'เมื่อสักครู่' ? 'text-emerald-600 font-medium' : ''}>{timeAgo(log.timestamp)}</span>
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
+                      </div>
+
+                      <div className="mt-3 sm:mt-0 flex items-center gap-2 sm:opacity-0 group-hover:opacity-100 transition-opacity pl-11 sm:pl-0">
+                        <button 
+                          className="px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-medium rounded-md border border-zinc-300 transition-colors inline-flex items-center shadow-sm"
+                          onClick={(e) => { e.stopPropagation(); setSelectedLog(log); }}
+                        >
+                          <FileCode2 className="w-3.5 h-3.5 mr-1.5" />
+                          ดูรายละเอียด
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            
+            <div className="bg-zinc-50 px-4 py-3 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between rounded-b-lg gap-4">
+              <Typography variant="caption" color="text-zinc-500">
+                แสดงผล {filteredLogs.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} ถึง {Math.min(currentPage * itemsPerPage, filteredLogs.length)} จากทั้งหมด <strong className="text-zinc-900">{filteredLogs.length}</strong> รายการ
+              </Typography>
+              <div className="flex items-center gap-4">
+                <Typography variant="caption" color="text-zinc-500">หน้า {currentPage} จาก {totalPages || 1}</Typography>
+                <div className="flex gap-1">
+                  <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} className="p-1.5 rounded-md border border-zinc-300 bg-white text-zinc-600 hover:bg-zinc-100 disabled:opacity-50 transition-colors"><ChevronLeft className="w-4 h-4" /></button>
+                  <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages || totalPages === 0} className="p-1.5 rounded-md border border-zinc-300 bg-white text-zinc-600 hover:bg-zinc-100 disabled:opacity-50 transition-colors"><ChevronRight className="w-4 h-4" /></button>
                 </div>
               </div>
+            </div>
 
+            </div>
+
+            {/* Right Sidebar: Live Alerts */}
+            <div className="w-full xl:w-80 flex-shrink-0">
+              <LiveAlertsSidebar logs={logs} isLive={isLive} onLogClick={setSelectedLog} />
             </div>
           </div>
         </div>
+      </div>
+
+      {selectedLog && (
+        <PayloadInspectionModal log={selectedLog} onClose={() => setSelectedLog(null)} />
       )}
+
+      <AuditLogExportModal isOpen={isExportModalOpen} onClose={() => setIsExportModalOpen(false)} filteredLogs={filteredLogs} />
     </div>
   );
 }

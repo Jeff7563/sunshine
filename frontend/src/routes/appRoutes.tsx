@@ -70,7 +70,7 @@ import {
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
-import NumberSetup from '@/features/parameters/setup-document/setup-number/pages/numberSetup';
+import PrefixDocOsPage from '@/features/parameters/setup-document/pages/PrefixDocOsPage';
 import VendorCompanySetup from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from '@/features/parameters/setup-sell/setup-nationality';
@@ -233,7 +233,6 @@ import DocumentStatusPage from '@/features/parameters/setup-all-status/document-
 import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
 import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
-import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
 import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
 import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
@@ -261,11 +260,6 @@ const AppRoutes = () => {
         path="/system-status/modules"
         element={<ModuleHealthPage />}
       />
-
-      {/* Protected Routes - require login */}
-      <Route element={<MainLayout />}>
-        <Route path="parameters/setup-sell/customer-profile" element={<CustomerProfilePage />} />
-      </Route>
 
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
@@ -334,6 +328,7 @@ const AppRoutes = () => {
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
 
+          <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
           <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
@@ -364,9 +359,10 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
-          <Route path="setup-document" element={<Navigate to="/parameters/setup-document/setup-document" replace />} />
-          <Route path="setup-document/setup-document" element={<AddDocumentPage />} />
-          <Route path="setup-document/setup-number" element={<NumberSetup />} />
+          <Route path="setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
+          <Route path="setup-document/setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
+          <Route path="setup-document/setup-number" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
+          <Route path="setup-document/prefix-doc-os" element={<PrefixDocOsPage />} />
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />

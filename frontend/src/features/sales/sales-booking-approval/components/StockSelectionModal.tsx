@@ -3,8 +3,6 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbCheck, TbTruckDelivery } from 'react-icons/tb';
 import { FaXmark } from 'react-icons/fa6';
-const mockStockVehicles: any[] = [];
-
 interface StockSelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -43,18 +41,7 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
     };
   }, [isOpen]);
 
-  const matchingStocks = useMemo(() => {
-    return mockStockVehicles.filter(
-      (v) =>
-        v.brand === brand &&
-        v.model === model &&
-        v.style === style &&
-        v.color === color &&
-        v.size === size &&
-        v.status === 'พร้อมขาย' &&
-        (tagFilter === 'all' || v.tag === tagFilter)
-    );
-  }, [brand, model, style, color, size, tagFilter]);
+  const matchingStocks = useMemo(() => [], [brand, model, style, color, size, tagFilter]);
 
   const handleConfirm = () => {
     if (selectedIdx !== null && matchingStocks[selectedIdx]) {

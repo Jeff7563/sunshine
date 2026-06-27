@@ -13,7 +13,7 @@ import { LookupModal } from '@/components/forms';
 
 import { useFinanceSalesForm } from '../hooks/useFinanceSalesForm';
 
-export default function FinanceSalesForm({}: { setViewMode?: (mode: string) => void }) {
+export default function FinanceSalesForm(props: { setViewMode?: (mode: string) => void }) {
   const formStateFull = useFinanceSalesForm();
   const { 
     isTransactionActive, editingId, formData, handleNew, handleSave, 

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { MOCK_CONTRACTS, defaultForm, MonthlyIncomeForm } from '../components/IncomeContract/IncomeContractConstants';
+import { contracts, defaultForm, MonthlyIncomeForm } from '../components/IncomeContract/IncomeContractConstants';
 import { Alert } from '@/utils/sweetalert';
 
 export const useIncomeContract = () => {
@@ -14,15 +14,15 @@ export const useIncomeContract = () => {
     const [printModalOpen, setPrintModalOpen] = useState(false);
 
     const filteredInquiryData = useMemo(() => {
-        if (!inquirySearchTerm) return MOCK_CONTRACTS;
-        return MOCK_CONTRACTS.filter((c) => {
+        if (!inquirySearchTerm) return contracts;
+        return contracts.filter((c) => {
             const term = inquirySearchTerm.toLowerCase();
             const val = c[inquirySearchField as keyof typeof c];
             return String(val || '').toLowerCase().includes(term);
         });
     }, [inquirySearchTerm, inquirySearchField]);
 
-    const handleSelectContract = (c: typeof MOCK_CONTRACTS[0]) => {
+    const handleSelectContract = (c: typeof contracts[0]) => {
         setForm((prev) => ({
             ...prev,
             contractNo: c.contractNo,

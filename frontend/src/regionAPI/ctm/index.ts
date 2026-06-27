@@ -18,4 +18,5 @@ export * from './ctm_marital_status';
 export * from './ctm_nationality';
 export * from './ctm_party_type';
 export * from './ctm_residential_type';
+export * from './ctm_education';
 export * from './ctm_customers';

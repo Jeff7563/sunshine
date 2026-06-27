@@ -6,7 +6,7 @@ import type {
   SalesCategoryFilter,
   SalesCategoryData,
 } from '../types';
-const mockTransactions: any[] = [];
+const transactions: any[] = [];
 
 // ─── Category Helpers ─────────────────────────────────────────────────────────────
 const categoryDefinitions: SalesCategoryData[] = [
@@ -100,14 +100,14 @@ export const useSalesTransactions = (
       ...cat,
       count:
         cat.key === 'all'
-          ? mockTransactions.length
-          : mockTransactions.filter((t) => t.sales_type === getSalesTypeFromFilter(cat.key)).length,
+          ? transactions.length
+          : transactions.filter((t) => t.sales_type === getSalesTypeFromFilter(cat.key)).length,
     }));
   }, []);
 
   // Filter transactions based on category, search, and date
   const filteredTransactions = useMemo(() => {
-    return mockTransactions.filter((t) => {
+    return transactions.filter((t) => {
       // Category filter
       const matchesCategory =
         categoryFilter === 'all' || t.sales_type === getSalesTypeFromFilter(categoryFilter);
@@ -140,7 +140,7 @@ export const useSalesTransactions = (
 
   // Show warning if no results
   useEffect(() => {
-    if (mockTransactions.length > 0 && filteredTransactions.length === 0) {
+    if (transactions.length > 0 && filteredTransactions.length === 0) {
       Alert.warning(
         'ไม่พบข้อมูล',
         'ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา กรุณาลองเปลี่ยนเงื่อนไข'

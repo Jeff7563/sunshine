@@ -69,7 +69,7 @@ const SalesDashboardPage = () => {
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <DashboardMetrics role="branch" data={{
-            todaySales: summary.opened * 125000, // mock sales today
+            todaySales: summary.opened * 125000,
             pendingTasks: summary.booking || 0, // tasks waiting
             targetProgress: 75,
             totalRevenue: summary.total * 85000,

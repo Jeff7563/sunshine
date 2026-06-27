@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TbFolder } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
 import { DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
@@ -80,6 +80,29 @@ const ReceiveTabContent = ({
 
   // ── Invoice No ซ้ำ ──
   const [invoiceDuplicate, setInvoiceDuplicate] = useState<string | null>(null);
+  // Sync invoice with delivery if not separated
+  useEffect(() => {
+    if (!formData.is_separate_invoice) {
+      if (
+        formData.delivery_no !== formData.invoice_no ||
+        formData.delivery_date !== formData.invoice_date
+      ) {
+        setFormData((p) => ({
+          ...p,
+          invoice_no: p.delivery_no,
+          invoice_date: p.delivery_date,
+        }));
+      }
+    }
+  }, [
+    formData.is_separate_invoice,
+    formData.delivery_no,
+    formData.delivery_date,
+    formData.invoice_no,
+    formData.invoice_date,
+    setFormData,
+  ]);
+
   const handleInvoiceBlur = () => {
     const inv = (formData.invoice_no || '').trim();
     if (!inv) { setInvoiceDuplicate(null); return; }
@@ -122,7 +145,7 @@ const ReceiveTabContent = ({
           {/* Header Area */}
           <div className={`pt-2 ${isReadOnly ? 'pointer-events-none' : ''}`}>
 
-            <FormSection title="ข้อมูลทั่วไป" cols={3}>
+            <FormSection title="ข้อมูลทั่วไป" cols={4}>
                   <FormField label="สาขาที่รับ" required error={errors.branch_id}>
                     <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                       <input
@@ -158,7 +181,8 @@ const ReceiveTabContent = ({
                     <input
                       type="text"
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-                      value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'}
+                      value={formData.receive_id || ''}
+                      placeholder="ระบบจะสร้างอัตโนมัติเมื่อบันทึก"
                       readOnly
                     />
                   </FormField>
@@ -185,19 +209,6 @@ const ReceiveTabContent = ({
                     </div>
                   </FormField>
 
-                  <FormField label="ประเภทสินค้า" required error={errors.source_from}>
-                      <InlineCreateSelect
-                        options={sourceOptions}
-                        value={formData.source_from || ''}
-                        onChange={(val) => {
-                          setFormData({ ...formData, source_from: String(val) });
-                          onClearError('source_from');
-                        }}
-                        placeholder="-- โปรดเลือกประเภท --"
-                        noCreate={true}
-                      />
-                  </FormField>
-
                   <FormField label="ประเภทรถ">
                     <SegmentedControl<string>
                       options={[
@@ -213,15 +224,29 @@ const ReceiveTabContent = ({
                         setFormData((p) => ({ 
                           ...p, 
                           condition: val,
-                          source_from: val === 'รถใหม่' ? 'พร้อมขาย' : p.source_from,
+                          source_from: val === 'รถใหม่' ? '900' : p.source_from,
                           warehouse_id: newWarehouse
                         }));
                       }}
                     />
                   </FormField>
+
+                  <FormField label="ประเภทสินค้า" required error={errors.source_from}>
+                      <InlineCreateSelect
+                        options={sourceOptions}
+                        value={formData.condition === 'รถใหม่' ? '900' : (formData.source_from || '')}
+                        onChange={(val) => {
+                          setFormData({ ...formData, source_from: String(val) });
+                          onClearError('source_from');
+                        }}
+                        placeholder="-- โปรดเลือกประเภท --"
+                        noCreate={true}
+                        disabled={formData.condition === 'รถใหม่'}
+                      />
+                  </FormField>
             </FormSection>
 
-            <FormSection title="เจ้าหนี้และเอกสารอ้างอิง" cols={3} className="mt-4">
+            <FormSection title="เจ้าหนี้และเอกสารอ้างอิง" cols={4} className="mt-4">
                   <FormField 
                     label="รหัสเจ้าหนี้" 
                     error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}
@@ -280,27 +305,46 @@ const ReceiveTabContent = ({
                   <FormField label="หมายเหตุ" colSpan={2}>
                     <textarea
                       value={formData.remark || ''}
-                      onChange={(e) => setFormData((p) => ({ ...p, remark: e.target.value }))}
+                      onChange={(e) => {
+                        setFormData((p) => ({ ...p, remark: e.target.value }));
+                        e.target.style.height = 'auto';
+                        e.target.style.height = e.target.scrollHeight + 'px';
+                      }}
                       placeholder="ระบุหมายเหตุ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white resize-none h-[42px]"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white resize-none overflow-hidden"
+                      style={{ minHeight: '42px' }}
+                      rows={1}
                     />
                   </FormField>
             </FormSection>
 
-            <FormSection title="ข้อมูลใบกำกับภาษี" cols={3} className="mt-4">
+            <FormSection title="ข้อมูลใบกำกับภาษี" cols={4} className="mt-4">
+                  <FormField label="" colSpan={4}>
+                    <label className="flex items-center gap-2 cursor-pointer w-fit p-2 hover:bg-slate-50 rounded-lg transition-colors border border-transparent hover:border-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={!!formData.is_separate_invoice}
+                        onChange={(e) => setFormData(p => ({ ...p, is_separate_invoice: e.target.checked }))}
+                        className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
+                        disabled={isReadOnly}
+                      />
+                      <span className="text-sm font-medium text-slate-700 select-none">แยกใบกำกับภาษี (เลขที่ใบกำกับภาษีไม่ตรงกับใบส่งสินค้า)</span>
+                    </label>
+                  </FormField>
+
                   <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ซ้ำ` : undefined}>
                     <input
                       type="text"
                       value={formData.invoice_no}
                       onChange={(e) => { 
-                        const val = e.target.value.replace(/[\/-]/g, '');
+                        const val = e.target.value.replace(/-/g, '').replace(/\//g, '');
                         setFormData((p) => ({ ...p, invoice_no: val })); 
                         setInvoiceDuplicate(null); 
                       }}
                       onBlur={handleInvoiceBlur}
                       placeholder="ระบุเลขที่ใบกำกับภาษี..."
-                      disabled={isReadOnly}
-                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white uppercase shadow-inner shadow-primary-50/50"
+                      disabled={isReadOnly || !formData.is_separate_invoice}
+                      className={`w-full px-3 py-2 rounded-lg border focus:ring-0 outline-none transition-all text-sm font-normal uppercase ${isReadOnly || !formData.is_separate_invoice ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white border-primary-200 focus:border-primary-500 shadow-inner shadow-primary-50/50'}`}
                     />
                   </FormField>
 
@@ -308,7 +352,7 @@ const ReceiveTabContent = ({
                     <DatePicker
                       value={formData.invoice_date || ''}
                       onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
-                      disabled={isReadOnly}
+                      disabled={isReadOnly || !formData.is_separate_invoice}
                       yearMode="ce"
                       displayFormat="DD/MM/YYYY"
                     />

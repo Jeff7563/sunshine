@@ -5,7 +5,9 @@
 import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem, CustomerDetailInfo } from './types';
 import { Alert } from '@/utils/sweetalert';
-import { useCurrentBranch } from '@/regionAPI/auth/hook';
+import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/hook';
+import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -60,10 +62,15 @@ const emptyForm = (): SalesBookingFormData => ({
   proratePolicyNo: '',
   invoice_no: '',
   invoice_date: '',
+  tax_invoice_no: '',
+  tax_invoice_date: '',
   refund_number: '',
   deposit_refund_date: '',
+  deposit_refund_no: '',
   debt_reduction_number: '',
   debt_reduction_date: '',
+  cn_booking_no: '',
+  cn_booking_date: '',
   total_price: 0,
   total_price_vat: 0,
   standard_price: 0,
@@ -80,7 +87,7 @@ const emptyForm = (): SalesBookingFormData => ({
 });
 
 const generateBookingCode = (existingCodes: string[], branchCode: string): string => {
-  const now = new Date();
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
   const buddhistYear = now.getFullYear() + 543;
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
@@ -95,6 +102,9 @@ const generateBookingCode = (existingCodes: string[], branchCode: string): strin
   while (used.has(candidate)) { nextSeq += 1; candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`; }
   return candidate;
 };
+
+const generateCreditApprovalNo = (existingCodes: string[], branchCode: string, docCode: string): string =>
+  generateDocNo(existingCodes, branchCode, docCode);
 
 const calcTotals = (form: SalesBookingFormData) => {
   const vehicle_net = form.vehicle_price - form.vehicle_discount;
@@ -155,6 +165,8 @@ export const useSalesBookingForm = (
   setActiveTab: (tab: 'booker_details' | 'accessories' | 'vehicle_details') => void,
 ) => {
   const { branch_id, branch_code, branch_name } = useCurrentBranch();
+  const currentUser = useCurrentUser();
+  const currentUserCode = currentUser?.acc_user ?? '';
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>(emptyForm());
@@ -194,11 +206,51 @@ export const useSalesBookingForm = (
   };
 
   const handleNew = () => {
-    const startNew = () => {
+    const startNew = async () => {
       console.log('[handleNew] branch_id:', branch_id, 'branch_code:', branch_code, 'branch_name:', branch_name);
       const nextCode = generateBookingCode(items.map((item) => item.booking_code), branch_code ?? '');
+
+      let nextCreditNo = '';
+      try {
+        const prefix = await docSetDocumentPrefixAPI.getByPurpose('credit_approval');
+        nextCreditNo = generateCreditApprovalNo(items.map((item) => item.credit_approval_no ?? ''), branch_code ?? '', prefix.doc_code);
+      } catch {
+        Alert.error('ไม่พบ prefix สำหรับใบอนุมัติสินเชื่อ', 'กรุณาไปตั้งค่าที่ Prefix Doc OS ก่อน');
+        return;
+      }
+
+      let nextTaxInvoiceNo = '';
+      try {
+        const p = await docSetDocumentPrefixAPI.getByPurpose('tax_invoice');
+        nextTaxInvoiceNo = generateDocNo(items.map((i) => i.tax_invoice_no ?? ''), branch_code ?? '', p.doc_code);
+      } catch { /* ไม่ block */ }
+
+      let nextDepositRefundNo = '';
+      try {
+        const p = await docSetDocumentPrefixAPI.getByPurpose('deposit_refund');
+        nextDepositRefundNo = generateDocNo(items.map((i) => i.deposit_refund_no ?? ''), branch_code ?? '', p.doc_code);
+      } catch { /* ไม่ block */ }
+
+      let nextCnBookingNo = '';
+      try {
+        const p = await docSetDocumentPrefixAPI.getByPurpose('debt_reduction');
+        nextCnBookingNo = generateDocNo(items.map((i) => i.cn_booking_no ?? ''), branch_code ?? '', p.doc_code);
+      } catch { /* ไม่ block */ }
+
       resetForm();
-      setFormData((prev) => ({ ...prev, booking_code: nextCode, branch_id: branch_id ?? 0, branch_code: branch_code ?? '', branch_name: branch_name ?? '' }));
+      setFormData((prev) => ({
+        ...prev,
+        booking_code: nextCode,
+        credit_approval_no: nextCreditNo,
+        tax_invoice_no: nextTaxInvoiceNo,
+        deposit_refund_no: nextDepositRefundNo,
+        cn_booking_no: nextCnBookingNo,
+        branch_id: branch_id ?? 0,
+        branch_code: branch_code ?? '',
+        branch_name: branch_name ?? '',
+        booker_code: currentUserCode,
+        salesperson_code: currentUserCode,
+      }));
       setActiveTab('booker_details');
       setIsTransactionActive(true);
     };

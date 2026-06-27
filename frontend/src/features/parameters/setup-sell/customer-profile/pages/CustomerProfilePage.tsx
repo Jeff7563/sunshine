@@ -1,21 +1,22 @@
 import { TbUsers } from "react-icons/tb";
-import CustomerAddressTab from "../components/CustomerAddressTab";
+import CustomerAddressTab from "../components/address/CustomerAddressTab";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import CustomerProfileSidebar from "../components/CustomerProfileSidebar";
-import CustomerProfileStepper from "../components/CustomerProfileStepper";
+import CustomerProfileSidebar from "../components/layout/CustomerProfileSidebar";
+import CustomerProfileStepper from "../components/layout/CustomerProfileStepper";
 
 import { BodyText } from "@/components";
 
 import {
   PersonSearchBar,
   CompanySearchBar,
-} from "../components/CustomerSearchBar";
-import PersonCustomerForm from "../components/PersonCustomerForm";
-import CompanyCustomerForm from "../components/CompanyCustomerForm";
-import CreditHistoryTable from "../components/CreditHistoryTable";
+} from "../components/search/CustomerSearchBar";
+import PersonCustomerForm from "../components/forms/PersonCustomerForm";
+import CompanyCustomerForm from "../components/forms/CompanyCustomerForm";
+import CreditHistoryTable from "../components/tables/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
-import CustomerSalesInfoTab from "../components/CustomerSalesInfoTab";
-import CustomerPreviewTab from "../components/CustomerPreviewTab";
+import CustomerSalesInfoTab from "../components/sales/CustomerSalesInfoTab";
+import NotifySave from "@/components/notifysave/NotifySave";
+import CustomerProfileConfirmModal from "../components/modals/CustomerProfileConfirmModal";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
 import { useCtmPartyType } from "@/regionAPI/ctm";
@@ -29,6 +30,15 @@ const buildAddressValidationContext = (
   currentAddress: addressForm.current,
   selectedOrderKey: addressForm.selectedOrderKey,
 });
+
+const buildAddressPreviewMap = (addressForm: ReturnType<typeof useCustomerAddressForm>) => {
+  const addressMap: Record<string, any> = {};
+  addressForm.addressOrder.forEach((order) => {
+    const addr = addressForm.addresses.find((a) => a.id === order.addressId);
+    if (addr) addressMap[order.label] = addr;
+  });
+  return addressMap;
+};
 
 type CustomerProfilePageProps = {
   isModal?: boolean;
@@ -89,6 +99,9 @@ export default function CustomerProfilePage({
     setCompanySearchField,
     handlePersonSave,
     handleCompanySave,
+    validateAllTabs,
+    personProfileId,
+    companyProfileId,
   } = useCustomerProfilePage();
 
   const isPersonBusy = personLoading || personSaving;
@@ -117,45 +130,59 @@ export default function CustomerProfilePage({
   };
 
   const renderContent = () => {
+    const previewAddresses = buildAddressPreviewMap(addressForm);
+
     if (activeTab === "address") {
       return (
-        <CustomerAddressTab
-          addressForm={addressForm}
-          onNext={() =>
-            handleTabChange(
-              showSalesLevel ? "salesInfo" : "preview",
-              buildAddressValidationContext(addressForm)
-            )
-          }
-        />
+        <div className="space-y-4">
+          <CustomerAddressTab
+            addressForm={addressForm}
+            onNext={
+              showSalesLevel
+                ? () =>
+                    handleTabChange(
+                      "salesInfo",
+                      buildAddressValidationContext(addressForm)
+                    )
+                : undefined
+            }
+          />
+
+          {!showSalesLevel ? (
+            <NotifySave
+              editingId={entityTab === "IND" ? personProfileId : companyProfileId}
+              onCancel={() => handleTabChange("history")}
+              onSubmit={entityTab === "IND" ? handlePersonSave : handleCompanySave}
+              formData={entityTab === "IND" ? personForm : companyForm}
+              ConfirmModalComponent={CustomerProfileConfirmModal}
+              onBeforeSubmit={() => {
+                const ok = validateAllTabs(buildAddressValidationContext(addressForm));
+                if (!ok) return false;
+                return {
+                  __type: "customerProfilePreview",
+                  entityTab,
+                  form: entityTab === "IND" ? personForm : companyForm,
+                  addresses: previewAddresses,
+                  showSalesLevel: false,
+                };
+              }}
+              disabled={Boolean(entityTab === "IND" ? personSaving : companySaving)}
+            />
+          ) : null}
+        </div>
       );
     }
     if (activeTab === "salesInfo") {
       return (
         <CustomerSalesInfoTab
-          onSave={() => handleTabChange("preview")}
+          editingId={entityTab === "IND" ? personProfileId : companyProfileId}
+          entityTab={entityTab}
+          onCancel={() => handleTabChange("address")}
+          onSubmit={entityTab === "IND" ? handlePersonSave : handleCompanySave}
+          formData={entityTab === "IND" ? personForm : companyForm}
+          previewAddresses={previewAddresses}
           saving={entityTab === "IND" ? personSaving : companySaving}
           showSalesLevel={showSalesLevel}
-        />
-      );
-    }
-    if (activeTab === "preview") {
-      const addressMap: Record<string, any> = {};
-      addressForm.addressOrder.forEach(order => {
-        const addr = addressForm.addresses.find(a => a.id === order.addressId);
-        if (addr) {
-          addressMap[order.label] = addr;
-        }
-      });
-
-      return (
-        <CustomerPreviewTab
-          entityTab={entityTab}
-          personForm={personForm}
-          companyForm={companyForm}
-          addresses={addressMap}
-          saving={entityTab === "IND" ? personSaving : companySaving}
-          onSave={entityTab === "IND" ? handlePersonSave : handleCompanySave}
         />
       );
     }

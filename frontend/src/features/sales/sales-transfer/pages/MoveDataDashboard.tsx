@@ -51,19 +51,7 @@ export default function MoveDataDashboard() {
             )
           }
         ]}
-        data={[
-          { 
-            id: 1, 
-            saleType: 'ขายผ่อน', 
-            branch: 'สาขาหลัก',
-            contractNo: 'CON-002', 
-            customerCode: 'CUS-1001',
-            customerName: 'สมชาย ใจดี',
-            chassisNo: 'MRH-123456789',
-            moveDate: '01/06/2026', 
-            movedBy: 'Admin' 
-          }
-        ]}
+        data={[]}
       />
     </SalesSubDashboardTemplate>
   );

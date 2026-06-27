@@ -299,38 +299,39 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
 
   return (
     <div className="flex flex-col h-full gap-0">
-      {/* Single toolbar row */}
-      <div className="flex items-center gap-2 mb-3">
-        <Shield className="w-4 h-4 text-primary-500 shrink-0" />
-        <select
-          value={selectedTemplate?.template_id ?? ''}
-          onChange={(e) => {
-            const t = templates.find((t) => t.template_id === Number(e.target.value));
-            setSelectedTemplate(t ?? null);
-          }}
-          className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary-400 outline-none"
-        >
-          <option value="">-- เลือก Template --</option>
-          {templates.map((t) => (
-            <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
-          ))}
-        </select>
-        {selectedTemplate && (
-          <>
-            <button onClick={() => handleOpenModal(selectedTemplate)} className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 transition-colors" title="แก้ไข">
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-            <button onClick={() => handleDelete(selectedTemplate.template_id)} className="p-1.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50 transition-colors" title="ลบ">
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </>
-        )}
-        <button onClick={() => handleOpenModal()} className="flex items-center gap-1 px-2.5 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-semibold hover:bg-primary-600 transition-colors">
-          <Plus className="w-3 h-3" /> New
-        </button>
-        <div className="flex-1" />
+      {/* Toolbar — wraps on mobile */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <Shield className="w-4 h-4 text-primary-500 shrink-0" />
+          <select
+            value={selectedTemplate?.template_id ?? ''}
+            onChange={(e) => {
+              const t = templates.find((t) => t.template_id === Number(e.target.value));
+              setSelectedTemplate(t ?? null);
+            }}
+            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-primary-400 outline-none flex-1 min-w-0"
+          >
+            <option value="">-- เลือก Template --</option>
+            {templates.map((t) => (
+              <option key={t.template_id} value={t.template_id}>{t.template_name}</option>
+            ))}
+          </select>
+          {selectedTemplate && (
+            <>
+              <button onClick={() => handleOpenModal(selectedTemplate)} className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 transition-colors shrink-0" title="แก้ไข">
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={() => handleDelete(selectedTemplate.template_id)} className="p-1.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50 transition-colors shrink-0" title="ลบ">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+          <button onClick={() => handleOpenModal()} className="flex items-center gap-1 px-2.5 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-semibold hover:bg-primary-600 transition-colors shrink-0">
+            <Plus className="w-3 h-3" /> New
+          </button>
+        </div>
         {selectedTemplate && !matrixLoading && (
-          <>
+          <div className="flex items-center gap-2 flex-wrap">
             <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 cursor-pointer">
               <input type="checkbox" checked={onlyGranted} onChange={(e) => setOnlyGranted(e.target.checked)} className="w-3 h-3 accent-primary-500" />
               มีสิทธิ์เท่านั้น
@@ -338,7 +339,7 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
             <div className="relative">
               <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search..."
-                className="pl-7 pr-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs w-40 focus:outline-none focus:border-slate-400" />
+                className="pl-7 pr-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs w-36 focus:outline-none focus:border-slate-400" />
             </div>
             {changedCount > 0 && (
               <button onClick={handleSave} disabled={saving}
@@ -347,7 +348,7 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
                 {saving ? 'บันทึก...' : `บันทึก (${changedCount})`}
               </button>
             )}
-          </>
+          </div>
         )}
       </div>
 
@@ -360,9 +361,9 @@ export function TemplatesTab({ companies, departments, actions, modules, resourc
       ) : (
         <div className="flex-1 flex flex-col gap-2 min-h-0">
 
-          {/* Matrix table */}
+          {/* Matrix table — horizontal scroll on mobile */}
           <div className="overflow-auto border border-zinc-200 rounded-xl bg-white flex-1">
-            <table className="w-full text-left border-collapse min-w-[700px]">
+            <table className="w-full text-left border-collapse" style={{ minWidth: `${240 + safeActions.length * 80}px` }}>
               <thead>
                 <tr className="border-b border-slate-200 text-[10px] text-slate-500 font-medium uppercase tracking-[0.14em] bg-slate-50 sticky top-0 z-10">
                   <th className="py-2 px-3 min-w-[240px]">Resource & Hierarchy</th>
