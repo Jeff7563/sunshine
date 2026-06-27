@@ -46,7 +46,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
     return (
         <div id="items-table-section" className="space-y-6">
             {showAddItem && (
-                <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm">
+                <div className="border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 bg-white shadow-sm">
                     <SectionTitle as="h4" className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
                         <TbPlus className="text-primary-500" size={24} /> เพิ่มรายการสินค้าที่คืนใหม่
                     </SectionTitle>
@@ -86,7 +86,7 @@ const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
             )}
 
             {items.length > 0 && (
-                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-8 py-5">
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5">
                     <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8 text-left">
                         <div className="flex flex-col">
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>

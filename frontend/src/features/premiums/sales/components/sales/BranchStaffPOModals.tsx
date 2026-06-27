@@ -24,10 +24,10 @@ export const BranchModal: React.FC<BranchModalProps> = ({
 }) => {
     if (!isOpen) return null;
     return (
-        <div className="fixed inset-0 z-[125] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[125] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                <div className="p-8 bg-[#1a1a1a] flex justify-between items-center text-white">
+                <div className="p-4 sm:p-6 lg:p-8 bg-[#1a1a1a] flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center items-center text-white">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-primary-500 border border-primary-500/20">
                             <TbFolder size={24} />
@@ -40,7 +40,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                         <TbX size={24} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
                         <input 
@@ -88,10 +88,10 @@ export const StaffModal: React.FC<StaffModalProps> = ({
 }) => {
     if (!isOpen) return null;
     return (
-        <div className="fixed inset-0 z-[125] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[125] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                <div className="p-8 bg-[#1a1a1a] flex justify-between items-center text-white">
+                <div className="p-4 sm:p-6 lg:p-8 bg-[#1a1a1a] flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center items-center text-white">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-primary-500 border border-primary-500/20">
                             <TbUser size={24} />
@@ -104,7 +104,7 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                         <TbX size={24} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
                         <input 
@@ -152,10 +152,10 @@ export const POModal: React.FC<POModalProps> = ({
 }) => {
     if (!isOpen) return null;
     return (
-        <div className="fixed inset-0 z-[125] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[125] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-2xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                <div className="p-8 bg-[#1a1a1a] flex justify-between items-center text-white">
+                <div className="p-4 sm:p-6 lg:p-8 bg-[#1a1a1a] flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center items-center text-white">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-primary-500 border border-primary-500/20">
                             <TbFileText size={24} />
@@ -168,7 +168,7 @@ export const POModal: React.FC<POModalProps> = ({
                         <TbX size={24} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
                         <input 

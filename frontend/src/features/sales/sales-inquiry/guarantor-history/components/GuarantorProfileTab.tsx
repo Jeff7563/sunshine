@@ -37,7 +37,7 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
           { header: 'อาชีพ', key: 'occupation' },
           { header: 'ที่ทำงาน', key: 'workplace' },
           { header: 'หัวหน้างาน', key: 'supervisor' },
-          { header: 'เกรดลูกค้า', key: 'grade', render: (item) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-primary-600'}`}>{item.grade}</span> },
+          { header: 'เกรดลูกค้า', key: 'grade', render: (item: any) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-primary-600'}`}>{item.grade}</span> },
           { header: 'กลุ่มลูกค้า', key: 'group' },
         ]}
         data={[]}

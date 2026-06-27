@@ -174,7 +174,7 @@ const StockCountVarianceItems: React.FC<StockCountVarianceItemsProps> = ({
                 ]}
                 footer={
                     items.length > 0 ? (
-                        <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-5 flex justify-end">
+                        <div className="bg-slate-50/50 border-t border-slate-100 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5 flex justify-end">
                             <div className="flex items-center gap-3">
                                 <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
                                     มูลค่าผลต่างรวม

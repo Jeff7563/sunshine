@@ -33,9 +33,9 @@ const ServiceReturnList: React.FC<ServiceReturnListProps> = ({
     });
 
     return (
-        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-            <div className="max-w-[1600px] mx-auto space-y-8">
-                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
+                <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PageHeader
                         icon={TbArrowBackUp}
                         title="บันทึกใบรับคืนสินค้าจากศูนย์บริการ"

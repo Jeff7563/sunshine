@@ -202,9 +202,14 @@ import {
   AdjustmentReportPage,
   NonMovingReportPage,
   GiveawayTradeReportPage,
-  PromotionPerformanceReportPage
+  PromotionPerformanceReportPage,
+  MovementSummaryReportPage
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
+import ProductMovementInquiryPage from '@/features/premiums/inquiry/pages/ProductMovementInquiryPage';
+import StockInTransitInquiryPage from '@/features/premiums/inquiry/pages/StockInTransitInquiryPage';
+import StockBalanceInquiryPage from '@/features/premiums/inquiry/pages/StockBalanceInquiryPage';
+import WithdrawalNoInvoiceInquiryPage from '@/features/premiums/inquiry/pages/WithdrawalNoInvoiceInquiryPage';
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
@@ -618,6 +623,10 @@ const AppRoutes = () => {
           <Route path="stock-check-export" element={<PremiumsStockCheckExportPage />} />
           <Route path="stock-count-variance" element={<PremiumsStockCountVariancePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
+          <Route path="inquiry/product-movement" element={<ProductMovementInquiryPage />} />
+          <Route path="inquiry/stock-in-transit" element={<StockInTransitInquiryPage />} />
+          <Route path="inquiry/stock-balance" element={<StockBalanceInquiryPage />} />
+          <Route path="inquiry/withdrawal-no-invoice" element={<WithdrawalNoInvoiceInquiryPage />} />
           <Route path="quotation" element={<PremiumsQuotationPage />} />
           <Route path="setup/brands" element={<BrandSetupPage />} />
           <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
@@ -634,6 +643,7 @@ const AppRoutes = () => {
             <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
             <Route path="adjustment" element={<AdjustmentReportPage />} />
             <Route path="non-moving" element={<NonMovingReportPage />} />
+            <Route path="movement-summary" element={<MovementSummaryReportPage />} />
             <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
           </Route>
         </Route>

@@ -68,7 +68,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
     return (
         <div className="space-y-6 animate-in slide-in-from-right-8 duration-700 pb-10">
             {/* Header Section - Modern Fit */}
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm relative overflow-hidden">
+            <section className="rounded-2xl sm:rounded-3xl border border-gray-100 bg-white p-4 sm:p-6 lg:p-8 shadow-sm relative overflow-hidden">
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 relative z-10">
                     <div className="flex items-center gap-6">
                         <button

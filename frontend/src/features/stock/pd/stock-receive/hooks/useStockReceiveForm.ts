@@ -151,7 +151,7 @@ export const useStockReceiveForm = () => {
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.og_branch_id;
       const branchInfo = branches.find(b => b.og_branch_id === defaultBranchId);
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
-      const newId = generateDocumentNumber('SR', branchCode);
+      const newId = generateDocumentNumber('SR');
       
       let defaultWarehouseId = 0;
       if (formData.condition === 'รถใหม่') {

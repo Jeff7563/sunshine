@@ -17,7 +17,7 @@ export const ReceiveReviewModal: React.FC<ReviewModalProps> = ({ show, onClose, 
     const totalPrice = items.reduce((sum, it) => sum + Number(it.totalPrice || 0), 0);
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
                 <div className="px-10 py-8 border-b border-slate-100 flex items-center justify-between bg-slate-50">

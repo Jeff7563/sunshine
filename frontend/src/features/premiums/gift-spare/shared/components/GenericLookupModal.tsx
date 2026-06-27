@@ -31,7 +31,7 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
     );
 
     return (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center p-8">
+        <div className="fixed inset-0 z-[160] flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
@@ -45,7 +45,7 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
                         <TbX size={20} />
                     </button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input 

@@ -175,8 +175,8 @@ const BranchReceivePage = () => {
 
     if (view === 'list') {
         return (
-            <div className="p-8 bg-slate-50/50 min-h-screen font-sans">
-                <div className="max-w-[1600px] mx-auto space-y-8">
+            <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans">
+                <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
                         <div className="md:col-span-1">
                             <FeatureCard
@@ -373,7 +373,7 @@ const BranchReceivePage = () => {
                                 </div>
 
                                 <div className="overflow-x-auto border border-gray-150 rounded-xl">
-                                    <table className="w-full text-left border-collapse min-w-[700px] text-xs">
+                                    <table className="w-full text-left border-collapse min-w-[560px] sm:min-w-[700px] text-xs">
                                         <thead>
                                             <tr className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
                                                 <th className="px-6 py-4">รหัสสินค้า</th>
@@ -444,7 +444,7 @@ const BranchReceivePage = () => {
 
                                 {/* Summary calculation (Matching receive form layout style) */}
                                 {items.length > 0 && (
-                                    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-8 py-5">
+                                    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5">
                                         <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8 text-left">
                                             <div className="flex flex-col">
                                                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>

@@ -289,7 +289,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                             }
 
                             return (
-                                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-8 py-5">
+                                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5">
                                     <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8">
                                         <div className="flex flex-col">
                                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>

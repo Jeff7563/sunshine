@@ -12,10 +12,12 @@ import {
   TbSettings,
   TbClock,
   TbTruckDelivery,
+  TbSearch,
 } from 'react-icons/tb';
 
 import SubNavbar, { SubNavbarItem } from '@/components/navigation/SubNavbar';
 import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
+import { giftSetupMenuChildren } from '@/features/parameters/layout/giftSetupMenu';
 
 
 
@@ -110,20 +112,33 @@ const premiumMenuItems: SubNavbarItem[] = [
     path: '/premiums/promotions',
   },
   {
+    id: 'inquiry',
+    label: 'สอบถาม',
+    icon: TbSearch,
+    path: '/premiums/inquiry/product-movement',
+    children: [
+      { path: '/premiums/inquiry/product-movement', label: 'การเคลื่อนไหวสินค้า' },
+      { path: '/premiums/inquiry/stock-in-transit', label: 'สินค้า Stock in transit' },
+      { path: '/premiums/inquiry/stock-balance', label: 'สอบถามสินค้าคงเหลือ' },
+      { path: '/premiums/inquiry/withdrawal-no-invoice', label: 'ใบเบิกที่ยังไม่ออกใบกำกับภาษี' },
+    ],
+  },
+  {
     id: 'reports',
     label: 'รายงาน',
     icon: TbClock,
     path: '/premiums/reports',
     children: [
-      { path: '/premiums/reports/receive', label: 'รายงานรับเข้า' },
+      { path: '/premiums/reports/receive', label: 'รายงานการรับสินค้า' },
       { path: '/premiums/reports/stock-balance', label: 'รายงานสินค้าคงเหลือ' },
-      { path: '/premiums/reports/movement', label: 'รายงานการเคลื่อนไหว' },
+      { path: '/premiums/reports/movement-summary', label: 'รายงานสรุปการเคลื่อนไหวสินค้า' },
+      { path: '/premiums/reports/movement', label: 'รายงานสต็อกการ์ด แบบค่าเฉลี่ย' },
+      { path: '/premiums/reports/non-moving', label: 'รายงานสินค้าที่ไม่เคลื่อนไหว' },
       { path: '/premiums/reports/transfer', label: 'รายงานการโอนย้าย' },
       { path: '/premiums/reports/giveaway-trade', label: 'รายงานการค้าของแถม' },
-      { path: '/premiums/reports/giveaway-sales', label: 'รายงานขายแถม' },
-      { path: '/premiums/reports/return-exchange', label: 'รายงานคืน/เปลี่ยน' },
-      { path: '/premiums/reports/adjustment', label: 'รายงานการปรับปรุง' },
-      { path: '/premiums/reports/non-moving', label: 'รายงานสินค้าที่ไม่เคลื่อนไหว' },
+      { path: '/premiums/reports/giveaway-sales', label: 'รายงานการขายสินค้ารายตัว' },
+      { path: '/premiums/reports/return-exchange', label: 'รายงานการคืนสินค้าขายหน้าร้าน' },
+      { path: '/premiums/reports/adjustment', label: 'รายงานการปรับปรุงยอดสินค้า' },
       { path: '/premiums/reports/promotion-performance', label: 'รายงานผลโปรโมชัน' },
     ],
   },
@@ -131,13 +146,8 @@ const premiumMenuItems: SubNavbarItem[] = [
     id: 'setup',
     label: 'ตั้งค่าระบบ',
     icon: TbSettings,
-    path: '/premiums/setup/brands',
-    children: [
-      { path: '/premiums/setup/brands', label: 'Setup ยี่ห้อสินค้า' },
-      { path: '/premiums/setup/product-groups', label: 'Setup กลุ่มสินค้า' },
-      { path: '/premiums/setup/product-master', label: 'แฟ้มสินค้าหลัก' },
-      { path: '/premiums/setup/product-branch', label: 'แฟ้มสินค้าเฉพาะสาขา' },
-    ],
+    path: '/parameters/setup-gift/freebie-type',
+    children: giftSetupMenuChildren,
   },
 ];
 
@@ -187,9 +197,9 @@ const PremiumsLayout = () => {
     <div className="space-y-4">
       <SubNavbar items={premiumMenuItems} title={displayLabel} />
 
-      <div className="min-w-0">
+      <div className="min-w-0 px-2 sm:px-0">
         {viewMode === 'management' ? (
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <ProductManagementPage onBack={() => navigate('/premiums')} />
           </div>
         ) : (

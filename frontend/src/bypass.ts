@@ -170,6 +170,10 @@ const MOCK_DEV_MODULES = [
     { name: 'ของแถมค้างส่ง', path: '/premiums/backlog' },
     { name: 'ค่าเสื่อมราคาสต๊อก', path: '/premiums/depreciation' },
     { name: 'ปรับปรุงราคาของแถม', path: '/premiums/price-update' },
+    { name: 'การเคลื่อนไหวสินค้า', path: '/premiums/inquiry/product-movement' },
+    { name: 'สินค้า Stock in transit', path: '/premiums/inquiry/stock-in-transit' },
+    { name: 'สอบถามสินค้าคงเหลือ', path: '/premiums/inquiry/stock-balance' },
+    { name: 'ใบเบิกที่ยังไม่ออกใบกำกับภาษี', path: '/premiums/inquiry/withdrawal-no-invoice' },
     { name: 'รายงานของแถม/อะไหล่', path: '/premiums/reports' },
   ]),
 ];

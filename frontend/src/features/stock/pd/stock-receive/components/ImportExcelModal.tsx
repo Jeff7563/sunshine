@@ -16,7 +16,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsedItems, setParsedItems] = useState<any[] | null>(null);
-  const [importTime, setImportTime] = useState<string | null>(null);
+
   const [isParsing, setIsParsing] = useState(false);
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,7 +59,6 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
     try {
       const items = await importFromExcel(file);
       setParsedItems(items);
-      setImportTime(new Date().toLocaleString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น.');
     } catch (e) {
       Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์');
       setSelectedFile(null);
@@ -96,14 +95,13 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
     setSelectedFile(null);
     setParsedItems(null);
     setSelectedGroupKey(null);
-    setImportTime(null);
     setIsDragging(false);
     onClose();
   };
 
   if (!isOpen) return null;
 
-  const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? groupedItems[selectedGroupKey] : (parsedItems || []));
+  const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? groupedItems[selectedGroupKey] || [] : (parsedItems || []));
 
   return (
     <ModalFrame onClose={handleClose} title="นำเข้าข้อมูลจาก Excel" maxWidth="full">
@@ -316,7 +314,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
             >
               {selectedGroupKey === 'ALL' 
                 ? `นำเข้ารถทั้งหมด (${parsedItems?.length || 0} คัน)` 
-                : `นำเข้าเฉพาะกลุ่ม (${groupedItems?.[selectedGroupKey]?.length || 0} คัน)`}
+                : `นำเข้าเฉพาะกลุ่ม (${(selectedGroupKey && groupedItems?.[selectedGroupKey]?.length) || 0} คัน)`}
             </Button>
             <Button variant="outline" onClick={handleClose} className="w-full h-11 text-sm border-slate-300 text-slate-600">
               ยกเลิก

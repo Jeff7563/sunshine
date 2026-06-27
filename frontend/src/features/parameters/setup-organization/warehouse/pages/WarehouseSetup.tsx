@@ -63,8 +63,8 @@ const WarehouseSetup = () => {
       is_active: form.is_active ?? true,
       branch_name:
         branchData.find(
-          (b: BranchItem) => b.branch_id === Number(form.branch_id),
-        )?.branch_name || "ไม่ทราบสาขา",
+          (b: BranchItem) => b.og_branch_id === Number(form.branch_id),
+        )?.og_branch_name || "ไม่ทราบสาขา",
       company_name: form.company_os_id
         ? MOCK_COMPANIES.find(
             (c: CompanyItem) => c.id === Number(form.company_os_id),
@@ -141,9 +141,9 @@ const WarehouseSetup = () => {
   const getBranchDisplay = (branchId: number | string | undefined) => {
     if (branchId === undefined) return "";
     const branch = branchData.find(
-      (b: BranchItem) => b.branch_id === Number(branchId),
+      (b: BranchItem) => b.og_branch_id === Number(branchId),
     );
-    return branch ? `${branch.branch_code} - ${branch.branch_name}` : "";
+    return branch ? `${branch.og_branch_code} - ${branch.og_branch_name}` : "";
   };
 
   const getCompanyDisplay = (companyId: number | string | undefined) => {

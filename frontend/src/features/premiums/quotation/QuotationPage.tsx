@@ -311,7 +311,7 @@ export default function QuotationPage() {
             {/* Item Modal */}
             {showItemModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 p-8 animate-in fade-in zoom-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-2 sm:mx-4 p-4 sm:p-6 lg:p-8 animate-in fade-in zoom-in duration-200">
                         <h2 className="text-lg font-bold text-slate-800 mb-6">
                             {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้า'}
                         </h2>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import LookupModal, { type LookupColumn } from './LookupModal';
 

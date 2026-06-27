@@ -17,7 +17,7 @@ const SalesTransactionDetailPage = () => {
   const navigate = useNavigate();
 
   // In real app, fetch transaction by ID from API
-  const transaction: SalesTransaction | null = null;
+  const transaction: SalesTransaction | null = null as any;
 
   // Handle invalid transaction
   if (!transaction || !transaction.id) {

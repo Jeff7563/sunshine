@@ -218,10 +218,10 @@ const WarehouseTransferPage = () => {
 
     if (view === 'list') {
         return (
-            <div className="p-8 bg-slate-50/50 min-h-screen font-sans">
-                <div className="max-w-[1600px] mx-auto space-y-8">
+            <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans">
+                <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
                     {/* Page Header (Matching Credit Note layout) */}
-                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-slate-100 shadow-sm">
                         <PremiumsPageHeader
                             icon={TbArrowsLeftRight}
                             title="โอนย้ายของแถมระหว่างคลัง"
@@ -447,7 +447,7 @@ const WarehouseTransferPage = () => {
                         ) : (
                             <div className="w-full space-y-6">
                                 {selectedVehicles.length > 0 && (
-                                    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-8 py-5">
+                                    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5">
                                         <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8">
                                             <div className="flex flex-col">
                                                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
@@ -566,7 +566,7 @@ const WarehouseTransferPage = () => {
                                 />
 
                                 {showPickStock && (
-                                    <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm">
+                                    <div className="border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 bg-white shadow-sm">
                                         <h4 className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
                                             <TbPlus className="text-primary-500" size={24} />
                                             เลือกสินค้าจากคลังต้นทาง

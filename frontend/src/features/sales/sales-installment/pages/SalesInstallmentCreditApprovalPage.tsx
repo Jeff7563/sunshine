@@ -76,7 +76,7 @@ export default function SalesInstallmentCreditApprovalPage() {
       assignId = `BR-${selectedStaffId}`;
       assignName = selectedStaffId;
     } else {
-      const staff = eligibleStaff.find((s: any) => s.id === selectedStaffId);
+      const staff = (eligibleStaff as any[]).find((s: any) => s.id === selectedStaffId);
       assignId = staff?.id ?? selectedStaffId;
       assignName = staff ? `${staff.name} (Checker)` : selectedStaffId;
     }
