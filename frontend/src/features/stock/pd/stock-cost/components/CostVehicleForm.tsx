@@ -15,6 +15,8 @@ interface CostVehicleFormProps {
   vatAmountValue: number;
   totalAmountIncTaxValue: number;
   isReadOnly?: boolean;
+  /** When true, render flat inside tab panel (no nested card chrome) */
+  embedded?: boolean;
 }
 
 interface CostVehicleUI extends CostVehicleItem {
@@ -31,8 +33,18 @@ const CostVehicleForm = ({
   amountBeforeTaxValue,
   vatAmountValue,
   totalAmountIncTaxValue,
-  isReadOnly = false
+  isReadOnly = false,
+  embedded = false,
 }: CostVehicleFormProps) => {
+  const panelClass = embedded
+    ? 'bg-zinc-50/80 border border-zinc-100 rounded-xl'
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm';
+  const tableWrapClass = embedded
+    ? 'border border-zinc-100 rounded-xl overflow-hidden'
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden';
+  const footerClass = embedded
+    ? 'bg-zinc-50 border border-zinc-100 rounded-xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6'
+    : 'bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -215,7 +227,7 @@ const CostVehicleForm = ({
   return (
     <div className="w-full flex flex-col gap-6">
       {/* Top Action Bar & Summary (Matching /stock/transfer style) */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+      <div className={`${panelClass} overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4`}>
         {/* Left: Summary Stats */}
         <div className="flex items-center gap-6 px-4">
           <div className="flex flex-col">
@@ -272,7 +284,7 @@ const CostVehicleForm = ({
       </div>
 
       {/* Main Single Table (DataGrid) */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className={tableWrapClass}>
         <DataGrid<CostVehicleUI>
           columns={columns}
           data={displayedVehicles}
@@ -295,7 +307,7 @@ const CostVehicleForm = ({
 
       {/* Footer Controls & Summary (Styled and Clean) */}
       {vehicleList.length > 0 && (
-        <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm">
+        <div className={footerClass}>
           <div className="flex items-start gap-4">
             <div className="p-3 bg-white border border-zinc-200 rounded-xl text-primary-500 shadow-sm shrink-0">
               <TbInfoCircle size={24} />

@@ -11,6 +11,9 @@ interface RepairPartsTableProps {
   setRepairLines: (lines: RepairLineFormData[]) => void;
   vatRate: number;
   isReadOnly?: boolean;
+  /** Flat inside parent card (no heavy nested chrome) */
+  embedded?: boolean;
+  onImportExcel?: () => void;
 }
 
 interface RepairLineUI extends RepairLineFormData {
@@ -24,8 +27,19 @@ const RepairPartsTable = ({
   repairLines,
   setRepairLines,
   vatRate,
-  isReadOnly = false
+  isReadOnly = false,
+  embedded = false,
+  onImportExcel,
 }: RepairPartsTableProps) => {
+  const panelClass = embedded
+    ? 'bg-zinc-50/80 border border-zinc-100 rounded-xl'
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm';
+  const tableWrapClass = embedded
+    ? 'border border-zinc-100 rounded-xl overflow-hidden'
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden';
+  const footerClass = embedded
+    ? 'bg-zinc-50 border border-zinc-100 rounded-xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6'
+    : 'flex flex-col lg:flex-row items-center justify-between gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -236,7 +250,7 @@ const RepairPartsTable = ({
   return (
     <div className="w-full flex flex-col gap-6">
       {/* Top Action Bar & Summary (Matching /stock/transfer style) */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+      <div className={`${panelClass} overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4`}>
         {/* Left: Summary Stats */}
         <div className="flex items-center gap-6 px-4">
           <div className="flex flex-col">
@@ -260,6 +274,15 @@ const RepairPartsTable = ({
 
         {/* Right: Actions, Search & Filters */}
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
+          {!isReadOnly && onImportExcel && (
+            <button
+              type="button"
+              onClick={onImportExcel}
+              className="px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95"
+            >
+              นำเข้าจาก Excel
+            </button>
+          )}
           {/* Bulk delete action if selection > 0 */}
           {selectedCount > 0 && !isReadOnly && (
             <button
@@ -305,7 +328,7 @@ const RepairPartsTable = ({
       </div>
 
       {/* Main Single Table (DataGrid) */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className={tableWrapClass}>
         <DataGrid<RepairLineUI>
           columns={columns}
           data={displayedLines}
@@ -327,7 +350,7 @@ const RepairPartsTable = ({
       </div>
 
       {/* Footer Controls & Summary (Styled and Clean) */}
-      <div className="flex flex-col lg:flex-row items-center justify-between gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 shadow-sm">
+      <div className={footerClass}>
         <div>
           {!isReadOnly && (
             <Button
