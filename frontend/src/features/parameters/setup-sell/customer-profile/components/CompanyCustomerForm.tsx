@@ -40,7 +40,7 @@ const CompanyCustomerForm = ({
             {/* รหัสลูกค้า */}
             <CustomerProfileLookupField
                 label="รหัสลูกค้า"
-                placeholder="เลือกรหัสลูกค้า"
+                placeholder="กรอกหรือเลือกรหัสลูกค้า"
                 value={form.customerCode}
                 valueKey="customer_code"
                 labelKey="full_name"
@@ -53,6 +53,7 @@ const CompanyCustomerForm = ({
                 data={customerLookupData}
                 title="ค้นหารหัสลูกค้า"
                 error={errors?.customerCode}
+                allowManualInput
             />
 
             {/* เลขประจำตัวผู้เสียภาษี */}

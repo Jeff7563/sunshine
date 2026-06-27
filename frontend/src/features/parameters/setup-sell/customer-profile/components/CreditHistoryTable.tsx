@@ -6,19 +6,6 @@ interface CreditHistoryTableProps {
     records?: CreditHistoryRecord[];
 }
 
-const UI_RECORDS: CreditHistoryRecord[] = [
-    {
-        requestNo: 'REQ-2025-001',
-        contractType: 'เช่าซื้อ',
-        requestStatus: 'อนุมัติ',
-        contractNo: 'CNT-2025-0001',
-        saleDate: '2025-03-01',
-        chassisNo: 'XXXXXXXXXXXXXXXXX',
-        vehicleCondition: 'ใหม่',
-        contractItemStatus: 'ปกติ',
-        contractStatus: 'ดำเนินการ',
-    },
-];
 
 const STATUS_COLORS: Record<string, string> = {
     อนุมัติ: 'bg-green-100 text-green-700',
@@ -35,7 +22,7 @@ const StatusBadge = ({ status }: { status: string }) => (
     </span>
 );
 
-const CreditHistoryTable = ({ records = UI_RECORDS }: CreditHistoryTableProps) => (
+const CreditHistoryTable = ({ records = [] }: CreditHistoryTableProps) => (
     <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="border-b border-primary-100 bg-white px-6 py-5 flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary-100 bg-primary-50 text-primary-500 shadow-sm">

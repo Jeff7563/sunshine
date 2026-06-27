@@ -4,9 +4,8 @@ import FormInput from "../../../shared/components/FormInput";
 import SegmentedControl from "../../../../../components/forms/SegmentedControl";
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
-import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
+import { NEIGHBOR_COUNTRIES } from "../constants";
 import { Alert } from "@/utils/sweetalert";
-import { SmartImageUploader } from "../../../../../components/forms/id-scanner/SmartImageUploader";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -15,6 +14,7 @@ interface PersonCustomerFormProps {
   customerGroupOptions: Array<{ value: string; label: string }>;
   customerGradeOptions: Array<{ value: string; label: string }>;
   customerNationalityLookupData: Record<string, unknown>[];
+  customerCountryLookupData: Record<string, unknown>[];
   customerCardTypeOptions?: Array<{ value: string; label: string }>;
   errors?: Partial<Record<keyof CustomerProfileForm, string>>;
   onFieldChange: <K extends keyof CustomerProfileForm>(
@@ -36,6 +36,7 @@ const PersonCustomerForm = ({
   customerGroupOptions,
   customerGradeOptions,
   customerNationalityLookupData,
+  customerCountryLookupData,
   customerCardTypeOptions,
   errors,
   onFieldChange,
@@ -52,29 +53,20 @@ const PersonCustomerForm = ({
   const isPassport = currentCardType === "PassportCARD";
   const isAlienCard = currentCardType === "AlienCARD";
 
-  const countryOptionsForLookup = COUNTRY_OPTIONS.filter(
-    (option) => !(isPassport && option.value === "Thailand"),
-  ).sort((a, b) => {
-    if (isAlienCard) {
-      const aPriority = NEIGHBOR_COUNTRIES.includes(
-        a.value as (typeof NEIGHBOR_COUNTRIES)[number],
-      )
-        ? 0
-        : 1;
-      const bPriority = NEIGHBOR_COUNTRIES.includes(
-        b.value as (typeof NEIGHBOR_COUNTRIES)[number],
-      )
-        ? 0
-        : 1;
-      if (aPriority !== bPriority) return aPriority - bPriority;
-    }
-    return a.label.localeCompare(b.label);
-  });
-
-  const countryLookupData = countryOptionsForLookup.map((option) => ({
-    country_code: option.value,
-    country_name: option.label,
-  }));
+  const countryLookupData = customerCountryLookupData
+    .filter((item) => !(isPassport && item.country_code === "Thailand"))
+    .sort((a, b) => {
+      if (isAlienCard) {
+        const aPriority = NEIGHBOR_COUNTRIES.includes(
+          String(a.country_code) as (typeof NEIGHBOR_COUNTRIES)[number],
+        ) ? 0 : 1;
+        const bPriority = NEIGHBOR_COUNTRIES.includes(
+          String(b.country_code) as (typeof NEIGHBOR_COUNTRIES)[number],
+        ) ? 0 : 1;
+        if (aPriority !== bPriority) return aPriority - bPriority;
+      }
+      return String(a.country_name).localeCompare(String(b.country_name));
+    });
 
   const idFieldLabel = isThaiIdCard
     ? "เลขบัตรประชาชน"
@@ -165,7 +157,7 @@ const PersonCustomerForm = ({
         {/* รหัสลูกค้า */}
         <CustomerProfileLookupField
           label="รหัสลูกค้า"
-          placeholder="เลือกรหัสลูกค้า"
+          placeholder="กรอกหรือเลือกรหัสลูกค้า"
           value={form.customerCode}
           valueKey="customer_code"
           labelKey="full_name"
@@ -181,6 +173,7 @@ const PersonCustomerForm = ({
           data={customerLookupData}
           title="ค้นหารหัสลูกค้า"
           error={errors?.customerCode}
+          allowManualInput
         />
 
         {isThaiIdCard ? (

@@ -83,6 +83,7 @@ export default function CustomerProfilePage({
     customerGroupOptions,
     customerGradeOptions,
     customerNationalityLookupData,
+    customerCountryLookupData,
     customerCardTypeOptions,
 
     // company tab
@@ -252,6 +253,7 @@ export default function CustomerProfilePage({
                   customerGroupOptions={customerGroupOptions}
                   customerGradeOptions={customerGradeOptions}
                   customerNationalityLookupData={customerNationalityLookupData}
+                  customerCountryLookupData={customerCountryLookupData}
                   customerCardTypeOptions={customerCardTypeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}

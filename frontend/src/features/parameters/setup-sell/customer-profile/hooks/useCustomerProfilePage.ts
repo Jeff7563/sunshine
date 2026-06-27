@@ -10,6 +10,7 @@ import {
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
 import {
+  ctmCountryAPI,
   ctmGradeAPI,
   ctmGroupAPI,
   ctmNationalityAPI,
@@ -453,6 +454,9 @@ export const useCustomerProfilePage = () => {
   const [customerNationalityLookupData, setCustomerNationalityLookupData] = useState<
     Record<string, unknown>[]
   >([]);
+  const [customerCountryLookupData, setCustomerCountryLookupData] = useState<
+    Record<string, unknown>[]
+  >([]);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -477,6 +481,7 @@ export const useCustomerProfilePage = () => {
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
       ctmNationalityAPI.listNationalities(),
+      ctmCountryAPI.listCountries(),
     ])
       .then((results) => {
         if (!alive) return;
@@ -486,6 +491,7 @@ export const useCustomerProfilePage = () => {
         const groups = results[2].status === 'fulfilled' ? results[2].value : [];
         const grades = results[3].status === 'fulfilled' ? results[3].value : [];
         const nationalities = results[4].status === 'fulfilled' ? results[4].value : [];
+        const countries = results[5].status === 'fulfilled' ? results[5].value : [];
 
         setCustomerLookupData(rows.map(toLookupItem));
 
@@ -551,6 +557,13 @@ export const useCustomerProfilePage = () => {
             ...nationalityLookupFromApi,
             ...nationalityLookupFromProfiles,
           ]),
+        );
+
+        setCustomerCountryLookupData(
+          countries.map((item) => ({
+            country_code: item.code,
+            country_name: item.name,
+          }))
         );
       })
       .catch(() => {
@@ -1140,6 +1153,7 @@ export const useCustomerProfilePage = () => {
     customerGroupOptions,
     customerGradeOptions,
     customerNationalityLookupData,
+    customerCountryLookupData,
     customerCardTypeOptions: cardCitizenTypes
       .map((item) => ({
         value: item.citizen_type_code,
