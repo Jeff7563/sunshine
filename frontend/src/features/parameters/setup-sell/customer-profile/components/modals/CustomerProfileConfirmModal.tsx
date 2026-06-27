@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { TbBuildingSkyscraper, TbCar, TbCheck, TbMap2, TbUser, TbX } from "react-icons/tb";
-import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from "../types";
+import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from "../../types";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 type PreviewAddresses = Record<string, CustomerAddress | null | undefined>;

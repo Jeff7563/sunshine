@@ -1,16 +1,14 @@
 import { SectionTitle } from "@/components";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  TbEraser,
   TbMap2,
-  TbPlus,
-  TbSearch,
   TbChevronRight,
 } from "react-icons/tb";
-import CustomerProfileLookupField from "./CustomerProfileLookupField";
-import CustomerMapPicker from "./CustomerMapPicker";
-import FormInput from "../../../shared/components/FormInput";
-import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
+import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
+import FormInput from "../../../../shared/components/FormInput";
+import { useCustomerAddressForm } from "../../hooks/useCustomerAddressForm";
+import CustomerAddressListPanel from "./CustomerAddressListPanel";
+import CustomerAddressMapSection from "./CustomerAddressMapSection";
 
 const GOOGLE_MAPS_API_KEY = String(
   (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ?? "",
@@ -563,74 +561,14 @@ const CustomerAddressTab = ({
         >
           {/* ── LEFT: address list ── */}
           {!isModal ? (
-            <div className="space-y-4 xl:sticky xl:top-5 xl:self-start">
-              <div className="rounded-2xl border border-primary-100 bg-white p-4 shadow-sm">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-600">
-                      รายการที่อยู่
-                    </p>
-                    <p className="mt-1 text-xs text-gray-400">
-                      ทั้งหมด {addresses.length} รายการ
-                    </p>
-                  </div>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={handleAdd}
-                      title="เพิ่มที่อยู่"
-                      className="p-1.5 rounded-lg bg-primary-50 text-primary-500 hover:bg-primary-100 transition-colors"
-                    >
-                      <TbPlus size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDelete}
-                      title="ลบที่อยู่"
-                      disabled={selectedId === null && !hasDraftContent}
-                      className="p-1.5 rounded-lg bg-red-50 text-red-400 hover:bg-red-100 transition-colors disabled:opacity-40"
-                    >
-                      <TbEraser size={16} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-4 overflow-hidden rounded-2xl border border-gray-100">
-                  <table className="min-w-full text-sm">
-                    <thead>
-                      <tr className="bg-primary-50 text-[11px] font-bold uppercase tracking-wide text-primary-700">
-                        <th className="w-12 px-3 py-2 text-center">ลำดับ</th>
-                        <th className="px-3 py-2 text-left">บ้านเลขที่</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {addresses.map((addr, i) => (
-                        <tr
-                          key={addr.id}
-                          onClick={() => setSelectedId(addr.id)}
-                          className={`cursor-pointer border-t border-gray-100 transition-colors ${
-                            addr.id === selectedId
-                              ? "bg-primary-50 font-semibold text-primary-700"
-                              : "bg-white text-gray-700 hover:bg-gray-50"
-                          }`}
-                        >
-                          <td className="px-3 py-3 text-center text-xs text-gray-500">
-                            {i + 1}
-                          </td>
-                          <td className="max-w-[180px] px-3 py-3 truncate">
-                            {addr.houseNo || (
-                              <span className="italic text-gray-300">
-                                ยังไม่ระบุ
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            <CustomerAddressListPanel
+              addresses={addresses}
+              selectedId={selectedId}
+              hasDraftContent={hasDraftContent}
+              onSelect={setSelectedId}
+              onAdd={handleAdd}
+              onDelete={handleDelete}
+            />
           ) : null}
 
           <div className="grid grid-cols-1 gap-5">
@@ -827,139 +765,35 @@ const CustomerAddressTab = ({
                 </div>
 
                 {canShowMap ? (
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-semibold text-gray-800">
-                          ตำแหน่งบนแผนที่
-                        </p>
-                        <p className="text-xs text-gray-400">
-                          ระบุตำแหน่งลูกค้าบนแผนที่
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setField("lat", null);
-                          setField("lng", null);
-                        }}
-                        className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600 active:scale-95"
-                      >
-                        ล้างตำแหน่ง
-                      </button>
-                    </div>
-
-                    {/* ── เส้นคั่น ── */}
-                    <div className="border-t border-gray-100" />
-                    {/* ── Latitude / Longitude inputs ── */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormInput
-                        label="Latitude"
-                        type="number"
-                        required
-                        placeholder="0.000000"
-                        value={latText}
-                        onChange={(v: string | number) => {
-                          setLatText(String(v));
-                          const n = parseFloat(String(v));
-                          if (!isNaN(n)) setField("lat", n);
-                        }}
-                      />
-                      <FormInput
-                        label="Longitude"
-                        type="number"
-                        required
-                        placeholder="0.000000"
-                        value={lngText}
-                        onChange={(v: string | number) => {
-                          setLngText(String(v));
-                          const n = parseFloat(String(v));
-                          if (!isNaN(n)) setField("lng", n);
-                        }}
-                      />
-                    </div>
-
-                    {/* ── filter: จังหวัด / อำเภอ / ตำบล ── */}
-                    <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end">
-                      <FormInput
-                        label="จังหวัด"
-                        type="select"
-                        value={mapFilterProvince}
-                        onChange={(value) => {
-                          setMapFilterProvince(String(value));
-                          setMapFilterAmphur("");
-                          setMapFilterTambon("");
-                        }}
-                        options={[
-                          { value: "", label: "-- จังหวัด --" },
-                          ...allProvinces.map((province) => ({
-                            value: province,
-                            label: province,
-                          })),
-                        ]}
-                      />
-                      <FormInput
-                        label="อำเภอ"
-                        type="select"
-                        value={mapFilterAmphur}
-                        onChange={(value) => {
-                          setMapFilterAmphur(String(value));
-                          setMapFilterTambon("");
-                        }}
-                        disabled={!mapFilterProvince}
-                        options={[
-                          { value: "", label: "-- อำเภอ --" },
-                          ...amphurOptions.map((amphur) => ({
-                            value: amphur,
-                            label: amphur,
-                          })),
-                        ]}
-                      />
-                      <FormInput
-                        label="ตำบล"
-                        type="select"
-                        value={mapFilterTambon}
-                        onChange={(value) => setMapFilterTambon(String(value))}
-                        disabled={!mapFilterAmphur}
-                        options={[
-                          { value: "", label: "-- ตำบล --" },
-                          ...tambonOptions.map((tambon) => ({
-                            value: tambon,
-                            label: tambon,
-                          })),
-                        ]}
-                      />
-                      <button
-                        type="button"
-                        onClick={handleMapSearch}
-                        disabled={!mapFilterProvince || isSearching}
-                        className="flex items-center gap-1.5 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600 disabled:opacity-40"
-                      >
-                        <TbSearch size={15} />
-                        {isSearching ? "..." : "ค้นหา"}
-                      </button>
-                    </div>
-
-                    {/* ── map ── */}
-                    <div
-                      className="overflow-hidden rounded-2xl border border-gray-200"
-                      style={{ height: 640 }}
-                    >
-                      <CustomerMapPicker
-                        lat={current.lat}
-                        lng={current.lng}
-                        onChange={handleMapPin}
-                        onReady={(fn) => {
-                          flyToRef.current = fn;
-                        }}
-                      />
-                    </div>
-
-                    {/* ── hint ── */}
-                    <p className="text-xs text-gray-400">
-                      คลิกบนแผนที่เพื่อปักหมุด หรือลาก marker เพื่อปรับตำแหน่ง
-                    </p>
-                  </div>
+                  <CustomerAddressMapSection
+                    lat={current.lat}
+                    lng={current.lng}
+                    latText={latText}
+                    lngText={lngText}
+                    setLatText={setLatText}
+                    setLngText={setLngText}
+                    setLat={(value) => setField("lat", value)}
+                    setLng={(value) => setField("lng", value)}
+                    onClearLocation={() => {
+                      setField("lat", null);
+                      setField("lng", null);
+                    }}
+                    onPinChange={handleMapPin}
+                    onMapReady={(fn) => {
+                      flyToRef.current = fn;
+                    }}
+                    mapFilterProvince={mapFilterProvince}
+                    mapFilterAmphur={mapFilterAmphur}
+                    mapFilterTambon={mapFilterTambon}
+                    setMapFilterProvince={setMapFilterProvince}
+                    setMapFilterAmphur={setMapFilterAmphur}
+                    setMapFilterTambon={setMapFilterTambon}
+                    allProvinces={allProvinces}
+                    amphurOptions={amphurOptions}
+                    tambonOptions={tambonOptions}
+                    isSearching={isSearching}
+                    onSearch={handleMapSearch}
+                  />
                 ) : null}
               </div>
             </div>

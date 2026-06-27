@@ -1,6 +1,6 @@
 import { TbSearch, TbRefresh } from "react-icons/tb";
-import type { CompanySearchFields, PersonSearchFields } from '../types';
-import { INPUT_CLS } from '../constants';
+import type { CompanySearchFields, PersonSearchFields } from "../../types";
+import { INPUT_CLS } from "../../constants";
 
 // ─── Person Search ───────────────────────────────────────────────────────────
 

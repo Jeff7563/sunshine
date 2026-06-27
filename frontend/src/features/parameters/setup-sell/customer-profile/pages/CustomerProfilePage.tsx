@@ -1,22 +1,22 @@
 import { TbUsers } from "react-icons/tb";
-import CustomerAddressTab from "../components/CustomerAddressTab";
+import CustomerAddressTab from "../components/address/CustomerAddressTab";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import CustomerProfileSidebar from "../components/CustomerProfileSidebar";
-import CustomerProfileStepper from "../components/CustomerProfileStepper";
+import CustomerProfileSidebar from "../components/layout/CustomerProfileSidebar";
+import CustomerProfileStepper from "../components/layout/CustomerProfileStepper";
 
 import { BodyText } from "@/components";
 
 import {
   PersonSearchBar,
   CompanySearchBar,
-} from "../components/CustomerSearchBar";
-import PersonCustomerForm from "../components/PersonCustomerForm";
-import CompanyCustomerForm from "../components/CompanyCustomerForm";
-import CreditHistoryTable from "../components/CreditHistoryTable";
+} from "../components/search/CustomerSearchBar";
+import PersonCustomerForm from "../components/forms/PersonCustomerForm";
+import CompanyCustomerForm from "../components/forms/CompanyCustomerForm";
+import CreditHistoryTable from "../components/tables/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
-import CustomerSalesInfoTab from "../components/CustomerSalesInfoTab";
+import CustomerSalesInfoTab from "../components/sales/CustomerSalesInfoTab";
 import NotifySave from "@/components/notifysave/NotifySave";
-import CustomerProfileConfirmModal from "../components/CustomerProfileConfirmModal";
+import CustomerProfileConfirmModal from "../components/modals/CustomerProfileConfirmModal";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
 import { useCtmPartyType } from "@/regionAPI/ctm";
