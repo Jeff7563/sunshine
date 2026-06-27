@@ -1,16 +1,15 @@
 import { useState, useEffect } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { TbFolder } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
-import { DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
+import { LookupField, DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
+import { BodyText } from '@/components/data-display/Typography';
 import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; };
-
-import type { Dispatch, SetStateAction } from 'react';
-import { BodyText } from '@/components/data-display/Typography';
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
 export type ImportedFileInfo = {
@@ -69,6 +68,42 @@ const sourceOptions = [
   { value: '902', label: '902 - รถใหม่ขายเป็นรถมือสอง' },
 ];
 
+const InvoiceStatusBadge = ({
+  invoiceDuplicate,
+  hasInvoiceNo,
+}: {
+  invoiceDuplicate: string | null;
+  hasInvoiceNo: boolean;
+}) => {
+  if (invoiceDuplicate) {
+    return (
+      <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-1 rounded-md w-fit border border-rose-200">
+        <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">
+          พบเลขซ้ำในระบบ
+        </BodyText>
+      </div>
+    );
+  }
+
+  if (hasInvoiceNo) {
+    return (
+      <div className="flex items-center gap-1.5 text-primary-700 bg-primary-50 px-2 py-1 rounded-md w-fit border border-primary-200">
+        <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">
+          พร้อมใช้งาน
+        </BodyText>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 text-slate-400 bg-slate-50 px-2 py-1 rounded-md w-fit border border-slate-200">
+      <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">
+        รอข้อมูลเลขที่ใบกำกับ
+      </BodyText>
+    </div>
+  );
+};
+
 const ReceiveTabContent = ({
   formData, setFormData, activeBranches, activeWarehouses, creditorOptions,
   onOpenBranchModal, onOpenWarehouseModal, errors,
@@ -78,9 +113,8 @@ const ReceiveTabContent = ({
   onOpenNewCreditor,
 }: Props) => {
 
-  // ── Invoice No ซ้ำ ──
   const [invoiceDuplicate, setInvoiceDuplicate] = useState<string | null>(null);
-  // Sync invoice with delivery if not separated
+
   useEffect(() => {
     if (!formData.is_separate_invoice) {
       if (
@@ -107,12 +141,9 @@ const ReceiveTabContent = ({
     const inv = (formData.invoice_no || '').trim();
     if (!inv) { setInvoiceDuplicate(null); return; }
 
-    // Requirement #9: อนุญาตให้ซ้ำได้เฉพาะกรณีที่มีเครื่องหมาย - หรือ / ต่อท้ายเท่านั้น
-    // ถ้าไม่มีเครื่องหมายพิเศษเหล่านี้ ให้เช็คซ้ำตามปกติ
     const hasSpecialChar = inv.endsWith('-') || inv.endsWith('/');
-
     if (hasSpecialChar) {
-      setInvoiceDuplicate(null); // อนุญาต
+      setInvoiceDuplicate(null);
       return;
     }
 
@@ -138,284 +169,254 @@ const ReceiveTabContent = ({
   const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
   const warehouseValue = currentWarehouse ? `[${currentWarehouse.warehouse_code}] ${currentWarehouse.warehouse_name}` : '';
 
+  const invoiceDisabled = isReadOnly || !formData.is_separate_invoice;
+
   return (
     <div className="bg-transparent flex flex-col gap-4">
+      <div className={`relative z-10 pt-2 ${isReadOnly ? 'pointer-events-none' : ''}`}>
 
-      <div className="relative z-10">
-          {/* Header Area */}
-          <div className={`pt-2 ${isReadOnly ? 'pointer-events-none' : ''}`}>
+        {/* แถว 1–2: สาขา → คลัง → ประเภท → กลุ่มสินค้า (ซ้ายไปขวา) */}
+        <FormSection title="ข้อมูลทั่วไป" cols={4} showDivider={false}>
+          <FormField label="สาขาที่รับ" required error={errors.branch_id}>
+            <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+              <input
+                type="text"
+                readOnly
+                value={branchValue}
+                placeholder="เลือกสาขา..."
+                onClick={onOpenBranchModal}
+                className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white min-w-0"
+              />
+              <button type="button" onClick={onOpenBranchModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors">
+                <TbFolder size={16} />
+              </button>
+            </div>
+          </FormField>
 
-            <FormSection title="ข้อมูลทั่วไป" cols={4}>
-                  <FormField label="สาขาที่รับ" required error={errors.branch_id}>
-                    <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                      <input
-                        type="text"
-                        readOnly
-                        value={branchValue}
-                        placeholder="เลือกสาขาที่รับรถ..."
-                        onClick={onOpenBranchModal}
-                        className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={onOpenBranchModal}
-                        className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                      >
-                        <TbFolder size={16} />
-                      </button>
-                    </div>
-                  </FormField>
+          <FormField label="วันที่รับรถ" required error={errors.receive_date}>
+            <DatePicker
+              value={formData.receive_date || ''}
+              onChange={(val: string) => {
+                setFormData((p) => ({ ...p, receive_date: val }));
+                onClearError('receive_date');
+              }}
+              disabled={isReadOnly}
+            />
+          </FormField>
 
-                  <FormField label="วันที่รับรถ" required error={errors.receive_date}>
-                    <DatePicker
-                      value={formData.receive_date || ''}
-                      onChange={(val: string) => {
-                        setFormData((p) => ({ ...p, receive_date: val }));
-                        onClearError('receive_date');
-                      }}
-                      disabled={isReadOnly}
-                    />
-                  </FormField>
+          <FormField label="เลขที่รับ">
+            <input
+              type="text"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
+              value={formData.receive_id || ''}
+              placeholder="สร้างอัตโนมัติ"
+              readOnly
+            />
+          </FormField>
 
-                  <FormField label="เลขที่รับ">
-                    <input
-                      type="text"
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-                      value={formData.receive_id || ''}
-                      placeholder="ระบบจะสร้างอัตโนมัติเมื่อบันทึก"
-                      readOnly
-                    />
-                  </FormField>
+          <FormField label="คลังหลักที่รับรถ">
+            <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+              <input
+                type="text"
+                readOnly
+                disabled={formData.branch_id === 0}
+                value={warehouseValue}
+                placeholder="เลือกคลัง..."
+                onClick={formData.branch_id === 0 ? undefined : onOpenWarehouseModal}
+                className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white min-w-0 ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+              />
+              <button
+                type="button"
+                disabled={formData.branch_id === 0}
+                onClick={onOpenWarehouseModal}
+                className={`w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                <TbFolder size={16} />
+              </button>
+            </div>
+          </FormField>
 
-                  <FormField label="คลังหลักที่รับรถ">
-                    <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                      <input
-                        type="text"
-                        readOnly
-                        disabled={formData.branch_id === 0}
-                        value={warehouseValue}
-                        placeholder="เลือกคลังสินค้า..."
-                        onClick={formData.branch_id === 0 ? undefined : onOpenWarehouseModal}
-                        className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                      />
-                      <button
-                        type="button"
-                        disabled={formData.branch_id === 0}
-                        onClick={onOpenWarehouseModal}
-                        className={`w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                      >
-                        <TbFolder size={16} />
-                      </button>
-                    </div>
-                  </FormField>
+          <FormField label="ประเภทรถ">
+            <SegmentedControl<string>
+              options={[
+                { value: 'รถใหม่', label: 'รถใหม่' },
+                { value: 'รถมือสอง', label: 'รถมือสอง' },
+              ]}
+              value={formData.condition || 'รถใหม่'}
+              onChange={(val) => {
+                const newWarehouse = val === 'รถใหม่'
+                  ? activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id
+                  : activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
 
-                  <FormField label="ประเภทรถ">
-                    <SegmentedControl<string>
-                      options={[
-                        { value: 'รถใหม่', label: 'รถใหม่' },
-                        { value: 'รถมือสอง', label: 'รถมือสอง' },
-                      ]}
-                      value={formData.condition || 'รถใหม่'}
-                      onChange={(val) => {
-                        const newWarehouse = val === 'รถใหม่' 
-                          ? activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id
-                          : activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
-                        
-                        setFormData((p) => ({ 
-                          ...p, 
-                          condition: val,
-                          source_from: val === 'รถใหม่' ? '900' : p.source_from,
-                          warehouse_id: newWarehouse
-                        }));
-                      }}
-                    />
-                  </FormField>
+                setFormData((p) => ({
+                  ...p,
+                  condition: val,
+                  source_from: val === 'รถใหม่' ? '900' : p.source_from,
+                  warehouse_id: newWarehouse,
+                }));
+              }}
+            />
+          </FormField>
 
-                  <FormField label="กลุ่มสินค้า" required error={errors.source_from}>
-                      <InlineCreateSelect
-                        options={sourceOptions}
-                        value={formData.condition === 'รถใหม่' ? '900' : (formData.source_from || '')}
-                        onChange={(val) => {
-                          setFormData({ ...formData, source_from: String(val) });
-                          onClearError('source_from');
-                        }}
-                        placeholder="-- โปรดเลือกประเภท --"
-                        noCreate={true}
-                        disabled={formData.condition === 'รถใหม่'}
-                      />
-                  </FormField>
-            </FormSection>
+          <FormField label="กลุ่มสินค้า" required error={errors.source_from}>
+            <InlineCreateSelect
+              options={sourceOptions}
+              value={formData.condition === 'รถใหม่' ? '900' : (formData.source_from || '')}
+              onChange={(val: string | number) => {
+                setFormData({ ...formData, source_from: String(val) });
+                onClearError('source_from');
+              }}
+              placeholder="-- เลือก --"
+              noCreate={true}
+              disabled={formData.condition === 'รถใหม่'}
+              triggerClassName="!truncate"
+            />
+          </FormField>
+        </FormSection>
 
-            <FormSection title="เจ้าหนี้และเอกสารอ้างอิง" cols={4} className="mt-4">
-                  <FormField 
-                    label="รหัสเจ้าหนี้" 
-                    error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}
-                  >
-                    <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm h-[38px]">
-                      <div className="flex-1 w-0">
-                        <InlineCreateSelect
-                          options={creditorOptions.map(c => ({ 
-                            value: c.supplier_id, 
-                            label: `[${c.supplier_id}] ${c.creditor_name}` 
-                          }))}
-                          value={formData.supplier_id || ''}
-                          onChange={(val) => {
-                            const code = String(val);
-                            const matched = creditorOptions.find(c => c.supplier_id === code);
-                            setFormData(p => ({ 
-                              ...p, 
-                              supplier_id: code, 
-                              creditor_name: matched?.creditor_name ?? p.creditor_name 
-                            }));
-                          }}
-                          placeholder="พิมพ์ค้นหาหรือเลือกเจ้าหนี้..."
-                          onTriggerCreate={onOpenNewCreditor}
-                          className="w-full"
-                          triggerClassName="!border-none !rounded-none !bg-transparent !shadow-none !min-h-[38px] !h-[38px] !py-0 !text-sm"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onOpenCreditorModal}
-                        className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                      >
-                        <TbFolder size={16} />
-                      </button>
-                    </div>
-                  </FormField>
+        {/* แถว 3: เจ้าหนี้ → ใบส่ง → วันที่ส่ง → แยกใบ (ซ้ายไปขวา) */}
+        <FormSection title="เจ้าหนี้และเอกสารอ้างอิง" cols={4}>
+          <FormField
+            label="รหัสเจ้าหนี้"
+            error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}
+          >
+            <LookupField
+              options={creditorOptions.map(c => ({
+                value: c.supplier_id,
+                label: `[${c.supplier_id}] ${c.creditor_name}`,
+              }))}
+              value={formData.supplier_id || ''}
+              onChange={(val: string | number) => {
+                const code = String(val);
+                const matched = creditorOptions.find(c => c.supplier_id === code);
+                setFormData(p => ({
+                  ...p,
+                  supplier_id: code,
+                  creditor_name: matched?.creditor_name ?? p.creditor_name,
+                }));
+              }}
+              placeholder="ค้นหาเจ้าหนี้..."
+              onClick={onOpenCreditorModal}
+              onTriggerCreate={onOpenNewCreditor}
+              noCreate={false}
+              hideLabel
+            />
+          </FormField>
 
-                  <FormField label="เลขที่ใบส่งสินค้า">
-                    <input
-                      type="text"
-                      value={formData.delivery_no}
-                      onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))}
-                      placeholder="ระบุเลขที่ใบส่งสินค้า..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white"
-                    />
-                  </FormField>
+          <FormField label="เลขที่ใบส่งสินค้า">
+            <input
+              type="text"
+              value={formData.delivery_no}
+              onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))}
+              placeholder="เลขที่ใบส่ง..."
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white"
+            />
+          </FormField>
 
-                  <FormField label="วันที่ส่งสินค้า">
-                    <DatePicker
-                      value={formData.delivery_date || ''}
-                      onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
-                      disabled={isReadOnly}
-                    />
-                  </FormField>
+          <FormField label="วันที่ส่งสินค้า">
+            <DatePicker
+              value={formData.delivery_date || ''}
+              onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
+              disabled={isReadOnly}
+            />
+          </FormField>
+        </FormSection>
 
-                  <FormField label="หมายเหตุ" colSpan={2}>
-                    <textarea
-                      value={formData.remark || ''}
-                      onChange={(e) => {
-                        setFormData((p) => ({ ...p, remark: e.target.value }));
-                        e.target.style.height = 'auto';
-                        e.target.style.height = e.target.scrollHeight + 'px';
-                      }}
-                      placeholder="ระบุหมายเหตุ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white resize-none overflow-hidden"
-                      style={{ minHeight: '42px' }}
-                      rows={1}
-                    />
-                  </FormField>
-            </FormSection>
+        {/* แถว 4: ใบกำกับ → วันที่ → ผู้ออก → สถานะ (ซ้ายไปขวา) */}
+        <FormSection title="ข้อมูลใบกำกับภาษี" cols={4}>
+          <FormField
+            label="เลขที่ใบกำกับภาษี"
+            error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ซ้ำ` : undefined}
+            labelRight={
+              <label className="flex items-center gap-1.5 cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={!!formData.is_separate_invoice}
+                  onChange={(e) => setFormData(p => ({ ...p, is_separate_invoice: e.target.checked }))}
+                  className="w-3.5 h-3.5 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
+                  disabled={isReadOnly}
+                />
+                <span className="text-xs font-medium text-slate-500 select-none">แยกใบกำกับ</span>
+              </label>
+            }
+          >
+            <input
+              type="text"
+              value={formData.invoice_no}
+              onChange={(e) => {
+                const val = e.target.value.replace(/-/g, '').replace(/\//g, '');
+                setFormData((p) => ({ ...p, invoice_no: val }));
+                setInvoiceDuplicate(null);
+              }}
+              onBlur={handleInvoiceBlur}
+              placeholder={invoiceDisabled ? 'ใช้เลขจากใบส่ง' : 'เลขที่ใบกำกับ...'}
+              disabled={invoiceDisabled}
+              className={`w-full px-3 py-2 rounded-lg border focus:ring-0 outline-none transition-all text-sm font-normal uppercase ${invoiceDisabled ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white border-primary-200 focus:border-primary-500'}`}
+            />
+          </FormField>
 
-            <FormSection title="ข้อมูลใบกำกับภาษี" cols={4} className="mt-4">
-                  <FormField label="" colSpan={4}>
-                    <label className="flex items-center gap-2 cursor-pointer w-fit p-2 hover:bg-slate-50 rounded-lg transition-colors border border-transparent hover:border-slate-200">
-                      <input
-                        type="checkbox"
-                        checked={!!formData.is_separate_invoice}
-                        onChange={(e) => setFormData(p => ({ ...p, is_separate_invoice: e.target.checked }))}
-                        className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
-                        disabled={isReadOnly}
-                      />
-                      <span className="text-sm font-medium text-slate-700 select-none">แยกใบแจ้งหนี้กับใบส่งสินค้า</span>
-                    </label>
-                  </FormField>
+          <FormField label="วันที่ใบกำกับภาษี">
+            <DatePicker
+              value={formData.invoice_date || ''}
+              onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
+              disabled={invoiceDisabled}
+              yearMode="ce"
+              displayFormat="DD/MM/YYYY"
+            />
+          </FormField>
 
-                  <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับภาษี ${invoiceDuplicate} ซ้ำ` : undefined}>
-                    <input
-                      type="text"
-                      value={formData.invoice_no}
-                      onChange={(e) => { 
-                        const val = e.target.value.replace(/-/g, '').replace(/\//g, '');
-                        setFormData((p) => ({ ...p, invoice_no: val })); 
-                        setInvoiceDuplicate(null); 
-                      }}
-                      onBlur={handleInvoiceBlur}
-                      placeholder="ระบุเลขที่ใบกำกับภาษี..."
-                      disabled={isReadOnly || !formData.is_separate_invoice}
-                      className={`w-full px-3 py-2 rounded-lg border focus:ring-0 outline-none transition-all text-sm font-normal uppercase ${isReadOnly || !formData.is_separate_invoice ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white border-primary-200 focus:border-primary-500 shadow-inner shadow-primary-50/50'}`}
-                    />
-                  </FormField>
+          <FormField label="ชื่อผู้ออกใบกำกับภาษี">
+            <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+              <input
+                type="text"
+                readOnly
+                disabled={isReadOnly}
+                value={formData.invoice_issuer_name || ''}
+                placeholder="เลือกผู้ออกใบ..."
+                onClick={isReadOnly ? undefined : onOpenInvoiceIssuerModal}
+                className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white min-w-0 ${isReadOnly ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+              />
+              <button
+                type="button"
+                disabled={isReadOnly}
+                onClick={onOpenInvoiceIssuerModal}
+                className={`w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                <TbFolder size={16} />
+              </button>
+            </div>
+          </FormField>
 
-                  <FormField label="วันที่ใบกำกับภาษี">
-                    <DatePicker
-                      value={formData.invoice_date || ''}
-                      onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
-                      disabled={isReadOnly || !formData.is_separate_invoice}
-                      yearMode="ce"
-                      displayFormat="DD/MM/YYYY"
-                    />
-                  </FormField>
+          <FormField label="สถานะ">
+            <div className="flex items-center h-[38px]">
+              <InvoiceStatusBadge
+                invoiceDuplicate={invoiceDuplicate}
+                hasInvoiceNo={!!formData.invoice_no}
+              />
+            </div>
+          </FormField>
 
-                  <FormField label="ชื่อผู้ออกใบกำกับภาษี">
-                    <div className="flex rounded-lg overflow-hidden border border-primary-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                      <input
-                        type="text"
-                        readOnly
-                        disabled={isReadOnly}
-                        value={formData.invoice_issuer_name || ''}
-                        placeholder="เลือกชื่อผู้ออกใบกำกับภาษี..."
-                        onClick={isReadOnly ? undefined : onOpenInvoiceIssuerModal}
-                        className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white ${isReadOnly ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                      />
-                      <button
-                        type="button"
-                        disabled={isReadOnly}
-                        onClick={onOpenInvoiceIssuerModal}
-                        className={`w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}
-                      >
-                        <TbFolder size={16} />
-                      </button>
-                    </div>
-                  </FormField>
+          <FormField label="หมายเหตุ" colSpan={4}>
+            <textarea
+              value={formData.remark || ''}
+              onChange={(e) => {
+                setFormData((p) => ({ ...p, remark: e.target.value }));
+                e.target.style.height = 'auto';
+                e.target.style.height = e.target.scrollHeight + 'px';
+              }}
+              placeholder="ระบุหมายเหตุ..."
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white resize-none overflow-hidden"
+              style={{ minHeight: '42px' }}
+              rows={1}
+            />
+          </FormField>
+        </FormSection>
 
-                  <FormField label="" colSpan={3}>
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-2">
-
-                          {invoiceDuplicate ? (
-                            <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-1 rounded-md w-fit border border-rose-200 shadow-sm">
-                              <BodyText as="span" className="relative flex h-2 w-2">
-                                <BodyText as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></BodyText>
-                                <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></BodyText>
-                              </BodyText>
-                              <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">⚠️ พบเลขซ้ำในระบบ</BodyText>
-                            </div>
-                          ) : formData.invoice_no ? (
-                            <div className="flex items-center gap-1.5 text-primary-700 bg-primary-50 px-2 py-1 rounded-md w-fit border border-primary-200 shadow-sm">
-                              <BodyText as="span" className="relative flex h-2 w-2">
-                                <BodyText as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></BodyText>
-                                <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></BodyText>
-                              </BodyText>
-                              <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">พร้อมใช้งาน</BodyText>
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-1.5 text-primary-600 bg-white px-2 py-1 rounded-md w-fit border border-primary-200 shadow-sm">
-                              <BodyText as="span" className="relative flex h-2 w-2">
-                                <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-primary-400"></BodyText>
-                              </BodyText>
-                              <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">รอข้อมูลเลขที่ใบกำกับ...</BodyText>
-                            </div>
-                          )}
-                      </div>
-                      <BodyText as="p" className="text-xs text-primary-700 font-medium">
-                        ข้อมูลที่ระบุในส่วนนี้จะถูกใช้เป็นค่าเริ่มต้นให้กับรถทุกคันโดยอัตโนมัติ เพื่อประหยัดเวลาในการคีย์เอกสาร
-                      </BodyText>
-                    </div>
-                  </FormField>
-            </FormSection>
-          </div>
+        {!formData.is_separate_invoice && (
+          <BodyText as="p" className="text-xs text-slate-400 italic px-1">
+            ข้อมูลใบส่งสินค้าจะถูกใช้เป็นใบกำกับภาษีโดยอัตโนมัติ · ค่าในส่วนใบกำกับจะถูกใช้เป็นค่าเริ่มต้นให้รถทุกคัน
+          </BodyText>
+        )}
       </div>
     </div>
   );
