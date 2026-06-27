@@ -43,9 +43,9 @@ export const BookingLookupModals = ({
         onSelect={(row) => { set({ booker_code: String(row.booker_code ?? '') }); setModal('booker', false); }}
       />
       <LookupModal open={modals.customer} title="เลือกลูกค้า"
-        columns={[{ key: 'customer_code', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone_number_1', label: 'โทรศัพท์' }]}
-        data={customers.map(c => ({...c, full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`}))} onClose={() => setModal('customer', false)}
-        onSelect={(row) => { set({ customer_id: String(row.customer_code ?? '') }); setModal('customer', false); }}
+        columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'fullName', label: 'ชื่อ-นามสกุล' }, { key: 'mobilePhone', label: 'โทรศัพท์' }]}
+        data={customers.map(c => ({ ...c, fullName: c.fullName || `${(c as any).namePrefix || ''}${(c as any).firstName || ''} ${(c as any).lastName || ''}`.trim() }))} onClose={() => setModal('customer', false)}
+        onSelect={(row) => { set({ customer_id: String(row.customerCode ?? row.customer_code ?? '') }); setModal('customer', false); }}
         headerActions={
           <button
             type="button"

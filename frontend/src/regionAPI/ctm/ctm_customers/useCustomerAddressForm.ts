@@ -5,6 +5,7 @@ import { thGeographyAPI } from '@/regionAPI/th';
 import type { ThTambon } from '@/regionAPI/th/types';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type';
+import { ctmCustomersAPI } from './api';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -21,6 +22,8 @@ export interface ThaiTambon {
 
 export interface CustomerAddress {
   id: number;
+  dbId?: number;
+  addressType?: string;
   houseNo: string;
   soi: string;
   road: string;
@@ -71,8 +74,7 @@ export const normalizeAreaName = (value: unknown): string =>
   String(value ?? '').trim().toLowerCase().replace(/\s+/g, '')
     .replace(/^(จังหวัด|จ\.|อำเภอ|อ\.|ตำบล|ต\.|เขต|แขวง)/, '');
 
-const createAreaKey = (tambonName: unknown, amphurName: unknown, provinceName: unknown): string =>
-  [normalizeAreaName(tambonName), normalizeAreaName(amphurName), normalizeAreaName(provinceName)].join('|');
+
 
 const toInternalTambon = (row: ThTambon | Record<string, unknown>): ThaiTambon => {
   const r = row as Record<string, unknown>;
@@ -87,36 +89,6 @@ const toInternalTambon = (row: ThTambon | Record<string, unknown>): ThaiTambon =
   };
 };
 
-const enrichZipCodesFromDistrictData = async (rows: ThaiTambon[]): Promise<ThaiTambon[]> => {
-  if (!rows.some((r) => !r.zipCode)) return rows;
-  try {
-    const [districts, amphures, provinces] = await Promise.all([
-      thGeographyAPI.listDistricts(),
-      thGeographyAPI.listAmphures(),
-      thGeographyAPI.listProvinces(),
-    ]);
-    const amphureById = new Map(amphures.map((a) => [a.id, { name_th: a.name_th, province_id: a.province_id }]));
-    const provinceById = new Map(provinces.map((p) => [p.id, p.name_th]));
-    const zipByAreaKey = new Map<string, string>();
-    for (const d of districts) {
-      const zip = normalizeZipCode(d.zip_code);
-      if (!zip) continue;
-      const amphure = amphureById.get(d.amphure_id);
-      if (!amphure) continue;
-      const provinceName = provinceById.get(amphure.province_id);
-      if (!provinceName) continue;
-      const key = createAreaKey(d.name_th, amphure.name_th, provinceName);
-      if (key && key !== '||' && !zipByAreaKey.has(key)) zipByAreaKey.set(key, zip);
-    }
-    return rows.map((row) => {
-      if (row.zipCode) return row;
-      const fallback = zipByAreaKey.get(createAreaKey(row.tambonName, row.amphurName, row.provinceName)) ?? '';
-      return { ...row, zipCode: fallback };
-    });
-  } catch {
-    return rows;
-  }
-};
 
 const findLongestMatch = (text: string, values: string[]): string =>
   values.filter((v) => v && text.includes(v)).sort((a, b) => b.length - a.length)[0] ?? '';
@@ -191,8 +163,7 @@ export const useCustomerAddressForm = () => {
       const mapped = rows
         .map((r) => toInternalTambon(r as unknown as Record<string, unknown>))
         .filter((r) => Boolean(r.tambonName && r.amphurName && r.provinceName));
-      const final = await enrichZipCodesFromDistrictData(mapped);
-      if (alive) setThaiAddressData(final);
+      if (alive) setThaiAddressData(mapped);
     }).catch(() => { if (alive) setThaiAddressData([]); });
     return () => { alive = false; };
   }, []);
@@ -312,6 +283,8 @@ export const useCustomerAddressForm = () => {
     if (selectedId === null) { resetDraft(); Alert.info('ล้างข้อมูลรายการใหม่เรียบร้อย'); return; }
     const result = await Alert.confirmDelete('ต้องการลบข้อมูลที่อยู่นี้จริงใช่ไหม');
     if (!result.isConfirmed) return;
+    const toDelete = addresses.find((a) => a.id === selectedId);
+    if (toDelete?.dbId) setDeletedDbIds((prev) => [...prev, toDelete.dbId!]);
     const next = addresses.filter((a) => a.id !== selectedId);
     const fallback = next[Math.max(0, idx - 1)] ?? null;
     setAddresses(next);
@@ -405,6 +378,71 @@ export const useCustomerAddressForm = () => {
     return next;
   }, [addressOrder, addresses, thaiAddressData, orderOptions]);
 
+  const loadFromServer = useCallback(async (customerId: number) => {
+    const rows = await ctmCustomersAPI.listAddresses(customerId);
+    const loaded: CustomerAddress[] = rows.map((r) => ({
+      id: Number(r.id ?? r.address_id ?? Date.now()),
+      dbId: Number(r.id ?? r.address_id),
+      addressType: String(r.addressType ?? r.address_type ?? ''),
+      houseNo: String(r.houseNo ?? r.house_no ?? ''),
+      soi: String(r.soi ?? ''),
+      road: String(r.road ?? ''),
+      village: String(r.village ?? ''),
+      tambonCode: String(r.tambonCode ?? r.tambon_code ?? ''),
+      tambonName: String(r.tambonName ?? r.tambon_name ?? ''),
+      amphurCode: String(r.amphurCode ?? r.amphur_code ?? ''),
+      amphurName: String(r.amphurName ?? r.amphur_name ?? ''),
+      provinceCode: String(r.provinceCode ?? r.province_code ?? ''),
+      provinceName: String(r.provinceName ?? r.province_name ?? ''),
+      zipCode: String(r.zipCode ?? r.zip_code ?? ''),
+      phone: String(r.phone ?? ''),
+      phone2: String(r.phone2 ?? ''),
+      email: String(r.email ?? ''),
+      remarks: String(r.remarks ?? ''),
+      lat: r.lat != null ? Number(r.lat) : null,
+      lng: r.lng != null ? Number(r.lng) : null,
+    }));
+    setAddresses(loaded);
+    setAddressOrder((prev) =>
+      prev.map((item) => {
+        const match = loaded.find((a) => a.addressType === item.key);
+        return match ? { ...item, addressId: match.id } : item;
+      }),
+    );
+  }, []);
+
+  const persistToServer = useCallback(async (
+    customerId: number,
+    deletedDbIds: number[],
+  ) => {
+    for (const dbId of deletedDbIds) {
+      await ctmCustomersAPI.deleteAddress(customerId, dbId);
+    }
+    const next: CustomerAddress[] = [];
+    for (const addr of addresses) {
+      const orderKey = addressOrder.find((o) => o.addressId === addr.id)?.key ?? addr.addressType ?? '';
+      const payload = {
+        addressType: orderKey,
+        houseNo: addr.houseNo, village: addr.village, soi: addr.soi, road: addr.road,
+        tambonCode: addr.tambonCode, tambonName: addr.tambonName,
+        amphurCode: addr.amphurCode, amphurName: addr.amphurName,
+        provinceCode: addr.provinceCode, provinceName: addr.provinceName,
+        zipCode: addr.zipCode, phone: addr.phone, phone2: addr.phone2,
+        email: addr.email, remarks: addr.remarks, lat: addr.lat, lng: addr.lng,
+      };
+      if (addr.dbId) {
+        await ctmCustomersAPI.updateAddress(customerId, addr.dbId, payload);
+        next.push(addr);
+      } else {
+        const created = await ctmCustomersAPI.createAddress(customerId, payload);
+        next.push({ ...addr, dbId: Number(created.id ?? created.address_id) });
+      }
+    }
+    setAddresses(next);
+  }, [addresses, addressOrder]);
+
+  const [deletedDbIds, setDeletedDbIds] = useState<number[]>([]);
+
   return {
     addresses, addressOrder, applyThaiIdCardAddress,
     amphurLookupData, closeCreateModal, createModalOpen,
@@ -415,5 +453,6 @@ export const useCustomerAddressForm = () => {
     idx, isCreatingNew, openCreateModal, orderOptions,
     pendingOrderKey, provinceLookupData, selectedId, selectedOrderKey,
     setField, setSelectedId, tambonLookupData, thaiAddressData,
+    loadFromServer, persistToServer, deletedDbIds,
   };
 };

@@ -12,6 +12,7 @@ import type {
 } from './types';
 
 const ENDPOINT = '/api/ctm/customers';
+const ADDRESS_ENDPOINT = (customerId: number) => `${ENDPOINT}/${customerId}/addresses`;
 
 export const ctmCustomersAPI = {
   listCustomers: async (customerCode?: string): Promise<CtmCustomerRecord[]> => {
@@ -73,6 +74,41 @@ export const ctmCustomersAPI = {
       `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
       'Failed to delete customer'
+    );
+  },
+
+  listAddresses: async (customerId: number): Promise<Record<string, unknown>[]> => {
+    const res = await requestJson<ApiResponse<Record<string, unknown>[]> | Record<string, unknown>[]>(
+      ADDRESS_ENDPOINT(customerId),
+      { method: 'GET' },
+      'Failed to fetch addresses'
+    );
+    return (Array.isArray(res) ? res : (res as ApiResponse<Record<string, unknown>[]>).data) ?? [];
+  },
+
+  createAddress: async (customerId: number, payload: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    const res = await requestJson<ApiResponse<Record<string, unknown>> | Record<string, unknown>>(
+      ADDRESS_ENDPOINT(customerId),
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create address'
+    );
+    return unwrapRow(res) ?? {};
+  },
+
+  updateAddress: async (customerId: number, addressId: number, payload: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    const res = await requestJson<ApiResponse<Record<string, unknown>> | Record<string, unknown>>(
+      `${ADDRESS_ENDPOINT(customerId)}/${addressId}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update address'
+    );
+    return unwrapRow(res) ?? {};
+  },
+
+  deleteAddress: async (customerId: number, addressId: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ADDRESS_ENDPOINT(customerId)}/${addressId}`,
+      { method: 'DELETE' },
+      'Failed to delete address'
     );
   },
 
