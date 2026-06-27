@@ -233,7 +233,7 @@ export default function CustomerProfilePage({
               onReset={handlePersonSearchReset}
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-start">
+            <div className="flex flex-col gap-6">
               <CustomerProfileSidebar
                 idCardData={idCardData}
                 onCheckReaderStatus={handlePersonCheckReaderStatus}
@@ -245,7 +245,7 @@ export default function CustomerProfilePage({
                 disabled={isPersonBusy}
               />
 
-              <div className="space-y-4 min-w-0">
+              <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
                   customerLookupData={customerLookupData}
