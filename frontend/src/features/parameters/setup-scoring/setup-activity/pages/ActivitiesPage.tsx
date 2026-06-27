@@ -39,7 +39,6 @@ const ActivitiesPage = () => {
   const { data, loading, error, createData, updateData, deleteData } = useSlActivity();
   const [items, setItems] = useState<SlActivityRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<ActivityFormData>(defaultFormData());
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -159,7 +158,6 @@ const ActivitiesPage = () => {
 
   const handleCancel = () => {
     resetForm();
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -201,7 +199,6 @@ const ActivitiesPage = () => {
       );
 
       resetForm();
-      setShowForm(false);
     } catch (err) {
       console.error("Error saving activity:", err);
       await Alert.error(
@@ -222,7 +219,6 @@ const ActivitiesPage = () => {
       remark: item.remark || "",
       is_active: item.is_active,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -259,8 +255,8 @@ const ActivitiesPage = () => {
           placeholder="ค้นหารหัส, ชื่อกิจกรรม..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} label="เพิ่มกิจกรรมใหม่" />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มกิจกรรมใหม่" />
       )}
     </>
   );
@@ -279,8 +275,7 @@ const ActivitiesPage = () => {
         </div>
       )}
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           ref={formSectionRef}
           title={
             editingId !== null ? "แก้ไขข้อมูลกิจกรรม" : "เพิ่มข้อมูลกิจกรรมใหม่"
@@ -365,8 +360,7 @@ const ActivitiesPage = () => {
               ยกเลิก
             </button>
           </div>
-        </FormSection>
-      )}
+      </FormSection>
 
       <DashboardMainTable<SlActivityRecord>
         title="รายการกิจกรรมและคะแนน"

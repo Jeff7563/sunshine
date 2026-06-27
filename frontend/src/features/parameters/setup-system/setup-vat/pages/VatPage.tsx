@@ -21,7 +21,6 @@ const VAT_INITIAL_FORM: VatConfigUpsertPayload = {
 };
 
 const VatPage = () => {
-  const [showForm, setShowForm] = React.useState(false);
   const [editingId, setEditingId] = React.useState<number | null>(null);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [formData, setFormData] =
@@ -49,7 +48,6 @@ const VatPage = () => {
   const resetForm = () => {
     setFormData(VAT_INITIAL_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -71,7 +69,6 @@ const VatPage = () => {
       is_active: item.is_active,
     });
     setEditingId(item.id);
-    setShowForm(true);
   };
 
   const handleDelete = async (id: number) => {
@@ -132,8 +129,7 @@ const VatPage = () => {
         icon={FaPercent}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
@@ -160,8 +156,7 @@ const VatPage = () => {
             onCancel={resetForm}
             onSubmit={handleSubmit}
            formData={formData}/>
-        </FormSection>
-      )}
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -177,8 +172,8 @@ const VatPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา vat_id, อัตราภาษี..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} />
             )}
           </>
         }

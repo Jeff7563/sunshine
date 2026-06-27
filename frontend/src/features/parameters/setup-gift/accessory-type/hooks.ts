@@ -17,8 +17,6 @@ export const useAccessoryTypeCrud = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -74,8 +72,6 @@ export const useAccessoryTypeCrud = () => {
 
   return {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,

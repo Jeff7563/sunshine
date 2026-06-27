@@ -17,8 +17,6 @@ export const useProductGroupCrud = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -74,8 +72,6 @@ export const useProductGroupCrud = () => {
 
   return {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
