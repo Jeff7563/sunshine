@@ -1,4 +1,5 @@
 import { SectionTitle, BodyText } from '@/components';
+import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
 // cspell:disable
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
@@ -62,6 +63,7 @@ const FinanceSetup = () => {
 
   const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: vendorList } = useVendorCompany();
+  const { data: companyPrefixes } = useOgPrefixesCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<OgSetupFinanceCompanyUpsertPayload>(defaultFormData);
@@ -389,13 +391,9 @@ const FinanceSetup = () => {
                   className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500 outline-none transition-all text-sm bg-white"
                 >
                   <option value="">-- ไม่ระบุ --</option>
-                  <option value="บริษัท">บริษัท</option>
-                  <option value="บริษัท มหาชน จำกัด">บริษัท มหาชน จำกัด</option>
-                  <option value="ห้างหุ้นส่วนจำกัด">ห้างหุ้นส่วนจำกัด</option>
-                  <option value="ห้างหุ้นส่วนสามัญ">ห้างหุ้นส่วนสามัญ</option>
-                  <option value="ห้างหุ้นส่วนสามัญนิติบุคคล">ห้างหุ้นส่วนสามัญนิติบุคคล</option>
-                  <option value="สมาคม">สมาคม</option>
-                  <option value="มูลนิธิ">มูลนิธิ</option>
+                  {companyPrefixes.filter(p => p.is_active).map(p => (
+                    <option key={p.id} value={p.prefix_name}>{p.prefix_name}</option>
+                  ))}
                 </select>
               </div>
               <FormInput

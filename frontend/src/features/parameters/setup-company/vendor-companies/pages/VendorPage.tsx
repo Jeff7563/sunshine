@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
 import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -88,6 +89,7 @@ const VendorPage = () => {
   const { data: companies } = useCompanySetup();
   const { data: customers } = useCtmCustomers();
   const { data: banks } = useBkBankCompany();
+  const { data: companyPrefixes } = useOgPrefixesCompany();
   const { data: paymentTypes } = useBkBankPaymentType();
 
   const customerOptions = useMemo(() => {
@@ -349,13 +351,9 @@ const VendorPage = () => {
                   className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
                 >
                   <option value="">-- ไม่ระบุ --</option>
-                  <option value="บริษัท">บริษัท</option>
-                  <option value="บริษัท มหาชน จำกัด">บริษัท มหาชน จำกัด</option>
-                  <option value="ห้างหุ้นส่วนจำกัด">ห้างหุ้นส่วนจำกัด</option>
-                  <option value="ห้างหุ้นส่วนสามัญ">ห้างหุ้นส่วนสามัญ</option>
-                  <option value="ห้างหุ้นส่วนสามัญนิติบุคคล">ห้างหุ้นส่วนสามัญนิติบุคคล</option>
-                  <option value="สมาคม">สมาคม</option>
-                  <option value="มูลนิธิ">มูลนิธิ</option>
+                  {companyPrefixes.filter(p => p.is_active).map(p => (
+                    <option key={p.id} value={p.prefix_name}>{p.prefix_name}</option>
+                  ))}
                 </select>
               </div>
 
