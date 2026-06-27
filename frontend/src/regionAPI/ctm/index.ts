@@ -20,3 +20,4 @@ export * from './ctm_party_type';
 export * from './ctm_residential_type';
 export * from './ctm_education';
 export * from './ctm_customers';
+export * from './ctm_country_customer';

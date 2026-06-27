@@ -8,20 +8,16 @@ import type { BkBankCompanyRecord, BkBankCompanyUpsertPayload } from './types';
 
 interface BackendBkBankCompany {
   id?: number;
-  bank_company_os_id?: number;
-  bank_company_type_id?: number;
   bank_company_code?: string;
-  bank_company_type_code?: string;
   bank_company_name?: string;
-  bank_company_type_name?: string;
   description?: string;
   is_active?: boolean;
 }
 
 const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord => ({
-  id: item.id ?? item.bank_company_os_id ?? item.bank_company_type_id ?? 0,
-  bank_company_code: item.bank_company_code ?? item.bank_company_type_code ?? '',
-  bank_company_name: item.bank_company_name ?? item.bank_company_type_name ?? '',
+  id: item.id ?? 0,
+  bank_company_code: item.bank_company_code ?? '',
+  bank_company_name: item.bank_company_name ?? '',
   description: item.description ?? '',
   is_active: item.is_active ?? true,
 });

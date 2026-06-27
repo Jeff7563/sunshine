@@ -30,9 +30,12 @@ interface ProductFormData {
   style_name: string;
   segment_id: number;
   segment_name: string;
-  color_ids: number[]; // เปลี่ยนเป็น Array รองรับหลายสี
+  color_ids: number[];
   size_id: number;
   size_name: string;
+  cost_price: string;
+  selling_price: string;
+  selling_price_vat: string;
 }
 
 const INITIAL_FORM: ProductFormData = {
@@ -48,9 +51,12 @@ const INITIAL_FORM: ProductFormData = {
   style_name: "",
   segment_id: 0,
   segment_name: "",
-  color_ids: [], // ตั้งค่าเริ่มต้นเป็น Array ว่าง
+  color_ids: [],
   size_id: 0,
   size_name: "",
+  cost_price: "",
+  selling_price: "",
+  selling_price_vat: "",
 };
 
 interface QuickAddForm {
@@ -461,6 +467,28 @@ const ProductSetupWizard: React.FC = () => {
                 />
               </>
             )}
+
+            <FormInput
+              label="ราคาต้นทุน (บาท) ก่อน VAT"
+              placeholder="0.00"
+              value={formData.cost_price}
+              onChange={(val) => updateField("cost_price", String(val))}
+              type="number"
+            />
+            <FormInput
+              label="ราคาขายสด (บาท) ก่อน VAT"
+              placeholder="0.00"
+              value={formData.selling_price}
+              onChange={(val) => updateField("selling_price", String(val))}
+              type="number"
+            />
+            <FormInput
+              label="ราคาขายสด (บาท) รวม VAT 7%"
+              placeholder="0.00"
+              value={formData.selling_price_vat}
+              onChange={(val) => updateField("selling_price_vat", String(val))}
+              type="number"
+            />
 
           </div>
         </div>

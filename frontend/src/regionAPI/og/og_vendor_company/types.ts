@@ -5,6 +5,7 @@
 export interface OgVendorCompanyRecord {
 	id: number;
 	vendor_id: number;
+	prefix_name?: string;
 	vendor_name: string;
 	address: string;
 	phone_no: string;
@@ -28,6 +29,7 @@ export interface OgVendorCompanyRecord {
 }
 
 export interface OgVendorCompanyUpsertPayload {
+	prefix_name?: string;
 	vendor_name: string;
 	address: string;
 	phone_no: string;

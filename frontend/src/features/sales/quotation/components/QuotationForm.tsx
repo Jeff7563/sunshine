@@ -4,6 +4,8 @@ import { InputField as Input, SelectField as Select, DatePicker as InputDate } f
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
+import { ModalFrame } from '@/components/ui/Modal';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 export interface QuotationItem {
   id: number;
   quotation_code: string;
@@ -29,8 +31,11 @@ export interface QuotationItem {
   grand_total: number;
   status: 'draft' | 'issued' | 'approved' | 'rejected' | 'cancelled';
 }
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useCurrentBranch } from '@/regionAPI/auth/hook';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
 import { useCtmCustomers } from '@/regionAPI/ctm';
-import { useOgBranch } from '@/regionAPI/og';
+
 import { 
   usePdProductBrand,
   usePdProductModel,
@@ -48,6 +53,11 @@ interface QuotationFormProps {
 }
 
 export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onSave }) => {
+  const { account } = useAuth();
+  const { branch_code, branch_name } = useCurrentBranch();
+  const branchFromToken = branch_name ?? '';
+  const salespersonFromToken = account?.acc_user ?? '';
+
   const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
   const [isTransactionActive, setIsTransactionActive] = useState(!!item);
 
@@ -55,11 +65,14 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     if (isTransactionActive || item) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
         if (result.isConfirmed) {
+          fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
+            setFormData(prev => ({ ...prev, quotation_code: docNo ?? '' }));
+          });
           setFormData({
-            quotation_code: 'QT-AUTO-GEN',
+            quotation_code: '',
             quotation_date: new Date().toISOString().split('T')[0],
-            branch_name: 'สาขาสำนักงานใหญ่',
-            salesperson_name: '',
+            branch_name: branchFromToken,
+            salesperson_name: salespersonFromToken,
             customer_code: '',
             customer_name: '',
             customer_address: '',
@@ -89,7 +102,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   };
 
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
-  const [isBranchLookupOpen, setIsBranchLookupOpen] = useState(false);
+  const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
   const [isBrandLookupOpen, setIsBrandLookupOpen] = useState(false);
   const [isModelLookupOpen, setIsModelLookupOpen] = useState(false);
   const [isTypeLookupOpen, setIsTypeLookupOpen] = useState(false);
@@ -97,7 +110,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const [isSizeLookupOpen, setIsSizeLookupOpen] = useState(false);
   
   const { data: customers } = useCtmCustomers();
-  const { data: branches } = useOgBranch();
+
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();
   const { data: styles } = usePdProductDesignStyle();
@@ -105,10 +118,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const { data: sizes } = usePdProductSize();
 
   const [formData, setFormData] = useState<Partial<QuotationItem>>({
-    quotation_code: 'QT-AUTO-GEN',
+    quotation_code: '',
     quotation_date: new Date().toISOString().split('T')[0],
-    branch_name: 'สาขาสำนักงานใหญ่',
-    salesperson_name: '',
+    branch_name: branchFromToken,
+    salesperson_name: salespersonFromToken,
     
     customer_code: '',
     customer_name: '',
@@ -133,6 +146,13 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     status: 'draft',
     ...item
   });
+
+  useEffect(() => {
+    if (item) return;
+    fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
+      if (docNo) setFormData(prev => ({ ...prev, quotation_code: docNo }));
+    });
+  }, [branch_code]);
 
   useEffect(() => {
     const qty = formData.quantity || 0;
@@ -226,7 +246,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           onNew={handleNew}
           newLabel={(isTransactionActive || item) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           newIcon={(isTransactionActive || item) ? TbX : TbPlus}
-          docNo={item ? item.quotation_code : 'QT-AUTO-GEN'}
+          docNo={item ? item.quotation_code : formData.quotation_code}
           docLabel="เลขที่ใบเสนอราคา"
           leftActions={null}
         />
@@ -274,10 +294,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     value={formData.quotation_date || ''} 
                     onChange={(val) => handleChange('quotation_date', val)} 
                   />
-                  <LookupField 
-                    label="สาขาที่ออก" 
-                    value={formData.branch_name} 
-                    onClick={() => setIsBranchLookupOpen(true)}
+                  <Input
+                    label="สาขาที่ออก"
+                    value={formData.branch_name}
+                    disabled
                   />
                   <Input 
                     label="ผู้ออกใบเสนอราคา" 
@@ -290,10 +310,12 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
               <div className="mt-8">
                 <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">ข้อมูลลูกค้า</SectionTitle>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <LookupField 
-                    label="รหัสลูกค้า" 
-                    value={formData.customer_code} 
+                  <LookupField
+                    label="รหัสลูกค้า"
+                    value={formData.customer_code}
                     onClick={() => setIsCustomerLookupOpen(true)}
+                    readOnly={false}
+                    onChange={(e) => handleChange('customer_code', e.target.value)}
                   />
                   <Input 
                     label="ชื่อ-นามสกุล" 
@@ -437,21 +459,22 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           setIsCustomerLookupOpen(false);
         }}
         onClose={() => setIsCustomerLookupOpen(false)}
+        headerActions={
+          <button
+            type="button"
+            onClick={() => setIsNewCustomerOpen(true)}
+            className="h-8 px-4 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"
+          >
+            + เพิ่มลูกค้าใหม่
+          </button>
+        }
       />
-      <LookupModal
-        open={isBranchLookupOpen}
-        title="เลือกสาขา"
-        columns={[
-          { key: 'branch_code', label: 'รหัสสาขา' },
-          { key: 'branch_name', label: 'ชื่อสาขา' },
-        ]}
-        data={branches?.map((b: any) => ({ ...b, branch_code: b.branch_code ?? `BR-${b.branch_id}` })) || []}
-        onSelect={(row) => {
-          setFormData(prev => ({ ...prev, branch_name: row.branch_name }));
-          setIsBranchLookupOpen(false);
-        }}
-        onClose={() => setIsBranchLookupOpen(false)}
-      />
+
+      {isNewCustomerOpen && (
+        <ModalFrame title="เพิ่มลูกค้าใหม่" onClose={() => setIsNewCustomerOpen(false)} maxWidth="full">
+          <CustomerProfilePage isModal />
+        </ModalFrame>
+      )}
 
       <LookupModal
         open={isBrandLookupOpen}

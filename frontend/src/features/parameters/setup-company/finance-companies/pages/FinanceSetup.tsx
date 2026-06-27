@@ -1,4 +1,5 @@
 import { SectionTitle, BodyText } from '@/components';
+import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
 // cspell:disable
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
@@ -35,6 +36,7 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const defaultFormData: OgSetupFinanceCompanyUpsertPayload = {
   company_code: "",
+  prefix_name: "",
   company_name: "",
   address_line1: "",
   address_line2: "",
@@ -61,6 +63,7 @@ const FinanceSetup = () => {
 
   const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: vendorList } = useVendorCompany();
+  const { data: companyPrefixes } = useOgPrefixesCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<OgSetupFinanceCompanyUpsertPayload>(defaultFormData);
@@ -265,6 +268,7 @@ const FinanceSetup = () => {
 
     setFormData({
       company_code: item.company_code,
+      prefix_name: item.prefix_name ?? "",
       company_name: item.company_name,
       address_line1: item.address_line1,
       address_line2: item.address_line2,
@@ -379,6 +383,19 @@ const FinanceSetup = () => {
                 }}
                 required
               />
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-gray-700 whitespace-nowrap">คำนำหน้าบริษัท</span>
+                <select
+                  value={formData.prefix_name ?? ""}
+                  onChange={(e) => setFormData({ ...formData, prefix_name: e.target.value })}
+                  className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500 outline-none transition-all text-sm bg-white"
+                >
+                  <option value="">-- ไม่ระบุ --</option>
+                  {companyPrefixes.filter(p => p.is_active).map(p => (
+                    <option key={p.id} value={p.prefix_name}>{p.prefix_name}</option>
+                  ))}
+                </select>
+              </div>
               <FormInput
                 label="ชื่อบริษัท"
                 placeholder="ระบุชื่อบริษัท"

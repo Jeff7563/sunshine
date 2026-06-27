@@ -16,11 +16,11 @@ import CreditHistoryTable from "../components/tables/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
 import CustomerSalesInfoTab from "../components/sales/CustomerSalesInfoTab";
 import NotifySave from "@/components/notifysave/NotifySave";
-import CustomerProfileConfirmModal from "../components/modals/CustomerProfileConfirmModal";
-import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
-import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
+import CustomerProfileConfirmModal from "../components/CustomerProfileConfirmModal";
+import { useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
+import { useCustomerProfilePage } from "@/regionAPI/ctm/ctm_customers";
 import { useCtmPartyType } from "@/regionAPI/ctm";
-import { CustomerEntityTab } from "../types";
+import type { CustomerEntityTab } from "@/regionAPI/ctm/ctm_customers";
 
 const TARGET_PARTY_CODES = ["IND", "CORP"];
 
@@ -83,6 +83,7 @@ export default function CustomerProfilePage({
     customerGroupOptions,
     customerGradeOptions,
     customerNationalityLookupData,
+    customerCountryLookupData,
     customerCardTypeOptions,
 
     // company tab
@@ -116,6 +117,21 @@ export default function CustomerProfilePage({
     }
   };
 
+  const makeSaveWithAddress = (save: () => Promise<boolean>, getProfileId: () => number | null) =>
+    async (): Promise<boolean> => {
+      const ok = await save();
+      if (!ok) return false;
+      const id = getProfileId();
+      if (id != null) {
+        try {
+          await addressForm.persistToServer(id, addressForm.deletedDbIds);
+        } catch {
+          // address save failed silently — customer profile already saved
+        }
+      }
+      return true;
+    };
+
   const idCardData = {
     idNumber: entityTab === "CORP" ? currentForm.taxId : currentForm.cardNumber,
     cardType: currentForm.cardType,
@@ -127,6 +143,21 @@ export default function CustomerProfilePage({
     govOfficerEN: currentForm.issuedBy,
     expiryDateEN: currentForm.cardExpiryDate,
     avatarUrl: entityTab === "IND" ? personIdCardAvatarUrl : "",
+  };
+
+  const savePersonWithAddress = makeSaveWithAddress(handlePersonSave, () => personProfileId);
+  const saveCompanyWithAddress = makeSaveWithAddress(handleCompanySave, () => companyProfileId);
+
+  const handlePersonSelectWithAddress = async (item: Record<string, unknown>) => {
+    await handlePersonCustomerSelect(item);
+    const id = personProfileId;
+    if (id != null) addressForm.loadFromServer(id).catch(() => {});
+  };
+
+  const handleCompanySelectWithAddress = async (item: Record<string, unknown>) => {
+    await handleCompanyCustomerSelect(item);
+    const id = companyProfileId;
+    if (id != null) addressForm.loadFromServer(id).catch(() => {});
   };
 
   const renderContent = () => {
@@ -152,7 +183,7 @@ export default function CustomerProfilePage({
             <NotifySave
               editingId={entityTab === "IND" ? personProfileId : companyProfileId}
               onCancel={() => handleTabChange("history")}
-              onSubmit={entityTab === "IND" ? handlePersonSave : handleCompanySave}
+              onSubmit={entityTab === "IND" ? savePersonWithAddress : saveCompanyWithAddress}
               formData={entityTab === "IND" ? personForm : companyForm}
               ConfirmModalComponent={CustomerProfileConfirmModal}
               onBeforeSubmit={() => {
@@ -178,7 +209,7 @@ export default function CustomerProfilePage({
           editingId={entityTab === "IND" ? personProfileId : companyProfileId}
           entityTab={entityTab}
           onCancel={() => handleTabChange("address")}
-          onSubmit={entityTab === "IND" ? handlePersonSave : handleCompanySave}
+          onSubmit={entityTab === "IND" ? savePersonWithAddress : saveCompanyWithAddress}
           formData={entityTab === "IND" ? personForm : companyForm}
           previewAddresses={previewAddresses}
           saving={entityTab === "IND" ? personSaving : companySaving}
@@ -253,12 +284,13 @@ export default function CustomerProfilePage({
                   customerGroupOptions={customerGroupOptions}
                   customerGradeOptions={customerGradeOptions}
                   customerNationalityLookupData={customerNationalityLookupData}
+                  customerCountryLookupData={customerCountryLookupData}
                   customerCardTypeOptions={customerCardTypeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
-                  onCustomerSelect={handlePersonCustomerSelect}
+                  onCustomerSelect={handlePersonSelectWithAddress}
                   onNext={() => handleTabChange("address")}
                   canProceed={isPersonFormValid}
                   disabled={isPersonBusy}
@@ -292,7 +324,7 @@ export default function CustomerProfilePage({
                   errors={companyValidationErrors}
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}
-                  onCustomerSelect={handleCompanyCustomerSelect}
+                  onCustomerSelect={handleCompanySelectWithAddress}
                   onNext={() => handleTabChange("address")}
                   disabled={isCompanyBusy}
                 />

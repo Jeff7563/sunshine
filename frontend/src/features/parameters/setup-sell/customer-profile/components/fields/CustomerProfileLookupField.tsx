@@ -1,7 +1,7 @@
 
 import { LookupInput } from '@/components';
 import type { LookupColumn  } from '@/components/forms/LookupModal';
-import { getLookupDisplay } from '../../utils/customerProfileUtils';
+import { getLookupDisplay } from '@/regionAPI/ctm/ctm_customers';
 
 type LookupRecord = Record<string, unknown>;
 
@@ -22,6 +22,8 @@ interface CustomerProfileLookupFieldProps {
     lazy?: boolean;
     /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
     selectOnRowClick?: boolean;
+    /** กรอกเองได้โดยไม่ต้องเปิด modal */
+    allowManualInput?: boolean;
 }
 
 const CustomerProfileLookupField = ({
@@ -39,6 +41,7 @@ const CustomerProfileLookupField = ({
     error,
     lazy = false,
     selectOnRowClick = false,
+    allowManualInput = false,
 }: CustomerProfileLookupFieldProps) => (
     <div className="space-y-1.5">
         <LookupInput
@@ -53,6 +56,7 @@ const CustomerProfileLookupField = ({
             lookupTitle={title}
             lazy={lazy}
             selectOnRowClick={selectOnRowClick}
+            allowManualInput={allowManualInput}
         />
         {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </div>

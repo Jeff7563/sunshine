@@ -58,7 +58,7 @@ const Login = () => {
   const filteredCompanies = useMemo(() => {
     if (!searchCompany.trim()) return userCompanies;
     return userCompanies.filter(c =>
-      c.company_name.toLowerCase().includes(searchCompany.toLowerCase())
+      c.company_os_name.toLowerCase().includes(searchCompany.toLowerCase())
     );
   }, [userCompanies, searchCompany]);
 
@@ -73,7 +73,7 @@ const Login = () => {
 
   useEffect(() => {
     if (selectedCompany) {
-      const browser_title = selectedCompany.company_name;
+      const browser_title = selectedCompany.company_os_name;
       const font_family = (selectedCompany as any).font_family || 'Prompt';
       const font_size = (selectedCompany as any).font_size || '14px';
       const font_weight = (selectedCompany as any).font_weight || 'font-normal';
@@ -97,8 +97,6 @@ const Login = () => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-
-
     setLoading(true);
 
     try {
@@ -109,11 +107,11 @@ const Login = () => {
       });
       if (result.success) {
         if (selectedCompany) {
-          const browser_title = selectedCompany.company_name;
+          const browser_title = selectedCompany.company_os_name;
           const font_family = (selectedCompany as any).font_family || 'Prompt';
           const font_size = (selectedCompany as any).font_size || '14px';
           const font_weight = (selectedCompany as any).font_weight || 'font-normal';
-          const copyright_text = (selectedCompany as any).copyright_text || 'Copyright \u00a9 2026 Sunshine ERP. All rights reserved.';
+          const copyright_text = (selectedCompany as any).copyright_text || 'Copyright © 2026 Sunshine ERP. All rights reserved.';
 
           localStorage.setItem('primaryColor', selectedCompany.company_color || '');
           localStorage.setItem('fontFamily', font_family);
@@ -169,10 +167,9 @@ const Login = () => {
               }}
             />
             <PageTitle className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</PageTitle>
-            <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
+            <p className="mt-3 text-sm leading-6 text-[#6f7582]">{'เข้าสู่ระบบเพื่อเริ่มงานของคุณ'}</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-
 
               <div>
                 <label htmlFor="username" className="mb-2 block text-sm font-medium text-[#1e2530]">UKHID</label>
@@ -199,7 +196,7 @@ const Login = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 pr-10 text-base text-[#1b2330] outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
-                    placeholder="••••••••••••"
+                    placeholder={'••••••••••••'}
                     required
                     disabled={loading}
                     autoComplete="current-password"
@@ -217,7 +214,7 @@ const Login = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#1e2530]">บริษัท / สาขา</label>
+                <label className="mb-2 block text-sm font-medium text-[#1e2530]">{'บริษัท / สาขา'}</label>
                 <div className="relative" ref={companyDropdownRef}>
                   <div
                     onClick={() => {
@@ -229,7 +226,7 @@ const Login = () => {
                   >
                     <span className={selectedCompanyId !== '' ? 'text-[#1b2330]' : 'text-gray-400'}>
                       {selectedCompanyId !== ''
-                        ? userCompanies.find(c => c.company_os_id === selectedCompanyId)?.company_name
+                        ? userCompanies.find(c => c.company_os_id === selectedCompanyId)?.company_os_name
                         : '-- เลือกบริษัท --'}
                     </span>
                     <FaChevronDown className={`text-gray-400 transition-transform ${isCompanyOpen ? 'rotate-180' : ''}`} />
@@ -241,7 +238,7 @@ const Login = () => {
                         <FaMagnifyingGlass className="text-gray-400" />
                         <input
                           type="text"
-                          placeholder="ค้นหาชื่อบริษัท..."
+                          placeholder={'ค้นหาชื่อบริษัท...'}
                           value={searchCompany}
                           onChange={(e) => setSearchCompany(e.target.value)}
                           className="w-full border-none px-2 py-3 text-sm text-gray-700 outline-none placeholder:text-gray-400"
@@ -263,12 +260,12 @@ const Login = () => {
                                   : 'text-gray-700 hover:bg-gray-50'
                                 }`}
                             >
-                              {company.company_name}
+                              {company.company_os_name}
                             </li>
                           ))
                         ) : (
                           <li className="px-4 py-3 text-center text-sm text-gray-500">
-                            ไม่พบบริษัทที่ค้นหา
+                            {'ไม่พบบริษัทที่ค้นหา'}
                           </li>
                         )}
                       </ul>
@@ -294,7 +291,7 @@ const Login = () => {
                 {loading ? (
                   <>
                     <FaSpinner className="h-4 w-4 animate-spin" />
-                    กำลังเข้าสู่ระบบ...
+                    {'กำลังเข้าสู่ระบบ...'}
                   </>
                 ) : (
                   'Sign in to your account'
@@ -302,14 +299,14 @@ const Login = () => {
               </button>
             </form>
 
-            <p className="mt-6 text-sm text-[#5f6774]">หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายทรัพยากรบุคคล (HR)</p>
+            <p className="mt-6 text-sm text-[#5f6774]">{'หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายทรัพยากรบุคคล (HR)'}</p>
           </section>
 
           <aside className="order-1 relative hidden min-h-[560px] overflow-hidden bg-[#111111] md:order-1 md:block">
-            <img 
-              src={loginBg} 
-              alt="Showroom" 
-              className="h-full w-full object-cover" 
+            <img
+              src={loginBg}
+              alt="Showroom"
+              className="h-full w-full object-cover"
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = loginCover;
@@ -317,8 +314,8 @@ const Login = () => {
             />
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.45),rgba(0,0,0,0.08)_48%,rgba(0,0,0,0.18))]" />
             <div className="absolute bottom-8 left-8 right-8 text-white">
-              <p className="text-[22px] font-semibold leading-tight">ระบบจัดการโชว์รูมและงานขาย</p>
-              <p className="mt-2 text-sm text-white/90">ใช้งานได้ครบในแพลตฟอร์มเดียว</p>
+              <p className="text-[22px] font-semibold leading-tight">{'ระบบจัดการโชว์รูมและงานขาย'}</p>
+              <p className="mt-2 text-sm text-white/90">{'ใช้งานได้ครบในแพลตฟอร์มเดียว'}</p>
             </div>
           </aside>
         </div>

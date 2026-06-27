@@ -1,4 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
+import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
+import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
+import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
+import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
+import { useOgVendorTypes } from "@/regionAPI/og/og_vendor_types";
 import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -15,7 +20,7 @@ import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useVendorCompany, useCompanySetup } from "@/regionAPI";
-import { useBkBankCompany, useBkBankPaymentType } from "@/regionAPI/bk";
+import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,10 +32,6 @@ import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
 import { vendorCompanySchema } from "../../../../../utils/validation";
 
-const VENDOR_TYPE_OPTIONS = [
-  { value: "company", label: "นิติบุคคล" },
-  { value: "individual", label: "บุคคลธรรมดา" },
-] as const;
 
 // Lookup columns
 const COMPANY_LOOKUP_COLUMNS: LookupColumn[] = [
@@ -50,6 +51,7 @@ const BANK_LOOKUP_COLUMNS: LookupColumn[] = [
 ];
 
 const defaultFormData: VendorCompanyFormData = {
+  prefix_name: "",
   vendor_name: "",
   address: "",
   phone_no: "",
@@ -87,7 +89,11 @@ const VendorPage = () => {
   const { data: companies } = useCompanySetup();
   const { data: customers } = useCtmCustomers();
   const { data: banks } = useBkBankCompany();
-  const { data: paymentTypes } = useBkBankPaymentType();
+  const { data: companyPrefixes } = useOgPrefixesCompany();
+  const { data: vendorCompanyTypes } = useOgVendorCompanyTypes();
+  const { data: orgTypes } = useOgOrgTypes();
+  const { data: paymentTypes } = useOgVendorPaymentTypes();
+  const { data: vendorTypes } = useOgVendorTypes();
 
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
@@ -339,6 +345,22 @@ const VendorPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
               <div>
+                <span className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  คำนำหน้าบริษัท
+                </span>
+                <select
+                  value={formData.prefix_name ?? ""}
+                  onChange={(e) => setFormData({ ...formData, prefix_name: e.target.value })}
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
+                >
+                  <option value="">-- ไม่ระบุ --</option>
+                  {companyPrefixes.filter(p => p.is_active).map(p => (
+                    <option key={p.id} value={p.prefix_name}>{p.prefix_name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
                 <LookupInput
                   label="ชื่อเจ้าหนี้ / บริษัท"
                   placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
@@ -348,6 +370,7 @@ const VendorPage = () => {
                     setFormData({ ...formData, vendor_name: String(value) })
                   }
                   onSelect={handleCompanySelect}
+                  allowManualInput
                   lookupColumns={COMPANY_LOOKUP_COLUMNS}
                   lookupData={companies || []}
                   lookupTitle="ค้นหาบริษัท"
@@ -384,9 +407,9 @@ const VendorPage = () => {
                   }
                   className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
                 >
-                  {VENDOR_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                  {vendorTypes.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.name}
                     </option>
                   ))}
                 </select>
@@ -397,28 +420,19 @@ const VendorPage = () => {
                   สถานะบริษัท
                 </span>
                 <div className="flex items-center gap-6 h-11">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="vendor_company_types_id"
-                      value="1"
-                      checked={formData.vendor_company_types_id === 1}
-                      onChange={() => setFormData({ ...formData, vendor_company_types_id: 1 })}
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">เจ้าหนี้</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="vendor_company_types_id"
-                      value="2"
-                      checked={formData.vendor_company_types_id === 2}
-                      onChange={() => setFormData({ ...formData, vendor_company_types_id: 2 })}
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">ไม่ใช่เจ้าหนี้</span>
-                  </label>
+                  {vendorCompanyTypes.map((t) => (
+                    <label key={t.id} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="vendor_company_types_id"
+                        value={t.id}
+                        checked={formData.vendor_company_types_id === t.id}
+                        onChange={() => setFormData({ ...formData, vendor_company_types_id: t.id })}
+                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                      />
+                      <span className="text-sm text-gray-700">{t.name}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
             </div>
@@ -531,42 +545,28 @@ const VendorPage = () => {
 
               <div>
                 <span className="block text-xs font-semibold text-gray-700 mb-2">
-                  ประเภทสำนักงาน
+                  ประเภทองค์กร
                 </span>
                 <div className="flex items-center gap-6 h-11">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="org_type"
-                      value="head-office"
-                      checked={formData.org_type === "head-office"}
-                      onChange={() =>
-                        setFormData({
-                          ...formData,
-                          org_type: "head-office",
-                          branch_no: "",
-                        })
-                      }
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">สำนักงานใหญ่</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="org_type"
-                      value="branch"
-                      checked={formData.org_type === "branch"}
-                      onChange={() =>
-                        setFormData({
-                          ...formData,
-                          org_type: "branch",
-                        })
-                      }
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">สาขา</span>
-                  </label>
+                  {orgTypes.map((t) => (
+                    <label key={t.id} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="org_type"
+                        value={t.code}
+                        checked={formData.org_type === t.code}
+                        onChange={() =>
+                          setFormData({
+                            ...formData,
+                            org_type: t.code,
+                            branch_no: t.code !== "branch" ? "" : formData.branch_no,
+                          })
+                        }
+                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                      />
+                      <span className="text-sm text-gray-700">{t.name}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
@@ -591,21 +591,21 @@ const VendorPage = () => {
                 </span>
                 <div className="flex flex-wrap items-center gap-6 min-h-[44px]">
                   {paymentTypes?.map((opt) => (
-                    <label key={opt.payment_type_code} className="flex items-center gap-2 cursor-pointer">
+                    <label key={opt.code} className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="radio"
                         name="default_payment_method"
-                        value={opt.payment_type_code}
-                        checked={formData.default_payment_method === opt.payment_type_code}
+                        value={opt.code}
+                        checked={formData.default_payment_method === opt.code}
                         onChange={() =>
                           setFormData({
                             ...formData,
-                            default_payment_method: opt.payment_type_code,
+                            default_payment_method: opt.code,
                           })
                         }
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
                       />
-                      <span className="text-sm text-gray-700">{opt.payment_type_name}</span>
+                      <span className="text-sm text-gray-700">{opt.name}</span>
                     </label>
                   ))}
                 </div>

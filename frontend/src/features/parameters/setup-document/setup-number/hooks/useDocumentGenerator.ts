@@ -34,6 +34,7 @@ export const useDocumentGenerator = () => {
       JOB: 'STOCK_REPAIR_V4',
       RCL: 'STOCK_RECALL_V4',
       CST: 'STOCK_COST_V4',
+      QT: 'QUOTATION_V1',
     };
 
     let nextNumber = 1;

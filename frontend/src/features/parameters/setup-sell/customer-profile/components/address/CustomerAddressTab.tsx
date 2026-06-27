@@ -1,160 +1,13 @@
 import { SectionTitle } from "@/components";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   TbMap2,
   TbChevronRight,
 } from "react-icons/tb";
-import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
-import FormInput from "../../../../shared/components/FormInput";
-import { useCustomerAddressForm } from "../../hooks/useCustomerAddressForm";
-import CustomerAddressListPanel from "./CustomerAddressListPanel";
-import CustomerAddressMapSection from "./CustomerAddressMapSection";
-
-const GOOGLE_MAPS_API_KEY = String(
-  (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ?? "",
-).trim();
-
-type AddressQueryOverrides = {
-  tambonName?: string;
-  amphurName?: string;
-  provinceName?: string;
-  zipCode?: string;
-};
-
-const normalizeZipForQuery = (zip?: string): string => {
-  const text = String(zip ?? "").trim();
-  return /^\d{5}$/.test(text) ? text : "";
-};
-
-const normalizePlaceText = (value?: string): string => {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "")
-    .replace(/^(จังหวัด|จ\.|อำเภอ|อ\.|ตำบล|ต\.|เขต|แขวง)/, "");
-};
-
-const isPlaceMatch = (actual?: string, expected?: string): boolean => {
-  const a = normalizePlaceText(actual);
-  const e = normalizePlaceText(expected);
-  if (!a || !e) return false;
-  return a === e || a.includes(e) || e.includes(a);
-};
-
-type ExpectedArea = {
-  tambonName: string;
-  amphurName: string;
-  provinceName: string;
-  zipCode: string;
-  houseNo: string;
-};
-
-type GoogleAddressComponent = {
-  long_name?: string;
-  short_name?: string;
-  types?: string[];
-};
-
-type GoogleGeocodeResult = {
-  geometry?: {
-    location?: { lat?: number; lng?: number };
-    location_type?: string;
-  };
-  address_components?: GoogleAddressComponent[];
-  partial_match?: boolean;
-};
-
-const getComponentValue = (
-  components: GoogleAddressComponent[] = [],
-  type: string,
-): string => {
-  const hit = components.find((item) => item.types?.includes(type));
-  return String(hit?.long_name ?? hit?.short_name ?? "");
-};
-
-const scoreGoogleResult = (
-  result: GoogleGeocodeResult,
-  expected: ExpectedArea,
-): number => {
-  const components = result.address_components ?? [];
-  const province = getComponentValue(components, "administrative_area_level_1");
-  const amphur = getComponentValue(components, "administrative_area_level_2");
-  const tambon =
-    getComponentValue(components, "administrative_area_level_3") ||
-    getComponentValue(components, "sublocality") ||
-    getComponentValue(components, "sublocality_level_1");
-  const postalCode = getComponentValue(components, "postal_code");
-  const streetNumber = getComponentValue(components, "street_number");
-  const locationType = String(
-    result.geometry?.location_type ?? "",
-  ).toUpperCase();
-
-  let score = 0;
-
-  if (!expected.provinceName || isPlaceMatch(province, expected.provinceName))
-    score += 6;
-  else score -= 6;
-
-  if (!expected.amphurName || isPlaceMatch(amphur, expected.amphurName))
-    score += 5;
-  else score -= 5;
-
-  if (!expected.tambonName || isPlaceMatch(tambon, expected.tambonName))
-    score += 4;
-  else score -= 4;
-
-  if (!expected.zipCode || postalCode === expected.zipCode) score += 3;
-  else score -= 2;
-
-  if (expected.houseNo) {
-    if (streetNumber && streetNumber.includes(expected.houseNo)) score += 4;
-    else if (streetNumber) score -= 2;
-  }
-
-  if (locationType === "ROOFTOP") score += 3;
-  else if (locationType === "RANGE_INTERPOLATED") score += 2;
-  else if (locationType === "GEOMETRIC_CENTER") score -= 1;
-  else if (locationType === "APPROXIMATE") score -= 3;
-
-  if (result.partial_match) score -= 2;
-
-  return score;
-};
-
-const scoreNominatimResult = (
-  item: { display_name?: string },
-  expected: ExpectedArea,
-): number => {
-  const display = String(item.display_name ?? "").toLowerCase();
-  let score = 0;
-
-  if (
-    !expected.provinceName ||
-    display.includes(normalizePlaceText(expected.provinceName))
-  )
-    score += 4;
-  else score -= 4;
-
-  if (
-    !expected.amphurName ||
-    display.includes(normalizePlaceText(expected.amphurName))
-  )
-    score += 3;
-  else score -= 3;
-
-  if (
-    !expected.tambonName ||
-    display.includes(normalizePlaceText(expected.tambonName))
-  )
-    score += 3;
-  else score -= 3;
-
-  if (!expected.zipCode || display.includes(expected.zipCode)) score += 2;
-
-  if (expected.houseNo && display.includes(expected.houseNo)) score += 2;
-
-  return score;
-};
+import CustomerProfileLookupField from "./CustomerProfileLookupField";
+import CustomerMapPicker from "./CustomerMapPicker";
+import FormInput from "../../../shared/components/FormInput";
+import { useCustomerGeocoding, useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 
 type CustomerAddressTabProps = {
   addressForm: ReturnType<typeof useCustomerAddressForm>;
@@ -177,7 +30,6 @@ const PROVINCE_COLUMNS = [
   { key: "provinceName", label: "ชื่อจังหวัด" },
 ];
 
-/* ─── component ─── */
 const CustomerAddressTab = ({
   addressForm,
   variant = "page",
@@ -210,8 +62,7 @@ const CustomerAddressTab = ({
 
   const isModal = variant === "modal";
 
-  // Find the key for "Current Address" (ที่อยู่ปัจจุบัน) dynamically from orderOptions
-  // This key controls when the map component should be displayed
+  // "Current Address" (ที่อยู่ปัจจุบัน) key drives whether the map is shown.
   const currentAddressKey = useMemo(
     () =>
       orderOptions.find((item) => String(item.key).toLowerCase() === "current")
@@ -222,300 +73,38 @@ const CustomerAddressTab = ({
     ? selectedOrderKey === currentAddressKey
     : false;
 
-  // ── map filter state ──
-  const flyToRef = useRef<
-    ((lat: number, lng: number, zoom?: number) => void) | null
-  >(null);
-  const [mapFilterProvince, setMapFilterProvince] = useState("");
-  const [mapFilterAmphur, setMapFilterAmphur] = useState("");
-  const [mapFilterTambon, setMapFilterTambon] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
+  const {
+    flyToRef,
+    mapFilterProvince,
+    setMapFilterProvince,
+    mapFilterAmphur,
+    setMapFilterAmphur,
+    mapFilterTambon,
+    setMapFilterTambon,
+    isSearching,
+    allProvinces,
+    amphurOptions,
+    tambonOptions,
+    handleMapSearch,
+    handleAreaSelectAndPin,
+  } = useCustomerGeocoding({
+    current,
+    thaiAddressData,
+    handleMapPin,
+    handleTambonSelect,
+    handleAmphurSelect,
+    handleProvinceSelect,
+    enabled: canShowMap,
+  });
 
   // ── editable lat/lng text ──
   const [latText, setLatText] = useState("");
   const [lngText, setLngText] = useState("");
 
-  const buildAddressQuery = (overrides?: AddressQueryOverrides) => {
-    const tambonName =
-      overrides?.tambonName ?? (mapFilterTambon || current.tambonName);
-    const amphurName =
-      overrides?.amphurName ?? (mapFilterAmphur || current.amphurName);
-    const provinceName =
-      overrides?.provinceName ?? (mapFilterProvince || current.provinceName);
-    const zipCode = normalizeZipForQuery(overrides?.zipCode ?? current.zipCode);
-
-    const detailParts = [
-      current.houseNo,
-      current.soi,
-      current.road,
-      current.village,
-    ].filter(Boolean);
-
-    const areaParts = [
-      tambonName,
-      amphurName,
-      provinceName,
-      zipCode,
-      "ประเทศไทย",
-    ].filter(Boolean);
-
-    return [...detailParts, ...areaParts].join(" ").trim();
-  };
-
-  const buildAreaOnlyQuery = (overrides?: AddressQueryOverrides) => {
-    const tambonName =
-      overrides?.tambonName ?? (mapFilterTambon || current.tambonName);
-    const amphurName =
-      overrides?.amphurName ?? (mapFilterAmphur || current.amphurName);
-    const provinceName =
-      overrides?.provinceName ?? (mapFilterProvince || current.provinceName);
-    const zipCode = normalizeZipForQuery(overrides?.zipCode ?? current.zipCode);
-
-    return [tambonName, amphurName, provinceName, zipCode, "ประเทศไทย"]
-      .filter(Boolean)
-      .join(" ")
-      .trim();
-  };
-
-  const geocodeAndPin = async (
-    fullQuery: string,
-    areaOnlyQuery: string,
-    setLoading = true,
-  ) => {
-    if (!fullQuery && !areaOnlyQuery) return;
-
-    if (setLoading) setIsSearching(true);
-    try {
-      const expected: ExpectedArea = {
-        tambonName: mapFilterTambon || current.tambonName,
-        amphurName: mapFilterAmphur || current.amphurName,
-        provinceName: mapFilterProvince || current.provinceName,
-        zipCode: normalizeZipForQuery(current.zipCode),
-        houseNo: String(current.houseNo ?? "").trim(),
-      };
-
-      const googleQueries = [fullQuery, areaOnlyQuery].filter(Boolean);
-      let pinned = false;
-
-      if (GOOGLE_MAPS_API_KEY) {
-        for (const query of googleQueries) {
-          const endpoint = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(query)}&key=${GOOGLE_MAPS_API_KEY}&region=th&language=th`;
-          const geocodeRes = await fetch(endpoint);
-          const geocodeData = (await geocodeRes.json()) as {
-            status?: string;
-            results?: GoogleGeocodeResult[];
-          };
-
-          if (
-            geocodeData.status === "OK" &&
-            Array.isArray(geocodeData.results) &&
-            geocodeData.results.length > 0
-          ) {
-            const ranked = geocodeData.results
-              .map((item) => ({
-                item,
-                score: scoreGoogleResult(item, expected),
-              }))
-              .sort((a, b) => b.score - a.score);
-
-            const best = ranked[0];
-            const location = best?.item.geometry?.location;
-            const threshold = expected.houseNo ? 11 : 8;
-
-            if (
-              best &&
-              best.score >= threshold &&
-              typeof location?.lat === "number" &&
-              typeof location?.lng === "number"
-            ) {
-              flyToRef.current?.(location.lat, location.lng, 17);
-              handleMapPin(location.lat, location.lng);
-              pinned = true;
-              break;
-            }
-          }
-        }
-      }
-
-      if (!pinned) {
-        const fallbackQueries = [fullQuery, areaOnlyQuery].filter(Boolean);
-        for (const query of fallbackQueries) {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5`,
-            {
-              headers: { "Accept-Language": "th" },
-            },
-          );
-          const data = (await res.json()) as Array<{
-            lat: string;
-            lon: string;
-            display_name?: string;
-          }>;
-          if (data[0]) {
-            const ranked = data
-              .map((item) => ({
-                item,
-                score: scoreNominatimResult(item, expected),
-              }))
-              .sort((a, b) => b.score - a.score);
-
-            const best = ranked[0];
-            const threshold = expected.houseNo ? 1 : 5;
-
-            if (best && best.score >= threshold) {
-              const nextLat = parseFloat(best.item.lat);
-              const nextLng = parseFloat(best.item.lon);
-              flyToRef.current?.(nextLat, nextLng, 16);
-              handleMapPin(nextLat, nextLng);
-              pinned = true;
-              break;
-            }
-          }
-        }
-      }
-
-      if (!pinned) {
-        console.warn("Address geocoding returned no confident result");
-      }
-    } catch {
-      /* silent */
-    } finally {
-      if (setLoading) setIsSearching(false);
-    }
-  };
-
   useEffect(() => {
     setLatText(current.lat !== null ? String(current.lat) : "");
     setLngText(current.lng !== null ? String(current.lng) : "");
   }, [current.lat, current.lng]);
-
-  const allProvinces = useMemo(() => {
-    const seen = new Set<string>();
-    const result: string[] = [];
-    for (const row of thaiAddressData) {
-      if (!seen.has(row.provinceName)) {
-        seen.add(row.provinceName);
-        result.push(row.provinceName);
-      }
-    }
-    return result.sort();
-  }, [thaiAddressData]);
-
-  const amphurOptions = useMemo(() => {
-    if (!mapFilterProvince) return [];
-    const seen = new Set<string>();
-    const result: string[] = [];
-    for (const row of thaiAddressData) {
-      if (row.provinceName === mapFilterProvince && !seen.has(row.amphurName)) {
-        seen.add(row.amphurName);
-        result.push(row.amphurName);
-      }
-    }
-    return result.sort();
-  }, [mapFilterProvince, thaiAddressData]);
-
-  const tambonOptions = useMemo(
-    () =>
-      !mapFilterAmphur
-        ? []
-        : [
-            ...new Set(
-              thaiAddressData
-                .filter((r) => r.amphurName === mapFilterAmphur)
-                .map((r) => r.tambonName),
-            ),
-          ].sort(),
-    [mapFilterAmphur, thaiAddressData],
-  );
-
-  const handleMapSearch = async () => {
-    await geocodeAndPin(buildAddressQuery(), buildAreaOnlyQuery(), true);
-  };
-
-  const handleTambonSelectAndPin = async (item: Record<string, unknown>) => {
-    handleTambonSelect(item);
-
-    const tambonName = String(item.tambonName ?? "");
-    const amphurName = String(item.amphurName ?? "");
-    const provinceName = String(item.provinceName ?? "");
-    const zipCode = String(item.zipCode ?? current.zipCode ?? "");
-
-    setMapFilterTambon(tambonName);
-    setMapFilterAmphur(amphurName);
-    setMapFilterProvince(provinceName);
-
-    await geocodeAndPin(
-      buildAddressQuery({ tambonName, amphurName, provinceName, zipCode }),
-      buildAreaOnlyQuery({ tambonName, amphurName, provinceName, zipCode }),
-      true,
-    );
-  };
-
-  const handleAmphurSelectAndPin = async (item: Record<string, unknown>) => {
-    handleAmphurSelect(item);
-
-    const amphurName = String(item.amphurName ?? "");
-    const provinceName = String(item.provinceName ?? "");
-    const zipCode = String(item.zipCode ?? current.zipCode ?? "");
-
-    setMapFilterTambon("");
-    setMapFilterAmphur(amphurName);
-    setMapFilterProvince(provinceName);
-
-    await geocodeAndPin(
-      buildAddressQuery({ amphurName, provinceName, zipCode }),
-      buildAreaOnlyQuery({ amphurName, provinceName, zipCode }),
-      true,
-    );
-  };
-
-  const handleProvinceSelectAndPin = async (item: Record<string, unknown>) => {
-    handleProvinceSelect(item);
-
-    const provinceName = String(item.provinceName ?? "");
-    const zipCode = String(item.zipCode ?? current.zipCode ?? "");
-
-    setMapFilterTambon("");
-    setMapFilterAmphur("");
-    setMapFilterProvince(provinceName);
-
-    await geocodeAndPin(
-      buildAddressQuery({ provinceName, zipCode }),
-      buildAreaOnlyQuery({ provinceName, zipCode }),
-      true,
-    );
-  };
-
-  useEffect(() => {
-    if (!canShowMap) return;
-    if (isSearching) return;
-    if (current.lat !== null && current.lng !== null) return;
-
-    const areaOnlyQuery = buildAreaOnlyQuery();
-    if (!areaOnlyQuery) return;
-
-    const timer = setTimeout(() => {
-      void geocodeAndPin(buildAddressQuery(), areaOnlyQuery, false);
-    }, 200);
-
-    return () => clearTimeout(timer);
-  }, [
-    canShowMap,
-    current.lat,
-    current.lng,
-    current.houseNo,
-    current.soi,
-    current.road,
-    current.village,
-    current.tambonName,
-    current.amphurName,
-    current.provinceName,
-    current.zipCode,
-    mapFilterTambon,
-    mapFilterAmphur,
-    mapFilterProvince,
-    isSearching,
-  ]);
 
   return (
     <div
@@ -582,7 +171,6 @@ const CustomerAddressTab = ({
                 </p>
               </div>
 
-              {/* inner split: form top, map bottom */}
               <div className="flex flex-col gap-6">
                 {/* form fields */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 content-start">
@@ -604,7 +192,6 @@ const CustomerAddressTab = ({
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {orderOptions.map((option) => {
                         const checked = selectedOrderKey === option.key;
-
                         return (
                           <label
                             key={option.key}
@@ -619,7 +206,6 @@ const CustomerAddressTab = ({
                                 {option.label}
                               </span>
                             </div>
-
                             <div className="relative flex items-center justify-center">
                               <input
                                 type="radio"
@@ -629,9 +215,8 @@ const CustomerAddressTab = ({
                                 onChange={() =>
                                   handleSelectedOrderKeyChange(option.key)
                                 }
-                                className="sr-only" // ซ่อนหน้าตา Radio แบบเก่า
+                                className="sr-only"
                               />
-
                               <div
                                 className={`h-5 w-5 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                                   checked
@@ -686,13 +271,12 @@ const CustomerAddressTab = ({
                           valueKey="tambonName"
                           labelKey="tambonName"
                           onChange={(value) => setField("tambonName", value)}
-                          onSelect={handleTambonSelectAndPin}
+                          onSelect={(item) => handleAreaSelectAndPin("tambon", item)}
                           columns={TAMBON_COLUMNS}
                           data={tambonLookupData}
                           title="ค้นหาตำบล"
                         />
                       </div>
-
                       <div>
                         <CustomerProfileLookupField
                           label="อำเภอ"
@@ -702,13 +286,12 @@ const CustomerAddressTab = ({
                           valueKey="amphurName"
                           labelKey="amphurName"
                           onChange={(value) => setField("amphurName", value)}
-                          onSelect={handleAmphurSelectAndPin}
+                          onSelect={(item) => handleAreaSelectAndPin("amphur", item)}
                           columns={AMPHUR_COLUMNS}
                           data={amphurLookupData}
                           title="ค้นหาอำเภอ"
                         />
                       </div>
-
                       <div>
                         <CustomerProfileLookupField
                           label="จังหวัด"
@@ -718,7 +301,7 @@ const CustomerAddressTab = ({
                           valueKey="provinceName"
                           labelKey="provinceName"
                           onChange={(value) => setField("provinceName", value)}
-                          onSelect={handleProvinceSelectAndPin}
+                          onSelect={(item) => handleAreaSelectAndPin("province", item)}
                           columns={PROVINCE_COLUMNS}
                           data={provinceLookupData}
                           title="ค้นหาจังหวัด"
@@ -753,8 +336,7 @@ const CustomerAddressTab = ({
                     maxLength={10}
                   />
 
-                  {/* หมายเหตุ */}
-                  <div className="sm:col-span-2 xl:col-span-3 w-full max-w-[400px]">
+                  <div className="sm:col-span-2 xl:col-span-3 w-[400px]">
                     <FormInput
                       label="หมายเหตุ"
                       value={current.remarks}
@@ -765,35 +347,136 @@ const CustomerAddressTab = ({
                 </div>
 
                 {canShowMap ? (
-                  <CustomerAddressMapSection
-                    lat={current.lat}
-                    lng={current.lng}
-                    latText={latText}
-                    lngText={lngText}
-                    setLatText={setLatText}
-                    setLngText={setLngText}
-                    setLat={(value) => setField("lat", value)}
-                    setLng={(value) => setField("lng", value)}
-                    onClearLocation={() => {
-                      setField("lat", null);
-                      setField("lng", null);
-                    }}
-                    onPinChange={handleMapPin}
-                    onMapReady={(fn) => {
-                      flyToRef.current = fn;
-                    }}
-                    mapFilterProvince={mapFilterProvince}
-                    mapFilterAmphur={mapFilterAmphur}
-                    mapFilterTambon={mapFilterTambon}
-                    setMapFilterProvince={setMapFilterProvince}
-                    setMapFilterAmphur={setMapFilterAmphur}
-                    setMapFilterTambon={setMapFilterTambon}
-                    allProvinces={allProvinces}
-                    amphurOptions={amphurOptions}
-                    tambonOptions={tambonOptions}
-                    isSearching={isSearching}
-                    onSearch={handleMapSearch}
-                  />
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">
+                          ตำแหน่งบนแผนที่
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          ระบุตำแหน่งลูกค้าบนแผนที่
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setField("lat", null);
+                          setField("lng", null);
+                        }}
+                        className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600 active:scale-95"
+                      >
+                        ล้างตำแหน่ง
+                      </button>
+                    </div>
+
+                    <div className="border-t border-gray-100" />
+
+                    {/* ── GPS Latitude / Longitude inputs ── */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormInput
+                        label="GPS Latitude"
+                        type="number"
+                        placeholder="0.000000"
+                        value={latText}
+                        onChange={(v: string | number) => {
+                          setLatText(String(v));
+                          const n = parseFloat(String(v));
+                          if (!isNaN(n)) setField("lat", n);
+                        }}
+                      />
+                      <FormInput
+                        label="GPS Longitude"
+                        type="number"
+                        placeholder="0.000000"
+                        value={lngText}
+                        onChange={(v: string | number) => {
+                          setLngText(String(v));
+                          const n = parseFloat(String(v));
+                          if (!isNaN(n)) setField("lng", n);
+                        }}
+                      />
+                    </div>
+
+                    {/* ── filter: จังหวัด / อำเภอ / ตำบล ── */}
+                    <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end">
+                      <FormInput
+                        label="จังหวัด"
+                        type="select"
+                        value={mapFilterProvince}
+                        onChange={(value) => {
+                          setMapFilterProvince(String(value));
+                          setMapFilterAmphur("");
+                          setMapFilterTambon("");
+                        }}
+                        options={[
+                          { value: "", label: "-- จังหวัด --" },
+                          ...allProvinces.map((province) => ({
+                            value: province,
+                            label: province,
+                          })),
+                        ]}
+                      />
+                      <FormInput
+                        label="อำเภอ"
+                        type="select"
+                        value={mapFilterAmphur}
+                        onChange={(value) => {
+                          setMapFilterAmphur(String(value));
+                          setMapFilterTambon("");
+                        }}
+                        disabled={!mapFilterProvince}
+                        options={[
+                          { value: "", label: "-- อำเภอ --" },
+                          ...amphurOptions.map((amphur) => ({
+                            value: amphur,
+                            label: amphur,
+                          })),
+                        ]}
+                      />
+                      <FormInput
+                        label="ตำบล"
+                        type="select"
+                        value={mapFilterTambon}
+                        onChange={(value) => setMapFilterTambon(String(value))}
+                        disabled={!mapFilterAmphur}
+                        options={[
+                          { value: "", label: "-- ตำบล --" },
+                          ...tambonOptions.map((tambon) => ({
+                            value: tambon,
+                            label: tambon,
+                          })),
+                        ]}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleMapSearch}
+                        disabled={!mapFilterProvince || isSearching}
+                        className="flex items-center gap-1.5 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600 disabled:opacity-40"
+                      >
+                        <TbSearch size={15} />
+                        {isSearching ? "..." : "ค้นหา"}
+                      </button>
+                    </div>
+
+                    {/* ── map ── */}
+                    <div
+                      className="overflow-hidden rounded-2xl border border-gray-200"
+                      style={{ height: 640 }}
+                    >
+                      <CustomerMapPicker
+                        lat={current.lat}
+                        lng={current.lng}
+                        onChange={handleMapPin}
+                        onReady={(fn) => {
+                          flyToRef.current = fn;
+                        }}
+                      />
+                    </div>
+
+                    <p className="text-xs text-gray-400">
+                      คลิกบนแผนที่เพื่อปักหมุด หรือลาก marker เพื่อปรับตำแหน่ง
+                    </p>
+                  </div>
                 ) : null}
               </div>
             </div>
