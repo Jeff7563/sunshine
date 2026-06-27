@@ -178,20 +178,20 @@ const TransferWarehousePage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
-          title="โอนย้ายคลังภายใน"
+          title="บันทึกโอนย้ายสินค้าระหว่างคลัง"
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}
           onSave={() => handleSubmit()}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
-          docNo={formData.transfer_no || '--'} docLabel="เลขที่เอกสาร" saveLabel="บันทึกข้อมูล"
+          docNo={formData.transfer_no || '--'} docLabel="เลขที่โอนย้าย" saveLabel="บันทึกข้อมูล"
           leftActions={
             <InquiryButton 
               title="สอบถามการโอนย้ายคลัง" 
               columns={[
                 { key: 'transfer_no', label: 'เลขที่โอน' },
-                { key: 'from_warehouse_name', label: 'จากคลัง' },
-                { key: 'to_warehouse_name', label: 'ไปคลัง' }
+                { key: 'from_warehouse_name', label: 'ย้ายจากคลัง' },
+                { key: 'to_warehouse_name', label: 'ไปยังคลัง' }
               ]} 
               data={inquiryData} 
               onSelect={() => {}} 

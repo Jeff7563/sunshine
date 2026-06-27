@@ -193,7 +193,7 @@ const TransferReceivingPage = () => {
 
   const vehiclesColumns: ColumnDefinition<TransferReceivingVehicle>[] = [
   {
-    header: 'No.',
+    header: 'ลำดับ',
     align: 'center',
     width: '50px',
     render: (_, i) => <BodyText className="text-xs font-medium text-slate-400">{i + 1}</BodyText>
@@ -203,7 +203,7 @@ const TransferReceivingPage = () => {
     render: (v) => <BodyText className="text-sm font-medium text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
   },
   {
-    header: 'รุ่นรถ / สี',
+    header: 'รุ่น',
     render: (v) => (
       <div className="flex flex-col">
         <BodyText className="text-sm font-medium text-slate-800 mb-0.5">{v.model_desc}</BodyText>
@@ -212,24 +212,24 @@ const TransferReceivingPage = () => {
     )
   },
   {
-    header: 'แบบ (TH)',
+    header: 'แบบ',
     render: (v) => <BodyText className="text-sm font-medium text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
-    header: 'ขนาด CC',
+    header: 'CC',
     align: 'center',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
   },
   {
-    header: 'เลขตัวถัง (VIN)',
+    header: 'เลขตัวถัง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
   },
   {
-    header: 'เลขเครื่องยนต์',
+    header: 'เลขเครื่อง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
   },
   {
-    header: 'สถานะ',
+    header: 'สถานะโอนย้าย',
     align: 'center',
     render: (v) => (
       (v.transfer_status === 'รอโอนย้าย' || v.transfer_status === 'Pending') ? (
@@ -244,7 +244,7 @@ const TransferReceivingPage = () => {
     )
   },
   {
-    header: 'อายุ',
+    header: 'จำนวนวันที่อยู่ในสต๊อค',
     align: 'center',
     render: (v) => agingBadge(v.aging_days || 0)
   }
@@ -283,7 +283,7 @@ const TransferReceivingPage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
-          title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
+          title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา" icon={TbPackageImport}
           onBack={handleGoBack} onSave={handleSubmit}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}

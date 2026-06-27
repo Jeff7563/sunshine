@@ -1,7 +1,7 @@
 
 import { LookupInput } from '@/components';
 import type { LookupColumn  } from '@/components/forms/LookupModal';
-import { getLookupDisplay } from '../utils/customerProfileUtils';
+import { getLookupDisplay } from '../../utils/customerProfileUtils';
 
 type LookupRecord = Record<string, unknown>;
 

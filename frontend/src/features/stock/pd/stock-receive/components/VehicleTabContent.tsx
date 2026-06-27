@@ -41,7 +41,7 @@ const VehicleTabContent = ({
   isReadOnly = false
 }: Props) => {
   return (
-    <div className="bg-transparent flex flex-col gap-2">
+    <div className="bg-transparent flex flex-col gap-4">
       {!isReadOnly && (
         <VehicleFormSections
           condition={receiveCondition}

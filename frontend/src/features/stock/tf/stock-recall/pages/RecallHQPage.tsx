@@ -265,8 +265,8 @@ const RecallHQPage = () => {
     await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการเรียกรถคืน',
-      headerTitle: 'บันทึกข้อมูลเอกสารการเรียกรถคืนเข้าสำนักงานใหญ่',
+      title: 'ตรวจสอบและยืนยันการเรียกเก็บรถเข้าสนญ',
+      headerTitle: 'บันทึกข้อมูลเอกสารการเรียกเก็บรถเข้าสำนักงานใหญ่',
     });
 
     try {

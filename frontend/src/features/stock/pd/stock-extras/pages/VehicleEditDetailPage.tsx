@@ -254,7 +254,7 @@ const VehicleEditDetailPage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
-          title="แก้ไขรายละเอียดรถ"
+          title="เปลี่ยนเลขเครื่อง"
           icon={TbEdit}
           onBack={handleGoBack}
           onSave={handleSubmit}
@@ -367,33 +367,33 @@ const VehicleEditDetailPage = () => {
                 {/* Column 1: ข้อมูลหลักและสถานะ */}
                 <DashboardGridColumn title="ข้อมูลหลักของรถ">
                   <LookupField
-                    label="ค้นหารถจากเลขตัวถัง (VIN)"
+                    label="เลขตัวถัง"
                     value={formData.chassis_no}
                     onClick={() => setModal('chassis', true)}
                     required
                   />
                   <InputField 
-                    label="เลขเครื่องยนต์" 
+                    label="เลขเครื่อง" 
                     value={formData.engine_no} 
                     onChange={handleChange('engine_no')} 
                   />
                   <LookupField 
-                    label="ยี่ห้อรถ" 
+                    label="ยี่ห้อ" 
                     value={formData.brand} 
                     onClick={() => setModal('brand', true)} 
                   />
                   <LookupField 
-                    label="รุ่นย่อย (Submodel)" 
+                    label="รุ่นย่อย" 
                     value={formData.model} 
                     onClick={() => setModal('model', true)} 
                   />
                   <LookupField 
-                    label="แบบ (Type)" 
+                    label="แบบ" 
                     value={formData.type_code} 
                     onClick={() => setModal('type', true)} 
                   />
                   <LookupField 
-                    label="สีรถ (Color)" 
+                    label="สี" 
                     value={formData.color} 
                     onClick={() => setModal('color', true)} 
                   />

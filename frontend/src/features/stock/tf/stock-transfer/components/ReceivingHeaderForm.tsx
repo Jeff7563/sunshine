@@ -62,13 +62,13 @@ const ReceivingHeaderForm = ({
 
             {/* Column 2: สาขาและคลัง */}
             <DashboardGridColumn title="สาขาและคลัง">
-              <FormField label="จากสาขาต้นทาง">
+              <FormField label="สาขาที่รับโอน">
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
                     readOnly
                     value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''}
-                    placeholder="สาขาต้นทาง..."
+                    placeholder="สาขาที่รับโอน..."
                     className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
@@ -81,13 +81,13 @@ const ReceivingHeaderForm = ({
                 </div>
               </FormField>
 
-              <FormField label="สาขาปลายทางที่รับ">
+              <FormField label="สาขาที่โอนไป">
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
                     readOnly
                     value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''}
-                    placeholder="สาขาปลายทาง..."
+                    placeholder="สาขาที่โอนไป..."
                     className="w-full px-3 py-1.5 text-xs font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
@@ -100,7 +100,7 @@ const ReceivingHeaderForm = ({
                 </div>
               </FormField>
 
-              <FormField label="รับเข้าคลังสินค้า">
+              <FormField label="โอนให้คลัง">
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
@@ -122,7 +122,7 @@ const ReceivingHeaderForm = ({
 
             {/* Column 3: บุคลากร & การอนุมัติ */}
             <DashboardGridColumn title="บุคลากร">
-              <FormField label="พนักงานผู้โอน (ผู้ส่ง)">
+              <FormField label="พนักงานที่โอน">
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
@@ -141,7 +141,7 @@ const ReceivingHeaderForm = ({
                 </div>
               </FormField>
 
-              <FormField label="พนักงานรับโอน (ผู้รับของ)">
+              <FormField label="พนักงานที่รับโอน">
                 <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                   <input
                     type="text"
