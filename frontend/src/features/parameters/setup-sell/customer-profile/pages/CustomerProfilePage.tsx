@@ -17,7 +17,7 @@ import { ModalFrame } from "../../../../../components/ui/Modal";
 import CustomerSalesInfoTab from "../components/CustomerSalesInfoTab";
 import NotifySave from "@/components/notifysave/NotifySave";
 import CustomerProfileConfirmModal from "../components/CustomerProfileConfirmModal";
-import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
+import { useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
 import { useCtmPartyType } from "@/regionAPI/ctm";
 import { CustomerEntityTab } from "../types";

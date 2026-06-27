@@ -28,8 +28,7 @@ import type {
   CustomerProfileTab,
   PersonSearchFields,
 } from "../types";
-import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
-import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
+import { calculateAgeFromBirthday } from "@/regionAPI/ctm/ctm_customers";
 import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 
 type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
@@ -43,6 +42,7 @@ type SelectOption = {
   value: string;
   label: string;
 };
+
 
 type CustomerRecordInput = {
   id: unknown;
@@ -91,7 +91,7 @@ const toOption = (code: unknown, name: unknown): SelectOption | null => {
   const title = String(name ?? '').trim();
   return {
     value,
-    label: title ? `${value} - ${title}` : value,
+    label: title || value,
   };
 };
 
@@ -309,18 +309,12 @@ const createCustomerSelectHandler = (
 ) =>
   useCallback(
     async (item: Record<string, unknown>) => {
-      const mapped = mapCustomerLookupToForm(
-        customerProfileApi.getInitialForm(),
-        item,
-      );
+      const mapped = mapRecordToProfileItem(item as unknown as CustomerRecordInput);
       setForm(mapped);
       await loadByCustomerCode(mapped.customerCode, mapped);
     },
     [setForm, loadByCustomerCode],
   );
-
-// Required-field validation is enabled (step-by-step + before save).
-const DISABLE_REQUIRED_ENFORCEMENT = false;
 
 const createSaveHandler = (
   form: CustomerProfileForm,
@@ -335,21 +329,18 @@ const createSaveHandler = (
   saveProfile: (id: number | null, form: CustomerProfileForm) => Promise<CustomerProfileItem>,
 ) =>
   useCallback(async () => {
-    if (!DISABLE_REQUIRED_ENFORCEMENT) {
-      const validationErrors = getValidationErrors(form);
-      if (Object.keys(validationErrors).length > 0) {
-        setValidationErrors(validationErrors);
-        if (isFormEmpty(form)) {
-          await Alert.warning("กรุณากรอกข้อมูล");
-        } else {
-          const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
-          await Alert.warning(firstError);
-        }
-        return false;
+    const validationErrors = getValidationErrors(form);
+    if (Object.keys(validationErrors).length > 0) {
+      setValidationErrors(validationErrors);
+      if (isFormEmpty(form)) {
+        await Alert.warning("กรุณากรอกข้อมูล");
+      } else {
+        const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+        await Alert.warning(firstError);
       }
+      return false;
     }
 
-    // When required-field enforcement is disabled, we clear errors and attempt to save as-is.
     setValidationErrors({});
     setSaving(true);
     setError(null);
@@ -413,6 +404,11 @@ export const useCustomerProfilePage = () => {
     data: CustomerProfileForm,
   ): Promise<CustomerProfileItem> => {
     const payload = data as unknown as Record<string, unknown>;
+    const lat = payload['lat'];
+    const lng = payload['lng'];
+    if (lat != null && lng != null) {
+      payload['gps'] = { lat, lng };
+    }
     let row;
     if (id === null) {
       row = await createCustomer(payload);
@@ -704,7 +700,13 @@ export const useCustomerProfilePage = () => {
         cardType: "THAICARD",
         customerCode: card.idCard || prev.customerCode,
         cardNumber: String(card.idCard ?? ""),
-        namePrefix: card.prefix || prev.namePrefix,
+        namePrefix: (() => {
+          if (!card.prefix) return prev.namePrefix;
+          const found = customerPrefixOptions.find(
+            (o) => o.value === card.prefix || o.label === card.prefix,
+          );
+          return found ? found.value : (card.prefix || prev.namePrefix);
+        })(),
         firstName: card.firstName || prev.firstName,
         lastName: card.lastName || prev.lastName,
         fullName:
@@ -753,7 +755,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setPersonReadingCard(false);
     }
-  }, []);
+  }, [customerPrefixOptions]);
 
   const loadPersonByCustomerCode = createLoadByCustomerCodeHandler(
     setPersonLoading,
@@ -1027,13 +1029,13 @@ export const useCustomerProfilePage = () => {
     const validationErrors =
       entityTab === "IND"
         ? validateForm(
-            customerProfilePersonSchema,
-            getPersonValidationPayload(currentForm),
-          )
+          customerProfilePersonSchema,
+          getPersonValidationPayload(currentForm),
+        )
         : validateForm(
-            customerProfileCompanySchema,
-            getCompanyValidationPayload(currentForm),
-          );
+          customerProfileCompanySchema,
+          getCompanyValidationPayload(currentForm),
+        );
 
     if (Object.keys(validationErrors).length > 0) {
       if (entityTab === "IND") {
