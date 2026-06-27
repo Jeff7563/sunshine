@@ -96,7 +96,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
       className={`
         relative w-full text-left
         ${v.card} border rounded-xl
-        px-5 py-5 flex items-start gap-4
+        px-6 py-5 flex items-start gap-6
         transition-all duration-300
         ${!disabled && onClick ? `cursor-pointer ${v.cardHover} active:scale-[0.99]` : 'cursor-default'}
           ${variant === 'cta' && !disabled ? 'active:scale-95' : ''}

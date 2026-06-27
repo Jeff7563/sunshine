@@ -1,166 +1,205 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
-import { TbAlertTriangle, TbLayoutGrid, TbPlus, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SectionTitle, BodyText } from '@/features/premiums/components';
+import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch, TbTrash } from 'react-icons/tb';
+import { DashboardMainTable } from '@/features/premiums/components';
 import { ServiceReturnItem } from '../constants';
 
 interface ServiceReturnItemsProps {
     items: ServiceReturnItem[];
-    onAddItem: () => void;
+    showAddItem: boolean;
+    setShowAddItem: (val: boolean) => void;
+    onConfirmAddItem: () => void;
     onRemoveItem: (id: string) => void;
+    vatRate: number;
+    vatType: 'inc' | 'ex';
 }
 
 const ServiceReturnItems: React.FC<ServiceReturnItemsProps> = ({
     items,
-    onAddItem,
-    onRemoveItem
+    showAddItem,
+    setShowAddItem,
+    onConfirmAddItem,
+    onRemoveItem,
+    vatRate,
+    vatType,
 }) => {
-    // Calculations for summary
-    const totalReturnQty = items.reduce((sum, it) => sum + it.returnQty, 0);
-    const productValue = items.reduce((sum, it) => sum + (it.returnQty * it.unitPrice), 0);
-    const discountAmount = items.reduce((sum, it) => sum + (it.returnQty * it.unitPrice * (it.discountPercent / 100)), 0);
-    const totalBeforeVat = productValue - discountAmount;
-    const vatAmount = totalBeforeVat * 0.07;
-    const grandTotal = totalBeforeVat + vatAmount;
+    const totalReturnQty = items.reduce((sum, item) => sum + Number(item.returnQty || 0), 0);
+    const totalBeforeDiscount = items.reduce((sum, item) => sum + Number(item.totalAmount || 0), 0);
+    const totalDiscount = items.reduce(
+        (sum, item) => sum + Number(item.returnQty || 0) * Number(item.unitPrice || 0) * (Number(item.discountPercent || 0) / 100),
+        0
+    );
+    const productValue = totalBeforeDiscount;
+    const netBalance = productValue - totalDiscount;
+
+    let calculatedVat = 0;
+    let grandTotal = netBalance;
+    if (vatType === 'inc') {
+        const base = netBalance * 100 / (100 + vatRate);
+        calculatedVat = netBalance - base;
+        grandTotal = netBalance;
+    } else {
+        calculatedVat = netBalance * vatRate / 100;
+        grandTotal = netBalance + calculatedVat;
+    }
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-700">
-            {/* Warning Banner */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shrink-0">
-                    <TbAlertTriangle size={24} />
-                </div>
-                <p className="text-sm font-bold text-amber-800">
-                    ข้อควรระวัง : ห้ามบันทึกรหัสสินค้าซ้ำในเอกสารใบเดียวกัน
-                </p>
-            </div>
-
-            <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
-                <div className="flex items-center justify-between mb-8 pb-6 border-b border-slate-50">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shadow-inner">
-                            <TbLayoutGrid size={28} />
+        <div id="items-table-section" className="space-y-6">
+            {showAddItem && (
+                <div className="border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 bg-white shadow-sm">
+                    <SectionTitle as="h4" className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
+                        <TbPlus className="text-primary-500" size={24} /> เพิ่มรายการสินค้าที่คืนใหม่
+                    </SectionTitle>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                        <div className="md:col-span-5">
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2 block">ค้นหาสินค้า (รหัส / ชื่อ)</label>
+                            <div className="relative">
+                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                <input type="text" className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="พิมพ์เพื่อค้นหาสินค้า..." autoFocus />
+                            </div>
                         </div>
-                        <div>
-                            <SectionTitle className="text-xl font-bold text-slate-800 tracking-tight">รายการคืนสินค้า</SectionTitle>
-                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 italic">Itemized Service Return List</BodyText>
+                        <div className="md:col-span-3">
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2 block">จำนวนคืน (ชิ้น)</label>
+                            <input type="number" min="1" className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="1" defaultValue="1" />
                         </div>
-                    </div>
-                    <button
-                        onClick={onAddItem}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-primary-text rounded-xl font-bold text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-100 active:scale-95"
-                    >
-                        <TbPlus size={18} /> เพิ่มรายการ
-                    </button>
-                </div>
-
-                <DashboardMainTable
-                    title="รายการรับคืนจากศูนย์"
-                    icon={TbLayoutGrid}
-                    isWhiteHeader
-                    data={items}
-                    emptyMessage="ยังไม่มีรายการสินค้า กรุณาเพิ่มรายการเพื่อดำเนินการต่อ"
-                    columns={[
-                        {
-                            header: 'รหัสสินค้า / ชื่อสินค้า',
-                            render: (item: ServiceReturnItem) => (
-                                <div>
-                                    <div className="text-primary-600 font-black text-sm">{item.code}</div>
-                                    <div className="text-slate-400 text-xs font-semibold">{item.name}</div>
-                                </div>
-                            ),
-                            width: '300px'
-                        },
-                        {
-                            header: 'ยอดเบิก',
-                            render: (item: ServiceReturnItem) => <span className="font-bold text-slate-500">{item.reqQty.toLocaleString()}</span>,
-                            align: 'right'
-                        },
-                        {
-                            header: 'ยอดคืน',
-                            render: (item: ServiceReturnItem) => <span className="font-black text-slate-900">{item.returnQty.toLocaleString()}</span>,
-                            align: 'right'
-                        },
-                        {
-                            header: 'Net',
-                            render: (item: ServiceReturnItem) => <span className="text-slate-400 font-bold">{item.net.toLocaleString()}</span>,
-                            align: 'center'
-                        },
-                        {
-                            header: 'ราคา/หน่วย',
-                            render: (item: ServiceReturnItem) => <span className="text-slate-500 font-bold">฿{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
-                            align: 'right'
-                        },
-                        {
-                            header: '% ส่วนลด',
-                            render: (item: ServiceReturnItem) => <span className="text-rose-500 font-bold">{item.discountPercent}%</span>,
-                            align: 'right'
-                        },
-                        {
-                            header: 'ราคาสุทธิ',
-                            render: (item: ServiceReturnItem) => <span className="text-slate-700 font-bold">฿{item.netPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
-                            align: 'right'
-                        },
-                        {
-                            header: 'รวมเงิน',
-                            render: (item: ServiceReturnItem) => <span className="font-black text-primary-600">฿{item.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
-                            align: 'right'
-                        },
-                        {
-                            header: 'จัดการ',
-                            render: (item: ServiceReturnItem) => (
-                                <button 
-                                    onClick={() => onRemoveItem(item.id)}
-                                    className="p-2 text-slate-300 hover:text-rose-500 transition-all rounded-lg"
-                                    title="ลบรายการ"
-                                >
-                                    <TbTrash size={18} />
-                                </button>
-                            ),
-                            align: 'center',
-                            width: '80px'
-                        }
-                    ]}
-                />
-
-                {/* Summary Section */}
-                <div className="mt-10 pt-10 border-t border-slate-100 flex justify-end">
-                    <div className="w-full max-w-2xl bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500 rounded-full blur-[100px] opacity-10 -translate-y-1/2 translate-x-1/2 transition-opacity group-hover:opacity-20" />
-                        
-                        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-                            <div className="flex justify-between items-center py-2 border-b border-white/5">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">มูลค่าสินค้า</span>
-                                <span className="text-xl font-black">฿{productValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="flex justify-between items-center py-2 border-b border-white/5">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ภาษีมูลค่าเพิ่ม</span>
-                                <span className="text-xl font-black text-primary-400">฿{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="flex justify-between items-center py-2 border-b border-white/5">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ยอดรวมก่อนลด</span>
-                                <span className="text-xl font-black">฿{productValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="flex justify-between items-center py-2 border-b border-white/5">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">ส่วนลด</span>
-                                <span className="text-xl font-black text-rose-400">฿{discountAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="flex justify-between items-center py-2 border-b border-white/5">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">คงเหลือ</span>
-                                <span className="text-xl font-black">฿{totalBeforeVat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="md:col-span-2 pt-6 flex justify-between items-end">
-                                <div className="flex flex-col gap-1">
-                                    <span className="text-xs font-black text-emerald-400 uppercase tracking-[0.2em]">ราคารวมภาษี</span>
-                                    <BodyText className="text-5xl font-black tracking-tighter leading-none">
-                                        {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                    </BodyText>
-                                </div>
-                                <span className="text-lg font-black text-slate-500 uppercase tracking-widest mb-1">THB</span>
-                            </div>
+                        <div className="md:col-span-4 flex items-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowAddItem(false)}
+                                className="h-12 px-6 bg-slate-100 text-slate-500 rounded-2xl text-sm font-black hover:bg-slate-200 transition-all flex-1"
+                            >
+                                ยกเลิก
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onConfirmAddItem();
+                                    setShowAddItem(false);
+                                }}
+                                className="h-12 px-6 bg-primary-500 text-white rounded-2xl text-sm font-black hover:bg-primary-600 shadow-lg shadow-primary-200 transition-all flex-1 flex items-center justify-center gap-2"
+                            >
+                                <TbCheck size={18} /> บันทึก
+                            </button>
                         </div>
                     </div>
                 </div>
-            </div>
+            )}
+
+            {items.length > 0 && (
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5">
+                    <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-8 text-left">
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมจำนวน</span>
+                            <span className="text-xl font-black text-slate-800">{totalReturnQty.toLocaleString()} ชิ้น</span>
+                        </div>
+                        <div className="w-px h-10 bg-slate-200 hidden lg:block" />
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยอดรวมก่อนลด</span>
+                            <span className="text-lg font-bold text-slate-700">฿{productValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ส่วนลดรวม</span>
+                            <span className="text-lg font-bold text-rose-500">-฿{totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ภาษีมูลค่าเพิ่ม</span>
+                            <span className="text-lg font-bold text-slate-700">฿{calculatedVat.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="w-px h-10 bg-slate-200 hidden xl:block" />
+                        <div className="flex flex-col">
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">ราคารวมภาษี</span>
+                            <span className="text-2xl font-black text-primary-600">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <DashboardMainTable
+                title="รายการสินค้าที่คืน"
+                subtitle={`จำนวนทั้งหมด ${items.length} รายการ`}
+                icon={TbLayoutGrid}
+                isWhiteHeader={true}
+                data={items}
+                emptyMessage="ยังไม่มีรายการสินค้า กรุณาเพิ่มรายการเพื่อดำเนินการต่อ"
+                headerActions={
+                    <div className="flex gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setShowAddItem(!showAddItem)}
+                            className={`px-6 py-3 border rounded-xl font-black text-xs transition-all shadow-sm flex items-center gap-2 ${showAddItem ? 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-primary-600'}`}
+                        >
+                            {showAddItem ? <TbX size={16} /> : <TbPlus size={16} className="text-primary-500" />}
+                            {showAddItem ? 'ปิดหน้าต่าง' : 'เพิ่มรายการ'}
+                        </button>
+                        <button type="button" className="px-6 py-3 bg-slate-900 text-white rounded-xl font-black text-xs hover:bg-slate-800 transition-all shadow-lg flex items-center gap-2">
+                            <TbCheck size={16} /> ตรวจสอบสต๊อก
+                        </button>
+                    </div>
+                }
+                columns={[
+                    {
+                        header: 'รหัสสินค้า / รายการ',
+                        render: (item: ServiceReturnItem) => (
+                            <div className="flex flex-col gap-1">
+                                <span className="text-primary-600 font-black text-sm">{item.code || '-'}</span>
+                                <span className="text-slate-400 text-xs font-semibold">{item.name || '—'}</span>
+                            </div>
+                        )
+                    },
+                    {
+                        header: 'สต็อก',
+                        render: (item: ServiceReturnItem) => (
+                            <span className={`font-black ${item.stock === 0 ? 'text-rose-500' : 'text-primary-600'}`}>
+                                {item.stock ?? 0}
+                            </span>
+                        ),
+                        align: 'right'
+                    },
+                    { header: 'ยอดเบิก', key: 'reqQty', align: 'right', className: 'text-slate-700' },
+                    { header: 'ยอดคืน', key: 'returnQty', align: 'right', className: 'text-slate-900 font-black' },
+                    { header: 'Net', key: 'net', align: 'center', className: 'text-slate-400 font-black bg-slate-50/50' },
+                    {
+                        header: 'ราคา/หน่วย',
+                        render: (item: ServiceReturnItem) => (
+                            <span className="text-slate-500 font-bold">
+                                ฿{Number(item.unitPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            </span>
+                        ),
+                        align: 'right'
+                    },
+                    {
+                        header: '% ส่วนลด',
+                        render: (item: ServiceReturnItem) => (
+                            <span className="text-rose-500 font-black">{item.discountPercent}%</span>
+                        ),
+                        align: 'right'
+                    },
+                    {
+                        header: 'รวมเงิน',
+                        render: (item: ServiceReturnItem) => (
+                            <span className="font-black text-primary-600">
+                                ฿{Number(item.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            </span>
+                        ),
+                        align: 'right'
+                    },
+                    {
+                        header: 'จัดการ',
+                        render: (item: ServiceReturnItem) => (
+                            <button
+                                type="button"
+                                onClick={() => onRemoveItem(item.id)}
+                                className="p-2 bg-slate-50 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all border border-slate-100"
+                                title="ลบรายการ"
+                            >
+                                <TbTrash size={16} />
+                            </button>
+                        ),
+                        align: 'center'
+                    }
+                ]}
+                footer={null}
+            />
         </div>
     );
 };

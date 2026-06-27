@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbBox } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
@@ -76,7 +75,6 @@ const defaultFormData: OtherWorkFormData = {
 const OtherWorkPage = () => {
   const { data, loading } = useOtherWork();
   const [items, setItems] = useState<OtherWorkItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<OtherWorkFormData>(defaultFormData);
   const [searchTerm] = useState("");
@@ -255,7 +253,6 @@ const OtherWorkPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -310,7 +307,6 @@ const OtherWorkPage = () => {
       remark: item.remark,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -335,13 +331,7 @@ const OtherWorkPage = () => {
     }
   };
 
-  const headerActions = (
-    <>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
-    </>
-  );
+  const headerActions = <></>;
 
   return (
     <div className="space-y-6">
@@ -351,8 +341,7 @@ const OtherWorkPage = () => {
         icon={TbBox}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           ref={formSectionRef}
           title={
             editingId !== null
@@ -543,7 +532,6 @@ const OtherWorkPage = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายการงานนอก/ของแถม"

@@ -27,17 +27,17 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
     });
 
     return (
-        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-            <div className="max-w-[1600px] mx-auto space-y-8">
+        <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
                 {/* Header Section Standard V4 */}
-                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PageHeader
                         icon={TbClipboardList}
-                        title="บันทึกเบิกอุปกรณ์ + ของแถม"
+                        title="ออกใบเบิกสินค้า"
                         onBack={() => window.history.back()}
                         breadcrumbs={[
                             { label: 'พรีเมียม / ของแถม' },
-                            { label: 'บันทึกเบิกอุปกรณ์ + ของแถม', active: true }
+                            { label: 'ออกใบเบิกสินค้า', active: true }
                         ]}
                     />
                 </div>
@@ -46,8 +46,8 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
                 <div className="max-w-md">
                     <FeatureCard
                         icon={TbClipboardList}
-                        title="เบิกอุปกรณ์ + ของแถมใหม่"
-                        description="บันทึกเบิกอุปกรณ์และของแถมใหม่"
+                        title="ออกใบเบิกสินค้าใหม่"
+                        description="บันทึกออกใบเบิกสินค้าอุปกรณ์และของแถม"
                         variant="accent"
                         onClick={onNew}
                     />

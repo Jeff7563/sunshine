@@ -111,9 +111,9 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       type={frameEnabled ? 'button' : undefined}
       onClick={frameEnabled ? onClick : undefined}
       className={`
-        relative w-full text-left flex items-center gap-4.5
+        relative w-full text-left flex items-center gap-6
         transition-all duration-300
-        ${frameEnabled ? 'rounded-2xl px-5 py-4.5' : 'rounded-none px-0 py-0'}
+        ${frameEnabled ? 'rounded-2xl px-6 py-4.5' : 'rounded-none px-0 py-0'}
         ${frameEnabled ? 'border backdrop-blur-sm outline-none shadow-sm' : ''}
         ${frameEnabled ? c.bg : 'bg-transparent'}
         ${frameEnabled ? c.border : ''} ${frameEnabled ? c.hoverBorder : ''}

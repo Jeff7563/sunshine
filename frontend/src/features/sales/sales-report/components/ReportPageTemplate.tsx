@@ -138,8 +138,7 @@ export const ReportPageTemplate = ({
       filterForm={
         <>
           {!hideDefaultFilters && (
-            <div className="contents">
-              {/* Row 1 — Branch & Sales code */}
+            <div className="w-full grid grid-cols-1 gap-4 md:grid-cols-3">
               <LookupTrigger
                 label="สาขา"
                 value={filters.branch_name}
@@ -165,7 +164,6 @@ export const ReportPageTemplate = ({
                 </div>
               </div>
 
-              {/* Row 2 — Date range */}
               <div>
                 <label htmlFor="date_from" className={labelCls}>วันที่ (จาก)</label>
                 <input
@@ -184,7 +182,6 @@ export const ReportPageTemplate = ({
                 />
               </div>
 
-              {/* Row 3 — Product type & Brand */}
               <LookupTrigger
                 label="ประเภทสินค้า"
                 value={filters.product_type_name}
@@ -196,7 +193,6 @@ export const ReportPageTemplate = ({
                 onClick={() => setModal('brand', true)}
               />
 
-              {/* Row 4 — Model & Type */}
               <LookupTrigger
                 label="รุ่น"
                 value={filters.model_name}
@@ -208,13 +204,11 @@ export const ReportPageTemplate = ({
                 onClick={() => setModal('type_code', true)}
               />
 
-              {/* Row 5 — Color (half row) */}
               <LookupTrigger
                 label="สี"
                 value={filters.color_name}
                 onClick={() => setModal('color', true)}
               />
-              <div /> {/* spacer */}
             </div>
           )}
           {customFilters}

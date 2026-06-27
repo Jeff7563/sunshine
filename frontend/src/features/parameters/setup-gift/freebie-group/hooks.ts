@@ -17,8 +17,6 @@ export const useFreebieGroupCrud = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -73,8 +71,6 @@ export const useFreebieGroupCrud = () => {
 
   return {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,

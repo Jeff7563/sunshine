@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+﻿import { SectionTitle } from '@/components';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
@@ -17,9 +17,9 @@ export interface LookupModalProps {
    
   onSelect: (row: any) => void;
   onClose: () => void;
-  /** column key ที่จะ return กลับเป็น display text */
+  /** column key เธ—เธตเนเธเธฐ return เธเธฅเธฑเธเน€เธเนเธ display text */
   displayKey?: string;
-  /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
+  /** lazy mode: เนเธกเนเนเธชเธ”เธเธเนเธญเธกเธนเธฅเธเธเธเธงเนเธฒเธเธฐเธเธ”เธเนเธเธซเธฒ (เธเนเธญเธเธเธฑเธ data overload) */
   lazy?: boolean;
 }
 
@@ -105,7 +105,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
         {/* Search Bar */}
         <div className="px-6 py-4 bg-gray-50/50 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <label className="text-sm font-medium text-gray-500 whitespace-nowrap">ค้นหาตาม</label>
+            <label className="text-sm font-medium text-gray-500 whitespace-nowrap">เธเนเธเธซเธฒเธ•เธฒเธก</label>
             <select
               value={searchColumn}
               onChange={(e) => setSearchColumn(e.target.value)}
@@ -121,7 +121,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
                 type="text"
                 value={searchText}
                 onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
-                placeholder="พิมพ์คำค้นหา..."
+                placeholder="เธเธดเธกเธเนเธเธณเธเนเธเธซเธฒ..."
                 className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-accent-200 focus:border-accent-400 outline-none transition-all"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -136,7 +136,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
               className="px-4 py-2 rounded-lg bg-accent-500 text-white text-sm font-bold hover:bg-accent-600 transition-all flex items-center gap-1.5 shadow-sm"
             >
               <FaMagnifyingGlass className="w-3 h-3" />
-              ค้นหา
+              เธเนเธเธซเธฒ
             </button>
           </div>
         </div>
@@ -157,13 +157,13 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
               {lazy && !hasSearched ? (
                 <tr>
                   <td colSpan={columns.length} className="px-4 py-8 text-center text-gray-400">
-                    กรุณาพิมพ์คำค้นหาแล้วกดปุ่ม "ค้นหา" เพื่อแสดงข้อมูล
+                    เธเธฃเธธเธ“เธฒเธเธดเธกเธเนเธเธณเธเนเธเธซเธฒเนเธฅเนเธงเธเธ”เธเธธเนเธก "เธเนเธเธซเธฒ" เน€เธเธทเนเธญเนเธชเธ”เธเธเนเธญเธกเธนเธฅ
                   </td>
                 </tr>
               ) : paginatedData.length === 0 ? (
                 <tr>
                   <td colSpan={columns.length} className="px-4 py-8 text-center text-gray-400">
-                    ไม่พบข้อมูล
+                    เนเธกเนเธเธเธเนเธญเธกเธนเธฅ
                   </td>
                 </tr>
               ) : (
@@ -194,7 +194,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
         <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
           <div className="flex items-center gap-4">
             <p className="text-xs text-gray-400">
-              {totalItems} รายการ {selectedIdx !== null ? `(เลือกแถวที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : '— ดับเบิลคลิกเพื่อเลือก'}
+              {totalItems} เธฃเธฒเธขเธเธฒเธฃ {selectedIdx !== null ? `(เน€เธฅเธทเธญเธเนเธ–เธงเธ—เธตเน ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1})` : 'โ€” เธ”เธฑเธเน€เธเธดเธฅเธเธฅเธดเธเน€เธเธทเนเธญเน€เธฅเธทเธญเธ'}
             </p>
             {totalPages > 1 && (
               <div className="flex items-center gap-1">
@@ -203,17 +203,17 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
                   disabled={safePage <= 1}
                   className="px-2 py-1 rounded text-xs text-gray-500 hover:bg-gray-200 disabled:opacity-30 transition-all"
                 >
-                  ‹ ก่อนหน้า
+                  โ€น เธเนเธญเธเธซเธเนเธฒ
                 </button>
                 <span className="text-xs text-gray-500 px-2">
-                  หน้า {safePage}/{totalPages}
+                  เธซเธเนเธฒ {safePage}/{totalPages}
                 </span>
                 <button
                   onClick={() => { setCurrentPage((p) => Math.min(totalPages, p + 1)); setSelectedIdx(null); }}
                   disabled={safePage >= totalPages}
                   className="px-2 py-1 rounded text-xs text-gray-500 hover:bg-gray-200 disabled:opacity-30 transition-all"
                 >
-                  ถัดไป ›
+                  เธ–เธฑเธ”เนเธ โ€บ
                 </button>
               </div>
             )}
@@ -223,14 +223,14 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
               onClick={onClose}
               className="px-6 py-2 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all"
             >
-              ยกเลิก
+              เธขเธเน€เธฅเธดเธ
             </button>
             <button
               onClick={handleConfirm}
               disabled={selectedIdx === null}
               className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              ตกลง
+              เธ•เธเธฅเธ
             </button>
           </div>
         </div>

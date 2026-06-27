@@ -1,8 +1,8 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbX, TbReceipt2 } from "react-icons/tb";
+import { TbReceipt2 } from "react-icons/tb";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import { LookupInput, SectionTitle } from '@/components';
+import { LookupInput, SectionTitle } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
 import FormInput from "../../../shared/components/FormInput";
@@ -142,7 +142,9 @@ const PaymentItemSetup = () => {
       key: "payment_item_code",
       width: "15%",
       render: (item) => (
-        <span className="font-medium text-gray-900">{item.payment_item_code}</span>
+        <span className="font-medium text-gray-900">
+          {item.payment_item_code}
+        </span>
       ),
     },
     {
@@ -159,8 +161,12 @@ const PaymentItemSetup = () => {
       width: "15%",
       render: (item) => (
         <div>
-          <div className="font-medium text-gray-900">{item.receiving_account_code}</div>
-          <div className="text-xs text-gray-500">{item.receiving_account_name || "-"}</div>
+          <div className="font-medium text-gray-900">
+            {item.receiving_account_code}
+          </div>
+          <div className="text-xs text-gray-500">
+            {item.receiving_account_name || "-"}
+          </div>
         </div>
       ),
     },
@@ -170,8 +176,12 @@ const PaymentItemSetup = () => {
       width: "15%",
       render: (item) => (
         <div>
-          <div className="font-medium text-gray-900">{item.payment_account_code}</div>
-          <div className="text-xs text-gray-500">{item.payment_account_name || "-"}</div>
+          <div className="font-medium text-gray-900">
+            {item.payment_account_code}
+          </div>
+          <div className="text-xs text-gray-500">
+            {item.payment_account_name || "-"}
+          </div>
         </div>
       ),
     },
@@ -194,7 +204,9 @@ const PaymentItemSetup = () => {
       render: (item) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            item.includes_vat ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"
+            item.includes_vat
+              ? "bg-green-100 text-green-800"
+              : "bg-gray-100 text-gray-600"
           }`}
         >
           {item.includes_vat ? "ใช่" : "ไม่ใช่"}
@@ -209,7 +221,9 @@ const PaymentItemSetup = () => {
       render: (item) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            item.is_registration_fee ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-600"
+            item.is_registration_fee
+              ? "bg-blue-100 text-blue-800"
+              : "bg-gray-100 text-gray-600"
           }`}
         >
           {item.is_registration_fee ? "ใช่" : "ไม่ใช่"}
@@ -221,7 +235,11 @@ const PaymentItemSetup = () => {
       align: "center",
       width: "10%",
       render: (item) => (
-        <span className={item.is_active !== false ? "text-green-600" : "text-red-600"}>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
           {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
@@ -231,13 +249,19 @@ const PaymentItemSetup = () => {
       align: "center",
       width: "10%",
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
 
   const validateForm = () => {
-    if (!formData.payment_item_code.trim() || !formData.payment_item_name.trim()) {
+    if (
+      !formData.payment_item_code.trim() ||
+      !formData.payment_item_name.trim()
+    ) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อรายการชำระเงิน");
       return false;
     }
@@ -261,7 +285,8 @@ const PaymentItemSetup = () => {
           ),
         );
       } else {
-        const newId = items.length > 0 ? Math.max(...items.map((i) => i.id)) + 1 : 1;
+        const newId =
+          items.length > 0 ? Math.max(...items.map((i) => i.id)) + 1 : 1;
         setItems((prev) => [...prev, { ...formData, id: newId }]);
       }
 
@@ -351,14 +376,19 @@ const PaymentItemSetup = () => {
         }
       >
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SectionTitle
+            as="h3"
+            className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"
+          >
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานรายการชำระเงิน
           </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสค่าชำระ"
-              displayValue={getPaymentItemCodeDisplay(formData.payment_item_code)}
+              displayValue={getPaymentItemCodeDisplay(
+                formData.payment_item_code,
+              )}
               placeholder="เลือกรหัสรายการ..."
               value={formData.payment_item_code}
               onChange={(value) =>
@@ -371,7 +401,9 @@ const PaymentItemSetup = () => {
                 });
               }}
               lookupColumns={paymentItemCodeLookupColumns}
-              lookupData={(PAYMENT_ITEM_CODE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={(PAYMENT_ITEM_CODE_LOOKUP_DATA as any)?.filter(
+                (item: any) => item.is_active !== false,
+              )}
               lookupTitle="เลือกรหัสรายการชำระเงิน"
               required
             />
@@ -388,7 +420,9 @@ const PaymentItemSetup = () => {
               label="หัก ณ ที่จ่าย (%)"
               placeholder="ระบุเปอร์เซ็นต์ (เช่น 1, 3, 5)"
               value={
-                formData.wht_percentage !== "" ? String(formData.wht_percentage) : ""
+                formData.wht_percentage !== ""
+                  ? String(formData.wht_percentage)
+                  : ""
               }
               onChange={(value) =>
                 setFormData({
@@ -414,7 +448,10 @@ const PaymentItemSetup = () => {
         </div>
 
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SectionTitle
+            as="h3"
+            className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"
+          >
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลบัญชีที่เกี่ยวข้อง
           </SectionTitle>
@@ -423,38 +460,54 @@ const PaymentItemSetup = () => {
               label="รหัสบัญชีรับ"
               placeholder="เลือกบัญชีรับเงิน..."
               value={formData.receiving_account_code}
-              displayValue={getReceivingAccountDisplay(formData.receiving_account_code)}
+              displayValue={getReceivingAccountDisplay(
+                formData.receiving_account_code,
+              )}
               onChange={(value) =>
                 setFormData({ ...formData, receiving_account_code: value })
               }
               onSelect={(item) => {
                 setFormData({
                   ...formData,
-                  receiving_account_code: String((item as any).account_code ?? ""),
-                  receiving_account_name: String((item as any).account_name ?? ""),
+                  receiving_account_code: String(
+                    (item as any).account_code ?? "",
+                  ),
+                  receiving_account_name: String(
+                    (item as any).account_name ?? "",
+                  ),
                 });
               }}
               lookupColumns={receivingAccountLookupColumns}
-              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter(
+                (item: any) => item.is_active !== false,
+              )}
               lookupTitle="เลือกบัญชีรับเงิน (Inbound GL)"
             />
             <LookupInput
               label="รหัสบัญชีจ่าย"
               placeholder="เลือกบัญชีจ่ายเงิน..."
               value={formData.payment_account_code}
-              displayValue={getPaymentAccountDisplay(formData.payment_account_code)}
+              displayValue={getPaymentAccountDisplay(
+                formData.payment_account_code,
+              )}
               onChange={(value) =>
                 setFormData({ ...formData, payment_account_code: value })
               }
               onSelect={(item) => {
                 setFormData({
                   ...formData,
-                  payment_account_code: String((item as any).account_code ?? ""),
-                  payment_account_name: String((item as any).account_name ?? ""),
+                  payment_account_code: String(
+                    (item as any).account_code ?? "",
+                  ),
+                  payment_account_name: String(
+                    (item as any).account_name ?? "",
+                  ),
                 });
               }}
               lookupColumns={paymentAccountLookupColumns}
-              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter(
+                (item: any) => item.is_active !== false,
+              )}
               lookupTitle="เลือกบัญชีจ่ายเงิน (Outbound GL)"
             />
             <LookupInput
@@ -465,24 +518,36 @@ const PaymentItemSetup = () => {
                 formData.other_receivable_account_code,
               )}
               onChange={(value) =>
-                setFormData({ ...formData, other_receivable_account_code: value })
+                setFormData({
+                  ...formData,
+                  other_receivable_account_code: value,
+                })
               }
               onSelect={(item) => {
                 setFormData({
                   ...formData,
-                  other_receivable_account_code: String((item as any).account_code ?? ""),
-                  other_receivable_account_name: String((item as any).account_name ?? ""),
+                  other_receivable_account_code: String(
+                    (item as any).account_code ?? "",
+                  ),
+                  other_receivable_account_name: String(
+                    (item as any).account_name ?? "",
+                  ),
                 });
               }}
               lookupColumns={otherReceivableAccountLookupColumns}
-              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter(
+                (item: any) => item.is_active !== false,
+              )}
               lookupTitle="เลือกบัญชีลูกหนี้อื่น"
             />
           </div>
         </div>
 
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SectionTitle
+            as="h3"
+            className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"
+          >
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             เงื่อนไขการใช้งาน
           </SectionTitle>
@@ -503,7 +568,10 @@ const PaymentItemSetup = () => {
                 type="checkbox"
                 checked={!!formData.is_expense_side}
                 onChange={(e) =>
-                  setFormData({ ...formData, is_expense_side: e.target.checked })
+                  setFormData({
+                    ...formData,
+                    is_expense_side: e.target.checked,
+                  })
                 }
                 className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
               />
@@ -528,7 +596,10 @@ const PaymentItemSetup = () => {
                 type="checkbox"
                 checked={!!formData.is_registration_fee}
                 onChange={(e) =>
-                  setFormData({ ...formData, is_registration_fee: e.target.checked })
+                  setFormData({
+                    ...formData,
+                    is_registration_fee: e.target.checked,
+                  })
                 }
                 className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
               />

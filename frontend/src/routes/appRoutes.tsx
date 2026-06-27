@@ -166,16 +166,22 @@ import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleChec
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/stock/GiftSpareStockPage';
-import PremiumsLayout from '@/features/premiums/transfer/PremiumsLayout';
+import PremiumsLayout from '@/features/premiums/layout/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
+import BranchTransferPage from '@/features/premiums/transfer/branch/BranchTransferPage';
+import BranchReceivePage from '@/features/premiums/transfer/branch-receive/BranchReceivePage';
 import ReturnExchangePage from '@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage';import PremiumsReturnPage from '@/features/premiums/product/return/pages/PremiumsReturnPage';import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
 import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
 import ServiceReturnPage from '@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
-import EquipmentGiftWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/pages/EquipmentGiftWithdrawalPage';
-import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
+import PremiumsEquipmentGiftWithdrawalPage from '@/features/premiums/product/equipment-gift-withdrawal/pages/PremiumsEquipmentGiftWithdrawalPage';
+import PremiumsWithdrawalReturnPage from '@/features/premiums/product/withdrawal-return/pages/PremiumsWithdrawalReturnPage';
+import PremiumsSellPriceAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsSellPriceAdjustmentPage';
+import PremiumsNewSellPricePage from '@/features/premiums/product/adjustment/pages/PremiumsNewSellPricePage';
+import PremiumsStockCheckExportPage from '@/features/premiums/product/adjustment/pages/PremiumsStockCheckExportPage';
+import PremiumsStockCountVariancePage from '@/features/premiums/product/adjustment/pages/PremiumsStockCountVariancePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
 import PremiumsQuotationPage from '@/features/premiums/quotation/QuotationPage';
@@ -196,9 +202,14 @@ import {
   AdjustmentReportPage,
   NonMovingReportPage,
   GiveawayTradeReportPage,
-  PromotionPerformanceReportPage
+  PromotionPerformanceReportPage,
+  MovementSummaryReportPage
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
+import ProductMovementInquiryPage from '@/features/premiums/inquiry/pages/ProductMovementInquiryPage';
+import StockInTransitInquiryPage from '@/features/premiums/inquiry/pages/StockInTransitInquiryPage';
+import StockBalanceInquiryPage from '@/features/premiums/inquiry/pages/StockBalanceInquiryPage';
+import WithdrawalNoInvoiceInquiryPage from '@/features/premiums/inquiry/pages/WithdrawalNoInvoiceInquiryPage';
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
@@ -588,6 +599,8 @@ const AppRoutes = () => {
           <Route path="sales" element={<ProductSalesPage />} />
           <Route path="warehouse-status" element={<WarehouseStatusPage />} />
           <Route path="transfer" element={<WarehouseTransferPage />} />
+          <Route path="transfer-branch" element={<BranchTransferPage />} />
+          <Route path="transfer-receive" element={<BranchReceivePage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return" element={<PremiumsReturnPage />} />
           <Route path="return-exchange" element={<ReturnExchangePage />} />
@@ -597,14 +610,23 @@ const AppRoutes = () => {
           <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-          <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
+          <Route path="equipment-gift-withdrawal" element={<PremiumsEquipmentGiftWithdrawalPage />} />
+          <Route path="equipment-gift" element={<PremiumsEquipmentGiftWithdrawalPage />} />
+          <Route path="withdrawal-return" element={<PremiumsWithdrawalReturnPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
           <Route path="picking-slip" element={<PickingSlipPage />} />
           <Route path="service-return" element={<ServiceReturnPage />} />
           <Route path="product-management" element={<ProductManagementPage />} />
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
-          <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+          <Route path="price-update" element={<PremiumsSellPriceAdjustmentPage />} />
+          <Route path="new-sell-price" element={<PremiumsNewSellPricePage />} />
+          <Route path="stock-check-export" element={<PremiumsStockCheckExportPage />} />
+          <Route path="stock-count-variance" element={<PremiumsStockCountVariancePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
+          <Route path="inquiry/product-movement" element={<ProductMovementInquiryPage />} />
+          <Route path="inquiry/stock-in-transit" element={<StockInTransitInquiryPage />} />
+          <Route path="inquiry/stock-balance" element={<StockBalanceInquiryPage />} />
+          <Route path="inquiry/withdrawal-no-invoice" element={<WithdrawalNoInvoiceInquiryPage />} />
           <Route path="quotation" element={<PremiumsQuotationPage />} />
           <Route path="setup/brands" element={<BrandSetupPage />} />
           <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
@@ -621,6 +643,7 @@ const AppRoutes = () => {
             <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
             <Route path="adjustment" element={<AdjustmentReportPage />} />
             <Route path="non-moving" element={<NonMovingReportPage />} />
+            <Route path="movement-summary" element={<MovementSummaryReportPage />} />
             <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
           </Route>
         </Route>

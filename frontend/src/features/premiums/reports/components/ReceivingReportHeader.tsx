@@ -14,7 +14,7 @@ interface ReceivingReportHeaderProps {
 
 const ReceivingReportHeader: React.FC<ReceivingReportHeaderProps> = ({ onProcess }) => {
     return (
-        <section className="rounded-[2.5rem] border border-gray-100 bg-white p-8 shadow-sm mb-8">
+        <section className="rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-gray-100 bg-white p-4 sm:p-6 lg:p-8 shadow-sm mb-8">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                 <div className="flex items-center gap-6">
                     <div className="p-5 bg-primary-50 rounded-[24px] text-primary-600 shadow-sm border border-primary-100/50">

@@ -27,6 +27,66 @@ interface SubNavbarProps {
   onAction?: (action: string) => void;
 }
 
+const MobileSubMenu: React.FC<{
+  child: SubNavbarChild;
+  level: number;
+  setMobileSheetOpen: (open: boolean) => void;
+  location: ReturnType<typeof useLocation>;
+}> = ({ child, level, setMobileSheetOpen, location }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const hasChildren = !!child.children?.length;
+
+  const childActive = child.path ? location.pathname === child.path || location.pathname.startsWith(child.path + '/') : false;
+  const active = childActive || child.children?.some(c => c.path ? location.pathname === c.path || location.pathname.startsWith(c.path + '/') : false);
+
+  if (!hasChildren) {
+    return (
+      <Link
+        to={child.path || '#'}
+        onClick={() => setMobileSheetOpen(false)}
+        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition-all ${
+          childActive ? 'bg-primary-50 text-primary-600 font-bold' : 'text-gray-600 font-medium active:bg-gray-50'
+        }`}
+        style={{ paddingLeft: `${12 + level * 8}px` }}
+      >
+        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${childActive ? 'bg-primary-500' : 'bg-gray-300'}`} />
+        <span>{child.label}</span>
+      </Link>
+    );
+  }
+
+  return (
+    <div className="space-y-0.5">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition-all ${
+          active ? 'text-primary-600 font-bold' : 'text-gray-600 font-medium active:bg-gray-50'
+        }`}
+        style={{ paddingLeft: `${12 + level * 8}px` }}
+      >
+        <span className="flex items-center gap-2">
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${active ? 'bg-primary-500' : 'bg-gray-300'}`} />
+          <span>{child.label}</span>
+        </span>
+        <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180 text-primary-600' : 'text-gray-400'}`} />
+      </button>
+      {isOpen && (
+        <div className="space-y-0.5 border-l-2 border-gray-100 ml-3">
+          {child.children!.map((subChild, idx) => (
+            <MobileSubMenu
+              key={subChild.path || subChild.label || idx}
+              child={subChild}
+              level={level + 1}
+              setMobileSheetOpen={setMobileSheetOpen}
+              location={location}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title, onAction }) => {
   const location = useLocation();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
@@ -255,17 +315,15 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
                     </button>
                     {isOpen && (
                       <div className="ml-4 mt-1 space-y-0.5 border-l-2 border-gray-100 pl-3">
-                        {item.children!.map((child) => {
-                          const childActive = child.path ? location.pathname === child.path || location.pathname.startsWith(child.path + '/') : false;
-                          return (
-                            <Link key={child.path || child.label} to={child.path || '#'}
-                              onClick={() => setMobileSheetOpen(false)}
-                              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition-all ${childActive ? 'bg-primary-50 text-primary-600 font-bold' : 'text-gray-600 font-medium active:bg-gray-50'}`}>
-                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${childActive ? 'bg-primary-500' : 'bg-gray-300'}`} />
-                              {child.label}
-                            </Link>
-                          );
-                        })}
+                        {item.children!.map((child, idx) => (
+                          <MobileSubMenu
+                            key={child.path || child.label || idx}
+                            child={child}
+                            level={0}
+                            setMobileSheetOpen={setMobileSheetOpen}
+                            location={location}
+                          />
+                        ))}
                       </div>
                     )}
                   </div>

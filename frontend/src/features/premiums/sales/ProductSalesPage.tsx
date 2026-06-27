@@ -308,6 +308,8 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                 <CartTable
                                     cart={cart}
                                     onRemove={(id) => setCart(cart.filter(c => c.id !== id))}
+                                    vatType={headerForm.vatType}
+                                    vatRate={headerForm.vatRate}
                                 />
                             )}
                         </div>

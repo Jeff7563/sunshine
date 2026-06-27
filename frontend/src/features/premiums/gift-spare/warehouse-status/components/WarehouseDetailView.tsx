@@ -39,12 +39,7 @@ interface WarehouseDetailViewProps {
 
 export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ warehouse, onBack }) => {
     // รายการสินค้าจำลองภายในคลัง
-    const [items, setItems] = useState([
-        { code: 'PRM-001', name: 'หมวกกันน็อกเต็มใบ สไตล์สปอร์ต', qty: 150, status: 'Healthy' },
-        { code: 'PRM-005', name: 'เสื้อแจ็คเก็ตลายพราง กันลม (Limited)', qty: 8, status: 'Critical' },
-        { code: 'SPR-102', name: 'โซ่ขับเคลื่อน (DID) ชุบทอง', qty: 45, status: 'Healthy' },
-        { code: 'SPR-204', name: 'ผ้าเบรกหน้าดิสก์ (Premium Grade)', qty: 12, status: 'Healthy' },
-    ]);
+    const [items, setItems] = useState<any[]>([]);
 
     const [selectedItem, setSelectedItem] = useState<any>(null);
     const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
@@ -73,7 +68,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
     return (
         <div className="space-y-6 animate-in slide-in-from-right-8 duration-700 pb-10">
             {/* Header Section - Modern Fit */}
-            <section className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm relative overflow-hidden">
+            <section className="rounded-2xl sm:rounded-3xl border border-gray-100 bg-white p-4 sm:p-6 lg:p-8 shadow-sm relative overflow-hidden">
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 relative z-10">
                     <div className="flex items-center gap-6">
                         <button
@@ -184,27 +179,35 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50 text-sm">
-                                    {items.map((item, idx) => (
-                                        <tr key={idx} className="hover:bg-gray-50/50 transition-colors group text-xs font-semibold">
-                                            <td className="px-6 py-4 font-bold text-primary-600 tracking-tight">{item.code}</td>
-                                            <td className="px-6 py-4 text-gray-700">{item.name}</td>
-                                            <td className="px-6 py-4 text-right font-black text-gray-900 tracking-tighter text-sm">{item.qty.toLocaleString()}</td>
-                                            <td className="px-6 py-4 text-center">
-                                                <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider border shadow-sm ${item.status === 'Healthy' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
-                                                    {item.status === 'Healthy' ? 'ปกติ' : 'วิกฤต'}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-center">
-                                                <button 
-                                                    onClick={() => handleAdjustClick(item)}
-                                                    className="p-2 bg-white border border-gray-100 rounded-lg text-gray-400 hover:text-primary-600 hover:border-primary-200 transition-all shadow-sm hover:shadow-primary-100 active:scale-90"
-                                                    title="ปรับปรุงยอดสต็อก"
-                                                >
-                                                    <TbEdit size={16} />
-                                                </button>
+                                    {items.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-6 py-12 text-center text-xs font-semibold text-gray-400 uppercase tracking-widest">
+                                                ไม่มีรายการสินค้าในคลังนี้
                                             </td>
                                         </tr>
-                                    ))}
+                                    ) : (
+                                        items.map((item, idx) => (
+                                            <tr key={idx} className="hover:bg-gray-50/50 transition-colors group text-xs font-semibold">
+                                                <td className="px-6 py-4 font-bold text-primary-600 tracking-tight">{item.code}</td>
+                                                <td className="px-6 py-4 text-gray-700">{item.name}</td>
+                                                <td className="px-6 py-4 text-right font-black text-gray-900 tracking-tighter text-sm">{item.qty.toLocaleString()}</td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider border shadow-sm ${item.status === 'Healthy' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+                                                        {item.status === 'Healthy' ? 'ปกติ' : 'วิกฤต'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <button 
+                                                        onClick={() => handleAdjustClick(item)}
+                                                        className="p-2 bg-white border border-gray-100 rounded-lg text-gray-400 hover:text-primary-600 hover:border-primary-200 transition-all shadow-sm hover:shadow-primary-100 active:scale-90"
+                                                        title="ปรับปรุงยอดสต็อก"
+                                                    >
+                                                        <TbEdit size={16} />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
                                 </tbody>
                             </table>
                         </div>
@@ -225,35 +228,9 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                         </div>
                         <div className="p-6 space-y-8 flex-1 relative overflow-y-auto custom-scrollbar">
                             <div className="absolute left-[37px] top-8 bottom-8 w-0.5 bg-gray-100" />
-                            {[
-                                { type: 'รับเข้า', detail: 'รับสินค้าจาก สนญ.', time: '2 ชม. ที่แล้ว', qty: '+50' },
-                                { type: 'เบิกจ่าย', detail: 'เบิกจ่ายให้ลูกค้า', time: '4 ชม. ที่แล้ว', qty: '-1' },
-                                { type: 'โอนย้าย', detail: 'โอนไปคลังของแถม', time: 'เมื่อวาน 16:45', qty: '-10' },
-                                { type: 'รับเข้า', detail: 'คืนสินค้าจากลูกค้า', time: '23 เม.ย. 10:20', qty: '+2' },
-                            ].map((log, idx) => (
-                                <div key={idx} className="flex gap-5 relative group">
-                                    <div className={`w-8 h-8 rounded-xl border-2 flex-shrink-0 z-10 bg-white flex items-center justify-center transition-all duration-300 shadow-sm ${
-                                        log.type === 'รับเข้า' ? 'border-primary-50' :
-                                        log.type === 'เบิกจ่าย' ? 'border-primary-50' : 'border-blue-50'
-                                        }`}>
-                                        <div className={`w-2 h-2 rounded-full ${
-                                            log.type === 'รับเข้า' ? 'bg-primary-500' :
-                                            log.type === 'เบิกจ่าย' ? 'bg-primary-500' : 'bg-blue-500'
-                                            }`} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex justify-between items-start gap-3 mb-0.5">
-                                            <SectionTitle as="h4" className="text-xs font-bold text-gray-900 tracking-tight leading-snug group-hover:text-primary-600 transition-colors">{log.detail}</SectionTitle>
-                                            <span className={`text-xs font-black tracking-tighter whitespace-nowrap ${log.qty.startsWith('+') ? 'text-primary-600' : 'text-rose-600'}`}>{log.qty}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2 text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                                            <span>{log.type}</span>
-                                            <span className="w-0.5 h-0.5 rounded-full bg-primary-100" />
-                                            <span>{log.time}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
+                            <div className="text-center text-xs font-semibold text-gray-400 py-12 uppercase tracking-widest">
+                                ไม่มีประวัติการเคลื่อนไหว
+                            </div>
                         </div>
                     </div>
                 </div>

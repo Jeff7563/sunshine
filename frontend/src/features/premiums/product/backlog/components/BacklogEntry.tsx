@@ -4,9 +4,11 @@
  */
 import React from 'react';
 import {
-    TbTruckDelivery, TbInfoCircle, TbBox, TbPlus, TbTrash, TbEdit, TbFileText
+    TbTruckDelivery, TbBox, TbPlus, TbTrash, TbEdit, TbPrinter
 } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop, SectionTitle, BodyText, FormRow, InputNew, StepFormLayout, DashboardMainTable } from '@/features/premiums/components';
+import { StickyFormHeader, ScrollToTop, StepFormLayout, DashboardMainTable } from '@/features/premiums/components';
+import { FormSection, FormField, LookupField, InputField } from '@/components/forms';
+import DatePicker from '@/components/forms/DatePicker';
 
 interface BacklogEntryProps {
     onBack: () => void;           // กลับไปหน้า List
@@ -55,17 +57,22 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
     ];
 
     const tools = (
-        <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
-            <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-lg">
-                    <TbTruckDelivery />
+        <div className="space-y-6">
+            <button
+                type="button"
+                onClick={() => window.alert(`กำลังเตรียมไฟล์พิมพ์ใบจ่ายค้างของแถม: ${form.docNo}`)}
+                className="w-full text-left p-3.5 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group bg-white shadow-sm"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={20} />
+                    </div>
+                    <div className="text-left">
+                        <span className="text-[13px] font-bold text-zinc-700 group-hover:text-primary-700 block">พิมพ์ ใบจ่ายค้างของแถม</span>
+                        <span className="text-[11px] text-zinc-500 block">เลขที่: {form.docNo || '-'}</span>
+                    </div>
                 </div>
-                <div className="min-w-0">
-                    <BodyText className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">บันทึกจ่ายค้าง</BodyText>
-                    <BodyText className="mt-2 text-sm font-semibold text-slate-900">จัดการของแถมค้างจ่าย</BodyText>
-                    <BodyText className="mt-2 text-xs text-zinc-500">บันทึกรายละเอียดการส่งมอบสินค้าพรีเมียมที่ค้างจ่ายให้กับลูกค้า</BodyText>
-                </div>
-            </div>
+            </button>
         </div>
     );
 
@@ -89,57 +96,39 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                 steps={steps}
                 tools={tools}
             >
-                <div className="w-full space-y-10">
+                <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                    <main className="flex-1 p-6 md:p-10 overflow-auto text-left">
                     {activeTab === 'info' ? (
-                        <div className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm p-10 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
-                                <TbTruckDelivery size={160} />
-                            </div>
-
-                            <div className="flex items-start gap-5 mb-12 pb-8 border-b border-zinc-100 relative z-10">
-                                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                                    <TbInfoCircle size={32} />
-                                </div>
-                                <div>
-                                    <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลการจ่ายของแถม</SectionTitle>
-                                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
-                                        Backlog Distribution Details & Receiver Info
-                                    </BodyText>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 relative z-10">
-                                <FormRow label="เลขตัวถัง" required>
-                                    <InputNew 
-                                        hasBtn 
-                                        value={form.chassis} 
-                                        placeholder="ระบุเลขตัวถังหรือค้นหา..." 
-                                        onChange={(e) => patch({ chassis: e.target.value })}
-                                        onBtnClick={onChassisSelect}
+                        <div className="relative z-10">
+                            <FormSection title="ข้อมูลการจ่ายของแถม" cols={3}>
+                                <FormField label="เลขตัวถัง" required>
+                                    <LookupField
+                                        value={form.chassis}
+                                        placeholder="ระบุเลขตัวถังหรือค้นหา..."
+                                        onClick={onChassisSelect}
                                     />
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="วันที่">
-                                    <InputNew
-                                        type="date"
+                                <FormField label="วันที่" required>
+                                    <DatePicker
                                         value={form.date}
-                                        onChange={(e) => patch({ date: e.target.value })}
+                                        onChange={(val: string | null) => patch({ date: val ?? '' })}
                                     />
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="เลขที่สัญญา">
-                                    <InputNew value={form.contractNo} readOnly className="text-slate-400" />
-                                </FormRow>
+                                <FormField label="เลขที่สัญญา">
+                                    <InputField value={form.contractNo} readOnly placeholder="---" />
+                                </FormField>
 
-                                <FormRow label="ชื่อลูกค้า / ผู้รับ" required>
-                                    <InputNew
+                                <FormField label="ชื่อลูกค้า / ผู้รับ" required>
+                                    <InputField
                                         value={form.customer || ''}
                                         onChange={(e) => patch({ customer: e.target.value })}
                                         placeholder="ใส่ชื่อลูกค้า/ผู้รับ..."
                                     />
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="สาเหตุที่ค้าง">
+                                <FormField label="สาเหตุที่ค้าง">
                                     <select
                                         value={form.reason || ''}
                                         onChange={(e) => patch({ reason: e.target.value })}
@@ -151,9 +140,9 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         <option value="รออนุมัติ">รออนุมัติ</option>
                                         <option value="อื่นๆ">อื่นๆ</option>
                                     </select>
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="สถานะการจ่าย">
+                                <FormField label="สถานะการจ่าย">
                                     <select
                                         value={form.status || 'ยังไม่จ่าย'}
                                         onChange={(e) => patch({ status: e.target.value })}
@@ -163,63 +152,58 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         <option value="จ่ายแล้ว">จ่ายแล้ว</option>
                                         <option value="ยกเลิก">ยกเลิก</option>
                                     </select>
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="ผู้อนุมัติ">
-                                    <InputNew
+                                <FormField label="ผู้อนุมัติ">
+                                    <InputField
                                         value={form.approver || ''}
                                         onChange={(e) => patch({ approver: e.target.value })}
                                         placeholder="ชื่อผู้อนุมัติ..."
                                     />
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="พนักงานผู้ทำรายการ" required>
-                                    <InputNew 
-                                        hasBtn 
-                                        readOnly 
-                                        value={selectedEmployee} 
-                                        onBtnClick={onEmployeeSelect}
+                                <FormField label="พนักงานผู้ทำรายการ" required>
+                                    <LookupField
+                                        value={selectedEmployee}
                                         placeholder="เลือกพนักงาน..."
+                                        onClick={onEmployeeSelect}
                                     />
-                                </FormRow>
+                                </FormField>
 
-                                <FormRow label="สาขาที่เบิก">
-                                    <InputNew value={form.branch} readOnly className="text-slate-400" />
-                                </FormRow>
+                                <FormField label="สาขาที่เบิก">
+                                    <InputField value={form.branch} readOnly placeholder="สาขา..." />
+                                </FormField>
 
-                                <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-12 pt-6 border-t border-zinc-100">
-                                    <FormRow label="รายละเอียดของแถม">
-                                        <textarea
-                                            value={form.giftDetails || ''}
-                                            onChange={(e) => patch({ giftDetails: e.target.value })}
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
-                                            placeholder="ระบุสินค้า, รุ่น, จำนวน"
-                                        />
-                                    </FormRow>
+                                <FormField label="รายละเอียดของแถม" className="md:col-span-3">
+                                    <InputField
+                                        value={form.giftDetails || ''}
+                                        onChange={(e) => patch({ giftDetails: e.target.value })}
+                                        placeholder="ระบุสินค้า, รุ่น, จำนวน..."
+                                    />
+                                </FormField>
 
-                                    <FormRow label="หมายเหตุ (Remarks)">
-                                        <textarea
-                                            value={form.remarks}
-                                            onChange={(e) => patch({ remarks: e.target.value })}
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
-                                            placeholder="ระบุรายละเอียดเพิ่มเติม..."
-                                        />
-                                    </FormRow>
-                                </div>
-                            </div>
+                                <FormField label="หมายเหตุ (Remarks)" className="md:col-span-3">
+                                    <InputField
+                                        value={form.remarks}
+                                        onChange={(e) => patch({ remarks: e.target.value })}
+                                        placeholder="ระบุรายละเอียดเพิ่มเติม..."
+                                    />
+                                </FormField>
+                            </FormSection>
                         </div>
                     ) : (
-                        <div className="space-y-10">
+                        <div className="space-y-6">
                             <DashboardMainTable
                                 title="รายการอุปกรณ์ที่จ่ายค้าง"
                                 subtitle="ITEMIZED BACKLOG LIST"
                                 icon={TbBox}
                                 data={items}
+                                isWhiteHeader={true}
                                 columns={[
                                     {
                                         header: 'ลำดับ',
-                                        render: (_item, index) => <span className="text-slate-300 font-bold">{index + 1}</span>,
-                                        width: '70px',
+                                        render: (_item, index) => <span className="text-slate-400">{index + 1}</span>,
+                                        width: '50px',
                                         align: 'center',
                                     },
                                     {
@@ -242,7 +226,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     {
                                         header: 'จำนวนเบิก',
                                         render: (item: any) => (
-                                            <div className="inline-block px-4 py-2 bg-primary-50 rounded-xl text-primary-600 font-black">{item.qty.toFixed(2)}</div>
+                                            <span className="font-black text-primary-600">{item.qty.toFixed(2)}</span>
                                         ),
                                         align: 'center',
                                         width: '120px',
@@ -255,31 +239,33 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     },
                                     {
                                         header: 'จัดการ',
-                                        render: (_item: any, index: number) => (
-                                            <div className="flex items-center justify-center gap-2">
-                                                <button onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 hover:border-primary-200 rounded-xl transition-all shadow-sm">
-                                                    <TbEdit size={18} />
+                                        render: (_item: any) => (
+                                            <div className="flex items-center justify-center gap-1">
+                                                <button onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 hover:border-primary-200 rounded-xl transition-all shadow-sm">
+                                                    <TbEdit size={16} />
                                                 </button>
-                                                <button className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm">
-                                                    <TbTrash size={18} />
+                                                <button className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm">
+                                                    <TbTrash size={16} />
                                                 </button>
                                             </div>
                                         ),
                                         align: 'center',
-                                        width: '120px',
+                                        width: '100px',
                                     }
                                 ]}
                                 headerActions={
-                                    <button 
-                                        onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
-                                        className="px-6 py-2.5 bg-primary-600 text-primary-text rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-100 flex items-center gap-2"
+                                    <button
+                                        onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
                                     >
-                                        <TbPlus size={18} /> เพิ่มรายการ
+                                        <TbPlus size={16} className="text-primary-500" /> เพิ่มรายการ
                                     </button>
                                 }
+                                footer={null}
                             />
                         </div>
                     )}
+                    </main>
                 </div>
             </StepFormLayout>
             <ScrollToTop />

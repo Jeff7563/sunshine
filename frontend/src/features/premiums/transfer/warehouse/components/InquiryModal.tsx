@@ -41,9 +41,9 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             
-            <div className="relative bg-white w-full max-w-4xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="relative bg-white w-full max-w-4xl rounded-[2.5rem] shadow-2xl overflow-hidden">
                 {/* Header */}
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div className="p-4 sm:p-6 lg:p-8 border-b border-slate-100 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center items-center bg-slate-50/50">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-primary-500 text-primary-text rounded-2xl shadow-lg shadow-primary-200">
                             <TbSearch size={24} />
@@ -59,7 +59,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                 </div>
 
                 {/* Search Bar */}
-                <div className="p-8 bg-white border-b border-slate-50">
+                <div className="p-4 sm:p-6 lg:p-8 bg-white border-b border-slate-50">
                     <div className="relative group">
                         <TbSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input 

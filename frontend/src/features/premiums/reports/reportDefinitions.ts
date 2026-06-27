@@ -37,7 +37,7 @@ export type PremiumReportDefinition = {
 export const premiumReportDefinitions: PremiumReportDefinition[] = [
     {
         id: 'receive',
-        title: 'รายงานรับเข้า',
+        title: 'รายงานการรับสินค้า',
         description: 'ประวัติการรับสินค้าเข้าสต๊อก',
         icon: TbTruckDelivery,
         color: 'bg-blue-50 text-blue-600 border-blue-100',
@@ -54,8 +54,8 @@ export const premiumReportDefinitions: PremiumReportDefinition[] = [
     },
     {
         id: 'movement',
-        title: 'รายงานการเคลื่อนไหว',
-        description: 'ประวัติการ เข้า-ออก สินค้า',
+        title: 'รายงานสต็อกการ์ด แบบค่าเฉลี่ย',
+        description: 'ประวัติการ เข้า-ออก สินค้า (Stock Card แบบค่าเฉลี่ย)',
         icon: TbHistory,
         color: 'bg-primary-50 text-primary-600 border-primary-100',
         path: 'movement',
@@ -79,8 +79,8 @@ export const premiumReportDefinitions: PremiumReportDefinition[] = [
     },
     {
         id: 'giveaway-sales',
-        title: 'รายงานขายแถม',
-        description: 'รายการของแถมที่จ่ายพร้อมการขาย',
+        title: 'รายงานการขายสินค้ารายตัว',
+        description: 'รายงานยอดขายสินค้าแยกรายตัวตามเงื่อนไข',
         icon: TbGift,
         color: 'bg-primary-50 text-primary-600 border-primary-100',
         path: 'giveaway-sales',
@@ -88,7 +88,7 @@ export const premiumReportDefinitions: PremiumReportDefinition[] = [
     },
     {
         id: 'return-exchange',
-        title: 'รายงานบันทึกคืน/เปลี่ยน',
+        title: 'รายงานการคืนสินค้าขายหน้าร้าน',
         description: 'ประวัติการคืนหรือเปลี่ยนสินค้า',
         icon: TbArrowBackUp,
         color: 'bg-rose-50 text-rose-600 border-rose-100',
@@ -96,7 +96,7 @@ export const premiumReportDefinitions: PremiumReportDefinition[] = [
     },
     {
         id: 'adjustment',
-        title: 'รายงานการปรับปรุง',
+        title: 'รายงานการปรับปรุงยอดสินค้า',
         description: 'ประวัติการปรับสต๊อก เพิ่ม/ลด',
         icon: TbAdjustments,
         color: 'bg-slate-50 text-slate-600 border-slate-100',

@@ -2,21 +2,24 @@
 export const INITIAL_FORM = {
     docNo: '',
     date: new Date().toISOString().split('T')[0],
-    centerType: 'service', // ศูนย์บริการ (service) | ศูนย์สี (paint)
-    paymentType: 'cash',
-    vatType: 'include', // รวม VAT | แยก VAT
+    centerType: 'service' as 'service' | 'paint',
+    paymentType: 'cash' as 'cash' | 'debt',
+    vatType: 'inc' as 'inc' | 'ex',
     branch: '',
-    employee: '',
+    branchName: '',
+    branchId: null as number | null,
+    employeeCode: '',
+    employeeName: '',
     customerCode: '',
     customerName: '',
     discountPercent: 0,
     vatRate: 7,
     salesLevel: '',
-    refRequisitionNo: '', // อ้างถึงใบเบิก
-    returnNo: '', // เลขที่ใบคืน
-    jobNo: '', // เลขที่ Job
-    licensePlate: '', // เลขทะเบียน
-    returnReason: '', // สาเหตุที่คืน
+    refRequisitionNo: '',
+    returnNo: '',
+    jobNo: '',
+    licensePlate: '',
+    returnReason: '',
     remark: '',
 };
 
@@ -26,8 +29,9 @@ export interface ServiceReturnItem {
     id: string;
     code: string;
     name: string;
-    reqQty: number; // ยอดเบิก
-    returnQty: number; // ยอดคืน
+    stock: number;
+    reqQty: number;
+    returnQty: number;
     net: number;
     unitPrice: number;
     discountPercent: number;

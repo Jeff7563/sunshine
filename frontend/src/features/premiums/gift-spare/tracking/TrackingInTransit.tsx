@@ -82,7 +82,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                 </div>
             }
             footer={
-                <div className="bg-slate-900 rounded-2xl px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-white">
+                <div className="bg-slate-900 rounded-2xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-white">
                     <div className="flex items-center gap-8">
                         <div>
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">จำนวนใบโอนระหว่างทาง</span>

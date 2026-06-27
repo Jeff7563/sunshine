@@ -27,7 +27,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-700">
-      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-8 relative overflow-hidden">
+      <div className="bg-white rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-slate-100 shadow-sm p-4 sm:p-6 lg:p-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
           <TbFileInvoice size={160} />
         </div>

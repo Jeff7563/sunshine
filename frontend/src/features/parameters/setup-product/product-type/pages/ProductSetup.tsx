@@ -208,7 +208,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
           data={pagination.pagedItems}
           emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
           headerActions={
-            <>
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto items-stretch sm:items-center">
               <SearchFilter
                 value={searchTerm}
                 onChange={setSearchTerm}
@@ -220,7 +220,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
                   label="เพิ่มประเภทสินค้าใหม่"
                 />
               )}
-            </>
+            </div>
           }
           pagination={{
             currentPage: pagination.currentPage,

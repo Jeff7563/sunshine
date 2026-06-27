@@ -1,4 +1,4 @@
-import { SectionTitle } from '@/components';
+﻿import { SectionTitle } from '@/components';
 import { useState, useEffect, useCallback } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import type { VehicleInquiryResultItem, VehicleStockData, VehicleStockSearchType } from '../types';
@@ -82,8 +82,8 @@ const VehicleStockQueryPage = () => {
                             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                                 <FaMagnifyingGlass className="w-8 h-8 text-gray-400" />
                             </div>
-                            <SectionTitle as="h3" className="text-lg font-bold text-gray-700">ไม่พบข้อมูลที่ค้นหา</SectionTitle>
-                            <p className="text-sm text-gray-500">ลองเปลี่ยนเงื่อนไขการค้นหาแล้วลองใหม่อีกครั้ง</p>
+                            <SectionTitle as="h3" className="text-lg font-bold text-gray-700">เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธ—เธตเนเธเนเธเธซเธฒ</SectionTitle>
+                            <p className="text-sm text-gray-500">เธฅเธญเธเน€เธเธฅเธตเนเธขเธเน€เธเธทเนเธญเธเนเธเธเธฒเธฃเธเนเธเธซเธฒเนเธฅเนเธงเธฅเธญเธเนเธซเธกเนเธญเธตเธเธเธฃเธฑเนเธ</p>
                         </div>
                     </div>
                 )}

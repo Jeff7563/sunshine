@@ -16,8 +16,6 @@ export const usePartGroupCrud = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -70,8 +68,6 @@ export const usePartGroupCrud = () => {
 
   return {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,

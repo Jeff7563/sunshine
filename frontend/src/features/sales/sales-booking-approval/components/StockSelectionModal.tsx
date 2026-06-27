@@ -41,7 +41,7 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
     };
   }, [isOpen]);
 
-  const matchingStocks = useMemo(() => [], [brand, model, style, color, size, tagFilter]);
+  const matchingStocks: any[] = useMemo(() => [], [brand, model, style, color, size, tagFilter]);
 
   const handleConfirm = () => {
     if (selectedIdx !== null && matchingStocks[selectedIdx]) {

@@ -81,8 +81,6 @@ const getItemCategoryOptions = () => [
 const damagedPartPage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -189,8 +187,7 @@ const damagedPartPage = () => {
         icon={FaBoxOpen}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
@@ -242,8 +239,7 @@ const damagedPartPage = () => {
             onCancel={resetForm}
             onSubmit={handleSubmit}
            formData={formData}/>
-        </FormSection>
-      )}
+      </FormSection>
 
       <DashboardMainTable<DamagedPartItem>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -259,8 +255,8 @@ const damagedPartPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อสภาพสินค้า..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} />
             )}
           </>
         }

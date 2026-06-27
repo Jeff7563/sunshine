@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TbX, TbReportMoney } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -32,7 +31,6 @@ const defaultFormData: ExpenseEntryFormState = {
 const ExpenseEntryPage = () => {
   const { data, loading } = useExpenseEntry();
   const [items, setItems] = useState<ExpenseEntryItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<ExpenseEntryFormState>(defaultFormData);
@@ -196,7 +194,6 @@ const ExpenseEntryPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -243,7 +240,6 @@ const ExpenseEntryPage = () => {
       score: item.score,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -274,9 +270,6 @@ const ExpenseEntryPage = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสค่าใช้จ่าย..."
       />
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
-      )}
     </>
   );
 
@@ -288,8 +281,7 @@ const ExpenseEntryPage = () => {
         icon={TbReportMoney}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           ref={formSectionRef}
           title={
             editingId !== null
@@ -366,7 +358,6 @@ const ExpenseEntryPage = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายการสัดส่วนค่าใช้จ่ายต่อรายได้"
