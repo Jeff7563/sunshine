@@ -10,7 +10,8 @@ export interface LoginCredentials {
 
 export interface UserCompanyDto {
   company_os_id: number;
-  company_name: string;
+  company_os_name: string;
+  company_name?: string;
   company_color?: string | null;
   company_logo?: string | null;
   company_login_image?: string | null;
@@ -19,6 +20,7 @@ export interface UserCompanyDto {
   font_weight?: string | null;
   company_favicon?: string | null;
   copyright_text?: string | null;
+  company_text_color?: string | null;
 }
 
 export interface UserModule {
