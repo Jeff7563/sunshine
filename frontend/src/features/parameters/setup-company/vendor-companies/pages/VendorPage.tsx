@@ -1,5 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
+import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
+import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
+import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
 import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -16,7 +19,7 @@ import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useVendorCompany, useCompanySetup } from "@/regionAPI";
-import { useBkBankCompany, useBkBankPaymentType } from "@/regionAPI/bk";
+import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -90,7 +93,9 @@ const VendorPage = () => {
   const { data: customers } = useCtmCustomers();
   const { data: banks } = useBkBankCompany();
   const { data: companyPrefixes } = useOgPrefixesCompany();
-  const { data: paymentTypes } = useBkBankPaymentType();
+  const { data: vendorCompanyTypes } = useOgVendorCompanyTypes();
+  const { data: orgTypes } = useOgOrgTypes();
+  const { data: paymentTypes } = useOgVendorPaymentTypes();
 
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
@@ -416,28 +421,19 @@ const VendorPage = () => {
                   สถานะบริษัท
                 </span>
                 <div className="flex items-center gap-6 h-11">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="vendor_company_types_id"
-                      value="1"
-                      checked={formData.vendor_company_types_id === 1}
-                      onChange={() => setFormData({ ...formData, vendor_company_types_id: 1 })}
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">เจ้าหนี้</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="vendor_company_types_id"
-                      value="2"
-                      checked={formData.vendor_company_types_id === 2}
-                      onChange={() => setFormData({ ...formData, vendor_company_types_id: 2 })}
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">ไม่ใช่เจ้าหนี้</span>
-                  </label>
+                  {vendorCompanyTypes.map((t) => (
+                    <label key={t.id} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="vendor_company_types_id"
+                        value={t.id}
+                        checked={formData.vendor_company_types_id === t.id}
+                        onChange={() => setFormData({ ...formData, vendor_company_types_id: t.id })}
+                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                      />
+                      <span className="text-sm text-gray-700">{t.name}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
             </div>
@@ -550,42 +546,28 @@ const VendorPage = () => {
 
               <div>
                 <span className="block text-xs font-semibold text-gray-700 mb-2">
-                  ประเภทสำนักงาน
+                  ประเภทองค์กร
                 </span>
                 <div className="flex items-center gap-6 h-11">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="org_type"
-                      value="head-office"
-                      checked={formData.org_type === "head-office"}
-                      onChange={() =>
-                        setFormData({
-                          ...formData,
-                          org_type: "head-office",
-                          branch_no: "",
-                        })
-                      }
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">สำนักงานใหญ่</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="org_type"
-                      value="branch"
-                      checked={formData.org_type === "branch"}
-                      onChange={() =>
-                        setFormData({
-                          ...formData,
-                          org_type: "branch",
-                        })
-                      }
-                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">สาขา</span>
-                  </label>
+                  {orgTypes.map((t) => (
+                    <label key={t.id} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="org_type"
+                        value={t.code}
+                        checked={formData.org_type === t.code}
+                        onChange={() =>
+                          setFormData({
+                            ...formData,
+                            org_type: t.code,
+                            branch_no: t.code !== "branch" ? "" : formData.branch_no,
+                          })
+                        }
+                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                      />
+                      <span className="text-sm text-gray-700">{t.name}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
@@ -610,21 +592,21 @@ const VendorPage = () => {
                 </span>
                 <div className="flex flex-wrap items-center gap-6 min-h-[44px]">
                   {paymentTypes?.map((opt) => (
-                    <label key={opt.payment_type_code} className="flex items-center gap-2 cursor-pointer">
+                    <label key={opt.code} className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="radio"
                         name="default_payment_method"
-                        value={opt.payment_type_code}
-                        checked={formData.default_payment_method === opt.payment_type_code}
+                        value={opt.code}
+                        checked={formData.default_payment_method === opt.code}
                         onChange={() =>
                           setFormData({
                             ...formData,
-                            default_payment_method: opt.payment_type_code,
+                            default_payment_method: opt.code,
                           })
                         }
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
                       />
-                      <span className="text-sm text-gray-700">{opt.payment_type_name}</span>
+                      <span className="text-sm text-gray-700">{opt.name}</span>
                     </label>
                   ))}
                 </div>
