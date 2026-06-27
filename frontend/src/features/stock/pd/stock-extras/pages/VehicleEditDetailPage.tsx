@@ -254,7 +254,7 @@ const VehicleEditDetailPage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
-          title="แก้ไขรายละเอียดรถ"
+          title="เปลี่ยนเลขเครื่อง"
           icon={TbEdit}
           onBack={handleGoBack}
           onSave={handleSubmit}

@@ -215,7 +215,7 @@ const RepairHistoryPage = () => {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
         <div>
           <div className="flex items-center gap-2">
-            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">สอบถามประวัติรถรายคัน (ประวัติซ่อม)</SectionTitle>
+            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติรต้นทุนซ่อมรถ</SectionTitle>
             <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">Stock Repair History</BodyText>
           </div>
           <BodyText as="p" className="mt-1 text-sm text-gray-500">สอบถามและตรวจสอบประวัติงานซ่อมและเบิกอะไหล่รายคัน</BodyText>

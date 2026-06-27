@@ -88,10 +88,10 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
         <div>
           <div className="flex items-center gap-2">
-            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติการเรียกรถคืน</SectionTitle>
+            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติการเรียกเก็บรถเข้าสำนักงานใหญ่</SectionTitle>
             <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">Stock Recall</BodyText>
           </div>
-          <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลเรียกรถคืนเข้าสำนักงานใหญ่ทั้งหมด</BodyText>
+          <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลเรียกเก็บรถเข้าสำนักงานใหญ่ทั้งหมด</BodyText>
         </div>
         <div className="flex items-center">
           <button

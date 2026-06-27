@@ -146,7 +146,7 @@ const StockCostPage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} voidLabel="ยกเลิกเอกสาร"
-          title="บันทึกต้นทุนรถ" icon={TbCurrencyBaht}
+          title="บันทึกต้นทุนสินค้ารับ" icon={TbCurrencyBaht}
           onBack={handleGoBack} 
           onSave={isCancelled ? undefined : handleSaveRedirect}
           onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
@@ -177,7 +177,7 @@ const StockCostPage = () => {
         <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
-              <TbCurrencyBaht className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลต้นทุนหลัก</PageTitle>
+              <TbCurrencyBaht className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกต้นทุนสินค้ารับ</PageTitle>
             </div>
             <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
               {editingId ? `View Mode / ${formData.receive_ref_no}` : 'รายการใหม่'}

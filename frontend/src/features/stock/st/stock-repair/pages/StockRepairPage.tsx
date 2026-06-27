@@ -257,7 +257,7 @@ const StockRepairPage = () => {
       <StepFormLayout
         header={
           <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => { try { resetForm(); } catch(e) { window.location.reload(); } }} voidLabel="ยกเลิกเอกสาร"
-            title="บันทึกงานซ่อม/เปลี่ยนอะไหล่"
+            title="บันทึกต้นทุนซ่อมรถ"
             icon={TbTools}
             onBack={handleGoBack} 
             onSave={isReadOnly ? undefined : handleSubmit}

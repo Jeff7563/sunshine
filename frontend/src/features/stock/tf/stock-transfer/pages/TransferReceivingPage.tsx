@@ -283,7 +283,7 @@ const TransferReceivingPage = () => {
     <StepFormLayout
       header={
         <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
-          title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
+          title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา" icon={TbPackageImport}
           onBack={handleGoBack} onSave={handleSubmit}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
