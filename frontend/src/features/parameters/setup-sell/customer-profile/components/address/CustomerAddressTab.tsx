@@ -754,7 +754,7 @@ const CustomerAddressTab = ({
                   />
 
                   {/* หมายเหตุ */}
-                  <div className="sm:col-span-2 xl:col-span-3 w-[400px]">
+                  <div className="sm:col-span-2 xl:col-span-3 w-full max-w-[400px]">
                     <FormInput
                       label="หมายเหตุ"
                       value={current.remarks}
