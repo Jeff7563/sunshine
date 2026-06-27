@@ -16,7 +16,6 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsedItems, setParsedItems] = useState<any[] | null>(null);
-  const [importTime, setImportTime] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -25,7 +24,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
     if (!parsedItems) return null;
     const groups: Record<string, any[]> = {};
     parsedItems.forEach(item => {
-      const key = item.tax_invoice_no || item.invoice_no || 'ไม่ระบุเลขที่ใบกำกับภาษี';
+      const key = item.invoice_no || 'ไม่ระบุเลขที่ใบแจ้งหนี้';
       if (!groups[key]) groups[key] = [];
       groups[key].push(item);
     });
@@ -59,7 +58,6 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
     try {
       const items = await importFromExcel(file);
       setParsedItems(items);
-      setImportTime(new Date().toLocaleString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น.');
     } catch (e) {
       Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์');
       setSelectedFile(null);
@@ -96,14 +94,13 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
     setSelectedFile(null);
     setParsedItems(null);
     setSelectedGroupKey(null);
-    setImportTime(null);
     setIsDragging(false);
     onClose();
   };
 
   if (!isOpen) return null;
 
-  const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? groupedItems[selectedGroupKey] : (parsedItems || []));
+  const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? (groupedItems[selectedGroupKey] || []) : (parsedItems || []));
 
   return (
     <ModalFrame onClose={handleClose} title="นำเข้าข้อมูลจาก Excel" maxWidth="full">
@@ -178,7 +175,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
                           <th className="px-3 py-2 border-r border-slate-200 font-semibold">สี</th>
                           <th className="px-3 py-2 border-r border-slate-200 font-semibold">หมายเลขเครื่อง</th>
                           <th className="px-3 py-2 border-r border-slate-200 font-semibold">หมายเลขตัวถัง</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">เลขที่ใบส่งสินค้า</th>
+                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">เลขที่ใบแจ้งหนี้</th>
                           <th className="px-3 py-2 border-r border-slate-200 font-semibold">เลขที่ใบกำกับภาษี</th>
                         </tr>
                       </thead>
@@ -252,7 +249,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
 
                       <div className="mt-4 pt-2 border-t border-slate-200">
                         <div className="flex justify-between items-center mb-3">
-                          <BodyText as="h4" className="text-sm font-bold text-primary-700">เลือกกลุ่มใบกำกับภาษี</BodyText>
+                          <BodyText as="h4" className="text-sm font-bold text-primary-700">เลือกกลุ่มใบแจ้งหนี้</BodyText>
                           <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">{Object.keys(groupedItems).length} กลุ่ม</span>
                         </div>
                         <div className="flex flex-col gap-2 max-h-[160px] overflow-y-auto pr-1 stylish-scrollbar">
@@ -265,7 +262,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
                                 : 'bg-white border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-slate-50'
                             }`}
                           >
-                            <span className="truncate pr-2 flex-1">รถทั้งหมด (ทุกใบกำกับ)</span>
+                            <span className="truncate pr-2 flex-1">รถทั้งหมด (ทุกใบแจ้งหนี้)</span>
                             <span className={`shrink-0 px-1.5 py-0.5 rounded-md border text-[10px] ${
                               selectedGroupKey === 'ALL' ? 'bg-primary-100 border-primary-200 text-primary-700' : 'bg-slate-100 border-slate-200 text-slate-500'
                             }`}>{parsedItems.length} คัน</span>
@@ -316,7 +313,7 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
             >
               {selectedGroupKey === 'ALL' 
                 ? `นำเข้ารถทั้งหมด (${parsedItems?.length || 0} คัน)` 
-                : `นำเข้าเฉพาะกลุ่ม (${groupedItems?.[selectedGroupKey]?.length || 0} คัน)`}
+                : `นำเข้าเฉพาะกลุ่ม (${selectedGroupKey ? groupedItems?.[selectedGroupKey]?.length : 0} คัน)`}
             </Button>
             <Button variant="outline" onClick={handleClose} className="w-full h-11 text-sm border-slate-300 text-slate-600">
               ยกเลิก

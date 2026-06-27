@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { ScrollToTop, StepFormLayout } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
 
@@ -265,7 +266,7 @@ const StockReceivePage = () => {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <StockStickyFormHeader
           title="บันทึกรับรถเข้าสต็อก"
           icon={TbBuildingWarehouse}
           topOffset="top-0"
@@ -623,8 +624,8 @@ const StockReceivePage = () => {
 
       {/* Vehicle List Modal */}
       {isVehicleListModalOpen && (
-        <ModalFrame title="" onClose={() => setIsVehicleListModalOpen(false)}>
-          <div className="-mt-8 p-1">
+        <ModalFrame title="รายการรับรถ" maxWidth="8xl" onClose={() => setIsVehicleListModalOpen(false)}>
+          <div className="-mt-4 p-1">
             <VehicleListTable
               vehicleList={vehicleList}
               editingVehicleId={editingVehicleId}
