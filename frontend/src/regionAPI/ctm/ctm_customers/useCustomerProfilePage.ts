@@ -118,7 +118,7 @@ const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
   fullName: form.fullName, directorName: form.directorName,
   customerGroup: form.customerGroup, customerGrade: form.customerGrade,
   idCardAddress: form.idCardAddress, contactPerson: form.contactPerson,
-  mobilePhone: form.mobilePhone, email: form.email,
+  phone: form.phone, email: form.email,
   companyType: form.companyType, organizationType: form.organizationType,
   branchCode: form.branchCode,
 });
@@ -412,7 +412,7 @@ export const useCustomerProfilePage = () => {
     isFormEmpty: (f) => [
       f.customerCode, f.taxId === null ? "" : String(f.taxId),
       f.fullName, f.directorName, f.customerGroup, f.customerGrade,
-      f.idCardAddress, f.contactPerson, f.mobilePhone, f.companyType,
+      f.idCardAddress, f.contactPerson, f.phone, f.companyType,
     ].every((v) => String(v ?? "").trim() === ""),
     filterCustomers: (c, s) =>
       c.customerType === "CORP" &&

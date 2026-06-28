@@ -117,11 +117,13 @@ export default function CustomerProfilePage({
     }
   };
 
-  const makeSaveWithAddress = (save: () => Promise<number | null>) =>
+  const makeSaveWithAddress = (save: () => Promise<number | null>, getForm: () => typeof personForm) =>
     async (): Promise<boolean> => {
       const id = await save();
       if (id == null) return false;
       try {
+        const phone = getForm().phone;
+        if (phone) addressForm.setField('phone', phone);
         await addressForm.persistToServer(id, addressForm.deletedDbIds);
       } catch {
         // address save failed silently — customer profile already saved
@@ -142,19 +144,27 @@ export default function CustomerProfilePage({
     avatarUrl: entityTab === "IND" ? personIdCardAvatarUrl : "",
   };
 
-  const savePersonWithAddress = makeSaveWithAddress(handlePersonSave);
-  const saveCompanyWithAddress = makeSaveWithAddress(handleCompanySave);
+  const savePersonWithAddress = makeSaveWithAddress(handlePersonSave, () => personForm);
+  const saveCompanyWithAddress = makeSaveWithAddress(handleCompanySave, () => companyForm);
 
   const handlePersonSelectWithAddress = async (item: Record<string, unknown>) => {
     await handlePersonCustomerSelect(item);
     const id = personProfileId;
-    if (id != null) addressForm.loadFromServer(id).catch(() => {});
+    if (id != null) {
+      const addresses = await addressForm.loadFromServer(id).catch(() => []);
+      const phone = addresses?.[0]?.phone;
+      if (phone) setPersonField('phone', phone);
+    }
   };
 
   const handleCompanySelectWithAddress = async (item: Record<string, unknown>) => {
     await handleCompanyCustomerSelect(item);
     const id = companyProfileId;
-    if (id != null) addressForm.loadFromServer(id).catch(() => {});
+    if (id != null) {
+      const addresses = await addressForm.loadFromServer(id).catch(() => []);
+      const phone = addresses?.[0]?.phone;
+      if (phone) setCompanyField('phone', phone);
+    }
   };
 
   const renderContent = () => {

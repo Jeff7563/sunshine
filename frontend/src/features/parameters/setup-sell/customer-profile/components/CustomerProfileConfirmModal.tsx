@@ -100,7 +100,7 @@ const CustomerProfileConfirmModal: React.FC<CustomerProfileConfirmModalProps> = 
         { label: "สัญชาติ", value: form.nationality },
         { label: "กลุ่มลูกค้า", value: form.customerGroup },
         { label: "เกรดลูกค้า", value: form.customerGrade },
-        { label: "เบอร์โทรศัพท์", value: form.mobilePhone },
+        { label: "เบอร์โทรศัพท์", value: form.phone },
         { label: "อีเมล", value: form.email },
       ];
     }
@@ -114,7 +114,7 @@ const CustomerProfileConfirmModal: React.FC<CustomerProfileConfirmModalProps> = 
       { label: "ประเภทธุรกิจ", value: form.companyType },
       { label: "กลุ่มลูกค้า", value: form.customerGroup },
       { label: "เกรดลูกค้า", value: form.customerGrade },
-      { label: "เบอร์โทรศัพท์", value: form.mobilePhone },
+      { label: "เบอร์โทรศัพท์", value: form.phone },
       { label: "อีเมล", value: form.email },
     ];
   }, [entityTab, form]);
