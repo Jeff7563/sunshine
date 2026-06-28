@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCreditRequestForm, SalesInstallmentGuarantor, SalesInstallmentCollateral } from '../type';
 import { Alert } from '@/utils/sweetalert';
+import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
 
 let _gid = 1;
 let _cid = 1;
@@ -129,11 +130,73 @@ export const useCreditRequestForm = () => {
       note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและโครงสร้างสินเชื่อก่อนยืนยันบันทึก'
     });
 
-    if (result.isConfirmed) {
-      Alert.success('สำเร็จ', 'บันทึกข้อมูลสำเร็จ!');
+    if (!result.isConfirmed) return;
+
+    try {
+      await docCreditRequestAPI.create({
+        creditRequestNo: formData.creditRequestNo,
+        requestDate: formData.requestDate,
+        previousCreditRequestNo: formData.previousCreditRequestNo || null,
+        applicationType: formData.applicationType,
+        branchCode: formData.branchCode || null,
+        branchName: formData.branchName || null,
+        salespersonId: formData.salespersonId || null,
+        salespersonName: formData.salespersonName || null,
+        customerId: formData.customerId ? Number(formData.customerId) : null,
+        customerCode: formData.customerCode || null,
+        customerName: formData.customerName || null,
+        firstName: formData.firstName || null,
+        lastName: formData.lastName || null,
+        financeCompany: formData.financeCompany || null,
+        creditApprovalNo: formData.creditApprovalNo || null,
+        creditApproverId: formData.creditApproverId || null,
+        creditApproverName: formData.creditApproverName || null,
+        rejectionReason: formData.rejectionReason || null,
+        maxCreditScore: formData.maxCreditScore || null,
+        creditScore: formData.creditScore || null,
+        approvalCreditScore: formData.approvalCreditScore || null,
+        productType: formData.productType || null,
+        brand: formData.brand || null,
+        model: formData.model || null,
+        variant: formData.variant || null,
+        color: formData.color || null,
+        size: formData.size || null,
+        vehicleUser: formData.vehicleUser || null,
+        carStatus: formData.carStatus || null,
+        cashPriceBeforeVat: String(formData.cashPriceBeforeVat ?? 0),
+        cashPriceWithVat: String(formData.cashPriceWithVat ?? 0),
+        downPaymentBeforeVat: String(formData.downPaymentBeforeVat ?? 0),
+        downPaymentWithVat: String(formData.downPaymentWithVat ?? 0),
+        principalBeforeVat: String(formData.principalBeforeVat ?? 0),
+        principalWithVat: String(formData.principalWithVat ?? 0),
+        installmentMonths: formData.installmentMonths ?? 0,
+        installmentTerms: formData.installmentTerms ?? 0,
+        interestRate: String(formData.interestRate ?? 0),
+        interestRatePeriod: formData.interestRatePeriod ?? 'month',
+        hirePurchaseInterestRate: String(formData.hirePurchaseInterestRate ?? 0),
+        totalInterest: String(formData.totalInterest ?? 0),
+        installmentPriceBeforeVat: String(formData.installmentPriceBeforeVat ?? 0),
+        installmentPerTermBeforeVat: String(formData.installmentPerTermBeforeVat ?? 0),
+        installmentPriceWithVat: String(formData.installmentPriceWithVat ?? 0),
+        installmentPerTermWithVat: String(formData.installmentPerTermWithVat ?? 0),
+        vatRate: String(formData.vatRate ?? 7),
+        lateFeeRate: String(formData.lateFeeRate ?? 0),
+        gracePeriodDays: formData.gracePeriodDays ?? 0,
+        roundType: formData.roundType ?? 'none',
+        principalSummary: String(formData.principalSummary ?? 0),
+        vatSummary: String(formData.vatSummary ?? 0),
+        interestSummary: String(formData.interestSummary ?? 0),
+        contractTotal: String(formData.contractTotal ?? 0),
+        remarks: formData.remarks || null,
+        guarantors: guarantors.map(g => ({ code: g.code || null, name: g.name || null, relation: g.relation || null })),
+        collaterals: collaterals.map(c => ({ code: c.code || null, detail: c.detail || null, note: c.note || null })),
+      });
+      Alert.success('สำเร็จ', 'บันทึกใบคำขอสินเชื่อเรียบร้อย');
       setIsTransactionActive(false);
       setEditingId(null);
       onSuccess();
+    } catch {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกใบคำขอสินเชื่อได้ กรุณาลองใหม่');
     }
   };
 
