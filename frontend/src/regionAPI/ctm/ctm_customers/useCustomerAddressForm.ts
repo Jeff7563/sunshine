@@ -409,6 +409,7 @@ export const useCustomerAddressForm = () => {
         return match ? { ...item, addressId: match.id } : item;
       }),
     );
+    return loaded;
   }, []);
 
   const persistToServer = useCallback(async (

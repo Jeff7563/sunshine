@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { QuotationForm } from '../components/QuotationForm';
 import { Alert } from '@/utils/sweetalert';
+import { docQuotationAPI } from '@/regionAPI/doc/doc_quotation';
 
 export default function QuotationPage() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export default function QuotationPage() {
           { header: 'จำนวนเงิน', accessor: 'total_price', align: 'right' as const }
         ],
         data: [{
-          product_name: `${formData.brand || ''} ${formData.model || ''} ${formData.type || ''} ${formData.color || ''}`.trim(),
+          product_name: `${formData.brand || ''} ${formData.model || ''} ${formData.type || ''} ${formData.color || ''}`.trim() || '-',
           quantity: formData.quantity,
           unit_price: (formData.unit_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
           total_price: (formData.total_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })
@@ -53,18 +54,49 @@ export default function QuotationPage() {
       note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลใบเสนอราคาและยอดรวมก่อนยืนยันบันทึก'
     });
 
-    if (result.isConfirmed) {
-      
+    if (!result.isConfirmed) return;
+
+    try {
+      await docQuotationAPI.create({
+        quotationCode: formData.quotation_code ?? '',
+        quotationDate: formData.quotation_date ?? new Date().toISOString().split('T')[0],
+        status: formData.status ?? 'draft',
+        branchCode: formData.branch_code ?? null,
+        branchName: formData.branch_name ?? null,
+        salespersonCode: null,
+        salespersonName: formData.salesperson_name ?? null,
+        customerId: formData.customer_id ?? null,
+        customerCode: formData.customer_code ?? null,
+        customerName: formData.customer_name ?? null,
+        customerAddress: formData.customer_address ?? null,
+        taxId: formData.tax_id ?? null,
+        goodsValue: String(formData.goods_value ?? 0),
+        vatAmount: String(formData.vat_amount ?? 0),
+        grandTotal: String(formData.grand_total ?? 0),
+        items: [{
+          lineNo: 1,
+          productType: formData.product_type ?? 'vehicle',
+          vehicleId: null,
+          stockBalanceId: null,
+          conditionId: null,
+          quantity: String(formData.quantity ?? 1),
+          unitPrice: String(formData.unit_price ?? 0),
+          totalPrice: String(formData.total_price ?? 0),
+        }],
+      });
+
       Alert.success('สำเร็จ', 'บันทึกใบเสนอราคาเรียบร้อย');
       handleClose();
+    } catch (err) {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกใบเสนอราคาได้ กรุณาลองใหม่');
     }
   };
 
   return (
     <div className="w-full">
-      <QuotationForm 
-        item={undefined} 
-        onClose={handleClose} 
+      <QuotationForm
+        item={undefined}
+        onClose={handleClose}
         onSave={handleSave}
       />
     </div>

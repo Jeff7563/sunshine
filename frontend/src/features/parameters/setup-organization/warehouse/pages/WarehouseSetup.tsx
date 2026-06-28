@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { TbBuildingWarehouse } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
@@ -6,122 +7,152 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import IsActive from "../../../shared/components/IsActive";
-import { DashboardMainTable } from '@/components';
-import { LookupInput } from '@/components';
-import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable, LookupInput } from '@/components';
+import type { ColumnDefinition } from '@/components';
 
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-import type { WarehouseItem, WarehouseFormData } from "../types";
-import type { OgBranchRecord as BranchItem } from "@/regionAPI";
-import type { OgMainCompanyRecord as CompanyItem } from "@/regionAPI";
+import type { StWarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
+import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
+import { useStWarehouses } from "@/regionAPI/st/st_warehouses/hook";
 import { useOgBranch } from "@/regionAPI";
-// Mock data removed - use API instead
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
-const MOCK_WAREHOUSES: any[] = [];
-const MOCK_COMPANIES: any[] = [];
-const INITIAL_WAREHOUSE_FORM = {};
-import { number } from "zod";
+interface WarehouseFormState {
+  og_branch_id: number | null;
+  branch_code: string;
+  branch_name: string;
+  warehouse_code: string;
+  warehouse_name: string;
+  location_text: string;
+  is_active: boolean;
+}
+
+const EMPTY_FORM: WarehouseFormState = {
+  og_branch_id: null,
+  branch_code: "",
+  branch_name: "",
+  warehouse_code: "",
+  warehouse_name: "",
+  location_text: "",
+  is_active: true,
+};
 
 const WarehouseSetup = () => {
-  const { data: branchData } = useOgBranch();
+  const { account } = useAuth();
+  const { data: warehouses, createData, updateData, deleteData } = useStWarehouses();
+  const { data: branches } = useOgBranch();
 
-  const {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<WarehouseItem, WarehouseFormData>({
-    initialData: MOCK_WAREHOUSES as any,
-    initialForm: INITIAL_WAREHOUSE_FORM as any,
-    idField: "id",
-    searchFields: ["warehouse_code", "warehouse_name", "branch_name"],
-    toFormData: (item: WarehouseItem) => ({
-      company_os_id: item.company_os_id,
-      branch_id: item.branch_id,
-      warehouse_code: item.warehouse_code,
-      warehouse_name: item.warehouse_name,
-      location: item.location ?? "",
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form: WarehouseFormData, id: number) => ({
-      id,
-      company_os_id: form.company_os_id ? Number(form.company_os_id) : undefined,
-      branch_id: Number(form.branch_id),
-      warehouse_code: form.warehouse_code,
-      warehouse_name: form.warehouse_name,
-      location: form.location,
-      is_active: form.is_active ?? true,
-      branch_name:
-        branchData.find(
-          (b: BranchItem) => b.og_branch_id === Number(form.branch_id),
-        )?.og_branch_name || "ไม่ทราบสาขา",
-      company_name: form.company_os_id
-        ? MOCK_COMPANIES.find(
-            (c: CompanyItem) => c.id === Number(form.company_os_id),
-          )?.company_name || "ไม่ทราบบริษัท"
-        : undefined,
-    }),
-    validate: (form: WarehouseFormData) =>
-      !form.company_os_id || !form.branch_id || !form.warehouse_code
-        ? "กรุณาเลือกบริษัท, สาขา และระบุรหัสคลัง"
-        : null,
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?",
-    entityLabel: "คลังสินค้า",
+  const branchFromToken = (): Pick<WarehouseFormState, "og_branch_id" | "branch_code" | "branch_name"> => ({
+    og_branch_id: account?.branch_id ?? null,
+    branch_code: account?.branch_code ?? "",
+    branch_name: account?.branch_name ?? "",
   });
 
-  const columns: ColumnDefinition<WarehouseItem>[] = [
-    {
-      header: "รหัสคลัง",
-      key: "warehouse_code",
-      width: "15%",
-    },
-    {
-      header: "ชื่อคลังสินค้า",
-      key: "warehouse_name",
-      width: "25%",
-    },
-    {
-      header: "บริษัทที่สังกัด",
-      key: "company_name",
-      width: "25%",
-      render: (item: WarehouseItem) => item.company_name || "-",
-    },
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [formData, setFormData] = useState<WarehouseFormState>({ ...EMPTY_FORM, ...branchFromToken() });
+
+  useEffect(() => {
+    if (!editingId && account?.branch_id) {
+      setFormData(prev => ({ ...prev, ...branchFromToken() }));
+    }
+  }, [account?.branch_id]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  const updateField = <K extends keyof WarehouseFormState>(key: K, value: WarehouseFormState[K]) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleEdit = (item: StWarehouseRecord) => {
+    setEditingId(item.id);
+    setFormData({
+      og_branch_id: item.og_branch_id,
+      branch_code: item.branch_code,
+      branch_name: item.branch_name,
+      warehouse_code: item.warehouse_code,
+      warehouse_name: item.warehouse_name,
+      location_text: item.location_text,
+      is_active: item.is_active,
+    });
+    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?")) return;
+    await deleteData(id);
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setFormData({ ...EMPTY_FORM, ...branchFromToken() });
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.warehouse_code.trim() || !formData.warehouse_name.trim()) {
+      alert("กรุณาระบุรหัสคลังและชื่อคลังสินค้า");
+      return;
+    }
+    const payload = {
+      warehouse_code: formData.warehouse_code.trim(),
+      warehouse_name: formData.warehouse_name.trim(),
+      main_warehouse_id: 0,
+      og_branch_id: formData.og_branch_id,
+      branch_code: formData.branch_code,
+      branch_name: formData.branch_name,
+      location_text: formData.location_text.trim(),
+      is_active: formData.is_active,
+    };
+    if (editingId !== null) {
+      await updateData(editingId, payload);
+    } else {
+      await createData(payload);
+    }
+    resetForm();
+  };
+
+  const filtered = warehouses.filter(w =>
+    !searchTerm ||
+    w.warehouse_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    w.warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    w.branch_name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const totalItems = filtered.length;
+  const pagedItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const getBranchDisplay = (og_branch_id: number | null) => {
+    if (!og_branch_id) return "";
+    const b = branches.find(b => b.og_branch_id === og_branch_id);
+    if (b) return `${b.og_branch_code} - ${b.og_branch_name}`;
+    // fallback: ใช้ค่าที่มีใน formData (จาก token / ตอน edit)
+    if (formData.branch_name) {
+      return formData.branch_code
+        ? `${formData.branch_code} - ${formData.branch_name}`
+        : formData.branch_name;
+    }
+    return "";
+  };
+
+  const columns: ColumnDefinition<StWarehouseRecord>[] = [
+    { header: "รหัสคลัง", key: "warehouse_code", width: "15%" },
+    { header: "ชื่อคลังสินค้า", key: "warehouse_name", width: "25%" },
     {
       header: "สาขาที่สังกัด",
       key: "branch_name",
       width: "25%",
-      render: (item: WarehouseItem) => item.branch_name || "-",
-    },
-    {
-      header: "ประเภทคลัง",
-      key: "warehouse_type",
-      width: "15%",
-      render: (item: WarehouseItem) =>
-        item.warehouse_type === "available_for_sale"
-          ? "พร้อมขาย"
-          : "จัดเก็บเท่านั้น",
+      render: (item) => item.branch_name || "-",
     },
     {
       header: "สถานะ",
       align: "center",
       width: "120px",
-      render: (item: WarehouseItem) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+      render: (item) => (
+        <span className={item.is_active ? "text-green-600" : "text-red-600"}>
+          {item.is_active ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -129,7 +160,7 @@ const WarehouseSetup = () => {
       header: "จัดการ",
       align: "center",
       width: "120px",
-      render: (item: WarehouseItem) => (
+      render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
           onDelete={() => handleDelete(item.id)}
@@ -137,22 +168,6 @@ const WarehouseSetup = () => {
       ),
     },
   ];
-
-  const getBranchDisplay = (branchId: number | string | undefined) => {
-    if (branchId === undefined) return "";
-    const branch = branchData.find(
-      (b: BranchItem) => b.og_branch_id === Number(branchId),
-    );
-    return branch ? `${branch.og_branch_code} - ${branch.og_branch_name}` : "";
-  };
-
-  const getCompanyDisplay = (companyId: number | string | undefined) => {
-    if (!companyId) return "";
-    const company = MOCK_COMPANIES.find(
-      (c: CompanyItem) => c.id === Number(companyId),
-    );
-    return company ? `${company.license_key} - ${company.company_name}` : "";
-  };
 
   return (
     <div className="space-y-6">
@@ -164,83 +179,53 @@ const WarehouseSetup = () => {
 
       <FormSection
         id="form-section"
-        title={
-          editingId !== null ? "แก้ไขข้อมูลคลังสินค้า" : "เพิ่มคลังสินค้าใหม่"
-        }
+        title={editingId !== null ? "แก้ไขข้อมูลคลังสินค้า" : "เพิ่มคลังสินค้าใหม่"}
         icon={TbBuildingWarehouse}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <LookupInput
-            label="บริษัท"
-            placeholder="เลือกบริษัท..."
-            required
-            value={String(formData.company_os_id ?? "")}
-            displayValue={getCompanyDisplay(formData.company_os_id)}
-            onSelect={(item: any) => updateField("company_os_id", item.id)}
-            onChange={() => {}}
-            lookupTitle="บริษัท"
-            lookupColumns={[
-              { key: "license_key", label: "License Key", width: "25%" },
-              { key: "company_name", label: "ชื่อบริษัท", width: "75%" },
-            ]}
-            lookupData={(MOCK_COMPANIES as any)?.filter((item: any) => item.is_active !== false)}
-          />
-          <LookupInput
             label="สาขา"
             placeholder="เลือกสาขา..."
             required
-            value={formData.branch_id}
-            displayValue={getBranchDisplay(formData.branch_id)}
-            onSelect={(item: any) => updateField("branch_id", item.branch_id)}
+            value={String(formData.og_branch_id ?? "")}
+            displayValue={getBranchDisplay(formData.og_branch_id)}
+            onSelect={(item: OgBranchRecord) => {
+              updateField("og_branch_id", item.og_branch_id);
+              updateField("branch_code", item.og_branch_code);
+              updateField("branch_name", item.og_branch_name);
+            }}
             onChange={() => {}}
             lookupTitle="สาขา"
             lookupColumns={[
-              { key: "branch_code", label: "รหัสสาขา", width: "30%" },
-              { key: "branch_name", label: "ชื่อสาขา", width: "70%" },
+              { key: "og_branch_code", label: "รหัสสาขา", width: "30%" },
+              { key: "og_branch_name", label: "ชื่อสาขา", width: "70%" },
             ]}
-            lookupData={(branchData as any)?.filter((item: any) => item.is_active !== false)}
+            lookupData={branches.filter(b => b.og_branch_status !== false)}
           />
           <FormInput
             label="รหัสคลัง"
             placeholder="เช่น W01"
             required
             value={formData.warehouse_code}
-            onChange={(v: string | number | boolean) =>
-              updateField("warehouse_code", v as string)
-            }
+            onChange={(v) => updateField("warehouse_code", v as string)}
           />
           <FormInput
             label="ชื่อคลังสินค้า"
             placeholder="เช่น คลัง 1"
             required
             value={formData.warehouse_name}
-            onChange={(v: string | number | boolean) =>
-              updateField("warehouse_name", v as string)
-            }
+            onChange={(v) => updateField("warehouse_name", v as string)}
           />
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">
-              ประเภทคลัง
-            </label>
-            <select
-              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 transition-all"
-              value={formData.warehouse_type}
-              onChange={(e) =>
-                updateField("warehouse_type", e.target.value as any)
-              }
-            >
-              <option value="available_for_sale">
-                พร้อมขาย (Available for Sale)
-              </option>
-              <option value="storage_only">
-                จัดเก็บเท่านั้น (Storage Only)
-              </option>
-            </select>
-          </div>
+          <FormInput
+            label="ที่ตั้ง"
+            placeholder="ระบุที่ตั้งคลัง"
+            value={formData.location_text}
+            onChange={(v) => updateField("location_text", v as string)}
+          />
         </div>
         <div className="mt-4">
           <IsActive
-            value={!!formData.is_active}
+            value={formData.is_active}
             onChange={(v: boolean) => updateField("is_active", v)}
           />
         </div>
@@ -248,15 +233,16 @@ const WarehouseSetup = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-         formData={formData}/>
+          formData={formData}
+        />
       </FormSection>
 
-      <DashboardMainTable<WarehouseItem>
+      <DashboardMainTable<StWarehouseRecord>
         title="รายการคลังสินค้า"
         subtitle="ข้อมูลคลังสินค้าทั้งหมด"
         icon={FaWarehouse}
         columns={columns}
-        data={pagination.pagedItems}
+        data={pagedItems}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
@@ -271,10 +257,10 @@ const WarehouseSetup = () => {
           </>
         }
         pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
+          currentPage,
+          totalItems,
+          pageSize: PAGE_SIZE,
+          onPageChange: setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}

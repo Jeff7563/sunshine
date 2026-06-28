@@ -61,7 +61,7 @@ export interface CustomerProfileFormFields {
   memberNo: string;
   monthlyIncome: string;
   extraIncome: string;
-  mobilePhone: string;
+  phone: string;
   fax: string;
   email: string;
   customerStatus: string;

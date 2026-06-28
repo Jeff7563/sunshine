@@ -12,6 +12,7 @@ export interface QuotationItem {
   quotation_date: string;
   branch_name: string;
   salesperson_name: string;
+  customer_id: number | null;
   customer_code: string;
   customer_name: string;
   customer_address: string;
@@ -45,6 +46,7 @@ import {
 } from '@/regionAPI/pd';
 import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
+import { calcVat } from '@/utils/vat';
 
 interface QuotationFormProps {
   item?: QuotationItem;
@@ -73,6 +75,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             quotation_date: new Date().toISOString().split('T')[0],
             branch_name: branchFromToken,
             salesperson_name: salespersonFromToken,
+            customer_id: null,
             customer_code: '',
             customer_name: '',
             customer_address: '',
@@ -101,6 +104,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     }
   };
 
+  const [includeVat, setIncludeVat] = useState(true);
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
   const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
   const [isBrandLookupOpen, setIsBrandLookupOpen] = useState(false);
@@ -123,6 +127,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     branch_name: branchFromToken,
     salesperson_name: salespersonFromToken,
     
+    customer_id: null,
     customer_code: '',
     customer_name: '',
     customer_address: '',
@@ -135,14 +140,14 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     color: '',
     size: '',
     condition: 'ใหม่',
-    
+
     quantity: 1,
     unit_price: 0,
     total_price: 0,
     goods_value: 0,
     vat_amount: 0,
     grand_total: 0,
-    
+
     status: 'draft',
     ...item
   });
@@ -155,21 +160,15 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   }, [branch_code]);
 
   useEffect(() => {
-    const qty = formData.quantity || 0;
-    const price = formData.unit_price || 0;
-    const total = qty * price;
-    
-    const goodsValue = total / 1.07;
-    const vat = total - goodsValue;
-    
+    const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);
     setFormData(prev => ({
       ...prev,
-      total_price: total,
-      goods_value: Number(goodsValue.toFixed(2)),
-      vat_amount: Number(vat.toFixed(2)),
-      grand_total: total
+      total_price: grandTotal,
+      goods_value: goodsValue,
+      vat_amount: vatAmount,
+      grand_total: grandTotal,
     }));
-  }, [formData.quantity, formData.unit_price]);
+  }, [formData.quantity, formData.unit_price, includeVat]);
 
   const handleChange = (field: keyof QuotationItem, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -390,40 +389,40 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
 
           {activeTab === 'pricing_details' && (
             <div>
-              <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">การคิดราคาสินค้าและภาษีมูลค่าเพิ่ม</SectionTitle>
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                <SectionTitle className="text-base font-bold text-slate-800">การคิดราคาสินค้าและภาษีมูลค่าเพิ่ม</SectionTitle>
+                <button
+                  type="button"
+                  onClick={() => setIncludeVat(v => !v)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
+                    includeVat
+                      ? 'bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100'
+                      : 'bg-slate-50 border-slate-300 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${includeVat ? 'border-blue-500 bg-blue-500' : 'border-slate-400 bg-white'}`}>
+                    {includeVat && <span className="w-2 h-2 rounded-full bg-white block" />}
+                  </span>
+                  {includeVat ? 'ราคารวม VAT แล้ว (ถอด VAT)' : 'ราคายังไม่รวม VAT (บวก VAT)'}
+                </button>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <Input 
-                  label="จำนวน" 
-                  value={formData.quantity} 
-                  onChange={(e) => handleChange('quantity', Number(e.target.value))} 
+                <Input
+                  label="จำนวน"
+                  value={formData.quantity}
+                  onChange={(e) => handleChange('quantity', Number(e.target.value))}
                 />
-                <Input 
-                  label="ราคาต่อหน่วย" 
-                  value={formData.unit_price} 
-                  onChange={(e) => handleChange('unit_price', Number(e.target.value))} 
+                <Input
+                  label={includeVat ? 'ราคาต่อหน่วย (รวม VAT)' : 'ราคาต่อหน่วย (ยังไม่รวม VAT)'}
+                  value={formData.unit_price}
+                  onChange={(e) => handleChange('unit_price', Number(e.target.value))}
                 />
-                <Input 
-                  label="รวมราคา" 
-                  value={formData.total_price} 
-                  disabled
-                  className="bg-slate-50 font-semibold"
-                />
-                <Input 
-                  label="มูลค่าสินค้า (ก่อน VAT)" 
-                  value={formData.goods_value} 
-                  disabled
-                  className="bg-slate-50"
-                />
-                <Input 
-                  label="มูลค่าภาษี (7%)" 
-                  value={formData.vat_amount} 
-                  disabled
-                  className="bg-slate-50"
-                />
+                <Input label="มูลค่าสินค้า (ก่อน VAT)" value={formData.goods_value} disabled className="bg-slate-50" />
+                <Input label="มูลค่าภาษี (7%)" value={formData.vat_amount} disabled className="bg-slate-50" />
                 <div className="relative">
-                  <Input 
-                    label="ราคาสินค้า (สุทธิรวม VAT)" 
-                    value={formData.grand_total} 
+                  <Input
+                    label="ราคาสุทธิ (รวม VAT)"
+                    value={formData.grand_total}
                     disabled
                     className="!bg-primary-50/50 !text-primary-700 !font-semibold !text-lg !border-primary-200"
                   />
@@ -451,9 +450,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         onSelect={(row) => {
           setFormData(prev => ({
             ...prev,
-            customer_code: row.customer_code,
-            customer_name: row.full_name,
-            customer_address: row.current_address || 'ไม่มีข้อมูลที่อยู่',
+            customer_id: row.customer_id ?? null,
+            customer_code: row.customer_code ?? '',
+            customer_name: row.full_name ?? '',
+            customer_address: row.current_address || '',
             tax_id: row.tax_id || ''
           }));
           setIsCustomerLookupOpen(false);

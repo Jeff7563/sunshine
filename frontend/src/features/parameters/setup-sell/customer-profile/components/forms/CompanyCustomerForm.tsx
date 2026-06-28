@@ -134,12 +134,12 @@ const CompanyCustomerForm = ({
             <FormInput
                 label="เบอร์โทรศัพท์"
                 type="tel"
-                value={form.mobilePhone}
-                onChange={(value) => onFieldChange('mobilePhone', String(value))}
+                value={form.phone}
+                onChange={(value) => onFieldChange('phone', String(value))}
                 placeholder="0X-XXX-XXXX"
                 allowDigitsOnly
                 maxLength={10}
-                error={errors?.mobilePhone}
+                error={errors?.phone}
             />
 
             {/* e-mail */}

@@ -356,7 +356,7 @@ export const customerProfileCompanySchema = z
     customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
     idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่บริษัท / นิติบุคคล"),
     contactPerson: z.string().min(1, "กรุณาระบุชื่อผู้ติดต่อ"),
-    mobilePhone: requiredPhoneNumber,
+    phone: requiredPhoneNumber,
     email: optionalEmail,
     companyType: z.string().min(1, "กรุณาเลือกประเภทบริษัท"),
     organizationType: z.enum(["head-office", "branch"]),

@@ -118,7 +118,7 @@ const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
   fullName: form.fullName, directorName: form.directorName,
   customerGroup: form.customerGroup, customerGrade: form.customerGrade,
   idCardAddress: form.idCardAddress, contactPerson: form.contactPerson,
-  mobilePhone: form.mobilePhone, email: form.email,
+  phone: form.phone, email: form.email,
   companyType: form.companyType, organizationType: form.organizationType,
   branchCode: form.branchCode,
 });
@@ -248,7 +248,7 @@ export const useCustomerProfilePage = () => {
       f.birthday, f.age, f.cardIssuedDate, f.cardExpiryDate, f.idCardAddress,
     ].every((v) => String(v ?? "").trim() === ""),
     filterCustomers: (c, s) =>
-      (c.customerType === "IND" || c.customerType === "person") &&
+      c.customerType === "IND" &&
       (!s.cardNumber || String(c.cardNumber ?? "").includes(s.cardNumber) || String(c.customerCode ?? "").includes(s.cardNumber)) &&
       includesText(c.firstName, s.firstName) &&
       includesText(c.lastName, s.lastName) &&
@@ -412,10 +412,10 @@ export const useCustomerProfilePage = () => {
     isFormEmpty: (f) => [
       f.customerCode, f.taxId === null ? "" : String(f.taxId),
       f.fullName, f.directorName, f.customerGroup, f.customerGrade,
-      f.idCardAddress, f.contactPerson, f.mobilePhone, f.companyType,
+      f.idCardAddress, f.contactPerson, f.phone, f.companyType,
     ].every((v) => String(v ?? "").trim() === ""),
     filterCustomers: (c, s) =>
-      (c.customerType === "CORP" || c.customerType === "company") &&
+      c.customerType === "CORP" &&
       (!s.taxId || String(c.taxId ?? "").includes(s.taxId) || String(c.customerCode ?? "").includes(s.taxId)) &&
       includesText(c.fullName || c.firstName, s.companyName) &&
       includesText(c.directorName, s.directorName) &&
