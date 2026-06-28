@@ -2,7 +2,6 @@ export interface StWarehouseRecord {
   id: number;
   warehouse_code: string;
   warehouse_name: string;
-  warehouse_type: string;
   main_warehouse_id: number;
   og_branch_id: number | null;
   branch_code: string;
@@ -17,7 +16,6 @@ export interface StWarehouseRecord {
 export interface StWarehouseUpsertPayload {
   warehouse_code: string;
   warehouse_name: string;
-  warehouse_type: string;
   main_warehouse_id: number;
   og_branch_id?: number | null;
   branch_code: string;

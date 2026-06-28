@@ -2,6 +2,7 @@
 // File: index.ts
 // Purpose: Re-export API, hooks, and types for convenient imports.
 
+export * from './audit';
 export * from './auth';
 export * from './og';
 export * from './pr';

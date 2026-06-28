@@ -26,7 +26,6 @@ interface WarehouseFormState {
   branch_name: string;
   warehouse_code: string;
   warehouse_name: string;
-  warehouse_type: string;
   location_text: string;
   is_active: boolean;
 }
@@ -37,7 +36,6 @@ const EMPTY_FORM: WarehouseFormState = {
   branch_name: "",
   warehouse_code: "",
   warehouse_name: "",
-  warehouse_type: "available_for_sale",
   location_text: "",
   is_active: true,
 };
@@ -77,7 +75,6 @@ const WarehouseSetup = () => {
       branch_name: item.branch_name,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
-      warehouse_type: item.warehouse_type || "available_for_sale",
       location_text: item.location_text,
       is_active: item.is_active,
     });
@@ -102,7 +99,6 @@ const WarehouseSetup = () => {
     const payload = {
       warehouse_code: formData.warehouse_code.trim(),
       warehouse_name: formData.warehouse_name.trim(),
-      warehouse_type: formData.warehouse_type,
       main_warehouse_id: 0,
       og_branch_id: formData.og_branch_id,
       branch_code: formData.branch_code,
@@ -131,7 +127,14 @@ const WarehouseSetup = () => {
   const getBranchDisplay = (og_branch_id: number | null) => {
     if (!og_branch_id) return "";
     const b = branches.find(b => b.og_branch_id === og_branch_id);
-    return b ? `${b.og_branch_code} - ${b.og_branch_name}` : "";
+    if (b) return `${b.og_branch_code} - ${b.og_branch_name}`;
+    // fallback: ใช้ค่าที่มีใน formData (จาก token / ตอน edit)
+    if (formData.branch_name) {
+      return formData.branch_code
+        ? `${formData.branch_code} - ${formData.branch_name}`
+        : formData.branch_name;
+    }
+    return "";
   };
 
   const columns: ColumnDefinition<StWarehouseRecord>[] = [
@@ -142,13 +145,6 @@ const WarehouseSetup = () => {
       key: "branch_name",
       width: "25%",
       render: (item) => item.branch_name || "-",
-    },
-    {
-      header: "ประเภทคลัง",
-      key: "warehouse_type",
-      width: "15%",
-      render: (item) =>
-        item.warehouse_type === "available_for_sale" ? "พร้อมขาย" : "จัดเก็บเท่านั้น",
     },
     {
       header: "สถานะ",
@@ -226,17 +222,6 @@ const WarehouseSetup = () => {
             value={formData.location_text}
             onChange={(v) => updateField("location_text", v as string)}
           />
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">ประเภทคลัง</label>
-            <select
-              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 transition-all"
-              value={formData.warehouse_type}
-              onChange={(e) => updateField("warehouse_type", e.target.value)}
-            >
-              <option value="available_for_sale">พร้อมขาย (Available for Sale)</option>
-              <option value="storage_only">จัดเก็บเท่านั้น (Storage Only)</option>
-            </select>
-          </div>
         </div>
         <div className="mt-4">
           <IsActive

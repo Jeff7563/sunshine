@@ -8,7 +8,6 @@ export { API_URL, getHeaders, parseError, requestJson as stRequest };
 export * from './st_shared';
 export * from './st_tf_status_types';
 export * from './st_warehouses';
-export * from './st_set_warehouses';
 export * from './st_vehicle_stock_balance';
 export * from './st_vehicle_stock_movement';
 export * from './st_spare_part_stock_balance';
