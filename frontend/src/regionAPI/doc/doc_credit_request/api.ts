@@ -1,5 +1,5 @@
-import { apiClient } from '@/regionAPI/og/shared/apiClient';
-import { unwrapRow, unwrapRows } from '@/regionAPI/og/shared';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
   DocCreditRequestRecord,
   DocCreditRequestCreatePayload,
@@ -9,18 +9,40 @@ import type {
 const BASE = '/api/doc/credit-requests';
 
 export const docCreditRequestAPI = {
-  list: () =>
-    apiClient.get<DocCreditRequestRecord[]>(BASE).then(unwrapRows),
+  list: async (): Promise<DocCreditRequestRecord[]> => {
+    const res = await requestJson<ApiResponse<DocCreditRequestRecord[]> | DocCreditRequestRecord[]>(
+      BASE, { method: 'GET' }, 'Failed to fetch credit requests'
+    );
+    return unwrapRows(res);
+  },
 
-  getById: (id: number) =>
-    apiClient.get<DocCreditRequestRecord>(`${BASE}/${id}`).then(unwrapRow),
+  getById: async (id: number): Promise<DocCreditRequestRecord | undefined> => {
+    const res = await requestJson<ApiResponse<DocCreditRequestRecord> | DocCreditRequestRecord>(
+      `${BASE}/${id}`, { method: 'GET' }, 'Failed to fetch credit request'
+    );
+    return unwrapRow(res);
+  },
 
-  create: (payload: DocCreditRequestCreatePayload) =>
-    apiClient.post<{ creditRequestId: number; creditRequestNo: string }>(BASE, payload).then(unwrapRow),
+  create: async (payload: DocCreditRequestCreatePayload): Promise<{ creditRequestId: number; creditRequestNo: string } | undefined> => {
+    const res = await requestJson<ApiResponse<{ creditRequestId: number; creditRequestNo: string }>>(
+      BASE,
+      { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' } },
+      'Failed to create credit request'
+    );
+    return unwrapRow(res);
+  },
 
-  updateStatus: (id: number, payload: DocCreditRequestUpdateStatusPayload) =>
-    apiClient.patch(`${BASE}/${id}/status`, payload),
+  updateStatus: async (id: number, payload: DocCreditRequestUpdateStatusPayload): Promise<void> => {
+    await requestJson<unknown>(
+      `${BASE}/${id}/status`,
+      { method: 'PATCH', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' } },
+      'Failed to update credit request status'
+    );
+  },
 
-  delete: (id: number) =>
-    apiClient.delete(`${BASE}/${id}`),
+  delete: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${BASE}/${id}`, { method: 'DELETE' }, 'Failed to delete credit request'
+    );
+  },
 };
