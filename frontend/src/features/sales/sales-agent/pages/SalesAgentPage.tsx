@@ -1,7 +1,9 @@
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
 import { useNavigate } from 'react-router-dom';
-import { StepFormLayout, StickyFormHeader } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbUser, TbReportMoney, TbFileText, TbReceipt2, TbX, TbPlus } from 'react-icons/tb';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
@@ -70,16 +72,16 @@ const SalesAgentPage = () => {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="บันทึกการขายส่งเอเย่นต์"
           icon={TbReceipt2}
           onSave={handleSave}
+          onInquiry={() => navigate('/sales/order/dashboard')}
+          onCancel={handleGoBack}
           onNew={openNew}
-          onInquiry={() => {}}
+          newLabel="เพิ่มรายการใหม่"
           onBack={handleGoBack}
           isNew={!formData.saleDocumentNo}
-          newLabel={(isTransactionActive || formData.saleDocumentNo) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || formData.saleDocumentNo) ? TbX : TbPlus}
           saveLabel="บันทึกข้อมูล"
           docNo={formData.saleDocumentNo || '--'}
           docLabel="เลขที่เอกสาร"
@@ -88,25 +90,27 @@ const SalesAgentPage = () => {
           leftActions={null}
         />
       }
-      steps={stepItems}
-      tools={null}
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !formData.saleDocumentNo) && (
-          <div 
-            className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-            onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-          />
-        )}
 
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <CurrentIcon className="text-primary-500 w-6 h-6" /> 
-            <h2 className="text-lg font-bold">{tabs.find(t => t.id === activeTab)?.label}</h2>
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <LineTabs
+              tabs={stepItems.map(s => ({
+                id: s.id,
+                label: s.title,
+                badge: s.id === 'payment' && paymentItems?.length > 0 ? paymentItems.length : undefined
+              }))}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              className="!z-10 !static !border-none !px-0 !pt-0"
+            />
           </div>
-          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {formData.saleDocumentNo ? `Edit / ${formData.saleDocumentNo}` : 'New Record'}
-          </span>
+          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+            <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic whitespace-nowrap">
+              {formData.saleDocumentNo ? `Edit / ${formData.saleDocumentNo}` : 'New Record'}
+            </span>
+          </div>
         </div>
 
         <div className="p-6">

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { MdCreditScore } from 'react-icons/md';
 import { TbCalculator, TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, StepFormLayout } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { TopSection } from './TopSection';
 import { PriceCalculationTab } from './tabs/PriceCalculationTab';
 import { ProductDetailsTab } from './tabs/ProductDetailsTab';
@@ -41,14 +43,15 @@ export const CreditRequestForm = ({
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <SalesStickyFormHeader
             title={title}
             icon={MdCreditScore}
             onBack={() => setViewMode('dashboard')}
-            onSave={isTransactionActive || editingId ? () => formState.handleSave(() => setViewMode('dashboard')) : undefined}
+            onInquiry={() => setViewMode('dashboard')}
+            onCancel={() => setViewMode('dashboard')}
             onNew={handleNew}
-            newLabel={isTransactionActive || editingId ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-            newIcon={isTransactionActive || editingId ? TbX : TbPlus}
+            newLabel="เพิ่มรายการใหม่"
+            onSave={() => formState.handleSave(() => setViewMode('dashboard'))}
             docNo={formData.creditRequestNo || 'รอสร้างอัตโนมัติ'}
             docLabel="เลขที่ใบคำขอ"
             recorderName="ผู้ใช้งานปัจจุบัน"
@@ -57,18 +60,8 @@ export const CreditRequestForm = ({
             leftActions={null}
           />
         }
-        steps={[]}
-        tools={null}
       >
         <div className="flex flex-col h-full bg-white relative rounded-xl shadow-sm border border-zinc-200">
-          {(!isTransactionActive && !editingId) && (
-            <div
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
-              onClick={() =>
-                Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเริ่มกรอกข้อมูล')
-              }
-            />
-          )}
 
           <TopSection
             formState={formState}
@@ -79,27 +72,19 @@ export const CreditRequestForm = ({
             onNewCustomer={() => setIsNewCustomerModalOpen(true)}
           />
 
-          {/* Horizontal tabs */}
-          <div className="px-6 border-b border-zinc-100 flex gap-1 overflow-x-auto">
-            {MAIN_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = currentTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors -mb-px ${
-                    isActive
-                      ? 'border-primary-500 text-primary-700 bg-primary-50/30'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-primary-500' : 'text-gray-400'}`} />
-                  {tab.label}
-                </button>
-              );
-            })}
+          {/* Horizontal tabs using LineTabs */}
+          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <LineTabs
+                tabs={MAIN_TABS.map(t => ({
+                  id: t.id,
+                  label: t.label,
+                }))}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id as any)}
+                className="!z-10 !static !border-none !px-0 !pt-0"
+              />
+            </div>
           </div>
 
           <div className="flex-1 min-h-0 bg-gray-50/30 p-6 rounded-b-xl">

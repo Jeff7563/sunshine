@@ -16,7 +16,9 @@ const emptyAccessory = {
 };
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StickyFormHeader, StepFormLayout } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { Alert } from '@/utils/sweetalert';
 import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbPlus, TbX } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
@@ -239,15 +241,16 @@ const SalesOrderPage = () => {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="บันทึกใบสั่งขาย"
           icon={TbReceipt2}
           onBack={handleGoBack}
-          onSave={handleSave}
+          onInquiry={() => navigate('/sales/order/dashboard')}
+          onCancel={handleGoBack}
           onNew={handleNew}
+          newLabel="เพิ่มรายการใหม่"
+          onSave={handleSave}
           isNew={!editingId}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           saveLabel="บันทึกข้อมูล"
           docNo={formData.saleDocumentNo || '--'}
           docLabel="เลขที่เอกสาร"
@@ -256,24 +259,48 @@ const SalesOrderPage = () => {
           leftActions={null}
         />
       }
-      steps={stepItems}
-      tools={tools}
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-           />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <CurrentIcon className="text-primary-500 w-6 h-6" /> 
-            <h2 className="text-lg font-bold">{tabs.find(t => t.id === activeTab)?.label}</h2>
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <LineTabs
+              tabs={stepItems.map(s => ({
+                id: s.id,
+                label: s.title,
+              }))}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              className="!z-10 !static !border-none !px-0 !pt-0"
+            />
           </div>
-          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {editingId ? `Edit / ${formData.saleDocumentNo}` : 'New Record'}
-          </span>
+          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+            <InquiryButton
+              title="สอบถามใบสั่งขาย"
+              columns={[
+                { key: 'saleDocumentNo', label: 'เลขที่เอกสาร', width: '180px' },
+                { key: 'contract_date_display', label: 'วันทำสัญญา', width: '140px' },
+                { key: 'full_name', label: 'ชื่อลูกค้า' },
+                { key: 'productCode', label: 'รหัสสินค้า' },
+              ]}
+              data={[]}
+              selectedRowId={editingId}
+              selectOnRowClick
+              onSelect={(_row) => {}}
+              customTrigger={(onClick) => (
+                <Button
+                  variant="outline"
+                  icon={TbReceipt2}
+                  onClick={onClick}
+                  className="h-8 text-xs px-3 font-semibold shadow-sm"
+                >
+                  สอบถามใบสั่งขาย
+                </Button>
+              )}
+            />
+            <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic whitespace-nowrap">
+              {editingId ? `Edit / ${formData.saleDocumentNo}` : 'New Record'}
+            </span>
+          </div>
         </div>
 
         <div className="p-6">

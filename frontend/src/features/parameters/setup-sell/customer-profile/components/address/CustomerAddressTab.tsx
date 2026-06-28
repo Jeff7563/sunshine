@@ -4,9 +4,9 @@ import {
   TbMap2,
   TbChevronRight,
 } from "react-icons/tb";
-import CustomerProfileLookupField from "./CustomerProfileLookupField";
+import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import CustomerMapPicker from "./CustomerMapPicker";
-import FormInput from "../../../shared/components/FormInput";
+import FormInput from "../../../../shared/components/FormInput";
 import { useCustomerGeocoding, useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 
 type CustomerAddressTabProps = {

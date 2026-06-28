@@ -1,5 +1,7 @@
 import { useRef } from 'react';
-import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
+import { PageTitle, ScrollToTop, StepFormLayout } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import ValuationRecordForm, { ValuationRecordFormRef } from '../components/ValuationRecordForm';
 import { TbPlus, TbClipboardCheck, TbX, TbFileDescription } from 'react-icons/tb';
@@ -81,43 +83,40 @@ export default function PriceEvaluationRecordPage() {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="บันทึกผลการประเมินราคารถ"
           icon={TbClipboardCheck}
           onBack={handleGoBack}
+          onInquiry={() => navigate('/sales/valuation-record/history')}
+          onCancel={handleGoBack}
+          onNew={handleNew}
+          newLabel="เพิ่มรายการใหม่"
           onSave={handleHeaderSave}
-          onNew={() => handleNew()}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           docNo={formData.evaluationNo || 'รอสร้างอัตโนมัติ'}
           docLabel="EVALUATION NO."
           saveLabel="บันทึกข้อมูล"
           leftActions={null}
         />
       }
-      steps={stepItems}
-      tools={null}
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-          <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มบันทึกผลการประเมิน')}
-          />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-800">
-              {activeTab === 'document' ? (
-                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสาร</PageTitle></>
-              ) : activeTab === 'vehicle' ? (
-                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลรถยนต์</PageTitle></>
-              ) : (
-                <><TbClipboardCheck className="text-primary-500 w-6 h-6" /> <PageTitle>ผลการประเมิน</PageTitle></>
-              )}
-            </div>
-            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <LineTabs
+              tabs={stepItems.map(s => ({
+                id: s.id,
+                label: s.title,
+              }))}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              className="!z-10 !static !border-none !px-0 !pt-0"
+            />
+          </div>
+          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
                 {editingId ? `View Mode / ${formData.evaluationNo}` : 'รายการใหม่'}
             </BodyText>
+          </div>
         </div>
 
         <div className="p-6">

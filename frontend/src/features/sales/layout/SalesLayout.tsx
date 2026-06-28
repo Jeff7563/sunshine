@@ -237,7 +237,7 @@ const SalesLayout = () => {
       />
 
       {/* Main Content Area */}
-      <div className="relative z-0 min-w-0">
+      <div className="relative z-0 min-w-0 sales-module-wrapper">
         <Outlet />
       </div>
 

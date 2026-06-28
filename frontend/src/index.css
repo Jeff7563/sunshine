@@ -113,3 +113,36 @@ th .flex, th .items-center, th .justify-start {
 :root {
   --color-primary-text: #ffffff;
 }
+
+/* ─── Sales Module UI Spacing & Field Styles overrides ─── */
+.sales-module-wrapper input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+.sales-module-wrapper select,
+.sales-module-wrapper .lookup-field-input,
+.sales-module-wrapper .datepicker-input {
+  height: 38px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  font-size: 14px !important; /* text-sm */
+  border-radius: 8px !important; /* rounded-lg */
+  border-color: #e2e8f0 !important; /* border-slate-200 */
+}
+
+.sales-module-wrapper textarea {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  font-size: 14px !important; /* text-sm */
+  border-radius: 8px !important; /* rounded-lg */
+  border-color: #e2e8f0 !important; /* border-slate-200 */
+  min-height: 80px !important;
+}
+
+.sales-module-wrapper label,
+.sales-module-wrapper .field-label {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #334155 !important; /* text-slate-700 */
+}
