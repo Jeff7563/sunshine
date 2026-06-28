@@ -12,6 +12,7 @@ export interface QuotationItem {
   quotation_date: string;
   branch_name: string;
   salesperson_name: string;
+  customer_id: number | null;
   customer_code: string;
   customer_name: string;
   customer_address: string;
@@ -73,6 +74,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             quotation_date: new Date().toISOString().split('T')[0],
             branch_name: branchFromToken,
             salesperson_name: salespersonFromToken,
+            customer_id: null,
             customer_code: '',
             customer_name: '',
             customer_address: '',
@@ -123,6 +125,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     branch_name: branchFromToken,
     salesperson_name: salespersonFromToken,
     
+    customer_id: null,
     customer_code: '',
     customer_name: '',
     customer_address: '',
@@ -135,14 +138,14 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     color: '',
     size: '',
     condition: 'ใหม่',
-    
+
     quantity: 1,
     unit_price: 0,
     total_price: 0,
     goods_value: 0,
     vat_amount: 0,
     grand_total: 0,
-    
+
     status: 'draft',
     ...item
   });
@@ -451,9 +454,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         onSelect={(row) => {
           setFormData(prev => ({
             ...prev,
-            customer_code: row.customer_code,
-            customer_name: row.full_name,
-            customer_address: row.current_address || 'ไม่มีข้อมูลที่อยู่',
+            customer_id: row.customer_id ?? null,
+            customer_code: row.customer_code ?? '',
+            customer_name: row.full_name ?? '',
+            customer_address: row.current_address || '',
             tax_id: row.tax_id || ''
           }));
           setIsCustomerLookupOpen(false);
