@@ -1,7 +1,10 @@
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle 
+  BodyText, SectionTitle,
+  FormSection,
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -41,6 +44,16 @@ interface InventoryVehicle {
 }
 
 const ReportInventoryPage = () => {
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
+    _presenceUserName,
+    'report-page',
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -148,11 +161,11 @@ const ReportInventoryPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
       {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-zinc-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-zinc-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-zinc-200 active:scale-95"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
             <PageHeader
               icon={TbChartBar}
@@ -205,10 +218,10 @@ const ReportInventoryPage = () => {
       <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
         
         {/* Unified Filter Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+        <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden transition-all duration-300">
           <div 
             onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-            className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+            className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between cursor-pointer hover:bg-zinc-50/50 transition-colors"
           >
             <div className="flex items-center gap-2 text-slate-700">
               <TbFilter className="text-primary-500" size={20} />
@@ -222,7 +235,7 @@ const ReportInventoryPage = () => {
           {isFilterExpanded && (
             <div className="p-6 space-y-6">
               {/* Lookup Parameters Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
                 <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val || '' }))} />
                 <LookupField label="ยี่ห้อรถ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
                 <LookupField label="รุ่นรถ" value={filters.model_name} onClick={() => setModal('model', true)} />
@@ -240,10 +253,10 @@ const ReportInventoryPage = () => {
 
                 <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
                 <LookupField label="เจ้าหนี้ / ผู้จำหน่าย" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
-              </div>
+              </FormSection>
 
               {/* Segmented Options */}
-              <div className="pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="pt-4 border-t border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="flex flex-wrap items-center gap-6">
                   {/* Sorting Order */}
                   <SegmentedControl
@@ -313,7 +326,7 @@ const ReportInventoryPage = () => {
           <div ref={resultRef} className="space-y-6 transition-all duration-500">
             {/* Dashboard Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+              <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
                 <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center shrink-0 border border-primary-100">
                   <TbChecklist size={24} />
                 </div>
@@ -323,7 +336,7 @@ const ReportInventoryPage = () => {
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+              <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-100">
                   <TbCalendarStats size={24} />
                 </div>
@@ -337,7 +350,7 @@ const ReportInventoryPage = () => {
             </div>
 
             {/* Dashboard Table wrapper */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
               <DashboardMainTable
                 title="รายการสินค้าคงเหลือ(รถ)"
                 subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รถทั้งหมด ${processedData.length} คัน`}
@@ -393,10 +406,10 @@ const ReportInventoryPage = () => {
                   onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
                 }}
                 footer={
-                  <div className="bg-slate-50/70 px-8 py-5 border-t border-slate-200 flex items-center justify-end font-sans font-bold">
+                  <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex items-center justify-end font-sans font-bold">
                     <div className="flex items-center gap-3">
                       <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">ยอดคงเหลือรวมทั้งสิ้น:</span>
-                      <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-inner">{processedData.length.toLocaleString()} คัน</span>
+                      <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">{processedData.length.toLocaleString()} คัน</span>
                     </div>
                   </div>
                 }
@@ -405,8 +418,8 @@ const ReportInventoryPage = () => {
           </div>
         ) : (
           /* Empty / Placeholder State */
-          <div className="bg-white rounded-2xl border border-slate-200 py-28 text-center shadow-sm">
-            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50 shadow-inner">
+          <div className="bg-white rounded-xl border border-zinc-200 py-28 text-center shadow-sm">
+            <div className="w-20 h-20 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-200/50 shadow-inner">
               <TbChartBar className="w-10 h-10 text-slate-300" />
             </div>
             <SectionTitle as="h4" className="text-lg font-bold text-slate-700">กรุณาเลือกเงื่อนไขและเริ่มประมวลผล</SectionTitle>

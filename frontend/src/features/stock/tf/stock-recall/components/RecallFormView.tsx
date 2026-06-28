@@ -2,7 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaPlus } from 'react-icons/fa6';
 import { TbArrowBackUp, TbBan, TbClockBolt } from 'react-icons/tb';
-import { LookupModal, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { LookupModal, ScrollToTop, StepFormLayout, PageTitle } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
@@ -44,6 +45,7 @@ interface RecallFormViewProps {
   handleSelectDeadStock: () => void;
   userName: string;
   activeUsers: any[];
+  myPresenceId?: string;
   scrollRef: React.RefObject<HTMLDivElement>;
   formatMetaDate: (dateStr?: string) => string;
 }
@@ -81,85 +83,21 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   handleSelectDeadStock,
   userName,
   activeUsers,
+  myPresenceId,
   scrollRef,
   formatMetaDate
 }) => {
   const navigate = useNavigate();
 
-  const stepItems = [
-    {
-      id: 'info',
-      title: 'ข้อมูลเอกสารและรถที่เรียกเก็บ',
-      subtitle: `เรียกเก็บ ${selectedIds.size} คัน`,
-      isActive: true,
-    }
-  ];
 
-  const tools = (
-    <div className="space-y-3">
-      {!isCancelled && (
-        <button
-          type="button"
-          onClick={handleNewRecall}
-          className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-primary-text transition-colors">
-              <FaPlus size={16} />
-            </div>
-            <div>
-              <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-primary-700">เพิ่มรายการใหม่</BodyText>
-              <BodyText as="p" className="text-[11px] text-zinc-500">สร้างใบเรียกเก็บใหม่</BodyText>
-            </div>
-          </div>
-        </button>
-      )}
-
-      {!isCancelled && (
-        <button
-          type="button"
-          onClick={handleSelectDeadStock}
-          className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-red-500 hover:bg-red-50 transition-all group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-colors">
-              <TbClockBolt size={18} />
-            </div>
-            <div>
-              <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-red-700">เลือก Dead Stock</BodyText>
-              <BodyText as="p" className="text-[11px] text-zinc-500">เลือกที่มีอายุ 180+ วัน</BodyText>
-            </div>
-          </div>
-        </button>
-      )}
-
-      {selectedIds.size > 0 && !isCancelled && (
-        <button
-          type="button"
-          onClick={() => setSelectedIds(new Set())}
-          className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-amber-500 hover:bg-amber-50 transition-all group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
-              <TbBan size={18} />
-            </div>
-            <div>
-              <BodyText as="p" className="text-[13px] font-medium text-zinc-700 group-hover:text-amber-700">ล้างการเลือก</BodyText>
-              <BodyText as="p" className="text-[11px] text-zinc-500">ยกเลิกการเลือกรถทั้งหมด</BodyText>
-            </div>
-          </div>
-        </button>
-      )}
-    </div>
-  );
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-white">
+    <div className="relative min-h-0 bg-slate-50/50">
       <StepFormLayout
         header={
-          <StickyFormHeader 
+          <StockStickyFormHeader topOffset="top-0" 
             onCancel={() => navigate('/stock/recall/history')} 
-            activeUsers={activeUsers} 
+            activeUsers={activeUsers} myPresenceId={myPresenceId} 
             newLabel="เพิ่มรายการใหม่" 
             onNew={() => window.location.reload()}
             title="เรียกเก็บรถเข้าสำนักงานใหญ่"
@@ -174,11 +112,8 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
             docNo={form.recall_no || '--'}
             docLabel="Recall No."
             saveLabel="บันทึกใบเรียกเก็บ"
-            topOffset="top-20"
           />
         }
-        steps={stepItems}
-        tools={tools}
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
@@ -214,7 +149,31 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
               />
               
               <div className="border-t border-slate-100 pt-6">
-                <SectionTitle as="h3" className="text-gray-800 font-bold mb-4">เลือกรายการรถที่ต้องการเรียกเก็บ</SectionTitle>
+                <div className="flex flex-wrap items-center justify-between mb-4">
+                  <SectionTitle as="h3" className="text-gray-800 font-bold">เลือกรายการรถที่ต้องการเรียกเก็บ</SectionTitle>
+                  
+                  {!isCancelled && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleSelectDeadStock}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-100"
+                      >
+                        <TbClockBolt size={16} /> เลือก Dead Stock (180+ วัน)
+                      </button>
+                      
+                      {selectedIds.size > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedIds(new Set())}
+                          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors border border-amber-100"
+                        >
+                          <TbBan size={16} /> ล้างการเลือก
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
                 <RecallStockTable
                   vehicles={vehicles}
                   filteredVehicles={filteredVehicles}

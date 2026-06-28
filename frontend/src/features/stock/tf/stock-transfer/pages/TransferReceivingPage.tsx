@@ -1,8 +1,9 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
+import { TbPackageImport, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -12,7 +13,7 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 
 import type { ColumnDefinition  } from '@/components';
-import { DashboardMainTable } from '@/components';
+import { DataGrid } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
@@ -83,7 +84,7 @@ const TransferReceivingPage = () => {
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
-
+  
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
@@ -92,7 +93,7 @@ const TransferReceivingPage = () => {
   const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
@@ -280,24 +281,30 @@ const TransferReceivingPage = () => {
     return result;
   }, [vehicles, vehicleFilters]);
   return (
+    <div className="relative min-h-0 bg-slate-50/50">
     <StepFormLayout
       header={
-        <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
+        <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา" icon={TbPackageImport}
-          onBack={handleGoBack} onSave={handleSubmit}
+          onBack={handleGoBack}
+          onSave={() => handleSubmit()}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
-          saveLabel="บันทึกรับรถโอน"
+          docNo={formData.transfer_no || '--'}
+          docLabel="Transfer No."
+          saveLabel="บันทึกรับเข้า"
           leftActions={
-            <InquiryButton 
-              title="สอบถามใบโอนย้าย" 
-              columns={[
-                { key: 'transfer_no', label: 'เลขที่โอน' },
-                { key: 'from_branch_name', label: 'จากสาขา' },
-                { key: 'to_branch_name', label: 'ไปสาขา' }
-              ]} 
-              data={inquiryData} 
-              onSelect={(item: StockTransferItem) => {
+            <div className="flex items-center gap-2">
+              <InquiryButton 
+                title="สอบถามการโอนย้าย (ส่วนกลาง)" 
+                columns={[
+                  { key: 'transfer_no', label: 'เลขที่โอน' },
+                  { key: 'from_branch_name', label: 'โอนจาก' },
+                  { key: 'to_branch_name', label: 'โอนไป' },
+                  { key: 'status', label: 'สถานะ' }
+                ]} 
+                data={inquiryData} 
+                onSelect={(item: StockTransferItem) => {
                 setFormData({
                   ...formData,
                   transfer_no: item.transfer_no,
@@ -324,24 +331,30 @@ const TransferReceivingPage = () => {
                 })));
               }} 
             />
+            </div>
           }
         />
       }
-      tools={
-        <button 
-          type="button"
-          onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-          className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
-        >
-          <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-          <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบโอนย้าย</BodyText>
-        </button>
-      }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <TbPackageImport className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกรับเข้าสินค้า</PageTitle>
+        <div className="px-6 py-4 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
+          <div className="flex items-center gap-2">
+            <button 
+              type="button"
+              onClick={() => Alert.info('กำลังพิมพ์ใบรับรถ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+              className="flex items-center gap-2 px-3 py-1.5 bg-white border border-zinc-200 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-lg shadow-sm transition-all text-sm font-medium shrink-0"
+            >
+              <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
+              พิมพ์ใบรับรถ
+            </button>
+            <button 
+              type="button"
+              onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+              className="flex items-center gap-2 px-3 py-1.5 bg-white border border-zinc-200 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-lg shadow-sm transition-all text-sm font-medium shrink-0"
+            >
+              <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
+              พิมพ์ใบโอนย้าย
+            </button>
           </div>
         </div>
 
@@ -350,28 +363,36 @@ const TransferReceivingPage = () => {
             formData={formData} handleInputChange={handleInputChange} setModal={setModal}
             activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
           />
-          <div className="flex flex-col gap-4">
-              <FilterPanel 
-                filters={vehicleFilters as SalesDashboardFilters}
-                onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
-                onReset={() => setVehicleFilters({})}
-                searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-                hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
-                numericFilterConfig={[
-                  { key: 'cc', label: 'CC' },
-                  { key: 'year', label: 'ปีผลิต' },
-                ]}
-              />
-              <DashboardMainTable
-              title="รายการสินค้าที่ตรวจสอบและรับเข้า"
-              icon={TbFileDescription}
-              isWhiteHeader={true}
-              columns={vehiclesColumns}
-              data={filteredVehicles}
-              emptyMessage="ไม่มีรายการรถ"
-              containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+
+          <div className="pt-4 border-t border-gray-100 flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <FilterPanel 
+              filters={vehicleFilters as SalesDashboardFilters}
+              onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+              onReset={() => setVehicleFilters({})}
+              searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+              hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+              numericFilterConfig={[
+                { key: 'cc', label: 'CC' },
+                { key: 'year', label: 'ปีผลิต' },
+              ]}
             />
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <DataGrid
+                columns={vehiclesColumns as any}
+                data={filteredVehicles}
+                rowClassName={() => 'hover:bg-slate-50 transition-colors'}
+                emptyMessage={
+                  <div className="flex flex-col items-center justify-center py-12 px-4 text-center bg-slate-50/50">
+                    <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4 border border-slate-200 shadow-sm">
+                      <svg className="text-2xl text-slate-400 w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                    </div>
+                    <BodyText className="text-sm font-bold text-slate-700 mb-1">ยังไม่มีรายการรถ</BodyText>
+                    <BodyText className="text-xs text-slate-500">กรุณาเลือกใบโอนที่รอรับเข้าเพื่อดึงข้อมูลรถ</BodyText>
+                  </div>
+                }
+              />
             </div>
+          </div>
         </div>
       </div>
       <LookupModal open={!!modals.transferNo} title="เลือกใบโอนที่รอรับเข้า" data={pendingTransferData} columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'from_branch_name', label: 'สาขาต้นทาง' }]} onSelect={(item: StockTransferItem) => {
@@ -408,6 +429,7 @@ const TransferReceivingPage = () => {
       <LookupModal open={!!modals.receiver} title="พนักงานรับของ" data={formattedUsers} columns={[{ key: 'username', label: 'รหัสพนักงาน' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'department_desc', label: 'แผนก' }, { key: 'branch_desc', label: 'สาขา' }, { key: 'company_desc', label: 'บริษัท' }, { key: 'role_desc', label: 'สิทธิ์' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.username} - ${s.full_name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />
     </StepFormLayout>
+    </div>
   );
 };
 

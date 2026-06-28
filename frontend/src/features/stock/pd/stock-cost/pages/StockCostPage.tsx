@@ -196,7 +196,7 @@ const StockCostPage = () => {
     <div className="relative min-h-0">
       <StepFormLayout
         header={
-          <StockStickyFormHeader
+          <StockStickyFormHeader topOffset="top-0"
             title="บันทึกต้นทุนสินค้ารับ"
             icon={TbCurrencyBaht}
             onBack={handleGoBack}

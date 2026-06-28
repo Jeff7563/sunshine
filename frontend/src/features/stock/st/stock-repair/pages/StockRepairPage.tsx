@@ -134,7 +134,7 @@ const StockRepairPage = () => {
     : 'User';
   const presenceDocId = formData.job_no || formData.record_no || 'stock-repair-new';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     presenceUserName,
     presenceDocId,
     account?.branch_name || 'Sunshine',
@@ -282,7 +282,7 @@ const StockRepairPage = () => {
 
       <StepFormLayout
         header={
-          <StockStickyFormHeader
+          <StockStickyFormHeader topOffset="top-0"
             title="บันทึกต้นทุนซ่อมรถ"
             icon={TbTools}
             onBack={handleGoBack}
@@ -299,7 +299,7 @@ const StockRepairPage = () => {
             docLabel="เลขที่บันทึกต้นทุนค่าซ่อม"
             saveLabel="บันทึกงานซ่อม"
             newLabel="เพิ่มรายการใหม่"
-            activeUsers={activeUsers}
+            activeUsers={activeUsers} myPresenceId={presenceMyId}
             leftActions={
               <InquiryButton
                 title="สอบถามรายการซ่อม"

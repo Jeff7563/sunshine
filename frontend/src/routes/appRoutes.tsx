@@ -189,7 +189,7 @@ const AccountReceivableSetupPage = lazy(() => import('@/features/finance').then(
 const SalesPromotionPage = lazy(() => import('@/features/premiums/sales/SalesPromotionPage'));
 const ProductSalesPage = lazy(() => import('@/features/premiums/sales/ProductSalesPage'));
 const GiftSpareStockPage = lazy(() => import('@/features/premiums/gift-spare/stock/GiftSpareStockPage'));
-const PremiumsLayout = lazy(() => import('@/features/premiums/transfer/PremiumsLayout'));
+const PremiumsLayout = lazy(() => import('@/features/premiums/layout/PremiumsLayout'));
 const PremiumsReceivePage = lazy(() => import('@/features/premiums/product/receive/pages/PremiumsReceivePage'));
 const WarehouseTransferPage = lazy(() => import('@/features/premiums/transfer/warehouse/WarehouseTransferPage'));
 const InTransitItemsPage = lazy(() => import('@/features/premiums/transfer/in-transit/InTransitItemsPage'));

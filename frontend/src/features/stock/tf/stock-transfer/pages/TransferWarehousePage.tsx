@@ -9,7 +9,8 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
-import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { InquiryButton, LookupModal, ScrollToTop, StepFormLayout } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
@@ -18,7 +19,6 @@ import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../typ
 
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
-import { BodyText } from '@/components/data-display/Typography';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
@@ -78,15 +78,15 @@ const TransferWarehousePage = () => {
   const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
     _presenceAccount?.department || 'ไม่ระบุแผนก'
   );
 
-
   const { targetVehicles, filteredSource, searchTerm: stockSearchTerm, setSearchTerm: setStockSearchTerm, moveItemToTarget, moveItemToSource, resetSelection, setSourceVehicles, setTargetVehicles } = useTransferVehicles<TransferWarehouseVehicle>([]);
+
 
   useEffect(() => {
     fetchStock();
@@ -175,73 +175,75 @@ const TransferWarehousePage = () => {
     }));
   }, [savedItems, warehouses]);
   return (
+    <div className="relative min-h-0 bg-slate-50/50">
     <StepFormLayout
       header={
-        <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
+        <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="บันทึกโอนย้ายสินค้าระหว่างคลัง"
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}
           onSave={() => handleSubmit()}
+          onNew={() => window.location.reload()}
+          newLabel="เพิ่มรายการใหม่"
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'} docLabel="เลขที่โอนย้าย" saveLabel="บันทึกข้อมูล"
           leftActions={
-            <InquiryButton 
-              title="สอบถามการโอนย้ายคลัง" 
-              columns={[
-                { key: 'transfer_no', label: 'เลขที่โอน' },
-                { key: 'from_warehouse_name', label: 'ย้ายจากคลัง' },
-                { key: 'to_warehouse_name', label: 'ไปยังคลัง' }
-              ]} 
-              data={inquiryData} 
-              onSelect={() => {}} 
-            />
+            <div className="flex items-center gap-2">
+              <InquiryButton 
+                title="สอบถามการโอนย้ายคลัง" 
+                columns={[
+                  { key: 'transfer_no', label: 'เลขที่โอน' },
+                  { key: 'from_warehouse_name', label: 'ย้ายจากคลัง' },
+                  { key: 'to_warehouse_name', label: 'ไปยังคลัง' }
+                ]} 
+                data={inquiryData} 
+                onSelect={() => {}} 
+              />
+            </div>
           }
         />
       }
-      tools={
-        <button 
-          type="button"
-          onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-          className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
-        >
-          <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-          <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบโอนย้าย</BodyText>
-        </button>
-      }
     >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลและรายการรถที่โอนย้าย</PageTitle>
-          </div>
-          <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-            {formData.transfer_no ? `View Mode / ${formData.transfer_no}` : 'รายการใหม่'}
-          </BodyText>
-        </div>
 
-        <div className="p-6 space-y-8">
-          <WarehouseTransferHeaderForm
-            formData={formData} handleInputChange={handleInputChange} setModal={setModal}
-            activeBranches={activeBranches} branchWarehouses={branchWarehouses}
-          />
-          
-          <TransferVehicleSelection
-            sourceVehicles={filteredSource}
-            targetVehicles={targetVehicles}
-            searchTerm={stockSearchTerm}
-            onSearchChange={setStockSearchTerm}
-            moveItemToTarget={moveItemToTarget}
-            moveItemToSource={moveItemToSource}
-            warehouses={warehouses}
-            fromWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id))?.warehouse_name}
-            toWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.to_warehouse_id))?.warehouse_name}
-            fromBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
-            toBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
-            isReadOnly={false}
-          />
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+          <div className="px-6 py-4 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
+            <div className="flex items-center gap-2">
+              <button 
+              type="button"
+              onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+              className="flex items-center gap-2 px-3 py-1.5 bg-white border border-zinc-200 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-lg shadow-sm transition-all text-sm font-medium shrink-0"
+            >
+              <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
+              พิมพ์ใบโอนย้าย
+            </button>
+            </div>
+          </div>
+
+          <div className="p-6 space-y-8">
+            <WarehouseTransferHeaderForm
+              formData={formData} handleInputChange={handleInputChange} setModal={setModal}
+              activeBranches={activeBranches} branchWarehouses={branchWarehouses}
+            />
+            
+            <div className="pt-4 border-t border-gray-100">
+              <TransferVehicleSelection
+                sourceVehicles={filteredSource}
+                targetVehicles={targetVehicles}
+                searchTerm={stockSearchTerm}
+                onSearchChange={setStockSearchTerm}
+                moveItemToTarget={moveItemToTarget}
+                moveItemToSource={moveItemToSource}
+                warehouses={warehouses}
+                fromWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id))?.warehouse_name}
+                toWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.to_warehouse_id))?.warehouse_name}
+                fromBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
+                toBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
+                isReadOnly={false}
+              />
+            </div>
+          </div>
         </div>
-      </div>
 
       {/* Main container continues through LookupModals to keep them within the root element */}
       <LookupModal open={!!modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
@@ -249,6 +251,7 @@ const TransferWarehousePage = () => {
       <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
       <ScrollToTop />
     </StepFormLayout>
+    </div>
   );
 };
 

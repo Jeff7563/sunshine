@@ -6,7 +6,8 @@ import {
   TbTimeline,
   TbArrowsTransferDown,
 } from 'react-icons/tb';
-import { LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
+import { LookupModal, StepFormLayout } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
@@ -246,7 +247,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     <>
       <StepFormLayout
         header={
-          <StickyFormHeader 
+          <StockStickyFormHeader 
             topOffset="top-0" 
             activeUsers={activeUsers}
             title="สอบถามประวัติการโอนย้ายรายคัน"

@@ -1,8 +1,8 @@
-import { usePresence } from '@/regionAPI/presence/hook';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+
+import { ScrollToTop } from '@/components';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
@@ -237,7 +237,6 @@ const StatusBadge = ({ status }: { status: string }) => {
 };
 
 const TransferApprovalPage = () => {
-  const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
   const userName = account
@@ -352,20 +351,7 @@ const TransferApprovalPage = () => {
     return result;
   }, [vehicles, vehicleFilters]);
 
-  
-  const _presenceAuth = useAuth();
-  const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
-  
-  const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
-  const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
-    _presenceUserName,
-    _presenceDocId,
-    _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || 'ไม่ระบุแผนก'
-  );
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
