@@ -1,0 +1,88 @@
+import { useNavigate } from 'react-router-dom';
+import { PurchaseRequestForm, type PurchaseRequestFormData } from '../components/PurchaseRequestForm';
+import { Alert } from '@/utils/sweetalert';
+import { docPurchaseRequestAPI } from '@/regionAPI/doc/doc_purchase_request';
+
+export default function PurchaseRequestPage() {
+  const navigate = useNavigate();
+
+  const handleClose = () => navigate('/sales/quotation/dashboard');
+
+  const handleSave = async (formData: PurchaseRequestFormData) => {
+    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+
+    const result = await showSalesConfirmAlert({
+      title: 'ยืนยันบันทึกใบคำขอซื้อ',
+      headerTitle: 'ข้อมูลใบคำขอซื้อ',
+      headerFields: [
+        { label: 'สาขา', value: formData.branch_name || '-' },
+        { label: 'วันที่', value: formData.request_date || '-' },
+        { label: 'พนักงานขาย', value: formData.salesperson_name || '-' },
+        { label: 'ชื่อลูกค้า', value: formData.customer_name || '-' },
+        { label: 'เลขประจำตัวผู้เสียภาษี', value: formData.tax_id || '-' },
+        { label: 'อ้างอิงใบเสนอราคา', value: formData.quotation_code || '-' },
+      ],
+      tables: [{
+        title: 'รายการสินค้า',
+        columns: [
+          { header: 'รายการสินค้า', accessor: 'product_name' },
+          { header: 'จำนวน', accessor: 'quantity', align: 'right' as const },
+          { header: 'ราคา/หน่วย', accessor: 'unit_price', align: 'right' as const },
+          { header: 'จำนวนเงิน', accessor: 'total_price', align: 'right' as const },
+        ],
+        data: [{
+          product_name: `${formData.brand} ${formData.model} ${formData.type} ${formData.color}`.trim() || '-',
+          quantity: formData.quantity,
+          unit_price: (formData.unit_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+          total_price: (formData.total_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+        }],
+      }],
+      summaryItems: [
+        { label: 'มูลค่าสินค้า', value: formData.goods_value },
+        { label: 'ภาษีมูลค่าเพิ่ม (7%)', value: formData.vat_amount },
+        { label: 'ยอดรวมทั้งสิ้น', value: formData.grand_total, isTotal: true, colorClass: 'text-primary-600' },
+      ],
+      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลใบคำขอซื้อก่อนยืนยันบันทึก',
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      await docPurchaseRequestAPI.create({
+        requestCode: formData.request_code,
+        requestDate: formData.request_date,
+        status: formData.status,
+        branchName: formData.branch_name || null,
+        salespersonName: formData.salesperson_name || null,
+        customerId: formData.customer_id,
+        customerCode: formData.customer_code || null,
+        customerName: formData.customer_name || null,
+        customerAddress: formData.customer_address || null,
+        taxId: formData.tax_id || null,
+        quotationId: formData.quotation_id,
+        quotationCode: formData.quotation_code || null,
+        goodsValue: String(formData.goods_value),
+        vatAmount: String(formData.vat_amount),
+        grandTotal: String(formData.grand_total),
+        remark: formData.remark || null,
+        items: [{
+          lineNo: 1,
+          productType: formData.product_type,
+          quantity: String(formData.quantity),
+          unitPrice: String(formData.unit_price),
+          totalPrice: String(formData.total_price),
+        }],
+      });
+      Alert.success('สำเร็จ', 'บันทึกใบคำขอซื้อเรียบร้อย');
+      handleClose();
+    } catch {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกใบคำขอซื้อได้ กรุณาลองใหม่');
+    }
+  };
+
+  return (
+    <div className="w-full">
+      <PurchaseRequestForm onClose={handleClose} onSave={handleSave} />
+    </div>
+  );
+}

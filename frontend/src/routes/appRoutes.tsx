@@ -151,6 +151,7 @@ const BookingReservationReport = lazy(() => import('@/features/sales/sales-repor
 const BookingNoChassisReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport'));
 const QuotationPage = lazy(() => import('@/features/sales/quotation/pages/QuotationPage'));
 const QuotationDashboardPage = lazy(() => import('@/features/sales/quotation/pages/QuotationDashboardPage'));
+const PurchaseRequestPage = lazy(() => import('@/features/sales/purchase-request/pages/PurchaseRequestPage'));
 const BookingReservedReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport'));
 const BookingUnsoldReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport'));
 const PriceEvaluationRequestPage = lazy(() => import('@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage'));
@@ -462,6 +463,7 @@ const AppRoutes = () => {
             <Route index element={<Navigate to="/sales/booking" replace />} />
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
             <Route path="quotation" element={<QuotationPage />} />
+            <Route path="purchase-request" element={<PurchaseRequestPage />} />
             <Route path="dashboard" element={<SalesDashboardPage />} />
             <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
             <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />

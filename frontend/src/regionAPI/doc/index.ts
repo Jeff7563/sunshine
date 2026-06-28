@@ -5,3 +5,4 @@
 export * from './doc_contract_status_types';
 export * from './doc_img';
 export * from './doc_quotation';
+export * from './doc_purchase_request';
