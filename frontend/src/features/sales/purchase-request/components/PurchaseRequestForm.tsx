@@ -8,6 +8,7 @@ import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
+import { calcVat } from '@/utils/vat';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useCurrentBranch } from '@/regionAPI/auth/hook';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
@@ -53,6 +54,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   const { branch_code, branch_name } = useCurrentBranch();
   const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
   const [isTransactionActive, setIsTransactionActive] = useState(false);
+  const [includeVat, setIncludeVat] = useState(true);
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
   const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
   const [isBrandLookupOpen, setIsBrandLookupOpen] = useState(false);
@@ -106,17 +108,15 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   }, [branch_code]);
 
   useEffect(() => {
-    const total = (formData.quantity || 0) * (formData.unit_price || 0);
-    const goodsValue = total / 1.07;
-    const vat = total - goodsValue;
+    const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);
     setFormData(prev => ({
       ...prev,
-      total_price: total,
-      goods_value: Number(goodsValue.toFixed(2)),
-      vat_amount: Number(vat.toFixed(2)),
-      grand_total: total,
+      total_price: grandTotal,
+      goods_value: goodsValue,
+      vat_amount: vatAmount,
+      grand_total: grandTotal,
     }));
-  }, [formData.quantity, formData.unit_price]);
+  }, [formData.quantity, formData.unit_price, includeVat]);
 
   const handleChange = (field: keyof PurchaseRequestFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -223,15 +223,34 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
 
           {activeTab === 'pricing_details' && (
             <div>
-              <SectionTitle className="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">การคิดราคาสินค้าและภาษีมูลค่าเพิ่ม</SectionTitle>
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                <SectionTitle className="text-base font-bold text-slate-800">การคิดราคาสินค้าและภาษีมูลค่าเพิ่ม</SectionTitle>
+                <button
+                  type="button"
+                  onClick={() => setIncludeVat(v => !v)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
+                    includeVat
+                      ? 'bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100'
+                      : 'bg-slate-50 border-slate-300 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${includeVat ? 'border-blue-500 bg-blue-500' : 'border-slate-400 bg-white'}`}>
+                    {includeVat && <span className="w-2 h-2 rounded-full bg-white block" />}
+                  </span>
+                  {includeVat ? 'ราคารวม VAT แล้ว (ถอด VAT)' : 'ราคายังไม่รวม VAT (บวก VAT)'}
+                </button>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <Input label="จำนวน" value={formData.quantity} onChange={e => handleChange('quantity', Number(e.target.value))} />
-                <Input label="ราคาต่อหน่วย" value={formData.unit_price} onChange={e => handleChange('unit_price', Number(e.target.value))} />
-                <Input label="รวมราคา" value={formData.total_price} disabled />
-                <Input label="มูลค่าสินค้า (ก่อน VAT)" value={formData.goods_value} disabled />
-                <Input label="มูลค่าภาษี (7%)" value={formData.vat_amount} disabled />
+                <Input
+                  label={includeVat ? 'ราคาต่อหน่วย (รวม VAT)' : 'ราคาต่อหน่วย (ยังไม่รวม VAT)'}
+                  value={formData.unit_price}
+                  onChange={e => handleChange('unit_price', Number(e.target.value))}
+                />
+                <Input label="มูลค่าสินค้า (ก่อน VAT)" value={formData.goods_value} disabled className="bg-slate-50" />
+                <Input label="มูลค่าภาษี (7%)" value={formData.vat_amount} disabled className="bg-slate-50" />
                 <div className="relative">
-                  <Input label="ราคาสินค้า (สุทธิรวม VAT)" value={formData.grand_total} disabled className="!bg-primary-50/50 !text-primary-700 !font-semibold !text-lg !border-primary-200" />
+                  <Input label="ราคาสุทธิ (รวม VAT)" value={formData.grand_total} disabled className="!bg-primary-50/50 !text-primary-700 !font-semibold !text-lg !border-primary-200" />
                   <span className="absolute right-3 top-[38px] text-[10px] font-bold text-primary-500 uppercase pointer-events-none">THB</span>
                 </div>
               </div>
