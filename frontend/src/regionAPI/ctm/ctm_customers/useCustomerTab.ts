@@ -47,12 +47,12 @@ export function useCustomerTab<TSearch extends object>(options: UseCustomerTabOp
     await loadByCustomerCode(mapped.customerCode, mapped);
   }, [loadByCustomerCode]);
 
-  const handleSave = useCallback(async (): Promise<boolean> => {
+  const handleSave = useCallback(async (): Promise<number | null> => {
     const errors = getValidationErrors(form);
     if (Object.keys(errors).length > 0) {
       setValidationErrors(errors);
       await Alert.warning(isFormEmpty(form) ? "กรุณากรอกข้อมูล" : (Object.values(errors)[0] ?? "ข้อมูลไม่ถูกต้อง"));
-      return false;
+      return null;
     }
     setValidationErrors({}); setSaving(true); setError(null);
     try {
@@ -60,12 +60,12 @@ export function useCustomerTab<TSearch extends object>(options: UseCustomerTabOp
       setForm(mapProfileItemToForm(saved));
       setProfileId(saved.id);
       await Alert.success(profileId === null ? "บันทึกข้อมูลลูกค้าเรียบร้อย" : "บันทึกการแก้ไขข้อมูลลูกค้าเรียบร้อย");
-      return true;
+      return saved.id;
     } catch (err) {
       const message = err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลลูกค้าได้";
       setError(message);
       await Alert.error("ไม่สามารถบันทึกข้อมูลลูกค้าได้", message);
-      return false;
+      return null;
     } finally { setSaving(false); }
   }, [form, profileId, getValidationErrors, isFormEmpty, saveProfile]);
 

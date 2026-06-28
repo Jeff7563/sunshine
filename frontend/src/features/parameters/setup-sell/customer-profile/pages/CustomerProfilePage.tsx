@@ -117,17 +117,14 @@ export default function CustomerProfilePage({
     }
   };
 
-  const makeSaveWithAddress = (save: () => Promise<boolean>, getProfileId: () => number | null) =>
+  const makeSaveWithAddress = (save: () => Promise<number | null>) =>
     async (): Promise<boolean> => {
-      const ok = await save();
-      if (!ok) return false;
-      const id = getProfileId();
-      if (id != null) {
-        try {
-          await addressForm.persistToServer(id, addressForm.deletedDbIds);
-        } catch {
-          // address save failed silently — customer profile already saved
-        }
+      const id = await save();
+      if (id == null) return false;
+      try {
+        await addressForm.persistToServer(id, addressForm.deletedDbIds);
+      } catch {
+        // address save failed silently — customer profile already saved
       }
       return true;
     };
@@ -145,8 +142,8 @@ export default function CustomerProfilePage({
     avatarUrl: entityTab === "IND" ? personIdCardAvatarUrl : "",
   };
 
-  const savePersonWithAddress = makeSaveWithAddress(handlePersonSave, () => personProfileId);
-  const saveCompanyWithAddress = makeSaveWithAddress(handleCompanySave, () => companyProfileId);
+  const savePersonWithAddress = makeSaveWithAddress(handlePersonSave);
+  const saveCompanyWithAddress = makeSaveWithAddress(handleCompanySave);
 
   const handlePersonSelectWithAddress = async (item: Record<string, unknown>) => {
     await handlePersonCustomerSelect(item);
