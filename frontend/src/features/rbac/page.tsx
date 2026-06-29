@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import OverviewTab from './components/OverviewTab';
 import UsersTab from './components/UsersTab';
@@ -133,7 +133,7 @@ const Page = () => {
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og_main_company');
+      const res = await api.get('/api/og-company');
       setCompanies(unwrapData<any[]>(res, []));
     } catch (error: any) {
       console.error("fetchCompanies error:", error);
