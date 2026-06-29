@@ -16,7 +16,7 @@ import CreditHistoryTable from "../components/tables/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
 import CustomerSalesInfoTab from "../components/sales/CustomerSalesInfoTab";
 import NotifySave from "@/components/notifysave/NotifySave";
-import CustomerProfileConfirmModal from '../components/modals/CustomerProfileConfirmModal';
+import CustomerProfileConfirmModal from "../components/modals/CustomerProfileConfirmModal";
 import { useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 import { useCustomerProfilePage } from "@/regionAPI/ctm/ctm_customers";
 import { useCtmPartyType } from "@/regionAPI/ctm";

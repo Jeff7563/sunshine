@@ -5,7 +5,7 @@ import type { StWarehouseRecord, StWarehouseUpsertPayload } from './types';
 export const stWarehousesAPI = {
   list: async (): Promise<StWarehouseRecord[]> => {
     const res = await requestJson<StApiResponse<StWarehouseRecord[]> | StWarehouseRecord[]>(
-      '/st_warehouses',
+      '/api/st-warehouses',
       { method: 'GET' },
       'Failed to fetch warehouses'
     );
@@ -14,7 +14,7 @@ export const stWarehousesAPI = {
 
   create: async (payload: StWarehouseUpsertPayload): Promise<StWarehouseRecord> => {
     const res = await requestJson<StApiResponse<StWarehouseRecord> | StWarehouseRecord>(
-      '/st_warehouses',
+      '/api/st-warehouses',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create warehouse'
     );
@@ -25,7 +25,7 @@ export const stWarehousesAPI = {
 
   update: async (id: number, payload: StWarehouseUpsertPayload): Promise<StWarehouseRecord> => {
     const res = await requestJson<StApiResponse<StWarehouseRecord> | StWarehouseRecord>(
-      `/st_warehouses/${id}`,
+      `/api/st-warehouses/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update warehouse'
     );
@@ -35,6 +35,6 @@ export const stWarehousesAPI = {
   },
 
   delete: async (id: number): Promise<void> => {
-    await requestJson<unknown>(`/st_warehouses/${id}`, { method: 'DELETE' }, 'Failed to delete warehouse');
+    await requestJson<unknown>(`/api/st-warehouses/${id}`, { method: 'DELETE' }, 'Failed to delete warehouse');
   },
 };

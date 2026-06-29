@@ -5,6 +5,7 @@ import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
+const CeoDashboardPage = lazy(() => import('@/features/ceo').then(m => ({ default: m.CeoDashboardPage })));
 const MotorcycleList = lazy(() => import('@/features/motorcycles').then(m => ({ default: m.MotorcycleList })));
 const ParametersPage = lazy(() => import('@/features/parameters/pages/ParametersPage'));
 const ProductSetup = lazy(() => import('@/features/parameters/setup-product/product-type/pages/ProductSetup'));
@@ -30,6 +31,7 @@ const CompanySetupPage = lazy(() => import('@/features/parameters/setup-company'
 const CompanyPrefixPage = lazy(() => import('@/features/parameters/setup-company').then(m => ({ default: m.CompanyPrefixPage })));
 const BranchSetup = lazy(() => import('@/features/parameters/setup-organization/branch/pages/BranchSetup'));
 const WarehouseSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup'));
+const WarehouseTypeSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse-type/pages/WarehouseTypeSetup'));
 const MenuManagement = lazy(() => import('@/features/menu').then(m => ({ default: m.MenuManagement })));
 const CompanyLicensePage = lazy(() => import('@/features/parameters/setup-organization/company-license'));
 
@@ -112,6 +114,135 @@ const CashierRegisterPage = lazy(() => import('@/features/parameters/setup-finan
 const WebSetupPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupPage })));
 const WebSetupListPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupListPage })));
 
+import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
+import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
+import MoveDataDashboard from '@/features/sales/sales-transfer/pages/MoveDataDashboard';
+import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
+import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
+import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
+import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
+import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import BookingHistoryPage from '@/features/sales/sales-booking/pages/BookingHistoryPage';
+import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
+import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
+import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
+import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
+import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDashboardPage';
+import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
+import { SalesFinancePage } from '@/features/sales/sales-finance';
+import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
+import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
+
+import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
+import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
+import { SalesAgentPage } from '@/features/sales/sales-agent';
+import MonthlyIncomeRecordPage from '@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage';
+import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard';
+import CustomerPage from '@/features/sales/customer/pages/Customerpage';
+import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
+
+import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
+import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
+import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
+import QuotationDashboardPage from '@/features/sales/quotation/pages/QuotationDashboardPage';
+import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
+import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import ValuationRequestHistoryPage from '@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage';
+import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
+
+import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
+import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
+import CheckGuarantorReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport';
+import CheckInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckInstallmentReport';
+
+import AuditAgentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport';
+import AuditFinanceReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport';
+import AuditInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport';
+import AuditOrderReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditOrderReport';
+import SumBankReport from '@/features/sales/sales-report/pages/ReportSummarize/SumBankReport';
+import SumIncomeReport from '@/features/sales/sales-report/pages/ReportSummarize/SumIncomeReport';
+import CustomerHistoryReport from '@/features/sales/sales-report/pages/ReportCustomer/CustomerHistoryReport';
+import CustomerPassReport from '@/features/sales/sales-report/pages/ReportCustomer/CustomerPassReport';
+import OtherApproveReport from '@/features/sales/sales-report/pages/ReportOther/OtherApproveReport';
+import OtherEquipmentReport from '@/features/sales/sales-report/pages/ReportOther/OtherEquipmentReport';
+import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
+import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
+
+import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
+
+import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
+import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
+import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
+import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
+import GiftSpareStockPage from '@/features/premiums/gift-spare/stock/GiftSpareStockPage';
+import PremiumsLayout from '@/features/premiums/layout/PremiumsLayout';
+import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
+import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
+import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
+import ReturnExchangePage from '@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage';import PremiumsReturnPage from '@/features/premiums/product/return/pages/PremiumsReturnPage';import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
+import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
+import ServiceReturnPage from '@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage';
+import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
+import EquipmentGiftWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/pages/EquipmentGiftWithdrawalPage';
+import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
+import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
+import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
+import PremiumsQuotationPage from '@/features/premiums/quotation/QuotationPage';
+import CreditNotePage from '@/features/premiums/credit-note/pages/CreditNotePage';
+import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
+import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
+import PremiumsTaxInvoiceStockCutPage from '@/features/premiums/product/return/tax-invoice/pages/PremiumsTaxInvoiceStockCutPage';
+import PremiumsBacklogPage from '@/features/premiums/product/backlog/pages/PremiumsBacklogPage';
+import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
+import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
+import {
+  ReceiveReportPage,
+  StockBalanceReportPage,
+  MovementReportPage,
+  TransferReportPage,
+  GiveawaySalesReportPage,
+  ReturnExchangeReportPage,
+  AdjustmentReportPage,
+  NonMovingReportPage,
+  GiveawayTradeReportPage,
+  PromotionPerformanceReportPage
+} from '@/features/premiums/reports/PremiumReports';
+import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
+import RBACWorkspace from '@/features/rbac/page';
+import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
+import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
+import GiftStockPage from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
+import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
+import SegmentPage from '@/features/parameters/setup-product/setup-segment/pages/SegmentPage';
+import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
+import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
+import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
+import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage';
+import VehicleSourcePage from '@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage';
+import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
+import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
+import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
+
+import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
+import PendingReviewPage from '@/features/sales/checker-site-visit/supervisor-view/pages/PendingReviewPage';
+import RiskAssignmentPage from '@/features/sales/checker-site-visit/supervisor-view/pages/RiskAssignmentPage';
+import MySiteVisitTasksPage from '@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage';
+import SiteVisitSubmitPage from '@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage';
+import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
+import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
+import ProductGroupPage from '@/features/parameters/setup-product/product-group';
+import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
+import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
+import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
+import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
+import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
+import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
+import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
+import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
+import { PartGroup } from '@/features/parameters/setup-gift/part-group';
 const MovedSystemDataPage = lazy(() => import('@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage').then(m => ({ default: m.MovedSystemDataPage })));
 const MoveDataRecordPage = lazy(() => import('@/features/sales/sales-transfer/pages/MoveDataRecordPage'));
 const MoveDataDashboard = lazy(() => import('@/features/sales/sales-transfer/pages/MoveDataDashboard'));
@@ -292,6 +423,9 @@ const AppRoutes = () => {
             element={<Dashboard />}
           />
 
+          {/* CEO / Executive overview */}
+          <Route path="ceo" element={<CeoDashboardPage />} />
+
           {/* Motorcycles */}
           <Route
             path="motorcycles"
@@ -337,6 +471,7 @@ const AppRoutes = () => {
 
             <Route path="setup-organization/branch" element={<BranchSetup />} />
             <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
+            <Route path="setup-organization/warehouse-type" element={<WarehouseTypeSetup />} />
 
             <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
             <Route path="setup-sell/nationality" element={<NationalityPage />} />
@@ -585,56 +720,56 @@ const AppRoutes = () => {
             <Route path="in-transit" element={<InquiryInTransitPage />} />
           </Route>
 
-          {/* Premiums Section */}
-          <Route
-            path="premiums"
-            element={
-              <ProtectedModuleRoute>
-                <PremiumsLayout />
-              </ProtectedModuleRoute>
-            }
-          >
-            <Route index element={<GiftSpareStockPage />} />
-            <Route path="receive" element={<PremiumsReceivePage />} />
-            <Route path="sales" element={<ProductSalesPage />} />
-            <Route path="warehouse-status" element={<WarehouseStatusPage />} />
-            <Route path="transfer" element={<WarehouseTransferPage />} />
-            <Route path="in-transit" element={<InTransitItemsPage />} />
-            <Route path="return" element={<PremiumsReturnPage />} />
-            <Route path="return-exchange" element={<ReturnExchangePage />} />
-            <Route path="credit-note" element={<CreditNotePage />} />
-            <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
-            <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
-            <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
-            <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
-            <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-            <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
-            <Route path="backlog" element={<PremiumsBacklogPage />} />
-            <Route path="picking-slip" element={<PickingSlipPage />} />
-            <Route path="service-return" element={<ServiceReturnPage />} />
-            <Route path="product-management" element={<ProductManagementPage />} />
-            <Route path="depreciation" element={<InventoryDepreciationPage />} />
-            <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
-            <Route path="promotions" element={<SalesPromotionPage />} />
-            <Route path="quotation" element={<PremiumsQuotationPage />} />
-            <Route path="setup/brands" element={<BrandSetupPage />} />
-            <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
-            <Route path="setup/product-master" element={<ProductMasterPage />} />
-            <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
-            <Route path="reports">
-              <Route index element={<PremiumReportsOverview />} />
-              <Route path="receive" element={<ReceiveReportPage />} />
-              <Route path="stock-balance" element={<StockBalanceReportPage />} />
-              <Route path="movement" element={<MovementReportPage />} />
-              <Route path="transfer" element={<TransferReportPage />} />
-              <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
-              <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
-              <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
-              <Route path="adjustment" element={<AdjustmentReportPage />} />
-              <Route path="non-moving" element={<NonMovingReportPage />} />
-              <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
-            </Route>
+        {/* Premiums Section */}
+        <Route
+          path="premiums"
+          element={
+            <ProtectedModuleRoute>
+              <PremiumsLayout />
+            </ProtectedModuleRoute>
+          }
+        >
+          <Route index element={<GiftSpareStockPage />} />
+          <Route path="receive" element={<PremiumsReceivePage />} />
+          <Route path="sales" element={<ProductSalesPage />} />
+          <Route path="warehouse-status" element={<WarehouseStatusPage />} />
+          <Route path="transfer" element={<WarehouseTransferPage />} />
+          <Route path="in-transit" element={<InTransitItemsPage />} />
+          <Route path="return" element={<PremiumsReturnPage />} />
+          <Route path="return-exchange" element={<ReturnExchangePage />} />
+          <Route path="credit-note" element={<CreditNotePage />} />
+          <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
+          <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
+          <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
+          <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+          <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+          <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
+          <Route path="backlog" element={<PremiumsBacklogPage />} />
+          <Route path="picking-slip" element={<PickingSlipPage />} />
+          <Route path="service-return" element={<ServiceReturnPage />} />
+          <Route path="product-management" element={<ProductManagementPage />} />
+          <Route path="depreciation" element={<InventoryDepreciationPage />} />
+          <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+          <Route path="promotions" element={<SalesPromotionPage />} />
+          <Route path="quotation" element={<PremiumsQuotationPage />} />
+          <Route path="setup/brands" element={<BrandSetupPage />} />
+          <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+          <Route path="setup/product-master" element={<ProductMasterPage />} />
+          <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
+          <Route path="reports">
+            <Route index element={<PremiumReportsOverview />} />
+            <Route path="receive" element={<ReceiveReportPage />} />
+            <Route path="stock-balance" element={<StockBalanceReportPage />} />
+            <Route path="movement" element={<MovementReportPage />} />
+            <Route path="transfer" element={<TransferReportPage />} />
+            <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
+            <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
+            <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
+            <Route path="adjustment" element={<AdjustmentReportPage />} />
+            <Route path="non-moving" element={<NonMovingReportPage />} />
+            <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
           </Route>
+        </Route>
 
           {/* RBAC Workspace Routes */}
           <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
