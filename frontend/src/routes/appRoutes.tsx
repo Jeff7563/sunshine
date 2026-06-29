@@ -5,6 +5,7 @@ import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
+const CeoDashboardPage = lazy(() => import('@/features/ceo').then(m => ({ default: m.CeoDashboardPage })));
 const MotorcycleList = lazy(() => import('@/features/motorcycles').then(m => ({ default: m.MotorcycleList })));
 const ParametersPage = lazy(() => import('@/features/parameters/pages/ParametersPage'));
 const ProductSetup = lazy(() => import('@/features/parameters/setup-product/product-type/pages/ProductSetup'));
@@ -30,6 +31,7 @@ const CompanySetupPage = lazy(() => import('@/features/parameters/setup-company'
 const CompanyPrefixPage = lazy(() => import('@/features/parameters/setup-company').then(m => ({ default: m.CompanyPrefixPage })));
 const BranchSetup = lazy(() => import('@/features/parameters/setup-organization/branch/pages/BranchSetup'));
 const WarehouseSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup'));
+const WarehouseTypeSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse-type/pages/WarehouseTypeSetup'));
 const MenuManagement = lazy(() => import('@/features/menu').then(m => ({ default: m.MenuManagement })));
 const CompanyLicensePage = lazy(() => import('@/features/parameters/setup-organization/company-license'));
 
@@ -292,6 +294,9 @@ const AppRoutes = () => {
             element={<Dashboard />}
           />
 
+          {/* CEO / Executive overview */}
+          <Route path="ceo" element={<CeoDashboardPage />} />
+
           {/* Motorcycles */}
           <Route
             path="motorcycles"
@@ -337,6 +342,7 @@ const AppRoutes = () => {
 
             <Route path="setup-organization/branch" element={<BranchSetup />} />
             <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
+            <Route path="setup-organization/warehouse-type" element={<WarehouseTypeSetup />} />
 
             <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
             <Route path="setup-sell/nationality" element={<NationalityPage />} />

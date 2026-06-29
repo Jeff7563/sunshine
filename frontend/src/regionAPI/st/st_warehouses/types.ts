@@ -7,6 +7,7 @@ export interface StWarehouseRecord {
   branch_code: string;
   branch_name: string;
   location_text: string;
+  warehouse_type: string;
   is_active: boolean;
   company_os_id: number | null;
   created_by: string | null;
@@ -21,5 +22,6 @@ export interface StWarehouseUpsertPayload {
   branch_code: string;
   branch_name: string;
   location_text: string;
+  warehouse_type?: string;
   is_active?: boolean;
 }
