@@ -3,7 +3,7 @@ import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/typ
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
-import { getBypassAccount, isAuthBypassEnabled } from '../authBypass';
+import { getBypassAccount, isAuthBypassEnabled, getBypassModules } from '../authBypass';
 
 type PermissionAction = keyof UserModule["permissions"];
 
@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const bypassAccount = getBypassAccount();
         setToken(null);
         setAccount(bypassAccount);
-        setModules([]);
+        setModules(getBypassModules());
         setRoleCodes(bypassAccount.role_codes || []);
         setLoading(false);
         return;
@@ -121,7 +121,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const bypassAccount = getBypassAccount();
       setToken(null);
       setAccount(bypassAccount);
-      setModules([]);
+      setModules(getBypassModules());
       setRoleCodes(bypassAccount.role_codes || []);
       return { success: true };
     }

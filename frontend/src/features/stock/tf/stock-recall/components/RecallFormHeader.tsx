@@ -51,7 +51,7 @@ const RecallFormHeader = ({
 
           {/* From Branch */}
           <div className="md:col-span-2 group/field">
-            <BodyText as="span" className="text-xs font-semibold text-zinc-500 mb-1 tracking-wider block">สาขาที่รถอยู่ (ต้นทาง)</BodyText>
+            <BodyText as="span" className="text-xs font-semibold text-zinc-500 mb-1 tracking-wider block">สาขาที่โอนออก</BodyText>
             <div className="flex group/lookup">
               <input
                 readOnly

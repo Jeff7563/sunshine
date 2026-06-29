@@ -3,10 +3,18 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import { DashboardMainTable } from "@/components";
 import IsActive from "../../../shared/components/IsActive";
+<<<<<<< HEAD
 import { useEffect, useMemo, useState } from "react";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import { useSlDownPayment } from "@/regionAPI/sl/sl_down_payment";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+=======
+import { useEffect } from "react";
+import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
+import { useSlDownPayment } from "@/regionAPI/sl/sl_down_payment";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -46,6 +54,7 @@ const getSetupCategoryDisplay = (setupCategory: string) => {
 };
 
 const DownPaymentPage = () => {
+<<<<<<< HEAD
   const { data: brandData = [], createBrand } = usePdProductBrand();
   const { data: allModels = [], createModel } = usePdProductModel();
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
@@ -62,6 +71,8 @@ const DownPaymentPage = () => {
     remark: "",
     is_active: true,
   });
+=======
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
   const {
     editingId,
@@ -348,6 +359,7 @@ const DownPaymentPage = () => {
       />
 
       <FormSection
+<<<<<<< HEAD
         id="form-section"
         className="overflow-visible"
         title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
@@ -372,6 +384,37 @@ const DownPaymentPage = () => {
             required
           />
         </div>
+=======
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <LookupInput
+              label="ยี่ห้อรถ"
+              placeholder="เลือกยี่ห้อ..."
+              value={formData.brand_id ? String(formData.brand_id) : ""}
+              displayValue={getBrandDisplay(formData.brand_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+              }}
+              onSelect={(item) =>
+                updateField(
+                  "brand_id",
+                  Number((item as BrandLookupItem).brand_id ?? 0),
+                )
+              }
+              lookupColumns={[
+                { key: "brand_id", label: "Brand ID", width: "30%" },
+                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
+              ]}
+              lookupData={
+                (brandLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
+              }
+              lookupTitle="เลือกยี่ห้อรถ"
+              required
+            />
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
           <InlineCreateSelect
@@ -444,6 +487,7 @@ const DownPaymentPage = () => {
           />
         </div>
 
+<<<<<<< HEAD
         <NotifySave
           editingId={editingId}
           onCancel={handleCancelForm}
@@ -451,6 +495,14 @@ const DownPaymentPage = () => {
           formData={formData}
         />
       </FormSection>
+=======
+          <NotifySave
+            editingId={editingId}
+            onCancel={handleCancelForm}
+            onSubmit={handleSubmit}
+           formData={formData}/>
+        </FormSection>
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
       <DashboardMainTable<DownPaymentItem>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -461,11 +513,21 @@ const DownPaymentPage = () => {
         loading={loading}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
+<<<<<<< HEAD
           <SearchFilter
             value={searchTerm}
             onChange={setSearchTerm}
             placeholder="ค้นหา ยี่ห้อ, รุ่น, เงินดาวน์..."
           />
+=======
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา ยี่ห้อ, รุ่น, เงินดาวน์..."
+            />
+          </>
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
         }
         pagination={{
           currentPage: pagination.currentPage,

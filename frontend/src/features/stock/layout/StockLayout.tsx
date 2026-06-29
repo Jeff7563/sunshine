@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import {
-  TbCurrencyBaht,
+  TbExchange,
   TbPackage,
   TbFileReport,
   TbGridDots,
@@ -26,32 +26,7 @@ const stockMenuItems: SubNavbarItem[] = [
           { label: 'ประวัติรับเข้าสต็อก', path: '/stock/receive/history' }
         ]
       },
-      { 
-        label: 'การโอนย้ายสต็อก', 
-        children: [
-          { label: 'สร้างใบโอนใหม่', path: '/stock/transfer' },
-          { label: 'โอนย้ายคลัง', path: '/stock/transfer/warehouse' },
-          { label: 'อนุมัติโอนย้าย', path: '/stock/transfer/approval' },
-          { label: 'รับรถโอนย้าย', path: '/stock/transfer/receiving' },
-          { label: 'สอบถามรายคัน', path: '/stock/transfer/inquiry' },
-          { label: 'ประวัติการโอนย้าย', path: '/stock/transfer/history' }
-        ]
-      },
-      { 
-        label: 'เรียกรถคืน', 
-        children: [
-          { label: 'เรียกรถคืน', path: '/stock/recall' },
-          { label: 'ประวัติการเรียกรถ', path: '/stock/recall/history' }
-        ]
-      },
-    ]
-  },
-  { 
-    id: 'finance', 
-    label: 'บันทึกต้นทุน/ซ่อม', 
-    icon: TbCurrencyBaht, 
-    children: [
-      { 
+            { 
         label: 'บันทึกต้นทุนสินค้ารับ', 
         children: [
           { label: 'บันทึกต้นทุนสินค้ารับ', path: '/stock/cost' },
@@ -61,10 +36,31 @@ const stockMenuItems: SubNavbarItem[] = [
       { 
         label: 'บันทึกต้นทุนค่าซ่อมรถ', 
         children: [
-          { label: 'บันทึกต้นทุนซ่อม', path: '/stock/repair' },
-          { label: 'สอบถามประวัติรถรายคัน', path: '/stock/repair/history' }
+          { label: 'บันทึกต้นทุนซ่อมรถ', path: '/stock/repair' },
+          { label: 'ประวัติรต้นทุนซ่อมรถ', path: '/stock/repair/history' },
+          { label: 'สอบถามประวัติรถรายคัน', path: '#' }
         ]
       },
+      { 
+        label: 'เรียกเก็บรถเข้าสนญ', 
+        children: [
+          { label: 'เรียกเก็บรถเข้าสนญ', path: '/stock/recall' },
+          { label: 'ประวัติการเรียกเก็บรถเข้าสนญ', path: '/stock/recall/history' }
+        ]
+      },
+    ]
+  },
+  { 
+    id: 'transfer', 
+    label: 'การโอนย้ายสต็อก', 
+    icon: TbExchange, 
+    children: [
+      { label: 'บันทึกการโอนย้ายรถออกจากสาขา', path: '/stock/transfer' },
+      { label: 'บันทึกโอนย้ายสินค้าระหว่างคลัง', path: '/stock/transfer/warehouse' },
+      { label: 'บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา', path: '/stock/transfer/receiving' },
+      { label: 'อนุมัติโอนย้าย', path: '/stock/transfer/approval' },
+      { label: 'สอบถามรายคัน', path: '/stock/transfer/inquiry' },
+      { label: 'ประวัติการโอนย้าย', path: '/stock/transfer/history' }
     ]
   },
   { id: 'inquiry', label: 'สอบถามสต็อก', icon: FaMagnifyingGlass, path: '/stock/inquiry' },

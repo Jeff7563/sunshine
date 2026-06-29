@@ -67,7 +67,7 @@ const RecallHQPage = () => {
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
   const _presenceDocId = form ? (form.recall_no || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
@@ -89,7 +89,10 @@ const RecallHQPage = () => {
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(10);
 
+<<<<<<< HEAD
   // ── Helper to generate document number ──
+=======
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
   const generateRecallNo = (_branchId?: string) => {
     return generateDocumentNumber('RCL');
   };
@@ -264,8 +267,8 @@ const RecallHQPage = () => {
     await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการเรียกรถคืน',
-      headerTitle: 'บันทึกข้อมูลเอกสารการเรียกรถคืนเข้าสำนักงานใหญ่',
+      title: 'ตรวจสอบและยืนยันการเรียกเก็บรถเข้าสนญ',
+      headerTitle: 'บันทึกข้อมูลเอกสารการเรียกเก็บรถเข้าสำนักงานใหญ่',
     });
 
     try {
@@ -358,7 +361,7 @@ const RecallHQPage = () => {
   }
 
   return (
-    <RecallFormView
+    <RecallFormView myPresenceId={presenceMyId}
       form={form}
       setForm={setForm}
       branches={branches}

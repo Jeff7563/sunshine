@@ -126,7 +126,7 @@ const VehicleListTable = ({
     },
     {
       id: 'invoice',
-      header: 'เลขที่ใบแจ้งหนี้',
+      header: 'เลขที่ใบกำกับภาษี',
       accessor: (item) => (
         <BodyText as="span" className="px-2 py-1 bg-amber-50 text-amber-700 rounded-md text-[11px] font-medium border border-amber-200">
           {item.invoice_no || '-'}

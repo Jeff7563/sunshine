@@ -49,6 +49,7 @@ const WarehouseSetup = () => {
   const { data: warehouseTypes } = useStWarehouseTypes();
   const { data: branches } = useOgBranch();
 
+<<<<<<< HEAD
   const warehouseTypeOptions = warehouseTypes
     .filter(t => t.is_active)
     .map(t => ({ value: t.type_code, label: t.type_name }));
@@ -56,6 +57,8 @@ const WarehouseSetup = () => {
   const warehouseTypeLabel = (value: string) =>
     warehouseTypes.find(t => t.type_code === value)?.type_name ?? value;
 
+=======
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
   const branchFromToken = (): Pick<WarehouseFormState, "og_branch_id" | "branch_code" | "branch_name"> => ({
     og_branch_id: account?.branch_id ?? null,
     branch_code: account?.branch_code ?? "",
@@ -175,6 +178,7 @@ const WarehouseSetup = () => {
     },
   ];
 
+<<<<<<< HEAD
   const getBranchDisplay = (og_branch_id: number | null) => {
     if (!og_branch_id) return "";
     const b = branches.find(b => b.og_branch_id === og_branch_id);
@@ -187,6 +191,8 @@ const WarehouseSetup = () => {
     return "";
   };
 
+=======
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
   return (
     <div className="space-y-6">
       <SetupPageHeader

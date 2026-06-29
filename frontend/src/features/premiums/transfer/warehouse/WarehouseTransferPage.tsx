@@ -14,8 +14,15 @@ import {
     TbDownload, TbHistory, TbX
 } from 'react-icons/tb';
 
+<<<<<<< HEAD
 import { useStAccessoryStockBalance } from '@/regionAPI/st/st_accessory_stock_balance/hook';
 import { useStAccessoryStockMovement } from '@/regionAPI/st/st_accessory_stock_movement/hook';
+=======
+const MOCK_TRANSFER_RECORDS: any[] = [];
+const MOCK_PREMIUM_STOCK: any[] = [];
+const MOCK_BRANCHES: any[] = [];
+const MOCK_WAREHOUSES: any[] = [];
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
 import { 
     StickyFormHeader, 
@@ -30,9 +37,14 @@ import { StatusBadge } from '@/components/data-display';
 import { FormSection, FormField, LookupField, InputField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { 
+<<<<<<< HEAD
     WarehouseSelectionModal 
+=======
+    BranchSelectionModal, WarehouseSelectionModal 
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 } from './components/SelectionModals';
 import InquiryModal from './components/InquiryModal';
+import { usePremiumsTransferUser } from '../utils/transferUser';
 
 interface TransferVehicleItem {
     id: number;
@@ -44,6 +56,8 @@ interface TransferVehicleItem {
 }
 
 const WarehouseTransferPage = () => {
+    const { staffCode, recorderName } = usePremiumsTransferUser();
+
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
@@ -91,6 +105,10 @@ const WarehouseTransferPage = () => {
 
     // Modal UI States
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+<<<<<<< HEAD
+=======
+    const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
     const [isFromWHModalOpen, setIsFromWHModalOpen] = useState(false);
     const [isToWHModalOpen, setIsToWHModalOpen] = useState(false);
 
@@ -172,9 +190,15 @@ const WarehouseTransferPage = () => {
             ...form,
             transfer_no: record.docNo,
             transfer_date: record.date,
+<<<<<<< HEAD
             from_warehouse_code: warehouses.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
             to_warehouse_code: warehouses.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
             transfer_staff_code: record.staff || '',
+=======
+            from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
+            to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
+            transfer_staff_code: record.staff || staffCode,
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
         });
         setIsInquiryOpen(false);
         setView('entry');
@@ -274,6 +298,7 @@ const WarehouseTransferPage = () => {
                                         ...form,
                                         transfer_no: 'TR-' + Date.now().toString().slice(-6),
                                         transfer_date: new Date().toISOString().split('T')[0] ?? '',
+                                        transfer_staff_code: staffCode,
                                         to_warehouse_code: '',
                                         remark: '',
                                     });
@@ -402,13 +427,14 @@ const WarehouseTransferPage = () => {
                                 ...form,
                                 transfer_no: 'TR-' + Date.now().toString().slice(-6),
                                 transfer_date: new Date().toISOString().split('T')[0] ?? '',
+                                transfer_staff_code: staffCode,
                                 to_warehouse_code: '',
                                 remark: '',
                             });
                             setSelectedVehicles([]);
                         }}
                         onInquiry={() => setIsInquiryOpen(true)}
-                        recorderName="SP137 (แอดมิน)"
+                        recorderName={recorderName}
                         recordDate={new Date().toLocaleDateString('th-TH')}
                         docNo={form.transfer_no}
                         docLabel="เลขที่ใบโอน"
@@ -447,12 +473,20 @@ const WarehouseTransferPage = () => {
                                         />
                                     </FormField>
 
+<<<<<<< HEAD
                                     <FormField label="พนักงานผู้โอน" required>
                                         <InputField 
                                             value={form.transfer_staff_name || form.transfer_staff_code}
                                             readOnly
                                             placeholder="ดึงจากระบบ..."
                                             className="bg-slate-50 cursor-not-allowed text-slate-500"
+=======
+                                    <FormField label="รหัสพนักงาน" required>
+                                        <InputField
+                                            readOnly
+                                            value={form.transfer_staff_code || staffCode}
+                                            placeholder="รหัสพนักงานผู้ใช้งาน..."
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
                                         />
                                     </FormField>
 
@@ -671,6 +705,15 @@ const WarehouseTransferPage = () => {
                 searchQuery="" setSearchQuery={() => {}}
             />
 
+<<<<<<< HEAD
+=======
+            <BranchSelectionModal 
+                isOpen={isBranchModalOpen}
+                onClose={() => setIsBranchModalOpen(false)}
+                items={MOCK_BRANCHES}
+                onSelect={(b: any) => setForm({ ...form, from_branch_code: b.code })}
+            />
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
             <WarehouseSelectionModal 
                 title="เลือกคลังสินค้าต้นทาง"

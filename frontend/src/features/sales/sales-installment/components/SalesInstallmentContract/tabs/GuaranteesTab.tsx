@@ -1,9 +1,9 @@
-import { SectionTitle } from '@/components';
 import { SectionLabel, tableActionBtn } from '../../../../components/SalesUI';
+import { INST_INLINE_INPUT, INST_TAB_ROOT, INST_SECTION_TITLE } from '../installmentFormStyles';
 import { FaPlus } from 'react-icons/fa6';
 import { TbUser } from 'react-icons/tb';
 
-const thCls = "bg-gray-100/80 px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200";
+const thCls = 'bg-slate-50 px-2 py-2 text-left text-xs font-semibold text-slate-600 border-b border-slate-200';
 
 const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
   return (
@@ -14,22 +14,18 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
         ${selected ? 'bg-primary-50/50' : 'hover:bg-gray-50/50'}
       `}
     >
-      <td className="px-4 py-3 text-center text-sm font-medium text-gray-500">
+      <td className="px-2 py-1.5 text-center text-xs font-medium text-gray-500">
         {idx + 1}
       </td>
       {columns.map((col: any) => (
-        <td key={col.key} className="px-4 py-2">
-          <input 
-            type="text" 
+        <td key={col.key} className="px-2 py-1">
+          <input
+            type="text"
             value={row[col.key]}
             onChange={(e) => onChange(row.id, col.key, e.target.value)}
+            onClick={(e) => e.stopPropagation()}
             placeholder={col.placeholder}
-            className={`
-              w-full bg-transparent px-3 py-2 text-[15px] font-normal outline-none transition-all rounded-lg border border-transparent
-              ${selected 
-                ? 'focus:bg-white focus:border-primary-200 focus:ring-4 focus:ring-primary-500/10' 
-                : 'group-hover:bg-white group-hover:border-gray-200 focus:bg-white focus:border-gray-200'}
-            `}
+            className={`${INST_INLINE_INPUT} ${selected ? 'focus:ring-1 focus:ring-primary-500/20' : ''}`}
           />
         </td>
       ))}
@@ -42,101 +38,110 @@ export const GuaranteesTab = ({
   collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC
 }: any) => {
   return (
-    <>
-      {/* ── Tab 5: การค้ำประกัน ── */}
-      <div className="space-y-4 pt-4 border-t border-slate-100 first:border-0 first:pt-0">
-        <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
-          <TbUser className="text-slate-500" size={20} />
-          การค้ำประกัน
-        </SectionTitle>
-        <div className="space-y-6">
-          <div>
-            <SectionLabel>ผู้ค้าประกัน</SectionLabel>
-            <div className="flex gap-4">
-              <div className="flex-1 overflow-hidden rounded-xl border border-gray-200">
-                <table className="w-full">
-                  <thead>
+    <div className={INST_TAB_ROOT}>
+      <h3 className={INST_SECTION_TITLE}>
+        <TbUser className="text-slate-500" size={18} />
+        การค้ำประกัน
+      </h3>
+      <div className="space-y-4">
+        <div>
+          <SectionLabel>ผู้ค้าประกัน</SectionLabel>
+          <div className="flex gap-4">
+            <div className="flex-1 overflow-hidden rounded-lg border border-slate-200">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
+                    <th className={thCls} style={{ width: 140 }}><span className="text-red-400">*</span> รหัสผู้ค้า</th>
+                    <th className={thCls}>ชื่อผู้ค้า</th>
+                    <th className={thCls} style={{ width: 150 }}><span className="text-red-400">*</span> ความสัมพันธ์</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {guarantors.length === 0 ? (
                     <tr>
-                      <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
-                      <th className={thCls} style={{ width: 140 }}><span className="text-red-400">*</span> รหัสผู้ค้า</th>
-                      <th className={thCls}>ชื่อผู้ค้า</th>
-                      <th className={thCls} style={{ width: 150 }}><span className="text-red-400">*</span> ความสัมพันธ์</th>
+                      <td colSpan={4} className="py-8 text-center text-sm text-gray-300">
+                        ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่ม</span> เพื่อเพิ่มผู้ค้าประกัน
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {guarantors.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="py-8 text-center text-sm text-gray-300">
-                          ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่ม</span> เพื่อเพิ่มผู้ค้าประกัน
-                        </td>
-                      </tr>
-                    )}
-                    {guarantors.map((g: any, idx: number) => (
-                      <TableRow key={g.id} row={g} idx={idx} selected={selectedG === g.id}
+                  ) : (
+                    guarantors.map((g: any, idx: number) => (
+                      <TableRow
+                        key={g.id}
+                        row={g}
+                        idx={idx}
+                        selected={selectedG === g.id}
                         onSelect={() => setSelectedG(g.id)}
                         columns={[
                           { key: 'code', placeholder: 'รหัส' },
                           { key: 'name', placeholder: 'ชื่อ-นามสกุล' },
                           { key: 'relation', placeholder: 'ความสัมพันธ์' },
                         ]}
-                        onChange={updateGuarantor} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex flex-col gap-2 pt-1">
-                <button onClick={addGuarantor} className={tableActionBtn}><FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม</button>
-                <button onClick={removeGuarantor} disabled={selectedG === null} className={tableActionBtn}>− ลบ</button>
-                <button className={tableActionBtn}>ที่อยู่ผู้ค้า</button>
-                <button className={tableActionBtn}>บันทึก</button>
-              </div>
+                        onChange={updateGuarantor}
+                      />
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-col gap-2 pt-1">
+              <button type="button" onClick={addGuarantor} className={tableActionBtn}><FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม</button>
+              <button type="button" onClick={removeGuarantor} disabled={selectedG === null} className={tableActionBtn}>− ลบ</button>
+              <button type="button" className={tableActionBtn}>ที่อยู่ผู้ค้า</button>
+              <button type="button" className={tableActionBtn}>บันทึก</button>
             </div>
           </div>
+        </div>
 
-          <div>
-            <SectionLabel>หลักทรัพย์</SectionLabel>
-            <div className="flex gap-4">
-              <div className="flex-1 overflow-hidden rounded-xl border border-gray-200">
-                <table className="w-full">
-                  <thead>
+        <div>
+          <SectionLabel>หลักทรัพย์</SectionLabel>
+          <div className="flex gap-4">
+            <div className="flex-1 overflow-hidden rounded-lg border border-slate-200">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
+                    <th className={thCls} style={{ width: 140 }}><span className="text-red-400">*</span> รหัสหลักทรัพย์</th>
+                    <th className={thCls}>รายละเอียด</th>
+                    <th className={thCls} style={{ width: 150 }}><span className="text-red-400">*</span> หมายเหตุ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {collaterals.length === 0 ? (
                     <tr>
-                      <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
-                      <th className={thCls} style={{ width: 140 }}><span className="text-red-400">*</span> รหัสหลักทรัพย์</th>
-                      <th className={thCls}>รายละเอียด</th>
-                      <th className={thCls} style={{ width: 150 }}><span className="text-red-400">*</span> หมายเหตุ</th>
+                      <td colSpan={4} className="py-8 text-center text-sm text-gray-300">
+                        ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่ม</span> เพื่อเพิ่มหลักทรัพย์
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {collaterals.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="py-8 text-center text-sm text-gray-300">
-                          ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่ม</span> เพื่อเพิ่มหลักทรัพย์
-                        </td>
-                      </tr>
-                    )}
-                    {collaterals.map((c: any, idx: number) => (
-                      <TableRow key={c.id} row={c} idx={idx} selected={selectedC === c.id}
+                  ) : (
+                    collaterals.map((c: any, idx: number) => (
+                      <TableRow
+                        key={c.id}
+                        row={c}
+                        idx={idx}
+                        selected={selectedC === c.id}
                         onSelect={() => setSelectedC(c.id)}
                         columns={[
                           { key: 'code', placeholder: 'รหัส' },
                           { key: 'detail', placeholder: 'รายละเอียด' },
                           { key: 'note', placeholder: 'หมายเหตุ' },
                         ]}
-                        onChange={updateCollateral} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex flex-col gap-2 pt-1">
-                <button onClick={addCollateral} className={tableActionBtn}><FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม</button>
-                <button onClick={removeCollateral} disabled={selectedC === null} className={tableActionBtn}>− ลบ</button>
-                <button className={tableActionBtn}>รายละเอียด</button>
-                <button className={tableActionBtn}>บันทึก</button>
-              </div>
+                        onChange={updateCollateral}
+                      />
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-col gap-2 pt-1">
+              <button type="button" onClick={addCollateral} className={tableActionBtn}><FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม</button>
+              <button type="button" onClick={removeCollateral} disabled={selectedC === null} className={tableActionBtn}>− ลบ</button>
+              <button type="button" className={tableActionBtn}>รายละเอียด</button>
+              <button type="button" className={tableActionBtn}>บันทึก</button>
             </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };

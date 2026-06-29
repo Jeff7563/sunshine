@@ -1,4 +1,6 @@
-import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { StepFormLayout, PageTitle, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool, TbPlus, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 
@@ -84,14 +86,15 @@ export const SalesBookingForm = ({
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="บันทึกใบจอง"
           icon={TbReceipt}
           onBack={handleGoBack}
-          onSave={isTransactionActive || editingId ? handleSubmit : undefined}
+          onInquiry={handleGoBack}
+          onCancel={handleGoBack}
           onNew={() => handleNew(false)}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
+          newLabel="เพิ่มรายการใหม่"
+          onSave={handleSubmit}
           isNew={!editingId}
           saveLabel="บันทึกใบจอง"
           docNo={formData.booking_code || '--'}
@@ -101,30 +104,40 @@ export const SalesBookingForm = ({
           leftActions={null}
         />
       }
-      steps={stepItems}
-      tools={tools}
     >
       {/* Right Column (Main Form) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบจอง')}
-           />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            {activeTab === 'booker_details' ? (
-              <><TbUser className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดผู้จอง</PageTitle></>
-            ) : activeTab === 'accessories' ? (
-              <><TbGift className="text-primary-500 w-6 h-6" /> <PageTitle>อุปกรณ์ + ของแถม</PageTitle></>
-            ) : (
-              <><TbCar className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดตัวรถ</PageTitle></>
-            )}
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <LineTabs
+              tabs={stepItems.map(s => ({
+                id: s.id,
+                label: s.title,
+                badge: s.id === 'accessories' && formData.accessories?.length > 0 ? formData.accessories.length : undefined
+              }))}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              className="!z-10 !static !border-none !px-0 !pt-0"
+            />
           </div>
-          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {editingId ? `Edit / ${formData.booking_code}` : 'New Record'}
-          </span>
+          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+            <Button
+              variant="outline"
+              icon={TbPrinter}
+              onClick={() => window.print()}
+              className="h-8 text-xs px-3 font-semibold shadow-sm"
+            >
+              พิมพ์ใบจอง
+            </Button>
+            <Button
+              variant="outline"
+              icon={TbTool}
+              onClick={() => setModal({ ...modals, extWork: true })}
+              className="h-8 text-xs px-3 font-semibold shadow-sm"
+            >
+              งานนอก (External)
+            </Button>
+          </div>
         </div>
 
         <div className="p-6">

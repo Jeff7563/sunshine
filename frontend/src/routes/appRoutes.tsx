@@ -143,6 +143,7 @@ import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/compon
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
+<<<<<<< HEAD
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
 import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
 import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
@@ -152,6 +153,54 @@ import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooki
 import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
 import ValuationRequestHistoryPage from '@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage';
 import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
+=======
+const SalesPromotionPage = lazy(() => import('@/features/premiums/sales/SalesPromotionPage'));
+const ProductSalesPage = lazy(() => import('@/features/premiums/sales/ProductSalesPage'));
+const GiftSpareStockPage = lazy(() => import('@/features/premiums/gift-spare/stock/GiftSpareStockPage'));
+const PremiumsLayout = lazy(() => import('@/features/premiums/layout/PremiumsLayout'));
+const PremiumsReceivePage = lazy(() => import('@/features/premiums/product/receive/pages/PremiumsReceivePage'));
+const WarehouseTransferPage = lazy(() => import('@/features/premiums/transfer/warehouse/WarehouseTransferPage'));
+const BranchTransferPage = lazy(() => import('@/features/premiums/transfer/branch/BranchTransferPage'));
+const BranchReceivePage = lazy(() => import('@/features/premiums/transfer/branch-receive/BranchReceivePage'));
+const InTransitItemsPage = lazy(() => import('@/features/premiums/transfer/in-transit/InTransitItemsPage'));
+const ReturnExchangePage = lazy(() => import('@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage'));
+const PremiumsReturnPage = lazy(() => import('@/features/premiums/product/return/pages/PremiumsReturnPage'));
+const PremiumsReturnApprovePage = lazy(() => import('@/features/premiums/product/return/pages/PremiumsReturnApprovePage'));
+const PickingSlipPage = lazy(() => import('@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage'));
+const ServiceReturnPage = lazy(() => import('@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage'));
+const PremiumsWithdrawalPage = lazy(() => import('@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage'));
+const EquipmentGiftWithdrawalPage = lazy(() => import('@/features/premiums/gift-spare/withdrawal/pages/EquipmentGiftWithdrawalPage'));
+const PremiumsPriceUpdatePage = lazy(() => import('@/features/premiums/product/price-update/PremiumsPriceUpdatePage'));
+const InventoryDepreciationPage = lazy(() => import('@/features/premiums/product/depreciation/pages/InventoryDepreciationPage'));
+const PremiumsReturnVendorPage = lazy(() => import('@/features/premiums/product/return-vendor/PremiumsReturnVendorPage'));
+const PremiumsQuotationPage = lazy(() => import('@/features/premiums/quotation/QuotationPage'));
+const CreditNotePage = lazy(() => import('@/features/premiums/credit-note/pages/CreditNotePage'));
+const WarehouseStatusPage = lazy(() => import('@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage'));
+const PremiumsAdjustmentPage = lazy(() => import('@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage'));
+const PremiumsTaxInvoiceStockCutPage = lazy(() => import('@/features/premiums/product/return/tax-invoice/pages/PremiumsTaxInvoiceStockCutPage'));
+const PremiumsBacklogPage = lazy(() => import('@/features/premiums/product/backlog/pages/PremiumsBacklogPage'));
+const ProductManagementPage = lazy(() => import('@/features/premiums/product-management/pages/ProductManagementPage'));
+const BrandSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.BrandSetupPage })));
+const ProductGroupSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ProductGroupSetupPage })));
+const ProductMasterPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ProductMasterPage })));
+const ProductBranchSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ProductBranchSetupPage })));
+const ReceiveReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.ReceiveReportPage })));
+const StockBalanceReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.StockBalanceReportPage })));
+const MovementReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.MovementReportPage })));
+const TransferReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.TransferReportPage })));
+const GiveawaySalesReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.GiveawaySalesReportPage })));
+const ReturnExchangeReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.ReturnExchangeReportPage })));
+const AdjustmentReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.AdjustmentReportPage })));
+const NonMovingReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.NonMovingReportPage })));
+const GiveawayTradeReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.GiveawayTradeReportPage })));
+const PromotionPerformanceReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.PromotionPerformanceReportPage })));
+const PremiumReportsOverview = lazy(() => import('@/features/premiums/reports/PremiumReportsOverview'));
+const MovementSummaryReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.MovementSummaryReportPage })));
+const ProductMovementInquiryPage = lazy(() => import('@/features/premiums/inquiry/product-movement/ProductMovementInquiryPage'));
+const StockInTransitInquiryPage = lazy(() => import('@/features/premiums/inquiry/stock-in-transit/StockInTransitInquiryPage'));
+const StockBalanceInquiryPage = lazy(() => import('@/features/premiums/inquiry/stock-balance/StockBalanceInquiryPage'));
+const WithdrawalNoInvoiceInquiryPage = lazy(() => import('@/features/premiums/inquiry/withdrawal-no-invoice/WithdrawalNoInvoiceInquiryPage'));
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
 import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
 import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
@@ -173,6 +222,7 @@ import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/O
 
 import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
 
+<<<<<<< HEAD
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
@@ -243,6 +293,31 @@ import FreebieTypePage from '@/features/parameters/setup-gift/freebie-type';
 import {AccessoryTypePage} from '@/features/parameters/setup-gift/accessory-type';
 import { FreebieGroupPage } from '@/features/parameters/setup-gift/freebie-group';
 import { PartGroup } from '@/features/parameters/setup-gift/part-group';
+=======
+const StandardPriceChange = lazy(() => import('@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange'));
+const GiftStockPage = lazy(() => import('@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage'));
+const ProductMasterList = lazy(() => import('@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList'));
+const SegmentPage = lazy(() => import('@/features/parameters/setup-product/setup-segment/pages/SegmentPage'));
+const CommissionPage = lazy(() => import('@/features/parameters/setup-sell/setup-commission').then(m => ({ default: m.CommissionPage })));
+const DownPaymentPage = lazy(() => import('@/features/parameters/setup-sell/setup-down-payment').then(m => ({ default: m.DownPaymentPage })));
+const UnitPage = lazy(() => import('@/features/parameters/setup-system/setup-unit/pages/UnitPage'));
+const VatPage = lazy(() => import('@/features/parameters/setup-system/setup-vat/pages/VatPage'));
+const VehicleSourcePage = lazy(() => import('@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage'));
+const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage'));
+const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
+const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
+const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
+const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/product-group'));
+const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
+const DocumentStatusPage = lazy(() => import('@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage'));
+const NewSalesStatusPage = lazy(() => import('@/features/parameters/setup-all-status/new-sales-status').then(m => ({ default: m.NewSalesStatusPage })));
+const BackorderPremiumStatusPage = lazy(() => import('@/features/parameters/setup-all-status/backorder-premium-status').then(m => ({ default: m.BackorderPremiumStatusPage })));
+const MasterPromotionStatusPage = lazy(() => import('@/features/parameters/setup-all-status/master-promotion-status'));
+const FreebieTypePage = lazy(() => import('@/features/parameters/setup-gift/freebie-type'));
+const AccessoryTypePage = lazy(() => import('@/features/parameters/setup-gift/accessory-type').then(m => ({ default: m.AccessoryTypePage })));
+const FreebieGroupPage = lazy(() => import('@/features/parameters/setup-gift/freebie-group').then(m => ({ default: m.FreebieGroupPage })));
+const PartGroup = lazy(() => import('@/features/parameters/setup-gift/part-group').then(m => ({ default: m.PartGroup })));
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
 const AppRoutes = () => {
   return (
@@ -580,6 +655,7 @@ const AppRoutes = () => {
             <Route path="in-transit" element={<InquiryInTransitPage />} />
           </Route>
 
+<<<<<<< HEAD
         {/* Premiums Section */}
         <Route
           path="premiums"
@@ -628,6 +704,66 @@ const AppRoutes = () => {
             <Route path="adjustment" element={<AdjustmentReportPage />} />
             <Route path="non-moving" element={<NonMovingReportPage />} />
             <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
+=======
+          {/* Premiums Section */}
+          <Route
+            path="premiums"
+            element={
+              <ProtectedModuleRoute>
+                <PremiumsLayout />
+              </ProtectedModuleRoute>
+            }
+          >
+            <Route index element={<GiftSpareStockPage />} />
+            <Route path="receive" element={<PremiumsReceivePage />} />
+            <Route path="sales" element={<ProductSalesPage />} />
+            <Route path="warehouse-status" element={<WarehouseStatusPage />} />
+            <Route path="transfer" element={<WarehouseTransferPage />} />
+            <Route path="transfer-branch" element={<BranchTransferPage />} />
+            <Route path="transfer-receive" element={<BranchReceivePage />} />
+            <Route path="in-transit" element={<InTransitItemsPage />} />
+            <Route path="return" element={<PremiumsReturnPage />} />
+            <Route path="return-exchange" element={<ReturnExchangePage />} />
+            <Route path="credit-note" element={<CreditNotePage />} />
+            <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
+            <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
+            <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
+            <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+            <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+            <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
+            <Route path="backlog" element={<PremiumsBacklogPage />} />
+            <Route path="picking-slip" element={<PickingSlipPage />} />
+            <Route path="service-return" element={<ServiceReturnPage />} />
+            <Route path="product-management" element={<ProductManagementPage />} />
+            <Route path="depreciation" element={<InventoryDepreciationPage />} />
+            <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+            <Route path="promotions" element={<SalesPromotionPage />} />
+            <Route path="quotation" element={<PremiumsQuotationPage />} />
+            <Route path="setup/brands" element={<BrandSetupPage />} />
+            <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+            <Route path="setup/product-master" element={<ProductMasterPage />} />
+            <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
+            <Route path="reports">
+              <Route index element={<PremiumReportsOverview />} />
+              <Route path="receive" element={<ReceiveReportPage />} />
+              <Route path="stock-balance" element={<StockBalanceReportPage />} />
+              <Route path="movement" element={<MovementReportPage />} />
+              <Route path="movement-summary" element={<MovementSummaryReportPage />} />
+              <Route path="transfer" element={<TransferReportPage />} />
+              <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
+              <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
+              <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
+              <Route path="adjustment" element={<AdjustmentReportPage />} />
+              <Route path="non-moving" element={<NonMovingReportPage />} />
+              <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
+            </Route>
+            <Route path="inquiry">
+              <Route path="product-movement" element={<ProductMovementInquiryPage />} />
+              <Route path="stock-in-transit" element={<StockInTransitInquiryPage />} />
+              <Route path="stock-balance" element={<StockBalanceInquiryPage />} />
+              <Route path="withdrawal-no-invoice" element={<WithdrawalNoInvoiceInquiryPage />} />
+            </Route>
+>>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
           </Route>
         </Route>
 

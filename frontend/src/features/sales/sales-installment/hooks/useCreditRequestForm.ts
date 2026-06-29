@@ -1,13 +1,21 @@
 import { useState } from 'react';
-import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCreditRequestForm, SalesInstallmentGuarantor, SalesInstallmentCollateral } from '../type';
+import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCreditRequestForm, SalesInstallmentGuarantor, SalesInstallmentCollateral, RoundType } from '../type';
 import { Alert } from '@/utils/sweetalert';
 import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
+
+type CreditRequestTab = 'price_calculation' | 'product' | 'accessories' | 'attachments' | 'guarantor';
+
+const roundValue = (value: number, roundType: RoundType | ''): number => {
+  if (!roundType || roundType === 'none') return value;
+  const step = Number(roundType);
+  return Math.round(value / step) * step;
+};
 
 let _gid = 1;
 let _cid = 1;
 
 export const useCreditRequestForm = () => {
-  const [activeTab, setActiveTab] = useState<'occupation' | 'address' | 'contact' | 'product' | 'accessories' | 'guarantor' | 'attachments'>('occupation');
+  const [activeTab, setActiveTab] = useState<CreditRequestTab>('price_calculation');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [showBranchLookup, setShowBranchLookup] = useState(false);
@@ -34,7 +42,7 @@ export const useCreditRequestForm = () => {
           setCollaterals([]);
           setIsTransactionActive(false);
           setEditingId(null);
-          setActiveTab('occupation');
+          setActiveTab('price_calculation');
         }
       });
     } else {
@@ -64,7 +72,9 @@ export const useCreditRequestForm = () => {
     guarantorMaritalStatus: false,
     guarantorRelation: false,
     guarantorHousingType: false,
-    guarantorOccName: false
+    guarantorOccName: false,
+    previousCreditRequest: false,
+    company: false,
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) =>
     setModals((prev) => ({ ...prev, [key]: open }));
@@ -103,6 +113,63 @@ export const useCreditRequestForm = () => {
   };
   const updateCollateral = (id: number, key: keyof SalesInstallmentCollateral, val: string) =>
     setCollaterals((p) => p.map((c) => (c.id === id ? { ...c, [key]: val } : c)));
+
+  const handleCalculate = () => {
+    const vatRate = Number(formData.vatRate) || 7;
+    const vatMultiplier = 1 + vatRate / 100;
+
+    let cashWithVat = Number(formData.cashPriceWithVat) || 0;
+    let cashBeforeVat = Number(formData.cashPriceBeforeVat) || 0;
+    let downWithVat = Number(formData.downPaymentWithVat) || 0;
+    let downBeforeVat = Number(formData.downPaymentBeforeVat) || 0;
+
+    if (cashWithVat && !cashBeforeVat) cashBeforeVat = cashWithVat / vatMultiplier;
+    if (cashBeforeVat && !cashWithVat) cashWithVat = cashBeforeVat * vatMultiplier;
+    if (downWithVat && !downBeforeVat) downBeforeVat = downWithVat / vatMultiplier;
+    if (downBeforeVat && !downWithVat) downWithVat = downBeforeVat * vatMultiplier;
+
+    const principalBeforeVat = cashBeforeVat - downBeforeVat;
+    const principalWithVat = cashWithVat - downWithVat;
+
+    const months = Number(formData.installmentMonths) || Number(formData.installmentTerms) || 0;
+    const terms = Number(formData.installmentTerms) || months;
+    const hireRate = Number(formData.hirePurchaseInterestRate) || 0;
+
+    const totalInterest = principalBeforeVat * (hireRate / 100) * months;
+    const installmentPriceBeforeVat = principalBeforeVat + totalInterest;
+    const interestVat = totalInterest * (vatRate / 100);
+    const installmentPriceWithVat = principalWithVat + totalInterest + interestVat;
+
+    const roundType = (formData.roundType || 'none') as RoundType;
+    let installmentPerTermBeforeVat = terms > 0 ? installmentPriceBeforeVat / terms : 0;
+    let installmentPerTermWithVat = terms > 0 ? installmentPriceWithVat / terms : 0;
+    installmentPerTermBeforeVat = roundValue(installmentPerTermBeforeVat, roundType);
+    installmentPerTermWithVat = roundValue(installmentPerTermWithVat, roundType);
+
+    const vatSummary = principalWithVat - principalBeforeVat + interestVat;
+    const contractTotal = installmentPriceWithVat;
+
+    setFormData((prev) => ({
+      ...prev,
+      cashPriceWithVat: Math.round(cashWithVat * 100) / 100,
+      cashPriceBeforeVat: Math.round(cashBeforeVat * 100) / 100,
+      downPaymentWithVat: Math.round(downWithVat * 100) / 100,
+      downPaymentBeforeVat: Math.round(downBeforeVat * 100) / 100,
+      principalBeforeVat: Math.round(principalBeforeVat * 100) / 100,
+      principalWithVat: Math.round(principalWithVat * 100) / 100,
+      installmentMonths: months,
+      installmentTerms: terms,
+      totalInterest: Math.round(totalInterest * 100) / 100,
+      installmentPriceBeforeVat: Math.round(installmentPriceBeforeVat * 100) / 100,
+      installmentPriceWithVat: Math.round(installmentPriceWithVat * 100) / 100,
+      installmentPerTermBeforeVat,
+      installmentPerTermWithVat,
+      principalSummary: Math.round(principalBeforeVat * 100) / 100,
+      vatSummary: Math.round(vatSummary * 100) / 100,
+      interestSummary: Math.round(totalInterest * 100) / 100,
+      contractTotal: Math.round(contractTotal * 100) / 100,
+    }));
+  };
 
   const handleSave = async (onSuccess: () => void) => {
     const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
@@ -200,11 +267,55 @@ export const useCreditRequestForm = () => {
     }
   };
 
+  const [drafts, setDrafts] = useState<any[]>(() => {
+    try {
+      const saved = localStorage.getItem('sunshine_credit_request_drafts');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const saveDraft = () => {
+    if (!formData.creditRequestNo) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาระบุเลขที่ใบคำขอสินเชื่อก่อนบันทึกร่าง');
+      return;
+    }
+    const newDraft = {
+      id: formData.creditRequestNo,
+      draftName: `ร่าง: ${formData.creditRequestNo} - ${formData.customerName || `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || 'ไม่ระบุชื่อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`,
+      savedAt: new Date().toISOString(),
+      formData,
+      guarantors,
+      collaterals,
+    };
+
+    const updated = [newDraft, ...drafts.filter(d => d.id !== formData.creditRequestNo)];
+    setDrafts(updated);
+    localStorage.setItem('sunshine_credit_request_drafts', JSON.stringify(updated));
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draft: any) => {
+    setFormData(draft.formData);
+    setGuarantors(draft.guarantors || []);
+    setCollaterals(draft.collaterals || []);
+    setIsTransactionActive(true);
+    setEditingId(draft.id);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const deleteDraft = (draftId: string) => {
+    const updated = drafts.filter(d => d.id !== draftId);
+    setDrafts(updated);
+    localStorage.setItem('sunshine_credit_request_drafts', JSON.stringify(updated));
+  };
+
   return {
     activeTab, setActiveTab,
     editingId, setEditingId,
     isTransactionActive, setIsTransactionActive,
-    handleNew, handleSave,
+    handleNew, handleSave, handleCalculate,
     formData, setField,
     showBranchLookup, setShowBranchLookup,
     showCustomerLookup, setShowCustomerLookup,
@@ -212,5 +323,6 @@ export const useCreditRequestForm = () => {
     modals, setModalOpen,
     guarantors, selectedG, setSelectedG, addGuarantor, removeGuarantor, updateGuarantor,
     collaterals, selectedC, setSelectedC, addCollateral, removeCollateral, updateCollateral,
+    drafts, saveDraft, loadDraft, deleteDraft,
   };
 };

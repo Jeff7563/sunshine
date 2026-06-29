@@ -19,7 +19,7 @@ const STATUS_CONFIG: Record<UserStatus, { label: string; color: string; pulse: b
     approving: { label: 'กำลังกดอนุมัติ...', color: '#8b5cf6', pulse: true  },
 };
 
-function getInitials(name: string): string {
+function getInitials(name: string): string {    
     return name
         .split(' ')
         .map(n => n[0])
@@ -28,14 +28,27 @@ function getInitials(name: string): string {
         .toUpperCase();
 }
 
+function createFallbackPresenceUser(id: string, name: string): PresenceUser {
+    const now = Date.now();
+    return {
+        id,
+        name,
+        status: 'viewing',
+        avatar_color: '#3b82f6',
+        updated_at: now,
+        updatedAt: now,
+    };
+}
+
 const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, myCode }) => {
     const [expanded, setExpanded] = useState(false);
 
-    if (users.length === 0) return null;
+    const fallbackMe = createFallbackPresenceUser(myId, myCode || 'Me');
+    const displayUsers = users.length > 0 ? users : [fallbackMe];
 
-    const others = users.filter(u => u.id !== myId);
-    const me = users.find(u => u.id === myId);
-    const allUsers = me ? [me, ...others] : others;
+    const others = displayUsers.filter(u => u.id !== myId);
+    const me = displayUsers.find(u => u.id === myId) ?? fallbackMe;
+    const allUsers = [me, ...others];
 
     const showUsers = expanded ? allUsers : allUsers.slice(0, 5);
     const hasMore = !expanded && allUsers.length > 5;

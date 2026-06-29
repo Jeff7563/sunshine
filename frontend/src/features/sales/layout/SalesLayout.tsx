@@ -78,13 +78,13 @@ const salesMenuItems: SubNavbarItem[] = [
               },
               {
                 path: "/sales/installment/credit-approval",
-                label: "บันทึกอนุมัติพิจารณาสินเชื่อ",
+                label: "บันทึกอนุมัติใบคำขอสินเชื่อ",
               },
             ],
           },
           {
             path: "/sales/installment/hire-purchase-request",
-            label: "บันทึกใบคำขอเช่าซื้อ",
+            label: "บันทึกการขายผ่อน/เช่าซื้อ",
           },
           {
             path: "/sales/installment/cash-request",
@@ -237,7 +237,7 @@ const SalesLayout = () => {
       />
 
       {/* Main Content Area */}
-      <div className="relative z-0 min-w-0">
+      <div className="relative z-0 min-w-0 sales-module-wrapper">
         <Outlet />
       </div>
 

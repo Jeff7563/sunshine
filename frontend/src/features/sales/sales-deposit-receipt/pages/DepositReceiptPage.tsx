@@ -2,7 +2,9 @@ import { TbReceipt, TbUser, TbCashBanknote, TbReceiptTax, TbPlus, TbX } from 're
 import { DepositReceiptForm } from '../components/DepositReceiptForm';
 import { useDepositReceiptForm } from '../hooks/useDepositReceiptForm';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StickyFormHeader, StepFormLayout } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { Alert } from '@/utils/sweetalert';
 
 export const DepositReceiptPage: React.FC = () => {
@@ -45,15 +47,16 @@ export const DepositReceiptPage: React.FC = () => {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="บันทึกรับเงินมัดจำจากลูกหนี้"
           icon={TbReceipt}
           onBack={handleGoBack}
-          onSave={handleSave}
+          onInquiry={() => navigate('/sales/deposit-receipt/history')}
+          onCancel={handleGoBack}
           onNew={handleNew}
+          newLabel="เพิ่มรายการใหม่"
+          onSave={handleSave}
           isNew={!editingId}
-          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           saveLabel="บันทึกรับเงิน"
           docNo={data.deposit_doc_no || '--'}
           docLabel="DOC NO."
@@ -62,29 +65,25 @@ export const DepositReceiptPage: React.FC = () => {
           leftActions={null}
         />
       }
-      steps={stepItems}
-      tools={null}
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !editingId) && (
-           <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบรับเงินมัดจำ')}
-           />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            {activeTab === 'reference_and_customer' ? (
-              <><TbUser className="text-primary-500 w-6 h-6" /> <h2 className="text-lg font-bold">ข้อมูลอ้างอิงและลูกค้า</h2></>
-            ) : activeTab === 'deposit_type' ? (
-              <><TbCashBanknote className="text-primary-500 w-6 h-6" /> <h2 className="text-lg font-bold">ประเภทการรับมัดจำ</h2></>
-            ) : (
-              <><TbReceiptTax className="text-primary-500 w-6 h-6" /> <h2 className="text-lg font-bold">รายละเอียดภาษีและยอดเงิน</h2></>
-            )}
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <LineTabs
+              tabs={stepItems.map(s => ({
+                id: s.id,
+                label: s.title,
+              }))}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              className="!z-10 !static !border-none !px-0 !pt-0"
+            />
           </div>
-          <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic">
-            {editingId ? `Edit / ${data.deposit_doc_no}` : 'New Record'}
-          </span>
+          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+            <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic whitespace-nowrap">
+              {editingId ? `Edit / ${data.deposit_doc_no}` : 'New Record'}
+            </span>
+          </div>
         </div>
 
         <div className="p-6">

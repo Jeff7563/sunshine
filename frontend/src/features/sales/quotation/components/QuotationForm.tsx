@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
-import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { StepFormLayout, PageTitle, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -237,43 +239,56 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title={item ? 'แก้ไขใบเสนอราคา' : 'สร้างใบเสนอราคาใหม่'}
           icon={TbFileInvoice}
           onBack={onClose}
-          onSave={isTransactionActive || item ? () => onSave(formData) : undefined}
+          onInquiry={onClose}
+          onCancel={onClose}
           onNew={handleNew}
-          newLabel={(isTransactionActive || item) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-          newIcon={(isTransactionActive || item) ? TbX : TbPlus}
+          newLabel="เพิ่มรายการใหม่"
+          onSave={() => onSave(formData)}
           docNo={item ? item.quotation_code : formData.quotation_code}
           docLabel="เลขที่ใบเสนอราคา"
           leftActions={null}
         />
       }
-      steps={stepItems}
-      tools={tools}
     >
       {/* Right Column (Main Form Content) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        {(!isTransactionActive && !item) && (
-          <div 
-            className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
-            onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบเสนอราคา')}
-          />
-        )}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            {activeTab === 'doc_customer' ? (
-              <><TbUser className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสาร & ลูกค้า</PageTitle></>
-            ) : activeTab === 'product_details' ? (
-              <><TbBox className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดสินค้า</PageTitle></>
-            ) : (
-              <><TbCalculator className="text-primary-500 w-6 h-6" /> <PageTitle>การคำนวณและคิดราคา</PageTitle></>
-            )}
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <LineTabs
+              tabs={stepItems.map(s => ({
+                id: s.id,
+                label: s.title,
+              }))}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as any)}
+              className="!z-10 !static !border-none !px-0 !pt-0"
+            />
           </div>
-          <span className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-            {formData.status === 'draft' ? 'ฉบับร่าง (Draft)' : 'เผยแพร่แล้ว'}
-          </span>
+          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+            <Button
+              variant="outline"
+              icon={TbPrinter}
+              onClick={() => window.print()}
+              className="h-8 text-xs px-3 font-semibold shadow-sm"
+            >
+              พิมพ์ใบเสนอราคา
+            </Button>
+            <Button
+              variant="outline"
+              icon={TbMail}
+              onClick={() => alert('กำลังส่งอีเมลให้ลูกค้า...')}
+              className="h-8 text-xs px-3 font-semibold shadow-sm"
+            >
+              ส่งอีเมล
+            </Button>
+            <span className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
+              {formData.status === 'draft' ? 'ฉบับร่าง (Draft)' : 'เผยแพร่แล้ว'}
+            </span>
+          </div>
         </div>
 
         <div className="p-6">
@@ -286,22 +301,26 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     label="เลขที่ใบเสนอราคา" 
                     value={formData.quotation_code} 
                     disabled 
-                    placeholder="Auto Generate" 
+                    placeholder="Auto Generate"
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                   <InputDate 
                     label="วันที่ใบเสนอราคา" 
                     value={formData.quotation_date || ''} 
-                    onChange={(val) => handleChange('quotation_date', val)} 
+                    onChange={(val) => handleChange('quotation_date', val)}
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                   <Input
                     label="สาขาที่ออก"
                     value={formData.branch_name}
                     disabled
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                   <Input 
                     label="ผู้ออกใบเสนอราคา" 
                     value={formData.salesperson_name} 
-                    onChange={(e) => handleChange('salesperson_name', e.target.value)} 
+                    onChange={(e) => handleChange('salesperson_name', e.target.value)}
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                 </div>
               </div>
@@ -315,21 +334,25 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     onClick={() => setIsCustomerLookupOpen(true)}
                     readOnly={false}
                     onChange={(e) => handleChange('customer_code', e.target.value)}
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                   <Input 
                     label="ชื่อ-นามสกุล" 
                     value={formData.customer_name} 
-                    onChange={(e) => handleChange('customer_name', e.target.value)} 
+                    onChange={(e) => handleChange('customer_name', e.target.value)}
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                   <Input 
                     label="ที่อยู่" 
                     value={formData.customer_address} 
-                    onChange={(e) => handleChange('customer_address', e.target.value)} 
+                    onChange={(e) => handleChange('customer_address', e.target.value)}
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                   <Input 
                     label="เลขประจำตัวผู้เสียภาษี" 
                     value={formData.tax_id} 
-                    onChange={(e) => handleChange('tax_id', e.target.value)} 
+                    onChange={(e) => handleChange('tax_id', e.target.value)}
+                    className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                   />
                 </div>
               </div>
@@ -348,31 +371,37 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     { value: 'vehicle', label: 'รถจักรยานยนต์' },
                     { value: 'part', label: 'อะไหล่ / อุปกรณ์ตกแต่ง' }
                   ]}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="ยี่ห้อ" 
                   value={formData.brand} 
                   onClick={() => setIsBrandLookupOpen(true)}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="รุ่น" 
                   value={formData.model} 
                   onClick={() => setIsModelLookupOpen(true)}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="แบบ" 
                   value={formData.type} 
                   onClick={() => setIsTypeLookupOpen(true)}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="สี" 
                   value={formData.color} 
                   onClick={() => setIsColorLookupOpen(true)}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="ขนาด" 
                   value={formData.size} 
                   onClick={() => setIsSizeLookupOpen(true)}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <Select 
                   label="สภาพสินค้า" 
@@ -382,6 +411,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     { value: 'ใหม่', label: 'ใหม่' },
                     { value: 'มือสอง', label: 'มือสอง' }
                   ]}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
               </div>
             </div>
@@ -411,14 +441,16 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   label="จำนวน"
                   value={formData.quantity}
                   onChange={(e) => handleChange('quantity', Number(e.target.value))}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <Input
                   label={includeVat ? 'ราคาต่อหน่วย (รวม VAT)' : 'ราคาต่อหน่วย (ยังไม่รวม VAT)'}
                   value={formData.unit_price}
                   onChange={(e) => handleChange('unit_price', Number(e.target.value))}
+                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
-                <Input label="มูลค่าสินค้า (ก่อน VAT)" value={formData.goods_value} disabled className="bg-slate-50" />
-                <Input label="มูลค่าภาษี (7%)" value={formData.vat_amount} disabled className="bg-slate-50" />
+                <Input label="มูลค่าสินค้า (ก่อน VAT)" value={formData.goods_value} disabled className="!bg-slate-50 !h-[38px] !px-3 !py-2 !text-sm !rounded-lg" />
+                <Input label="มูลค่าภาษี (7%)" value={formData.vat_amount} disabled className="!bg-slate-50 !h-[38px] !px-3 !py-2 !text-sm !rounded-lg" />
                 <div className="relative">
                   <Input
                     label="ราคาสุทธิ (รวม VAT)"
