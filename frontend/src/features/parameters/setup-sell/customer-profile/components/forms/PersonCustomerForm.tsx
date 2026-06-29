@@ -1,18 +1,10 @@
 import { TbUserSquareRounded, TbChevronRight } from "react-icons/tb";
-<<<<<<< HEAD:frontend/src/features/parameters/setup-sell/customer-profile/components/PersonCustomerForm.tsx
-import type { CustomerProfileForm } from "../types";
-import FormInput from "../../../shared/components/FormInput";
-import SegmentedControl from "../../../../../components/forms/SegmentedControl";
-import CustomerProfileLookupField from "./CustomerProfileLookupField";
-import SectionHeader from "./SectionHeader";
-=======
 import type { CustomerProfileForm } from "../../types";
 import FormInput from "../../../../shared/components/FormInput";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import SectionHeader from "../layout/SectionHeader";
 import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../../constants";
->>>>>>> Topper:frontend/src/features/parameters/setup-sell/customer-profile/components/forms/PersonCustomerForm.tsx
 import { Alert } from "@/utils/sweetalert";
 
 interface PersonCustomerFormProps {

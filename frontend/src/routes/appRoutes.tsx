@@ -133,6 +133,7 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
 
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
 import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
@@ -177,7 +178,7 @@ import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleChec
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/stock/GiftSpareStockPage';
-import PremiumsLayout from '@/features/premiums/transfer/PremiumsLayout';
+import PremiumsLayout from '@/features/premiums/layout/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';

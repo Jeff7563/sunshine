@@ -1,11 +1,7 @@
 
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components/forms/LookupModal';
-<<<<<<< HEAD:frontend/src/features/parameters/setup-sell/customer-profile/components/CustomerProfileLookupField.tsx
 import { getLookupDisplay } from '@/regionAPI/ctm/ctm_customers';
-=======
-import { getLookupDisplay } from '../../utils/customerProfileUtils';
->>>>>>> Topper:frontend/src/features/parameters/setup-sell/customer-profile/components/fields/CustomerProfileLookupField.tsx
+import type { LookupColumn } from '@/components/forms/LookupModal';
 
 type LookupRecord = Record<string, unknown>;
 
