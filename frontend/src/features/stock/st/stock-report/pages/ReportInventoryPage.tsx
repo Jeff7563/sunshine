@@ -16,7 +16,7 @@ import {
   TbChevronDown, TbChevronUp, TbChecklist, TbCalendarStats
 } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { DashboardMainTable } from '@/components/data-display';
 

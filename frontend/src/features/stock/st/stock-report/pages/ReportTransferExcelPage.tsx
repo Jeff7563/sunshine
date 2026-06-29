@@ -12,7 +12,7 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse as useStockWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import type { Account } from '@/features/auth/types';

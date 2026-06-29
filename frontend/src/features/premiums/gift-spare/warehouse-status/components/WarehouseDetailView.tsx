@@ -10,7 +10,6 @@
 import React, { useState } from 'react';
 import {
     TbMapPin,
-    TbUser,
     TbArrowLeft,
     TbDotsVertical,
     TbPackage,
@@ -85,9 +84,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                                 <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
                                     <TbMapPin size={14} className="text-primary-500" /> {warehouse.location}
                                 </span>
-                                <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
-                                    <TbUser size={14} className="text-gray-300" /> ผู้รับผิดชอบ: {warehouse.manager}
-                                </span>
+
                             </div>
                         </div>
                     </div>

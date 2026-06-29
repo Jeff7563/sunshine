@@ -89,11 +89,10 @@ const RecallHQPage = () => {
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(10);
 
-  const generateRecallNo = useCallback((branchId?: string) => {
-    
-    // const branchCode = fromBranch?.branch_code || 'B01';
+  // ── Helper to generate document number ──
+  const generateRecallNo = (_branchId?: string) => {
     return generateDocumentNumber('RCL');
-  }, [generateDocumentNumber]);
+  };
 
   useEffect(() => { fetchStock(); }, [fetchStock]);
 

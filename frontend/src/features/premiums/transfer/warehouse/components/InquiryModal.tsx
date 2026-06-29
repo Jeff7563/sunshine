@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbSearch, TbArrowsLeftRight, TbX, TbCalendar, TbChevronRight } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText } from '@/features/premiums/components';
 
 
 interface InquiryModalProps {
@@ -11,16 +11,7 @@ interface InquiryModalProps {
     setSearchQuery: (query: string) => void;
 }
 
-export const MOCK_TRANSFER_RECORDS: Array<{
-    id: number;
-    docNo: string;
-    date: string;
-    from: string;
-    to: string;
-    staff: string;
-    items: number;
-    status: string;
-}> = [];
+export const MOCK_TRANSFER_RECORDS: any[] = [];
 
 const InquiryModal: React.FC<InquiryModalProps> = ({
     isOpen,

@@ -1,8 +1,7 @@
 import { SectionTitle, BodyText } from '@/components';
-import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
 // cspell:disable
 import { useEffect, useMemo, useState } from "react";
-import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
+import { TbBuildingBank, TbFolder } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -25,18 +24,16 @@ import {
   useVendorCompany,
   type OgSetupFinanceCompanyRecord,
   type OgSetupFinanceCompanyUpsertPayload,
-  type OgMainCompanyRecord,
   type OgMainCompanyUpsertPayload,
   type OgVendorCompanyRecord,
 } from "@/regionAPI";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import IsActive from "@/features/parameters/shared/components/IsActive";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const defaultFormData: OgSetupFinanceCompanyUpsertPayload = {
   company_code: "",
-  prefix_name: "",
+  prefix_id: undefined,
   company_name: "",
   address_line1: "",
   address_line2: "",
@@ -63,12 +60,10 @@ const FinanceSetup = () => {
 
   const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: vendorList } = useVendorCompany();
-  const { data: companyPrefixes } = useOgPrefixesCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<OgSetupFinanceCompanyUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [showDebtorLookup, setShowDebtorLookup] = useState(false);
@@ -76,17 +71,16 @@ const FinanceSetup = () => {
 
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
   const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertPayload>({
-    license_key: "",
+    License_Key: "",
     company_name: "",
     address_line: "",
     phone_number: "",
     tax_id: "",
     email: "",
-    is_active: true,
   });
 
   const handleCompanySubmit = async () => {
-    if (!companyForm.license_key || !companyForm.company_name) {
+    if (!companyForm.License_Key || !companyForm.company_name) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสบริษัทและชื่อบริษัท");
       return;
     }
@@ -98,7 +92,7 @@ const FinanceSetup = () => {
       );
       setFormData((prev) => ({
         ...prev,
-        company_code: companyForm.license_key,
+        company_code: companyForm.License_Key || "",
         company_name: companyForm.company_name,
       }));
       setIsCompanyModalOpen(false);
@@ -111,11 +105,6 @@ const FinanceSetup = () => {
     { key: "account_code", label: "รหัสบัญชี", width: "30%" },
     { key: "vendor_name", label: "ชื่อบัญชี", width: "50%" },
     { key: "vendor_type", label: "ประเภท", width: "20%" },
-  ];
-
-  const companyCodeLookupColumns = [
-    { key: "license_key", label: "รหัสบริษัท", width: "40%" },
-    { key: "company_name", label: "ชื่อบริษัท", width: "60%" },
   ];
 
   const filteredItems = useMemo(
@@ -225,8 +214,6 @@ const FinanceSetup = () => {
       );
       return;
     }
-
-    setIsSaving(true);
     try {
       if (editingId !== null) {
         await updateFinanceCompanySetup(editingId, formData);
@@ -249,8 +236,6 @@ const FinanceSetup = () => {
           ? err.message
           : "ไม่สามารถบันทึกข้อมูลบริษัทไฟแนนซ์ได้",
       );
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -268,8 +253,8 @@ const FinanceSetup = () => {
 
     setFormData({
       company_code: item.company_code,
-      prefix_name: item.prefix_name ?? "",
-      company_name: item.company_name,
+      prefix_id: item.prefix_id,
+      company_name: item.company_name ?? "",
       address_line1: item.address_line1,
       address_line2: item.address_line2,
       phone: item.phone,
@@ -357,12 +342,12 @@ const FinanceSetup = () => {
                 placeholder="เช่น FIN001"
                 value={formData.company_code}
                 options={(companyList || []).map((item) => ({
-                  value: item.license_key,
-                  label: `${item.license_key} - ${item.company_name}`,
+                  value: item.License_Key || "",
+                  label: `${item.License_Key || ""} - ${item.company_name}`,
                 }))}
                 onChange={(value) => {
                   const code = String(value || "");
-                  const selectedItem = companyList?.find((i) => i.license_key === code);
+                  const selectedItem = companyList?.find((i) => i.License_Key === code);
                   setFormData({
                     ...formData,
                     company_code: code,
@@ -371,31 +356,23 @@ const FinanceSetup = () => {
                 }}
                 onTriggerCreate={(searchTerm) => {
                   setCompanyForm({
-                    license_key: searchTerm,
+                    License_Key: searchTerm,
                     company_name: "",
                     address_line: "",
                     phone_number: "",
                     tax_id: "",
                     email: "",
-                    is_active: true,
                   });
                   setIsCompanyModalOpen(true);
                 }}
                 required
               />
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-gray-700 whitespace-nowrap">คำนำหน้าบริษัท</span>
-                <select
-                  value={formData.prefix_name ?? ""}
-                  onChange={(e) => setFormData({ ...formData, prefix_name: e.target.value })}
-                  className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500 outline-none transition-all text-sm bg-white"
-                >
-                  <option value="">-- ไม่ระบุ --</option>
-                  {companyPrefixes.filter(p => p.is_active).map(p => (
-                    <option key={p.id} value={p.prefix_name}>{p.prefix_name}</option>
-                  ))}
-                </select>
-              </div>
+              <FormInput
+                type="number"
+                label="รหัสคำนำหน้าบริษัท"
+                value={formData.prefix_id?.toString() || ""}
+                onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
+              />
               <FormInput
                 label="ชื่อบริษัท"
                 placeholder="ระบุชื่อบริษัท"
@@ -606,9 +583,9 @@ const FinanceSetup = () => {
             <FormInput
               label="รหัสบริษัท"
               placeholder="เช่น FIN001"
-              value={companyForm.license_key}
+              value={companyForm.License_Key ?? ""}
               onChange={(v) =>
-                setCompanyForm((prev) => ({ ...prev, license_key: v as string }))
+                setCompanyForm((prev) => ({ ...prev, License_Key: v as string }))
               }
               required
             />
@@ -655,14 +632,7 @@ const FinanceSetup = () => {
               }
               allowDigitsOnly
             />
-            <div className="space-y-4 w-full max-w-[420px] mx-auto">
-              <IsActive
-                value={companyForm.is_active}
-                onChange={(v) =>
-                  setCompanyForm((prev) => ({ ...prev, is_active: v }))
-                }
-              />
-            </div>
+
 
             <div className="flex justify-end gap-3 pt-4">
               <button
