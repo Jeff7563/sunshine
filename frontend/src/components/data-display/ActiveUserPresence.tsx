@@ -19,7 +19,7 @@ const STATUS_CONFIG: Record<UserStatus, { label: string; color: string; pulse: b
     approving: { label: 'กำลังกดอนุมัติ...', color: '#8b5cf6', pulse: true  },
 };
 
-function getInitials(name: string): string {
+function getInitials(name: string): string {    
     return name
         .split(' ')
         .map(n => n[0])
@@ -31,11 +31,15 @@ function getInitials(name: string): string {
 const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, myCode }) => {
     const [expanded, setExpanded] = useState(false);
 
-    if (users.length === 0) return null;
+    let displayUsers = [...users];
+    if (displayUsers.length === 0) {
+        // Fallback: ALWAYS show at least the current user if server returns empty
+        displayUsers = [{ id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser];
+    }
 
-    const others = users.filter(u => u.id !== myId);
-    const me = users.find(u => u.id === myId);
-    const allUsers = me ? [me, ...others] : others;
+    const others = displayUsers.filter(u => u.id !== myId);
+    const me = displayUsers.find(u => u.id === myId) || { id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser;
+    const allUsers = [me, ...others];
 
     const showUsers = expanded ? allUsers : allUsers.slice(0, 5);
     const hasMore = !expanded && allUsers.length > 5;

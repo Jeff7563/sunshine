@@ -6,7 +6,9 @@ import { TbFileText, TbX, TbPlus } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 
-import { StepFormLayout, StickyFormHeader } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
 import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallmentContractForm';
@@ -98,43 +100,38 @@ const SalesInstallmentContractPage = () => {
     <div className="relative min-h-0">
       <StepFormLayout
         header={
-          <StickyFormHeader
+          <SalesStickyFormHeader
             title="ทำสัญญาเช่าซื้อ"
             icon={TbFileText}
             onBack={handleGoBack}
-            onSave={formMethods.handleSubmit}
+            onInquiry={() => navigate('/sales/installment/dashboard')}
+            onCancel={handleGoBack}
             onNew={() => {
-              if (formMethods.isTransactionActive || formMethods.editingId) {
-                Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่?', 'warning').then(r => {
-                  if (r.isConfirmed) {
-                    formMethods.resetForm();
-                    formMethods.setIsTransactionActive(false);
-                    setActiveTab('customer');
-                  }
-                });
-              } else {
-                formMethods.resetForm();
-                setActiveTab('customer');
-                formMethods.setIsTransactionActive(true);
-              }
+              formMethods.resetForm();
+              setActiveTab('customer');
             }}
+            newLabel="เพิ่มรายการใหม่"
+            onSave={formMethods.handleSubmit}
             isNew={!formMethods.editingId}
-            newLabel={(formMethods.isTransactionActive || formMethods.editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-            newIcon={(formMethods.isTransactionActive || formMethods.editingId) ? TbX : TbPlus}
             saveLabel="บันทึกสัญญา"
             docNo={formMethods.formData.contract_no || '--'}
           />
         }
-        steps={stepItems}
-        tools={null}
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          {(!formMethods.isTransactionActive && !formMethods.editingId) && (
-            <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-            />
-          )}
+          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <LineTabs
+                tabs={stepItems.map(s => ({
+                  id: s.id,
+                  label: s.title,
+                }))}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id as any)}
+                className="!z-10 !static !border-none !px-0 !pt-0"
+              />
+            </div>
+          </div>
           <div className="p-6">
             <InstallmentContractForm
               {...formMethods}

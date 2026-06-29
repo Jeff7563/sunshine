@@ -1,4 +1,5 @@
-import { PageTitle, StickyFormHeader, StepFormLayout, InquiryButton, LookupModal, ScrollToTop } from '@/components';
+import { StepFormLayout, LookupModal, ScrollToTop, InquiryButton } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect } from 'react';
 
@@ -6,11 +7,12 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
-import { TbArrowsTransferDown, TbBuildingWarehouse, TbFileText, TbTruck, TbArrowsLeftRight } from 'react-icons/tb';
+import { TbArrowsTransferDown, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
+
 
 
 import { VoidInformationBanner } from '@/features/stock/components';
@@ -53,7 +55,7 @@ const StockTransferPage = () => {
 
 
   const [viewMode, setViewMode] = useState<'form'>('form');
-  const { formData, setFormData, modals, setModal, handleInputChange, resetForm, editingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
+  const { formData, modals, setModal, handleInputChange, resetForm, editingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
     staff: false, receiver: false, approver: false, recall: false, carrier: false
   });
@@ -62,11 +64,10 @@ const StockTransferPage = () => {
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
   
-  // @ts-expect-error ignore for now
   const _fd = typeof formData !== 'undefined' ? formData : null;
-  const _presenceDocId = _fd ? (_fd.transfer_no || (_fd as any).id || 'new-document') : 'new-document';
+  const _presenceDocId = _fd ? ((_fd as any).transfer_no || (_fd as any).receive_id || (_fd as any).recall_no || (_fd as any).id || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
@@ -222,7 +223,7 @@ const StockTransferPage = () => {
     return (
       <StepFormLayout
         header={
-          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers}
+          <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId}
             title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'} 
             icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
             onBack={handleGoBack} 
@@ -231,60 +232,63 @@ const StockTransferPage = () => {
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="บันทึกใบโอนย้าย"
+            onNew={() => window.location.reload()}
+            newLabel="เพิ่มรายการใหม่"
             leftActions={
               formData.transfer_type === 'warehouse' ? undefined : (
                 <InquiryButton title="สอบถามใบเรียกเก็บ (Recall Inquiry)"
                   data={[{ id: 1, recall_no: 'RECALL-240401', recall_date: '2024-04-01', from_warehouse: 'คลังหน้าร้าน', status: 'Pending' }]}
                   columns={[{ key: 'recall_no', label: 'เลขที่ใบเรียกเก็บ' }, { key: 'recall_date', label: 'วันที่' }, { key: 'status', label: 'สถานะ' }]}
-                  onSelect={r => { setFormData(p => ({ ...p, recall_no: r.recall_no, from_warehouse_id: 1 })); setTargetVehicles([{ id: 901, from_warehouse_id: 1, brand: 'Honda', model_desc: 'Recall Car', color: 'White', type_code: 'Recall', engine_size: '156', chassis_no: 'RCL-001', condition: 'รถใหม่', transfer_status: 'N' } as any]); }} />
+                  onSelect={r => { 
+                    handleInputChange('recall_no', r.recall_no);
+                    handleInputChange('from_warehouse_id', 1);
+                  }} />
               )
             }
           />
         }
-        tools={
-          <button 
-            type="button"
-            onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-            className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
-          >
-            <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-            <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบโอนย้าย</BodyText>
-          </button>
-        }
       >
-        <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-          <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-800">
-              <TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลและรายการรถที่โอนย้าย</PageTitle>
-            </div>
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-end">
+          <div className="flex items-center gap-2">
             {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-medium border border-green-200">Completed</BodyText>}
+            <button 
+              type="button"
+              onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+              className="flex items-center gap-2 px-3 py-1.5 bg-white border border-zinc-200 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-lg shadow-sm transition-all text-sm font-medium shrink-0"
+            >
+              <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
+              พิมพ์ใบโอนย้าย
+            </button>
           </div>
+        </div>
 
-          <div className="p-6 space-y-8">
-            {isCancelled && (
-              <VoidInformationBanner 
-                reason={formData.remark} 
-                cancelledBy={formData.cancelled_by || 'System'} 
-                recordDate={formData.cancelled_date} 
-              />
-            )}
+        <div className="p-6 space-y-8">
+          {isCancelled && (
+            <VoidInformationBanner 
+              reason={formData.remark} 
+              cancelledBy={formData.cancelled_by || 'System'} 
+              recordDate={formData.cancelled_date} 
+            />
+          )}
 
-            {formData.transfer_type === 'warehouse' ? (
-              <WarehouseTransferHeaderForm 
-                formData={formData as any} 
-                handleInputChange={handleInputChange} 
-                setModal={(key: string, val: boolean) => {
-                  if (key === 'branch') setModal('fromBranch', val);
-                  else setModal(key, val);
-                }} 
-                activeBranches={activeBranches} 
-                branchWarehouses={warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id))}
-                isReadOnly={isCancelled || (formData as any).status === 'completed'}
-              />
-            ) : (
-              <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} isReadOnly={isCancelled || (formData as any).status === 'completed'} />
-            )}
-            
+          {formData.transfer_type === 'warehouse' ? (
+            <WarehouseTransferHeaderForm 
+              formData={formData as any} 
+              handleInputChange={handleInputChange} 
+              setModal={(key: string, val: boolean) => {
+                if (key === 'branch') setModal('fromBranch', val);
+                else setModal(key, val);
+              }} 
+              activeBranches={activeBranches} 
+              branchWarehouses={warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id))}
+              isReadOnly={isCancelled || (formData as any).status === 'completed'}
+            />
+          ) : (
+            <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} isReadOnly={isCancelled || (formData as any).status === 'completed'} />
+          )}
+          
+          <div className="pt-4 border-t border-gray-100">
             <TransferVehicleSelection 
               sourceVehicles={filteredSource} 
               targetVehicles={targetVehicles} 
@@ -301,7 +305,7 @@ const StockTransferPage = () => {
             />
           </div>
         </div>
-
+      </div>
         <LookupModal open={!!modals.recall} title="สอบถามใบเรียกเก็บ" data={[]} columns={[]} onSelect={() => {}} onClose={() => setModal('recall', false)} />
         <LookupModal open={!!modals.fromBranch} title="เลือกสาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); handleInputChange('from_warehouse_id', 0); setModal('fromBranch', false); }} onClose={() => setModal('fromBranch', false)} />
         <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={fromWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />

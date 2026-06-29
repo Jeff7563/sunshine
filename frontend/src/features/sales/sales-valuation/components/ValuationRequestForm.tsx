@@ -82,6 +82,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           value={formData.requestDate}
           onChange={(val) => setFormData(prev => ({ ...prev, requestDate: val }))}
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
         <LookupField
           label="สาขา"
@@ -89,6 +90,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onClick={() => openLookup('branch')}
           placeholder="เลือกสาขา"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
         <LookupField
           label="พนักงานผู้ขอ"
@@ -96,6 +98,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onClick={() => openLookup('requester')}
           placeholder="เลือกผู้ขอ"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
         <LookupField
           label="ชื่อลูกค้า"
@@ -103,6 +106,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onClick={() => openLookup('customer')}
           placeholder="เลือกลูกค้า"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
       </FormSection>
 
@@ -113,11 +117,12 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onChange={(e) => setFormData(prev => ({ ...prev, vehicleModel: e.target.value }))}
           placeholder="เช่น Honda Civic 2026"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
-        <label className="flex flex-col">
-          <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุเพิ่มเติม</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5">หมายเหตุเพิ่มเติม</span>
           <textarea 
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[100px]"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 outline-none transition-all text-sm bg-white resize-none min-h-[80px]"
             value={formData.remark}
             onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
             placeholder="รายละเอียดที่ต้องการเน้นเป็นพิเศษ..."

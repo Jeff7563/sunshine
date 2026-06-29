@@ -1,35 +1,75 @@
-import { SectionTitle } from '@/components';
-import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
+import DataGrid, { type DataGridColumn } from '@/components/data-display/DataGrid';
+import { fmtDate, fmtMoney } from './creditApprovalUtils';
 
-export const ApprovalHistoryTab = () => {
-  const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
+const thCls = 'bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-600 border-b border-slate-200 whitespace-nowrap';
 
-  const columns: DataGridColumn<any>[] = [
-    { key: 'branch', header: 'สาขา', headerClassName: thCls },
-    { key: 'contractType', header: 'ประเภทสัญญา', headerClassName: thCls },
-    { key: 'salesDate', header: 'วันที่ขาย', headerClassName: thCls },
-    { key: 'contractNo', header: 'เลขที่สัญญา', headerClassName: thCls },
-    { key: 'salesPrice', header: 'ราคาขาย', headerClassName: thCls, align: 'right' },
-    { key: 'paidAmount', header: 'ชำระแล้ว', headerClassName: thCls, align: 'right' },
-    { key: 'outstandingBalance', header: 'จำนวนเงินที่ค้าง', headerClassName: thCls, align: 'right' },
-    { key: 'remainingDebtor', header: 'ลูกหนี้คงเหลือ', headerClassName: thCls, align: 'right' },
-    { key: 'contractStatus', header: 'สถานะในสัญญา(ผู้ซื้อ+ผู้ค้ำ)', headerClassName: thCls },
-    { key: 'carCondition', header: 'สภาพรถ(ใหม่/มือสอง)', headerClassName: thCls },
-    { key: 'status', header: 'สถานะสัญญา(ปกติ/ยึด)', headerClassName: thCls },
+interface ContractHistoryRow {
+  id: number;
+  customerCode: string;
+  contractNo: string;
+  branch: string;
+  salesDate: string;
+  salesPrice: number;
+  paidAmount: number;
+  remainingDebtor: number;
+}
+
+interface ApprovalHistoryTabProps {
+  hasSelection?: boolean;
+}
+
+export const ApprovalHistoryTab = ({ hasSelection }: ApprovalHistoryTabProps) => {
+  if (!hasSelection) {
+    return (
+      <p className="text-sm text-slate-400 py-8 text-center">เลือกรายการใบคำขอสินเชื่อจากแท็บรายการก่อน</p>
+    );
+  }
+
+  const columns: DataGridColumn<ContractHistoryRow>[] = [
+    { key: 'customerCode', header: 'รหัสลูกค้า', headerClassName: thCls, className: 'px-2 py-1.5 text-xs' },
+    { key: 'contractNo', header: 'เลขที่สัญญา', headerClassName: thCls, className: 'px-2 py-1.5 text-xs font-medium' },
+    { key: 'branch', header: 'สาขา', headerClassName: thCls, className: 'px-2 py-1.5 text-xs' },
+    {
+      key: 'salesDate',
+      header: 'วันที่ขาย',
+      headerClassName: thCls,
+      className: 'px-2 py-1.5 text-xs',
+      render: (row) => fmtDate(row.salesDate),
+    },
+    {
+      key: 'salesPrice',
+      header: 'ราคาขาย',
+      headerClassName: thCls,
+      align: 'right',
+      className: 'px-2 py-1.5 text-xs tabular-nums',
+      render: (row) => fmtMoney(row.salesPrice),
+    },
+    {
+      key: 'paidAmount',
+      header: 'ชำระแล้ว',
+      headerClassName: thCls,
+      align: 'right',
+      className: 'px-2 py-1.5 text-xs tabular-nums',
+      render: (row) => fmtMoney(row.paidAmount),
+    },
+    {
+      key: 'remainingDebtor',
+      header: 'ลูกหนี้คงเหลือ',
+      headerClassName: thCls,
+      align: 'right',
+      className: 'px-2 py-1.5 text-xs tabular-nums',
+      render: (row) => fmtMoney(row.remainingDebtor),
+    },
   ];
 
-  const data: any[] = [];
-
   return (
-    <div className="space-y-5 animate-in slide-in-from-bottom-4 duration-500 hover:shadow-md transition-shadow">
-      <div className="flex items-center justify-between border-b border-slate-200/50 pb-3 mb-2">
-        <SectionTitle as="h3" className="text-lg font-bold text-slate-800">ประวัติการทำสัญญา</SectionTitle>
-      </div>
-      <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+    <div className="rounded-lg border border-slate-200 overflow-hidden">
+      <div className="overflow-x-auto">
         <DataGrid
           columns={columns}
-          data={data}
-          emptyMessage={<span className="italic text-gray-400">ไม่พบประวัติการทำสัญญา</span>}
+          data={[]}
+          emptyMessage="ไม่พบประวัติการทำสัญญา"
+          containerClassName="min-w-[700px]"
         />
       </div>
     </div>

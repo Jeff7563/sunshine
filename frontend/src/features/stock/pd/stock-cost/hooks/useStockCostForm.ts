@@ -52,7 +52,6 @@ export const useStockCostForm = () => {
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'cost' | 'vehicles'>('cost');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedCostId, setSelectedCostId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -81,7 +80,6 @@ export const useStockCostForm = () => {
     setFormData({ ...emptyCostForm, created_by: userName });
     setVehicleList([]);
     setEditingId(null);
-    setActiveTab('cost');
   };
 
   // Note: cost_code generation is handled in StockCostPage.tsx using useDocumentGenerator
@@ -133,8 +131,6 @@ export const useStockCostForm = () => {
         manufacture_year: v.manufacture_year,
       }))
     );
-    
-    setActiveTab('vehicles');
   };
 
   const handleEdit = (item: StockCostItem) => {
@@ -170,7 +166,6 @@ export const useStockCostForm = () => {
     });
     setVehicleList([...item.vehicles]);
     setIsFormOpen(true);
-    setActiveTab('cost');
   };
 
   const handleDelete = async (id: number) => {
@@ -187,7 +182,6 @@ export const useStockCostForm = () => {
     const activeVehicles = vehicleList.filter(v => (v as any)._isSelected !== false);
     if (activeVehicles.length === 0) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกอย่างน้อย 1 คันเพื่อบันทึกต้นทุน');
-      setActiveTab('vehicles');
       return;
     }
 
@@ -196,7 +190,7 @@ export const useStockCostForm = () => {
     const headerFields = [
       { label: 'เลขที่ต้นทุน (CST)', value: formData.cost_code || '-' },
       { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
-      { label: 'วันที่บันทึก', value: formData.record_date || '-' },
+      { label: 'วันที่บันทึกรับต้นทุน', value: formData.record_date || '-' },
       { label: 'สาขาที่บันทึก', value: branchName },
       { label: 'ผู้จำหน่าย/เจ้าหนี้', value: formData.creditor_name || '-' },
       { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },
@@ -311,7 +305,7 @@ export const useStockCostForm = () => {
   return {
     items, filteredItems, branches, receiveItems: availableReceiveItems, creditorOptions,
     uiEmployees,
-    searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
+    searchTerm, setSearchTerm, editingId,
     selectedCostId, setSelectedCostId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,
     modals, setModalOpen,

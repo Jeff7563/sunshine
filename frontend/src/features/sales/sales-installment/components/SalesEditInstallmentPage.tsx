@@ -7,7 +7,9 @@ import {
 import { LookupField, LookupModal } from '@/components/forms';
 
 import { SectionTitle } from '@/components/data-display/Typography';
-import { StepFormLayout, StickyFormHeader } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 
@@ -206,16 +208,16 @@ const SalesEditInstallmentPage: React.FC = () => {
   };
 
   const header = (
-    <StickyFormHeader 
+    <SalesStickyFormHeader 
       title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
       icon={TbEdit}
-      onNew={handleToggleNew}
       onInquiry={handleInquiry}
+      onCancel={handleGoBack}
+      onNew={handleToggleNew}
+      newLabel="เพิ่มรายการใหม่"
       onSave={handleSave}
       saveLabel="บันทึก"
       isNew={!formData.contract_no}
-      newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-      newIcon={isTransactionActive ? TbX : TbPlus}
       onBack={handleGoBack}
       docNo={formData.contract_no || '--'}
     />
@@ -225,16 +227,21 @@ const SalesEditInstallmentPage: React.FC = () => {
     <div className="relative min-h-0">
       <StepFormLayout
         header={header}
-        steps={tabs}
-        tools={null}
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          {!isTransactionActive && (
-            <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-            />
-          )}
+          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <LineTabs
+                tabs={tabs.map(s => ({
+                  id: s.id,
+                  label: s.title,
+                }))}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id as any)}
+                className="!z-10 !static !border-none !px-0 !pt-0"
+              />
+            </div>
+          </div>
           <div className="p-6">
           
           {activeTab === 'info' && (

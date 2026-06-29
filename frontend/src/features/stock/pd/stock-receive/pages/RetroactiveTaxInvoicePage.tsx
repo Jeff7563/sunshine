@@ -100,7 +100,7 @@ const RetroactiveTaxInvoicePage = () => {
       }
       processFoundItem(found, mode);
     } else {
-      const foundItem = displayItems.find(item => item.vehicles.some(v => v.chassis_no.toUpperCase().includes(searchStr)));
+      const foundItem = displayItems.find((item: any) => item.vehicles.some((v: any) => v.chassis_no.toUpperCase().includes(searchStr)));
       if (!foundItem) {
         Alert.error('ไม่พบข้อมูล', `ไม่พบเลขตัวถัง "${searchValue}"`);
         return;
@@ -137,7 +137,7 @@ const RetroactiveTaxInvoicePage = () => {
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === trimmedNo) || 
-        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)
+        item.vehicles.some((v: any) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)
       )
     );
     if (isDuplicateInDb) {
@@ -153,7 +153,7 @@ const RetroactiveTaxInvoicePage = () => {
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
-        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
+        item.vehicles.some((v: any) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
       )
     ) : false;
 
@@ -171,7 +171,7 @@ const RetroactiveTaxInvoicePage = () => {
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) || 
-        item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
+        item.vehicles.some((v: any) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase())
       )
     ) : false;
 
@@ -238,7 +238,30 @@ const RetroactiveTaxInvoicePage = () => {
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
   const someSelected = vehicles.some((v) => v.selected);
 
-  const displayItems = items;
+  const _mockItems = [
+    {
+      id: 9999,
+      receive_id: 'RCV-2606-0001',
+      receive_date: '2026-06-25',
+      creditor_name: 'บริษัท ฮอนด้า มอเตอร์ จำกัด',
+      invoice_no: '',
+      vehicles: [
+        { id: 10001, chassis_no: 'MLH-0001', model_desc: 'CBR150R', tax_invoice_no: '', contract_no: '' },
+        { id: 10002, chassis_no: 'MLH-0002', model_desc: 'CBR150R', tax_invoice_no: '', contract_no: '' },
+      ]
+    },
+    {
+      id: 9998,
+      receive_id: 'RCV-2606-0002',
+      receive_date: '2026-06-20',
+      creditor_name: 'บริษัท ฮอนด้า มอเตอร์ จำกัด',
+      invoice_no: 'INV-0099',
+      vehicles: [
+        { id: 10003, chassis_no: 'MLH-0003', model_desc: 'WAVE110I', tax_invoice_no: 'INV-0099', contract_no: '' },
+      ]
+    }
+  ] as any;
+  const displayItems = [..._mockItems, ...items];
 
   const stepItems = [
     {
@@ -331,7 +354,7 @@ const RetroactiveTaxInvoicePage = () => {
                       </div>
                       <div className="w-[1px] h-8 bg-gray-200 hidden md:block"></div>
                       <div className="flex flex-col gap-1 md:text-right">
-                        <BodyText as="label" className="text-xs font-medium text-gray-600 uppercase tracking-widest">ผู้ออกใบกำกับ (เจ้าหนี้)</BodyText>
+                        <BodyText as="label" className="text-xs font-medium text-gray-600 uppercase tracking-widest">ผู้ออกใบกำกับ</BodyText>
                         <div className="text-base font-bold text-gray-800 truncate max-w-[200px]" title={receiveDoc.invoice_issuer_name}>{receiveDoc.invoice_issuer_name || '-'}</div>
                       </div>
                     </div>
@@ -375,7 +398,7 @@ const RetroactiveTaxInvoicePage = () => {
                     <TbFileInvoice className="w-10 h-10 text-gray-300" />
                   </div>
                   <SectionTitle as="h4" className="text-xl font-bold text-gray-700">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</SectionTitle>
-                  <BodyText as="p" className="text-xs font-medium text-gray-400 mt-2">ใช้เลขที่ใบรับ หรือ เลขตัวถังรถ ในการค้นหา</BodyText>
+                  <BodyText as="p" className="text-xs font-medium text-gray-400 mt-2">ใช้เลขที่รับ หรือ เลขตัวถังรถ ในการค้นหา</BodyText>
                 </div>
               )}
             </div>
@@ -389,7 +412,7 @@ const RetroactiveTaxInvoicePage = () => {
             searchType === 'receive_id'
             ? displayItems
                 .filter(item => item.status !== 'cancelled')
-                .filter(item => mode === 'edit' || !item.invoice_no || item.vehicles.some(v => !v.tax_invoice_no)) 
+                .filter(item => mode === 'edit' || !item.invoice_no || item.vehicles.some((v: any) => !v.tax_invoice_no)) 
                 .map(item => ({
                   ...item,
                   receive_date: formatDate(item.receive_date),
@@ -399,8 +422,8 @@ const RetroactiveTaxInvoicePage = () => {
                 .filter(item => item.status !== 'cancelled')
                 .flatMap(item => 
                 item.vehicles
-                  .filter(v => mode === 'edit' || !item.invoice_no || !v.tax_invoice_no)
-                  .map(v => ({
+                  .filter((v: any) => mode === 'edit' || !item.invoice_no || !v.tax_invoice_no)
+                  .map((v: any) => ({
                     ...v,
                     receive_id: item.receive_id,
                     receive_date: formatDate(item.receive_date),
@@ -418,7 +441,7 @@ const RetroactiveTaxInvoicePage = () => {
               ]
             : [
                 { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
-                { key: 'model_desc', label: 'รุ่นรถ', width: '150px' },
+                { key: 'model_desc', label: 'รุ่น', width: '150px' },
                 { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
                 { key: 'receive_date', label: 'วันที่รับเข้า' }
               ]

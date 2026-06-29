@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { BodyText } from "../data-display/Typography";
-import { FaChevronDown, FaPlus, FaMagnifyingGlass } from "react-icons/fa6";
+import { FaChevronDown, FaPlus } from "react-icons/fa6";
 
 export interface SelectOption {
   value: string | number;
@@ -46,6 +46,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
   const [isCreating, setIsCreating] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
 
   const filteredOptions = useMemo(() => {
@@ -84,12 +85,37 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
     }
   };
 
+  const closeDropdown = () => {
+    setIsOpen(false);
+    setSearchTerm("");
+  };
+
+  const openDropdown = () => {
+    if (disabled) return;
+    updatePosition();
+    setIsOpen(true);
+  };
+
   const toggleDropdown = () => {
-    if (!disabled) {
-      updatePosition();
-      setIsOpen(!isOpen);
+    if (disabled) return;
+    if (isOpen) {
+      closeDropdown();
+      inputRef.current?.blur();
+    } else {
+      openDropdown();
+      inputRef.current?.focus();
     }
   };
+
+  const inputDisplayValue = useMemo(() => {
+    if (isOpen) return searchTerm;
+    if (isMulti) {
+      return selectedOptions.length > 0
+        ? selectedOptions.map((o) => o.label).join(", ")
+        : "";
+    }
+    return selectedOption ? selectedOption.label : "";
+  }, [isOpen, searchTerm, isMulti, selectedOptions, selectedOption]);
 
   useEffect(() => {
     if (isOpen) {
@@ -114,8 +140,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
       }
     } else {
       onChange(val);
-      setIsOpen(false);
-      setSearchTerm("");
+      closeDropdown();
     }
   };
 
@@ -131,8 +156,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
         setSearchTerm("");
       } else {
         onChange(newItem.id);
-        setIsOpen(false);
-        setSearchTerm("");
+        closeDropdown();
       }
     } catch (error) {
       console.error("Failed to create item:", error);
@@ -151,7 +175,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
           "inline-select-portal-container",
         );
         if (portal && portal.contains(event.target as Node)) return;
-        setIsOpen(false);
+        closeDropdown();
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -169,33 +193,8 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
         zIndex: 9999,
       }}
       className="mt-2 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
+      onMouseDown={(e) => e.preventDefault()}
     >
-      <div className="p-2 border-b border-gray-50 bg-gray-50/50">
-        <div className="relative">
-          <FaMagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3 h-3" />
-          <input
-            autoFocus
-            type="text"
-            className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-gray-200 rounded-lg outline-none focus:border-primary-500 transition-all"
-            placeholder="ค้นหา..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && searchTerm && !exactMatch && !noCreate) {
-                e.preventDefault();
-                if (onTriggerCreate) {
-                  onTriggerCreate(searchTerm);
-                  setIsOpen(false);
-                  setSearchTerm("");
-                } else {
-                  handleCreate();
-                }
-              }
-            }}
-          />
-        </div>
-      </div>
-
       <div className="max-h-[240px] overflow-y-auto">
         {filteredOptions.length > 0 ? (
           filteredOptions.map((opt) => (
@@ -229,8 +228,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
               onClick={() => {
                 if (onTriggerCreate) {
                   onTriggerCreate(searchTerm || "");
-                  setIsOpen(false);
-                  setSearchTerm("");
+                  closeDropdown();
                 } else {
                   handleCreate();
                 }
@@ -280,29 +278,71 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
 
       <div className="relative" ref={triggerRef}>
         <div
-          onClick={toggleDropdown}
           className={`
-            w-full h-[42px] px-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all
+            w-full h-[42px] px-4 rounded-xl border flex items-center gap-2 transition-all
             ${isOpen ? "border-primary-500 ring-2 ring-primary-500/10" : "border-gray-200 hover:border-gray-300"}
             ${disabled ? "bg-gray-50 cursor-not-allowed text-gray-400 border-gray-100" : "bg-white"}
             ${error ? "border-red-300 ring-2 ring-red-500/10" : ""}
             ${triggerClassName}
           `}
         >
-          <span
-            className={`text-sm truncate ${(!isMulti && !selectedOption) || (isMulti && selectedOptions.length === 0) ? "text-gray-400" : "text-gray-800"}`}
-          >
-            {isMulti
-              ? selectedOptions.length > 0
-                ? selectedOptions.map((o) => o.label).join(", ")
-                : placeholder
-              : selectedOption
-                ? selectedOption.label
-                : placeholder}
-          </span>
-          <FaChevronDown
-            className={`w-3 h-3 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          <input
+            ref={inputRef}
+            type="text"
+            disabled={disabled}
+            placeholder={placeholder}
+            value={inputDisplayValue}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              if (!isOpen) openDropdown();
+            }}
+            onFocus={() => {
+              if (disabled) return;
+              if (!isOpen) {
+                setSearchTerm(
+                  isMulti
+                    ? ""
+                    : selectedOption
+                      ? selectedOption.label
+                      : "",
+                );
+              }
+              openDropdown();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                closeDropdown();
+                inputRef.current?.blur();
+              } else if (
+                e.key === "Enter" &&
+                searchTerm &&
+                !exactMatch &&
+                !noCreate
+              ) {
+                e.preventDefault();
+                if (onTriggerCreate) {
+                  onTriggerCreate(searchTerm);
+                  closeDropdown();
+                } else {
+                  handleCreate();
+                }
+              }
+            }}
+            className={`flex-1 min-w-0 bg-transparent outline-none text-sm truncate ${
+              inputDisplayValue ? "text-gray-800" : "text-gray-400"
+            } ${disabled ? "cursor-not-allowed" : ""}`}
           />
+          <button
+            type="button"
+            tabIndex={-1}
+            disabled={disabled}
+            onClick={toggleDropdown}
+            className={`shrink-0 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
+          >
+            <FaChevronDown
+              className={`w-3 h-3 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+            />
+          </button>
         </div>
 
         {isOpen && createPortal(dropdownMenu, document.body)}

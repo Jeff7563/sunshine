@@ -6,7 +6,8 @@ import {
   TbTimeline,
   TbArrowsTransferDown,
 } from 'react-icons/tb';
-import { LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
+import { LookupModal, StepFormLayout } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
@@ -56,7 +57,20 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const { items: savedTransfers } = useStockTransfer();
 
   const combinedVehiclesForLookup = useMemo(() => {
-    return vehicles.filter(v => {
+    const _mockVehicles = [{
+      id: 9999,
+      chassis_no: 'MOCK-CHASSIS-001',
+      engine_no: 'MOCK-ENGINE-001',
+      contract_no: 'MOCK-CONT-001',
+      brand_name: 'HONDA',
+      model_name: 'PCX160',
+      sub_model: 'ABS',
+      color: 'RED',
+      branch_id: 1,
+      warehouse_id: 1,
+    }];
+    const allVehicles = [..._mockVehicles, ...vehicles];
+    return allVehicles.filter(v => {
       if (searchType === 'model') {
         const matchBranch = searchBranchId === '' || v.branch_id === searchBranchId;
         const matchWarehouse = searchWarehouseId === '' || v.warehouse_id === searchWarehouseId;
@@ -97,26 +111,66 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     setTimeout(() => {
       setIsSearching(false);
       
-      const foundMaster = vehicles.find(v => 
-        v.chassis_no.includes(q) || v.contract_no?.includes(q)
+      const _mockVehicles = [{
+        id: 9999,
+        chassis_no: 'MOCK-CHASSIS-001',
+        engine_no: 'MOCK-ENGINE-001',
+        contract_no: 'MOCK-CONT-001',
+        brand_name: 'HONDA',
+        model_name: 'PCX160',
+        sub_model: 'ABS',
+        color: 'RED',
+        branch_id: 1,
+        warehouse_id: 1,
+      }];
+      const allVehicles = [..._mockVehicles, ...vehicles];
+
+      const foundMaster = allVehicles.find(v => 
+        v.chassis_no.toUpperCase().includes(q) || v.contract_no?.toUpperCase().includes(q)
       );
 
       if (foundMaster) {
+        const isMock = (foundMaster as any).id === 9999;
+        const history = savedTransfers
+          .filter(t => t.vehicles.some(v => v.chassis_no === foundMaster.chassis_no))
+          .map(t => ({
+            id: t.id,
+            transfer_no: t.transfer_no,
+            transfer_date: t.transfer_date,
+            type: t.transfer_type,
+            from: t.from_branch_name || t.from_warehouse_name,
+            to: t.to_branch_name || t.to_warehouse_name,
+            status: t.status,
+            user: t.transfer_staff_id
+          }));
+
+        const mockHistory = isMock ? [
+          {
+            id: 1001,
+            transfer_no: 'TR-2606-0001',
+            transfer_date: '2026-06-01',
+            type: 'branch',
+            from: 'สาขาสำนักงานใหญ่',
+            to: 'สาขาบางเขน',
+            status: 'approved',
+            user: 'admin'
+          },
+          {
+            id: 1002,
+            transfer_no: 'TR-2606-0005',
+            transfer_date: '2026-06-15',
+            type: 'warehouse',
+            from: 'คลังสินค้า A',
+            to: 'คลังสินค้า B',
+            status: 'pending',
+            user: 'user1'
+          }
+        ] : [];
+
         const enriched = {
           ...foundMaster,
           sub_model: foundMaster.sub_model || 'Standard',
-          transfer_history: savedTransfers
-            .filter(t => t.vehicles.some(v => v.chassis_no === foundMaster.chassis_no))
-            .map(t => ({
-              id: t.id,
-              transfer_no: t.transfer_no,
-              transfer_date: t.transfer_date,
-              type: t.transfer_type,
-              from: t.from_branch_name || t.from_warehouse_name,
-              to: t.to_branch_name || t.to_warehouse_name,
-              status: t.status,
-              user: t.transfer_staff_id
-            })),
+          transfer_history: history.length > 0 ? history : mockHistory,
           audit_logs: []
         };
 
@@ -193,7 +247,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     <>
       <StepFormLayout
         header={
-          <StickyFormHeader 
+          <StockStickyFormHeader 
             topOffset="top-0" 
             activeUsers={activeUsers}
             title="สอบถามประวัติการโอนย้ายรายคัน"

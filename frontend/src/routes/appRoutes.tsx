@@ -181,6 +181,8 @@ import GiftSpareStockPage from '@/features/premiums/gift-spare/stock/GiftSpareSt
 import PremiumsLayout from '@/features/premiums/layout/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
+import BranchTransferPage from '@/features/premiums/transfer/branch/BranchTransferPage';
+import BranchReceivePage from '@/features/premiums/transfer/branch-receive/BranchReceivePage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import ReturnExchangePage from '@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage';import PremiumsReturnPage from '@/features/premiums/product/return/pages/PremiumsReturnPage';import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
 import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
@@ -208,9 +210,14 @@ import {
   AdjustmentReportPage,
   NonMovingReportPage,
   GiveawayTradeReportPage,
-  PromotionPerformanceReportPage
+  PromotionPerformanceReportPage,
+  MovementSummaryReportPage,
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
+import ProductMovementInquiryPage from '@/features/premiums/inquiry/product-movement/ProductMovementInquiryPage';
+import StockInTransitInquiryPage from '@/features/premiums/inquiry/stock-in-transit/StockInTransitInquiryPage';
+import StockBalanceInquiryPage from '@/features/premiums/inquiry/stock-balance/StockBalanceInquiryPage';
+import WithdrawalNoInvoiceInquiryPage from '@/features/premiums/inquiry/withdrawal-no-invoice/WithdrawalNoInvoiceInquiryPage';
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
@@ -532,11 +539,11 @@ const AppRoutes = () => {
             <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
             <Route path="tools/efrate" element={<EfratePage />} />
 
-            {/* Checker Site Visit – Supervisor */}
+            {/* Checker Site Visit ? Supervisor */}
             <Route path="checker-site-visit/pending-review" element={<PendingReviewPage />} />
             <Route path="checker-site-visit/risk-assessment" element={<RiskAssignmentPage />} />
 
-            {/* Checker Site Visit – Field Staff */}
+            {/* Checker Site Visit ? Field Staff */}
             <Route path="checker-site-visit/my-tasks" element={<MySiteVisitTasksPage />} />
             <Route path="checker-site-visit/submit" element={<SiteVisitSubmitPage />} />
           </Route>
@@ -594,6 +601,8 @@ const AppRoutes = () => {
           <Route path="sales" element={<ProductSalesPage />} />
           <Route path="warehouse-status" element={<WarehouseStatusPage />} />
           <Route path="transfer" element={<WarehouseTransferPage />} />
+          <Route path="transfer-branch" element={<BranchTransferPage />} />
+          <Route path="transfer-receive" element={<BranchReceivePage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return" element={<PremiumsReturnPage />} />
           <Route path="return-exchange" element={<ReturnExchangePage />} />
@@ -621,6 +630,7 @@ const AppRoutes = () => {
             <Route path="receive" element={<ReceiveReportPage />} />
             <Route path="stock-balance" element={<StockBalanceReportPage />} />
             <Route path="movement" element={<MovementReportPage />} />
+            <Route path="movement-summary" element={<MovementSummaryReportPage />} />
             <Route path="transfer" element={<TransferReportPage />} />
             <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
             <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
@@ -628,6 +638,12 @@ const AppRoutes = () => {
             <Route path="adjustment" element={<AdjustmentReportPage />} />
             <Route path="non-moving" element={<NonMovingReportPage />} />
             <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
+          </Route>
+          <Route path="inquiry">
+            <Route path="product-movement" element={<ProductMovementInquiryPage />} />
+            <Route path="stock-in-transit" element={<StockInTransitInquiryPage />} />
+            <Route path="stock-balance" element={<StockBalanceInquiryPage />} />
+            <Route path="withdrawal-no-invoice" element={<WithdrawalNoInvoiceInquiryPage />} />
           </Route>
         </Route>
 

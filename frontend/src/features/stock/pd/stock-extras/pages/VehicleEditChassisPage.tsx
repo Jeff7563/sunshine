@@ -4,7 +4,6 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbCar, TbArrowDown, TbInfoCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
-  StickyFormHeader, 
   LookupModal, 
   InputField, 
   LookupField, 
@@ -15,6 +14,7 @@ import {
   DashboardGridColumn,
   FormField
 } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
 import { createAuditEntry } from '../../../utils/auditLogger';
@@ -186,7 +186,6 @@ const VehicleEditChassisPage = () => {
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
   
-  // @ts-expect-error ignore for now
   const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
@@ -198,12 +197,11 @@ const VehicleEditChassisPage = () => {
   );
 
   return (
-
-      <>
+      <div className="relative min-h-0 bg-slate-50/50">
       <StepFormLayout
          header={
-            <StickyFormHeader topOffset="top-0" activeUsers={activeUsers}
-               title="แก้ไขหมายเลขตัวถัง"
+            <StockStickyFormHeader topOffset="top-0" activeUsers={activeUsers}
+               title="เปลี่ยนเชขตัวถัง"
                icon={TbReplace}
                onBack={handleGoBack}
                onSave={handleSubmit}
@@ -213,90 +211,6 @@ const VehicleEditChassisPage = () => {
                docLabel="Document ID"
                saveLabel="บันทึกข้อมูล"
             />
-         }
-         steps={[
-            {
-               id: 'chassis',
-               title: 'ข้อมูลการแก้ไข',
-               subtitle: 'ระบุเลขตัวถังใหม่',
-               isActive: true,
-               onClick: () => {}
-            }
-         ]}
-         tools={
-            <div className="space-y-6">
-               {/* Vehicle Detail Summary */}
-               <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4 shadow-sm relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary-50/50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-                  <div className="flex items-center gap-2 border-b border-gray-50 pb-3 relative z-10">
-                     <SectionTitle as="h4" className="text-sm font-bold text-gray-900 m-0 tracking-tight">ข้อมูลรถปัจจุบัน</SectionTitle>
-                  </div>
-
-                  {selectedVehicle ? (
-                     <div className="relative z-10 space-y-6 pt-2">
-                        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-                           <TbCar size={20} className="text-blue-500" />
-                           <span className="text-[13px] font-bold text-gray-800">รายละเอียดรถ</span>
-                        </div>
-
-                        <div className="space-y-4">
-                           <div>
-                              <p className="text-[13px] font-medium text-gray-500 mb-1">ยี่ห้อ / รุ่นรถ</p>
-                              <p className="font-bold text-sm leading-tight text-gray-900">{selectedVehicle.brand_name} {selectedVehicle.model_name}</p>
-                           </div>
-                           <div>
-                              <p className="text-[13px] font-medium text-gray-500 mb-1">สีรถ</p>
-                              <p className="font-bold text-sm text-gray-900">{selectedVehicle.color_name}</p>
-                           </div>
-                        </div>
-
-                        <div className="pt-2 flex flex-wrap gap-2">
-                           <p className="text-[13px] font-medium text-gray-500 w-full mb-1">โหมดการแก้ไข</p>
-                           {formData.contract_no ? (
-                              <span className="inline-flex px-3 py-1.5 rounded-md text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100 shadow-sm">
-                                 อ้างอิงสัญญา
-                              </span>
-                           ) : (
-                              <span className="inline-flex px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-sm">
-                                 รถในสต็อก
-                              </span>
-                           )}
-                        </div>
-
-                        {/* Integrated Chassis Change Preview */}
-                        <div className="pt-4 border-t border-gray-100 space-y-4">
-                           <div className="space-y-1">
-                              <p className="text-[13px] font-medium text-gray-500">เลขตัวถังปัจจุบัน</p>
-                              <p className="text-sm font-semibold text-gray-600 break-all leading-relaxed font-mono">{formData.chassis_no_old || '-'}</p>
-                           </div>
-
-                           <div className="flex items-center gap-3 py-1">
-                              <div className="h-[1px] flex-1 bg-gray-100" />
-                              <div className="w-8 h-8 bg-slate-50 rounded-md border border-gray-200 flex items-center justify-center text-gray-500">
-                                 <TbArrowDown size={18} strokeWidth={2.5} />
-                              </div>
-                              <div className="h-[1px] flex-1 bg-gray-100" />
-                           </div>
-
-                           <div className="space-y-1">
-                              <p className="text-[13px] font-medium text-primary-600">เลขตัวถังใหม่</p>
-                              <p className="text-sm font-bold text-gray-900 break-all leading-tight font-mono">
-                                 {formData.chassis_no_new || <span className="text-gray-400">...</span>}
-                              </p>
-                           </div>
-                        </div>
-                     </div>
-                  ) : (
-                     <div className="bg-white rounded-xl p-6 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center space-y-2">
-                        <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-300">
-                           <TbCar size={20} />
-                        </div>
-                        <BodyText as="p" className="text-[10px] font-medium text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</BodyText>
-                     </div>
-                  )}
-               </div>
-
-            </div>
          }
       >
          <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
@@ -314,7 +228,7 @@ const VehicleEditChassisPage = () => {
                      
                      <div className="flex-1 w-full flex flex-row items-start gap-3 relative z-10">
                         <span className="px-4 py-2.5 rounded-xl text-[13px] font-bold text-blue-600 bg-white border border-blue-200 shadow-sm whitespace-nowrap mt-0.5">
-                           ตัวถังปัจจุบัน
+                           เลขตัวถังเดิม
                         </span>
                         <div className="flex-1 min-w-0">
                            <LookupField
@@ -343,7 +257,7 @@ const VehicleEditChassisPage = () => {
                            />
                         </div>
                         <span className="px-4 py-2.5 rounded-xl text-[13px] font-bold text-blue-600 bg-white border border-blue-200 shadow-sm whitespace-nowrap mt-0.5">
-                           ตัวถังใหม่
+                           เลขตัวถังใหม่
                         </span>
                      </div>
                   </div>
@@ -356,6 +270,27 @@ const VehicleEditChassisPage = () => {
                      </p>
                   </div>
                </div>
+
+               {selectedVehicle && (
+                 <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col md:flex-row gap-6">
+                    <div className="flex-1 space-y-2">
+                       <p className="text-xs font-medium text-gray-500">ยี่ห้อ / รุ่นรถ</p>
+                       <p className="font-bold text-sm text-gray-900">{selectedVehicle.brand_name} {selectedVehicle.model_name}</p>
+                    </div>
+                    <div className="flex-1 space-y-2">
+                       <p className="text-xs font-medium text-gray-500">สีรถ</p>
+                       <p className="font-bold text-sm text-gray-900">{selectedVehicle.color_name}</p>
+                    </div>
+                    <div className="flex-1 space-y-2">
+                       <p className="text-xs font-medium text-gray-500">โหมดการแก้ไข</p>
+                       {formData.contract_no ? (
+                          <span className="inline-flex px-3 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-600 border border-blue-100">อ้างอิงสัญญา</span>
+                       ) : (
+                          <span className="inline-flex px-3 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">รถในสต็อก</span>
+                       )}
+                    </div>
+                 </div>
+               )}
 
                <div className="space-y-6 lg:space-y-8">
                   
@@ -443,7 +378,7 @@ const VehicleEditChassisPage = () => {
                onClose={() => setModal('contract', false)}
                contractNo={formData.contract_no}
             />
-      </>
+      </div>
    );
 };
 

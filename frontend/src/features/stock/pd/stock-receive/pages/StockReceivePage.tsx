@@ -553,7 +553,7 @@ const StockReceivePage = () => {
                 <thead className="bg-[#f3f4f6] text-zinc-700 font-semibold sticky top-0 z-10 shadow-sm outline outline-1 outline-zinc-300">
                   <tr>
                     <th className="px-3 py-2 border border-zinc-300 text-center bg-[#e5e7eb]">#</th>
-                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่ใบรับ</th>
+                    <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่รับ</th>
                     <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขที่ Invoice</th>
                     <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขใบกำกับ</th>
                     <th className="px-3 py-2 border border-zinc-300 bg-[#e5e7eb]">เลขตัวถัง</th>

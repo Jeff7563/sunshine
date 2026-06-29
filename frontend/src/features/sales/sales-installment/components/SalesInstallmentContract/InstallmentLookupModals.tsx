@@ -98,6 +98,72 @@ export const InstallmentLookupModals = ({
         onClose={() => setModal('vehicleStatus', false)}
         onSelect={(row) => { set({ vehicle_status: String(row.code) }); setModal('vehicleStatus', false); }}
       />
+      <LookupModal
+        open={modals.collectionZone} title="เลือกโซนเก็บเงิน"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อโซน' }]}
+        data={[]}
+        onClose={() => setModal('collectionZone', false)}
+        onSelect={(row) => {
+          set({ collection_zone_code: String(row.code ?? ''), collection_zone_name: String(row.name ?? '') });
+          setModal('collectionZone', false);
+        }}
+      />
+      <LookupModal
+        open={modals.collector} title="เลือกพนักงานเก็บเงิน"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ-สกุล' }]}
+        data={[]}
+        onClose={() => setModal('collector', false)}
+        onSelect={(row) => {
+          set({ collector_code: String(row.code ?? ''), collector_name: String(row.name ?? '') });
+          setModal('collector', false);
+        }}
+      />
+      <LookupModal
+        open={modals.inspector} title="เลือกผู้ตรวจสอบ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ-สกุล' }]}
+        data={[]}
+        onClose={() => setModal('inspector', false)}
+        onSelect={(row) => {
+          set({ inspector_code: String(row.code ?? ''), inspector_name: String(row.name ?? '') });
+          setModal('inspector', false);
+        }}
+      />
+      <LookupModal
+        open={modals.salesActivity} title="เลือกกิจกรรมการขาย"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อกิจกรรม' }]}
+        data={[]}
+        onClose={() => setModal('salesActivity', false)}
+        onSelect={(row) => {
+          set({ sales_activity_code: String(row.code ?? ''), sales_activity_name: String(row.name ?? '') });
+          setModal('salesActivity', false);
+        }}
+      />
+      <LookupModal
+        open={modals.paymentMethod}
+        title="เลือกวิธีชำระเงิน"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'วิธีชำระ' }]}
+        data={[
+          { code: 'CASH', name: 'เงินสด' },
+          { code: 'TRANSFER', name: 'โอนเงิน' },
+          { code: 'CHEQUE', name: 'เช็ค' },
+        ]}
+        onClose={() => setModal('paymentMethod', false)}
+        onSelect={(row) => {
+          set({ payment_method: String(row.name ?? row.code ?? '') });
+          setModal('paymentMethod', false);
+        }}
+      />
+      <LookupModal
+        open={modals.referrer}
+        title="เลือกผู้แนะนำการซื้อ"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อผู้แนะนำ' }]}
+        data={[]}
+        onClose={() => setModal('referrer', false)}
+        onSelect={(row) => {
+          set({ referrer_name: String(row.name ?? row.code ?? '') });
+          setModal('referrer', false);
+        }}
+      />
     </>
   );
 };

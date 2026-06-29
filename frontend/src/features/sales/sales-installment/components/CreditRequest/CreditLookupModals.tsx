@@ -46,7 +46,7 @@ export const CreditLookupModals = ({
         title="ค้นหาสาขา"
         columns={[{ key: 'code', label: 'รหัสสาขา', width: '120px' }, { key: 'name', label: 'ชื่อสาขา' }]}
         data={[{ code: '01', name: 'สำนักงานใหญ่' }, { code: '02', name: 'สาขาเชียงใหม่' }]}
-        onSelect={(row) => { setField('branchCode', row.code); setField('branch', row.name); setModalOpen('branch', false); }}
+        onSelect={(row) => { setField('branchCode', row.code); setField('branchName', row.name); setField('branch', row.name); setModalOpen('branch', false); }}
         onClose={() => setModalOpen('branch', false)}
       />
       
@@ -64,8 +64,24 @@ export const CreditLookupModals = ({
         title="ค้นหาพนักงานขาย"
         columns={[{ key: 'code', label: 'รหัสพนักงาน', width: '120px' }, { key: 'name', label: 'ชื่อพนักงาน' }]}
         data={[{ code: 'EMP01', name: 'พนักงานขาย 1' }, { code: 'EMP02', name: 'พนักงานขาย 2' }]}
-        onSelect={(row) => { setField('salespersonId', row.code); setField('salesperson', row.name); setModalOpen('salesperson', false); }}
+        onSelect={(row) => { setField('salespersonId', row.code); setField('salespersonName', row.name); setField('salesperson', row.name); setModalOpen('salesperson', false); }}
         onClose={() => setModalOpen('salesperson', false)}
+      />
+
+      <LookupModal
+        open={modals.previousCreditRequest}
+        title="ค้นหาใบคำขอสินเชื่อเดิม"
+        columns={[{ key: 'code', label: 'เลขที่ใบคำขอ', width: '140px' }, { key: 'name', label: 'ลูกค้า' }, { key: 'status', label: 'สถานะ', width: '80px' }]}
+        data={[
+          { code: 'CR-001234', name: 'นาย สมชาย ใจดี', status: 'R' },
+          { code: 'CR-001235', name: 'นาง สมหญิง รักดี', status: 'W' },
+        ]}
+        onSelect={(row) => {
+          setField('previousCreditRequestNo', row.code);
+          if (row.status === 'R') setField('approvalStatus', 'R');
+          setModalOpen('previousCreditRequest', false);
+        }}
+        onClose={() => setModalOpen('previousCreditRequest', false)}
       />
     </>
   );
