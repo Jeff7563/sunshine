@@ -13,12 +13,6 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import type {
-  ProductFormData,
-  ProductSetupItem,
-  ProductType,
-} from "./productSetupWizard.types";
-import { PRODUCT_TYPE_LABELS } from "./productSetupWizard.types";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
 import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel/hook";
@@ -27,6 +21,48 @@ import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
+
+interface ProductFormData {
+  type_id: number;
+  type_name: string;
+  brand_id: number;
+  brand_name: string;
+  model_id: number;
+  model_name: string;
+  submodel_id: number;
+  submodel_name: string;
+  style_id: number;
+  style_name: string;
+  segment_id: number;
+  segment_name: string;
+  color_ids: number[];
+  size_id: number;
+  size_name: string;
+  cost_price: string;
+  selling_price: string;
+  selling_price_vat: string;
+}
+
+interface ProductSetupItem extends ProductFormData {
+  id: number;
+  color_names: string;
+}
+
+const isMotorcycleTypeName = (typeName: string) => {
+  const normalized = typeName.toLowerCase();
+  return (
+    normalized.includes("จักรยานยนต์") || normalized.includes("motorcycle")
+  );
+};
+
+const isVehicleModelTypeName = (typeName: string) => {
+  const normalized = typeName.toLowerCase();
+  return (
+    isMotorcycleTypeName(typeName) ||
+    normalized.includes("ไฟฟ้า") ||
+    normalized.includes("electric")
+  );
+};
 
 type ModalType =
   | "brand"
@@ -39,7 +75,6 @@ type ModalType =
   | null;
 
 const INITIAL_FORM: ProductFormData = {
-  product_type: "motorcycle",
   type_id: 0,
   type_name: "",
   brand_id: 0,
@@ -76,11 +111,6 @@ const INITIAL_QUICK_ADD: QuickAddForm = {
   product_type_id: "",
 };
 
-const PRODUCT_TYPE_OPTIONS = [
-  { label: "รถจักรยานยนต์", value: "motorcycle" as const },
-  { label: "รถไฟฟ้า", value: "electric_vehicle" as const },
-];
-
 const ProductSetupWizard: React.FC = () => {
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [quickAddForm, setQuickAddForm] =
@@ -88,8 +118,7 @@ const ProductSetupWizard: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpenColorDropdown, setIsOpenColorDropdown] = useState(false);
   const [colorSearchTerm, setColorSearchTerm] = useState("");
-  const [listFilterType, setListFilterType] =
-    useState<ProductType>("motorcycle");
+  const [listFilterType, setListFilterType] = useState<number>(0);
 
   const colorDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -113,6 +142,23 @@ const ProductSetupWizard: React.FC = () => {
   const { data: productTypes } = usePdProductType();
   const { data: segments, createSegment } = usePdProductSegment();
 
+  const activeProductTypes = useMemo(
+    () => productTypes.filter((t) => t.is_active !== false),
+    [productTypes],
+  );
+
+  const productTypeOptions = useMemo(
+    () =>
+      activeProductTypes.map((t) => ({
+        label: t.category_name,
+        value: t.category_id,
+      })),
+    [activeProductTypes],
+  );
+
+  const getTypeNameById = (typeId: number) =>
+    productTypes.find((t) => t.category_id === typeId)?.category_name ?? "";
+
   const {
     editingId,
     searchTerm,
@@ -129,6 +175,7 @@ const ProductSetupWizard: React.FC = () => {
     initialData: [],
     initialForm: INITIAL_FORM,
     searchFields: [
+      "type_name",
       "brand_name",
       "model_name",
       "submodel_name",
@@ -157,7 +204,7 @@ const ProductSetupWizard: React.FC = () => {
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบรายการสินค้านี้?",
     entityLabel: "สินค้า",
     extraFilter: (items) =>
-      items.filter((item) => item.product_type === listFilterType),
+      items.filter((item) => item.type_id === listFilterType),
   });
 
   const { data: models, createModel } = usePdProductModel(
@@ -166,6 +213,25 @@ const ProductSetupWizard: React.FC = () => {
   const { data: submodels, createSubmodel } = usePdProductSubmodel(
     formData.model_id || undefined,
   );
+
+  useEffect(() => {
+    const firstType = activeProductTypes[0];
+    if (!firstType) return;
+    setListFilterType((prev) =>
+      prev !== 0 ? prev : firstType.category_id,
+    );
+    if (editingId === null) {
+      setFormData((prev) =>
+        prev.type_id !== 0
+          ? prev
+          : {
+              ...prev,
+              type_id: firstType.category_id,
+              type_name: firstType.category_name,
+            },
+      );
+    }
+  }, [activeProductTypes, editingId, setFormData]);
 
   // ปิด Dropdown สีเมื่อคลิกด้านนอกคอมโพเนนต์
   useEffect(() => {
@@ -189,13 +255,15 @@ const ProductSetupWizard: React.FC = () => {
     setQuickAddForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleTypeSelect = (type: ProductType) => {
-    setListFilterType(type);
+  const handleTypeSelect = (typeId: number) => {
+    const typeName = getTypeNameById(typeId);
+    setListFilterType(typeId);
     if (editingId !== null) {
-      updateField("product_type", type);
+      updateField("type_id", typeId);
+      updateField("type_name", typeName);
       return;
     }
-    setFormData({ ...INITIAL_FORM, product_type: type });
+    setFormData({ ...INITIAL_FORM, type_id: typeId, type_name: typeName });
   };
 
   const openQuickAdd = (type: ModalType) => {
@@ -342,19 +410,26 @@ const ProductSetupWizard: React.FC = () => {
 
   const handleClearForm = () => {
     resetForm();
-    setFormData({ ...INITIAL_FORM, product_type: listFilterType });
+    setFormData({
+      ...INITIAL_FORM,
+      type_id: listFilterType,
+      type_name: getTypeNameById(listFilterType),
+    });
   };
 
   const handleEditItem = (item: ProductSetupItem) => {
-    setListFilterType(item.product_type);
+    setListFilterType(item.type_id);
     handleEdit(item);
   };
+
+  const selectedTypeName =
+    formData.type_name || getTypeNameById(formData.type_id || listFilterType);
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {
       header: "ประเภท",
-      key: "product_type",
-      render: (item) => PRODUCT_TYPE_LABELS[item.product_type],
+      key: "type_name",
+      render: (item) => item.type_name || "-",
     },
     { header: "แบรนด์", key: "brand_name" },
     { header: "รุ่นหลัก", key: "model_name" },
@@ -408,8 +483,8 @@ const ProductSetupWizard: React.FC = () => {
         <div className="mb-6">
           <SegmentedControl
             label="ประเภทสินค้า"
-            options={PRODUCT_TYPE_OPTIONS}
-            value={formData.product_type}
+            options={productTypeOptions}
+            value={formData.type_id || listFilterType}
             onChange={handleTypeSelect}
           />
         </div>
@@ -457,8 +532,7 @@ const ProductSetupWizard: React.FC = () => {
             ]}
           />
 
-          {(formData.product_type === "motorcycle" ||
-            formData.product_type === "electric_vehicle") && (
+          {isVehicleModelTypeName(selectedTypeName) && (
             <FormInput
               type="select"
               label="รุ่นหลัก (Model)"
@@ -488,7 +562,7 @@ const ProductSetupWizard: React.FC = () => {
             />
           )}
 
-          {formData.product_type === "motorcycle" && (
+          {isMotorcycleTypeName(selectedTypeName) && (
             <>
               <FormInput
                 type="select"
