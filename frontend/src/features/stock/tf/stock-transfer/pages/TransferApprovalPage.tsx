@@ -16,7 +16,7 @@ import type { ColumnDefinition  } from '@/components';
 import { VoidModal } from '@/features/stock/components';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { TransferApprovalItem, TransferVehicle } from '../types';
 
 import ApprovalReviewHeader from '../components/ApprovalReviewHeader';

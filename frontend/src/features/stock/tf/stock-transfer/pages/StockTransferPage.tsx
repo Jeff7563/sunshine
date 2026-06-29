@@ -9,7 +9,7 @@ import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { TbArrowsTransferDown, TbBuildingWarehouse, TbFileText, TbTruck, TbArrowsLeftRight } from 'react-icons/tb';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 

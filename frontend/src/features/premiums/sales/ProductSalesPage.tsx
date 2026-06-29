@@ -46,7 +46,7 @@ import ProductSearchModal from './components/sales/ProductSearchModal';
 import CustomerSearchModal from './components/sales/CustomerSearchModal';
 import InquiryModal from './components/sales/InquiryModal';
 import SalesHistory from './components/sales/SalesHistory';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
 import { BranchModal, StaffModal, POModal } from './components/sales/BranchStaffPOModals';
 

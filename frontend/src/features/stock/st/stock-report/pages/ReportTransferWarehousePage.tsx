@@ -14,7 +14,7 @@ import {
 } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '../../../hooks/usePagination';

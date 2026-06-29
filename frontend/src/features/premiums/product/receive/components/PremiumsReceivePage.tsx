@@ -45,7 +45,7 @@ import {
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVendorCompany } from '@/regionAPI';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
 
 import { useVatConfig } from '@/regionAPI/vat';

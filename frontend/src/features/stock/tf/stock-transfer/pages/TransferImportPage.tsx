@@ -5,7 +5,7 @@ import { TbPackageImport } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
 
 

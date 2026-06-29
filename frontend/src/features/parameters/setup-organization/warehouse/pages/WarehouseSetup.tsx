@@ -17,7 +17,7 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import type { StWarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import { useStWarehouses } from "@/regionAPI/st/st_warehouses/hook";
-import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
+import { useStWarehouseTypes, useQuickAddWarehouseType } from "@/regionAPI/st/st_warehouse_types/hook";
 import { useOgBranch } from "@/regionAPI";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
@@ -46,7 +46,11 @@ const EMPTY_FORM: WarehouseFormState = {
 const WarehouseSetup = () => {
   const { account } = useAuth();
   const { data: warehouses, createData, updateData, deleteData } = useStWarehouses();
-  const { data: warehouseTypes } = useStWarehouseTypes();
+  const { data: warehouseTypes, refetch: refetchWarehouseTypes } = useStWarehouseTypes();
+  const quickAddType = useQuickAddWarehouseType((typeCode) => {
+    refetchWarehouseTypes();
+    updateField("warehouse_type", typeCode);
+  });
   const { data: branches } = useOgBranch();
 
   const warehouseTypeOptions = warehouseTypes
@@ -247,6 +251,7 @@ const WarehouseSetup = () => {
             value={formData.warehouse_type}
             onChange={(v) => updateField("warehouse_type", v as string)}
             options={[{ value: "", label: "-- เลือกประเภทคลัง --" }, ...warehouseTypeOptions]}
+            onAdd={quickAddType.openModal}
           />
         </div>
         <div className="mt-4">
@@ -291,6 +296,58 @@ const WarehouseSetup = () => {
           pageSizeOptions: [10, 20, 50],
         }}
       />
+
+      {/* Quick-add ประเภทคลัง */}
+      {quickAddType.open && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={quickAddType.closeModal}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="mb-4 text-lg font-bold text-slate-800">เพิ่มประเภทคลังใหม่</h3>
+            <div className="space-y-4">
+              <FormInput
+                label="รหัสประเภท"
+                placeholder="เช่น sale"
+                required
+                value={quickAddType.form.type_code}
+                onChange={(v) => quickAddType.updateForm("type_code", v as string)}
+              />
+              <FormInput
+                label="ชื่อประเภทคลัง"
+                placeholder="เช่น คลังขาย"
+                required
+                value={quickAddType.form.type_name}
+                onChange={(v) => quickAddType.updateForm("type_name", v as string)}
+              />
+            </div>
+            {quickAddType.error && (
+              <p className="mt-3 text-sm text-red-600">{quickAddType.error}</p>
+            )}
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={quickAddType.closeModal}
+                disabled={quickAddType.saving}
+                className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                onClick={quickAddType.submit}
+                disabled={quickAddType.saving}
+                className="rounded-xl bg-primary-500 px-4 py-2 text-sm font-bold text-white hover:bg-primary-600 disabled:opacity-50"
+              >
+                {quickAddType.saving ? "กำลังบันทึก..." : "บันทึก"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
