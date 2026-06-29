@@ -133,7 +133,7 @@ const BookingRefundApprovalPage = lazy(() => import('@/features/sales/sales-book
 const BookingDashboardPage = lazy(() => import('@/features/sales/sales-booking/pages/BookingDashboardPage'));
 const DepositReceiptPage = lazy(() => import('@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage').then(m => ({ default: m.DepositReceiptPage })));
 const SalesFinancePage = lazy(() => import('@/features/sales/sales-finance').then(m => ({ default: m.SalesFinancePage })));
-const SalesDashboardPage = lazy(() => import('@/features/sales/sales-dashboard/pages/SalesDashboardPage'));
+const RequestDashboardPage = lazy(() => import('@/features/sales/sales-installment/pages/RequestDashboardPage'));
 const SalesEditInstallmentPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesEditInstallmentPage })));
 const SalesInstallmentContractPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentContractPage })));
 const SalesInstallmentCreditApprovalPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentCreditApprovalPage })));
@@ -464,7 +464,7 @@ const AppRoutes = () => {
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
             <Route path="quotation" element={<QuotationPage />} />
             <Route path="purchase-request" element={<PurchaseRequestPage />} />
-            <Route path="dashboard" element={<SalesDashboardPage />} />
+            <Route path="installment/dashboard" element={<RequestDashboardPage />} />
             <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
             <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
             <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />

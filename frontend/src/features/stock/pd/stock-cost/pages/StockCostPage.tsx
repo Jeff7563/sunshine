@@ -5,7 +5,7 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { TbCurrencyBaht } from 'react-icons/tb';
+import { TbCurrencyBaht, TbUser } from 'react-icons/tb';
 import { ScrollToTop, StepFormLayout, InquiryButton } from '@/components';
 import {
   StockStickyFormHeader,
@@ -223,8 +223,13 @@ const StockCostPage = () => {
                   { key: 'cost_code', label: 'เลขที่ต้นทุน' },
                   { key: 'receive_ref_no', label: 'เลขใบรับ' },
                   { key: 'creditor_name', label: 'ผู้จำหน่าย' },
+                  { key: 'delivery_no', label: 'เลขใบส่ง' },
+                  { key: 'chassis_list', label: 'เลขตัวถัง' },
                 ]}
-                data={items}
+                data={items.map((i: any) => ({
+                  ...i,
+                  chassis_list: i.vehicles?.map((v: any) => v.chassis_no).filter(Boolean).join(', ') || '-'
+                }))}
                 onSelect={handleEdit}
               />
             }
@@ -270,6 +275,23 @@ const StockCostPage = () => {
                 totalAmountIncTaxValue={totalAmountIncTaxValue}
               />
             </div>
+          </div>
+        </div>
+
+        {/* Recorder Info Card */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex items-center justify-between mt-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center text-primary-600 border border-primary-100">
+              <TbUser size={24} />
+            </div>
+            <div>
+              <div className="text-sm text-gray-500 font-medium">ผู้ทำรายการ (พนักงานที่ล็อกอิน)</div>
+              <div className="text-base font-bold text-gray-900">{formData.created_by || userName || '-'}</div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-sm text-gray-500 font-medium">วัน-เวลาที่บันทึกข้อมูล</div>
+            <div className="text-base font-semibold text-gray-900">{formatMetaDate(formData.created_date) || '-'}</div>
           </div>
         </div>
       </StepFormLayout>

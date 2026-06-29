@@ -310,7 +310,7 @@ export const useCustomerGeocoding = ({
     current.lat, current.lng, current.houseNo, current.soi, current.road, current.village,
     current.tambonName, current.amphurName, current.provinceName, current.zipCode,
     mapFilterTambon, mapFilterAmphur, mapFilterProvince,
-  ]); // eslint-disable-line react-hooks/exhaustive-deps
+  ]);  
 
   return {
     flyToRef,

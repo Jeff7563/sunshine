@@ -108,7 +108,7 @@ export const useStockTransfer = () => {
       setItems((prev) => prev.map((item) => (item.id === id ? updatedItem : item)));
       return updatedItem;
     } catch (err: any) { console.error(err); throw err; }
-  }, []);
+  }, [items]);
 
  
   const approveItem = useCallback(async (id: number, approvedBy: string, vehicles: TransferVehicle[]) => {

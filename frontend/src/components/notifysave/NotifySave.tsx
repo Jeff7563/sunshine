@@ -69,6 +69,7 @@ const NotifySave = ({
           ยกเลิก
         </button>
         <button
+          id="notifysave-submit-btn"
           onClick={handleInitialSubmit}
           type="button"
           disabled={disabled}

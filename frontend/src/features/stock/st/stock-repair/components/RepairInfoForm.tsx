@@ -1,21 +1,21 @@
 import { FormField, FormSection } from '@/components';
 import { DatePicker } from '@/components/forms';
 import {
-  StockReadonlyLookup,
   STOCK_INPUT_CLASS,
   STOCK_INPUT_READONLY_CLASS,
+  StockReadonlyLookup,
 } from '../../../components';
-import type { StockRepairFormData, VehicleGrade } from '../types';
+import type { StockRepairFormData } from '../types';
 import type { BranchItem } from '../../../types';
 import { BodyText } from '@/components/data-display/Typography';
+import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
+import { FaCheck } from 'react-icons/fa6';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
   setFormData: (data: StockRepairFormData) => void;
   branches: BranchItem[];
-  setBranchModalOpen: (open: boolean) => void;
-  setStaffModalOpen: (open: boolean) => void;
-  setMechanicModalOpen: (open: boolean) => void;
   setChassisModalOpen: (open: boolean) => void;
   isReadOnly?: boolean;
 }
@@ -24,36 +24,23 @@ const RepairInfoForm = ({
   formData,
   setFormData,
   branches,
-  setBranchModalOpen,
-  setStaffModalOpen,
-  setMechanicModalOpen,
   setChassisModalOpen,
   isReadOnly = false,
 }: RepairInfoFormProps) => {
-  const grades: { id: VehicleGrade; label: string; color: string }[] = [
-    { id: 'A+', label: 'เกรด A+', color: 'bg-primary-600 shadow-primary-200' },
-    { id: 'A', label: 'เกรด A', color: 'bg-primary-500 shadow-primary-100' },
-    { id: 'B', label: 'เกรด B', color: 'bg-blue-500 shadow-blue-100' },
-    { id: 'C', label: 'เกรด C', color: 'bg-amber-500 shadow-amber-100' },
-  ];
+  const { data: grades } = usePdProductGrade();
+  const { account } = useAuth();
 
   const currentBranch = branches.find(
     (b) => b.id === formData.branch_id || b.branch_id === formData.branch_id,
   );
   const branchValue = currentBranch
     ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
-    : '';
+    : account?.branch_name || formData.branch_id || '';
 
   const staffDisplay = formData.staff_id
     ? formData.staff_name
       ? `[${formData.staff_id}] ${formData.staff_name}`
       : formData.staff_id
-    : '';
-
-  const mechanicDisplay = formData.mechanic_id
-    ? formData.mechanic_name
-      ? `[${formData.mechanic_id}] ${formData.mechanic_name}`
-      : formData.mechanic_id
     : '';
 
   return (
@@ -69,18 +56,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="เลขที่บันทึก (Manual)">
-          <input
-            type="text"
-            value={formData.record_no || ''}
-            onChange={(e) => setFormData({ ...formData, record_no: e.target.value })}
-            disabled={isReadOnly}
-            placeholder="ระบุเลขที่เอกสารอ้างอิง..."
-            className={STOCK_INPUT_CLASS}
-          />
-        </FormField>
-
-        <FormField label="วันที่บันทึก" required>
+        <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
           <DatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
@@ -89,20 +65,12 @@ const RepairInfoForm = ({
         </FormField>
 
         <FormField label="รหัสสาขาที่บันทึก" required>
-          <StockReadonlyLookup
+          <input
+            type="text"
+            readOnly
             value={branchValue}
-            placeholder="เลือกรหัสสาขาที่บันทึก..."
-            onClick={() => setBranchModalOpen(true)}
-            disabled={isReadOnly}
-          />
-        </FormField>
-
-        <FormField label="หมายเลขตัวถัง" required>
-          <StockReadonlyLookup
-            value={formData.chassis_no || ''}
-            placeholder="กรอกหรือเลือกเลขตัวถัง..."
-            onClick={() => setChassisModalOpen(true)}
-            disabled={isReadOnly}
+            placeholder="ดึงจากระบบอัตโนมัติ..."
+            className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
@@ -113,6 +81,15 @@ const RepairInfoForm = ({
             value={formData.contract_no || ''}
             placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
             className={STOCK_INPUT_READONLY_CLASS}
+          />
+        </FormField>
+
+        <FormField label="หมายเลขตัวถัง" required>
+          <StockReadonlyLookup
+            value={formData.chassis_no || ''}
+            placeholder="กรอกหรือเลือกเลขตัวถัง..."
+            onClick={() => setChassisModalOpen(true)}
+            disabled={isReadOnly}
           />
         </FormField>
 
@@ -171,27 +148,69 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="เกรดรถ (ขาออก)">
-          <div className="bg-gray-50 p-1.5 rounded-xl flex items-center gap-1.5 border border-gray-100 shadow-inner h-[38px]">
-            {grades.map((g) => (
-              <button
-                key={g.id}
-                type="button"
+        <FormField label="ประเภทรถ">
+          <div className="flex items-center gap-4 h-[38px]">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
+                formData.condition === 'รถใหม่' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
+              }`}>
+                <FaCheck size={12} className={formData.condition === 'รถใหม่' ? 'opacity-100' : 'opacity-0'} />
+              </div>
+              <input
+                type="checkbox"
+                className="hidden"
                 disabled={isReadOnly}
-                onClick={() => setFormData({ ...formData, vehicle_grade: g.id })}
-                className={
-                  'flex-1 h-full rounded-lg text-xs font-bold transition-all ' +
-                  (formData.vehicle_grade === g.id
-                    ? g.color + ' text-white shadow-md scale-105'
-                    : 'text-gray-400 hover:text-gray-600') +
-                  (isReadOnly ? ' opacity-80 cursor-not-allowed' : '')
-                }
-              >
-                {g.label}
-              </button>
-            ))}
+                checked={formData.condition === 'รถใหม่'}
+                onChange={() => {
+                  setFormData({ 
+                    ...formData, 
+                    condition: 'รถใหม่', 
+                    vehicle_grade: undefined 
+                  });
+                }}
+              />
+              <span className={`text-sm font-semibold ${formData.condition === 'รถใหม่' ? 'text-gray-900' : 'text-gray-600'}`}>รถใหม่</span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
+                formData.condition === 'รถมือสอง' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
+              }`}>
+                <FaCheck size={12} className={formData.condition === 'รถมือสอง' ? 'opacity-100' : 'opacity-0'} />
+              </div>
+              <input
+                type="checkbox"
+                className="hidden"
+                disabled={isReadOnly}
+                checked={formData.condition === 'รถมือสอง'}
+                onChange={() => {
+                  setFormData({ 
+                    ...formData, 
+                    condition: 'รถมือสอง', 
+                    vehicle_grade: formData.vehicle_grade 
+                  });
+                }}
+              />
+              <span className={`text-sm font-semibold ${formData.condition === 'รถมือสอง' ? 'text-gray-900' : 'text-gray-600'}`}>รถมือสอง</span>
+            </label>
           </div>
         </FormField>
+
+        {formData.condition === 'รถมือสอง' && (
+          <FormField label="เกรดรถ (ขาออก)">
+            <select
+              value={formData.vehicle_grade || ''}
+              onChange={(e) => setFormData({ ...formData, vehicle_grade: e.target.value as any })}
+              disabled={isReadOnly}
+              className={`${STOCK_INPUT_CLASS} appearance-none bg-white`}
+            >
+              <option value="">-- เลือกเกรดรถ --</option>
+              {grades.map((g) => (
+                <option key={g.id} value={g.name}>{g.name}</option>
+              ))}
+            </select>
+          </FormField>
+        )}
       </FormSection>
 
       <FormSection
@@ -201,23 +220,15 @@ const RepairInfoForm = ({
         className="pt-1 border-t border-gray-100"
       >
         <FormField label="รหัสพนักงานที่บันทึก">
-          <StockReadonlyLookup
+          <input
+            type="text"
+            readOnly
             value={staffDisplay}
-            placeholder="เลือกรหัสพนักงานที่บันทึก..."
-            onClick={() => setStaffModalOpen(true)}
-            disabled={isReadOnly}
+            placeholder="ดึงจากระบบอัตโนมัติ..."
+            className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
-
-        <FormField label="ช่างประจำงาน">
-          <StockReadonlyLookup
-            value={mechanicDisplay}
-            placeholder="เลือกช่างประจำงาน..."
-            onClick={() => setMechanicModalOpen(true)}
-            disabled={isReadOnly}
-          />
-        </FormField>
-
+       
         <FormField label="อัตราภาษี">
           <div className="flex items-center h-[38px] px-1">
             <label className="flex items-center gap-2 cursor-pointer">

@@ -128,7 +128,7 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         
         {/* Active Users Presence */}
         <div className="pr-4 mr-2 border-r border-gray-200">
-          <ActiveUserPresence users={activeUsers || []} myId={myPresenceId || String(account?.acc_id || '')} myCode={account?.acc_user || ''} />
+          <ActiveUserPresence users={activeUsers || []} myId={String(account?.acc_id || myPresenceId || '')} myCode={account?.acc_user || ''} />
         </div>
 
         {/* Inquiry button */}

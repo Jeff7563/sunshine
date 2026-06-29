@@ -1,10 +1,9 @@
-import { importFromExcel } from '@/features/stock/utils/excelUtils';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbTools } from 'react-icons/tb';
+import { TbTools, TbUser } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import {
@@ -25,6 +24,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
+import RepairImportExcelModal from '../components/RepairImportExcelModal';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -108,14 +108,13 @@ const StockRepairPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [hasInitialized, setHasInitialized] = useState(false);
-  const excelInputRef = useRef<HTMLInputElement>(null);
 
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [modals, setModals] = useState({
     branch: false,
     chassis: false,
     staff: false,
-    mechanic: false,
     void: false,
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) => {
@@ -141,11 +140,16 @@ const StockRepairPage = () => {
     account?.department || 'ไม่ระบุแผนก',
   );
 
-  const resetForm = () => {
-    setFormData({ ...emptyForm });
+  const resetForm = useCallback(() => {
+    setFormData({ 
+      ...emptyForm,
+      branch_id: account?.branch_id || 0,
+      staff_id: account?.acc_user || '',
+      staff_name: userName || '',
+    });
     setRepairLines([]);
     setEditingId(null);
-  };
+  }, [account, userName]);
 
   const isTransactionActive = Boolean(formData.job_no || editingId);
 
@@ -168,34 +172,13 @@ const StockRepairPage = () => {
     resetForm();
   };
 
-  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const imported = await importFromExcel(file);
-      if (imported.length > 0) {
-        const lines: RepairLineFormData[] = imported.map((it: Record<string, unknown>) => ({
-          item_name: String(it.item_name || it.detail || 'อะไหล่นำเข้า'),
-          quantity: Number(it.quantity) || 1,
-          unit_cost: Number(it.unit_cost || it.price) || 0,
-          item_vat: 0,
-          total_inc_vat: 0,
-        }));
-        setRepairLines((prev) => [...prev, ...lines]);
-        Alert.success('นำเข้าสำเร็จ', `นำเข้าข้อมูลจำนวน ${lines.length} รายการเรียบร้อย`);
-      }
-      e.target.value = '';
-    } catch (error) {
-      console.error(error);
-      Alert.error('นำเข้าไม่สำเร็จ', 'กรุณาตรวจสอบรูปแบบไฟล์ Excel อีกครั้ง');
-    }
-  };
 
-  const handleEdit = (item: StockRepairItem) => {
+
+  const handleEdit = useCallback((item: StockRepairItem) => {
     setEditingId(item.id);
     setFormData({ ...item });
     setRepairLines((item.repair_items || []).map((l: RepairLineFormData) => ({ ...l })));
-  };
+  }, []);
 
   useEffect(() => {
     if (hasInitialized) return;
@@ -206,7 +189,7 @@ const StockRepairPage = () => {
       resetForm();
     }
     setHasInitialized(true);
-  }, [location.state?.editItem, hasInitialized]);
+  }, [location.state?.editItem, hasInitialized, handleEdit, resetForm]);
 
   const handleOpenVoidModal = (id: number) => {
     setItemToVoid(id);
@@ -272,14 +255,6 @@ const StockRepairPage = () => {
 
   return (
     <div className="relative min-h-0">
-      <input
-        ref={excelInputRef}
-        type="file"
-        accept=".xlsx,.xls,.csv"
-        className="hidden"
-        onChange={handleImportExcel}
-      />
-
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0"
@@ -331,10 +306,7 @@ const StockRepairPage = () => {
               <RepairInfoForm
                 formData={formData}
                 setFormData={setFormData}
-                branches={branches}
-                setBranchModalOpen={() => setModalOpen('branch', true)}
-                setStaffModalOpen={() => setModalOpen('staff', true)}
-                setMechanicModalOpen={() => setModalOpen('mechanic', true)}
+                branches={branches || []}
                 setChassisModalOpen={() => setModalOpen('chassis', true)}
                 isReadOnly={isReadOnly}
               />
@@ -345,9 +317,27 @@ const StockRepairPage = () => {
                 setRepairLines={setRepairLines}
                 vatRate={formData.vat_rate}
                 isReadOnly={isReadOnly}
-                onImportExcel={() => excelInputRef.current?.click()}
+                onImportExcel={() => setIsImportModalOpen(true)}
+                jobNo={formData.job_no}
               />
             </div>
+          </div>
+        </div>
+
+        {/* Recorder Info Card */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex items-center justify-between mt-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center text-primary-600 border border-primary-100">
+              <TbUser size={24} />
+            </div>
+            <div>
+              <div className="text-sm text-gray-500 font-medium">ผู้ทำรายการ (พนักงานที่ล็อกอิน)</div>
+              <div className="text-base font-bold text-gray-900">{formData.created_by || userName || '-'}</div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-sm text-gray-500 font-medium">วัน-เวลาที่บันทึกข้อมูล</div>
+            <div className="text-base font-semibold text-gray-900">{formatMetaDate(formData.created_date) || '-'}</div>
           </div>
         </div>
       </StepFormLayout>
@@ -381,13 +371,13 @@ const StockRepairPage = () => {
         onSelect={(v: Record<string, string>) => {
           setFormData({
             ...formData,
-            chassis_no: v.chassis_no,
+            chassis_no: v.chassis_no || '',
             contract_no: v.contract_no || '',
-            brand: v.brand_name,
-            model_name: v.model_name,
-            model_desc: v.model_name,
-            color: v.color_name,
-            engine_size: String(v.engine_size),
+            brand: v.brand_name || '',
+            model_name: v.model_name || '',
+            model_desc: v.model_name || '',
+            color: v.color_name || '',
+            engine_size: String(v.engine_size || ''),
             license_plate: v.license_plate === '-' ? '' : v.license_plate,
             condition: v.condition === 'ใหม่' ? 'รถใหม่' : 'รถมือสอง',
           });
@@ -408,28 +398,28 @@ const StockRepairPage = () => {
           { key: 'name', label: 'ชื่อพนักงาน' },
         ]}
         onSelect={(s: Record<string, string>) => {
-          setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name });
+          setFormData({ ...formData, staff_id: s.emp_code || '', staff_name: s.name || '' });
           setModalOpen('staff', false);
         }}
         onClose={() => setModalOpen('staff', false)}
       />
-      <LookupModal
-        open={modals.mechanic}
-        title="เลือกช่างเทคนิค"
-        data={(employees || []).map((s: Record<string, unknown>) => ({
-          ...s,
-          emp_code: s.employee_code,
-          name: `${s.first_name} ${s.last_name}`,
-        }))}
-        columns={[
-          { key: 'emp_code', label: 'รหัสช่าง', width: '100px' },
-          { key: 'name', label: 'ชื่อช่าง' },
-        ]}
-        onSelect={(m: Record<string, string>) => {
-          setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name });
-          setModalOpen('mechanic', false);
+
+      <RepairImportExcelModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImport={(imported) => {
+          if (imported.length > 0) {
+            const lines: RepairLineFormData[] = imported.map((it: Record<string, unknown>) => ({
+              item_name: String(it.item_name || it.detail || 'อะไหล่นำเข้า'),
+              quantity: Number(it.quantity) || 1,
+              unit_cost: Number(it.unit_cost || it.price) || 0,
+              item_vat: 0,
+              total_inc_vat: 0,
+            }));
+            setRepairLines((prev) => [...prev, ...lines]);
+            Alert.success('นำเข้าสำเร็จ', `นำเข้าข้อมูลจำนวน ${lines.length} รายการเรียบร้อย`);
+          }
         }}
-        onClose={() => setModalOpen('mechanic', false)}
       />
 
       <VoidModal

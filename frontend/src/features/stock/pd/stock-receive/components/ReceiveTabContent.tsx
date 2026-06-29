@@ -9,7 +9,7 @@ import type { StockReceiveFormData } from '../types';
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
-type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; };
+type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; remark?: string; };
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
 export type ImportedFileInfo = {
@@ -396,11 +396,12 @@ const ReceiveTabContent = ({
             </div>
           </FormField>
 
-          <FormField label="หมายเหตุ" colSpan={4}>
+          <FormField label="หมายเหตุ" colSpan={4} required error={errors.remark}>
             <textarea
               value={formData.remark || ''}
               onChange={(e) => {
                 setFormData((p) => ({ ...p, remark: e.target.value }));
+                onClearError('remark');
                 e.target.style.height = 'auto';
                 e.target.style.height = e.target.scrollHeight + 'px';
               }}
@@ -413,9 +414,18 @@ const ReceiveTabContent = ({
         </FormSection>
 
         {!formData.is_separate_invoice && (
-          <BodyText as="p" className="text-xs text-slate-400 italic px-1">
-            ข้อมูลใบส่งสินค้าจะถูกใช้เป็นใบกำกับภาษีโดยอัตโนมัติ · ค่าในส่วนใบกำกับจะถูกใช้เป็นค่าเริ่มต้นให้รถทุกคัน
-          </BodyText>
+          <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
+            <span className="text-amber-500 text-lg mt-0.5">⚠️</span>
+            <div className="flex flex-col">
+              <BodyText as="span" className="text-sm font-bold text-amber-800">
+                ไม่ได้เปิดใช้งาน "แยกใบกำกับ"
+              </BodyText>
+              <BodyText as="span" className="text-xs text-amber-700 mt-1">
+                หากรถแต่ละคันมีเลขใบกำกับภาษีแยกต่างหาก กรุณาคลิกเลือก <b>"แยกใบกำกับ"</b> ด้านบน 
+                หากไม่เลือก ระบบจะใช้ข้อมูล <b>ใบส่งสินค้า</b> เป็นใบกำกับภาษีหลักของรถทุกคันโดยอัตโนมัติ
+              </BodyText>
+            </div>
+          </div>
         )}
       </div>
     </div>

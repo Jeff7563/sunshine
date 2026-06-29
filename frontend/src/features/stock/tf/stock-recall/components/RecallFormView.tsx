@@ -77,7 +77,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   isCancelled,
   modals,
   setModal,
-  handleNewRecall,
+  
   handleSave,
   handleVoid,
   handleSelectDeadStock,

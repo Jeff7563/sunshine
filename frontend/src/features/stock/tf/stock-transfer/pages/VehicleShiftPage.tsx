@@ -146,7 +146,7 @@ const VehicleShiftPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
-            title="โยกรถด่วน"
+            title="การโยกรถ"
             icon={TbArrowsRightLeft}
             onBack={handleGoBack}
             onSave={handleSubmit}
@@ -159,12 +159,7 @@ const VehicleShiftPage = () => {
         }
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-             <div className="flex items-center gap-2 text-zinc-800">
-                <TbArrowsRightLeft className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกการโยกรถ</PageTitle>
-             </div>
-          </div>
-
+          
           <div className="p-6 lg:p-8 space-y-6">
 
             {selectedVehicle && (
@@ -192,13 +187,13 @@ const VehicleShiftPage = () => {
                  required 
                />
                <LookupField 
-                 label="เลขตัวถัง (VIN)" 
+                 label="เลขตัวถัง" 
                  value={formData.chassis_no} 
                  onClick={() => setModal('chassis', true)} 
                  required 
                />
                <SelectField 
-                 label="สถานะรถยนต์" 
+                 label="ประเภทรถ" 
                  value={formData.car_condition} 
                  onChange={e => setFormData(p => ({ ...p, car_condition: e.target.value }))} 
                  options={[{value:'ใหม่', label:'รถใหม่'}, {value:'มือสอง', label:'รถมือสอง'}]} 

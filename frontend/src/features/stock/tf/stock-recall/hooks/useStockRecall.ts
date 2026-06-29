@@ -72,7 +72,7 @@ export const useStockRecall = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentUserName]);
 
   /**
    * 📝 อัปเดตข้อมูล
@@ -100,7 +100,7 @@ export const useStockRecall = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentUserName]);
 
   /**
    * 🗑️ ลบรายการ
@@ -152,7 +152,7 @@ export const useStockRecall = () => {
     } finally {
       setLoading(false);
     }
-  }, [items]);
+  }, [items, currentUserName]);
 
   const clearHistory = useCallback(async () => {
     const result = await Alert.confirm(

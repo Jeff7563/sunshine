@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { LookupInput } from '@/features/stock/components/FormElements';
 import { FormField, DatePicker, FormSection } from '@/components';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 interface TransferHeaderFormProps {
@@ -21,6 +23,18 @@ const TransferHeaderForm = ({
   toWarehouses,
   isReadOnly,
 }: TransferHeaderFormProps) => {
+  const auth = useAuth();
+  const rawName = auth?.account ? `${auth.account.acc_fname || ''} ${auth.account.acc_lname || ''}`.trim() : '';
+  const empCode = auth?.account?.acc_user || auth?.account?.acc_id || '';
+  const employeeName = rawName ? `[${empCode}] ${rawName}` : String(empCode);
+  const employeeId = auth?.account?.acc_id || '';
+
+  // Auto-fill transfer_staff_id if empty
+  useEffect(() => {
+    if (!formData.transfer_staff_id && employeeId) {
+      handleInputChange('transfer_staff_id', employeeId);
+    }
+  }, [formData.transfer_staff_id, employeeId, handleInputChange]);
   const fromBranchName = activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? '';
   const toBranchName = activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? '';
   const fromWarehouseName = fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? '';
@@ -95,9 +109,10 @@ const TransferHeaderForm = ({
             <FormField label="พนักงานที่โอน">
               <input
                 type="text"
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-                value={formData.transfer_staff_id || '-'}
                 readOnly
+                value={employeeName}
+                placeholder={employeeName ? "" : "ระบบกำลังดึงข้อมูลพนักงาน..."}
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
               />
             </FormField>
 

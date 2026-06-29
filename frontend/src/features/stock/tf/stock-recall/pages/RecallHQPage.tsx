@@ -1,5 +1,5 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
@@ -89,11 +89,11 @@ const RecallHQPage = () => {
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(10);
 
-  const generateRecallNo = (branchId?: string) => {
-    const fromBranch = branches.find(b => String(b.branch_id) === (branchId || form.from_branch_id));
-    const branchCode = fromBranch?.branch_code || 'B01';
-    return generateDocumentNumber('RCL', branchCode);
-  };
+  const generateRecallNo = useCallback((branchId?: string) => {
+    
+    // const branchCode = fromBranch?.branch_code || 'B01';
+    return generateDocumentNumber('RCL');
+  }, [generateDocumentNumber]);
 
   useEffect(() => { fetchStock(); }, [fetchStock]);
 
@@ -120,7 +120,7 @@ const RecallHQPage = () => {
       setIsNew(true);
       setEditingId(null);
     }
-  }, [location.state, isHistoryPath, branches]);
+  }, [location.state, isHistoryPath, branches, generateRecallNo]);
 
   // Map real vehicles based on selected branch
   const vehicles = useMemo(() => {

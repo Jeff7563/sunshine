@@ -39,7 +39,7 @@ const ReportInTransitPage = () => {
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
-  const { users: activeUsers, myId: presenceMyId } = usePresence(
+  usePresence(
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',

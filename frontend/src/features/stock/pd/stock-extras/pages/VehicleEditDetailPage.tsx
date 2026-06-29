@@ -252,7 +252,7 @@ const VehicleEditDetailPage = () => {
     <StepFormLayout
       header={
         <StockStickyFormHeader topOffset="top-0" activeUsers={activeUsers} myPresenceId={presenceMyId}
-          title="เปลี่ยนเลขเครื่อง"
+          title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
           onBack={handleGoBack}
           onSave={handleSubmit}
@@ -265,12 +265,7 @@ const VehicleEditDetailPage = () => {
       }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-           <div className="flex items-center gap-2 text-zinc-800">
-               <TbEdit className="text-primary-500 w-6 h-6" /> <PageTitle>แก้ไขรายละเอียดรถ</PageTitle>
-           </div>
-        </div>
-
+        
         <div className="p-6 lg:p-8 space-y-6">
 
              {/* Edit Mode Information */}

@@ -201,7 +201,7 @@ const VehicleEditChassisPage = () => {
       <StepFormLayout
          header={
             <StockStickyFormHeader topOffset="top-0" activeUsers={activeUsers}
-               title="เปลี่ยนเชขตัวถัง"
+               title="เปลี่ยนเลขตัวถัง"
                icon={TbReplace}
                onBack={handleGoBack}
                onSave={handleSubmit}
@@ -214,12 +214,7 @@ const VehicleEditChassisPage = () => {
          }
       >
          <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-            <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-               <div className="flex items-center gap-2 text-zinc-800">
-                  <TbReplace className="text-primary-500 w-6 h-6" /> <PageTitle>ดำเนินการแก้ไขเลขตัวถัง</PageTitle>
-               </div>
-            </div>
-
+            
             <div className="p-6 lg:p-8 space-y-6">
                {/* Horizontal Chassis Change Banner */}
                <div className="space-y-3">
@@ -337,7 +332,7 @@ const VehicleEditChassisPage = () => {
                            performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), 
                            reason: 'ระบุเลขตัวถังผิดพลาดจากเอกสารรับเข้า',
                            changes: [
-                              { field_name: 'chassis_no', field_label: 'หมายเลขตัวถัง (VIN)', old_value: 'MROAB44D20054321', new_value: formData.chassis_no_old }
+                              { field_name: 'chassis_no', field_label: 'หมายเลขตัวถัง', old_value: 'MROAB44D20054321', new_value: formData.chassis_no_old }
                            ]
                         }
                      ]} 

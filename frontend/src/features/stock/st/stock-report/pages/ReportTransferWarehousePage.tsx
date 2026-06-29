@@ -180,7 +180,7 @@ const ReportTransferWarehousePage = () => {
     }
     setProcessedData(memoizedData);
     setCurrentPage(1);
-  }, [filters, transferStatus, sortOrder, items]);
+  }, [filters, transferStatus, sortOrder, items, memoizedData, setCurrentPage]);
 
   const handleResetFilters = () => {
     setFilters({
@@ -637,7 +637,7 @@ const ReportTransferWarehousePage = () => {
           data={warehouses.filter(
             (w) =>
               !filters.from_branch_id ||
-              w.branch_id === Number(filters.from_branch_id),
+              w.og_branch_id === Number(filters.from_branch_id),
           )}
           onClose={() => setModal("from_warehouse", false)}
           onSelect={(w: any) => {

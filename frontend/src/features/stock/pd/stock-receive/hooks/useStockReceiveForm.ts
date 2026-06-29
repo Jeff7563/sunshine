@@ -20,7 +20,7 @@ import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import { useChassisEngineValidation } from './useChassisEngineValidation';
 import { useVehicleFormSync } from './useVehicleFormSync';
 import { useReceiveFilters } from './useReceiveFilters';
-import { emptyReceiveForm, emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
+import { emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
 
 export interface ModalsState {
   branch: boolean;
@@ -58,7 +58,7 @@ export const useStockReceiveForm = () => {
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
+  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list' | 'accessories'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -98,8 +98,7 @@ export const useStockReceiveForm = () => {
   const {
     chassisStatus, setChassisStatus,
     engineStatus, setEngineStatus,
-    handleChassisBlur, handleEngineBlur,
-    getAutoFillDataFromMaster
+    handleChassisBlur, handleEngineBlur
   } = useChassisEngineValidation({
     vehicleForm,
     vehicleList,
@@ -182,7 +181,7 @@ export const useStockReceiveForm = () => {
     if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
       setFormData(prev => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
     }
-  }, [formData.supplier_id, formData.creditor_name]);
+  }, [formData.supplier_id, formData.creditor_name, formData.invoice_issuer_name]);
 
   // === Handlers ===
   const validateForm = () => {

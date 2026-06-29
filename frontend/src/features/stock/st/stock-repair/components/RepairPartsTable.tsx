@@ -14,6 +14,7 @@ interface RepairPartsTableProps {
   /** Flat inside parent card (no heavy nested chrome) */
   embedded?: boolean;
   onImportExcel?: () => void;
+  jobNo?: string;
 }
 
 interface RepairLineUI extends RepairLineFormData {
@@ -30,10 +31,11 @@ const RepairPartsTable = ({
   isReadOnly = false,
   embedded = false,
   onImportExcel,
+  jobNo = '',
 }: RepairPartsTableProps) => {
   const panelClass = embedded
     ? 'bg-zinc-50/80 border border-zinc-100 rounded-xl'
-    : 'bg-white border border-gray-200 rounded-2xl shadow-sm';
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm relative z-50';
   const tableWrapClass = embedded
     ? 'border border-zinc-100 rounded-xl overflow-hidden'
     : 'bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden';
@@ -42,6 +44,10 @@ const RepairPartsTable = ({
     : 'flex flex-col lg:flex-row items-center justify-between gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [isColumnSelectOpen, setIsColumnSelectOpen] = useState(false);
+  const [visibleColumns, setVisibleColumns] = useState<string[]>(
+    ['select', 'index', 'job_no', 'item_name', 'quantity', 'unit_cost', 'total_before_vat', 'total_after_vat', 'actions']
+  );
 
   // 1. Calculate stats based on _isSelected !== false
   const selectedCount = useMemo(() => {
@@ -108,8 +114,9 @@ const RepairPartsTable = ({
   };
 
   // 4. DataGrid Columns
-  const columns: DataGridColumn<RepairLineUI>[] = [
+  const allColumns: DataGridColumn<RepairLineUI>[] = [
     {
+      key: 'select',
       header: 'เลือก',
       width: '60px',
       align: 'center',
@@ -135,6 +142,7 @@ const RepairPartsTable = ({
       }
     },
     {
+      key: 'index',
       header: 'ลำดับ',
       width: '60px',
       align: 'center',
@@ -145,6 +153,17 @@ const RepairPartsTable = ({
       )
     },
     {
+      key: 'job_no',
+      header: 'เลขที่ Job',
+      width: '120px',
+      render: () => (
+        <BodyText as="span" className="text-sm font-medium text-gray-700">
+          {jobNo || '-'}
+        </BodyText>
+      )
+    },
+    {
+      key: 'item_name',
       header: 'ชื่ออะไหล่ / รายการซ่อม *',
       render: (row) => (
         <input
@@ -158,6 +177,7 @@ const RepairPartsTable = ({
       )
     },
     {
+      key: 'quantity',
       header: 'จำนวน',
       width: '120px',
       align: 'center',
@@ -176,6 +196,7 @@ const RepairPartsTable = ({
       )
     },
     {
+      key: 'unit_cost',
       header: 'ราคาต่อหน่วย (บาท)',
       width: '180px',
       align: 'right',
@@ -201,6 +222,7 @@ const RepairPartsTable = ({
       )
     },
     {
+      key: 'total_before_vat',
       header: 'ก่อนภาษี',
       width: '140px',
       align: 'right',
@@ -214,6 +236,7 @@ const RepairPartsTable = ({
       }
     },
     {
+      key: 'total_after_vat',
       header: 'สุทธิ (+VAT)',
       width: '150px',
       align: 'right',
@@ -228,6 +251,7 @@ const RepairPartsTable = ({
       }
     },
     {
+      key: 'actions',
       header: '',
       width: '60px',
       align: 'center',
@@ -247,10 +271,12 @@ const RepairPartsTable = ({
     }
   ];
 
+  const columns = allColumns.filter(c => visibleColumns.includes(c.key as string));
+
   return (
     <div className="w-full flex flex-col gap-6">
       {/* Top Action Bar & Summary (Matching /stock/transfer style) */}
-      <div className={`${panelClass} overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4`}>
+      <div className={`${panelClass} flex flex-col md:flex-row items-center justify-between p-4 gap-4 relative z-50`}>
         {/* Left: Summary Stats */}
         <div className="flex items-center gap-6 px-4">
           <div className="flex flex-col">
@@ -274,28 +300,30 @@ const RepairPartsTable = ({
 
         {/* Right: Actions, Search & Filters */}
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
+          {/* 1. Import Excel */}
           {!isReadOnly && onImportExcel && (
             <button
               type="button"
               onClick={onImportExcel}
-              className="px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95"
+              className="px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-sm"
             >
               นำเข้าจาก Excel
             </button>
           )}
+
           {/* Bulk delete action if selection > 0 */}
           {selectedCount > 0 && !isReadOnly && (
             <button
               type="button"
               onClick={removeSelectedLines}
-              className="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95"
+              className="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-sm"
             >
               <TbTrash size={16} />
               ลบที่เลือก ({selectedCount})
             </button>
           )}
 
-          {/* Filter Tabs */}
+          {/* 2 & 3. Filter Tabs (All / Selected) */}
           <div className="flex items-center bg-gray-100/80 p-1 rounded-xl">
             <button 
               type="button"
@@ -313,7 +341,43 @@ const RepairPartsTable = ({
             </button>
           </div>
 
-          {/* Search Box */}
+          {/* 4. Column Visibility Selector */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsColumnSelectOpen(!isColumnSelectOpen)}
+              className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-[13px] font-semibold flex items-center gap-2 hover:bg-gray-50 transition-all active:scale-95 shadow-sm"
+            >
+              เลือกคอลัมน์
+            </button>
+            
+            {isColumnSelectOpen && (
+              <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
+                {allColumns.map(col => {
+                  const isChecked = visibleColumns.includes(col.key as string);
+                  return (
+                    <label key={col.key as string} className="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 cursor-pointer transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          if (isChecked) {
+                            setVisibleColumns(prev => prev.filter(k => k !== col.key));
+                          } else {
+                            setVisibleColumns(prev => [...prev, col.key as string]);
+                          }
+                        }}
+                        className="w-4 h-4 rounded text-primary-600 focus:ring-primary-500"
+                      />
+                      <span className="text-sm text-gray-700">{col.header || 'เครื่องมือ'}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 5. Search Box */}
           <div className="relative">
             <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input 
@@ -321,7 +385,7 @@ const RepairPartsTable = ({
               placeholder="ค้นหาชื่ออะไหล่..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-normal focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all w-56 md:w-64"
+              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-normal focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all w-48 md:w-56 lg:w-64"
             />
           </div>
         </div>

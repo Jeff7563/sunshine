@@ -37,8 +37,8 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
         displayUsers = [{ id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser];
     }
 
-    const others = displayUsers.filter(u => u.id !== myId);
-    const me = displayUsers.find(u => u.id === myId) || { id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser;
+    const others = displayUsers.filter(u => String(u.id) !== String(myId));
+    const me = displayUsers.find(u => String(u.id) === String(myId)) || { id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser;
     const allUsers = [me, ...others];
 
     const showUsers = expanded ? allUsers : allUsers.slice(0, 5);
@@ -67,7 +67,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
                             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 flex flex-col items-center">
                                 <div className="bg-slate-800 text-white text-xs rounded-lg py-1.5 px-3 whitespace-nowrap shadow-xl flex flex-col items-center gap-1">
                                     <span className="font-bold text-slate-100">
-                                        <span className="text-primary-300 mr-1">{u.id === myId && myCode ? myCode : u.id}</span>
+                                        <span className="text-primary-300 mr-1">{String(u.id) === String(myId) && myCode ? myCode : u.id}</span>
                                         | {u.name}
                                     </span>
                                     <div className="flex items-center gap-1.5 bg-slate-700/50 rounded-full px-2 py-0.5 mt-0.5">

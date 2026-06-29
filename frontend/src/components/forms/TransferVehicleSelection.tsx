@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { FaCheck } from 'react-icons/fa6';
-import { TbSearch, TbCar, TbCircleDashed } from 'react-icons/tb';
+import { TbSearch, TbCar, TbCircleDashed, TbColumns } from 'react-icons/tb';
 import { DataGrid } from '../data-display';
 import type { DataGridColumn } from '../data-display/DataGrid';
 
@@ -52,25 +52,25 @@ function TransferVehicleSelection<T extends Vehicle>({
 }: TransferVehicleSelectionProps<T>) {
 
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
+  const [showColPicker, setShowColPicker] = useState(false);
+  const [visibleCols, setVisibleCols] = useState<Set<string>>(new Set(['select', 'warehouse', 'brand', 'model', 'type', 'cc', 'chassis', 'condition', 'status']));
+  const colPickerRef = useRef<HTMLDivElement>(null);
 
-  const allVehicles = useMemo(() => {
-    return [
-      ...targetVehicles.map(v => ({ ...v, _isSelected: true })),
-      ...sourceVehicles.map(v => ({ ...v, _isSelected: false }))
-    ];
-  }, [sourceVehicles, targetVehicles]);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (colPickerRef.current && !colPickerRef.current.contains(event.target as Node)) {
+        setShowColPicker(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const allVehicles = targetVehicles.map(v => ({ ...v, _isSelected: true }));
 
   const displayedVehicles = useMemo(() => {
-    let result = allVehicles;
-    if (filterMode === 'selected') result = result.filter(v => v._isSelected);
-    
-    // Sort selected first
-    return result.sort((a, b) => {
-      if (a._isSelected && !b._isSelected) return -1;
-      if (!a._isSelected && b._isSelected) return 1;
-      return 0;
-    });
-  }, [allVehicles, filterMode]);
+    return allVehicles;
+  }, [allVehicles]);
 
   const columns: DataGridColumn<T & { _isSelected: boolean }>[] = [
     {
@@ -96,38 +96,37 @@ function TransferVehicleSelection<T extends Vehicle>({
             disabled={isReadOnly}
             onClick={(e) => {
               e.stopPropagation();
-              if (v._isSelected) {
-                if (moveItemToSource) moveItemToSource(v.id);
-              } else {
-                if (moveItemToTarget) moveItemToTarget(v.id);
-              }
+              if (moveItemToSource) moveItemToSource(v.id);
             }}
-            className={`w-7 h-7 rounded-full flex items-center justify-center transition-all border-2 mx-auto ${
-              v._isSelected 
-                ? 'bg-primary-500 border-primary-500 text-white shadow-md shadow-primary-500/40 hover:bg-primary-600 hover:border-primary-600' 
-                : 'bg-white border-gray-300 text-transparent hover:border-primary-400'
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            className="w-7 h-7 rounded-full flex items-center justify-center transition-all mx-auto bg-primary-500 text-white hover:bg-red-500 hover:rotate-90 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
           >
-            <FaCheck size={12} className={v._isSelected ? 'opacity-100' : 'opacity-0'} />
+            <FaCheck size={12} />
           </button>
         );
       },
     },
     {
-      header: 'ย้ายจากคลัง',
-      render: (v) => (
-        <span className="text-[13px] font-medium text-gray-800 leading-tight">
-          {(fromWarehouseName || warehouses.find((w: any) => w.id === v.from_warehouse_id)?.warehouse_name) ?? `ID: ${v.from_warehouse_id || '-'}`}
-        </span>
-      ),
+      key: 'from_warehouse_id',
+      header: 'คลังปัจจุบัน',
+      render: (v) => {
+        const wId = (v as any).warehouse_id || v.from_warehouse_id;
+        const wName = warehouses?.find((w: any) => w.id === wId)?.warehouse_name;
+        return (
+          <span className="text-[13px] font-medium text-gray-800 leading-tight">
+            {wName || fromWarehouseName || `ID: ${wId || '-'}`}
+          </span>
+        );
+      },
     },
     {
+      key: 'brand',
       header: 'ยี่ห้อ',
       render: (v) => (
         <div className="font-semibold text-gray-900 uppercase tracking-tight leading-none text-[13px]">{v.brand}</div>
       ),
     },
     {
+      key: 'model_name',
       header: 'รุ่น',
       render: (v) => (
         <div>
@@ -137,12 +136,14 @@ function TransferVehicleSelection<T extends Vehicle>({
       ),
     },
     {
+      key: 'type_code',
       header: 'แบบ',
       render: (v) => (
         <div className="text-[13px] font-medium text-primary-600 uppercase tracking-widest">{v.type_code || '-'}</div>
       ),
     },
     {
+      key: 'engine_size',
       header: 'CC',
       align: 'center',
       render: (v) => (
@@ -150,12 +151,14 @@ function TransferVehicleSelection<T extends Vehicle>({
       ),
     },
     {
+      key: 'chassis_no',
       header: 'เลขตัวถัง',
       render: (v) => (
         <span className="font-medium text-gray-900 text-[13px] tracking-tight">{v.chassis_no}</span>
       ),
     },
     {
+      key: 'condition',
       header: 'กลุ่มสินค้า',
       align: 'center',
       render: (v) => (
@@ -169,6 +172,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       ),
     },
     {
+      key: 'transfer_status',
       header: 'สถานะโอนย้าย',
       align: 'center',
       render: (v) => {
@@ -190,6 +194,11 @@ function TransferVehicleSelection<T extends Vehicle>({
       },
     },
   ];
+
+  const colKeys = ['select', 'warehouse', 'brand', 'model', 'type', 'cc', 'chassis', 'condition', 'status'];
+  const colLabels = ['เลือก', 'ย้ายจากคลัง', 'ยี่ห้อ', 'รุ่น', 'แบบ', 'CC', 'เลขตัวถัง', 'กลุ่มสินค้า', 'สถานะโอนย้าย'];
+
+  const displayedColumns = columns.filter((_, idx) => visibleCols.has(colKeys[idx]));
 
   return (
     <div className="w-full flex flex-col gap-6 pt-6 px-2 pb-10">
@@ -220,47 +229,10 @@ function TransferVehicleSelection<T extends Vehicle>({
       )}
 
       {/* Top Action Bar & Summary */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col md:flex-row items-center justify-between p-4 gap-4">
         
         {/* Left: Summary Stats */}
         <div className="flex items-center gap-6 px-4">
-          <div className="flex flex-col">
-            <span className="text-[11px] font-medium text-gray-500 uppercase tracking-widest mb-1">รถทั้งหมดในคลังต้นทาง</span>
-            <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-gray-800 leading-none">{allVehicles.length}</span>
-              <span className="text-[13px] font-medium text-gray-500 leading-none pb-0.5">คัน</span>
-            </div>
-          </div>
-          
-          <div className="w-px h-10 bg-gray-200"></div>
-
-          <div className="flex flex-col">
-            <span className="text-[11px] font-medium text-primary-500 uppercase tracking-widest mb-1">จำนวนที่เลือกเพื่อโอนย้าย</span>
-            <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-primary-600 leading-none">{targetVehicles.length}</span>
-              <span className="text-[13px] font-medium text-primary-500/70 leading-none pb-0.5">คัน</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Search & Filters */}
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          {/* Tabs */}
-          <div className="flex items-center bg-gray-100/80 p-1 rounded-xl">
-            <button 
-              onClick={() => setFilterMode('all')}
-              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all ${filterMode === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-            >
-              แสดงทั้งหมด
-            </button>
-            <button 
-              onClick={() => setFilterMode('selected')}
-              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all flex items-center gap-2 ${filterMode === 'selected' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-500 hover:text-primary-600'}`}
-            >
-              เฉพาะที่เลือก {targetVehicles.length > 0 && <span className="bg-primary-100 text-primary-600 px-2 py-0.5 rounded-full text-[10px] font-semibold">{targetVehicles.length}</span>}
-            </button>
-          </div>
-
           {/* Search */}
           <div className="relative">
             <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
@@ -276,10 +248,46 @@ function TransferVehicleSelection<T extends Vehicle>({
       </div>
 
       {/* Main Single Table */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className="flex justify-end mb-2">
+        <div className="relative" ref={colPickerRef}>
+          <button 
+            type="button"
+            onClick={() => setShowColPicker(!showColPicker)}
+            className="px-4 py-2 border border-gray-200 text-gray-700 bg-white rounded-xl hover:bg-gray-50 hover:text-gray-900 transition-all focus:ring-2 focus:ring-primary-500/20 font-semibold text-[13px] flex items-center gap-2 shadow-sm"
+            title="เลือกคอลัมน์"
+          >
+            <TbColumns size={16} /> เลือกคอลัมน์
+          </button>
+          {showColPicker && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 z-50 py-2">
+              <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 mb-2">แสดงคอลัมน์</div>
+              {colKeys.map((k, idx) => (
+                <label key={k} className="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 cursor-pointer text-[13px] text-gray-700">
+                  <input 
+                    type="checkbox" 
+                    checked={visibleCols.has(k)}
+                    disabled={k === 'select' || k === 'chassis'} 
+                    onChange={(e) => {
+                      const next = new Set(visibleCols);
+                      if (e.target.checked) next.add(k);
+                      else next.delete(k);
+                      setVisibleCols(next);
+                    }}
+                    className="rounded text-primary-500 focus:ring-primary-500 border-gray-300 disabled:opacity-50"
+                  />
+                  {colLabels[idx]}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden min-h-[400px]">
         <DataGrid<T & { _isSelected: boolean }>
-          columns={columns}
+          columns={displayedColumns}
           data={displayedVehicles}
+          pagination={true}
+          pageSize={15}
           emptyMessage={
             <div className="py-16 flex flex-col items-center justify-center text-gray-400">
               <TbCar size={48} className="mb-4 text-gray-200" />
@@ -289,25 +297,10 @@ function TransferVehicleSelection<T extends Vehicle>({
               </p>
             </div>
           }
-          rowClassName={(v) => {
-            const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
-            const isSold = !!v.contract_no;
-            if (!v._isSelected && (isPending || isSold)) return 'opacity-50 bg-gray-50/50';
-            if (v._isSelected) return 'bg-primary-50/80 hover:bg-primary-100/50 transition-colors cursor-pointer border-l-4 border-primary-500';
-            return 'hover:bg-gray-50 cursor-pointer transition-colors border-l-4 border-transparent';
-          }}
+          rowClassName={(v) => 'hover:bg-gray-50 cursor-pointer transition-colors border-l-4 border-transparent bg-white'}
           onRowClick={(v) => {
             if (isReadOnly) return;
-            const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
-            const isSold = !!v.contract_no;
-            const isLocked = (!v._isSelected && (isPending || isSold));
-            if (isLocked) return;
-            
-            if (v._isSelected) {
-              if (moveItemToSource) moveItemToSource(v.id);
-            } else {
-              if (moveItemToTarget) moveItemToTarget(v.id);
-            }
+            if (moveItemToSource) moveItemToSource(v.id);
           }}
         />
       </div>

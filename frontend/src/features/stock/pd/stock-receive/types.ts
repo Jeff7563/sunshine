@@ -83,6 +83,7 @@ export interface StockReceiveItem {
   cancelled_by?: string;
   cancelled_date?: string;
   vehicles: ReceiveVehicleItem[];
+  attachments?: string[];
 }
 
 // === ฟอร์ม Tab เลขที่รับรถ ===
@@ -108,6 +109,7 @@ export interface StockReceiveFormData {
   cancel_reason?: string;
   cancelled_by?: string;
   cancelled_date?: string;
+  attachments?: string[];
 }
 
 // === ฟอร์ม Tab รายการเลขถัง ===
@@ -190,7 +192,7 @@ export const stockReceiveFormSchema = z.object({
   invoice_issuer_name: z.string().optional().nullable(),
   condition: z.string().optional().nullable(),
   status: z.enum(['pending', 'received', 'cancelled']).optional().nullable(),
-  remark: z.string().optional().nullable(),
+  remark: z.string().min(1, 'กรุณาระบุหมายเหตุการทำรายการ'),
   created_by: z.string().optional().nullable(),
   created_date: z.string().optional().nullable(),
 });

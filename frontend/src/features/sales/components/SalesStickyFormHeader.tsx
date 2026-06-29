@@ -83,7 +83,7 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   );
 
   const displayActiveUsers = propsActiveUsers || internalActiveUsers;
-  const displayMyId = propsMyPresenceId || internalMyId;
+  const displayMyId = propsMyPresenceId || String(account?.acc_id || internalMyId);
 
   useEffect(() => {
     const handleScroll = () => {

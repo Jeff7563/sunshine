@@ -67,4 +67,6 @@ export interface AuthAccount {
   role?: string;
   branch_id?: number;
   branch_code?: string;
+  branch_name?: string;
+  department?: string;
 }

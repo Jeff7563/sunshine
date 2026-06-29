@@ -4,6 +4,7 @@ import { Button, FormField, FormSection } from '@/components';
 import { LookupField, InlineCreateSelect } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '../types';
 import { BodyText } from '@/components/data-display/Typography';
+import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
@@ -72,6 +73,8 @@ const VehicleFormSections = ({
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
   onEngineBlur, engineStatus,
 }: Props) => {
+  const { data: sizes = [] } = usePdProductSize();
+  const ccOptions = sizes.map((s: any) => ({ value: s.size_code || s.name, label: s.size_name || s.name || s.size_code }));
 
   let chassisClass = 'text-primary-600';
   if (chassisStatus === 'duplicate-unsold') chassisClass = '!border-red-400 focus:!ring-red-400/20';
@@ -90,7 +93,7 @@ const VehicleFormSections = ({
           <LookupField
             options={(brands || []).map(b => ({ value: b.name, label: b.name }))}
             value={vehicleForm.brand || ''}
-            onChange={(val) => setVehicleForm(p => ({ ...p, brand: String(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, brand: String(val) }))}
             placeholder="เลือกยี่ห้อ..."
             onClick={onOpenBrandModal}
             hideLabel
@@ -101,7 +104,7 @@ const VehicleFormSections = ({
           <LookupField
             options={(models || []).map(m => ({ value: m.model_name, label: m.model_name }))}
             value={vehicleForm.model_desc || ''}
-            onChange={(val) => setVehicleForm(p => ({ ...p, model_desc: String(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, model_desc: String(val) }))}
             placeholder="เลือกรุ่น..."
             onClick={onOpenModelModal}
             hideLabel
@@ -112,7 +115,7 @@ const VehicleFormSections = ({
           <LookupField
             options={(models || []).map(m => ({ value: m.model_code, label: m.model_code }))}
             value={vehicleForm.type_code || ''}
-            onChange={(val) => setVehicleForm(p => ({ ...p, type_code: String(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, type_code: String(val) }))}
             placeholder="ระบุแบบ..."
             onClick={onOpenModelModal}
             hideLabel
@@ -123,7 +126,7 @@ const VehicleFormSections = ({
           <InlineCreateSelect
             options={yearOptions}
             value={vehicleForm.manufacture_year ? String(vehicleForm.manufacture_year) : String(currentYear)}
-            onChange={(val) => setVehicleForm(p => ({ ...p, manufacture_year: Number(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, manufacture_year: Number(val) }))}
             placeholder="เลือกปี..."
             noCreate={true}
             triggerClassName="!min-h-[38px] !h-[38px] !py-0 !text-sm"
@@ -134,7 +137,7 @@ const VehicleFormSections = ({
           <LookupField
             options={(colors || []).map(c => ({ value: c.color_name, label: c.color_name }))}
             value={vehicleForm.color || ''}
-            onChange={(val) => setVehicleForm(p => ({ ...p, color: String(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, color: String(val) }))}
             placeholder="เลือกสี..."
             onClick={onOpenColorModal}
             hideLabel
@@ -142,24 +145,14 @@ const VehicleFormSections = ({
         </FormField>
 
         <FormField label="CC">
-          <input
-            type="text"
-            inputMode="numeric"
-            list="cc-options"
-            value={vehicleForm.engine_size || ''}
-            onChange={(e) => setVehicleForm(p => ({ ...p, engine_size: Number(e.target.value.replace(/\D/g, '')) }))}
-            placeholder="0"
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm text-right tabular-nums font-normal bg-white"
+          <InlineCreateSelect
+            options={ccOptions}
+            value={vehicleForm.engine_size ? String(vehicleForm.engine_size) : ''}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, engine_size: Number(String(val).replace(/\D/g, '')) }))}
+            placeholder="เลือก หรือพิมพ์..."
+            noCreate={true}
+            triggerClassName="!min-h-[38px] !h-[38px] !py-0 !text-sm !text-right tabular-nums bg-white border border-slate-200"
           />
-          <datalist id="cc-options">
-            <option value="110" />
-            <option value="125" />
-            <option value="150" />
-            <option value="160" />
-            <option value="300" />
-            <option value="350" />
-            <option value="750" />
-          </datalist>
         </FormField>
       </FormSection>
 
@@ -241,7 +234,7 @@ const VehicleFormSections = ({
           <LookupField
             options={(storages || []).map(s => ({ value: s.warehouse_code, label: `[${s.warehouse_code}] ${s.warehouse_name}` }))}
             value={vehicleForm.location || ''}
-            onChange={(val) => setVehicleForm(p => ({ ...p, location: String(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, location: String(val) }))}
             placeholder="เลือกคลัง..."
             onClick={onOpenStorageModal}
             hideLabel
@@ -252,7 +245,7 @@ const VehicleFormSections = ({
           <InlineCreateSelect
             options={sourceOptions.map(o => ({ value: o.value, label: o.label }))}
             value={vehicleForm.source_from || 'พร้อมขาย'}
-            onChange={(val) => setVehicleForm(p => ({ ...p, source_from: String(val) }))}
+            onChange={(val: any) => setVehicleForm(p => ({ ...p, source_from: String(val) }))}
             placeholder="เลือกกลุ่ม..."
             noCreate={true}
             triggerClassName="!min-h-[38px] !h-[38px] !py-0 !text-sm !truncate"
@@ -267,6 +260,10 @@ const VehicleFormSections = ({
               inputMode="decimal"
               value={vehicleForm.sale_price_vat || ''}
               onChange={(e) => setVehicleForm(p => ({ ...p, sale_price_vat: parseFloat(e.target.value) || 0 }))}
+              onBlur={(e) => {
+                const val = parseFloat(e.target.value);
+                if (!isNaN(val)) setVehicleForm(p => ({ ...p, sale_price_vat: parseFloat(val.toFixed(2)) }));
+              }}
               placeholder="0.00"
               className="w-full px-3 py-2 pr-14 rounded-lg border focus:ring-0 outline-none transition-all text-sm text-right tabular-nums font-normal text-primary-700 bg-primary-50/50 border-primary-200 focus:border-primary-500"
             />

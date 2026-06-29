@@ -15,12 +15,7 @@ import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profi
 import NamePrefixSetup from "@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup";
 
 const salesMenuItems: SubNavbarItem[] = [
-  {
-    id: "sales-dashboard",
-    label: "Dashboard",
-    icon: TbFileReport,
-    path: "/sales/dashboard",
-  },
+
   {
     id: "booking",
     label: "บันทึกการขาย",
@@ -70,6 +65,10 @@ const salesMenuItems: SubNavbarItem[] = [
         label: "ใบคำขอ",
         children: [
           {
+            path: "/sales/installment/dashboard",
+            label: "Dashboard อนุมัติใบคำขอ",
+          },
+          {
             label: "บันทึกใบคำขอสินเชื่อ",
             children: [
               {
@@ -99,6 +98,7 @@ const salesMenuItems: SubNavbarItem[] = [
       {
         label: "บันทึกการขาย",
         children: [
+          { path: "/sales/order/dashboard", label: "Dashboard บันทึกการขาย" },
           { path: "/sales/order", label: "บันทึกการขายสด" },
           { path: "/sales/finance", label: "บันทึกการขายไฟแนนซ์" },
           {

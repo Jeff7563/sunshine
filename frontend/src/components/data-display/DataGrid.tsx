@@ -26,6 +26,8 @@ export interface DataGridProps<T> {
   defaultSortKey?: string;
   defaultSortDirection?: 'asc' | 'desc';
   summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
+  pagination?: boolean;
+  pageSize?: number;
 }
 
 export default function DataGrid<T extends { id?: number | string }>({
@@ -40,9 +42,12 @@ export default function DataGrid<T extends { id?: number | string }>({
   defaultSortKey,
   defaultSortDirection = 'asc',
   summaryRow,
+  pagination = false,
+  pageSize = 10,
 }: Readonly<DataGridProps<T>>) {
   const [sortKey, setSortKey] = useState<string | null>(defaultSortKey || null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(defaultSortKey ? defaultSortDirection : null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const handleSort = (key?: string) => {
     if (!key) return;
@@ -58,11 +63,13 @@ export default function DataGrid<T extends { id?: number | string }>({
     }
   };
 
-  const sortedData = React.useMemo(() => {
-    const filtered = filterFn ? data.filter(filterFn) : data;
+  let processedData = data;
+  if (filterFn) {
+    processedData = processedData.filter(filterFn);
+  }
 
-    if (!sortKey || !sortDirection) return filtered;
-    return [...filtered].sort((a: any, b: any) => {
+  if (sortKey && sortDirection) {
+    processedData = [...processedData].sort((a: any, b: any) => {
       const aVal = a[sortKey];
       const bVal = b[sortKey];
       if (aVal === bVal) return 0;
@@ -77,7 +84,12 @@ export default function DataGrid<T extends { id?: number | string }>({
         ? String(aVal).localeCompare(String(bVal), 'th')
         : String(bVal).localeCompare(String(aVal), 'th');
     });
-  }, [data, sortKey, sortDirection, filterFn]);
+  }
+
+  const totalPages = Math.ceil(processedData.length / pageSize);
+  const currentData = pagination 
+    ? processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+    : processedData;
 
   return (
     <div className={`overflow-x-auto ${containerClassName}`}>
@@ -120,8 +132,8 @@ export default function DataGrid<T extends { id?: number | string }>({
             })}
           </tr>
         </thead>
-        <tbody className="bg-white">
-          {sortedData.length === 0 ? (
+        <tbody className="divide-y divide-gray-100 bg-white">
+          {currentData.length === 0 ? (
             <tr>
               <td
                 colSpan={columns.length}
@@ -131,7 +143,7 @@ export default function DataGrid<T extends { id?: number | string }>({
               </td>
             </tr>
           ) : (
-            sortedData.map((row, rIndex) => (
+            currentData.map((row, rIndex) => (
               <tr
                 key={row.id ?? rIndex}
                 onClick={() => onRowClick?.(row)}
@@ -186,6 +198,54 @@ export default function DataGrid<T extends { id?: number | string }>({
           </tfoot>
         )}
       </table>
+      {pagination && totalPages > 1 && (
+        <div className="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6">
+          <div className="flex justify-between flex-1 sm:hidden">
+            <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} disabled={currentPage === 1} className="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              ก่อนหน้า
+            </button>
+            <button onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} disabled={currentPage === totalPages} className="relative ml-3 inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              ถัดไป
+            </button>
+          </div>
+          <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm text-gray-700">
+                แสดง <span className="font-medium">{((currentPage - 1) * pageSize) + 1}</span> ถึง <span className="font-medium">{Math.min(currentPage * pageSize, processedData.length)}</span> จาก <span className="font-medium">{processedData.length}</span> รายการ
+              </p>
+            </div>
+            <div>
+              <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} disabled={currentPage === 1} className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  <span className="sr-only">Previous</span>
+                  <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                      currentPage === page
+                        ? 'z-10 bg-primary-50 border-primary-500 text-primary-600'
+                        : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+                <button onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} disabled={currentPage === totalPages} className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  <span className="sr-only">Next</span>
+                  <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

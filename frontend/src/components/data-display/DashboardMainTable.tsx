@@ -407,10 +407,10 @@ function DashboardMainTable<T extends { id?: number | string }>({
       <div className="flex gap-0 items-stretch border-t border-gray-100 relative">
         
         {/* Left Side: Table Content, Footer, Pagination */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="grow min-w-0 flex flex-col">
           
           {/* Table */}
-          <div className="overflow-x-auto flex-1 flex flex-col">
+          <div className="overflow-x-auto grow flex flex-col">
             {loading ? (
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
@@ -440,7 +440,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
               </table>
             ) : (
               <DataGrid
-                containerClassName="flex-1"
+                containerClassName="grow"
                 columns={columns.map((col, colIdx) => ({
                   key: col.key || col.id,
                   header: col.header,

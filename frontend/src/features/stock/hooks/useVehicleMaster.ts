@@ -106,7 +106,38 @@ export const useVehicleMaster = () => {
     });
   }, [stockBalances, masterVehiclesRaw, brands, models, colors, warehouses, branches, legacyVehicles]);
 
-  const vehicles = mappedVehicles.length > 0 ? mappedVehicles : legacyVehicles;
+  const baseVehicles = mappedVehicles.length > 0 ? mappedVehicles : legacyVehicles;
+  
+  const vehicles = useMemo(() => {
+    // 🟢 MOCK DATA สำหรับทดสอบ Step 6 (การโอนหลายคลังใน 1 สาขา)
+    const mockVehicles: MasterVehicle[] = [
+      {
+        vehicle_id: 'MOCK-001', chassis_no: 'MOCK-CHASSIS-W1-001', engine_no: 'ENG-001', brand_name: 'HONDA', model_name: 'WAVE 110i', color_name: 'แดง-ดำ', engine_size: 110, manufacture_year: 2024,
+        branch_id: 1, branch_name: 'สำนักงานใหญ่', warehouse_id: 1, warehouse_name: 'คลังสินค้ารถใหม่', stock_status: 'พร้อมขาย', condition: 'รถใหม่',
+        created_by: 'system', created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      } as unknown as MasterVehicle,
+      {
+        vehicle_id: 'MOCK-002', chassis_no: 'MOCK-CHASSIS-W1-002', engine_no: 'ENG-002', brand_name: 'YAMAHA', model_name: 'FINO', color_name: 'ชมพู', engine_size: 115, manufacture_year: 2024,
+        branch_id: 1, branch_name: 'สำนักงานใหญ่', warehouse_id: 1, warehouse_name: 'คลังสินค้ารถใหม่', stock_status: 'พร้อมขาย', condition: 'รถใหม่',
+        created_by: 'system', created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      } as unknown as MasterVehicle,
+      {
+        vehicle_id: 'MOCK-003', chassis_no: 'MOCK-CHASSIS-W2-001', engine_no: 'ENG-003', brand_name: 'HONDA', model_name: 'SCOOPY', color_name: 'ขาว', engine_size: 110, manufacture_year: 2022,
+        branch_id: 1, branch_name: 'สำนักงานใหญ่', warehouse_id: 2, warehouse_name: 'คลังสินค้ารถมือสอง', stock_status: 'พร้อมขาย', condition: 'มือสอง',
+        created_by: 'system', created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      } as unknown as MasterVehicle,
+      {
+        vehicle_id: 'MOCK-004', chassis_no: 'MOCK-CHASSIS-W3-001', engine_no: 'ENG-004', brand_name: 'VESPA', model_name: 'SPRINT 150', color_name: 'ดำ', engine_size: 150, manufacture_year: 2023,
+        branch_id: 1, branch_name: 'สำนักงานใหญ่', warehouse_id: 3, warehouse_name: 'คลังสินค้าซ่อม/รอประมูล', stock_status: 'พร้อมขาย', condition: 'มือสอง',
+        created_by: 'system', created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      } as unknown as MasterVehicle
+    ];
+
+    // Merge mock data, avoiding duplicates if already exists
+    const existingIds = new Set(baseVehicles.map(v => v.chassis_no));
+    return [...baseVehicles, ...mockVehicles.filter(m => !existingIds.has(m.chassis_no))];
+  }, [baseVehicles]);
+
   const isLoading = loadingMaster || loadingStock || isLegacyLoading;
 
   const findByChassis = useCallback((chassisNo: string) => {
