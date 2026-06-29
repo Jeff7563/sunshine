@@ -1,24 +1,3 @@
-<<<<<<< HEAD
-import { 
-  LookupModal, PageHeader, ScrollToTop,
-  Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle 
-} from '@/components';
-import { useState, useRef, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
-import { 
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
-  TbDownload, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist
-} from 'react-icons/tb';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
-import { DashboardMainTable } from '@/components/data-display';
-=======
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
@@ -34,12 +13,12 @@ import {
   BodyText,
   SectionTitle,
   FormSection,
-} from "@/components";
+} from '@/components';
 import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
-import { useState, useRef, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
-import { FaArrowLeft } from "react-icons/fa6";
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
   TbFilter,
@@ -52,13 +31,12 @@ import {
   TbChevronDown,
   TbChevronUp,
   TbChecklist,
-} from "react-icons/tb";
-import { useStockReceive } from "../../../pd/stock-receive/hooks/useStockReceive";
-import { useSetupBranch as useStockBranch } from "../../../../parameters/setup-organization/branch/hooks/useSetupBranch";
-import { useSetupWarehouse as useStockWarehouse } from "../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse";
-import { useSetupProduct as useMotorcycleCategories } from "@/features/parameters/setup-product";
-import { DashboardMainTable } from "@/components/data-display";
->>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
+} from 'react-icons/tb';
+import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from "../../../hooks/usePagination";
 

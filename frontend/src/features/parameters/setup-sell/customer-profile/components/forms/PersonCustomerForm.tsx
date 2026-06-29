@@ -1,9 +1,5 @@
 import { TbUserSquareRounded, TbChevronRight } from "react-icons/tb";
-<<<<<<< HEAD
 import type { CustomerProfileForm } from "../../types";
-=======
-import type { CustomerProfileForm } from "../types";
->>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 import FormInput from "../../../../shared/components/FormInput";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";

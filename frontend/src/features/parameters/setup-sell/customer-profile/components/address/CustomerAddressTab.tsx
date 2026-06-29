@@ -5,16 +5,10 @@ import {
   TbChevronRight,
 } from "react-icons/tb";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
-<<<<<<< HEAD
 import FormInput from "../../../../shared/components/FormInput";
 import { useCustomerGeocoding, useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 import CustomerAddressListPanel from "./CustomerAddressListPanel";
 import CustomerAddressMapSection from "./CustomerAddressMapSection";
-=======
-import CustomerMapPicker from "./CustomerMapPicker";
-import FormInput from "../../../../shared/components/FormInput";
-import { useCustomerGeocoding, useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
->>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
 
 type CustomerAddressTabProps = {
   addressForm: ReturnType<typeof useCustomerAddressForm>;
@@ -354,7 +348,6 @@ const CustomerAddressTab = ({
                 </div>
 
                 {canShowMap ? (
-<<<<<<< HEAD
                   <CustomerAddressMapSection
                     lat={current.lat}
                     lng={current.lng}
@@ -384,138 +377,6 @@ const CustomerAddressTab = ({
                     isSearching={isSearching}
                     onSearch={handleMapSearch}
                   />
-=======
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-semibold text-gray-800">
-                          ตำแหน่งบนแผนที่
-                        </p>
-                        <p className="text-xs text-gray-400">
-                          ระบุตำแหน่งลูกค้าบนแผนที่
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setField("lat", null);
-                          setField("lng", null);
-                        }}
-                        className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600 active:scale-95"
-                      >
-                        ล้างตำแหน่ง
-                      </button>
-                    </div>
-
-                    <div className="border-t border-gray-100" />
-
-                    {/* ── GPS Latitude / Longitude inputs ── */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormInput
-                        label="GPS Latitude"
-                        type="number"
-                        placeholder="0.000000"
-                        value={latText}
-                        onChange={(v: string | number) => {
-                          setLatText(String(v));
-                          const n = parseFloat(String(v));
-                          if (!isNaN(n)) setField("lat", n);
-                        }}
-                      />
-                      <FormInput
-                        label="GPS Longitude"
-                        type="number"
-                        placeholder="0.000000"
-                        value={lngText}
-                        onChange={(v: string | number) => {
-                          setLngText(String(v));
-                          const n = parseFloat(String(v));
-                          if (!isNaN(n)) setField("lng", n);
-                        }}
-                      />
-                    </div>
-
-                    {/* ── filter: จังหวัด / อำเภอ / ตำบล ── */}
-                    <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end">
-                      <FormInput
-                        label="จังหวัด"
-                        type="select"
-                        value={mapFilterProvince}
-                        onChange={(value) => {
-                          setMapFilterProvince(String(value));
-                          setMapFilterAmphur("");
-                          setMapFilterTambon("");
-                        }}
-                        options={[
-                          { value: "", label: "-- จังหวัด --" },
-                          ...allProvinces.map((province) => ({
-                            value: province,
-                            label: province,
-                          })),
-                        ]}
-                      />
-                      <FormInput
-                        label="อำเภอ"
-                        type="select"
-                        value={mapFilterAmphur}
-                        onChange={(value) => {
-                          setMapFilterAmphur(String(value));
-                          setMapFilterTambon("");
-                        }}
-                        disabled={!mapFilterProvince}
-                        options={[
-                          { value: "", label: "-- อำเภอ --" },
-                          ...amphurOptions.map((amphur) => ({
-                            value: amphur,
-                            label: amphur,
-                          })),
-                        ]}
-                      />
-                      <FormInput
-                        label="ตำบล"
-                        type="select"
-                        value={mapFilterTambon}
-                        onChange={(value) => setMapFilterTambon(String(value))}
-                        disabled={!mapFilterAmphur}
-                        options={[
-                          { value: "", label: "-- ตำบล --" },
-                          ...tambonOptions.map((tambon) => ({
-                            value: tambon,
-                            label: tambon,
-                          })),
-                        ]}
-                      />
-                      <button
-                        type="button"
-                        onClick={handleMapSearch}
-                        disabled={!mapFilterProvince || isSearching}
-                        className="flex items-center gap-1.5 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600 disabled:opacity-40"
-                      >
-                        <TbSearch size={15} />
-                        {isSearching ? "..." : "ค้นหา"}
-                      </button>
-                    </div>
-
-                    {/* ── map ── */}
-                    <div
-                      className="overflow-hidden rounded-2xl border border-gray-200"
-                      style={{ height: 640 }}
-                    >
-                      <CustomerMapPicker
-                        lat={current.lat}
-                        lng={current.lng}
-                        onChange={handleMapPin}
-                        onReady={(fn) => {
-                          flyToRef.current = fn;
-                        }}
-                      />
-                    </div>
-
-                    <p className="text-xs text-gray-400">
-                      คลิกบนแผนที่เพื่อปักหมุด หรือลาก marker เพื่อปรับตำแหน่ง
-                    </p>
-                  </div>
->>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
                 ) : null}
               </div>
             </div>

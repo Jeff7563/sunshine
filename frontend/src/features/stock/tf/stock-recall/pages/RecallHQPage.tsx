@@ -89,10 +89,7 @@ const RecallHQPage = () => {
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(10);
 
-<<<<<<< HEAD
   // ── Helper to generate document number ──
-=======
->>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
   const generateRecallNo = (_branchId?: string) => {
     return generateDocumentNumber('RCL');
   };

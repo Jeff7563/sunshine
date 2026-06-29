@@ -36,10 +36,6 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
             id: warehousesLength + 1,
             name: newWarehouse.name,
             location: newWarehouse.location,
-<<<<<<< HEAD
-=======
-            manager: '-',
->>>>>>> 78c347498909230370b2ba1a48efd22eff6ffc50
             totalItems: 0,
             premiumsCount: 0,
             sparesCount: 0,
