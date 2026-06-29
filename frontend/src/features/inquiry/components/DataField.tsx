@@ -1,4 +1,4 @@
-import type { DataFieldProps } from '../types.components';
+﻿import type { DataFieldProps } from '../types.components';
 
 const DataField = ({ label, value, highlight, badge }: DataFieldProps) => {
     const getBadgeColor = (badgeType: DataFieldProps['badge']) => {
