@@ -29,7 +29,7 @@ function getAvatarColor(id: string): string {
 // Generate a stable session ID per tab
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-export function usePresence(userName: string, pageKey: string = 'global-page', companyName?: string, departmentName?: string) {
+export function usePresence(_userName: string, pageKey: string = 'global-page', _companyName?: string, _departmentName?: string) {
     const [users, setUsers] = useState<PresenceUser[]>([]);
     const [myStatus, setMyStatusState] = useState<UserStatus>('viewing');
     

@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from "react";
-import { useOgPrefixesCompany } from "@/regionAPI/og/og_prefixes_company";
 import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
@@ -19,11 +18,14 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
-import { useVendorCompany, useCompanySetup } from "@/regionAPI";
-import { useBkBankCompany } from "@/regionAPI/bk";
-import { useCtmCustomers } from "@/regionAPI/ctm";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  useVendorCompany,
+  useCompanySetup,
+} from "@/regionAPI";
+import { useBkBankCompany } from "@/regionAPI/bk";
+import { useCtmCustomers } from "@/regionAPI/ctm";
 import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
@@ -51,7 +53,7 @@ const BANK_LOOKUP_COLUMNS: LookupColumn[] = [
 ];
 
 const defaultFormData: VendorCompanyFormData = {
-  prefix_name: "",
+  prefix_id: undefined,
   vendor_name: "",
   address: "",
   phone_no: "",
@@ -89,7 +91,6 @@ const VendorPage = () => {
   const { data: companies } = useCompanySetup();
   const { data: customers } = useCtmCustomers();
   const { data: banks } = useBkBankCompany();
-  const { data: companyPrefixes } = useOgPrefixesCompany();
   const { data: vendorCompanyTypes } = useOgVendorCompanyTypes();
   const { data: orgTypes } = useOgOrgTypes();
   const { data: paymentTypes } = useOgVendorPaymentTypes();
@@ -98,7 +99,7 @@ const VendorPage = () => {
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
       ...c,
-      full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`
+      full_name: `${c.prefix_id || ''} ${c.first_name || ''} ${c.last_name || ''}`
     }));
   }, [customers]);
 
@@ -230,6 +231,7 @@ const VendorPage = () => {
     setEditingId(item.vendor_id);
 
     setFormData({
+      prefix_id: item.prefix_id,
       vendor_name: item.vendor_name || "",
       address: item.address || "",
       phone_no: item.phone_no || "",
@@ -344,21 +346,12 @@ const VendorPage = () => {
             </SectionTitle>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-              <div>
-                <span className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  คำนำหน้าบริษัท
-                </span>
-                <select
-                  value={formData.prefix_name ?? ""}
-                  onChange={(e) => setFormData({ ...formData, prefix_name: e.target.value })}
-                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
-                >
-                  <option value="">-- ไม่ระบุ --</option>
-                  {companyPrefixes.filter(p => p.is_active).map(p => (
-                    <option key={p.id} value={p.prefix_name}>{p.prefix_name}</option>
-                  ))}
-                </select>
-              </div>
+              <FormInput
+                type="number"
+                label="รหัสคำนำหน้าบริษัท"
+                value={formData.prefix_id?.toString() || ""}
+                onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
+              />
 
               <div>
                 <LookupInput
@@ -407,7 +400,7 @@ const VendorPage = () => {
                   }
                   className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
                 >
-                  {vendorTypes.map((opt) => (
+                  {vendorTypes.map((opt: any) => (
                     <option key={opt.code} value={opt.code}>
                       {opt.name}
                     </option>

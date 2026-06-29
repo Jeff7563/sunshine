@@ -4,6 +4,7 @@
 
 export interface OgCompanyRecord {
 	id?: number;
+	prefix_id?: number;
 	company_name: string;
 	address_line: string;
 	phone_number: string;
@@ -13,6 +14,7 @@ export interface OgCompanyRecord {
 }
 
 export interface OgCompanyUpsertPayload {
+	prefix_id?: number;
 	company_name: string;
 	address_line: string;
 	phone_number: string;
