@@ -23,6 +23,7 @@ export interface RecallFormData {
   recall_date: string;
   from_branch_id: string;
   created_by: string;
+  requested_by?: string;
   remark: string;
   status?: string;
   cancelled_by?: string;

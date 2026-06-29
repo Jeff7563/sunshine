@@ -108,19 +108,40 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
       {/* Dashboard Filter Cards */}
       <section aria-labelledby="stock-dashboard-summary-heading" className="space-y-4">
         <SectionTitle as="h2" id="stock-dashboard-summary-heading" className="sr-only">Stock dashboard summary</SectionTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-            <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รถเรียกเก็บทั้งหมด" value={`${totalVehicles} คัน`} trend="ตรวจสอบความถูกต้องและสภาพรถ" trendUp={true} />
-          </div>
-          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-            <MetricCard icon={<TbFileDescription size={20} />} title="ใบเรียกเก็บทั้งหมด" value={`${recallHistory.length} รายการ`} trend="รอตรวจสอบหรือประมวลผล" trendUp={false} />
-          </div>
-          <div onClick={() => setStatusFilter('completed')} className={`cursor-pointer transition-all ${statusFilter === 'completed' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-            <MetricCard icon={<TbCalendarSearch size={20} />} title="เสร็จสิ้นแล้ว" value={`${recallHistory.filter(i => i.status === 'completed').length} รายการ`} trend="เรียกคืนเข้าสต็อกเรียบร้อย" trendUp={true} />
-          </div>
-          <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-            <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`${recallHistory.filter(i => i.status === 'cancelled').length} รายการ`} trend="รายการที่ไม่ใช้งาน" trendUp={false} />
-          </div>
+        <div className={`grid grid-cols-1 ${statusFilter === 'all' ? 'md:grid-cols-3 xl:grid-cols-3' : 'md:grid-cols-1 xl:grid-cols-1'} gap-6`}>
+          {(statusFilter === 'all' || statusFilter === 'hq_requested') && (
+            <div onClick={() => setStatusFilter(statusFilter === 'hq_requested' ? 'all' : 'hq_requested')} className="cursor-pointer transition-all">
+              <MetricCard 
+                icon={<TbFileDescription size={20} />} 
+                title="HQ เรียกเก็บ" 
+                value={`${recallHistory.filter(i => i.status === 'hq_requested').length} รายการ`} 
+                trend="รอสาขารับทราบ" 
+                trendUp={false} 
+              />
+            </div>
+          )}
+          {(statusFilter === 'all' || statusFilter === 'branch_acknowledged') && (
+            <div onClick={() => setStatusFilter(statusFilter === 'branch_acknowledged' ? 'all' : 'branch_acknowledged')} className="cursor-pointer transition-all">
+              <MetricCard 
+                icon={<TbBuildingWarehouse size={20} />} 
+                title="สาขารับทราบแล้ว" 
+                value={`${recallHistory.filter(i => i.status === 'branch_acknowledged').length} รายการ`} 
+                trend="กำลังเตรียมรถโอนกลับ" 
+                trendUp={true} 
+              />
+            </div>
+          )}
+          {(statusFilter === 'all' || statusFilter === 'completed') && (
+            <div onClick={() => setStatusFilter(statusFilter === 'completed' ? 'all' : 'completed')} className="cursor-pointer transition-all">
+              <MetricCard 
+                icon={<TbCalendarSearch size={20} />} 
+                title="ปิดงาน (HQ)" 
+                value={`${recallHistory.filter(i => i.status === 'completed').length} รายการ`} 
+                trend="รับรถเข้าสต็อก สนง. ใหญ่สำเร็จ" 
+                trendUp={true} 
+              />
+            </div>
+          )}
         </div>
       </section>
 

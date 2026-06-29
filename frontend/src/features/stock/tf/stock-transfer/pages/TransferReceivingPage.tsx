@@ -1,5 +1,5 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
+import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout, ColumnVisibilitySelector } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -62,10 +62,6 @@ const TransferReceivingPage = () => {
   const { items: savedItems, receiveItem } = useStockTransfer();
   const { data: systemUsers, fetchUsers } = useSystemUsers();
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
-
   const formattedUsers = useMemo(() => {
     return (systemUsers || []).map(u => ({
       ...u,
@@ -79,11 +75,26 @@ const TransferReceivingPage = () => {
 
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
+  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>(['brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no', 'transfer_status', 'aging_days']);
   const {
     formData, setFormData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // Set default receiver staff id from token if empty
+  useEffect(() => {
+    if (account && !formData.receiver_staff_id) {
+      setFormData(prev => ({
+        ...prev,
+        receiver_staff_id: `${account.acc_user || ''} - ${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
+      }));
+    }
+  }, [account, formData.receiver_staff_id, setFormData]);
   
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
@@ -179,7 +190,12 @@ const TransferReceivingPage = () => {
   }, [savedItems, branches, auth]);
 
   const pendingTransferData = useMemo(() => {
-    return savedItems.filter(i => i.status === 'approved' && i.to_branch_id === auth?.account?.branch_id).map(item => ({
+    const isHQ = auth?.account?.role === 'admin' || auth?.account?.role === 'hq';
+    return savedItems.filter(i => {
+      if (i.status !== 'approved') return false;
+      if (isHQ) return true;
+      return i.to_branch_id === auth?.account?.branch_id;
+    }).map(item => ({
       ...item,
       from_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
       to_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
@@ -200,10 +216,12 @@ const TransferReceivingPage = () => {
     render: (_, i) => <BodyText className="text-xs font-medium text-slate-400">{i + 1}</BodyText>
   },
   {
+    key: 'brand',
     header: 'ยี่ห้อ',
     render: (v) => <BodyText className="text-sm font-medium text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
   },
   {
+    key: 'model_desc',
     header: 'รุ่น',
     render: (v) => (
       <div className="flex flex-col">
@@ -213,23 +231,28 @@ const TransferReceivingPage = () => {
     )
   },
   {
+    key: 'type_code',
     header: 'แบบ',
     render: (v) => <BodyText className="text-sm font-medium text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
+    key: 'engine_size',
     header: 'CC',
     align: 'center',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
   },
   {
+    key: 'chassis_no',
     header: 'เลขตัวถัง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
   },
   {
+    key: 'engine_no',
     header: 'เลขเครื่อง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
   },
   {
+    key: 'transfer_status',
     header: 'สถานะโอนย้าย',
     align: 'center',
     render: (v) => (
@@ -245,6 +268,7 @@ const TransferReceivingPage = () => {
     )
   },
   {
+    key: 'aging_days',
     header: 'จำนวนวันที่อยู่ในสต๊อค',
     align: 'center',
     render: (v) => agingBadge(v.aging_days || 0)
@@ -365,20 +389,31 @@ const TransferReceivingPage = () => {
           />
 
           <div className="pt-4 border-t border-gray-100 flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <FilterPanel 
-              filters={vehicleFilters as SalesDashboardFilters}
-              onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
-              onReset={() => setVehicleFilters({})}
-              searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-              hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
-              numericFilterConfig={[
-                { key: 'cc', label: 'CC' },
-                { key: 'year', label: 'ปีผลิต' },
-              ]}
-            />
+            <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center justify-between">
+              <div className="flex-1 w-full sm:w-auto">
+                <FilterPanel 
+                  filters={vehicleFilters as SalesDashboardFilters}
+                  onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+                  onReset={() => setVehicleFilters({})}
+                  searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+                  hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+                  numericFilterConfig={[
+                    { key: 'cc', label: 'CC' },
+                    { key: 'year', label: 'ปีผลิต' },
+                  ]}
+                />
+              </div>
+              <div className="shrink-0 flex items-center justify-end w-full sm:w-auto">
+                <ColumnVisibilitySelector 
+                  columns={vehiclesColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))} 
+                  visibleKeys={visibleColumnKeys} 
+                  onChange={setVisibleColumnKeys} 
+                />
+              </div>
+            </div>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <DataGrid
-                columns={vehiclesColumns as any}
+                columns={vehiclesColumns.filter(c => !c.key || visibleColumnKeys.includes(c.key as string)) as any}
                 data={filteredVehicles}
                 rowClassName={() => 'hover:bg-slate-50 transition-colors'}
                 emptyMessage={

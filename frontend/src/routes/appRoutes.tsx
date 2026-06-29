@@ -133,6 +133,7 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import RequestDashboardPage from '@/features/sales/sales-installment/pages/RequestDashboardPage';
 import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
 
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';

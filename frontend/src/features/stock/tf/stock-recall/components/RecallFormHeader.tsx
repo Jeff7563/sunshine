@@ -12,12 +12,14 @@ interface RecallFormHeaderProps {
   onOpenBranchModal: () => void;
   onOpenStaffModal: () => void;
   isReadOnly?: boolean;
+  disableLookups?: boolean;
 }
 
 const RecallFormHeader = ({
   form, setForm, branches, selectedIdsSize,
   onOpenBranchModal, onOpenStaffModal,
   isReadOnly = false,
+  disableLookups = false,
 }: RecallFormHeaderProps) => {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
@@ -65,7 +67,7 @@ const RecallFormHeader = ({
               />
               <button 
                 type="button"
-                disabled={isReadOnly}
+                disabled={isReadOnly || disableLookups}
                 onClick={onOpenBranchModal} 
                 className="px-3.5 bg-primary-500 text-primary-text flex items-center justify-center hover:bg-primary-600 transition-all rounded-r-lg border border-primary-500 shadow-sm shrink-0 disabled:bg-zinc-300 disabled:border-zinc-300"
               >
@@ -108,7 +110,7 @@ const RecallFormHeader = ({
               />
               <button 
                 type="button"
-                disabled={isReadOnly}
+                disabled={isReadOnly || disableLookups}
                 onClick={onOpenStaffModal} 
                 className="px-3.5 bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all rounded-r-lg border border-blue-600 shadow-sm shrink-0 disabled:bg-zinc-300 disabled:border-zinc-300"
               >

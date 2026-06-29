@@ -1,5 +1,7 @@
+import React, { useState } from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, TbChecklist, TbClockBolt } from 'react-icons/tb';
+import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
 import { Pagination } from '../../../components';
 import type { RecallVehicle } from '../types';
 import type { StockStatus } from '../../../types';
@@ -66,6 +68,22 @@ const RecallStockTable = ({
   onConfirmSelection,
   isReadOnly = false,
 }: RecallStockTableProps) => {
+  const ALL_COLUMNS = [
+    { key: 'chassis_no', header: 'เลขตัวถัง' },
+    { key: 'engine_no', header: 'เลขเครื่อง' },
+    { key: 'license_plate', header: 'เลขทะเบียน' },
+    { key: 'brand_name', header: 'ยี่ห้อ' },
+    { key: 'model_name', header: 'รุ่น' },
+    { key: 'color_name', header: 'สี' },
+    { key: 'warehouse_id', header: 'คลัง' },
+    { key: 'aging_days', header: 'จำนวนวันที่รถอยู่สต็อก' },
+    { key: 'stock_status', header: 'สถานะ' },
+    { key: 'status_date', header: 'วันที่ปิด/วันที่โอน' },
+  ];
+  const [visibleCols, setVisibleCols] = useState<string[]>(ALL_COLUMNS.map(c => c.key));
+
+  const isColVisible = (key: string) => visibleCols.includes(key);
+
   return (
     <div className="space-y-4 group/table relative">
       {/* Table Header / Controls */}
@@ -83,6 +101,12 @@ const RecallStockTable = ({
             <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
             <input type="text" placeholder="ค้นหาเลขตัวถัง, ทะเบียน..." value={vehicleSearch} onChange={e => setVehicleSearch(e.target.value)} className="w-full bg-zinc-50 border border-zinc-200 text-zinc-800 placeholder-zinc-400 rounded-lg pl-9 pr-3 py-1.5 text-sm outline-none focus:bg-white focus:border-primary-500 transition-all" />
           </div>
+          <ColumnVisibilitySelector
+            columns={ALL_COLUMNS}
+            visibleKeys={visibleCols}
+            onChange={setVisibleCols}
+            hideIcon={true}
+          />
         </div>
       </div>
 
@@ -127,35 +151,39 @@ const RecallStockTable = ({
           <thead>
             <tr className="bg-zinc-50 border-b border-zinc-200 text-xs font-semibold text-zinc-500 uppercase tracking-wide">
               <th className="px-4 py-3 w-14 text-center border-r border-zinc-200">เลือก</th>
-              <th className="px-4 py-3 border-r border-zinc-200">เลขตัวถัง</th>
-              <th className="px-4 py-3 border-r border-zinc-200">เลขเครื่อง</th>
-              <th className="px-4 py-3 border-r border-zinc-200">เลขทะเบียน</th>
-              <th className="px-4 py-3 border-r border-zinc-200">ยี่ห้อ</th>
-              <th className="px-4 py-3 border-r border-zinc-200">รุ่น</th>
-              <th className="px-4 py-3 border-r border-zinc-200">สี</th>
-              <th className="px-4 py-3 text-center border-r border-zinc-200">คลัง</th>
-              <th className="px-4 py-3 text-center border-r border-zinc-200 cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
-                <div className="flex items-center justify-center gap-1.5">
-                  จำนวนวันที่รถอยู่สต็อก
-                  {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
-                  {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
-                  {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
-                </div>
-              </th>
-              <th className="px-4 py-3 text-center border-r border-zinc-200">สถานะ</th>
-              <th className="px-4 py-3 text-center cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
-                <div className="flex items-center justify-center gap-1.5">
-                  วันที่ปิด/วันที่โอน
-                  {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
-                  {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
-                  {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
-                </div>
-              </th>
+              {isColVisible('chassis_no') && <th className="px-4 py-3 border-r border-zinc-200">เลขตัวถัง</th>}
+              {isColVisible('engine_no') && <th className="px-4 py-3 border-r border-zinc-200">เลขเครื่อง</th>}
+              {isColVisible('license_plate') && <th className="px-4 py-3 border-r border-zinc-200">เลขทะเบียน</th>}
+              {isColVisible('brand_name') && <th className="px-4 py-3 border-r border-zinc-200">ยี่ห้อ</th>}
+              {isColVisible('model_name') && <th className="px-4 py-3 border-r border-zinc-200">รุ่น</th>}
+              {isColVisible('color_name') && <th className="px-4 py-3 border-r border-zinc-200">สี</th>}
+              {isColVisible('warehouse_id') && <th className="px-4 py-3 text-center border-r border-zinc-200">คลัง</th>}
+              {isColVisible('aging_days') && (
+                <th className="px-4 py-3 text-center border-r border-zinc-200 cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
+                  <div className="flex items-center justify-center gap-1.5">
+                    จำนวนวันที่รถอยู่สต็อก
+                    {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
+                    {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
+                    {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
+                  </div>
+                </th>
+              )}
+              {isColVisible('stock_status') && <th className="px-4 py-3 text-center border-r border-zinc-200">สถานะ</th>}
+              {isColVisible('status_date') && (
+                <th className="px-4 py-3 text-center cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
+                  <div className="flex items-center justify-center gap-1.5">
+                    วันที่ปิด/วันที่โอน
+                    {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
+                    {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
+                    {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
+                  </div>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 uppercase tracking-tight">
             {filteredVehicles.length === 0 ? (
-              <tr><td colSpan={11} className="px-4 py-16 text-center text-zinc-400 font-semibold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
+              <tr><td colSpan={visibleCols.length + 1} className="px-4 py-16 text-center text-zinc-400 font-semibold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
             ) : paginatedVehicles.map(v => {
               const isSelected = selectedIds.has(v.id);
               return (
@@ -175,21 +203,23 @@ const RecallStockTable = ({
                       {isSelected && <FaCheck size={8} />}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-primary-600 tracking-tight text-xs tabular-nums border-r border-zinc-100">{v.chassis_no}</td>
-                  <td className="px-4 py-3 font-semibold text-zinc-600 text-xs tabular-nums border-r border-zinc-100">{v.engine_no}</td>
-                  <td className="px-4 py-3 font-semibold text-zinc-700 text-xs border-r border-zinc-100">{v.license_plate || '-'}</td>
-                  <td className="px-4 py-3 border-r border-zinc-100">
-                    <div className="flex items-center gap-2">
-                      {conditionBadge(v.condition)}
-                      <BodyText as="span" className="text-xs font-medium text-zinc-800">{v.brand_name}</BodyText>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-xs font-semibold text-zinc-800 border-r border-zinc-100">{v.model_name}</td>
-                  <td className="px-4 py-3 text-xs font-semibold text-zinc-600 uppercase border-r border-zinc-100">{v.color_name}</td>
-                  <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums border-r border-zinc-100">{v.warehouse_id}</td>
-                  <td className="px-4 py-3 text-center border-r border-zinc-100">{agingBadge(v.aging_days)}</td>
-                  <td className="px-4 py-3 text-center border-r border-zinc-100">{statusBadge(v.stock_status)}</td>
-                  <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums">{v.status_date || '-'}</td>
+                  {isColVisible('chassis_no') && <td className="px-4 py-3 font-semibold text-primary-600 tracking-tight text-xs tabular-nums border-r border-zinc-100">{v.chassis_no}</td>}
+                  {isColVisible('engine_no') && <td className="px-4 py-3 font-semibold text-zinc-600 text-xs tabular-nums border-r border-zinc-100">{v.engine_no}</td>}
+                  {isColVisible('license_plate') && <td className="px-4 py-3 font-semibold text-zinc-700 text-xs border-r border-zinc-100">{v.license_plate || '-'}</td>}
+                  {isColVisible('brand_name') && (
+                    <td className="px-4 py-3 border-r border-zinc-100">
+                      <div className="flex items-center gap-2">
+                        {conditionBadge(v.condition)}
+                        <BodyText as="span" className="text-xs font-medium text-zinc-800">{v.brand_name}</BodyText>
+                      </div>
+                    </td>
+                  )}
+                  {isColVisible('model_name') && <td className="px-4 py-3 text-xs font-semibold text-zinc-800 border-r border-zinc-100">{v.model_name}</td>}
+                  {isColVisible('color_name') && <td className="px-4 py-3 text-xs font-semibold text-zinc-600 uppercase border-r border-zinc-100">{v.color_name}</td>}
+                  {isColVisible('warehouse_id') && <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums border-r border-zinc-100">{v.warehouse_id}</td>}
+                  {isColVisible('aging_days') && <td className="px-4 py-3 text-center border-r border-zinc-100">{agingBadge(v.aging_days)}</td>}
+                  {isColVisible('stock_status') && <td className="px-4 py-3 text-center border-r border-zinc-100">{statusBadge(v.stock_status)}</td>}
+                  {isColVisible('status_date') && <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums">{v.status_date || '-'}</td>}
                 </tr>
               );
             })}

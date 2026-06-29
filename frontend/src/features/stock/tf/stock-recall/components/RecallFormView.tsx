@@ -1,9 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { FaPlus } from 'react-icons/fa6';
 import { TbArrowBackUp, TbBan, TbClockBolt } from 'react-icons/tb';
 import { LookupModal, ScrollToTop, StepFormLayout, PageTitle } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { AuditLogTimeline } from '@/features/stock/components';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
@@ -88,6 +90,20 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   formatMetaDate
 }) => {
   const navigate = useNavigate();
+  const auth = useAuth();
+  const [activeTab, setActiveTab] = React.useState<'form' | 'history'>('form');
+
+  const isAdminUser = auth?.isAdmin?.() || false;
+
+  const tabs = [
+    { id: 'form', label: 'ข้อมูลใบเรียกเก็บและรายการรถ', icon: TbArrowBackUp },
+    { id: 'history', label: 'ประวัติ/ไทม์ไลน์ดำเนินงาน', icon: TbClockBolt }
+  ];
+
+  const mockAuditLogs: any[] = [
+    { id: 1, action: 'สร้างเอกสารเรียกเก็บ', created_by: form.created_by || userName, created_at: form.recall_date || new Date().toISOString(), details: 'ระบบสร้างเอกสารใบเรียกเก็บรถ', ip_address: '192.168.1.1' },
+    { id: 2, action: 'อัปเดตรายการรถ', created_by: form.created_by || userName, created_at: form.recall_date || new Date().toISOString(), details: 'เพิ่มรถเข้ารายการเรียกเก็บจำนวน ' + selectedIds.size + ' คัน', ip_address: '192.168.1.1' }
+  ];
 
 
 
@@ -116,14 +132,36 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
         }
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-          <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-800">
-              <TbArrowBackUp className="text-primary-500 w-6 h-6" /> 
-              <PageTitle>ข้อมูลใบเรียกเก็บและรายการรถ</PageTitle>
+          <div className="px-6 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4 bg-white pt-4">
+            <div className="flex gap-6 self-start">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`flex items-center gap-2 pb-3 border-b-2 transition-all cursor-pointer ${
+                      isActive 
+                        ? 'border-primary-500 text-primary-600' 
+                        : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                    }`}
+                  >
+                    <Icon size={18} className={isActive ? 'text-primary-600' : 'text-slate-400'} />
+                    <BodyText as="span" className={`font-semibold text-[13px] ${isActive ? 'text-primary-700' : 'text-slate-600'}`}>
+                      {tab.label}
+                    </BodyText>
+                  </button>
+                );
+              })}
             </div>
-            <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-              {editingId ? `View Mode / ${form.recall_no}` : 'รายการใหม่'}
-            </BodyText>
+            
+            <div className="pb-3 flex items-center gap-2">
+              <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                {editingId ? `View Mode / ${form.recall_no}` : 'รายการใหม่'}
+              </BodyText>
+            </div>
           </div>
 
           <div className="p-6">
@@ -137,13 +175,15 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
               </div>
             )}
 
-            <div className="space-y-6">
+            {activeTab === 'form' ? (
+              <div className="space-y-6">
               <RecallFormHeader
                 form={form}
                 setForm={setForm}
                 branches={branches}
                 selectedIdsSize={selectedIds.size}
                 isReadOnly={isCancelled}
+                disableLookups={!isAdminUser}
                 onOpenBranchModal={() => setModal('branch', true)}
                 onOpenStaffModal={() => setModal('staff', true)}
               />
@@ -197,10 +237,31 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                   onConfirmSelection={handleSave}
                 />
               </div>
-            </div>
+              </div>
+            ) : (
+              <div className="space-y-6 animate-fadeIn">
+                <AuditLogTimeline logs={mockAuditLogs} />
+              </div>
+            )}
           </div>
         </div>
       </StepFormLayout>
+
+      <LookupModal
+        open={modals.staff}
+        onClose={() => setModal('staff', false)}
+        onSelect={(item: any) => {
+          setForm(prev => ({ ...prev, requested_by: item.name }));
+          setModal('staff', false);
+        }}
+        title="เลือกพนักงานผู้เรียกเก็บ"
+        data={activeUsers}
+        columns={[
+          { label: 'รหัสพนักงาน', key: 'id' },
+          { label: 'ชื่อ-นามสกุล', key: 'name' },
+          { label: 'ตำแหน่ง', key: 'role' }
+        ]}
+      />
 
       <LookupModal 
         open={modals.branch} 

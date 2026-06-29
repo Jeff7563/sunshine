@@ -5,8 +5,13 @@ import {
   TbInfoCircle,
   TbTimeline,
   TbArrowsTransferDown,
+  TbSearch,
+  TbFilter,
+  TbColumns
 } from 'react-icons/tb';
-import { LookupModal, StepFormLayout } from '@/components';
+import { LookupModal, Button } from '@/components';
+import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
+import DatePicker from '@/components/forms/DatePicker';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
@@ -39,6 +44,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const [hasResult, setHasResult] = useState(false);
   const [isLookupOpen, setIsLookupOpen] = useState(false);
   const [showCost, setShowCost] = useState(false);
+  const [showSearchPopover, setShowSearchPopover] = useState(false);
 
   // Result tab state
   const [activeResultTab, setActiveResultTab] = useState<'overview' | 'history' | 'timeline'>('overview');
@@ -49,6 +55,16 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const [historyDateFrom, setHistoryDateFrom] = useState<string | null>(null);
   const [historyDateTo, setHistoryDateTo] = useState<string | null>(null);
   const [historyShowAdvanced, setHistoryShowAdvanced] = useState(false);
+
+  const allHistoryColumns = [
+    { key: 'transfer_date', header: 'วันที่โอน' },
+    { key: 'transfer_no', header: 'เลขที่เอกสาร' },
+    { key: 'type', header: 'ประเภทการโอน' },
+    { key: 'from', header: 'ต้นทาง' },
+    { key: 'to', header: 'ปลายทาง' },
+    { key: 'user', header: 'ผู้ทำรายการ' },
+  ];
+  const [historyVisibleCols, setHistoryVisibleCols] = useState<string[]>(allHistoryColumns.map(c => c.key));
 
   // Data state
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
@@ -92,6 +108,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     setHistoryDateFrom(null);
     setHistoryDateTo(null);
     setHistoryShowAdvanced(false);
+    setHistoryVisibleCols(allHistoryColumns.map(c => c.key));
   };
 
   const handleSearch = (value?: string) => {
@@ -205,23 +222,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     return true;
   });
 
-  // Step items
-  const stepItems = [
-    {
-      id: 'search',
-      title: 'ค้นหาและสอบถาม',
-      subtitle: hasResult ? 'เสร็จสิ้นขั้นตอนค้นหา' : 'กรุณาระบุเลขตัวถัง/สัญญา',
-      isActive: !hasResult,
-      onClick: resetSearchState
-    },
-    {
-      id: 'result',
-      title: 'ข้อมูลประวัติโอนย้าย',
-      subtitle: hasResult ? `พบข้อมูลของ ${vehicleInfo?.brand_name || ''} ${vehicleInfo?.model_name || ''}` : 'ยังไม่ได้ระบุรถ',
-      isActive: hasResult,
-      disabled: !hasResult,
-    }
-  ];
 
   // Presence
   const _presenceAuth = useAuth();
@@ -245,51 +245,54 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
 
   return (
     <>
-      <StepFormLayout
-        header={
-          <StockStickyFormHeader 
-            topOffset="top-0" 
-            activeUsers={activeUsers}
-            title="สอบถามประวัติการโอนย้ายรายคัน"
-            icon={TbHistory}
-            onBack={onBack}
-            docNo={vehicleInfo?.chassis_no || '--'}
-            docLabel="Document ID"
-            recorderName={userName}
-          />
+      <div className="flex flex-col min-h-screen bg-slate-50/50 pb-10">
+      <StockStickyFormHeader 
+        topOffset="top-0" 
+        activeUsers={activeUsers}
+        title="สอบถามประวัติการโอนย้ายรายคัน"
+        icon={TbHistory}
+        onBack={onBack}
+        docNo={vehicleInfo?.chassis_no || '--'}
+        docLabel="Document ID"
+        recorderName={userName}
+        leftActions={
+          <div className="flex items-center gap-2">
+            <div className="relative w-[280px]">
+              <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="text"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                placeholder="ระบุเลขตัวถัง หรือ เลขสัญญา..."
+                className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-semibold text-gray-800"
+              />
+              <button 
+                type="button"
+                onClick={() => setIsLookupOpen(true)}
+                title="รายการรถทั้งหมด"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center bg-white border border-slate-200 rounded-md text-slate-400 hover:text-primary-600 hover:border-primary-200 transition-all cursor-pointer shadow-sm"
+              >
+                <TbFilter size={14} />
+              </button>
+            </div>
+            <Button 
+              variant="dark" 
+              onClick={() => handleSearch()} 
+              disabled={isSearching}
+            >
+              {isSearching ? 'ค้นหา...' : 'ค้นหา'}
+            </Button>
+          </div>
         }
-        steps={stepItems}
-        tools={
-          <InquirySearchPanel
-            searchType={searchType}
-            setSearchType={setSearchType}
-            searchValue={searchValue}
-            setSearchValue={setSearchValue}
-            searchBranchId={searchBranchId}
-            setSearchBranchId={setSearchBranchId}
-            searchWarehouseId={searchWarehouseId}
-            setSearchWarehouseId={setSearchWarehouseId}
-            searchModelDesc={searchModelDesc}
-            setSearchModelDesc={setSearchModelDesc}
-            isSearching={isSearching}
-            onSearch={handleSearch}
-            onOpenLookup={() => setIsLookupOpen(true)}
-            onResetResult={() => setHasResult(false)}
-          />
-        }
-      >
+      />
+      
+      <div className="flex-1 p-4 sm:p-6 lg:p-8 w-full mx-auto max-w-[calc(1600px-3rem)]">
         {hasResult ? (
           <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
             {/* Header with tabs */}
-            <div className="px-6 py-5 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 text-zinc-800">
-                <TbHistory className="text-primary-500 w-5 h-5" /> 
-                <SectionTitle as="h2" className="text-base font-bold tracking-tight text-gray-800">
-                  ข้อมูลประวัติการโอนย้ายและรายละเอียดรถ
-                </SectionTitle>
-              </div>
-
-              <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 self-start sm:self-auto">
+            <div className="px-6 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4 bg-white pt-4">
+              <div className="flex gap-6 self-start">
                 {resultTabs.map((tab) => {
                   const Icon = tab.icon;
                   const isActive = activeResultTab === tab.id;
@@ -298,27 +301,111 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveResultTab(tab.id as any)}
-                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs transition-all cursor-pointer ${
+                      className={`flex items-center gap-2 pb-3 border-b-2 transition-all cursor-pointer ${
                         isActive 
-                          ? 'bg-slate-950 text-white shadow-sm' 
-                          : 'text-slate-500 hover:text-slate-700'
+                          ? 'border-primary-500 text-primary-600' 
+                          : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
                       }`}
                     >
-                      <Icon size={14} className={isActive ? 'text-white' : 'text-slate-400'} />
-                      <BodyText as="span" className={isActive ? 'text-white font-medium text-xs' : 'text-slate-500 font-medium text-xs'}>
+                      <Icon size={18} className={isActive ? 'text-primary-600' : 'text-slate-400'} />
+                      <BodyText as="span" className={`font-semibold text-[13px] ${isActive ? 'text-primary-700' : 'text-slate-600'}`}>
                         {tab.label}
                       </BodyText>
                       {tab.badge !== undefined && tab.badge > 0 && (
-                        <BodyText as="span" className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-650'
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          isActive ? 'bg-primary-100 text-primary-700' : 'bg-slate-100 text-slate-500'
                         }`}>
                           {tab.badge}
-                        </BodyText>
+                        </span>
                       )}
                     </button>
                   );
                 })}
               </div>
+
+              {/* History Filters Dropdown */}
+              {activeResultTab === 'history' && (
+                <div className="relative pb-3 flex items-center justify-end gap-2">
+                  <ColumnVisibilitySelector
+                    columns={allHistoryColumns}
+                    visibleKeys={historyVisibleCols}
+                    onChange={setHistoryVisibleCols}
+                    hideIcon={true}
+                    buttonClassName="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shadow-sm"
+                  />
+                  
+                  <div className="w-[120px]">
+                    <DatePicker value={historyDateFrom || ''} onChange={(v) => setHistoryDateFrom(v || null)} placeholder="จากวันที่" />
+                  </div>
+                  <div className="w-[120px]">
+                    <DatePicker value={historyDateTo || ''} onChange={(v) => setHistoryDateTo(v || null)} placeholder="ถึงวันที่" />
+                  </div>
+                  
+                  <button
+                    type="button"
+                    onClick={() => setHistoryShowAdvanced(!historyShowAdvanced)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+                      historyShowAdvanced || historySearchQuery || historyFilterType !== 'all'
+                        ? 'bg-slate-900 border-slate-900 text-white shadow-sm' 
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <TbFilter size={16} />
+                    ตัวกรองประวัติ
+                    {(historySearchQuery || historyFilterType !== 'all') && (
+                      <span className="w-2 h-2 rounded-full bg-red-500 ml-1"></span>
+                    )}
+                  </button>
+                  
+                  {historyShowAdvanced && (
+                    <div className="absolute top-full right-0 mt-2 w-80 bg-white border border-slate-200 shadow-xl rounded-xl p-4 z-50 animate-in fade-in slide-in-from-top-2">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+                        <BodyText className="text-sm font-bold text-gray-800">ค้นหาและกรองประวัติ</BodyText>
+                        {(historySearchQuery || historyFilterType !== 'all') && (
+                          <button
+                            type="button"
+                            onClick={() => { setHistorySearchQuery(''); setHistoryFilterType('all'); }}
+                            className="text-[11px] font-bold text-red-500 hover:text-red-600 underline"
+                          >
+                            ล้างทั้งหมด
+                          </button>
+                        )}
+                      </div>
+                      <div className="space-y-4">
+                        <div className="relative">
+                          <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                          <input
+                            type="text"
+                            value={historySearchQuery}
+                            onChange={(e) => setHistorySearchQuery(e.target.value)}
+                            placeholder="ค้นหาเลขที่, คลัง..."
+                            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:bg-white focus:border-primary-500 outline-none transition-all placeholder:text-slate-400"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <BodyText className="text-xs font-semibold text-slate-500">ประเภทการโอนย้าย</BodyText>
+                          <div className="flex bg-slate-100 p-1 rounded-lg gap-1 border border-slate-200">
+                            {[{ id: 'all', label: 'ทั้งหมด' }, { id: 'warehouse', label: 'คลัง' }, { id: 'branch', label: 'สาขา' }].map((item) => (
+                              <button
+                                key={item.id}
+                                onClick={() => setHistoryFilterType(item.id as any)}
+                                className={`flex-1 px-3 py-1.5 rounded text-xs font-bold transition-all ${
+                                  historyFilterType === item.id ? 'bg-white text-slate-800 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <Button variant="dark" onClick={() => setHistoryShowAdvanced(false)} className="w-full justify-center">
+                          ยืนยันตัวกรอง
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Tab content */}
@@ -346,6 +433,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   setHistoryDateTo={setHistoryDateTo}
                   historyShowAdvanced={historyShowAdvanced}
                   setHistoryShowAdvanced={setHistoryShowAdvanced}
+                  visibleCols={historyVisibleCols}
                 />
               )}
 
@@ -363,11 +451,12 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
             </div>
             <SectionTitle as="h4" className="text-xl font-bold text-gray-700">ค้นหาประวัติการเคลื่อนย้ายรถ</SectionTitle>
             <BodyText as="p" className="text-xs font-medium text-gray-400 mt-2 max-w-sm mx-auto leading-relaxed">
-              กรุณาระบุ หมายเลขตัวถัง หรือ เลขที่สัญญา ที่เครื่องมือค้นหาเมนูด้านซ้ายเพื่อเริ่มต้นค้นหาข้อมูล
+              กรุณาระบุ หมายเลขตัวถัง หรือ เลขที่สัญญา ที่ปุ่มค้นหารถด้านบนเพื่อเริ่มต้นค้นหาข้อมูล
             </BodyText>
           </div>
         )}
-      </StepFormLayout>
+      </div>
+      </div>
 
       <LookupModal
         open={isLookupOpen}

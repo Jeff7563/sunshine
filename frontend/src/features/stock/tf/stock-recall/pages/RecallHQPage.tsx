@@ -57,8 +57,13 @@ const RecallHQPage = () => {
   const [isNew, setIsNew] = useState(true);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<RecallFormData>({ 
-    recall_no: '', recall_date: today, from_branch_id: '', 
-    created_by: '', remark: '', status: 'hq_requested'
+    recall_no: '', 
+    recall_date: today, 
+    from_branch_id: account?.branch_id ? String(account.branch_id) : '', 
+    created_by: userName, 
+    requested_by: userName,
+    remark: '', 
+    status: 'hq_requested'
   });
 
   // Presence
@@ -112,8 +117,13 @@ const RecallHQPage = () => {
       window.history.replaceState({}, document.title);
     } else if (!isHistoryPath) {
       setForm({
-        recall_no: generateRecallNo(), recall_date: today, from_branch_id: '',
-        created_by: '', remark: '', status: 'hq_requested'
+        recall_no: generateRecallNo(), 
+        recall_date: today, 
+        from_branch_id: account?.branch_id ? String(account.branch_id) : '',
+        created_by: userName, 
+        requested_by: userName,
+        remark: '', 
+        status: 'hq_requested'
       });
       setSelectedIds(new Set());
       setIsNew(true);
