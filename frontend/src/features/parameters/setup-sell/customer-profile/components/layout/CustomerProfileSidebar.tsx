@@ -1,4 +1,5 @@
 import { TbCamera, TbUserScan } from "react-icons/tb";
+import { useRef, useState, useEffect } from "react";
 import SectionHeader from "./SectionHeader";
 import { ThaiIDCard } from "@/components/data-display/ThaiIDCard";
 import type { ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
@@ -35,6 +36,22 @@ const CustomerProfileSidebar = ({
   showReaderActions = false,
   disabled,
 }: CustomerProfileSidebarProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const width = entry.contentRect.width;
+        const newScale = Math.min(width / 800, 1);
+        setScale(newScale);
+      }
+    });
+    resizeObserver.observe(containerRef.current);
+    return () => resizeObserver.disconnect();
+  }, []);
+
   const userData = {
     idNumber: idCardData?.idNumber ?? "",
     cardType: idCardData?.cardType ?? "",
@@ -56,7 +73,7 @@ const CustomerProfileSidebar = ({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
         <SectionHeader
           title="Thai National ID Card"
           icon={TbCamera}
@@ -92,8 +109,16 @@ const CustomerProfileSidebar = ({
               {readerStatus ? readerStatus.message : "ยังไม่ได้ตรวจสถานะเครื่องอ่าน"}
             </div>
           ) : null}
-          <div className="flex justify-center overflow-hidden">
-            <div className="transform  origin-top">
+          <div ref={containerRef} className="w-full flex justify-center overflow-hidden" style={{ height: `${504 * scale}px` }}>
+            <div 
+              style={{
+                width: "800px",
+                height: "504px",
+                transform: `scale(${scale})`,
+                transformOrigin: "top center",
+              }}
+              className="flex-shrink-0"
+            >
               <ThaiIDCard {...userData} />
             </div>
           </div>

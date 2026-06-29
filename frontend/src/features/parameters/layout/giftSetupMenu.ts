@@ -2,6 +2,7 @@ import { TbGift } from 'react-icons/tb';
 import type { SubNavbarChild, SubNavbarItem } from '@/components/navigation/SubNavbar';
 
 export const giftSetupMenuChildren: SubNavbarChild[] = [
+    { path: '/parameters/setup-gift/vehicle-gift-setup', label: 'รถ+ของแถม' },
     { path: '/parameters/setup-gift/freebie-type', label: 'ประเภทของแถม' },
     { path: '/parameters/setup-gift/freebie-group', label: 'กลุ่มของแถม' },
     { path: '/parameters/setup-gift/part-group', label: 'กลุ่มอะไหล่' },

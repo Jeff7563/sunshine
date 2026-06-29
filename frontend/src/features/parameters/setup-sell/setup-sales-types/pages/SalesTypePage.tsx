@@ -2,12 +2,12 @@ import { FaMoneyCheckDollar } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import { useSlTypesSell } from "@/regionAPI/sl/sl_types_sell";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
+
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -22,7 +22,6 @@ const SALES_TYPE_INITIAL_FORM: SalesTypeFormData = {
 };
 
 const SalesTypePage = () => {
-  const [showForm, setShowForm] = useState(false);
 
   const {
     editingId,
@@ -80,7 +79,6 @@ const SalesTypePage = () => {
       } else {
         await createData(payload);
       }
-      setShowForm(false);
     },
     onDelete: async (id) => {
       await deleteData(id);
@@ -146,10 +144,7 @@ const SalesTypePage = () => {
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
-            onEdit={() => {
-              handleEdit(item);
-              setShowForm(true);
-            }}
+            onEdit={() => handleEdit(item)}
             onDelete={() => handleDelete(item.sales_type_id)}
           />
         </div>
@@ -159,7 +154,6 @@ const SalesTypePage = () => {
 
   const handleCancelForm = () => {
     resetForm();
-    setShowForm(false);
   };
 
   return (
@@ -170,8 +164,7 @@ const SalesTypePage = () => {
         icon={FaMoneyCheckDollar}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
@@ -215,7 +208,6 @@ const SalesTypePage = () => {
             onSubmit={handleSubmit}
             formData={formData}/>
         </FormSection>
-      )}
 
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -232,9 +224,6 @@ const SalesTypePage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัส, ชื่อประเภทการขาย..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
           </>
         }
         pagination={{

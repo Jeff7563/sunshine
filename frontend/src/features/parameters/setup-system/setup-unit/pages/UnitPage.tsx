@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { FaRuler } from 'react-icons/fa6';
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -38,7 +38,6 @@ const UnitPage = () => {
     deleteUnitItem,
   } = usePdProductUnitItem();
 
-  const [showForm, setShowForm] = useState(false);
 
   const {
     editingId,
@@ -85,7 +84,6 @@ const UnitPage = () => {
         await createUnitItem(payload);
       }
       await refetch();
-      setShowForm(false);
     },
     onDelete: async (id: number) => {
       await deleteUnitItem(id);
@@ -131,7 +129,6 @@ const UnitPage = () => {
           <ActionButtons
             onEdit={() => {
               handleEdit(item);
-              setShowForm(true);
             }}
             onDelete={() => handleDelete(item.unit_id)}
           />
@@ -142,7 +139,6 @@ const UnitPage = () => {
 
   const handleCancelForm = () => {
     resetForm();
-    setShowForm(false);
   };
 
   return (
@@ -159,8 +155,7 @@ const UnitPage = () => {
         </div>
       )}
 
-      {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'เพิ่มหน่วยนับใหม่'}>
+      <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'เพิ่มหน่วยนับใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อหน่วยนับ"
@@ -176,8 +171,7 @@ const UnitPage = () => {
           </div>
 
           <NotifySave editingId={editingId} onCancel={handleCancelForm} onSubmit={handleSubmit}  formData={formData}/>
-        </FormSection>
-      )}
+      </FormSection>
 
       <DashboardMainTable<UnitItem>
         title="Setup หน่วยนับ"
@@ -189,7 +183,7 @@ const UnitPage = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา id, ชื่อหน่วยนับ..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {editingId !== null && <SetupAddButton onClick={resetForm} />}
           </>
         }
         pagination={{

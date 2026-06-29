@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbFlag } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -26,7 +25,6 @@ const defaultFormData: CtmNationalityUpsertPayload = {
 const NationalityPage = () => {
   const { data, loading, error, createItem, updateItem, deleteItem } = useCtmNationality();
   const [items, setItems] = useState<CtmNationalityRecord[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CtmNationalityUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
@@ -116,7 +114,6 @@ const NationalityPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -164,7 +161,6 @@ const NationalityPage = () => {
       remark: item.remark,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -202,8 +198,7 @@ const NationalityPage = () => {
         icon={TbFlag}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
+      <FormSection
           id="form-section"
           title={
             editingId !== null ? "แก้ไขข้อมูลสัญชาติ" : "เพิ่มข้อมูลสัญชาติใหม่"
@@ -253,7 +248,6 @@ const NationalityPage = () => {
             </button>
           </div>
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายการข้อมูลสัญชาติ"
@@ -270,9 +264,6 @@ const NationalityPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่อ หรือ รหัสสัญชาติ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
           </>
         }
         pagination={{

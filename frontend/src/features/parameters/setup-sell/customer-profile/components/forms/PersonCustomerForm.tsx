@@ -4,7 +4,6 @@ import FormInput from "../../../../shared/components/FormInput";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import SectionHeader from "../layout/SectionHeader";
-import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../../constants";
 import { Alert } from "@/utils/sweetalert";
 
 interface PersonCustomerFormProps {
@@ -127,7 +126,7 @@ const PersonCustomerForm = ({
         icon={TbUserSquareRounded}
       />
       <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div className="md:col-span-2 lg:col-span-3  w-[800px]">
+        <div className="md:col-span-2 lg:col-span-3 w-full max-w-[800px]">
           <div className="mb-2">
             <p className="text-sm font-semibold text-gray-700">ประเภทบัตร</p>
           </div>
@@ -136,7 +135,7 @@ const PersonCustomerForm = ({
             onChange={(value: string) => onFieldChange("cardType", String(value))}
             options={customerCardTypeOptions || []}
             disabled={disabled}
-            className="bg-white w-[800px] h-10"
+            className="bg-white w-full h-10"
           />
           {errors?.cardType ? (
             <p className="mt-1 text-xs text-red-600">{errors.cardType}</p>

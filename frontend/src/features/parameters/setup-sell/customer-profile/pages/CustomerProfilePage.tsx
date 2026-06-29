@@ -271,7 +271,8 @@ export default function CustomerProfilePage({
               onReset={handlePersonSearchReset}
             />
 
-            <CustomerProfileSidebar
+            <div className="flex flex-col gap-6">
+              <CustomerProfileSidebar
                 idCardData={idCardData}
                 onCheckReaderStatus={handlePersonCheckReaderStatus}
                 onReadThaiIdCard={handleReadThaiIdCard}
@@ -303,6 +304,7 @@ export default function CustomerProfilePage({
                 />
                 <CreditHistoryTable />
               </div>
+            </div>
           </div>
         ) : (
           <div className="space-y-4">
@@ -315,11 +317,12 @@ export default function CustomerProfilePage({
               onReset={handleCompanySearchReset}
             />
 
-            <CustomerProfileSidebar
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-start">
+              <CustomerProfileSidebar
                 idCardData={idCardData}
                 showReaderActions={false}
               />
-              <div className="space-y-4">
+              <div className="space-y-4 min-w-0">
                 <CompanyCustomerForm
                   form={companyForm}
                   customerLookupData={customerLookupData}
@@ -334,7 +337,8 @@ export default function CustomerProfilePage({
                 />
                 <CreditHistoryTable />
               </div>
-          </div>
+            </div>
+         </div>
         )}
       </div>
     );
