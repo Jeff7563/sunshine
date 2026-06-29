@@ -8,6 +8,8 @@ import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import CustomerMapPicker from "./CustomerMapPicker";
 import FormInput from "../../../../shared/components/FormInput";
 import { useCustomerGeocoding, useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
+import CustomerAddressListPanel from "./CustomerAddressListPanel";
+import CustomerAddressMapSection from "./CustomerAddressMapSection";
 
 type CustomerAddressTabProps = {
   addressForm: ReturnType<typeof useCustomerAddressForm>;
