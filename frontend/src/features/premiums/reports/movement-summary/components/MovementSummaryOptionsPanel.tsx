@@ -1,0 +1,44 @@
+import { TbFilter, TbUser } from 'react-icons/tb';
+import { SectionTitle } from '@/components';
+import { PRINTER_OPTIONS, type MovementSummaryFilter } from '../constants';
+import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
+
+type MovementSummaryOptionsPanelProps = {
+    filters: MovementSummaryFilter;
+    onChange: (filters: MovementSummaryFilter) => void;
+};
+
+const MovementSummaryOptionsPanel = ({ filters, onChange }: MovementSummaryOptionsPanelProps) => {
+    const set = (patch: Partial<MovementSummaryFilter>) => onChange({ ...filters, ...patch });
+
+    return (
+        <div className="space-y-6">
+            <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
+                <TbFilter size={18} className="text-primary-500" />
+                <SectionTitle as="h3" className="text-[14px] font-bold text-gray-800">
+                    ตัวกรองข้อมูล
+                </SectionTitle>
+            </div>
+
+            <SelectionCardGroup
+                label="เครื่องพิมพ์"
+                name="printerType"
+                value={filters.printerType}
+                options={PRINTER_OPTIONS}
+                onChange={(printerType) => set({ printerType })}
+            />
+
+            <div className="border-t border-gray-200 pt-4">
+                <div className="flex items-center gap-2 text-gray-600">
+                    <TbUser size={16} />
+                    <span className="text-[11px] font-bold uppercase tracking-widest">
+                        เจ้าหน้าที่ผู้ออกรายงาน
+                    </span>
+                </div>
+                <p className="mt-1 text-[13px] font-bold text-gray-800">แอดมินระบบ</p>
+            </div>
+        </div>
+    );
+};
+
+export default MovementSummaryOptionsPanel;

@@ -1,23 +1,12 @@
-/**
- * Component "หน้าเพิ่มคลังสินค้าใหม่" (Warehouse Add View) - V4 Standard
- * ทำหน้าที่แสดงแบบฟอร์มสำหรับการลงทะเบียนคลังสินค้าใหม่เข้าระบบ
- */
 import React, { useState } from 'react';
 import {
     TbBuildingWarehouse,
-    TbMapPin,
-    TbUser,
-    TbInfoCircle,
-    TbCheck,
-    TbChevronDown
+    TbCheck
 } from 'react-icons/tb';
-import { FormCard, FormSection, FormField, InputField } from '@/components/forms';
+import { FormSection, FormField, InputField } from '@/components/forms';
 import { WarehouseStock } from '../types';
 import { fireWarehouseAlert } from '../alertTheme';
-import { StickyFormHeader } from '@/features/premiums/components';
-import {
-    warehousePrimaryButtonClass
-} from '@/features/premiums/gift-spare/warehouse-status/components/buttonStyles';
+import { StickyFormHeader, StepFormLayout } from '@/features/premiums/components';
 
 interface WarehouseAddViewProps {
     warehousesLength: number;
@@ -71,43 +60,87 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
         });
     };
 
-    return (
-        <div className="min-h-screen bg-slate-50/50 -mt-6 -mx-6 animate-in fade-in slide-in-from-bottom-4 duration-700 flex flex-col">
-            {/* V4 Standard Sticky Header - Minimalist Style */}
-            <StickyFormHeader
-                title="ลงทะเบียนคลังสินค้าใหม่"
-                icon={TbBuildingWarehouse}
-                breadcrumbs={[
-                    { label: 'พรีเมียม' },
-                    { label: 'สถานะคลังสินค้า' }
-                ]}
-                onBack={onCancel}
-            />
-            <div className="flex-1 p-8 overflow-y-auto overflow-x-hidden">
-                <div className="max-w-[1200px] mx-auto grid grid-cols-12 gap-8 pb-16">
-                    {/* Left Column: Form Details using standard V4 layout */}
-                    <div className="col-span-12 lg:col-span-8 space-y-8">
-                        <FormCard
-                            icon={TbBuildingWarehouse}
-                            title="ข้อมูลจำเพาะคลังสินค้า"
-                            subtitle="กรอกรายละเอียดสถานที่จัดเก็บและข้อมูลการดำเนินงานเบื้องต้น"
-                        >
-                            <FormSection title="รายละเอียดคลังสินค้า" showDivider={false} cols={2}>
-                                <InputField
-                                    label="ชื่อคลังสินค้า (STORAGE NAME)"
-                                    placeholder="ระบุชื่อคลังสินค้า..."
-                                    value={newWarehouse.name}
-                                    onChange={(e) => setNewWarehouse({ ...newWarehouse, name: e.target.value })}
-                                    required
-                                />
-                                <InputField
-                                    label="สถานที่จัดเก็บ (LOCATION)"
-                                    placeholder="ชั้น, โซน, หรืออาคารที่จัดเก็บ..."
-                                    value={newWarehouse.location}
-                                    onChange={(e) => setNewWarehouse({ ...newWarehouse, location: e.target.value })}
-                                    required
-                                />
+    const steps = [
+        {
+            id: 'info',
+            title: 'ข้อมูลคลังสินค้า',
+            subtitle: 'รายละเอียดทั่วไป',
+            isActive: true,
+            onClick: () => {},
+        }
+    ];
 
+    const tools = (
+        <div className="space-y-4">
+            <div className="bg-white rounded-xl border border-zinc-200 p-6 flex flex-col items-center text-center gap-2 shadow-sm">
+                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">รหัสอ้างอิงภายใน</span>
+                <span className="text-4xl font-black text-gray-900 tracking-tighter">
+                    WH-{(warehousesLength + 1).toString().padStart(3, '0')}
+                </span>
+                <div className="mt-4 px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-lg text-[10px] font-bold uppercase tracking-[0.2em]">
+                    รหัสจัดสรรโดยระบบ
+                </div>
+            </div>
+            <button
+                type="button"
+                onClick={handleAddWarehouse}
+                className="w-full text-left p-3.5 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all group bg-white shadow-sm"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <TbCheck size={20} />
+                    </div>
+                    <div className="text-left">
+                        <span className="text-[13px] font-bold text-zinc-700 group-hover:text-primary-700 block">สร้างคลังสินค้าใหม่</span>
+                        <span className="text-[11px] text-zinc-500 block">ลงทะเบียนคลังระบบ</span>
+                    </div>
+                </div>
+            </button>
+        </div>
+    );
+
+    return (
+        <div className="min-h-screen bg-slate-50 font-sans">
+            <StepFormLayout
+                header={
+                    <StickyFormHeader
+                        title="ลงทะเบียนคลังสินค้าใหม่"
+                        icon={TbBuildingWarehouse}
+                        onBack={onCancel}
+                        onSave={handleAddWarehouse}
+                        docNo={`WH-${(warehousesLength + 1).toString().padStart(3, '0')}`}
+                        docLabel="รหัสอ้างอิง"
+                        topOffset="top-[64px]"
+                    />
+                }
+                steps={steps}
+                tools={tools}
+            >
+                <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                    <main className="flex-1 p-6 md:p-10 overflow-auto text-left">
+                        <div className="relative z-10">
+                            <FormSection title="รายละเอียดข้อมูลจำเพาะคลังสินค้า" cols={3}>
+                                <FormField label="ชื่อคลังสินค้า (STORAGE NAME)" required>
+                                    <InputField
+                                        placeholder="ระบุชื่อคลังสินค้า..."
+                                        value={newWarehouse.name}
+                                        onChange={(e) => setNewWarehouse({ ...newWarehouse, name: e.target.value })}
+                                    />
+                                </FormField>
+                                <FormField label="สถานที่จัดเก็บ (LOCATION)" required>
+                                    <InputField
+                                        placeholder="ชั้น, โซน, หรืออาคารที่จัดเก็บ..."
+                                        value={newWarehouse.location}
+                                        onChange={(e) => setNewWarehouse({ ...newWarehouse, location: e.target.value })}
+                                    />
+                                </FormField>
+                                <FormField label="ผู้รับผิดชอบ (MANAGER)">
+                                    <InputField
+                                        placeholder="ระบุชื่อผู้รับผิดชอบคลัง..."
+                                        value={newWarehouse.manager}
+                                        onChange={(e) => setNewWarehouse({ ...newWarehouse, manager: e.target.value })}
+                                    />
+                                </FormField>
                                 <FormField label="สถานะเริ่มต้น (INITIAL STATUS)">
                                     <select
                                         className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white cursor-pointer"
@@ -120,56 +153,10 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                     </select>
                                 </FormField>
                             </FormSection>
-                        </FormCard>
-                    </div>
-
-                    {/* Right Column: Info & Preview - Minimalist */}
-                    <div className="col-span-12 lg:col-span-4 space-y-6">
-                        {/* ID Preview Card */}
-                        <div className="bg-white rounded-xl border border-gray-200 p-8 flex flex-col items-center text-center gap-2 shadow-sm">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em] mb-2">รหัสอ้างอิงภายใน</span>
-                            <span className="text-4xl font-black text-gray-900 tracking-tighter">
-                                WH-{(warehousesLength + 1).toString().padStart(3, '0')}
-                            </span>
-                            <div className="mt-4 px-4 py-1.5 bg-gray-50 text-gray-400 border border-gray-100 rounded-lg text-[10px] font-bold uppercase tracking-[0.2em]">
-                                รหัสจัดสรรโดยระบบ
-                            </div>
                         </div>
-
-                        {/* Info Card */}
-                        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 flex flex-col items-center text-center gap-6">
-                            <div className="w-16 h-16 bg-gray-50 rounded-xl flex items-center justify-center text-gray-400 border border-gray-100 shadow-inner">
-                                <TbInfoCircle size={32} />
-                            </div>
-                            <div className="space-y-3">
-                                <h4 className="text-sm font-bold text-gray-800 uppercase tracking-tight">คำแนะนำการลงทะเบียน</h4>
-                                <p className="text-xs font-semibold text-gray-500 leading-relaxed italic">
-                                    "โปรดตรวจสอบชื่อคลังและสถานที่ตั้งให้ตรงกับหน้างานจริง เพื่อความแม่นยำในการติดตามสต็อก"
-                                </p>
-                            </div>
-                            <div className="w-full pt-6 border-t border-gray-100 flex flex-col gap-3">
-                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                                    <span>จำนวนคลังสินค้าเดิม</span>
-                                    <span className="text-gray-900">{warehousesLength} แห่ง</span>
-                                </div>
-                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                                    <span>ลำดับที่กำลังสร้าง</span>
-                                    <span className="text-primary-500">ลำดับที่ {warehousesLength + 1}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Final Action Button */}
-                        <button
-                            onClick={handleAddWarehouse}
-                            className={`w-full py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-3 transition-all ${warehousePrimaryButtonClass}`}
-                        >
-                            <TbCheck size={20} />
-                            สร้างคลังสินค้าใหม่
-                        </button>
-                    </div>
+                    </main>
                 </div>
-            </div>
+            </StepFormLayout>
         </div>
     );
 };

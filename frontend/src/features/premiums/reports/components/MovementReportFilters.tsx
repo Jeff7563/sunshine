@@ -42,7 +42,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-6">
-                <div className="bg-white rounded-[40px] border border-gray-100 p-10 shadow-sm">
+                <div className="bg-white rounded-2xl sm:rounded-[2rem] lg:rounded-[40px] border border-gray-100 p-4 sm:p-6 lg:p-10 shadow-sm">
                     <div className="flex items-center gap-4 mb-10">
                         <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl shadow-inner">
                             <TbFilter size={20} />
@@ -53,7 +53,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10 p-8 rounded-[32px] bg-gray-50/50 border border-gray-100">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10 p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[32px] bg-gray-50/50 border border-gray-100">
                         <div className="space-y-3">
                             <label className="text-sm font-medium text-gray-500 ml-1">ตั้งแต่วันที่</label>
                             <div className="relative group">
@@ -110,7 +110,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
             </div>
 
             <div className="lg:col-span-4 space-y-6">
-                <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm h-full">
+                <div className="bg-white rounded-2xl sm:rounded-[32px] border border-gray-100 p-4 sm:p-6 lg:p-8 shadow-sm h-full">
                     <div className="flex items-center gap-3 mb-6">
                         <TbSettings className="text-primary-500" />
                         <SectionTitle className="text-base font-semibold text-gray-800">รูปแบบการแสดงผล</SectionTitle>

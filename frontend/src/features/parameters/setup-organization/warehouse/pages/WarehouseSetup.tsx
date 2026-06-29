@@ -86,69 +86,34 @@ const WarehouseSetup = () => {
       branch_name: item.branch_name,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
-      location_text: item.location_text,
-      warehouse_type: item.warehouse_type || "",
-      is_active: item.is_active,
-    });
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?")) return;
-    await deleteData(id);
-  };
-
-  const resetForm = () => {
-    setEditingId(null);
-    setFormData({ ...EMPTY_FORM, ...branchFromToken() });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.warehouse_code.trim() || !formData.warehouse_name.trim()) {
-      alert("กรุณาระบุรหัสคลังและชื่อคลังสินค้า");
-      return;
-    }
-    const payload = {
-      warehouse_code: formData.warehouse_code.trim(),
-      warehouse_name: formData.warehouse_name.trim(),
-      main_warehouse_id: 0,
-      og_branch_id: formData.og_branch_id,
-      branch_code: formData.branch_code,
-      branch_name: formData.branch_name,
-      location_text: formData.location_text.trim(),
-      warehouse_type: formData.warehouse_type,
-      is_active: formData.is_active,
-    };
-    if (editingId !== null) {
-      await updateData(editingId, payload);
-    } else {
-      await createData(payload);
-    }
-    resetForm();
-  };
-
-  const filtered = warehouses.filter(w =>
-    !searchTerm ||
-    w.warehouse_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    w.warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    w.branch_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const totalItems = filtered.length;
-  const pagedItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
-  const getBranchDisplay = (og_branch_id: number | null) => {
-    if (!og_branch_id) return "";
-    const b = branches.find(b => b.og_branch_id === og_branch_id);
-    if (b) return `${b.og_branch_code} - ${b.og_branch_name}`;
-    // fallback: ใช้ค่าที่มีใน formData (จาก token / ตอน edit)
-    if (formData.branch_name) {
-      return formData.branch_code
-        ? `${formData.branch_code} - ${formData.branch_name}`
-        : formData.branch_name;
-    }
-    return "";
-  };
+      location: item.location ?? "",
+      is_active: item.is_active ?? true,
+    }),
+    toItem: (form: WarehouseFormData, id: number) => ({
+      id,
+      company_os_id: form.company_os_id ? Number(form.company_os_id) : undefined,
+      branch_id: Number(form.branch_id),
+      warehouse_code: form.warehouse_code,
+      warehouse_name: form.warehouse_name,
+      location: form.location,
+      is_active: form.is_active ?? true,
+      branch_name:
+        branchData.find(
+          (b: BranchItem) => b.og_branch_id === Number(form.branch_id),
+        )?.og_branch_name || "ไม่ทราบสาขา",
+      company_name: form.company_os_id
+        ? MOCK_COMPANIES.find(
+            (c: CompanyItem) => c.id === Number(form.company_os_id),
+          )?.company_name || "ไม่ทราบบริษัท"
+        : undefined,
+    }),
+    validate: (form: WarehouseFormData) =>
+      !form.company_os_id || !form.branch_id || !form.warehouse_code
+        ? "กรุณาเลือกบริษัท, สาขา และระบุรหัสคลัง"
+        : null,
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?",
+    entityLabel: "คลังสินค้า",
+  });
 
   const columns: ColumnDefinition<StWarehouseRecord>[] = [
     { header: "รหัสคลัง", key: "warehouse_code", width: "15%" },
@@ -187,6 +152,22 @@ const WarehouseSetup = () => {
       ),
     },
   ];
+
+  const getBranchDisplay = (branchId: number | string | undefined) => {
+    if (branchId === undefined) return "";
+    const branch = branchData.find(
+      (b: BranchItem) => b.og_branch_id === Number(branchId),
+    );
+    return branch ? `${branch.og_branch_code} - ${branch.og_branch_name}` : "";
+  };
+
+  const getCompanyDisplay = (companyId: number | string | undefined) => {
+    if (!companyId) return "";
+    const company = MOCK_COMPANIES.find(
+      (c: CompanyItem) => c.id === Number(companyId),
+    );
+    return company ? `${company.license_key} - ${company.company_name}` : "";
+  };
 
   return (
     <div className="space-y-6">

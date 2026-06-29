@@ -26,44 +26,7 @@ const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => 
     const [selectedWarehouse, setSelectedWarehouse] = useState<WarehouseStock | null>(null);
 
     // ui data for warehouses
-    const [warehouses, setWarehouses] = useState<WarehouseStock[]>([
-        {
-            id: 1,
-            name: 'คลังสินค้าสนญ. (Main Warehouse)',
-            location: 'อาคาร A ชั้น 1',
-            totalItems: 1250,
-            premiumsCount: 800,
-            sparesCount: 450,
-            lowStockCount: 12,
-            lastMovement: '2024-04-24 10:30',
-            manager: 'สมคิด กบแม่เลี้ยง',
-            status: 'active'
-        },
-        {
-            id: 2,
-            name: 'คลังของแถม (Gift Storage)',
-            location: 'อาคาร B ชั้น 2',
-            totalItems: 3420,
-            premiumsCount: 3420,
-            sparesCount: 0,
-            lowStockCount: 5,
-            lastMovement: '2024-04-24 09:15',
-            manager: 'แม่หมอ ดูดวงไม่เป็น',
-            status: 'active'
-        },
-        {
-            id: 3,
-            name: 'คลังอะไหล่ (Spare Parts Storage)',
-            location: 'อาคาร C ชั้น 1',
-            totalItems: 890,
-            premiumsCount: 0,
-            sparesCount: 890,
-            lowStockCount: 28,
-            lastMovement: '2024-04-23 16:45',
-            manager: 'อูล ตร้าแมน',
-            status: 'active'
-        }
-    ]);
+    const [warehouses, setWarehouses] = useState<WarehouseStock[]>([]);
 
     const handleSaveWarehouse = (nw: WarehouseStock) => {
         setWarehouses([...warehouses, nw]);

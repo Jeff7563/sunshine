@@ -1,5 +1,5 @@
 /**
- * หน้า "บันทึกเบิกอุปกรณ์ + ของแถม" (Picking Slip)
+ * หน้า "ออกใบเบิกสินค้า" (Picking Slip)
  * โครงหน้าอิง ProductSalesPage + LookupModal จาก components
  */
 import { useState, useEffect } from 'react';
@@ -344,7 +344,7 @@ const PremiumsWithdrawalPage = () => {
             <StepFormLayout
                 header={
                     <StickyFormHeader
-                        title="บันทึกเบิกอุปกรณ์ + ของแถม"
+                        title="ออกใบเบิกสินค้า"
                         icon={TbClipboardList}
                         onBack={() => setView('list')}
                         onSave={submitWithdrawal}

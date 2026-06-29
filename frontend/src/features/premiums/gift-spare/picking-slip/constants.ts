@@ -27,9 +27,12 @@ export interface PickingSlipItem {
     id: string;
     code: string;
     name: string;
-    qty: number;
-    unit: string;
+    orderQty: number;
+    receiveQty: number;
+    net: number;
+    bo: string;
+    free: string;
     price: number;
-    discount: number;
     total: number;
+    stock: number;
 }

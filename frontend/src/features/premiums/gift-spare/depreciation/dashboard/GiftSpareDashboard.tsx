@@ -22,8 +22,6 @@ interface GiftSpareDashboardProps {
     onToggleDiscontinued: (value: boolean) => void;
     pageSize: number;
     onPageSizeChange: (size: number) => void;
-    alertPageSize: number;
-    onAlertPageSizeChange: (size: number) => void;
     onExport: () => void;
     onStatusChange: (id: number, newStatus: string) => void;
     getDaysSince: (dateString: string) => number;
@@ -40,8 +38,6 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     onToggleDiscontinued,
     pageSize,
     onPageSizeChange,
-    alertPageSize,
-    onAlertPageSizeChange,
     onExport,
     onStatusChange,
     getDaysSince,
@@ -85,8 +81,6 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
             <div className="flex flex-col gap-3">
                 <StockAlerts
                     items={items}
-                    pageSize={alertPageSize}
-                    setPageSize={onAlertPageSizeChange}
                     onOrderNow={onOrderNow}
                     onManageItem={onManageItem}
                     getDaysSince={getDaysSince}

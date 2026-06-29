@@ -124,12 +124,10 @@ const StockCostPage = () => {
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.cost_code) {
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
-      const branchInfo = branches.find(b => b.id === defaultBranchId);
-      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
-      const newCode = generateDocumentNumber('CST', branchCode);
+      const newCode = generateDocumentNumber('CST');
       setFormData(prev => ({ ...prev, cost_code: newCode, branch_id: defaultBranchId || 0 }));
     }
-  }, [isFormOpen, editingId, formData.cost_code, formData.branch_id, branches, generateDocumentNumber, setFormData]);
+  }, [isFormOpen, editingId, formData.cost_code, formData.branch_id, generateDocumentNumber, setFormData]);
 
   const savedItem = editingId ? items.find(i => i.id === editingId) : null;
   const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;

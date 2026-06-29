@@ -16,6 +16,10 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsedItems, setParsedItems] = useState<any[] | null>(null);
+<<<<<<< HEAD
+=======
+
+>>>>>>> Topper
   const [isParsing, setIsParsing] = useState(false);
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -100,7 +104,11 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
 
   if (!isOpen) return null;
 
+<<<<<<< HEAD
   const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? (groupedItems[selectedGroupKey] || []) : (parsedItems || []));
+=======
+  const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? groupedItems[selectedGroupKey] || [] : (parsedItems || []));
+>>>>>>> Topper
 
   return (
     <ModalFrame onClose={handleClose} title="นำเข้าข้อมูลจาก Excel" maxWidth="full">
@@ -313,7 +321,11 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
             >
               {selectedGroupKey === 'ALL' 
                 ? `นำเข้ารถทั้งหมด (${parsedItems?.length || 0} คัน)` 
+<<<<<<< HEAD
                 : `นำเข้าเฉพาะกลุ่ม (${selectedGroupKey ? groupedItems?.[selectedGroupKey]?.length : 0} คัน)`}
+=======
+                : `นำเข้าเฉพาะกลุ่ม (${(selectedGroupKey && groupedItems?.[selectedGroupKey]?.length) || 0} คัน)`}
+>>>>>>> Topper
             </Button>
             <Button variant="outline" onClick={handleClose} className="w-full h-11 text-sm border-slate-300 text-slate-600">
               ยกเลิก

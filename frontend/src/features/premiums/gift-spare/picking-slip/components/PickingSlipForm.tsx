@@ -1,9 +1,8 @@
-
 import React from 'react';
-import { TbClipboardList, TbInfoCircle } from 'react-icons/tb';
-import { SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
+import { TbInfoCircle } from 'react-icons/tb';
+import { BodyText } from '@/features/premiums/components';
+import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import InputField from '@/components/forms/InputField';
 import { PickingSlipFormType } from '../constants';
 
 interface PickingSlipFormProps {
@@ -30,80 +29,120 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
     const patch = (partial: Partial<PickingSlipFormType>) => setForm({ ...form, ...partial });
 
     return (
-        <div className="p-0 relative">
-            <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
-                    <TbClipboardList size={32} />
+        <div className="relative z-10 pt-4">
+            <FormSection title="รายละเอียดใบเบิกสินค้า" cols={3}>
+                <FormField label="สาขาที่เบิก" required>
+                    <LookupField
+                        value={form.branch}
+                        placeholder="เลือกสาขาที่เบิก..."
+                        onClick={onLookupBranch}
+                    />
+                </FormField>
+
+                <FormField label="พนักงานเบิก" required>
+                    <LookupField
+                        value={form.employee}
+                        placeholder="เลือกพนักงาน..."
+                        onClick={onLookupStaff}
+                    />
+                </FormField>
+
+                <FormField label="รหัสลูกค้า" required>
+                    <LookupField
+                        readOnly={false}
+                        value={form.customerCode}
+                        placeholder="ระบุรหัสลูกค้า..."
+                        onChange={e => patch({ customerCode: e.target.value })}
+                        onClick={onLookupCustomer}
+                    />
+                </FormField>
+
+                <FormField label="ชื่อลูกค้า">
+                    <InputField
+                        readOnly
+                        value={form.customerName}
+                        placeholder="ชื่อลูกค้าจะปรากฏที่นี่..."
+                    />
+                </FormField>
+
+                <FormField label="% ส่วนลด">
+                    <InputField
+                        type="number"
+                        value={form.discountPercent}
+                        onChange={e => patch({ discountPercent: Number(e.target.value) })}
+                    />
+                </FormField>
+
+                <FormField label="อัตราภาษี (%)">
+                    <InputField
+                        type="number"
+                        value={form.vatRate}
+                        onChange={e => patch({ vatRate: Number(e.target.value) })}
+                    />
+                </FormField>
+
+                <FormField label="รหัสแคมเปญ">
+                    <InputField
+                        value={form.campaignCode}
+                        onChange={e => patch({ campaignCode: e.target.value })}
+                    />
+                </FormField>
+
+                <FormField label="วันที่เบิก" required>
+                    <DatePicker value={form.date ?? ''} onChange={val => patch({ date: val ?? '' })} />
+                </FormField>
+
+                <FormField label="อ้างใบขอเบิก">
+                    <LookupField
+                        readOnly={false}
+                        value={form.refRequisitionNo}
+                        placeholder="ระบุเลขที่อ้างอิง..."
+                        onChange={e => patch({ refRequisitionNo: e.target.value })}
+                        onClick={onLookupRefReq}
+                    />
+                </FormField>
+
+                <FormField label="เลขที่ใบเบิก">
+                    <LookupField
+                        readOnly={false}
+                        value={form.requisitionNo}
+                        placeholder="เลขที่ใบเบิก..."
+                        onChange={e => patch({ requisitionNo: e.target.value })}
+                        onClick={onLookupReq}
+                    />
+                </FormField>
+
+                <FormField label="เบิกเข้า Job">
+                    <LookupField
+                        readOnly={false}
+                        value={form.jobNo}
+                        placeholder="เลือก Job..."
+                        onChange={e => patch({ jobNo: e.target.value })}
+                        onClick={onLookupJob}
+                    />
+                </FormField>
+
+                <FormField label="เลขทะเบียน">
+                    <InputField
+                        value={form.licensePlate}
+                        onChange={e => patch({ licensePlate: e.target.value })}
+                        placeholder="กข 1234..."
+                    />
+                </FormField>
+
+                <div className="md:col-span-3">
+                    <FormField label="หมายเหตุ">
+                        <textarea
+                            value={form.remark || ''}
+                            onChange={e => patch({ remark: e.target.value })}
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all outline-none resize-none"
+                            rows={3}
+                            placeholder="ระบุหมายเหตุเพิ่มเติม..."
+                        />
+                    </FormField>
                 </div>
-                <div>
-                    <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
-                        บันทึกข้อมูลเอกสารใบเบิกสินค้า (Picking Slip)
-                    </SectionTitle>
-                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
-                        Internal Center Distribution & Picking Slip Header
-                    </BodyText>
-                    <BodyText className="text-xs font-semibold text-slate-400 mt-2">
-                        ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
-                    </BodyText>
-                </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
-                <FormRow label="สาขาที่เบิก" onBtnClick={onLookupBranch} required>
-                    <InputNew hasBtn value={form.branch} readOnly placeholder="เลือกสาขาที่เบิก..." />
-                </FormRow>
-
-                <FormRow label="พนักงานเบิก" onBtnClick={onLookupStaff} required>
-                    <InputNew hasBtn value={form.employee} readOnly placeholder="เลือกพนักงาน..." />
-                </FormRow>
-
-                <FormRow label="รหัสลูกค้า" onBtnClick={onLookupCustomer} required>
-                    <InputNew hasBtn value={form.customerCode} placeholder="ระบุรหัสลูกค้า..." onChange={e => patch({ customerCode: e.target.value })} />
-                </FormRow>
-
-                <FormRow label="ชื่อลูกค้า">
-                    <InputNew value={form.customerName} readOnly placeholder="ชื่อลูกค้าจะปรากฏที่นี่..." />
-                </FormRow>
-
-                <FormRow label="% ส่วนลด">
-                    <InputNew type="number" value={form.discountPercent} onChange={e => patch({ discountPercent: Number(e.target.value) })} />
-                </FormRow>
-
-                <FormRow label="อัตราภาษี (%)">
-                    <InputNew type="number" value={form.vatRate} onChange={e => patch({ vatRate: Number(e.target.value) })} />
-                </FormRow>
-
-                <FormRow label="รหัสแคมเปญ">
-                    <InputNew value={form.campaignCode} onChange={e => patch({ campaignCode: e.target.value })} />
-                </FormRow>
-
-                <FormRow label="วันที่เบิก" required>
-                    <DatePicker value={form.date} onChange={val => patch({ date: val })} />
-                </FormRow>
-
-                <FormRow label="อ้างใบขอเบิก" onBtnClick={onLookupRefReq}>
-                    <InputNew hasBtn value={form.refRequisitionNo} placeholder="ระบุเลขที่อ้างอิง..." onChange={e => patch({ refRequisitionNo: e.target.value })} />
-                </FormRow>
-
-                <FormRow label="เลขที่ใบเบิก" onBtnClick={onLookupReq}>
-                    <InputNew hasBtn value={form.requisitionNo} placeholder="เลขที่ใบเบิก..." onChange={e => patch({ requisitionNo: e.target.value })} />
-                </FormRow>
-
-                <FormRow label="เบิกเข้า Job" onBtnClick={onLookupJob}>
-                    <InputNew hasBtn value={form.jobNo} placeholder="เลือก Job..." onChange={e => patch({ jobNo: e.target.value })} />
-                </FormRow>
-
-                <FormRow label="เลขทะเบียน">
-                    <InputNew value={form.licensePlate} onChange={e => patch({ licensePlate: e.target.value })} placeholder="กข 1234..." />
-                </FormRow>
-
-                <div className="md:col-span-2">
-                    <FormRow label="หมายเหตุ">
-                        <InputNew value={form.remark} onChange={e => patch({ remark: e.target.value })} placeholder="ระบุหมายเหตุเพิ่มเติม..." />
-                    </FormRow>
-                </div>
-
-                <div className="flex items-center gap-2 mt-4 ml-1 md:col-span-2">
+                <div className="flex items-center gap-2 mt-4 ml-1 md:col-span-3">
                     <input 
                         type="checkbox" 
                         id="discountItemBaht"
@@ -113,7 +152,7 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
                     />
                     <label htmlFor="discountItemBaht" className="text-sm font-bold text-slate-600 cursor-pointer">ส่วนลด Items เป็นบาท</label>
                 </div>
-            </div>
+            </FormSection>
 
             <div className="mt-10 pt-8 border-t border-slate-100 space-y-4 relative z-10">
                 <div className="flex items-center gap-2">

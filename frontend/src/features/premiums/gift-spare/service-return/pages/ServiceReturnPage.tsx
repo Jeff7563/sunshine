@@ -3,54 +3,48 @@
  */
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbArrowBackUp, TbFileText, TbList } from 'react-icons/tb';
+import * as XLSX from 'xlsx';
+import { TbArrowBackUp, TbPrinter } from 'react-icons/tb';
 
-// Components
-import {
-    StickyFormHeader, ScrollToTop, LookupModal
-} from '@/features/premiums/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
+import { StickyFormHeader } from '@/features/premiums/components';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
+import { useVatConfig } from '@/regionAPI/vat';
 import ServiceReturnList from '../components/ServiceReturnList';
 import ServiceReturnForm from '../components/ServiceReturnForm';
 import ServiceReturnItems from '../components/ServiceReturnItems';
-import ServiceReturnSidebar from '../components/ServiceReturnSidebar';
-
-// Constants & Types
 import { INITIAL_FORM, ServiceReturnItem, ServiceReturnFormType } from '../constants';
 
 const ServiceReturnPage: React.FC = () => {
-    // View States
+    const currentUser = localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน';
+    const { data: vatConfigs } = useVatConfig();
+
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
+    const [search, setSearch] = useState('');
+    const [showAddItem, setShowAddItem] = useState(false);
 
-    // Data States
     const [records, setRecords] = useState<any[]>([]);
     const [form, setForm] = useState<ServiceReturnFormType>(INITIAL_FORM);
     const [items, setItems] = useState<ServiceReturnItem[]>([]);
 
-    // Modal States
-    const [lookupState, setLookupState] = useState<{
-        open: boolean;
-        title: string;
-        columns: any[];
-        data: any[];
-        onSelect: (row: any) => void;
-    }>({
-        open: false,
-        title: '',
-        columns: [],
-        data: [],
-        onSelect: () => {},
-    });
+    const exportToExcel = () => {
+        const rows = records.map(r => ({
+            'เลขที่ใบรับคืน': r.docNo,
+            'วันที่': r.date,
+            'ลูกค้า': r.customerName || r.customer,
+            'ยอดรวม': r.total ?? 0,
+            'สถานะ': r.status,
+        }));
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, 'History');
+        XLSX.writeFile(wb, 'service-return-history.xlsx');
+    };
 
-    // Handlers
     const handleNew = () => {
-        setForm({
-            ...INITIAL_FORM,
-            docNo: 'RT-' + Date.now().toString().slice(-6),
-            date: new Date().toISOString().split('T')[0]
-        });
+        setForm(INITIAL_FORM);
         setItems([]);
+        setShowAddItem(false);
         setEntryTab('info');
         setView('entry');
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -58,7 +52,8 @@ const ServiceReturnPage: React.FC = () => {
 
     const handleEdit = (record: any) => {
         setForm({ ...INITIAL_FORM, ...record });
-        setItems([]); // In real app, fetch items
+        setItems([]);
+        setShowAddItem(false);
         setView('entry');
         setEntryTab('info');
     };
@@ -68,6 +63,7 @@ const ServiceReturnPage: React.FC = () => {
             id: Date.now().toString(),
             code: '',
             name: '',
+            stock: 0,
             reqQty: 0,
             returnQty: 0,
             net: 0,
@@ -76,11 +72,19 @@ const ServiceReturnPage: React.FC = () => {
             netPrice: 0,
             totalAmount: 0,
         };
-        setItems((prevItems) => [...prevItems, nextItem]);
+        setItems(prevItems => [...prevItems, nextItem]);
+    };
+
+    const calcGrandTotal = (list: ServiceReturnItem[]) => {
+        const netBalance = list.reduce((sum, item) => sum + Number(item.totalAmount || 0), 0);
+        if (form.vatType === 'ex') {
+            return netBalance + netBalance * form.vatRate / 100;
+        }
+        return netBalance;
     };
 
     const handleSave = () => {
-        if (!form.branch || !form.employee || !form.customerCode) {
+        if (!form.branch || !form.employeeCode || !form.customerCode) {
             void Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูล สาขา พนักงาน และรหัสลูกค้า ให้ครบถ้วน', 'warning');
             setEntryTab('info');
             return;
@@ -96,9 +100,12 @@ const ServiceReturnPage: React.FC = () => {
             cancelButtonText: 'ยกเลิก'
         }).then((result) => {
             if (result.isConfirmed) {
+                const total = calcGrandTotal(items);
                 const newRecord = {
                     ...form,
                     id: Date.now(),
+                    customer: form.customerName,
+                    total,
                     status: 'สำเร็จ'
                 };
                 setRecords([newRecord, ...records]);
@@ -108,94 +115,81 @@ const ServiceReturnPage: React.FC = () => {
         });
     };
 
-    const openLookup = (title: string, columns: any[], data: any[], onSelect: (row: any) => void) => {
-        setLookupState({ open: true, title, columns, data, onSelect });
-    };
+    const stepItems = [
+        { id: 'info', title: 'ข้อมูลใบรับคืนสินค้า', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: entryTab === 'info', onClick: () => setEntryTab('info') },
+        { id: 'items', title: 'รายการคืนสินค้า', subtitle: `${items.length} รายการ`, isActive: entryTab === 'items', onClick: () => setEntryTab('items') }
+    ];
 
-    const closeLookup = () => setLookupState(prev => ({ ...prev, open: false }));
+    const tools = (
+        <div className="flex flex-col gap-3">
+            <button
+                type="button"
+                onClick={() => window.print()}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <p className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700 leading-none">พิมพ์ใบรับคืนสินค้า</p>
+                        <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">พิมพ์เอกสารใบรับคืนสินค้า</p>
+                    </div>
+                </div>
+            </button>
+        </div>
+    );
 
     return (
         <>
             {view === 'list' ? (
                 <ServiceReturnList
                     records={records}
-                    search=""
-                    setSearch={() => {}}
+                    search={search}
+                    setSearch={setSearch}
                     onNew={handleNew}
-                    onEdit={handleEdit}
+                    onExport={exportToExcel}
+                    onRowClick={handleEdit}
                 />
             ) : (
-                <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-                    <StickyFormHeader
-                        title="บันทึกใบรับคืนสินค้าจากศูนย์บริการ"
-                        icon={TbArrowBackUp}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'คืนสินค้าจากศูนย์', onClick: () => setView('list') },
-                            { label: 'แบบฟอร์มบันทึก', active: true }
-                        ]}
-                        onBack={() => setView('list')}
-                        onSave={handleSave}
-                        onExit={() => setView('list')}
-                        onNew={handleNew}
-                        recorderName="SP137 (แอดมิน)"
-                        recordDate={new Date().toLocaleDateString('th-TH')}
-                        docNo={form.docNo}
-                        docLabel="เลขที่ใบรับคืน"
-                        topOffset="top-[64px]"
-                    />
-
-                    <LineTabs
-                        tabs={[
-                            { id: 'info', label: 'เลขที่ใบรับคืนสินค้า', icon: TbFileText },
-                            { id: 'items', label: 'รายการคืนสินค้า', icon: TbList, badge: items.length },
-                        ]}
-                        activeTab={entryTab}
-                        onChange={(tabId) => {
-                            setEntryTab(tabId as 'info' | 'items');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                    />
-
-                    <main className="flex-1 p-10 overflow-auto">
-                        {entryTab === 'info' ? (
-                            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                                <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                    <ServiceReturnForm
-                                        form={form}
-                                        setForm={setForm}
-                                        onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สาขา' }], [], (row) => setForm({ ...form, branch: row.name }))}
-                                        onLookupStaff={() => openLookup('เลือกพนักงาน', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }], [], (row) => setForm({ ...form, employee: row.name }))}
-                                        onLookupRefReq={() => openLookup('อ้างถึงใบเบิก', [{ key: 'docNo', label: 'เลขที่เอกสาร' }], [], (row) => setForm({ ...form, refRequisitionNo: row.docNo }))}
-                                        onLookupReturnNo={() => openLookup('เลขที่ใบคืน', [{ key: 'docNo', label: 'เลขที่ใบคืน' }], [], (row) => setForm({ ...form, returnNo: row.docNo }))}
-                                        onLookupJob={() => openLookup('เลือก Job', [{ key: 'jobNo', label: 'เลขที่ Job' }], [], (row) => setForm({ ...form, jobNo: row.jobNo }))}
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader
+                            title="บันทึกใบรับคืนสินค้าจากศูนย์บริการ"
+                            icon={TbArrowBackUp}
+                            onBack={() => setView('list')}
+                            onSave={handleSave}
+                            recorderName={currentUser}
+                            recordDate={new Date().toLocaleString('th-TH')}
+                            docNo={form.docNo}
+                            docLabel="เลขที่ใบรับคืน"
+                            leftActions={null}
+                        />
+                    }
+                    steps={stepItems}
+                    tools={tools}
+                >
+                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                        <div className="p-6">
+                            {entryTab === 'info' ? (
+                                <ServiceReturnForm form={form} setForm={setForm} vatConfigs={vatConfigs} />
+                            ) : (
+                                <div className="max-w-full space-y-10">
+                                    <ServiceReturnItems
+                                        items={items}
+                                        showAddItem={showAddItem}
+                                        setShowAddItem={setShowAddItem}
+                                        onConfirmAddItem={handleAddItem}
+                                        onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
+                                        vatRate={form.vatRate}
+                                        vatType={form.vatType}
                                     />
                                 </div>
-                                <div className="lg:col-span-4">
-                                    <ServiceReturnSidebar form={form} setForm={setForm} />
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="w-full bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                <ServiceReturnItems
-                                    items={items}
-                                    onAddItem={handleAddItem}
-                                    onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
-                                />
-                            </div>
-                        )}
-                    </main>
-                </div>
+                            )}
+                        </div>
+                    </div>
+                </StepFormLayout>
             )}
-
-            <LookupModal
-                open={lookupState.open}
-                title={lookupState.title}
-                columns={lookupState.columns}
-                data={lookupState.data}
-                onSelect={(row) => { lookupState.onSelect(row); closeLookup(); }}
-                onClose={closeLookup}
-            />
 
             <ScrollToTop />
         </>

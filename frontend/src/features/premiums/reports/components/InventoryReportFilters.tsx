@@ -44,7 +44,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-6">
-                <div className="bg-white rounded-[40px] border border-gray-100 p-10 shadow-sm">
+                <div className="bg-white rounded-2xl sm:rounded-[2rem] lg:rounded-[40px] border border-gray-100 p-4 sm:p-6 lg:p-10 shadow-sm">
                     <div className="flex items-center gap-4 mb-10">
                         <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl shadow-inner">
                             <TbFilter size={20} />
@@ -159,7 +159,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
             </div>
 
             <div className="lg:col-span-4 space-y-6">
-                <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm">
+                <div className="bg-white rounded-2xl sm:rounded-[32px] border border-gray-100 p-4 sm:p-6 lg:p-8 shadow-sm">
                     <div className="flex items-center gap-3 mb-6">
                         <TbFilter className="text-primary-500" />
                         <SectionTitle className="text-base font-semibold text-gray-800">ตัวเลือกรายงาน</SectionTitle>

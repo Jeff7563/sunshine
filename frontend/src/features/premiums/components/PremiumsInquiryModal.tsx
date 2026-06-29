@@ -74,7 +74,7 @@ function PremiumsInquiryModal<T>({
     };
 
     return (
-        <div className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-8`}>
+        <div className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4 sm:p-6 lg:p-8`}>
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden text-left">
                 <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">

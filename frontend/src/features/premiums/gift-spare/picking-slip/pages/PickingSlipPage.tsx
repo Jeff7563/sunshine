@@ -4,22 +4,23 @@
 
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbClipboardList, TbFileText, TbList } from 'react-icons/tb';
+import { TbClipboardList, TbFileText, TbList, TbPrinter } from 'react-icons/tb';
 
 // Components
 import {
-    StickyFormHeader, ScrollToTop, SectionTitle, BodyText, LookupModal
+    StickyFormHeader, SectionTitle, BodyText, LookupModal
 } from '@/features/premiums/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
+import { ScrollToTop, StepFormLayout } from '@/components/layout';
 import PickingSlipList from '../components/PickingSlipList';
 import PickingSlipForm from '../components/PickingSlipForm';
 import PickingSlipItems from '../components/PickingSlipItems';
-import PickingSlipSidebar from '../components/PickingSlipSidebar';
 
 // Constants & Types
 import { INITIAL_FORM, PickingSlipItem, PickingSlipFormType } from '../constants';
 
 const PickingSlipPage: React.FC = () => {
+    const currentUser = localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน';
+
     // View States
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
@@ -69,13 +70,53 @@ const PickingSlipPage: React.FC = () => {
             id: Date.now().toString(),
             code: '',
             name: '',
-            qty: 0,
-            unit: '',
+            orderQty: 0,
+            receiveQty: 0,
+            net: 1,
+            bo: 'N',
+            free: 'N',
             price: 0,
-            discount: 0,
             total: 0,
+            stock: 0,
         };
         setItems((prevItems) => [...prevItems, nextItem]);
+    };
+
+    const handleSwapItem = (index: number) => {
+        void Swal.fire({
+            title: 'เปลี่ยนรายการสินค้า',
+            text: 'กรุณาเลือกว่าจะเปลี่ยนเป็นสินค้าใด หรือจะรอกดรับสินค้าเดิมเมื่อมีของ',
+            icon: 'question',
+            input: 'select',
+            inputOptions: {
+                'GF-9999': 'ของแถมทดแทน (Premium A)',
+                'GF-8888': 'ของแถมทดแทน (Premium B)',
+            },
+            inputPlaceholder: 'เลือกสินค้าทดแทน',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยันการเปลี่ยน',
+            cancelButtonText: 'รอกดรับของเดิม',
+            confirmButtonColor: '#ea580c',
+        }).then(res => {
+            if (res.isConfirmed && res.value) {
+                const newItems = [...items];
+                const targetItem = newItems[index];
+                if (targetItem) {
+                    newItems[index] = {
+                        ...targetItem,
+                        code: String(res.value),
+                        name: res.value === 'GF-9999' ? 'ของแถมทดแทน (Premium A)' : 'ของแถมทดแทน (Premium B)',
+                        bo: 'N',
+                        receiveQty: targetItem.orderQty,
+                        stock: 99,
+                    };
+                    setItems(newItems);
+                    void Swal.fire('สำเร็จ', 'เปลี่ยนรายการสินค้าเรียบร้อยแล้ว', 'success');
+                }
+            } else if (res.dismiss === Swal.DismissReason.cancel) {
+                void Swal.fire('บันทึก', 'รอกดรับสินค้าเดิม (Back-Order)', 'info');
+            }
+        });
     };
 
     const handleSave = () => {
@@ -99,7 +140,8 @@ const PickingSlipPage: React.FC = () => {
                     ...form,
                     id: Date.now(),
                     centerLabel: form.centerType === 'service' ? 'ศูนย์บริการ' : 'ศูนย์สี',
-                    status: 'สำเร็จ'
+                    status: 'สำเร็จ',
+                    total: items.reduce((sum, item) => sum + item.total, 0),
                 };
                 setRecords([newRecord, ...records]);
                 void Swal.fire('สำเร็จ', 'บันทึกใบจ่ายสินค้าเรียบร้อยแล้ว', 'success');
@@ -114,6 +156,33 @@ const PickingSlipPage: React.FC = () => {
 
     const closeLookup = () => setLookupState(prev => ({ ...prev, open: false }));
 
+    const stepItems = [
+        { id: 'info', title: 'ข้อมูลใบจัดสินค้า', subtitle: 'บันทึกรายละเอียดเอกสาร', isActive: entryTab === 'info', onClick: () => setEntryTab('info') },
+        { id: 'items', title: 'รายการจ่ายสินค้า', subtitle: `${items.length} รายการ`, isActive: entryTab === 'items', onClick: () => setEntryTab('items') }
+    ];
+
+    const tools = (
+        <div className="flex flex-col gap-3">
+            <button 
+                type="button"
+                onClick={() => {
+                    window.print();
+                }}
+                className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+            >
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                        <TbPrinter size={18} />
+                    </div>
+                    <div>
+                        <p className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700 leading-none">พิมพ์ใบจัดสินค้า</p>
+                        <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">พิมพ์เอกสารใบจัดสินค้า</p>
+                    </div>
+                </div>
+            </button>
+        </div>
+    );
+
     return (
         <>
             {view === 'list' ? (
@@ -125,68 +194,49 @@ const PickingSlipPage: React.FC = () => {
                     onEdit={handleEdit}
                 />
             ) : (
-                <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-                    <StickyFormHeader
-                        title="บันทึกใบจ่ายสินค้าเข้าศูนย์บริการ (Picking Slip)"
-                        icon={TbClipboardList}
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'ใบจ่ายสินค้าเข้าศูนย์', onClick: () => setView('list') },
-                            { label: 'แบบฟอร์มบันทึก', active: true }
-                        ]}
-                        onBack={() => setView('list')}
-                        onSave={handleSave}
-                        onExit={() => setView('list')}
-                        onNew={handleNew}
-                        recorderName="SP137 (แอดมิน)"
-                        recordDate={new Date().toLocaleDateString('th-TH')}
-                        docNo={form.docNo}
-                        docLabel="เลขที่ใบจ่ายสินค้า"
-                        topOffset="top-[64px]"
-                    />
-
-                    <LineTabs
-                        tabs={[
-                            { id: 'info', label: 'เลขที่ใบจ่ายสินค้า', icon: TbFileText },
-                            { id: 'items', label: 'รายการจ่ายสินค้า', icon: TbList, badge: items.length },
-                        ]}
-                        activeTab={entryTab}
-                        onChange={(tabId) => {
-                            setEntryTab(tabId as 'info' | 'items');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                    />
-
-                    <main className="flex-1 p-10 overflow-auto">
-                        {entryTab === 'info' ? (
-                            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                                <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                    <PickingSlipForm
-                                        form={form}
-                                        setForm={setForm}
-                                        onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สาขา' }], [], (row) => setForm({ ...form, branch: row.name }))}
-                                        onLookupStaff={() => openLookup('เลือกพนักงาน', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }], [], (row) => setForm({ ...form, employee: row.name }))}
-                                        onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], [], (row) => setForm({ ...form, customerCode: row.code, customerName: row.name }))}
-                                        onLookupRefReq={() => openLookup('อ้างใบขอเบิก', [{ key: 'docNo', label: 'เลขที่เอกสาร' }], [], (row) => setForm({ ...form, refRequisitionNo: row.docNo }))}
-                                        onLookupReq={() => openLookup('เลขที่ใบเบิก', [{ key: 'docNo', label: 'เลขที่ใบเบิก' }], [], (row) => setForm({ ...form, requisitionNo: row.docNo }))}
-                                        onLookupJob={() => openLookup('เบิกเข้า Job', [{ key: 'jobNo', label: 'เลขที่ Job' }], [], (row) => setForm({ ...form, jobNo: row.jobNo }))}
+                <StepFormLayout
+                    header={
+                        <StickyFormHeader
+                            title="บันทึกใบจ่ายสินค้าเข้าศูนย์บริการ (Picking Slip)"
+                            icon={TbClipboardList}
+                            onBack={() => setView('list')}
+                            onSave={handleSave}
+                            recorderName={currentUser}
+                            recordDate={new Date().toLocaleString('th-TH')}
+                            docNo={form.docNo}
+                            docLabel="เลขที่ใบจ่ายสินค้า"
+                            leftActions={null}
+                        />
+                    }
+                    steps={stepItems}
+                    tools={tools}
+                >
+                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+                        <div className="p-6">
+                            {entryTab === 'info' ? (
+                                <PickingSlipForm
+                                    form={form}
+                                    setForm={setForm}
+                                    onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สาขา' }], [], (row) => setForm({ ...form, branch: row.name }))}
+                                    onLookupStaff={() => openLookup('เลือกพนักงาน', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงาน' }], [], (row) => setForm({ ...form, employee: row.name }))}
+                                    onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], [], (row) => setForm({ ...form, customerCode: row.code, customerName: row.name }))}
+                                    onLookupRefReq={() => openLookup('อ้างใบขอเบิก', [{ key: 'docNo', label: 'เลขที่เอกสาร' }], [], (row) => setForm({ ...form, refRequisitionNo: row.docNo }))}
+                                    onLookupReq={() => openLookup('เลขที่ใบเบิก', [{ key: 'docNo', label: 'เลขที่ใบเบิก' }], [], (row) => setForm({ ...form, requisitionNo: row.docNo }))}
+                                    onLookupJob={() => openLookup('เบิกเข้า Job', [{ key: 'jobNo', label: 'เลขที่ Job' }], [], (row) => setForm({ ...form, jobNo: row.jobNo }))}
+                                />
+                            ) : (
+                                <div className="max-w-full">
+                                    <PickingSlipItems
+                                        items={items}
+                                        onAddItem={handleAddItem}
+                                        onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
+                                        handleSwapItem={handleSwapItem}
                                     />
                                 </div>
-                                <div className="lg:col-span-4">
-                                    <PickingSlipSidebar form={form} setForm={setForm} />
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="w-full bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                                <PickingSlipItems
-                                    items={items}
-                                    onAddItem={handleAddItem}
-                                    onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
-                                />
-                            </div>
-                        )}
-                    </main>
-                </div>
+                            )}
+                        </div>
+                    </div>
+                </StepFormLayout>
             )}
 
             <LookupModal

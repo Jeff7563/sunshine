@@ -92,7 +92,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
             }
             footer={
                 items.length > 0 ? (
-                    <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-end gap-4 md:gap-10">
+                    <div className="bg-slate-50/50 border-t border-slate-100 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-5 flex flex-col md:flex-row md:items-center md:justify-end gap-4 md:gap-10">
                         <div className="flex items-center gap-3">
                             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">จำนวนรวม</span>
                             <span className="text-lg font-black text-slate-800">{totalQty}</span>

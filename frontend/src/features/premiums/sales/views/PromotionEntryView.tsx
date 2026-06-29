@@ -70,17 +70,19 @@ const PromotionEntryView = memo<PromotionEntryViewProps>(({
                 }
                 steps={steps}
             >
-                <div className="animate-in fade-in duration-500">
-                    <PromotionForm
-                        form={form}
-                        setForm={onFormChange}
-                        entryTab={entryTab}
-                        setEntryTab={onTabChange}
-                        selectedPromo={selectedPromo}
-                        onBack={onBack}
-                        onInquiry={onInquiry}
-                        onSubmit={onSubmit}
-                    />
+                <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 animate-in fade-in duration-500">
+                    <main className="flex-1 p-6 md:p-10 overflow-auto">
+                        <PromotionForm
+                            form={form}
+                            setForm={onFormChange}
+                            entryTab={entryTab}
+                            setEntryTab={onTabChange}
+                            selectedPromo={selectedPromo}
+                            onBack={onBack}
+                            onInquiry={onInquiry}
+                            onSubmit={onSubmit}
+                        />
+                    </main>
                 </div>
             </StepFormLayout>
             <ScrollToTop />

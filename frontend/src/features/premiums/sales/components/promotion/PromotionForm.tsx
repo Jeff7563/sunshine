@@ -6,13 +6,12 @@ import React from 'react';
 import { TbDiscount, TbX, TbPlus, TbCheck } from 'react-icons/tb';
 import { PromotionConfig } from '../../types';
 // Mock data removed - use API instead
-
-const PRODUCT_OPTIONS: any[] = [];
 const MOCK_BRANCHES: any[] = [];
 const MOCK_CUSTOMER_GROUPS: any[] = [];
 import { PromotionBranchModal, CustomerGroupModal, BrandModal, MotorcycleTypeModal, PaymentTypeModal } from "./PromotionSelectionModals";
 import { BodyText, SectionTitle, LookupField, FormRow, InputNew } from '@/features/premiums/components';
 import InputField from '@/components/forms/InputField';
+import { PriceSetup } from '@/features/parameters/setup-product';
 
 interface PromotionFormProps {
     form: any;
@@ -44,7 +43,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
     return (
         <div className="w-full">
             {entryTab === 'setup' ? (
-                <div className="p-8 animate-in slide-in-from-bottom-4 duration-500 rounded-[2rem]">
+                <div className="animate-in slide-in-from-bottom-4 duration-500">
                     <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10 pb-6 border-b border-gray-100">
                         <div className="flex items-center gap-4">
                             <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
@@ -174,7 +173,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     )}
                 </div>
             ) : entryTab === 'info' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 p-8 rounded-[2rem]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                     <div className="md:col-span-2">
                         <FormRow label="ชื่อแคมเปญ" required>
                             <InputNew
@@ -342,34 +341,8 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     </div>
                 </div>
             ) : entryTab === 'products' ? (
-                <div className="p-8 animate-in slide-in-from-bottom-4 duration-500 rounded-[2rem]">
-                    <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10 pb-6 border-b border-gray-100">
-                        <div className="flex items-center gap-4">
-                            <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
-                            <div className="flex flex-col">
-                                <SectionTitle>เลือกสินค้าที่ร่วมรายการแคมเปญนี้</SectionTitle>
-                                <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">Participating Products</BodyText>
-                            </div>
-                        </div>
-                        <span className="px-6 py-2 bg-primary-50 text-primary-600 rounded-full text-xs font-black uppercase tracking-widest border border-primary-100 shadow-sm">{form.products.length} รายการที่เลือก</span>
-                    </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                        {PRODUCT_OPTIONS.map(p => {
-                            const isSelected = form.products.includes(p);
-                            return (
-                                <button
-                                    key={p}
-                                    onClick={() => setForm({ ...form, products: isSelected ? form.products.filter((x: any) => x !== p) : [...form.products, p] })}
-                                    className={`p-8 border-2 rounded-[2rem] transition-all flex flex-col items-center gap-5 group ${isSelected ? 'bg-primary-50 border-primary-500 shadow-lg shadow-primary-100' : 'bg-gray-50 border-transparent hover:border-gray-200 hover:bg-white'}`}
-                                >
-                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 text-white shadow-md shadow-primary-200' : 'bg-white text-gray-300 shadow-sm group-hover:text-gray-400'}`}>
-                                        {isSelected ? <TbCheck size={24} /> : <TbPlus size={24} />}
-                                    </div>
-                                    <span className={`font-black text-sm text-center ${isSelected ? 'text-primary-600' : 'text-gray-500'}`}>{p}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
+                <div className="animate-in slide-in-from-bottom-4 duration-500">
+                    <PriceSetup hideForm={true} />
                 </div>
             ) : null}
 

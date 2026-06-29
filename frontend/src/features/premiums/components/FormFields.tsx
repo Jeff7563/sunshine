@@ -87,7 +87,7 @@ export const InputNew = ({
                 <button
                     type="button"
                     onClick={onBtnClick}
-                    className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+                    className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0 self-stretch"
                 >
                     <TbFolder size={18} />
                 </button>
