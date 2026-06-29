@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { MdCreditScore } from 'react-icons/md';
-import { TbCalculator, TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
-import { StepFormLayout, Button } from '@/components';
+import { TbCalculator, TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX, TbDeviceFloppy, TbSearch } from 'react-icons/tb';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
+import { CreditApprovalFooter } from '../CreditApprovalTabs/CreditApprovalFooter';
 import { TopSection } from './TopSection';
 import { PriceCalculationTab } from './tabs/PriceCalculationTab';
 import { ProductDetailsTab } from './tabs/ProductDetailsTab';
@@ -35,6 +35,7 @@ export const CreditRequestForm = ({
   const { activeTab, setActiveTab, formData, isTransactionActive, editingId, handleNew } = formState;
 
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
+  const [showDraftDropdown, setShowDraftDropdown] = useState(false);
 
   const currentTab: MainTabId = (MAIN_TABS.some((t) => t.id === activeTab) ? activeTab : 'price_calculation') as MainTabId;
   const CurrentIcon = MAIN_TABS.find((t) => t.id === currentTab)?.icon || TbCalculator;
@@ -58,6 +59,61 @@ export const CreditRequestForm = ({
             recordDate={formData.requestDate || '-'}
             saveLabel="บันทึกข้อมูล"
             leftActions={null}
+            extraActions={
+              <div className="flex gap-2 relative">
+                <button
+                  type="button"
+                  onClick={() => formState.saveDraft()}
+                  title="บันทึกข้อมูลร่างลงในเครื่อง"
+                  className="inline-flex items-center gap-1.5 h-[36px] px-4 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50"
+                >
+                  <TbDeviceFloppy size={15} />
+                  บันทึกฉบับร่าง
+                </button>
+
+                {formState.drafts && formState.drafts.length > 0 && (
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowDraftDropdown(p => !p)}
+                      title="เลือกโหลดข้อมูลฉบับร่างที่เคยบันทึกไว้"
+                      className="inline-flex items-center gap-1.5 h-[36px] px-4 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50"
+                    >
+                      <TbSearch size={15} />
+                      โหลดฉบับร่าง ({formState.drafts.length})
+                    </button>
+                    
+                    {showDraftDropdown && (
+                      <div className="absolute right-0 mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-50 p-2 max-h-60 overflow-y-auto">
+                        <p className="text-xs font-bold text-gray-500 p-2 border-b border-gray-100">รายการฉบับร่าง</p>
+                        <ul className="divide-y divide-gray-100">
+                          {formState.drafts.map((d: any) => (
+                            <li key={d.id} className="p-2 hover:bg-gray-50 flex items-center justify-between text-xs cursor-pointer group rounded-lg">
+                              <span className="flex-1 truncate pr-2 text-gray-700 hover:text-primary-600 font-medium" onClick={() => {
+                                formState.loadDraft(d);
+                                setShowDraftDropdown(false);
+                              }}>
+                                {d.draftName}
+                              </span>
+                              <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  formState.deleteDraft(d.id);
+                                }}
+                                className="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                                title="ลบแบบร่าง"
+                              >
+                                <TbX size={14} />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            }
           />
         }
       >
@@ -111,6 +167,15 @@ export const CreditRequestForm = ({
               )}
             </div>
           </div>
+
+          <CreditApprovalFooter
+            onSave={() => formState.handleSave(() => setViewMode('dashboard'))}
+            onUnlock={() => {}}
+            onClose={() => setViewMode('dashboard')}
+            canUnlock={false}
+            showUnlock={false}
+            saveLabel="บันทึกข้อมูล"
+          />
         </div>
       </StepFormLayout>
 

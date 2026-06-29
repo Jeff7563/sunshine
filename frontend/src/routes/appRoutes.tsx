@@ -193,6 +193,8 @@ const GiftSpareStockPage = lazy(() => import('@/features/premiums/gift-spare/sto
 const PremiumsLayout = lazy(() => import('@/features/premiums/layout/PremiumsLayout'));
 const PremiumsReceivePage = lazy(() => import('@/features/premiums/product/receive/pages/PremiumsReceivePage'));
 const WarehouseTransferPage = lazy(() => import('@/features/premiums/transfer/warehouse/WarehouseTransferPage'));
+const BranchTransferPage = lazy(() => import('@/features/premiums/transfer/branch/BranchTransferPage'));
+const BranchReceivePage = lazy(() => import('@/features/premiums/transfer/branch-receive/BranchReceivePage'));
 const InTransitItemsPage = lazy(() => import('@/features/premiums/transfer/in-transit/InTransitItemsPage'));
 const ReturnExchangePage = lazy(() => import('@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage'));
 const PremiumsReturnPage = lazy(() => import('@/features/premiums/product/return/pages/PremiumsReturnPage'));
@@ -226,6 +228,11 @@ const NonMovingReportPage = lazy(() => import('@/features/premiums/reports/Premi
 const GiveawayTradeReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.GiveawayTradeReportPage })));
 const PromotionPerformanceReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.PromotionPerformanceReportPage })));
 const PremiumReportsOverview = lazy(() => import('@/features/premiums/reports/PremiumReportsOverview'));
+const MovementSummaryReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.MovementSummaryReportPage })));
+const ProductMovementInquiryPage = lazy(() => import('@/features/premiums/inquiry/product-movement/ProductMovementInquiryPage'));
+const StockInTransitInquiryPage = lazy(() => import('@/features/premiums/inquiry/stock-in-transit/StockInTransitInquiryPage'));
+const StockBalanceInquiryPage = lazy(() => import('@/features/premiums/inquiry/stock-balance/StockBalanceInquiryPage'));
+const WithdrawalNoInvoiceInquiryPage = lazy(() => import('@/features/premiums/inquiry/withdrawal-no-invoice/WithdrawalNoInvoiceInquiryPage'));
 
 const RBACWorkspace = lazy(() => import('@/features/rbac/page'));
 
@@ -599,6 +606,8 @@ const AppRoutes = () => {
             <Route path="sales" element={<ProductSalesPage />} />
             <Route path="warehouse-status" element={<WarehouseStatusPage />} />
             <Route path="transfer" element={<WarehouseTransferPage />} />
+            <Route path="transfer-branch" element={<BranchTransferPage />} />
+            <Route path="transfer-receive" element={<BranchReceivePage />} />
             <Route path="in-transit" element={<InTransitItemsPage />} />
             <Route path="return" element={<PremiumsReturnPage />} />
             <Route path="return-exchange" element={<ReturnExchangePage />} />
@@ -626,6 +635,7 @@ const AppRoutes = () => {
               <Route path="receive" element={<ReceiveReportPage />} />
               <Route path="stock-balance" element={<StockBalanceReportPage />} />
               <Route path="movement" element={<MovementReportPage />} />
+              <Route path="movement-summary" element={<MovementSummaryReportPage />} />
               <Route path="transfer" element={<TransferReportPage />} />
               <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
               <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
@@ -633,6 +643,12 @@ const AppRoutes = () => {
               <Route path="adjustment" element={<AdjustmentReportPage />} />
               <Route path="non-moving" element={<NonMovingReportPage />} />
               <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
+            </Route>
+            <Route path="inquiry">
+              <Route path="product-movement" element={<ProductMovementInquiryPage />} />
+              <Route path="stock-in-transit" element={<StockInTransitInquiryPage />} />
+              <Route path="stock-balance" element={<StockBalanceInquiryPage />} />
+              <Route path="withdrawal-no-invoice" element={<WithdrawalNoInvoiceInquiryPage />} />
             </Route>
           </Route>
 

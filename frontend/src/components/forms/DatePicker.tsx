@@ -13,9 +13,10 @@ interface DatePickerProps {
   viewMode?: 'date' | 'monthYear';
   yearMode?: 'be' | 'ce'; // 'be' = พ.ศ. (add 543), 'ce' = ค.ศ. (no conversion)
   displayFormat?: 'text' | 'DD/MM/YYYY';
+  compact?: boolean;
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'ce', displayFormat = 'DD/MM/YYYY' }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'ce', displayFormat = 'DD/MM/YYYY', compact = false }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -195,8 +196,8 @@ const formatDisplayDate = (dateStr: string) => {
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
-        className={`flex items-center gap-3 w-full bg-white border ${isOpen ? 'border-primary-500 ring-4 ring-primary-500/10' : 'border-slate-200'
-          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-lg px-4 py-2.5 shadow-sm transition-all select-none text-xs font-normal text-slate-700 outline-none focus:border-primary-500`}
+        className={`flex items-center gap-2 w-full bg-white border ${isOpen ? 'border-primary-500 ring-1 ring-primary-500/10' : 'border-slate-200'
+          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} ${compact ? 'h-[38px] rounded-lg px-3 py-2' : 'rounded-lg px-4 py-2.5'} shadow-sm transition-all select-none text-sm font-normal text-slate-700 outline-none focus:border-primary-500`}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-primary-500' : 'text-gray-400'}`} />
         <span className={`text-xs font-normal ${value ? 'text-slate-700' : 'text-slate-400'}`}>

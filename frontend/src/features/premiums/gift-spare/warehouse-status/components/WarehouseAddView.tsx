@@ -18,7 +18,6 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
     const [newWarehouse, setNewWarehouse] = useState({
         name: '',
         location: '',
-        manager: '',
         status: 'active' as const
     });
 
@@ -37,7 +36,7 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
             id: warehousesLength + 1,
             name: newWarehouse.name,
             location: newWarehouse.location,
-            manager: newWarehouse.manager || 'ยังไม่ได้ระบุ',
+            manager: '-',
             totalItems: 0,
             premiumsCount: 0,
             sparesCount: 0,
@@ -132,13 +131,6 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                         placeholder="ชั้น, โซน, หรืออาคารที่จัดเก็บ..."
                                         value={newWarehouse.location}
                                         onChange={(e) => setNewWarehouse({ ...newWarehouse, location: e.target.value })}
-                                    />
-                                </FormField>
-                                <FormField label="ผู้รับผิดชอบ (MANAGER)">
-                                    <InputField
-                                        placeholder="ระบุชื่อผู้รับผิดชอบคลัง..."
-                                        value={newWarehouse.manager}
-                                        onChange={(e) => setNewWarehouse({ ...newWarehouse, manager: e.target.value })}
                                     />
                                 </FormField>
                                 <FormField label="สถานะเริ่มต้น (INITIAL STATUS)">

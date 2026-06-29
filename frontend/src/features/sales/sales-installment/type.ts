@@ -11,6 +11,7 @@ export interface SalesAccessoryItem {
   code: string;
   name: string;
   is_gift: 'Y' | 'N' | 'A';
+  gift_type: string;
   quantity: number;
   unit_price: number;
   discount: number;
@@ -35,6 +36,7 @@ export interface SalesInstallmentContractFormData {
   finance_staff_code: string;
   finance_company: string;
   lease_term_months: number;
+  installment_interval_months: number;
   monthly_installment: number;
   down_payment: number;
   interest_rate: number;
@@ -50,6 +52,9 @@ export interface SalesInstallmentContractFormData {
   vehicle_status: string;
   vehicle_price: number;
   vehicle_discount: number;
+  installment_price_with_accessories: number;
+  storefront_price_with_vat: number;
+  net_cash_price: number;
   delivery_date: string;
   actual_delivery_date: string;
   accessories: SalesAccessoryItem[];
@@ -71,11 +76,19 @@ last_payment_date :string;
 delivery_order_no :string;
 delivery_order_date :string;
 salesperson_name :string;
-sales_district :string;	 
+  collection_zone_code: string;
+  collection_zone_name: string;
+  collector_code: string;
+  collector_name: string;
+  inspector_code: string;
+  inspector_name: string;
+  sales_district :string;
 sales_region :string;
 late_payment_grace_period :number;
 late_payment_penalty_rate 	:number;
-effective_interest_rate :number;
+  effective_interest_rate :number;
+  effective_interest_rate_monthly: number;
+  hire_purchase_interest_rate_monthly: number;
 sales_commission :number;	 
 sales_activity_code :string;
 sales_activity_name :string;
@@ -170,7 +183,9 @@ export interface SalesInstallmentCreditRequestFormData {
     maxCreditScore: string;
     creditScore: string;
     approvalCreditScore: string;
-    
+    riskLevel: string;
+    approvalMethod: string;
+    approvalApprovalStatus: string;
 
 }
 
@@ -234,5 +249,8 @@ export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallment
     maxCreditScore: '',
     creditScore: '',
     approvalCreditScore: '',
+    riskLevel: '',
+    approvalMethod: '',
+    approvalApprovalStatus: '',
 });
 

@@ -1,10 +1,28 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   SalesInstallmentContractFormData,
   SalesAccessoryItem,
   SalesInstallmentCollateral,
   SalesInstallmentGuarantor,
 } from '../type';
+
+const accessoryGross = (acc: SalesAccessoryItem) =>
+  Number(acc.quantity ?? 0) * Number(acc.unit_price ?? 0) - Number(acc.discount ?? 0);
+
+const splitVat = (
+  gross: number,
+  taxRate: number,
+  vatType: 'inclusive' | 'exclusive',
+) => {
+  if (gross <= 0) return { net: 0, vat: 0, price: 0 };
+  if (vatType === 'inclusive') {
+    const net = gross / (1 + taxRate / 100);
+    return { net, vat: gross - net, price: gross };
+  }
+  const net = gross;
+  const vat = gross * (taxRate / 100);
+  return { net, vat, price: gross + vat };
+};
 
 let _gid = 1;
 let _cid = 1;
@@ -27,6 +45,7 @@ export const emptyForm: SalesInstallmentContractFormData = {
   finance_staff_code: '',
   finance_company: '',
   lease_term_months: 36,
+  installment_interval_months: 1,
   monthly_installment: 0,
   down_payment: 0,
   interest_rate: 0,
@@ -42,11 +61,14 @@ export const emptyForm: SalesInstallmentContractFormData = {
   vehicle_status: '',
   vehicle_price: 0,
   vehicle_discount: 0,
+  installment_price_with_accessories: 0,
+  storefront_price_with_vat: 0,
+  net_cash_price: 0,
   delivery_date: '',
   actual_delivery_date: '',
   accessories: [],
   remark: '',
-  vatType: 'exclusive',
+  vatType: 'inclusive',
   printAddress: '',
   license_plate: '',
   payment_method: '',
@@ -63,11 +85,19 @@ export const emptyForm: SalesInstallmentContractFormData = {
   delivery_order_no: '',
   delivery_order_date: '',
   salesperson_name: '',
+  collection_zone_code: '',
+  collection_zone_name: '',
+  collector_code: '',
+  collector_name: '',
+  inspector_code: '',
+  inspector_name: '',
   sales_district: '',
   sales_region: '',
-  late_payment_grace_period: 0,
+  late_payment_grace_period: 7,
   late_payment_penalty_rate: 0,
   effective_interest_rate: 0,
+  effective_interest_rate_monthly: 0,
+  hire_purchase_interest_rate_monthly: 0,
   sales_commission: 0,
   sales_activity_code: '',
   sales_activity_name: '',
@@ -86,6 +116,7 @@ export const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
   code: '',
   name: '',
   is_gift: 'N',
+  gift_type: 'I',
   quantity: 1,
   unit_price: 0,
   discount: 0,
@@ -108,6 +139,7 @@ export function useInstallmentContractForm(
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [selectedG, setSelectedG] = useState<number | null>(null);
   const [selectedC, setSelectedC] = useState<number | null>(null);
+  const [selectedAccessoryId, setSelectedAccessoryId] = useState<number | null>(null);
   const [guarantors, setGuarantors] = useState<SalesInstallmentGuarantor[]>([]);
   const [collaterals, setCollaterals] = useState<SalesInstallmentCollateral[]>([]);
   const [isTransactionActive, setIsTransactionActive] = useState<boolean>(false);
@@ -116,7 +148,8 @@ export function useInstallmentContractForm(
   const [modals, setModals] = useState<Record<string, boolean>>({
     chassis: false, branch: false, customer: false, booking: false, quotation: false,
     creditApproval: false, prefix: false, salesperson: false, financeStaff: false,
-    financeCompany: false, leaseTerm: false, productType: false, vehicleStatus: false
+    financeCompany: false, leaseTerm: false, productType: false, vehicleStatus: false,
+    collectionZone: false, collector: false, inspector: false, salesActivity: false,
   });
 
   const setModal = (key: string, val: boolean) => {
@@ -142,9 +175,45 @@ export function useInstallmentContractForm(
   };
 
   // ── Computed Totals ──────────────────────────────────────────────────────────
-  const accessoryTotal = formData.accessories.reduce(
-    (sum, a) => sum + (a.unit_price * a.quantity - a.discount), 0,
-  );
+  const accessorySummary = useMemo(() => {
+    const taxRate = formData.tax_rate ?? 7;
+    const vatType = formData.vatType ?? 'inclusive';
+    let giftNet = 0;
+    let giftVat = 0;
+    let giftPrice = 0;
+    let equipmentNet = 0;
+    let equipmentVat = 0;
+    let equipmentPrice = 0;
+    let accessoryTotal = 0;
+
+    for (const acc of formData.accessories) {
+      const gross = accessoryGross(acc);
+      accessoryTotal += gross;
+      const { net, vat, price } = splitVat(gross, taxRate, vatType);
+      if (acc.is_gift === 'Y') {
+        giftNet += net;
+        giftVat += vat;
+        giftPrice += price;
+      } else {
+        equipmentNet += net;
+        equipmentVat += vat;
+        equipmentPrice += price;
+      }
+    }
+
+    return {
+      accessoryTotal,
+      giftNet,
+      giftVat,
+      giftPrice,
+      equipmentNet,
+      equipmentVat,
+      equipmentPrice,
+      totalDiscountAndGift: giftPrice,
+    };
+  }, [formData.accessories, formData.tax_rate, formData.vatType]);
+
+  const accessoryTotal = accessorySummary.accessoryTotal;
   const vehicleNet = formData.vehicle_price - formData.vehicle_discount;
   const grandTotal = vehicleNet + accessoryTotal;
 
@@ -154,6 +223,7 @@ export function useInstallmentContractForm(
     setNewAcc({ ...emptyAccessory });
     setGuarantors([]);
     setCollaterals([]);
+    setSelectedAccessoryId(null);
     setEditingId(null);
   };
 
@@ -187,8 +257,18 @@ export function useInstallmentContractForm(
     setSelectedG(r.id);
   };
 
-  const removeAccessory = (id: number) =>
+  const removeAccessory = (id: number) => {
     setFormData((p) => ({ ...p, accessories: p.accessories.filter((a) => a.id !== id) }));
+    setSelectedAccessoryId((prev) => (prev === id ? null : prev));
+  };
+
+  const removeSelectedAccessory = () => {
+    if (selectedAccessoryId === null) {
+      fireOnTop('ไม่ได้เลือกรายการ', 'กรุณาเลือกรายการที่ต้องการลบ', 'warning');
+      return;
+    }
+    removeAccessory(selectedAccessoryId);
+  };
 
   // ── Open New / Edit ───────────────────────────────────────────────────────────
   const openNew = () => {
@@ -274,20 +354,23 @@ export function useInstallmentContractForm(
   };
 
   const addAccessory = (source: 'internal' | 'external') => {
-    if (!newAcc.code || !newAcc.name) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning'); return;
-    }
-    setFormData((p) => ({ ...p, accessories: [...p.accessories, { ...newAcc, id: Date.now(), source }] }));
-    setNewAcc({ ...emptyAccessory });
+    const row: SalesAccessoryItem = {
+      ...emptyAccessory,
+      id: Date.now(),
+      source,
+      gift_type: source === 'internal' ? 'I' : 'E',
+    };
+    setFormData((p) => ({ ...p, accessories: [...p.accessories, row] }));
+    setSelectedAccessoryId(row.id);
   };
 
   return {
-    editingId, formData, newAcc, selectedG, selectedC, guarantors, collaterals, modals,
-    paymentItems, accessoryTotal, grandTotal,
-    set, setField, setModal, setNewAcc,
+    editingId, formData, newAcc, selectedG, selectedC, selectedAccessoryId, guarantors, collaterals, modals,
+    paymentItems, accessoryTotal, accessorySummary, grandTotal,
+    set, setField, setModal, setNewAcc, setSelectedAccessoryId,
     updatePaymentItem,
     resetForm, updateCollateral, updateGuarantor, addCollateral, removeCollateral,
-    addGuarantor, removeGuarantor, removeAccessory, addAccessory,
+    addGuarantor, removeGuarantor, removeAccessory, removeSelectedAccessory, addAccessory,
     openEdit, openNew, handleSubmit, handleDelete, handleComplete,
     setSelectedG, setSelectedC, isTransactionActive, setIsTransactionActive
   };

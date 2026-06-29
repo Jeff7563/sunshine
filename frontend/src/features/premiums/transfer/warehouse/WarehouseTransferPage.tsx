@@ -16,7 +16,6 @@ const MOCK_TRANSFER_RECORDS: any[] = [];
 const MOCK_PREMIUM_STOCK: any[] = [];
 const MOCK_BRANCHES: any[] = [];
 const MOCK_WAREHOUSES: any[] = [];
-const MOCK_STAFF: any[] = [];
 
 import { 
     StickyFormHeader, 
@@ -31,9 +30,10 @@ import { StatusBadge } from '@/components/data-display';
 import { FormSection, FormField, LookupField, InputField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { 
-    BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
+    BranchSelectionModal, WarehouseSelectionModal 
 } from './components/SelectionModals';
 import InquiryModal from './components/InquiryModal';
+import { usePremiumsTransferUser } from '../utils/transferUser';
 
 interface TransferVehicleItem {
     id: number;
@@ -45,6 +45,8 @@ interface TransferVehicleItem {
 }
 
 const WarehouseTransferPage = () => {
+    const { staffCode, recorderName } = usePremiumsTransferUser();
+
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
@@ -69,7 +71,6 @@ const WarehouseTransferPage = () => {
     // Modal UI States
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
     const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
-    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
     const [isFromWHModalOpen, setIsFromWHModalOpen] = useState(false);
     const [isToWHModalOpen, setIsToWHModalOpen] = useState(false);
 
@@ -147,7 +148,7 @@ const WarehouseTransferPage = () => {
             transfer_date: record.date,
             from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
             to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
-            transfer_staff_code: MOCK_STAFF.find((e: any) => e.employee_name === record.staff)?.employee_code || '',
+            transfer_staff_code: record.staff || staffCode,
         });
         setIsInquiryOpen(false);
         setView('entry');
@@ -247,6 +248,7 @@ const WarehouseTransferPage = () => {
                                         ...form,
                                         transfer_no: 'TR-' + Date.now().toString().slice(-6),
                                         transfer_date: new Date().toISOString().split('T')[0] ?? '',
+                                        transfer_staff_code: staffCode,
                                         to_warehouse_code: '',
                                         remark: '',
                                     });
@@ -375,13 +377,14 @@ const WarehouseTransferPage = () => {
                                 ...form,
                                 transfer_no: 'TR-' + Date.now().toString().slice(-6),
                                 transfer_date: new Date().toISOString().split('T')[0] ?? '',
+                                transfer_staff_code: staffCode,
                                 to_warehouse_code: '',
                                 remark: '',
                             });
                             setSelectedVehicles([]);
                         }}
                         onInquiry={() => setIsInquiryOpen(true)}
-                        recorderName="SP137 (แอดมิน)"
+                        recorderName={recorderName}
                         recordDate={new Date().toLocaleDateString('th-TH')}
                         docNo={form.transfer_no}
                         docLabel="เลขที่ใบโอน"
@@ -419,11 +422,11 @@ const WarehouseTransferPage = () => {
                                         />
                                     </FormField>
 
-                                    <FormField label="พนักงานผู้โอน" required>
-                                        <LookupField 
-                                            value={MOCK_STAFF.find((e: any) => e.employee_code === form.transfer_staff_code)?.employee_name || form.transfer_staff_code}
-                                            placeholder="เลือกพนักงานผู้โอน..."
-                                            onClick={() => setIsStaffModalOpen(true)}
+                                    <FormField label="รหัสพนักงาน" required>
+                                        <InputField
+                                            readOnly
+                                            value={form.transfer_staff_code || staffCode}
+                                            placeholder="รหัสพนักงานผู้ใช้งาน..."
                                         />
                                     </FormField>
 
@@ -647,13 +650,6 @@ const WarehouseTransferPage = () => {
                 onClose={() => setIsBranchModalOpen(false)}
                 items={MOCK_BRANCHES}
                 onSelect={(b: any) => setForm({ ...form, from_branch_code: b.code })}
-            />
-
-            <StaffSelectionModal 
-                isOpen={isStaffModalOpen}
-                onClose={() => setIsStaffModalOpen(false)}
-                items={MOCK_STAFF}
-                onSelect={(s: any) => setForm({ ...form, transfer_staff_code: s.code })}
             />
 
             <WarehouseSelectionModal 
