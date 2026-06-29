@@ -233,6 +233,7 @@ const RBACWorkspace = lazy(() => import('@/features/rbac/page'));
 
 const StandardPriceChange = lazy(() => import('@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange'));
 const GiftStockPage = lazy(() => import('@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage'));
+const VehicleGiftSetupWizard = lazy(() => import('@/features/parameters/setup-gift/vehicle-gift-setup/pages/VehicleGiftSetupWizard'));
 const ProductMasterList = lazy(() => import('@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList'));
 const SegmentPage = lazy(() => import('@/features/parameters/setup-product/setup-segment/pages/SegmentPage'));
 const CommissionPage = lazy(() => import('@/features/parameters/setup-sell/setup-commission').then(m => ({ default: m.CommissionPage })));
@@ -381,6 +382,7 @@ const AppRoutes = () => {
             <Route path="setup-document/prefix-doc-os" element={<PrefixDocOsPage />} />
             <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
             <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
+            <Route path="setup-gift/vehicle-gift-setup" element={<VehicleGiftSetupWizard />} />
             <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
             <Route path="setup-gift/freebie-group" element={<FreebieGroupPage />} />
             <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
