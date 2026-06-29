@@ -35,7 +35,10 @@ interface SegmentPageProps {
   hideForm?: boolean;
 }
 
-const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) => {
+const SegmentPage = ({
+  hideTable = false,
+  hideForm = false,
+}: SegmentPageProps) => {
   // 1. First, initialize the CRUD hook
   const {
     data: items,
@@ -59,7 +62,7 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
         searchTerm,
         searchFields: ["code", "name"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   useEffect(() => {
@@ -78,7 +81,10 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
 
   const handleSubmit = async () => {
     if (!formData.code.trim() || !formData.name.trim()) {
-      await Alert.error("กรุณากรอกข้อมูล", "รหัสและชื่อระบบเกียร์จำเป็นต้องกรอก");
+      await Alert.error(
+        "กรุณากรอกข้อมูล",
+        "รหัสและชื่อระบบเกียร์จำเป็นต้องกรอก",
+      );
       return;
     }
     try {
@@ -99,7 +105,10 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
       }
       resetForm();
     } catch (err) {
-      await Alert.error("บันทึกไม่สำเร็จ", err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+      await Alert.error(
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
+      );
     } finally {
     }
   };
@@ -111,17 +120,24 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
       name: item.name,
       is_active: item.is_active ?? true,
     });
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?");
+    const result = await Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+    );
     if (!result.isConfirmed) return;
     try {
       await deleteSegment(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
-      await Alert.error("ลบไม่สำเร็จ", err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+      await Alert.error(
+        "ลบไม่สำเร็จ",
+        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
+      );
     }
   };
 
@@ -141,7 +157,11 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
       align: "center",
       width: "15%",
       render: (item) => (
-        <span className={item.is_active !== false ? "text-green-600" : "text-red-600"}>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
           {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
@@ -164,15 +184,19 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ตั้งค่า Segment (ระบบเกียร์/ออโต้)"
-        subtitle="Setup Segment - จัดการข้อมูล Segment (ระบบเกียร์)"
+        title="ตั้งค่าผลิตภัณฑ์โครงสร้าง "
+        subtitle="Setup ผลิตภัณฑ์โครงสร้าง - จัดการข้อมูลผลิตภัณฑ์โครงสร้าง "
         icon={FaCar}
       />
 
       {!hideForm && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล Segment" : "เพิ่มข้อมูล Segment ใหม่"}
+          title={
+            editingId !== null
+              ? "แก้ไขข้อมูลผลิตภัณฑ์โครงสร้าง"
+              : "เพิ่มข้อมูลผลิตภัณฑ์โครงสร้างใหม่"
+          }
         >
           {error && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded mb-4">
@@ -213,7 +237,7 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
 
       {!hideTable && (
         <DashboardMainTable
-          title="รายการ Segment (ระบบเกียร์)"
+          title="รายการผลิตภัณฑ์โครงสร้าง (ระบบเกียร์)"
           subtitle={`${filteredItems.length} รายการ`}
           icon={FaCar}
           columns={columns}
@@ -225,10 +249,13 @@ const SegmentPage = ({ hideTable = false, hideForm = false }: SegmentPageProps) 
               <SearchFilter
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="ค้นหารหัส, ชื่อ Segment..."
+                placeholder="ค้นหารหัส, ชื่อผลิตภัณฑ์โครงสร้าง..."
               />
               {editingId !== null && (
-                <SetupAddButton onClick={resetForm} label="เพิ่ม Segment ใหม่" />
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มผลิตภัณฑ์โครงสร้างใหม่"
+                />
               )}
             </>
           }

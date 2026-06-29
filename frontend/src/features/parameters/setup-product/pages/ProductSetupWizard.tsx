@@ -243,7 +243,7 @@ const ProductSetupWizard: React.FC = () => {
       case "color": return "เพิ่มสีใหม่ (Color)";
       case "size": return "เพิ่มขนาดซีซีใหม่ (Size CC)";
       case "style": return "เพิ่มดีไซน์ใหม่ (Style)";
-      case "segment": return "เพิ่ม Segment ใหม่";
+      case "segment": return "เพิ่มผลิตภัณฑ์โครงสร้างใหม่";
       default: return "";
     }
   };
@@ -452,7 +452,7 @@ const ProductSetupWizard: React.FC = () => {
 
                 <FormInput
                   type="select"
-                  label="Segment"
+                  label="ผลิตภัณฑ์โครงสร้าง"
                   value={formData.segment_id || ""}
                   onChange={(val) => {
                     const id = Number(val);
@@ -461,7 +461,7 @@ const ProductSetupWizard: React.FC = () => {
                   }}
                   onAdd={() => openQuickAdd("segment")}
                   options={[
-                    { label: "-- เลือก Segment (ไม่บังคับ) --", value: "" },
+                    { label: "-- เลือกผลิตภัณฑ์โครงสร้าง (ไม่บังคับ) --", value: "" },
                     ...segments.map(s => ({ label: s.name, value: s.id }))
                   ]}
                 />
