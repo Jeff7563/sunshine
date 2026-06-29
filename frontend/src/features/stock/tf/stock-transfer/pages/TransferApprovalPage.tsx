@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
@@ -263,6 +263,7 @@ const TransferApprovalPage = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [itemToApprove, setItemToApprove] = useState<{item: any, vehicles: any[]}>({item: null, vehicles: []});
 
   const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status !== 'pending');
@@ -278,47 +279,42 @@ const TransferApprovalPage = () => {
 
   const isPending = formData.status === 'pending';
 
-  const executeApprove = async (itemToApprove: any, itemVehicles: any[]) => {
+  const executeApprove = (itemToApproveObj: any, itemVehicles: any[]) => {
+    setItemToApprove({item: itemToApproveObj, vehicles: itemVehicles});
+    setTimeout(() => {
+      document.getElementById('notifysave-submit-btn-approve')?.click();
+    }, 100);
+  };
+
+  const performActualApprove = () => {
+    const { item, vehicles: itemVehicles } = itemToApprove;
+    if (!item) return;
     const autoApprovedVehicles = itemVehicles.map(v => ({ ...v, approved_status: 'Approved' }));
-
-    const fromBranchName = branches.find(b => b.id === itemToApprove.from_branch_id || (b as any).branch_id === itemToApprove.from_branch_id)?.branch_name || '-';
-    const toBranchName = branches.find(b => b.id === itemToApprove.to_branch_id || (b as any).branch_id === itemToApprove.to_branch_id)?.branch_name || '-';
-    const fromWarehouseName = warehouses.find(w => w.id === itemToApprove.from_warehouse_id)?.warehouse_name || '-';
-    const toWarehouseName = warehouses.find(w => w.id === itemToApprove.to_warehouse_id)?.warehouse_name || '-';
-
-    const headerFields = [
-      { label: 'เลขที่ใบโอนย้าย', value: itemToApprove.transfer_no || '-' },
-      { label: 'วันที่โอนย้าย', value: itemToApprove.transfer_date || '-' },
-      { label: 'ต้นทาง (สาขา / คลัง)', value: `${fromBranchName} / ${fromWarehouseName}` },
-      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
-      { label: 'ผู้ทำรายการ', value: itemToApprove.sender_staff_id || itemToApprove.created_by || '-' },
-    ];
-
-    const confirmVehicleList = autoApprovedVehicles.map(v => ({
-      brand: v.brand,
-      model_desc: v.model_desc || '-',
-      chassis_no: v.chassis_no,
-      engine_no: v.engine_no || '-',
-      color: v.color,
-      engine_size: v.engine_size,
-      license_plate: v.license_plate || '-',
-      location: toWarehouseName,
-      remark: '✅ อนุมัติโอนย้าย',
-    }));
-
-    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-    const confirmResult = (await showVehicleConfirmAlert({
-      headerFields,
-      vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการอนุมัติโอนย้าย',
-      headerTitle: 'อนุมัติการโอนย้ายสินค้า',
-    })) as any;
-
-    if (!confirmResult.isConfirmed) return;
-
-    approveItem(itemToApprove.id, userName, autoApprovedVehicles);
+    approveItem(item.id, userName, autoApprovedVehicles);
     Alert.success('อนุมัติสำเร็จ');
     setDetailsModalOpen(false);
+  };
+
+  const handleBeforeApproveSubmit = () => {
+    const { item, vehicles: itemVehicles } = itemToApprove;
+    if (!item) return false;
+
+    const fromBranchName = branches.find(b => b.id === item.from_branch_id || (b as any).branch_id === item.from_branch_id)?.branch_name || '-';
+    const toBranchName = branches.find(b => b.id === item.to_branch_id || (b as any).branch_id === item.to_branch_id)?.branch_name || '-';
+    const fromWarehouseName = warehouses.find(w => w.id === item.from_warehouse_id)?.warehouse_name || '-';
+    const toWarehouseName = warehouses.find(w => w.id === item.to_warehouse_id)?.warehouse_name || '-';
+
+    return {
+      'เลขที่ใบโอนย้าย': item.transfer_no || '-',
+      'วันที่โอนย้าย': item.transfer_date || '-',
+      'ต้นทาง (สาขา / คลัง)': `${fromBranchName} / ${fromWarehouseName}`,
+      'ปลายทาง (สาขา / คลัง)': `${toBranchName} / ${toWarehouseName}`,
+      'ผู้ทำรายการ': item.sender_staff_id || item.created_by || '-',
+      vehicleList: itemVehicles.map(v => ({
+        ...v,
+        remark: '✅ อนุมัติโอนย้าย'
+      }))
+    };
   };
 
   const handleApprove = () => executeApprove(formData, vehicles);
@@ -442,6 +438,14 @@ const TransferApprovalPage = () => {
             </div>
           </div>
 
+          <NotifySave 
+            triggerId="notifysave-submit-btn-approve"
+            hideButtons={true}
+            editingId={null}
+            onCancel={() => {}}
+            onSubmit={performActualApprove}
+            onBeforeSubmit={handleBeforeApproveSubmit}
+          />
         </div>
 
       {detailsModalOpen && createPortal(

@@ -24,6 +24,7 @@ import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 const StockReceivePage = () => {
   const location = useLocation();
@@ -278,7 +279,7 @@ const StockReceivePage = () => {
           icon={TbBuildingWarehouse}
           topOffset="top-0"
           onBack={handleGoBack}
-          onSave={formData.status === 'pending' ? handleSave : undefined}
+          onSave={formData.status === 'pending' ? () => document.getElementById('notifysave-submit-btn')?.click() : undefined}
           onNew={() => handleNew(true)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -500,6 +501,30 @@ const StockReceivePage = () => {
                         <span className="text-sm font-bold text-slate-700">{formatMetaDate(formData.created_date) || '-'}</span>
                       </div>
                     </div>
+                    
+                    {formData.status === 'pending' && (
+                       <NotifySave 
+                          hideButtons={true}
+                          editingId={editingId} 
+                          onCancel={handleGoBack} 
+                          onSubmit={handleSave} 
+                          onBeforeSubmit={() => ({
+                            'เลขที่รับรถ': formData.receive_id || 'สร้างใหม่อัตโนมัติ',
+                            'วันที่รับรถ': formData.receive_date,
+                            'ผู้จำหน่าย/เจ้าหนี้': formData.creditor_name || '-',
+                            'เลขที่ใบส่งของ': formData.delivery_no || '-',
+                            'วันที่ใบส่งของ': formData.delivery_date || '-',
+                            'เลขที่ใบกำกับ/Invoice': formData.invoice_no || '-',
+                            'วันที่ใบกำกับ/Invoice': formData.invoice_date || '-',
+                            'ผู้ออกใบกำกับ': formData.invoice_issuer_name || '-',
+                            'สภาพรถ': formData.condition === 'new' ? 'รถใหม่' : formData.condition === 'used' ? 'รถมือสอง' : formData.condition || '-',
+                            'แหล่งที่มา': formData.source_from || '-',
+                            'หมายเหตุ': formData.remark || '-',
+                            'จำนวนรถ': `${vehicleList?.length || 0} คัน`
+                          })}
+                          formData={formData} 
+                       />
+                    )}
                 </div>
             </div>
         </div>

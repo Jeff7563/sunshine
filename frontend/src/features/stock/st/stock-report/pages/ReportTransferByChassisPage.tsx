@@ -1,18 +1,16 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
-  PageHeader,
   ScrollToTop,
   StepFormLayout,
   Button,
   BodyText,
   SectionTitle,
-  FormSection,
 } from "@/components";
 import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
-import { FaArrowLeft, FaMagnifyingGlass } from "react-icons/fa6";
+import { FaMagnifyingGlass } from "react-icons/fa6";
 import {
   TbChartBar,
   TbFilter,

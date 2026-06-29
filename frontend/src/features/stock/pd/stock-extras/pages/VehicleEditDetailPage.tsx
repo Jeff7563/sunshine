@@ -10,14 +10,14 @@ import {
   LookupField, 
   DatePicker,
   SegmentedControl,
-  SectionTitle,
   StepFormLayout,
-  PageTitle,
   FormSection,
   FormField
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
+import NotifySave from '@/components/notifysave/NotifySave';
+import { TbClockBolt } from 'react-icons/tb';
 
 import { trackChanges, createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -30,6 +30,7 @@ import type {
 } from '../types';
 import type { MasterVehicle } from '../../../types';
 import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct';
+import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
@@ -67,6 +68,7 @@ const formatMetaDate = (dateStr?: string) => {
 const VehicleEditDetailPage = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useSetupProduct();
+  const { data: _sizes } = usePdProductSize();
   const auth = useAuth();
   const account = auth?.account;
   let userName = 'แอดมินระบบ';
@@ -85,6 +87,13 @@ const VehicleEditDetailPage = () => {
     grade_out: 'B',
     sale_type: 'C'
   });
+
+  const [activeTab, setActiveTab] = useState<'form' | 'history'>('form');
+
+  const tabs = [
+    { id: 'form', label: 'ข้อมูลรายละเอียดรถ', icon: TbEdit },
+    { id: 'history', label: 'ประวัติ/ไทม์ไลน์ดำเนินงาน', icon: TbClockBolt }
+  ];
 
   const [originalData, setOriginalData] = useState<any>(null);
 
@@ -106,7 +115,7 @@ const VehicleEditDetailPage = () => {
     backUrl: '/stock/extras'
   });
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (!formData.chassis_no) {
       Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกข้อมูลรถที่ต้องการแก้ไขก่อน');
       return;
@@ -117,59 +126,55 @@ const VehicleEditDetailPage = () => {
       return;
     }
 
-    Alert.confirm('ยืนยันการบันทึก?', 'คุณต้องการบันทึกการเปลี่ยนแปลงข้อมูลรายละเอียดรถใช่หรือไม่?').then(async r => {
-      if (r.isConfirmed) {
-        Alert.loading('กำลังบันทึกข้อมูล...');
+    Alert.loading('กำลังบันทึกข้อมูล...');
 
-        const trackedFields = [
-          'engine_no', 'brand', 'model', 'color', 'engine_size', 
-          'grade_in', 'grade_out', 'sale_type', 'mileage', 'remark'
-        ];
+    const trackedFields = [
+      'engine_no', 'brand', 'model', 'color', 'engine_size', 
+      'grade_in', 'grade_out', 'sale_type', 'mileage', 'remark'
+    ];
 
-        const changes = originalData 
-          ? trackChanges(originalData, formData, trackedFields)
-          : [];
+    const changes = originalData 
+      ? trackChanges(originalData, formData, trackedFields)
+      : [];
 
-        const auditLog = createAuditEntry({
-          action_type: 'UPDATE',
-          module_name: 'vehicle-edit-detail',
-          ref_no: formData.chassis_no,
-          vehicle_id: originalData?.vehicle_id,
-          performed_by: userName, 
-          reason: formData.edit_reason,
-          changes: changes
-        });
-
-        console.log('[AUDIT LOG GENERATED]:', auditLog);
-
-        try {
-          await upsertVehicle({
-            ...originalData,
-            vehicle_id: originalData?.vehicle_id,
-            chassis_no: formData.chassis_no,
-            engine_no: formData.engine_no,
-            brand_name: formData.brand,
-            model_name: formData.model,
-            type_code: formData.type_code,
-            color_name: formData.color,
-            engine_size: Number(formData.engine_size),
-            contract_no: formData.contract_no,
-            stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย',
-            license_plate: formData.vehicle_registration,
-            sale_date: formData.sale_date,
-            mileage: Number(formData.mileage),
-            new_engine_no: formData.new_engine_no,
-            updated_at: new Date().toISOString()
-          });
-
-          Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
-          globalThis.history.back();
-        } catch (error) {
-          console.error('Failed to save vehicle details:', error);
-          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลรถได้ กรุณาลองใหม่อีกครั้ง');
-        }
-      }
+    const auditLog = createAuditEntry({
+      action_type: 'UPDATE',
+      module_name: 'vehicle-edit-detail',
+      ref_no: formData.chassis_no,
+      vehicle_id: originalData?.vehicle_id,
+      performed_by: userName, 
+      reason: formData.edit_reason,
+      changes: changes
     });
+
+    console.log('[AUDIT LOG GENERATED]:', auditLog);
+
+    try {
+      await upsertVehicle({
+        ...originalData,
+        vehicle_id: originalData?.vehicle_id,
+        chassis_no: formData.chassis_no,
+        engine_no: formData.engine_no,
+        brand_name: formData.brand,
+        model_name: formData.model,
+        type_code: formData.type_code,
+        color_name: formData.color,
+        engine_size: Number(formData.engine_size),
+        contract_no: formData.contract_no,
+        stock_status: formData.contract_no ? 'จองแล้ว' : 'พร้อมขาย',
+        license_plate: formData.vehicle_registration,
+        sale_date: formData.sale_date,
+        mileage: Number(formData.mileage),
+        new_engine_no: formData.new_engine_no,
+        updated_at: new Date().toISOString()
+      });
+
+      Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
+      globalThis.history.back();
+    } catch (error) {
+      console.error('Failed to save vehicle details:', error);
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลรถได้ กรุณาลองใหม่อีกครั้ง');
+    }
   }, [formData, originalData, upsertVehicle, userName]);
 
   const handleSearchByField = useCallback((field: keyof MasterVehicle | 'contract_no', value: string) => {
@@ -255,7 +260,7 @@ const VehicleEditDetailPage = () => {
           title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
           onBack={handleGoBack}
-          onSave={handleSubmit}
+          onSave={() => document.getElementById('notifysave-submit-btn')?.click()}
           recorderName={userName} 
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
@@ -265,9 +270,37 @@ const VehicleEditDetailPage = () => {
       }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        <div className="px-6 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4 bg-white pt-4">
+          <div className="flex gap-6 self-start">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`flex items-center gap-2 pb-3 border-b-2 transition-all cursor-pointer ${
+                    isActive 
+                      ? 'border-primary-500 text-primary-600' 
+                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                  }`}
+                >
+                  <Icon size={18} className={isActive ? 'text-primary-600' : 'text-slate-400'} />
+                  <span className={`font-semibold text-[13px] ${isActive ? 'text-primary-700' : 'text-slate-600'}`}>
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         
         <div className="p-6 lg:p-8 space-y-6">
-
+          {activeTab === 'history' ? (
+            <AuditLogTimeline logs={[]} flat={true} />
+          ) : (
+            <>
              {/* Edit Mode Information */}
              <div className="bg-slate-50 rounded-2xl border border-slate-100 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                <div className="flex items-center gap-3">
@@ -374,8 +407,8 @@ const VehicleEditDetailPage = () => {
                   label="เลขที่สัญญา" 
                   value={formData.contract_no} 
                   onChange={handleChange('contract_no')} 
-                  disabled={!!originalData}
-                  readOnly={!!originalData}
+                  disabled={true}
+                  readOnly={true}
                   onBlur={(e: any) => handleSearchByField('contract_no', e.target.value)} 
                 />
                 <LookupField 
@@ -441,10 +474,41 @@ const VehicleEditDetailPage = () => {
                 </FormField>
               </FormSection>
 
-            </div>
+              <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 border border-slate-200">
+                    {userName.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="text-slate-800">บันทึกโดย: <span className="font-bold text-primary-600">{userName}</span></p>
+                    <p>เวลา: {recordDateDisplay}</p>
+                  </div>
+                </div>
+              </div>
 
+              <NotifySave 
+                hideButtons={true}
+                editingId={null} 
+                onCancel={() => setFormData(emptyForm)} 
+                onSubmit={handleSubmit} 
+                onBeforeSubmit={() => ({
+                  'เลขตัวถัง': formData.chassis_no || '-',
+                  'เลขเครื่องยนต์': formData.engine_no || '-',
+                  'ยี่ห้อ / รุ่น': `${formData.brand || '-'} / ${formData.model || '-'}`,
+                  'สีรถ': formData.color || '-',
+                  'เลขไมล์': `${formData.mileage || 0} กม.`,
+                  'เกรดรถตอนรับ': formData.grade_in || '-',
+                  'เกรดรถปัจจุบัน': formData.grade_out || '-',
+                  'ประเภทการขาย': formData.sale_type === 'C' ? 'ขายเงินสด' : formData.sale_type === 'F' ? 'ขายจัดไฟแนนซ์' : formData.sale_type || '-',
+                  'เหตุผลที่แก้ไข': formData.edit_reason || '-'
+                })}
+                formData={formData} 
+              />
+            </>
+          )}
         </div>
-        {/* Lookup Modals */}
+      </div>
+      {/* Lookup Modals */}
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
@@ -511,19 +575,6 @@ const VehicleEditDetailPage = () => {
           onClose={() => setModal('contract', false)} 
           contractNo={formData.contract_no} 
         />
-
-        {/* Audit Trail - History */}
-        {formData.chassis_no && (
-          <div className="mt-8 px-6 lg:px-8 max-w-[1600px] mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
-                <TbInfoCircle className="text-primary-500" size={20} />
-                <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ประวัติการแก้ไขข้อมูลรายละเอียดรถ (Audit Trail)</SectionTitle>
-              </div>
-              <AuditLogTimeline logs={[]} />
-            </div>
-          </div>
-        )}
       </StepFormLayout>
     </div>
   );

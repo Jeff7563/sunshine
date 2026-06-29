@@ -1,8 +1,7 @@
 import React from 'react';
-import { TbHistory, TbSearch, TbFilter } from 'react-icons/tb';
+import { TbHistory } from 'react-icons/tb';
 import { DashboardMainTable } from '@/components';
 import { BodyText } from '@/components/data-display/Typography';
-import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
 
 interface TransferHistoryTabProps {
   transferHistory: any[];
@@ -15,8 +14,6 @@ interface TransferHistoryTabProps {
   setHistoryDateFrom: (value: string | null) => void;
   historyDateTo: string | null;
   setHistoryDateTo: (value: string | null) => void;
-  historyShowAdvanced: boolean;
-  setHistoryShowAdvanced: (value: boolean) => void;
   visibleCols: string[];
 }
 
@@ -25,14 +22,12 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
   filteredHistory,
   historyFilterType,
   setHistoryFilterType,
-  historySearchQuery,
+  _historySearchQuery,
   setHistorySearchQuery,
   historyDateFrom,
   setHistoryDateFrom,
   historyDateTo,
   setHistoryDateTo,
-  historyShowAdvanced,
-  setHistoryShowAdvanced,
   visibleCols
 }) => {
   let activeCount = 0;
@@ -40,7 +35,7 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
   if (historyDateFrom) activeCount++;
   if (historyDateTo) activeCount++;
 
-  const handleResetFilters = () => {
+  const _handleResetFilters = () => {
     setHistorySearchQuery('');
     setHistoryDateFrom(null);
     setHistoryDateTo(null);
@@ -109,7 +104,7 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
             ? 'ไม่มีประวัติการโอนย้ายสำหรับรถคันนี้' 
             : 'ไม่พบประวัติการโอนย้ายที่ตรงกับตัวกรอง'
         }
-        containerClassName="border border-slate-200 rounded-xl shadow-sm bg-white"
+        containerClassName=""
       />
     </div>
   );

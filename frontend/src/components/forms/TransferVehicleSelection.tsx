@@ -1,8 +1,8 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { FaCheck } from 'react-icons/fa6';
-import { TbSearch, TbCar, TbCircleDashed, TbColumns } from 'react-icons/tb';
-import { DataGrid } from '../data-display';
-import type { DataGridColumn } from '../data-display/DataGrid';
+import { TbCar, TbCircleDashed } from 'react-icons/tb';
+import { DashboardMainTable } from '../data-display';
+import type { ColumnDefinition } from '../data-display/DashboardMainTable';
 
 interface Vehicle {
   id: number;
@@ -51,28 +51,20 @@ function TransferVehicleSelection<T extends Vehicle>({
   isReadOnly = false
 }: TransferVehicleSelectionProps<T>) {
 
-  const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
-  const [showColPicker, setShowColPicker] = useState(false);
-  const [visibleCols, setVisibleCols] = useState<Set<string>>(new Set(['select', 'warehouse', 'brand', 'model', 'type', 'cc', 'chassis', 'condition', 'status']));
-  const colPickerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (colPickerRef.current && !colPickerRef.current.contains(event.target as Node)) {
-        setShowColPicker(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const allVehicles = targetVehicles.map(v => ({ ...v, _isSelected: true }));
-
   const displayedVehicles = useMemo(() => {
-    return allVehicles;
-  }, [allVehicles]);
+    return targetVehicles.map(v => ({ ...v, _isSelected: true })).filter(v => {
+      if (!searchTerm) return true;
+      const lowerSearch = searchTerm.toLowerCase();
+      return (
+        v.chassis_no?.toLowerCase().includes(lowerSearch) ||
+        v.brand?.toLowerCase().includes(lowerSearch) ||
+        v.model_desc?.toLowerCase().includes(lowerSearch) ||
+        v.model_name?.toLowerCase().includes(lowerSearch)
+      );
+    });
+  }, [targetVehicles, searchTerm]);
 
-  const columns: DataGridColumn<T & { _isSelected: boolean }>[] = [
+  const columns: ColumnDefinition<T & { _isSelected: boolean }>[] = [
     {
       header: <span className="text-gray-400 font-bold uppercase tracking-widest text-[11px]">เลือก</span>,
       width: '60px',
@@ -195,17 +187,12 @@ function TransferVehicleSelection<T extends Vehicle>({
     },
   ];
 
-  const colKeys = ['select', 'warehouse', 'brand', 'model', 'type', 'cc', 'chassis', 'condition', 'status'];
-  const colLabels = ['เลือก', 'ย้ายจากคลัง', 'ยี่ห้อ', 'รุ่น', 'แบบ', 'CC', 'เลขตัวถัง', 'กลุ่มสินค้า', 'สถานะโอนย้าย'];
-
-  const displayedColumns = columns.filter((_, idx) => visibleCols.has(colKeys[idx]));
-
   return (
-    <div className="w-full flex flex-col gap-6 pt-6 px-2 pb-10">
+    <div className="w-full flex flex-col pt-6 px-2 pb-10">
       
       {/* Branch / Warehouse Route Banner */}
       {(fromBranchName || fromWarehouseName || toBranchName || toWarehouseName) && (
-        <div className="bg-primary-50/50 border border-primary-100/50 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4 text-[13px] font-medium shadow-sm mb-2">
+        <div className="bg-primary-50/50 border border-primary-100/50 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4 text-[13px] font-medium shadow-sm mb-6">
           <div className="flex items-center gap-2.5 text-gray-800">
             <span className="bg-white text-primary-600 border border-primary-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ต้นทาง</span>
             {fromBranchName && <span>สาขา: <span className="text-primary-700 font-semibold">{fromBranchName}</span></span>}
@@ -228,83 +215,18 @@ function TransferVehicleSelection<T extends Vehicle>({
         </div>
       )}
 
-      {/* Top Action Bar & Summary */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col md:flex-row items-center justify-between p-4 gap-4">
-        
-        {/* Left: Summary Stats */}
-        <div className="flex items-center gap-6 px-4">
-          {/* Search */}
-          <div className="relative">
-            <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            <input 
-              type="text" 
-              placeholder="ค้นหาเลขตัวถัง, รุ่น..." 
-              value={searchTerm}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-normal focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all w-64"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Main Single Table */}
-      <div className="flex justify-end mb-2">
-        <div className="relative" ref={colPickerRef}>
-          <button 
-            type="button"
-            onClick={() => setShowColPicker(!showColPicker)}
-            className="px-4 py-2 border border-gray-200 text-gray-700 bg-white rounded-xl hover:bg-gray-50 hover:text-gray-900 transition-all focus:ring-2 focus:ring-primary-500/20 font-semibold text-[13px] flex items-center gap-2 shadow-sm"
-            title="เลือกคอลัมน์"
-          >
-            <TbColumns size={16} /> เลือกคอลัมน์
-          </button>
-          {showColPicker && (
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 z-50 py-2">
-              <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 mb-2">แสดงคอลัมน์</div>
-              {colKeys.map((k, idx) => (
-                <label key={k} className="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 cursor-pointer text-[13px] text-gray-700">
-                  <input 
-                    type="checkbox" 
-                    checked={visibleCols.has(k)}
-                    disabled={k === 'select' || k === 'chassis'} 
-                    onChange={(e) => {
-                      const next = new Set(visibleCols);
-                      if (e.target.checked) next.add(k);
-                      else next.delete(k);
-                      setVisibleCols(next);
-                    }}
-                    className="rounded text-primary-500 focus:ring-primary-500 border-gray-300 disabled:opacity-50"
-                  />
-                  {colLabels[idx]}
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden min-h-[400px]">
-        <DataGrid<T & { _isSelected: boolean }>
-          columns={displayedColumns}
-          data={displayedVehicles}
-          pagination={true}
-          pageSize={15}
-          emptyMessage={
-            <div className="py-16 flex flex-col items-center justify-center text-gray-400">
-              <TbCar size={48} className="mb-4 text-gray-200" />
-              <p className="text-base font-bold text-gray-500">ไม่พบรายการรถ</p>
-              <p className="text-[13px] font-semibold mt-1">
-                {filterMode === 'selected' ? 'ยังไม่มีการเลือกรถเพื่อโอนย้าย' : 'ไม่พบข้อมูลในระบบ หรือลองเปลี่ยนคำค้นหา'}
-              </p>
-            </div>
-          }
-          rowClassName={(v) => 'hover:bg-gray-50 cursor-pointer transition-colors border-l-4 border-transparent bg-white'}
-          onRowClick={(v) => {
-            if (isReadOnly) return;
-            if (moveItemToSource) moveItemToSource(v.id);
-          }}
-        />
-      </div>
-
+      <DashboardMainTable
+        title="รายการรถในใบสั่งโอนย้าย"
+        icon={TbCar}
+        columns={columns}
+        data={displayedVehicles}
+        searchConfig={{
+          value: searchTerm,
+          onChange: onSearchChange,
+          placeholder: "ค้นหาเลขตัวถัง, รุ่น, ยี่ห้อ..."
+        }}
+        emptyMessage="ยังไม่มีการเลือกรถเพื่อโอนย้าย หรือไม่พบข้อมูลในระบบ"
+      />
     </div>
   );
 }

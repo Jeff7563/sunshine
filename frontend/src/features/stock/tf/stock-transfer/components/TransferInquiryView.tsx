@@ -6,8 +6,7 @@ import {
   TbTimeline,
   TbArrowsTransferDown,
   TbSearch,
-  TbFilter,
-  TbColumns
+  TbFilter
 } from 'react-icons/tb';
 import { LookupModal, Button } from '@/components';
 import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
@@ -22,8 +21,7 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 import { 
   VehicleOverviewTab, 
-  TransferHistoryTab, 
-  InquirySearchPanel 
+  TransferHistoryTab
 } from './inquiry';
 
 interface TransferInquiryViewProps {
@@ -35,16 +33,16 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   // Search state
-  const [searchType, setSearchType] = useState<'chassis' | 'model'>('chassis');
+  const [searchType, _setSearchType] = useState<'chassis' | 'model'>('chassis');
   const [searchValue, setSearchValue] = useState('');
-  const [searchBranchId, setSearchBranchId] = useState<number | ''>('');
-  const [searchWarehouseId, setSearchWarehouseId] = useState<number | ''>('');
+  const [searchBranchId, _setSearchBranchId] = useState<number | ''>('');
+  const [searchWarehouseId, _setSearchWarehouseId] = useState<number | ''>('');
   const [searchModelDesc, setSearchModelDesc] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [hasResult, setHasResult] = useState(false);
   const [isLookupOpen, setIsLookupOpen] = useState(false);
   const [showCost, setShowCost] = useState(false);
-  const [showSearchPopover, setShowSearchPopover] = useState(false);
+  const [_showSearchPopover, _setShowSearchPopover] = useState(false);
 
   // Result tab state
   const [activeResultTab, setActiveResultTab] = useState<'overview' | 'history' | 'timeline'>('overview');
@@ -54,7 +52,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const [historySearchQuery, setHistorySearchQuery] = useState('');
   const [historyDateFrom, setHistoryDateFrom] = useState<string | null>(null);
   const [historyDateTo, setHistoryDateTo] = useState<string | null>(null);
-  const [historyShowAdvanced, setHistoryShowAdvanced] = useState(false);
 
   const allHistoryColumns = [
     { key: 'transfer_date', header: 'วันที่โอน' },
@@ -97,7 +94,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     }).map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }));
   }, [vehicles, searchType, searchBranchId, searchWarehouseId, searchModelDesc]);
 
-  const resetSearchState = () => {
+  const _resetSearchState = () => {
     setHasResult(false);
     setVehicleInfo(null);
     setTransferHistory([]);
@@ -107,7 +104,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     setHistorySearchQuery('');
     setHistoryDateFrom(null);
     setHistoryDateTo(null);
-    setHistoryShowAdvanced(false);
     setHistoryVisibleCols(allHistoryColumns.map(c => c.key));
   };
 
@@ -184,11 +180,49 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
           }
         ] : [];
 
+        const mockAuditLogs = isMock ? [
+          {
+            log_id: 'LOG-001',
+            action_type: 'RECEIVE',
+            module_name: 'stock-receive',
+            ref_no: foundMaster.chassis_no,
+            doc_no: 'RCV-2401-0001',
+            performed_by: 'นาย สมชาย ใจดี',
+            performed_at: '2026-05-15T09:30:00Z',
+            reason: 'รับรถใหม่เข้าสต็อกคลังกลาง'
+          },
+          {
+            log_id: 'LOG-002',
+            action_type: 'TRANSFER_INT',
+            module_name: 'stock-transfer',
+            ref_no: foundMaster.chassis_no,
+            doc_no: 'TR-2606-0001',
+            performed_by: 'admin',
+            performed_at: '2026-06-01T14:20:00Z',
+            reason: 'โยกย้ายรถจากสาขาใหญ่ไปสาขาบางเขน',
+            changes: [
+              { field_name: 'warehouse', field_label: 'คลังสินค้า', old_value: 'คลังกลาง', new_value: 'คลังหน้าร้าน' }
+            ]
+          },
+          {
+            log_id: 'LOG-003',
+            action_type: 'UPDATE',
+            module_name: 'vehicle-edit',
+            ref_no: foundMaster.chassis_no,
+            performed_by: 'admin',
+            performed_at: '2026-06-10T11:00:00Z',
+            reason: 'แก้ไขสีรถผิดพลาดจากการรับเข้า',
+            changes: [
+              { field_name: 'color', field_label: 'สีรถ', old_value: 'ดำ', new_value: 'แดง' }
+            ]
+          }
+        ] : [];
+
         const enriched = {
           ...foundMaster,
           sub_model: foundMaster.sub_model || 'Standard',
           transfer_history: history.length > 0 ? history : mockHistory,
-          audit_logs: []
+          audit_logs: mockAuditLogs
         };
 
         setHasResult(true);
@@ -323,9 +357,42 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                 })}
               </div>
 
-              {/* History Filters Dropdown */}
+              {/* History Filters Inline */}
               {activeResultTab === 'history' && (
-                <div className="relative pb-3 flex items-center justify-end gap-2">
+                <div className="pb-4 flex flex-wrap items-center justify-end gap-3">
+                  <div className="relative w-[200px]">
+                    <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                    <input
+                      type="text"
+                      value={historySearchQuery}
+                      onChange={(e) => setHistorySearchQuery(e.target.value)}
+                      placeholder="ค้นหาเลขที่, คลัง..."
+                      className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 shadow-sm"
+                    />
+                  </div>
+
+                  <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                    {[{ id: 'all', label: 'ทั้งหมด' }, { id: 'warehouse', label: 'คลัง' }, { id: 'branch', label: 'สาขา' }].map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setHistoryFilterType(item.id as any)}
+                        className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
+                          historyFilterType === item.id ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="w-[125px]">
+                    <DatePicker value={historyDateFrom || ''} onChange={(v) => setHistoryDateFrom(v || null)} placeholder="จากวันที่" displayFormat="DD/MM/YYYY" />
+                  </div>
+                  <div className="w-[125px]">
+                    <DatePicker value={historyDateTo || ''} onChange={(v) => setHistoryDateTo(v || null)} placeholder="ถึงวันที่" displayFormat="DD/MM/YYYY" />
+                  </div>
+
                   <ColumnVisibilitySelector
                     columns={allHistoryColumns}
                     visibleKeys={historyVisibleCols}
@@ -333,77 +400,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                     hideIcon={true}
                     buttonClassName="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shadow-sm"
                   />
-                  
-                  <div className="w-[120px]">
-                    <DatePicker value={historyDateFrom || ''} onChange={(v) => setHistoryDateFrom(v || null)} placeholder="จากวันที่" />
-                  </div>
-                  <div className="w-[120px]">
-                    <DatePicker value={historyDateTo || ''} onChange={(v) => setHistoryDateTo(v || null)} placeholder="ถึงวันที่" />
-                  </div>
-                  
-                  <button
-                    type="button"
-                    onClick={() => setHistoryShowAdvanced(!historyShowAdvanced)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
-                      historyShowAdvanced || historySearchQuery || historyFilterType !== 'all'
-                        ? 'bg-slate-900 border-slate-900 text-white shadow-sm' 
-                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <TbFilter size={16} />
-                    ตัวกรองประวัติ
-                    {(historySearchQuery || historyFilterType !== 'all') && (
-                      <span className="w-2 h-2 rounded-full bg-red-500 ml-1"></span>
-                    )}
-                  </button>
-                  
-                  {historyShowAdvanced && (
-                    <div className="absolute top-full right-0 mt-2 w-80 bg-white border border-slate-200 shadow-xl rounded-xl p-4 z-50 animate-in fade-in slide-in-from-top-2">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
-                        <BodyText className="text-sm font-bold text-gray-800">ค้นหาและกรองประวัติ</BodyText>
-                        {(historySearchQuery || historyFilterType !== 'all') && (
-                          <button
-                            type="button"
-                            onClick={() => { setHistorySearchQuery(''); setHistoryFilterType('all'); }}
-                            className="text-[11px] font-bold text-red-500 hover:text-red-600 underline"
-                          >
-                            ล้างทั้งหมด
-                          </button>
-                        )}
-                      </div>
-                      <div className="space-y-4">
-                        <div className="relative">
-                          <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                          <input
-                            type="text"
-                            value={historySearchQuery}
-                            onChange={(e) => setHistorySearchQuery(e.target.value)}
-                            placeholder="ค้นหาเลขที่, คลัง..."
-                            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:bg-white focus:border-primary-500 outline-none transition-all placeholder:text-slate-400"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <BodyText className="text-xs font-semibold text-slate-500">ประเภทการโอนย้าย</BodyText>
-                          <div className="flex bg-slate-100 p-1 rounded-lg gap-1 border border-slate-200">
-                            {[{ id: 'all', label: 'ทั้งหมด' }, { id: 'warehouse', label: 'คลัง' }, { id: 'branch', label: 'สาขา' }].map((item) => (
-                              <button
-                                key={item.id}
-                                onClick={() => setHistoryFilterType(item.id as any)}
-                                className={`flex-1 px-3 py-1.5 rounded text-xs font-bold transition-all ${
-                                  historyFilterType === item.id ? 'bg-white text-slate-800 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'
-                                }`}
-                              >
-                                {item.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <Button variant="dark" onClick={() => setHistoryShowAdvanced(false)} className="w-full justify-center">
-                          ยืนยันตัวกรอง
-                        </Button>
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
             </div>
@@ -431,8 +427,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   setHistoryDateFrom={setHistoryDateFrom}
                   historyDateTo={historyDateTo}
                   setHistoryDateTo={setHistoryDateTo}
-                  historyShowAdvanced={historyShowAdvanced}
-                  setHistoryShowAdvanced={setHistoryShowAdvanced}
                   visibleCols={historyVisibleCols}
                 />
               )}

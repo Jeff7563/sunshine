@@ -1,21 +1,20 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { TbReplace, TbCar, TbArrowDown, TbInfoCircle } from 'react-icons/tb';
+import { TbReplace, TbInfoCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   LookupModal, 
   InputField, 
   LookupField, 
-  BodyText, 
-  SectionTitle,
   StepFormLayout,
-  PageTitle,
   DashboardGridColumn,
   FormField
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
+import NotifySave from '@/components/notifysave/NotifySave';
+import { TbClockBolt } from 'react-icons/tb';
 
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -56,6 +55,13 @@ const VehicleEditChassisPage = () => {
          userName = account.display_name || account.acc_user || 'User';
       }
    }
+
+   const [activeTab, setActiveTab] = useState<'form' | 'history'>('form');
+
+   const tabs = [
+     { id: 'form', label: 'แก้ไขข้อมูลเลขตัวถัง', icon: TbReplace },
+     { id: 'history', label: 'ประวัติ/ไทม์ไลน์ดำเนินงาน', icon: TbClockBolt }
+   ];
 
    const [isTransactionActive, setIsTransactionActive] = useState(true);
 
@@ -99,7 +105,7 @@ const VehicleEditChassisPage = () => {
       backUrl: '/stock/extras'
    });
 
-   const handleSubmit = () => {
+   const handleSubmit = async () => {
       if (!formData.chassis_no_old) {
          Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกเลขตัวถังเดิมที่ต้องการแก้ไขก่อน');
          return;
@@ -130,56 +136,59 @@ const VehicleEditChassisPage = () => {
          return;
       }
 
-      Alert.confirm('ยืนยันการบันทึก?', `คุณต้องการเปลี่ยนหมายเลขตัวถังจาก ${formData.chassis_no_old} เป็น ${formData.chassis_no_new} พร้อมบันทึกประวัติใช่หรือไม่?`).then((result) => {
-         if (result.isConfirmed) {
-            Alert.loading('กำลังประมวลผลข้อมูล...');
+      Alert.loading('กำลังประมวลผลข้อมูล...');
 
-            const changes = [
-               {
-                  field_name: 'chassis_no',
-                  field_label: 'หมายเลขตัวถัง',
-                  old_value: formData.chassis_no_old,
-                  new_value: formData.chassis_no_new
-               }
-            ];
-
-            const auditLog = createAuditEntry({
-               action_type: 'UPDATE',
-               module_name: 'vehicle-edit-chassis',
-               ref_no: formData.chassis_no_old,
-               vehicle_id: String(selectedVehicle?.vehicle_id || ''), 
-               performed_by: userName,
-               reason: formData.audit_remark,
-               changes: changes
-            });
-
-            console.log('[CHASSIS AUDIT LOG]:', auditLog);
-
-            if (selectedVehicle) {
-               (async () => {
-                  try {
-                     const updatedData = {
-                        ...selectedVehicle,
-                        chassis_no: formData.chassis_no_new,
-                        updated_at: new Date().toISOString()
-                     };
-
-                     await upsertVehicle(updatedData);
-
-                     UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
-                     Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
-                     handleNew();
-                  } catch (error) {
-                     console.error(error);
-                     Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถเปลี่ยนหมายเลขตัวถังได้');
-                  }
-               })();
-            }
+      const changes = [
+         {
+            field_name: 'chassis_no',
+            field_label: 'หมายเลขตัวถัง',
+            old_value: formData.chassis_no_old,
+            new_value: formData.chassis_no_new
          }
+      ];
+
+      const auditLog = createAuditEntry({
+         action_type: 'UPDATE',
+         module_name: 'vehicle-edit-chassis',
+         ref_no: formData.chassis_no_old,
+         vehicle_id: String(selectedVehicle?.vehicle_id || ''), 
+         performed_by: userName,
+         reason: formData.audit_remark,
+         changes: changes
       });
+
+      console.log('[CHASSIS AUDIT LOG]:', auditLog);
+
+      if (selectedVehicle) {
+         try {
+            const updatedData = {
+               ...selectedVehicle,
+               chassis_no: formData.chassis_no_new,
+               updated_at: new Date().toISOString()
+            };
+
+            await upsertVehicle(updatedData);
+
+            UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
+            Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
+            handleNew();
+         } catch (error) {
+            console.error(error);
+            Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถเปลี่ยนหมายเลขตัวถังได้');
+         }
+      }
    };
 
    const isDuplicateVin = vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old);
+
+   let recordDateDisplay = '--';
+   if (formData.chassis_no_old) {
+     if (selectedVehicle?.updated_at) {
+       recordDateDisplay = new Date(selectedVehicle.updated_at).toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+     } else {
+       recordDateDisplay = new Date().toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+     }
+   }
 
    
   const _presenceAuth = useAuth();
@@ -201,23 +210,48 @@ const VehicleEditChassisPage = () => {
       <StepFormLayout
          header={
             <StockStickyFormHeader topOffset="top-0" activeUsers={activeUsers}
-               title="เปลี่ยนเลขตัวถัง"
+               title="แก้ไขเลขตัวถัง (เปลี่ยนตัวถังรถ)"
                icon={TbReplace}
                onBack={handleGoBack}
-               onSave={handleSubmit}
+               onSave={() => document.getElementById('notifysave-submit-btn')?.click()}
                recorderName={userName}
-               recordDate="11 พ.ค. 2569 07:00"
-               docNo={formData.chassis_no_old || '--'}
-               docLabel="Document ID"
-               saveLabel="บันทึกข้อมูล"
             />
          }
       >
          <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+            <div className="px-6 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4 bg-white pt-4">
+               <div className="flex gap-6 self-start">
+                  {tabs.map((tab) => {
+                     const Icon = tab.icon;
+                     const isActive = activeTab === tab.id;
+                     return (
+                        <button
+                           key={tab.id}
+                           type="button"
+                           onClick={() => setActiveTab(tab.id as any)}
+                           className={`flex items-center gap-2 pb-3 border-b-2 transition-all cursor-pointer ${
+                              isActive 
+                                 ? 'border-primary-500 text-primary-600' 
+                                 : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                           }`}
+                        >
+                           <Icon size={18} className={isActive ? 'text-primary-600' : 'text-slate-400'} />
+                           <span className={`font-semibold text-[13px] ${isActive ? 'text-primary-700' : 'text-slate-600'}`}>
+                              {tab.label}
+                           </span>
+                        </button>
+                     );
+                  })}
+               </div>
+            </div>
             
             <div className="p-6 lg:p-8 space-y-6">
-               {/* Horizontal Chassis Change Banner */}
-               <div className="space-y-3">
+               {activeTab === 'history' ? (
+                  <AuditLogTimeline logs={[]} flat={true} />
+               ) : (
+                  <>
+                     {/* Horizontal Chassis Change Banner */}
+                     <div className="space-y-3">
                   <div className="bg-white rounded-xl border border-blue-100 shadow-sm p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6 relative overflow-hidden">
                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-blue-50/30 to-transparent pointer-events-none" />
                      
@@ -310,36 +344,37 @@ const VehicleEditChassisPage = () => {
                      </FormField>
                   </DashboardGridColumn>
                </div>
+
+               <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                     <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 border border-slate-200">
+                        {userName.charAt(0)}
+                     </div>
+                     <div>
+                        <p className="text-slate-800">บันทึกโดย: <span className="font-bold text-primary-600">{userName}</span></p>
+                        <p>เวลา: {recordDateDisplay}</p>
+                     </div>
+                  </div>
+               </div>
+
+               <NotifySave 
+                  hideButtons={true}
+                  editingId={null} 
+                  onCancel={handleGoBack} 
+                  onSubmit={handleSubmit} 
+                  onBeforeSubmit={() => ({
+                    'เลขตัวถังเดิม': formData.chassis_no_old || '-',
+                    'เลขตัวถังใหม่': formData.chassis_no_new || '-',
+                    'เหตุผลที่แก้ไข': formData.audit_remark || '-'
+                  })}
+                  formData={formData} 
+               />
+               </>
+               )}
             </div>
          </div>
 
-         {/* Chassis Edit History (Pipeline UI) */}
-         {formData.chassis_no_old && (
-            <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                  <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
-                     <TbInfoCircle className="text-primary-500" size={20} />
-                     <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ประวัติการแก้ไขหมายเลขตัวถัง (Chassis Edit History)</SectionTitle>
-                  </div>
-                  <AuditLogTimeline 
-                     logs={[
-                        {
-                           log_id: '1',
-                           action_type: 'UPDATE',
-                           module_name: 'vehicle-edit-chassis',
-                           ref_no: formData.chassis_no_old,
-                           performed_by: userName,
-                           performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), 
-                           reason: 'ระบุเลขตัวถังผิดพลาดจากเอกสารรับเข้า',
-                           changes: [
-                              { field_name: 'chassis_no', field_label: 'หมายเลขตัวถัง', old_value: 'MROAB44D20054321', new_value: formData.chassis_no_old }
-                           ]
-                        }
-                     ]} 
-                  />
-               </div>
-            </div>
-         )}
+
       </StepFormLayout>
 
             {/* Lookup Modal */}

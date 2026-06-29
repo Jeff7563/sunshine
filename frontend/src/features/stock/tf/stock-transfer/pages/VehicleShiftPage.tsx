@@ -5,17 +5,15 @@ import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   LookupModal, 
-  InputField, 
   LookupField, 
-  SectionTitle,
   StepFormLayout,
-  PageTitle,
   FormSection,
-  SelectField
+  DashboardMainTable
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import NotifySave from '@/components/notifysave/NotifySave';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 
 const VehicleShiftPage = () => {
@@ -35,7 +33,7 @@ const VehicleShiftPage = () => {
   
   const [formData, setFormData] = useState({
     transfer_no: '',
-    from_branch: 'สาขาสำนักงานใหญ่',
+    from_branch: account?.branch_name || 'สาขาสำนักงานใหญ่',
     to_branch: '',
     from_warehouse: 'W01 - คลังกลาง',
     to_warehouse: '',
@@ -59,8 +57,9 @@ const VehicleShiftPage = () => {
   );
 
 
-  const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
-  const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false });
+  const [transferVehicles, setTransferVehicles] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false, transfer: false });
   const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
   const [isTransactionActive, setIsTransactionActive] = useState(true);
@@ -68,10 +67,11 @@ const VehicleShiftPage = () => {
   const handleNew = () => {
     const startNew = () => {
       setFormData({
-        transfer_no: '', from_branch: 'สาขาสำนักงานใหญ่', to_branch: '',
+        transfer_no: '', from_branch: account?.branch_name || 'สาขาสำนักงานใหญ่', to_branch: '',
         from_warehouse: 'W01 - คลังกลาง', to_warehouse: '', chassis_no: '', car_condition: 'ใหม่'
       });
-      setSelectedVehicle(null);
+      setTransferVehicles([]);
+      setSearchQuery('');
       setIsTransactionActive(true);
     };
 
@@ -93,13 +93,13 @@ const VehicleShiftPage = () => {
     backUrl: '/stock/extras'
   });
 
-  const handleSubmit = () => {
-    if (!formData.chassis_no) {
-      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกเลขตัวถังที่ต้องการโยก');
-      return;
-    }
+  const handleSubmit = async () => {
     if (!formData.transfer_no) {
       Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุใบสั่งโยกย้าย (ใบโอนย้าย)');
+      return;
+    }
+    if (transferVehicles.length === 0) {
+      Alert.error('ข้อมูลไม่พบ', 'ไม่พบรถในใบสั่งโยกย้ายนี้');
       return;
     }
     if (!formData.to_warehouse) {
@@ -107,39 +107,38 @@ const VehicleShiftPage = () => {
       return;
     }
 
-    Alert.confirm('ยืนยันการโยกรถ?', `คุณต้องการโยกรถหมายเลข ${formData.chassis_no} ไปยังคลัง ${formData.to_warehouse} ใช่หรือไม่?`).then(async (result) => {
-      if (result.isConfirmed) {
-        Alert.loading('กำลังประมวลผลข้อมูล...');
-        try {
-          const auditLog = createAuditEntry({
-            action_type: 'UPDATE',
-            module_name: 'vehicle-shift',
-            ref_no: formData.transfer_no,
-            vehicle_id: String(selectedVehicle?.vehicle_id || ''),
-            performed_by: userName,
-            reason: `โยกรถใบสั่ง ${formData.transfer_no}`,
-            changes: [
-               { field_name: 'warehouse', field_label: 'คลังสินค้า', old_value: formData.from_warehouse, new_value: formData.to_warehouse }
-            ]
-          });
-          console.log('[SHIFT AUDIT LOG]:', auditLog);
+    Alert.loading('กำลังประมวลผลข้อมูล...');
+    try {
+      const auditLog = createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'vehicle-shift',
+        ref_no: formData.transfer_no,
+        vehicle_id: 'Multiple',
+        performed_by: userName,
+        reason: `โยกรถตามใบสั่ง ${formData.transfer_no}`,
+        changes: [
+           { field_name: 'warehouse', field_label: 'คลังสินค้า', old_value: formData.from_warehouse, new_value: formData.to_warehouse }
+        ]
+      });
+      console.log('[SHIFT AUDIT LOG]:', auditLog);
 
-          if (selectedVehicle) {
-             const updatedData = {
-                ...selectedVehicle,
-                warehouse_name: formData.to_warehouse,
-                updated_at: new Date().toISOString()
-             };
-             await upsertVehicle(updatedData);
-          }
-
-          Alert.success('บันทึกข้อมูลเรียบร้อย', 'โยกรถสำเร็จ');
-          handleNew();
-        } catch (e) {
-          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโยกรถได้');
-        }
+      for (const v of transferVehicles) {
+         // Mock update for each vehicle
+         const masterV = vehicles.find(m => m.chassis_no === v.chassis_no);
+         if (masterV) {
+            await upsertVehicle({
+               ...masterV,
+               warehouse_name: formData.to_warehouse,
+               updated_at: new Date().toISOString()
+            });
+         }
       }
-    });
+
+      Alert.success('บันทึกข้อมูลเรียบร้อย', 'โยกรถสำเร็จ');
+      handleNew();
+    } catch (e) {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโยกรถได้');
+    }
   };
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -149,7 +148,7 @@ const VehicleShiftPage = () => {
             title="การโยกรถ"
             icon={TbArrowsRightLeft}
             onBack={handleGoBack}
-            onSave={handleSubmit}
+            onSave={() => document.getElementById('notifysave-submit-btn-shift')?.click()}
             recorderName={userName}
             recordDate={new Date().toLocaleDateString('th-TH')}
             docNo={formData.transfer_no || '--'}
@@ -162,43 +161,51 @@ const VehicleShiftPage = () => {
           
           <div className="p-6 lg:p-8 space-y-6">
 
-            {selectedVehicle && (
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col md:flex-row gap-6">
-                 <div className="flex-1 space-y-2">
-                    <p className="text-xs font-medium text-gray-500">ยี่ห้อ / รุ่นรถ</p>
-                    <p className="font-bold text-sm text-gray-900">{selectedVehicle.brand_name} {selectedVehicle.model_name}</p>
-                 </div>
-                 <div className="flex-1 space-y-2">
-                    <p className="text-xs font-medium text-gray-500">สีรถ</p>
-                    <p className="font-bold text-sm text-gray-900">{selectedVehicle.color_name}</p>
-                 </div>
-                 <div className="flex-1 space-y-2">
-                    <p className="text-xs font-medium text-gray-500">สถานะ</p>
-                    <p className="font-bold text-sm text-gray-900">{formData.car_condition}</p>
-                 </div>
-              </div>
-            )}
+
 
             <FormSection title="ข้อมูลใบสั่งและการอ้างอิง" cols={4}>
-               <InputField 
+               <LookupField 
                  label="ใบสั่งโยกย้าย (อ้างอิงใบโอน)" 
                  value={formData.transfer_no} 
-                 onChange={e => setFormData(p => ({ ...p, transfer_no: e.target.value }))} 
+                 onClick={() => setModal('transfer', true)} 
                  required 
-               />
-               <LookupField 
-                 label="เลขตัวถัง" 
-                 value={formData.chassis_no} 
-                 onClick={() => setModal('chassis', true)} 
-                 required 
-               />
-               <SelectField 
-                 label="ประเภทรถ" 
-                 value={formData.car_condition} 
-                 onChange={e => setFormData(p => ({ ...p, car_condition: e.target.value }))} 
-                 options={[{value:'ใหม่', label:'รถใหม่'}, {value:'มือสอง', label:'รถมือสอง'}]} 
+                 placeholder="คลิกเพื่อเลือกใบสั่งโยกย้าย..."
                />
             </FormSection>
+
+            {transferVehicles.length > 0 && (
+               <div className="mt-8 space-y-4 animate-fadeIn">
+                  <DashboardMainTable
+                     title={`รายการรถในใบสั่ง ${formData.transfer_no}`}
+                     icon={TbCar}
+                     isWhiteHeader={true}
+                     searchConfig={{
+                        value: searchQuery,
+                        onChange: setSearchQuery,
+                        placeholder: "ค้นหาเลขตัวถัง, ยี่ห้อ, สี..."
+                     }}
+                     data={transferVehicles.filter(v => 
+                        !searchQuery || 
+                        v.chassis_no.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        v.brand?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        v.model_desc?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        v.color?.toLowerCase().includes(searchQuery.toLowerCase())
+                     )}
+                     columns={[
+                        { id: 'chassis_no', header: 'เลขตัวถัง', key: 'chassis_no', sortable: true },
+                        { id: 'model_desc', header: 'รายละเอียดรถ (ยี่ห้อ / รุ่น)', accessor: (row: any) => `${row.brand} ${row.model_desc}`, sortable: true },
+                        { id: 'color', header: 'สีรถ', key: 'color', sortable: true },
+                        { id: 'car_condition', header: 'ประเภท', accessor: (row: any) => (
+                           <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                              row.car_condition === 'ใหม่' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'
+                           }`}>
+                              {row.car_condition}
+                           </span>
+                        ) }
+                     ]}
+                  />
+               </div>
+            )}
 
             <FormSection title="ข้อมูลการโยกย้าย (ต้นทาง -> ปลายทาง)" cols={4}>
                <LookupField label="สาขาต้นทาง" value={formData.from_branch} onClick={() => {}} disabled />
@@ -206,31 +213,71 @@ const VehicleShiftPage = () => {
                <LookupField label="สาขาปลายทาง" value={formData.to_branch} onClick={() => setModal('branch', true)} required />
                <LookupField label="คลังปลายทาง" value={formData.to_warehouse} onClick={() => setModal('warehouse', true)} required />
             </FormSection>
+             
+             <NotifySave 
+                triggerId="notifysave-submit-btn-shift"
+                hideButtons={true}
+                editingId={null} 
+                onCancel={handleNew} 
+                onSubmit={handleSubmit} 
+                onBeforeSubmit={() => ({
+                  'ใบสั่งโยกย้าย (อ้างอิง)': formData.transfer_no || '-',
+                  'สาขาต้นทาง': formData.from_branch || '-',
+                  'คลังต้นทาง': formData.from_warehouse || '-',
+                  'สาขาปลายทาง': formData.to_branch || '-',
+                  'คลังปลายทาง': formData.to_warehouse || '-',
+                  'จำนวนรถที่โยกย้าย': `${transferVehicles?.length || 0} คัน`
+                })}
+                formData={formData} 
+             />
           </div>
         </div>
       </StepFormLayout>
 
       <LookupModal
-         open={modals.chassis}
-         title="ค้นหาเลขตัวถัง"
-         data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, warehouse_name: v.warehouse_name || 'W01 - คลังกลาง' }))}
+         open={modals.transfer}
+         title="เลือกใบสั่งโยกย้าย"
+         data={[
+            { 
+               transfer_no: 'TR-2606-0001', 
+               from_branch: 'สาขาสำนักงานใหญ่', 
+               to_branch: 'สาขาเชียงใหม่', 
+               from_warehouse: 'W01 - คลังกลาง', 
+               to_warehouse: 'W03 - คลังเชียงใหม่',
+               vehicles: [
+                  { chassis_no: 'MOCK-CHASSIS-001', brand: 'HONDA', model_desc: 'CIVIC 1.8 E', color: 'ขาว', car_condition: 'ใหม่' },
+                  { chassis_no: 'MOCK-CHASSIS-002', brand: 'TOYOTA', model_desc: 'CAMRY 2.0 G', color: 'ดำ', car_condition: 'ใหม่' }
+               ]
+            },
+            { 
+               transfer_no: 'TR-2606-0005', 
+               from_branch: 'สาขาเชียงใหม่', 
+               to_branch: 'สาขาขอนแก่น', 
+               from_warehouse: 'W03 - คลังเชียงใหม่', 
+               to_warehouse: 'W04 - คลังขอนแก่น',
+               vehicles: [
+                  { chassis_no: 'MOCK-CHASSIS-003', brand: 'ISUZU', model_desc: 'D-MAX 1.9', color: 'เทา', car_condition: 'มือสอง' }
+               ]
+            }
+         ]}
          columns={[
-            { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
-            { key: 'brand', label: 'ยี่ห้อ' },
-            { key: 'stock_status', label: 'สถานะ' },
-            { key: 'warehouse_name', label: 'คลัง' }
+            { key: 'transfer_no', label: 'เลขที่ใบโอน' },
+            { key: 'from_branch', label: 'สาขาต้นทาง' },
+            { key: 'to_branch', label: 'สาขาปลายทาง' }
          ]}
          onSelect={(v: any) => {
             setFormData(p => ({
                ...p,
-               chassis_no: v.chassis_no,
-               from_warehouse: v.warehouse_name || 'W01 - คลังกลาง',
-               car_condition: v.condition === 'มือสอง' ? 'มือสอง' : 'ใหม่'
+               transfer_no: v.transfer_no,
+               from_branch: v.from_branch,
+               to_branch: v.to_branch,
+               from_warehouse: v.from_warehouse,
+               to_warehouse: v.to_warehouse
             }));
-            setSelectedVehicle(v);
-            setModal('chassis', false);
+            setTransferVehicles(v.vehicles);
+            setModal('transfer', false);
          }}
-         onClose={() => setModal('chassis', false)}
+         onClose={() => setModal('transfer', false)}
       />
 
       <LookupModal

@@ -1,13 +1,13 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout, ColumnVisibilitySelector } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import NotifySave from '@/components/notifysave/NotifySave';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
@@ -123,47 +123,32 @@ const TransferReceivingPage = () => {
     backUrl: '/stock/transfer'
   });
 
-  const handleSubmit = async () => {
+  const handleBeforeSubmit = () => {
     if (!formData.transfer_no || !formData.receive_date) {
-      Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่โอนและวันที่รับรถให้เรียบร้อย');
-      return;
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ใบสั่งโยกย้ายและวันที่รับรถ');
+      return false;
     }
 
     const fromBranchName = branches.find(b => b.id === formData.dispatch_branch_id || (b as any).branch_id === formData.dispatch_branch_id)?.branch_name || '-';
     const toBranchName = branches.find(b => b.id === formData.receiving_branch_id || (b as any).branch_id === formData.receiving_branch_id)?.branch_name || '-';
     const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
 
-    const headerFields = [
-      { label: 'เลขที่ใบโอนย้าย', value: formData.transfer_no || '-' },
-      { label: 'วันที่ส่งโอน', value: formData.transfer_date || '-' },
-      { label: 'วันที่รับเข้าคลัง', value: formData.receive_date || '-' },
-      { label: 'ต้นทาง (สาขา)', value: fromBranchName },
-      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
-      { label: 'พนักงานผู้รับโอน', value: formData.receiver_staff_id || '-' },
-    ];
+    return {
+      'เลขที่ใบสั่งโยกย้าย': formData.transfer_no || '-',
+      'วันที่โอนย้าย': formData.transfer_date || '-',
+      'วันที่รับรถเข้าคลัง': formData.receive_date || '-',
+      'สาขา (ส่งรถ)': fromBranchName,
+      'สาขารับ (สาขา / คลัง)': `${toBranchName} / ${toWarehouseName}`,
+      'ผู้รับรถเข้าคลัง': formData.receiver_staff_id || '-',
+      'จำนวนรถที่รับ': `${vehicles.length} คัน`,
+      vehicleList: vehicles.map(v => ({
+        ...v,
+        remark: 'รับเข้าสินค้าจากการโอนย้าย'
+      }))
+    };
+  };
 
-    const confirmVehicleList = vehicles.map(v => ({
-      brand: v.brand,
-      model_desc: v.model_desc || '-',
-      chassis_no: v.chassis_no,
-      engine_no: v.engine_no || '-',
-      color: v.color,
-      engine_size: v.engine_size,
-      license_plate: '-',
-      location: toWarehouseName,
-      remark: 'พร้อมรับเข้าสต็อก',
-    }));
-
-    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-    const confirmResult = await showVehicleConfirmAlert({
-      headerFields,
-      vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการรับโอนย้าย',
-      headerTitle: 'รับสินค้าโอนย้ายเข้าคลัง',
-    }) as any;
-
-    if (!confirmResult.isConfirmed) return;
-
+  const handleSubmit = async () => {
     const transferDoc = savedItems.find(i => i.transfer_no === formData.transfer_no);
     if (transferDoc) {
       await receiveItem(transferDoc.id, formData.receiver_staff_id, formData.receive_date);
@@ -311,7 +296,7 @@ const TransferReceivingPage = () => {
         <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา" icon={TbPackageImport}
           onBack={handleGoBack}
-          onSave={() => handleSubmit()}
+          onSave={() => document.getElementById('notifysave-submit-btn-receiving')?.click()}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'}
@@ -430,6 +415,16 @@ const TransferReceivingPage = () => {
           </div>
         </div>
       </div>
+      
+      <NotifySave 
+        triggerId="notifysave-submit-btn-receiving"
+        hideButtons={true}
+        editingId={null}
+        onCancel={handleGoBack}
+        onSubmit={handleSubmit}
+        onBeforeSubmit={handleBeforeSubmit}
+      />
+      
       <LookupModal open={!!modals.transferNo} title="เลือกใบโอนที่รอรับเข้า" data={pendingTransferData} columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'from_branch_name', label: 'สาขาต้นทาง' }]} onSelect={(item: StockTransferItem) => {
         setFormData({
           ...formData,

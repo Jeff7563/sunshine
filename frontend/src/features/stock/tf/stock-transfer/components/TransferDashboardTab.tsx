@@ -11,7 +11,7 @@ import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 const TransferDashboardTab = () => {
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { data: stockBalances, loadData: fetchStock, loading } = useStVehicleStockBalance();
+  const { data: stockBalances, loadData: fetchStock, loading: _loading } = useStVehicleStockBalance();
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();
   const { data: colors } = usePdProductColor();

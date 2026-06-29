@@ -1,9 +1,8 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -129,7 +128,7 @@ const RecallHQPage = () => {
       setIsNew(true);
       setEditingId(null);
     }
-  }, [location.state, isHistoryPath, branches, generateRecallNo]);
+  }, [location.state, isHistoryPath, branches, generateRecallNo, account?.branch_id, userName, today]);
 
   // Map real vehicles based on selected branch
   const vehicles = useMemo(() => {
@@ -251,32 +250,7 @@ const RecallHQPage = () => {
     const branchName = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
     const selectedVehicles = vehicles.filter(v => selectedIds.has(v.id));
 
-    const headerFields = [
-      { label: 'เลขที่ใบเรียกเก็บ', value: form.recall_no || '-' },
-      { label: 'วันที่เรียกเก็บ', value: form.recall_date || '-' },
-      { label: 'สาขาที่เรียกคืน', value: branchName },
-      { label: 'ผู้ทำรายการ', value: form.created_by || '-' },
-      { label: 'หมายเหตุ', value: form.remark || '-', fullWidth: true },
-    ];
 
-    const confirmVehicleList = selectedVehicles.map(v => ({
-      brand: v.brand_name || 'HONDA',
-      model_desc: v.model_name || '-',
-      chassis_no: v.chassis_no,
-      engine_no: v.engine_no,
-      color: v.color_name,
-      engine_size: (v as any).engine_size || '-',
-      license_plate: v.license_plate || '-',
-      location: v.warehouse_name || '-',
-      remark: `อายุ: ${v.aging_days} วัน`,
-    }));
-
-    await showVehicleConfirmAlert({
-      headerFields,
-      vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการเรียกเก็บรถเข้าสนญ',
-      headerTitle: 'บันทึกข้อมูลเอกสารการเรียกเก็บรถเข้าสำนักงานใหญ่',
-    });
 
     try {
       setIsSaving(true);

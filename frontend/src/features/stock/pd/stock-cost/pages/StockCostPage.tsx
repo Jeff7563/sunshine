@@ -12,11 +12,12 @@ import {
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
-} from '../../../components';
+} from '@/features/stock/components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
+import NotifySave from '@/components/notifysave/NotifySave';
 import type { BranchItem } from '../../../types';
 
 const formatMetaDate = (dateStr?: string) => {
@@ -201,7 +202,7 @@ const StockCostPage = () => {
             icon={TbCurrencyBaht}
             onBack={handleGoBack}
             onCancel={handleGoBack}
-            onSave={isCancelled || isReadOnly ? undefined : handleSaveRedirect}
+            onSave={isCancelled || isReadOnly ? undefined : () => document.getElementById('notifysave-submit-btn')?.click()}
             onNew={() => handleNew(true)}
             onVoid={
               !editingId || isCancelled
@@ -274,6 +275,30 @@ const StockCostPage = () => {
                 vatAmountValue={vatAmountValue}
                 totalAmountIncTaxValue={totalAmountIncTaxValue}
               />
+              
+              {!isCancelled && !isReadOnly && (
+                 <NotifySave 
+                    hideButtons={true}
+                    editingId={editingId} 
+                    onCancel={handleGoBack} 
+                    onSubmit={handleSaveRedirect} 
+                    onBeforeSubmit={() => ({
+                      'เลขที่บันทึกต้นทุน': formData.cost_code || 'รายการใหม่',
+                      'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
+                      'วันที่บันทึก': formData.record_date || '-',
+                      'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
+                      'พนักงานผู้รับรถ': (uiEmployees?.find(e => e.id === Number(formData.receiver_id)) as any)?.name || formData.receiver_id || '-',
+                      'ใบกำกับภาษี': formData.tax_invoice_no || '-',
+                      'วันที่ใบกำกับ': formData.tax_invoice_date || '-',
+                      'ใบส่งของ': formData.delivery_no || '-',
+                      'จำนวนรถ (คัน)': `${vehicleList?.length || 0} คัน`,
+                      'จำนวนเงินรวม (ก่อนภาษี)': `${Number(formData.amount_before_tax || 0).toLocaleString()} บาท`,
+                      'ภาษีมูลค่าเพิ่ม': `${Number(formData.vat_amount || 0).toLocaleString()} บาท`,
+                      'จำนวนเงินรวมทั้งสิ้น': `${Number(formData.total_amount_inc_tax || 0).toLocaleString()} บาท`
+                    })}
+                    formData={formData} 
+                 />
+              )}
             </div>
           </div>
         </div>

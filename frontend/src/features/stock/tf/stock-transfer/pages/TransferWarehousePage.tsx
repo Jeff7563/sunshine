@@ -1,5 +1,5 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import React, { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
@@ -199,7 +199,7 @@ const TransferWarehousePage = () => {
           title="บันทึกโอนย้ายสินค้าระหว่างคลัง"
           icon={TbBuildingWarehouse}
           onBack={handleGoBack}
-          onSave={activeTab === 'form' ? () => document.getElementById('notifysave-submit-btn')?.click() : undefined}
+          onSave={activeTab === 'form' ? () => document.getElementById('notifysave-submit-btn-wh')?.click() : undefined}
           onNew={() => window.location.reload()}
           newLabel="เพิ่มรายการใหม่"
           recorderName={formData.created_by || userName || '-'}
@@ -279,7 +279,9 @@ const TransferWarehousePage = () => {
                   />
                 </div>
                 <div className="hidden">
-                  <NotifySave 
+                  <NotifySave
+                    triggerId="notifysave-submit-btn-wh"
+                    hideButtons={true}
                     editingId={null} 
                     onCancel={handleGoBack} 
                     onSubmit={handleSubmit} 

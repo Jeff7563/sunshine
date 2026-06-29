@@ -1,9 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { FaPlus } from 'react-icons/fa6';
 import { TbArrowBackUp, TbBan, TbClockBolt } from 'react-icons/tb';
-import { LookupModal, ScrollToTop, StepFormLayout, PageTitle } from '@/components';
+import { LookupModal, ScrollToTop, StepFormLayout } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
@@ -12,6 +11,7 @@ import RecallFormHeader from './RecallFormHeader';
 import RecallStockTable from './RecallStockTable';
 import type { RecallFormData, RecallVehicle } from '../types';
 import { Alert } from '@/utils/sweetalert';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 interface RecallFormViewProps {
   form: RecallFormData;
@@ -119,7 +119,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
             title="เรียกเก็บรถเข้าสำนักงานใหญ่"
             icon={TbArrowBackUp}
             onBack={() => navigate('/stock/recall/history')} 
-            onSave={isCancelled ? undefined : handleSave} 
+            onSave={isCancelled ? undefined : () => document.getElementById('notifysave-submit-btn')?.click()} 
             onVoid={(!isNew && !isCancelled) ? () => setModal('void', true) : undefined}
             voidLabel="ปิดใบเรียกเก็บ"
             isNew={isNew}
@@ -236,6 +236,25 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                   isReadOnly={isCancelled}
                   onConfirmSelection={handleSave}
                 />
+                
+                {!isCancelled && (
+                   <NotifySave 
+                      hideButtons={true}
+                      editingId={editingId} 
+                      onCancel={() => navigate('/stock/recall/history')} 
+                      onSubmit={handleSave} 
+                      onBeforeSubmit={() => ({
+                        'เลขที่ใบเรียกเก็บ': form.recall_no || 'สร้างใหม่อัตโนมัติ',
+                        'วันที่เรียกเก็บ': form.recall_date,
+                        'สาขาต้นทาง': branches.find((b: any) => String(b.branch_id) === String(form.from_branch_id) || String(b.id) === String(form.from_branch_id))?.branch_name || '-',
+                        'ผู้ทำรายการ (พนักงาน)': form.created_by || '-',
+                        'พนักงานผู้ขอเรียกเก็บ': form.requested_by || '-',
+                        'หมายเหตุ': form.remark || '-',
+                        'จำนวนรถที่เรียกเก็บ': `${selectedIds.size} คัน`
+                      })}
+                      formData={form} 
+                   />
+                )}
               </div>
               </div>
             ) : (

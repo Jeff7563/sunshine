@@ -1,17 +1,19 @@
 import { 
-  LookupModal, PageHeader, ScrollToTop,
+  LookupModal, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle 
+  BodyText, SectionTitle, FormSection
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
   TbDownload, TbRefresh, 
   TbCoins, TbChevronDown, TbChevronUp, TbChecklist
 } from 'react-icons/tb';
+import { useAuth } from '@/features/auth';
+import { usePresence } from '@/regionAPI/presence/hook';
+import { StepFormLayout, StockStickyFormHeader } from '@/features/stock/components';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
