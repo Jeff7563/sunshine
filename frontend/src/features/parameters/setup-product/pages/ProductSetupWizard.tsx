@@ -48,22 +48,6 @@ interface ProductSetupItem extends ProductFormData {
   color_names: string;
 }
 
-const isMotorcycleTypeName = (typeName: string) => {
-  const normalized = typeName.toLowerCase();
-  return (
-    normalized.includes("จักรยานยนต์") || normalized.includes("motorcycle")
-  );
-};
-
-const isVehicleModelTypeName = (typeName: string) => {
-  const normalized = typeName.toLowerCase();
-  return (
-    isMotorcycleTypeName(typeName) ||
-    normalized.includes("ไฟฟ้า") ||
-    normalized.includes("electric")
-  );
-};
-
 type ModalType =
   | "brand"
   | "model"
@@ -422,9 +406,6 @@ const ProductSetupWizard: React.FC = () => {
     handleEdit(item);
   };
 
-  const selectedTypeName =
-    formData.type_name || getTypeNameById(formData.type_id || listFilterType);
-
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {
       header: "ประเภท",
@@ -532,191 +513,183 @@ const ProductSetupWizard: React.FC = () => {
             ]}
           />
 
-          {isVehicleModelTypeName(selectedTypeName) && (
-            <FormInput
-              type="select"
-              label="รุ่นหลัก (Model)"
-              value={formData.model_id || ""}
-              onChange={(val) => {
-                const id = Number(val);
-                setFormData((prev) => ({
-                  ...prev,
-                  model_id: id,
-                  model_name: models.find((m) => m.id === id)?.name || "",
-                  submodel_id: 0,
-                  submodel_name: "",
-                }));
-              }}
-              onAdd={() => openQuickAdd("model")}
-              options={[
-                {
-                  label: formData.brand_id
-                    ? "-- เลือกรุ่นหลัก --"
-                    : "กรุณาเลือกแบรนด์ก่อน",
-                  value: "",
-                },
-                ...filteredModels.map((m) => ({ label: m.name, value: m.id })),
-              ]}
-              disabled={!formData.brand_id}
-              required
-            />
-          )}
+          <FormInput
+            type="select"
+            label="รุ่นหลัก (Model)"
+            value={formData.model_id || ""}
+            onChange={(val) => {
+              const id = Number(val);
+              setFormData((prev) => ({
+                ...prev,
+                model_id: id,
+                model_name: models.find((m) => m.id === id)?.name || "",
+                submodel_id: 0,
+                submodel_name: "",
+              }));
+            }}
+            onAdd={() => openQuickAdd("model")}
+            options={[
+              {
+                label: formData.brand_id
+                  ? "-- เลือกรุ่นหลัก --"
+                  : "กรุณาเลือกแบรนด์ก่อน",
+                value: "",
+              },
+              ...filteredModels.map((m) => ({ label: m.name, value: m.id })),
+            ]}
+            disabled={!formData.brand_id}
+            required
+          />
 
-          {isMotorcycleTypeName(selectedTypeName) && (
-            <>
-              <FormInput
-                type="select"
-                label="รุ่นย่อย (Submodel)"
-                value={formData.submodel_id || ""}
-                onChange={(val) => {
-                  const id = Number(val);
-                  updateField("submodel_id", id);
-                  updateField(
-                    "submodel_name",
-                    submodels.find((s) => s.id === id)?.name || "",
-                  );
-                }}
-                onAdd={() => openQuickAdd("submodel")}
-                options={[
-                  {
-                    label: formData.model_id
-                      ? "-- เลือกรุ่นย่อย --"
-                      : "กรุณาเลือกรุ่นหลักก่อน",
-                    value: "",
-                  },
-                  ...filteredSubmodels.map((s) => ({
-                    label: s.name || `ID ${s.id}`,
-                    value: s.id,
-                  })),
-                ]}
-                disabled={!formData.model_id}
-              />
+          <FormInput
+            type="select"
+            label="รุ่นย่อย (Submodel)"
+            value={formData.submodel_id || ""}
+            onChange={(val) => {
+              const id = Number(val);
+              updateField("submodel_id", id);
+              updateField(
+                "submodel_name",
+                submodels.find((s) => s.id === id)?.name || "",
+              );
+            }}
+            onAdd={() => openQuickAdd("submodel")}
+            options={[
+              {
+                label: formData.model_id
+                  ? "-- เลือกรุ่นย่อย --"
+                  : "กรุณาเลือกรุ่นหลักก่อน",
+                value: "",
+              },
+              ...filteredSubmodels.map((s) => ({
+                label: s.name || `ID ${s.id}`,
+                value: s.id,
+              })),
+            ]}
+            disabled={!formData.model_id}
+          />
 
-              {/* ส่วนการเลือกสีแบบ Custom Multi-select Dropdown */}
-              <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-gray-600 leading-tight">
-                  สี (Color)
-                </label>
-                <div className="flex gap-2 w-full">
-                  <div className="flex-1 relative z-10" ref={colorDropdownRef}>
-                    <div
-                      onClick={toggleColorDropdown}
-                      className="flex justify-between items-center w-full px-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 focus:outline-none min-h-[42px]"
-                    >
-                      <span
-                        className={
-                          formData.color_ids.length === 0
-                            ? "text-gray-400"
-                            : "text-gray-900"
-                        }
-                      >
-                        {getSelectedColorsLabel()}
-                      </span>
-                      <FaChevronDown
-                        className={`w-3 h-3 text-gray-500 transition-transform shrink-0 ${isOpenColorDropdown ? "rotate-180" : ""}`}
+          {/* ส่วนการเลือกสีแบบ Custom Multi-select Dropdown */}
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-gray-600 leading-tight">
+              สี (Color)
+            </label>
+            <div className="flex gap-2 w-full">
+              <div className="flex-1 relative z-10" ref={colorDropdownRef}>
+                <div
+                  onClick={toggleColorDropdown}
+                  className="flex justify-between items-center w-full px-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 focus:outline-none min-h-[42px]"
+                >
+                  <span
+                    className={
+                      formData.color_ids.length === 0
+                        ? "text-gray-400"
+                        : "text-gray-900"
+                    }
+                  >
+                    {getSelectedColorsLabel()}
+                  </span>
+                  <FaChevronDown
+                    className={`w-3 h-3 text-gray-500 transition-transform shrink-0 ${isOpenColorDropdown ? "rotate-180" : ""}`}
+                  />
+                </div>
+
+                {isOpenColorDropdown && (
+                  <div
+                    className="absolute top-[calc(100%+4px)] left-0 w-full bg-white border border-gray-200 rounded-xl shadow-lg z-[100] max-h-72 flex flex-col overflow-hidden"
+                    onMouseDown={(e) => e.stopPropagation()}
+                  >
+                    <div className="p-2 border-b border-gray-100 shrink-0">
+                      <input
+                        type="text"
+                        value={colorSearchTerm}
+                        onChange={(e) => setColorSearchTerm(e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        placeholder="ค้นหาสี..."
+                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
                       />
                     </div>
-
-                    {isOpenColorDropdown && (
-                      <div
-                        className="absolute top-[calc(100%+4px)] left-0 w-full bg-white border border-gray-200 rounded-xl shadow-lg z-[100] max-h-72 flex flex-col overflow-hidden"
-                        onMouseDown={(e) => e.stopPropagation()}
-                      >
-                        <div className="p-2 border-b border-gray-100 shrink-0">
-                          <input
-                            type="text"
-                            value={colorSearchTerm}
-                            onChange={(e) => setColorSearchTerm(e.target.value)}
-                            onClick={(e) => e.stopPropagation()}
-                            placeholder="ค้นหาสี..."
-                            className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
-                          />
+                    <div className="overflow-y-auto p-1 py-1.5 max-h-52">
+                      {searchedColorOptions.length === 0 ? (
+                        <div className="px-3 py-2 text-xs text-gray-400 text-center">
+                          {colorSearchTerm
+                            ? "ไม่พบสีที่ค้นหา"
+                            : "ไม่มีข้อมูลสี"}
                         </div>
-                        <div className="overflow-y-auto p-1 py-1.5 max-h-52">
-                          {searchedColorOptions.length === 0 ? (
-                            <div className="px-3 py-2 text-xs text-gray-400 text-center">
-                              {colorSearchTerm
-                                ? "ไม่พบสีที่ค้นหา"
-                                : "ไม่มีข้อมูลสี"}
-                            </div>
-                          ) : (
-                            searchedColorOptions.map((c) => {
-                              const isChecked = formData.color_ids.includes(
-                                c.id,
-                              );
-                              return (
-                                <label
-                                  key={c.id}
-                                  className="flex items-center gap-2.5 px-3 py-2 rounded text-sm hover:bg-slate-50 cursor-pointer select-none"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={() => toggleColorSelection(c.id)}
-                                    className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
-                                  />
-                                  <span
-                                    className={`font-medium ${isChecked ? "text-primary-600 font-semibold" : "text-gray-700"}`}
-                                  >
-                                    {c.name}
-                                  </span>
-                                </label>
-                              );
-                            })
-                          )}
-                        </div>
-                      </div>
-                    )}
+                      ) : (
+                        searchedColorOptions.map((c) => {
+                          const isChecked = formData.color_ids.includes(c.id);
+                          return (
+                            <label
+                              key={c.id}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded text-sm hover:bg-slate-50 cursor-pointer select-none"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() => toggleColorSelection(c.id)}
+                                className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
+                              />
+                              <span
+                                className={`font-medium ${isChecked ? "text-primary-600 font-semibold" : "text-gray-700"}`}
+                              >
+                                {c.name}
+                              </span>
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openQuickAdd("color")}
-                    className="shrink-0 bg-white hover:bg-primary-50 text-primary-500 border border-primary-200 hover:border-primary-500 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 shadow-sm flex items-center gap-1"
-                  >
-                    <span>+ เพิ่ม</span>
-                  </button>
-                </div>
+                )}
               </div>
+              <button
+                type="button"
+                onClick={() => openQuickAdd("color")}
+                className="shrink-0 bg-white hover:bg-primary-50 text-primary-500 border border-primary-200 hover:border-primary-500 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 shadow-sm flex items-center gap-1"
+              >
+                <span>+ เพิ่ม</span>
+              </button>
+            </div>
+          </div>
 
-              <FormInput
-                type="select"
-                label="ขนาดซีซี (Size CC)"
-                value={formData.size_id || ""}
-                onChange={(val) => {
-                  const id = Number(val);
-                  updateField("size_id", id);
-                  updateField(
-                    "size_name",
-                    sizes.find((s) => s.id === id)?.name || "",
-                  );
-                }}
-                onAdd={() => openQuickAdd("size")}
-                options={[
-                  { label: "-- เลือกขนาด (ไม่บังคับ) --", value: "" },
-                  ...sizes.map((s) => ({ label: s.name, value: s.id })),
-                ]}
-              />
+          <FormInput
+            type="select"
+            label="ขนาดซีซี (Size CC)"
+            value={formData.size_id || ""}
+            onChange={(val) => {
+              const id = Number(val);
+              updateField("size_id", id);
+              updateField(
+                "size_name",
+                sizes.find((s) => s.id === id)?.name || "",
+              );
+            }}
+            onAdd={() => openQuickAdd("size")}
+            options={[
+              { label: "-- เลือกขนาด (ไม่บังคับ) --", value: "" },
+              ...sizes.map((s) => ({ label: s.name, value: s.id })),
+            ]}
+          />
 
-              <FormInput
-                type="select"
-                label="ดีไซน์ (Style)"
-                value={formData.style_id || ""}
-                onChange={(val) => {
-                  const id = Number(val);
-                  updateField("style_id", id);
-                  updateField(
-                    "style_name",
-                    styles.find((s) => s.id === id)?.name || "",
-                  );
-                }}
-                onAdd={() => openQuickAdd("style")}
-                options={[
-                  { label: "-- เลือกดีไซน์ (ไม่บังคับ) --", value: "" },
-                  ...styles.map((s) => ({ label: s.name, value: s.id })),
-                ]}
-              />
-            </>
-          )}
+          <FormInput
+            type="select"
+            label="ดีไซน์ (Style)"
+            value={formData.style_id || ""}
+            onChange={(val) => {
+              const id = Number(val);
+              updateField("style_id", id);
+              updateField(
+                "style_name",
+                styles.find((s) => s.id === id)?.name || "",
+              );
+            }}
+            onAdd={() => openQuickAdd("style")}
+            options={[
+              { label: "-- เลือกดีไซน์ (ไม่บังคับ) --", value: "" },
+              ...styles.map((s) => ({ label: s.name, value: s.id })),
+            ]}
+          />
 
           <FormInput
             label="ราคาต้นทุน (บาท) ก่อน VAT"
