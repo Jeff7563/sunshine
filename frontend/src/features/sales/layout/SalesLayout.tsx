@@ -83,13 +83,13 @@ const salesMenuItems: SubNavbarItem[] = [
               },
               {
                 path: "/sales/installment/credit-approval",
-                label: "บันทึกอนุมัติพิจารณาสินเชื่อ",
+                label: "บันทึกอนุมัติใบคำขอสินเชื่อ",
               },
             ],
           },
           {
             path: "/sales/installment/hire-purchase-request",
-            label: "บันทึกใบคำขอเช่าซื้อ",
+            label: "บันทึกการขายผ่อน/เช่าซื้อ",
           },
           {
             path: "/sales/installment/cash-request",

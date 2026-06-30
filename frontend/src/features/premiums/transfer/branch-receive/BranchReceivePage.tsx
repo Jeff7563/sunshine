@@ -26,6 +26,7 @@ import {
     BranchSelectionModal, StaffSelectionModal 
 } from '../warehouse/components/SelectionModals';
 import InquiryModal from '../warehouse/components/InquiryModal';
+import { usePremiumsTransferUser } from '../utils/transferUser';
 
 interface BranchReceiveItem {
     id: number;
@@ -36,6 +37,8 @@ interface BranchReceiveItem {
 }
 
 const BranchReceivePage = () => {
+    const { staffCode, recorderName } = usePremiumsTransferUser();
+
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
@@ -59,7 +62,6 @@ const BranchReceivePage = () => {
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
     const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
     const [isTransferStaffModalOpen, setIsTransferStaffModalOpen] = useState(false);
-    const [isReceiverStaffModalOpen, setIsReceiverStaffModalOpen] = useState(false);
 
     // Summary calculation (Matching receive form style)
     const totalQty = items.reduce((sum, it) => sum + Number(it.qty || 0), 0);
@@ -192,7 +194,7 @@ const BranchReceivePage = () => {
                                         transfer_staff_code: '',
                                         ref_transfer_no: '',
                                         transfer_date: '',
-                                        receiver_staff: '',
+                                        receiver_staff: staffCode,
                                         remark: '',
                                     });
                                     setItems([]);
@@ -276,13 +278,13 @@ const BranchReceivePage = () => {
                                 transfer_staff_code: '',
                                 ref_transfer_no: '',
                                 transfer_date: '',
-                                receiver_staff: '',
+                                receiver_staff: staffCode,
                                 remark: '',
                             });
                             setItems([]);
                         }}
                         onInquiry={() => setIsInquiryOpen(true)}
-                        recorderName="SP137 (แอดมิน)"
+                        recorderName={recorderName}
                         recordDate={new Date().toLocaleDateString('th-TH')}
                         docNo={form.receive_no}
                         docLabel="เลขที่ใบรับโอน"
@@ -343,11 +345,11 @@ const BranchReceivePage = () => {
                                         />
                                     </FormField>
 
-                                    <FormField label="พนักงานผู้รับของ" required>
-                                        <LookupField 
-                                            value={form.receiver_staff}
-                                            placeholder="เลือกพนักงานผู้รับของ..."
-                                            onClick={() => setIsReceiverStaffModalOpen(true)}
+                                    <FormField label="รหัสพนักงาน" required>
+                                        <InputField
+                                            readOnly
+                                            value={form.receiver_staff || staffCode}
+                                            placeholder="รหัสพนักงานผู้ใช้งาน..."
                                         />
                                     </FormField>
 
@@ -483,13 +485,6 @@ const BranchReceivePage = () => {
                 onClose={() => setIsTransferStaffModalOpen(false)}
                 items={[]}
                 onSelect={(s: any) => setForm({ ...form, transfer_staff_code: s.name || s.code })}
-            />
-
-            <StaffSelectionModal 
-                isOpen={isReceiverStaffModalOpen}
-                onClose={() => setIsReceiverStaffModalOpen(false)}
-                items={[]}
-                onSelect={(s: any) => setForm({ ...form, receiver_staff: s.name || s.code })}
             />
 
             <ScrollToTop />

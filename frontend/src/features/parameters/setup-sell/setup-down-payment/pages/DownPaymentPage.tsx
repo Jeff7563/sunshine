@@ -63,6 +63,7 @@ const DownPaymentPage = () => {
     is_active: true,
   });
 
+
   const {
     editingId,
     searchTerm,
@@ -73,7 +74,6 @@ const DownPaymentPage = () => {
     pagination,
     handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
     setItems,
   } = useSetupCrud<DownPaymentItem, DownPaymentFormData>({
@@ -328,7 +328,6 @@ const DownPaymentPage = () => {
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.down_payment_id)}
           />
         </div>
       ),
@@ -372,6 +371,7 @@ const DownPaymentPage = () => {
             required
           />
         </div>
+
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
           <InlineCreateSelect

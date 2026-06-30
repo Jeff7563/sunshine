@@ -20,6 +20,7 @@ interface LookupFieldCommon {
   customClass?: string;
   id?: string;
   onClick: () => void;
+  compact?: boolean;
 }
 
 /** โหมดเดิม — readonly + เปิด lookup modal */
@@ -56,6 +57,7 @@ const LookupField = (props: LookupFieldProps) => {
     hideLabel = false,
     onClick,
     id,
+    compact = false,
   } = props;
 
   const labelNode = !hideLabel && !!label && (
@@ -113,6 +115,7 @@ const LookupField = (props: LookupFieldProps) => {
             onClick={onClick}
             disabled={disabled}
             className={buttonClass}
+            aria-label="เปิดหน้าต่างค้นหา"
           >
             <TbFolder size={compact ? 16 : 20} />
           </button>
@@ -123,15 +126,28 @@ const LookupField = (props: LookupFieldProps) => {
 
   const { value, readOnly = true, onChange, customClass } = props;
 
+  const wrapperClass = compact
+    ? `flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm h-[38px] ${disabled ? 'opacity-50' : ''}`
+    : `flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${disabled
+      ? 'border-gray-100 bg-gray-50'
+      : 'border-gray-200 focus-within:border-primary-500 bg-white'
+    }`;
+
+  const buttonClass = compact
+    ? 'w-9 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors disabled:cursor-not-allowed'
+    : `w-12 flex items-center justify-center shrink-0 transition-colors ${disabled
+      ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+      : 'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer'
+    }`;
+
+  const inputClass = compact
+    ? 'w-full h-[38px] px-3 py-2 text-sm font-normal outline-none truncate transition-all'
+    : 'w-full px-4 py-2.5 text-xs font-normal outline-none truncate transition-all';
+
   return (
-    <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
+    <div className={hideLabel ? '' : 'flex flex-col gap-1'}>
       {labelNode}
-      <div
-        className={`flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${disabled
-          ? 'border-gray-100 bg-gray-50'
-          : 'border-gray-200 focus-within:border-primary-500 bg-white'
-        } ${customClass ?? ''}`}
-      >
+      <div className={`${wrapperClass} ${customClass ?? ''}`}>
         <input
           id={id}
           type="text"
@@ -142,7 +158,7 @@ const LookupField = (props: LookupFieldProps) => {
           onChange={onChange}
           disabled={disabled}
           className={`
-            w-full px-4 py-2.5 text-xs font-normal outline-none truncate transition-all
+            ${inputClass}
             ${disabled
               ? 'bg-transparent cursor-not-allowed text-gray-400'
               : 'bg-transparent text-gray-800'
@@ -153,15 +169,10 @@ const LookupField = (props: LookupFieldProps) => {
           type="button"
           onClick={disabled ? undefined : onClick}
           disabled={disabled}
-          className={`
-            w-12 flex items-center justify-center shrink-0 transition-colors
-            ${disabled
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              : 'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer'
-            }
-          `}
+          className={buttonClass}
+          aria-label="เปิดหน้าต่างค้นหา"
         >
-          <TbFolder size={20} />
+          <TbFolder size={compact ? 16 : 20} />
         </button>
       </div>
     </div>

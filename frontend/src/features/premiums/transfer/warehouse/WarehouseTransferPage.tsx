@@ -33,6 +33,7 @@ import {
     WarehouseSelectionModal 
 } from './components/SelectionModals';
 import InquiryModal from './components/InquiryModal';
+import { usePremiumsTransferUser } from '../utils/transferUser';
 
 interface TransferVehicleItem {
     id: number;
@@ -44,6 +45,8 @@ interface TransferVehicleItem {
 }
 
 const WarehouseTransferPage = () => {
+    const { staffCode, recorderName } = usePremiumsTransferUser();
+
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
@@ -274,6 +277,7 @@ const WarehouseTransferPage = () => {
                                         ...form,
                                         transfer_no: 'TR-' + Date.now().toString().slice(-6),
                                         transfer_date: new Date().toISOString().split('T')[0] ?? '',
+                                        transfer_staff_code: staffCode,
                                         to_warehouse_code: '',
                                         remark: '',
                                     });
@@ -402,13 +406,14 @@ const WarehouseTransferPage = () => {
                                 ...form,
                                 transfer_no: 'TR-' + Date.now().toString().slice(-6),
                                 transfer_date: new Date().toISOString().split('T')[0] ?? '',
+                                transfer_staff_code: staffCode,
                                 to_warehouse_code: '',
                                 remark: '',
                             });
                             setSelectedVehicles([]);
                         }}
                         onInquiry={() => setIsInquiryOpen(true)}
-                        recorderName="SP137 (แอดมิน)"
+                        recorderName={recorderName}
                         recordDate={new Date().toLocaleDateString('th-TH')}
                         docNo={form.transfer_no}
                         docLabel="เลขที่ใบโอน"

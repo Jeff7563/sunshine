@@ -49,17 +49,26 @@ function getInitials(name: string): string {
         .toUpperCase();
 }
 
+function createFallbackPresenceUser(id: string, name: string): PresenceUser {
+    const now = Date.now();
+    return {
+        id,
+        name,
+        status: 'viewing',
+        avatar_color: '#3b82f6',
+        updated_at: now,
+        updatedAt: now,
+    };
+}
+
 const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, myCode }) => {
     const [expanded, setExpanded] = useState(false);
 
-    let displayUsers = [...users];
-    if (displayUsers.length === 0) {
-        // Fallback: ALWAYS show at least the current user if server returns empty
-        displayUsers = [createFallbackUser(myId, myCode || 'Me')];
-    }
+    const fallbackMe = createFallbackPresenceUser(myId, myCode || 'Me');
+    const displayUsers = users.length > 0 ? users : [fallbackMe];
 
-    const others = displayUsers.filter(u => String(u.id) !== String(myId));
-    const me = displayUsers.find(u => String(u.id) === String(myId)) || createFallbackUser(myId, myCode || 'Me');
+    const others = displayUsers.filter(u => u.id !== myId);
+    const me = displayUsers.find(u => u.id === myId) ?? fallbackMe;
     const allUsers = [me, ...others];
 
     const showUsers = expanded ? allUsers : allUsers.slice(0, 5);

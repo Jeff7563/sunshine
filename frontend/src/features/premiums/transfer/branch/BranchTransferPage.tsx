@@ -29,6 +29,7 @@ import {
     BranchSelectionModal, StaffSelectionModal 
 } from '../warehouse/components/SelectionModals';
 import InquiryModal from '../warehouse/components/InquiryModal';
+import { usePremiumsTransferUser } from '../utils/transferUser';
 
 interface BranchTransferItem {
     id: number;
@@ -40,6 +41,8 @@ interface BranchTransferItem {
 }
 
 const BranchTransferPage = () => {
+    const { staffCode, recorderName } = usePremiumsTransferUser();
+
     // Navigation State: 'list' or 'entry'
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
@@ -62,7 +65,6 @@ const BranchTransferPage = () => {
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
     const [isFromBranchModalOpen, setIsFromBranchModalOpen] = useState(false);
     const [isToBranchModalOpen, setIsToBranchModalOpen] = useState(false);
-    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
     const [isApproverModalOpen, setIsApproverModalOpen] = useState(false);
 
     // Derived Summary Calculation
@@ -215,7 +217,7 @@ const BranchTransferPage = () => {
                                         transfer_date: new Date().toISOString().split('T')[0] ?? '',
                                         from_branch: '',
                                         to_branch: '',
-                                        staff: '',
+                                        staff: staffCode,
                                         approver: '',
                                         remark: '',
                                     });
@@ -298,14 +300,14 @@ const BranchTransferPage = () => {
                                 transfer_date: new Date().toISOString().split('T')[0] ?? '',
                                 from_branch: '',
                                 to_branch: '',
-                                staff: '',
+                                staff: staffCode,
                                 approver: '',
                                 remark: '',
                             });
                             setItems([]);
                         }}
                         onInquiry={() => setIsInquiryOpen(true)}
-                        recorderName="SP137 (แอดมิน)"
+                        recorderName={recorderName}
                         recordDate={new Date().toLocaleDateString('th-TH')}
                         docNo={form.transfer_no}
                         docLabel="เลขที่ใบโอน"
@@ -335,11 +337,11 @@ const BranchTransferPage = () => {
                                         />
                                     </FormField>
 
-                                    <FormField label="พนักงานผู้โอนย้าย" required>
-                                        <LookupField 
-                                            value={form.staff}
-                                            placeholder="เลือกพนักงาน..."
-                                            onClick={() => setIsStaffModalOpen(true)}
+                                    <FormField label="รหัสพนักงาน" required>
+                                        <InputField
+                                            readOnly
+                                            value={form.staff || staffCode}
+                                            placeholder="รหัสพนักงานผู้ใช้งาน..."
                                         />
                                     </FormField>
 
@@ -575,13 +577,6 @@ const BranchTransferPage = () => {
                 onClose={() => setIsToBranchModalOpen(false)}
                 items={[]}
                 onSelect={(b: any) => setForm({ ...form, to_branch: b.name || b.code })}
-            />
-
-            <StaffSelectionModal 
-                isOpen={isStaffModalOpen}
-                onClose={() => setIsStaffModalOpen(false)}
-                items={[]}
-                onSelect={(s: any) => setForm({ ...form, staff: s.name || s.code })}
             />
 
             <StaffSelectionModal 
