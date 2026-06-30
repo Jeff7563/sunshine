@@ -86,9 +86,9 @@ const ResidentialTypesPage = lazy(() => import('@/features/parameters/setup-scor
 const InquiryDashboard = lazy(() => import('@/pages/InquiryDashboard'));
 const IdentificationCardsPage = lazy(() => import('@/features/parameters/setup-sell/setup-identification-cards').then(m => ({ default: m.IdentificationCardsPage })));
 const ReportBuilderPage = lazy(() => import('@/features/report-builder').then(m => ({ default: m.ReportBuilderPage })));
-const HttpStatusIndexPage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusIndexPage })));
-const HttpStatusDetailPage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusDetailPage })));
-const HttpStatusRuntimePage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusRuntimePage })));
+const HttpStatusIndexPage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusIndexPage })));
+const HttpStatusDetailPage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusDetailPage })));
+const HttpStatusRuntimePage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusRuntimePage })));
 const IncomeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-income').then(m => ({ default: m.IncomeRangesPage })));
 const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-age-ranges').then(m => ({ default: m.AgeRangesPage })));
 const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
