@@ -63,33 +63,40 @@ export default function DataGrid<T extends { id?: number | string }>({
     }
   };
 
-  let processedData = data;
-  if (filterFn) {
-    processedData = processedData.filter(filterFn);
-  }
+  const processedData = React.useMemo(() => {
+    let result = data;
+    if (filterFn) {
+      result = result.filter(filterFn);
+    }
 
-  if (sortKey && sortDirection) {
-    processedData = [...processedData].sort((a: any, b: any) => {
-      const aVal = a[sortKey];
-      const bVal = b[sortKey];
-      if (aVal === bVal) return 0;
-      if (aVal == null) return sortDirection === 'asc' ? 1 : -1;
-      if (bVal == null) return sortDirection === 'asc' ? -1 : 1;
-      
-      if (typeof aVal === 'number' && typeof bVal === 'number') {
-        return sortDirection === 'asc' ? aVal - bVal : bVal - aVal;
-      }
-      
-      return sortDirection === 'asc'
-        ? String(aVal).localeCompare(String(bVal), 'th')
-        : String(bVal).localeCompare(String(aVal), 'th');
-    });
-  }
+    if (sortKey && sortDirection) {
+      result = [...result].sort((a: any, b: any) => {
+        const aVal = a[sortKey];
+        const bVal = b[sortKey];
+        if (aVal === bVal) return 0;
+        if (aVal == null) return sortDirection === 'asc' ? 1 : -1;
+        if (bVal == null) return sortDirection === 'asc' ? -1 : 1;
+
+        if (typeof aVal === 'number' && typeof bVal === 'number') {
+          return sortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+        }
+
+        return sortDirection === 'asc'
+          ? String(aVal).localeCompare(String(bVal), 'th')
+          : String(bVal).localeCompare(String(aVal), 'th');
+      });
+    }
+
+    return result;
+  }, [data, sortKey, sortDirection, filterFn]);
 
   const totalPages = Math.ceil(processedData.length / pageSize);
-  const currentData = pagination 
-    ? processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-    : processedData;
+  const currentData = React.useMemo(
+    () => (pagination
+      ? processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+      : processedData),
+    [processedData, pagination, currentPage, pageSize],
+  );
 
   return (
     <div className={`overflow-x-auto ${containerClassName}`}>

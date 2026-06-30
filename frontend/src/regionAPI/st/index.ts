@@ -11,6 +11,7 @@ export * from './st_warehouses';
 export * from './st_warehouse_types';
 export * from './st_vehicle_stock_balance';
 export * from './st_vehicle_stock_movement';
+export * from './st_vehicle_receive';
 export * from './st_spare_part_stock_balance';
 export * from './st_spare_part_stock_movement';
 export * from './st_accessory_stock_balance';

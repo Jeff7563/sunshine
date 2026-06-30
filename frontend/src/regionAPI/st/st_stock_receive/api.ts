@@ -53,3 +53,8 @@ export const stStockReceiveAPI = {
     await api.delete(`/stock/receives/${id}`);
   },
 };
+
+/** @deprecated Use stStockReceiveAPI */
+export const stVehicleReceiveAPI = stStockReceiveAPI;
+
+export default stStockReceiveAPI;

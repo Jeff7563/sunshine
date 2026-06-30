@@ -1,6 +1,6 @@
 import { SectionTitle } from '../data-display/Typography';
-import { useState, useMemo } from 'react';
-// removed createPortal
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { TbFilter, TbX, TbSearch } from 'react-icons/tb';
 import DatePicker from '@/components/forms/DatePicker';
 import { BodyText } from '@/components/data-display/Typography';
@@ -87,7 +87,43 @@ export const FilterPanel = ({
   numericFilterConfig = []
 }: FilterPanelProps) => {
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
-  
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
+
+  const updateDropdownPosition = () => {
+    if (filterButtonRef.current) {
+      const rect = filterButtonRef.current.getBoundingClientRect();
+      setDropdownPos({
+        top: rect.bottom + 8,
+        right: window.innerWidth - rect.right,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!isAdvancedOpen) return;
+    updateDropdownPosition();
+    const handleReposition = () => updateDropdownPosition();
+    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('resize', handleReposition);
+    return () => {
+      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('resize', handleReposition);
+    };
+  }, [isAdvancedOpen]);
+
+  useEffect(() => {
+    if (!isAdvancedOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (filterButtonRef.current?.contains(event.target as Node)) return;
+      const dropdown = document.getElementById('filter-panel-advanced-dropdown');
+      if (dropdown?.contains(event.target as Node)) return;
+      setIsAdvancedOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isAdvancedOpen]);
+
   const { data: apiBranches } = useOgBranch();
   
   const branchOptions = useMemo(() => {
@@ -154,7 +190,7 @@ export const FilterPanel = ({
           />
         </div>
         
-        <div className="flex items-center gap-2 w-full lg:w-auto overflow-visible flex-wrap pb-1 lg:pb-0 relative">
+        <div className="flex items-center gap-2 w-full lg:w-auto flex-wrap pb-1 lg:pb-0">
           {!hideDate && (
             <>
               <div className="w-[140px] shrink-0">
@@ -166,7 +202,11 @@ export const FilterPanel = ({
             </>
           )}
           <button
-            onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+            ref={filterButtonRef}
+            onClick={() => {
+              if (!isAdvancedOpen) updateDropdownPosition();
+              setIsAdvancedOpen(!isAdvancedOpen);
+            }}
             className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold hover:bg-slate-100 hover:text-primary-600 transition-colors"
           >
             <TbFilter size={18} />
@@ -178,9 +218,13 @@ export const FilterPanel = ({
             )}
           </button>
 
-          {/* Advanced Filter Dropdown */}
-          {isAdvancedOpen && (
-            <div className="absolute top-full right-0 mt-2 w-[340px] sm:w-[420px] max-h-[75vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl z-[250] flex flex-col animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
+          {/* Advanced Filter Dropdown — portaled to avoid overflow clipping */}
+          {isAdvancedOpen && createPortal(
+            <div
+              id="filter-panel-advanced-dropdown"
+              style={{ position: 'fixed', top: dropdownPos.top, right: dropdownPos.right, zIndex: 250 }}
+              className="w-[340px] sm:w-[420px] max-h-[75vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl flex flex-col animate-in fade-in zoom-in-95 duration-200 custom-scrollbar"
+            >
               <div className="sticky top-0 bg-white/95 backdrop-blur-sm px-5 py-4 border-b border-slate-100 flex items-center justify-between z-10">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 bg-primary-50 rounded-lg text-primary-500">
@@ -314,7 +358,8 @@ export const FilterPanel = ({
                   ดูผลลัพธ์
                 </button>
               </div>
-            </div>
+            </div>,
+            document.body,
           )}
         </div>
       </div>

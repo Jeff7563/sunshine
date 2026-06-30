@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
+import { usePdProductTypeVehicle } from "@/regionAPI";
 import type { ProductGroupItem, ProductGroupFormData } from "./types";
 
 const INITIAL_GROUP_FORM: ProductGroupFormData = {
@@ -9,11 +10,9 @@ const INITIAL_GROUP_FORM: ProductGroupFormData = {
   is_active: true,
 };
 
-// Mock data for development - replace with actual API call when backend is ready
-const MOCK_PRODUCT_GROUPS: ProductGroupItem[] = [];
-
 export const useProductGroupCrud = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  // เชื่อม backend จริง: pd_product_type_vehicle (กลุ่มประเภทสินค้ารถ)
+  const { data, loading, create, update, remove } = usePdProductTypeVehicle();
 
   const {
     editingId,
@@ -28,7 +27,7 @@ export const useProductGroupCrud = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ProductGroupItem, ProductGroupFormData>({
-    initialData: MOCK_PRODUCT_GROUPS,
+    initialData: [],
     initialForm: INITIAL_GROUP_FORM,
     searchFields: ["group_code", "group_name", "group_remark"],
     idField: "group_id",
@@ -50,25 +49,38 @@ export const useProductGroupCrud = () => {
     validate: (form) => (!form.group_name ? "กรุณาระบุชื่อกลุ่มสินค้า" : null),
     deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
     entityLabel: "กลุ่มสินค้า",
+    onSave: async (form, id) => {
+      const payload = {
+        name: form.group_name,
+        code: form.group_code,
+        remark: form.group_remark,
+        is_active: form.is_active,
+      };
+      if (id) {
+        await update(id, payload);
+      } else {
+        await create(payload);
+      }
+    },
+    onDelete: async (id) => {
+      await remove(id);
+    },
   });
 
-  // Load data on mount
+  // sync ข้อมูลจาก API → table ของ useSetupCrud
   useEffect(() => {
-    const loadData = async () => {
-      setIsLoading(true);
-      try {
-        // Replace with actual API call when backend is ready
-        // const data = await fetchProductGroups();
-        setItems(MOCK_PRODUCT_GROUPS);
-      } catch (error) {
-        console.error('Failed to load product groups:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadData();
-  }, [setItems]);
+    setItems(
+      data.map((row) => ({
+        id: row.id,
+        group_id: row.id,
+        group_code: row.code ?? "",
+        group_name: row.name,
+        group_remark: row.remark ?? "",
+        is_active: row.is_active,
+        isActive: row.is_active,
+      }))
+    );
+  }, [data, setItems]);
 
   return {
     editingId,
@@ -81,6 +93,6 @@ export const useProductGroupCrud = () => {
     handleEdit,
     handleDelete,
     resetForm,
-    isLoading,
+    isLoading: loading,
   };
 };

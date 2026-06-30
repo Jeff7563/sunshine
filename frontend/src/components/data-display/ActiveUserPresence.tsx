@@ -19,6 +19,27 @@ const STATUS_CONFIG: Record<UserStatus, { label: string; color: string; pulse: b
     approving: { label: 'กำลังกดอนุมัติ...', color: '#8b5cf6', pulse: true  },
 };
 
+const DEFAULT_STATUS: UserStatus = 'viewing';
+
+function createFallbackUser(id: string, name: string): PresenceUser {
+    const now = Date.now();
+    return {
+        id,
+        name,
+        status: DEFAULT_STATUS,
+        updated_at: now,
+        updatedAt: now,
+        avatar_color: '#3b82f6',
+    };
+}
+
+function getStatusConfig(status: string) {
+    if (status in STATUS_CONFIG) {
+        return STATUS_CONFIG[status as UserStatus];
+    }
+    return STATUS_CONFIG[DEFAULT_STATUS];
+}
+
 function getInitials(name: string): string {    
     return name
         .split(' ')
@@ -34,11 +55,11 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
     let displayUsers = [...users];
     if (displayUsers.length === 0) {
         // Fallback: ALWAYS show at least the current user if server returns empty
-        displayUsers = [{ id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser];
+        displayUsers = [createFallbackUser(myId, myCode || 'Me')];
     }
 
     const others = displayUsers.filter(u => String(u.id) !== String(myId));
-    const me = displayUsers.find(u => String(u.id) === String(myId)) || { id: myId, name: myCode || 'Me', status: 'viewing', color: '#3b82f6' } as unknown as PresenceUser;
+    const me = displayUsers.find(u => String(u.id) === String(myId)) || createFallbackUser(myId, myCode || 'Me');
     const allUsers = [me, ...others];
 
     const showUsers = expanded ? allUsers : allUsers.slice(0, 5);
@@ -49,7 +70,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
             {/* Avatar stack */}
             <div className="flex -space-x-2">
                 {showUsers.map((u) => {
-                    const cfg = STATUS_CONFIG[u.status];
+                    const cfg = getStatusConfig(u.status);
                     return (
                         <div key={u.id} className="relative group cursor-pointer transition-transform hover:scale-110 hover:z-20">
                             <div
