@@ -24,6 +24,6 @@ export const CREDIT_APPROVAL_TABS: { id: TabKey; label: string }[] = [
   { id: 'list', label: 'รายการใบคำขอสินเชื่อ' },
   { id: 'conditions', label: 'เงื่อนไขการผ่อน' },
   { id: 'guarantor', label: 'ผู้ค้ำประกัน' },
-  { id: 'history', label: 'ประวัติการทำสัญญาของลูกค้า/สามี' },
+  { id: 'history', label: 'ประวัติการทำสัญญาของลูกค้า/ถ้ามีสัญญา' },
   { id: 'result', label: 'ผลการพิจารณา' },
 ];
