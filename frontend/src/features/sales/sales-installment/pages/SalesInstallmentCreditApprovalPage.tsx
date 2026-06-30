@@ -71,6 +71,35 @@ export default function SalesInstallmentCreditApprovalPage() {
   }));
 
   return (
+    <StepFormLayout
+      header={
+        <SalesStickyFormHeader
+          title="บันทึกผลการพิจารณาสินเชื่อ"
+          icon={TbClipboardCheck}
+          onBack={handleGoBack}
+          onInquiry={() => navigate('/sales/installment/dashboard')}
+          onCancel={handleGoBack}
+          onNew={handleNew}
+          newLabel="เพิ่มรายการใหม่"
+          notifySave={{
+            triggerId: 'btn-credit-approval-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData,
+          }}
+          isNew={!editingId}
+          saveLabel="บันทึกผลการอนุมัติ"
+          docNo={(formData as any).requestDocNo || '--'}
+          docLabel="เลขที่คำขอ"
+          recorderName={formData.customerName || '-'}
+          recordDate={formData.requestDate || '-'}
+          leftActions={null}
+          activeUsers={activeUsers}
+        />
+      }
+    >
+      <div className="flex flex-col gap-6 flex-1 min-w-0">
     <div className="relative min-h-0">
       <StepFormLayout
         header={

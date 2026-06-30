@@ -1,9 +1,9 @@
-import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck, TbPlus, TbX } from 'react-icons/tb';
-import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { useNavigate } from 'react-router-dom';
+import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck } from 'react-icons/tb';
+import { StepFormLayout } from '@/components';
+import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { Alert } from '@/utils/sweetalert';
 
 import { FinancialTab } from '../components/tabs/FinancialTab';
 import { FeesAndInsuranceTab } from '../components/tabs/FeesAndInsuranceTab';
@@ -15,7 +15,8 @@ import { LookupModal } from '@/components/forms';
 
 import { useCashSalesForm } from '../hooks/useCashSalesForm';
 
-export default function CashSalesForm({}: { setViewMode?: (mode: string) => void }) {
+export default function CashSalesForm(_: { setViewMode?: (mode: string) => void }) {
+  const navigate = useNavigate();
   const formStateFull = useCashSalesForm();
   const { 
     isTransactionActive, editingId, formData, handleNew, handleSave, 
@@ -49,8 +50,6 @@ export default function CashSalesForm({}: { setViewMode?: (mode: string) => void
     onClick: () => setActiveTab(t.id as any)
   }));
 
-  const CurrentIcon = tabs.find(t => t.id === activeTab)?.icon || TbClipboardCheck;
-
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'financial':
@@ -79,7 +78,13 @@ export default function CashSalesForm({}: { setViewMode?: (mode: string) => void
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-cash-sales-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
           docNo={formData.reservationNo || '--'}

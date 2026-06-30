@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { MdCreditScore } from 'react-icons/md';
-import { TbCalculator, TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX, TbDeviceFloppy, TbSearch } from 'react-icons/tb';
-import { StepFormLayout } from '@/components';
+import { TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX } from 'react-icons/tb';
+import { Alert } from '@/utils/sweetalert';
+import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { CreditApprovalFooter } from '../CreditApprovalTabs/CreditApprovalFooter';
 import { TopSection } from './TopSection';
-import { PriceCalculationTab } from './tabs/PriceCalculationTab';
 import { ProductDetailsTab } from './tabs/ProductDetailsTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { AttachmentsTab } from './tabs/AttachmentsTab';
@@ -15,9 +15,8 @@ import { CreditLookupModals } from './CreditLookupModals';
 import { NewCustomerModal } from './NewCustomerModal';
 
 const MAIN_TABS = [
-  { id: 'price_calculation', label: 'คำนวณราคาขาย', icon: TbCalculator },
-  { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
-  { id: 'accessories', label: 'ของแถม', icon: TbGift },
+  { id: 'product', label: 'รายละเอียดสินค้า & คำนวณราคา', icon: TbCar },
+  { id: 'accessories', label: 'ของแถม & ค่าใช้จ่าย', icon: TbGift },
   { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUserShield },
   { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
 ] as const;
@@ -37,8 +36,8 @@ export const CreditRequestForm = ({
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
   const [showDraftDropdown, setShowDraftDropdown] = useState(false);
 
-  const currentTab: MainTabId = (MAIN_TABS.some((t) => t.id === activeTab) ? activeTab : 'price_calculation') as MainTabId;
-  const CurrentIcon = MAIN_TABS.find((t) => t.id === currentTab)?.icon || TbCalculator;
+  const currentTab: MainTabId = (MAIN_TABS.some((t) => t.id === activeTab) ? activeTab : 'product') as MainTabId;
+  const CurrentIcon = MAIN_TABS.find((t) => t.id === currentTab)?.icon || TbCar;
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
@@ -52,7 +51,13 @@ export const CreditRequestForm = ({
             onCancel={() => setViewMode('dashboard')}
             onNew={handleNew}
             newLabel="เพิ่มรายการใหม่"
-            onSave={() => formState.handleSave(() => setViewMode('dashboard'))}
+            notifySave={{
+              triggerId: 'btn-credit-request-save',
+              editingId,
+              onCancel: () => setViewMode('dashboard'),
+              onSubmit: () => formState.handleSave(() => setViewMode('dashboard')),
+              formData,
+            }}
             docNo={formData.creditRequestNo || 'รอสร้างอัตโนมัติ'}
             docLabel="เลขที่ใบคำขอ"
             recorderName="ผู้ใช้งานปัจจุบัน"
@@ -143,16 +148,13 @@ export const CreditRequestForm = ({
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 bg-gray-50/30 p-6 rounded-b-xl">
-            <div className="flex items-center gap-2 text-zinc-800 mb-4">
+          <div className="flex-1 min-h-0 bg-gray-50/30 p-4 sm:p-6 rounded-b-xl">
+            <div className="flex items-center gap-2 text-zinc-800 mb-6">
               <CurrentIcon className="text-primary-500 w-5 h-5" />
               <h2 className="text-base font-bold">{MAIN_TABS.find((t) => t.id === currentTab)?.label}</h2>
             </div>
 
-            <div className="space-y-4">
-              {currentTab === 'price_calculation' && (
-                <PriceCalculationTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />
-              )}
+            <div className="space-y-6">
               {currentTab === 'product' && (
                 <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />
               )}
@@ -188,6 +190,7 @@ export const CreditRequestForm = ({
         setModalOpen={formState.setModalOpen}
         options={options}
       />
+
     </div>
   );
 };

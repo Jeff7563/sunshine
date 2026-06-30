@@ -38,6 +38,7 @@ export { default as DocumentActionDropup } from './DocumentActionDropup';
 export { VoidInformationBanner } from './VoidInformationBanner';
 export { default as AuditLogTimeline } from './AuditLogTimeline';
 export { default as StockStickyFormHeader } from './StockStickyFormHeader';
+export type { StockNotifySaveConfig } from './StockStickyFormHeader';
 export { default as StockFormPageShell } from './StockFormPageShell';
 export { default as StockReadonlyLookup } from './StockReadonlyLookup';
 export { STOCK_INPUT_CLASS, STOCK_INPUT_READONLY_CLASS, STOCK_TEXTAREA_CLASS } from './stockFormStyles';

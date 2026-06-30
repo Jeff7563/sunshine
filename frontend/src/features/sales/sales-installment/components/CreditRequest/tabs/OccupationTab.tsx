@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import { FormField as Field, InputField, LookupField } from '@/components/forms';
+import { FormField as Field, InputField, LookupField, ThailandAddressSelector } from '@/components/forms';
 import { TbPlus, TbTrash } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
 
@@ -16,29 +16,49 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4" required>
             <LookupField label="" value={formData.primaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('primaryOccName', true)} />
           </Field>
+          {(formData.primaryOccName === 'อื่นๆ' || formData.primaryOccName === 'ธุรกิจส่วนตัว') && (
+            <Field label="รายละเอียดอาชีพหลัก" className="col-span-12 md:col-span-4" required>
+              <InputField type="text" hideLabel value={formData.primaryOccDetails || ''} onChange={(e) => setField('primaryOccDetails', e.target.value)} placeholder="โปรดระบุรายละเอียดอาชีพ" />
+            </Field>
+          )}
           <Field label="ประเภทรายได้" className="col-span-12 md:col-span-4" required>
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.primaryOccType || ''} onChange={(e) => setField('primaryOccType', e.target.value)}>
-              <option value="">เลือก...</option>
-              <option value="salary">เงินเดือน</option>
-              <option value="business">ธุรกิจส่วนตัว</option>
-              <option value="freelance">รับจ้างทั่วไป/อิสระ</option>
-            </select>
+            <LookupField label="" value={formData.primaryOccType} placeholder="เลือกประเภทรายได้" onClick={() => setModalOpen?.('primaryOccType', true)} />
           </Field>
-          <Field label="รายได้ต่อเดือน" className="col-span-12 md:col-span-4" required>
-            <UnitInput type="text" value={formData.primaryOccIncome || ''} onChange={(e) => setField('primaryOccIncome', e.target.value)} unit="บาท/เดือน" />
+          <Field label="รายได้" className="col-span-12 md:col-span-4" required>
+            <UnitInput type="text" value={formData.primaryOccIncome || ''} onChange={(e) => setField('primaryOccIncome', e.target.value)} unit={formData.primaryOccType === 'yearly' ? "บาท/ปี" : "บาท/เดือน"} />
           </Field>
-          <Field label="อายุงาน (ปี)" className="col-span-6 md:col-span-2" required>
+          <Field label="อายุงาน (ปี)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.primaryOccYears || ''} onChange={(e) => setField('primaryOccYears', e.target.value)} />
           </Field>
-          <Field label="อายุงาน (เดือน)" className="col-span-6 md:col-span-2" required>
+          <Field label="อายุงาน (เดือน)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.primaryOccMonths || ''} onChange={(e) => setField('primaryOccMonths', e.target.value)} />
           </Field>
-          <Field label="สถานที่ทำงาน" className="col-span-12 md:col-span-5" required>
-            <InputField hideLabel value={formData.primaryOccWorkplace || ''} onChange={(e) => setField('primaryOccWorkplace', e.target.value)} />
-          </Field>
-          <Field label="เบอร์โทรที่ทำงาน" className="col-span-12 md:col-span-3">
+          <Field label="เบอร์โทรที่ทำงาน" className="col-span-12 md:col-span-8">
             <InputField hideLabel value={formData.primaryOccTel || ''} onChange={(e) => setField('primaryOccTel', e.target.value)} />
           </Field>
+          <div className="col-span-12 space-y-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+            <h4 className="text-sm font-semibold text-gray-700">ที่อยู่สถานที่ทำงาน <span className="text-red-500">*</span></h4>
+            <div className="grid grid-cols-12 gap-4">
+              <Field label="ชื่อสถานที่ทำงาน / อาคาร / เลขที่ / ซอย / ถนน" className="col-span-12" required>
+                <InputField hideLabel value={formData.primaryOccWorkplace || ''} onChange={(e) => setField('primaryOccWorkplace', e.target.value)} />
+              </Field>
+              <div className="col-span-12">
+                <ThailandAddressSelector 
+                  provinceId={formData.primaryOccWorkProvinceId}
+                  amphureId={formData.primaryOccWorkAmphureId}
+                  districtId={formData.primaryOccWorkDistrictId}
+                  zipCode={formData.primaryOccWorkZipCode}
+                  onChange={(data) => {
+                    setField('primaryOccWorkProvinceId', data.provinceId);
+                    setField('primaryOccWorkAmphureId', data.amphureId);
+                    setField('primaryOccWorkDistrictId', data.districtId);
+                    setField('primaryOccWorkZipCode', data.zipCode);
+                  }}
+                  disabled={readOnly}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -49,16 +69,16 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4">
             <LookupField label="" value={formData.secondaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('secondaryOccName', true)} />
           </Field>
+          {(formData.secondaryOccName === 'อื่นๆ' || formData.secondaryOccName === 'ธุรกิจส่วนตัว') && (
+            <Field label="รายละเอียดอาชีพรอง" className="col-span-12 md:col-span-4">
+              <InputField type="text" hideLabel value={formData.secondaryOccDetails || ''} onChange={(e) => setField('secondaryOccDetails', e.target.value)} placeholder="โปรดระบุรายละเอียดอาชีพ" />
+            </Field>
+          )}
           <Field label="ประเภทรายได้" className="col-span-12 md:col-span-4">
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.secondaryOccType || ''} onChange={(e) => setField('secondaryOccType', e.target.value)}>
-              <option value="">เลือก...</option>
-              <option value="salary">เงินเดือน</option>
-              <option value="business">ธุรกิจส่วนตัว</option>
-              <option value="freelance">รับจ้างทั่วไป/อิสระ</option>
-            </select>
+            <LookupField label="" value={formData.secondaryOccType} placeholder="เลือกประเภทรายได้" onClick={() => setModalOpen?.('secondaryOccType', true)} />
           </Field>
-          <Field label="รายได้ต่อเดือน" className="col-span-12 md:col-span-4">
-            <UnitInput type="text" value={formData.secondaryOccIncome || ''} onChange={(e) => setField('secondaryOccIncome', e.target.value)} unit="บาท/เดือน" />
+          <Field label="รายได้" className="col-span-12 md:col-span-4">
+            <UnitInput type="text" value={formData.secondaryOccIncome || ''} onChange={(e) => setField('secondaryOccIncome', e.target.value)} unit={formData.secondaryOccType === 'yearly' ? "บาท/ปี" : "บาท/เดือน"} />
           </Field>
           <Field label="อายุงาน (ปี)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.secondaryOccYears || ''} onChange={(e) => setField('secondaryOccYears', e.target.value)} />
@@ -66,12 +86,32 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="อายุงาน (เดือน)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.secondaryOccMonths || ''} onChange={(e) => setField('secondaryOccMonths', e.target.value)} />
           </Field>
-          <Field label="สถานที่ทำงาน" className="col-span-12 md:col-span-5">
-            <InputField hideLabel value={formData.secondaryOccWorkplace || ''} onChange={(e) => setField('secondaryOccWorkplace', e.target.value)} />
-          </Field>
-          <Field label="เบอร์โทรที่ทำงาน" className="col-span-12 md:col-span-3">
+          <Field label="เบอร์โทรที่ทำงาน" className="col-span-12 md:col-span-8">
             <InputField hideLabel value={formData.secondaryOccTel || ''} onChange={(e) => setField('secondaryOccTel', e.target.value)} />
           </Field>
+          <div className="col-span-12 space-y-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+            <h4 className="text-sm font-semibold text-gray-700">ที่อยู่สถานที่ทำงาน <span className="text-red-500">*</span></h4>
+            <div className="grid grid-cols-12 gap-4">
+              <Field label="ชื่อสถานที่ทำงาน / อาคาร / เลขที่ / ซอย / ถนน" className="col-span-12" required={Boolean(formData.secondaryOccName)}>
+                <InputField hideLabel value={formData.secondaryOccWorkplace || ''} onChange={(e) => setField('secondaryOccWorkplace', e.target.value)} />
+              </Field>
+              <div className="col-span-12">
+                <ThailandAddressSelector 
+                  provinceId={formData.secondaryOccWorkProvinceId}
+                  amphureId={formData.secondaryOccWorkAmphureId}
+                  districtId={formData.secondaryOccWorkDistrictId}
+                  zipCode={formData.secondaryOccWorkZipCode}
+                  onChange={(data) => {
+                    setField('secondaryOccWorkProvinceId', data.provinceId);
+                    setField('secondaryOccWorkAmphureId', data.amphureId);
+                    setField('secondaryOccWorkDistrictId', data.districtId);
+                    setField('secondaryOccWorkZipCode', data.zipCode);
+                  }}
+                  disabled={readOnly}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -109,6 +149,35 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
               เพิ่มสินทรัพย์
             </button>
           </div>
+
+          {/* สมุดเกษตรกร แยกออกมาเป็นหมวดหลัก */}
+          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4 flex items-center justify-between">
+            <span className="text-sm font-semibold text-gray-700">สมุดเกษตรกร</span>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="farmerBookStatus" 
+                  value="yes" 
+                  checked={formData.hasFarmerBook === 'yes'} 
+                  onChange={() => setField('hasFarmerBook', 'yes')} 
+                  disabled={readOnly}
+                />
+                <span className="text-sm">มี</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="farmerBookStatus" 
+                  value="no" 
+                  checked={formData.hasFarmerBook === 'no'} 
+                  onChange={() => setField('hasFarmerBook', 'no')} 
+                  disabled={readOnly}
+                />
+                <span className="text-sm">ไม่มี</span>
+              </label>
+            </div>
+          </div>
           
           {(formData.assets || [{}]).map((asset: any, index: number) => (
             <div key={index} className="space-y-4 p-4 border border-gray-100 rounded-lg bg-gray-50 relative">
@@ -126,7 +195,7 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
               )}
               <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">สินทรัพย์ที่ {index + 1}</SectionTitle>
               <div className="grid grid-cols-12 gap-4">
-                <Field label="ประเภทที่ดิน" className="col-span-12 md:col-span-6">
+                <Field label="ประเภทที่ดิน (ตัวเอง/เช่า)" className="col-span-12 md:col-span-6">
                   <select 
                     className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
                     value={asset.landType || ''} 
@@ -141,6 +210,23 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
                     <option value="rent">เช่า</option>
                   </select>
                 </Field>
+                <Field label="ประเภทโฉนด" className="col-span-12 md:col-span-6">
+                  <select 
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
+                    value={asset.deedType || ''} 
+                    onChange={(e) => {
+                      const newAssets = [...(formData.assets || [{}])];
+                      newAssets[index] = { ...newAssets[index], deedType: e.target.value };
+                      setField('assets', newAssets);
+                    }}
+                  >
+                    <option value="">เลือกประเภทโฉนด...</option>
+                    <option value="ns3k">โฉนด นส3ก</option>
+                    <option value="krut_black">ครุฑดำ</option>
+                    <option value="krut_green">ครุฑเขียว</option>
+                    <option value="krut_red">ครุฑแดง</option>
+                  </select>
+                </Field>
                 <Field label="จำนวน (ไร่)" className="col-span-12 md:col-span-6">
                   <UnitInput 
                     type="text" 
@@ -152,40 +238,6 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
                     }} 
                     unit="ไร่" 
                   />
-                </Field>
-              </div>
-              <div className="grid grid-cols-12 gap-4">
-                <Field label="สมุดเกษตรกร" className="col-span-12">
-                  <div className="flex gap-4 mt-2">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input 
-                        type="radio" 
-                        name={`farmerBook_${index}`} 
-                        value="yes" 
-                        checked={asset.hasFarmerBook === 'yes'} 
-                        onChange={() => {
-                          const newAssets = [...(formData.assets || [{}])];
-                          newAssets[index] = { ...newAssets[index], hasFarmerBook: 'yes' };
-                          setField('assets', newAssets);
-                        }} 
-                      />
-                      <span className="text-sm">มี</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input 
-                        type="radio" 
-                        name={`farmerBook_${index}`} 
-                        value="no" 
-                        checked={asset.hasFarmerBook === 'no'} 
-                        onChange={() => {
-                          const newAssets = [...(formData.assets || [{}])];
-                          newAssets[index] = { ...newAssets[index], hasFarmerBook: 'no' };
-                          setField('assets', newAssets);
-                        }} 
-                      />
-                      <span className="text-sm">ไม่มี</span>
-                    </label>
-                  </div>
                 </Field>
               </div>
             </div>

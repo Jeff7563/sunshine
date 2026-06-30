@@ -1,24 +1,26 @@
 import { 
-  LookupModal, PageHeader, ScrollToTop,
+  LookupModal, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
-  BodyText, SectionTitle 
+  BodyText, SectionTitle, FormSection
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
   TbDownload, TbRefresh, 
   TbCoins, TbChevronDown, TbChevronUp, TbChecklist
 } from 'react-icons/tb';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useAuth } from '@/features/auth';
+import { usePresence } from '@/regionAPI/presence/hook';
+import { StepFormLayout, StockStickyFormHeader } from '@/features/stock/components';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 
 interface ReceiveSummaryRow {
   id: number;
@@ -56,7 +58,7 @@ const ReportReceiveSummaryPage = () => {
     setCurrentPage,
     setPageSize,
   } = usePagination(processedData);
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();

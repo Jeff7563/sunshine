@@ -63,7 +63,7 @@ export default function RiskAssignmentPage() {
       assignId = `BR-${selectedStaffId}`;
       assignName = selectedStaffId;
     } else {
-      const staff = eligibleStaff.find((s: any) => s.id === selectedStaffId);
+      const staff = eligibleStaff.find((s) => s.id === selectedStaffId);
       assignId = staff?.id ?? selectedStaffId;
       assignName = staff ? `${staff.name} (Checker)` : selectedStaffId;
     }

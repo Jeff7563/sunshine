@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { FaCar } from "react-icons/fa6";
+import { usePdVehicleSource } from "@/regionAPI";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import { DashboardMainTable } from "@/components";
@@ -23,12 +25,16 @@ interface VehicleSourcePageProps {
 }
 
 const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourcePageProps) => {
+  // เชื่อม backend จริง: pd_product_vehicle_source (แหล่งที่มาของรถ)
+  const { data, create, update, remove } = usePdVehicleSource();
+
   const {
     editingId,
     searchTerm,
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
@@ -58,7 +64,35 @@ const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourc
     },
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบประเภทที่มาของรถนี้?",
     entityLabel: "ประเภทที่มาของรถ",
+    onSave: async (form, id) => {
+      const payload = {
+        code: form.source_code,
+        name: form.source_name,
+        is_active: form.is_active,
+      };
+      if (id) {
+        await update(id, payload);
+      } else {
+        await create(payload);
+      }
+    },
+    onDelete: async (id) => {
+      await remove(id);
+    },
   });
+
+  // sync ข้อมูลจาก API → table ของ useSetupCrud
+  useEffect(() => {
+    setItems(
+      data.map((row) => ({
+        source_id: row.id,
+        source_code: row.code,
+        source_name: row.name,
+        is_active: row.is_active,
+        isActive: row.is_active,
+      }))
+    );
+  }, [data, setItems]);
 
   const columns: ColumnDefinition<VehicleSourceItem>[] = [
     {

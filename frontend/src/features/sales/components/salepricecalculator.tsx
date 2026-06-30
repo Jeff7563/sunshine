@@ -1,10 +1,11 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { TbCalculator,     } from 'react-icons/tb';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 import { LookupField, LookupModal, SegmentedControl } from '@/components/forms';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 
 // ─────────────────────────────────────────────
 // Types
@@ -176,6 +177,11 @@ function ResultCard({ label, value }: Readonly<{ label: string; value: number }>
 // ─────────────────────────────────────────────
 const SalePriceCalculator = () => {
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
+  const { data: brands = [] } = usePdProductBrand();
+  const brandLookupData = useMemo(
+    () => brands.map(b => ({ id: b.id, name: b.name })),
+    [brands],
+  );
   const [form, setForm] = useState<FormState>({
     sale_price_incl_vat:   0, sale_price_excl_vat:   0, customer_balance_excl: 0,
     installment_months:    1, installment_count:     1, interest_rate_monthly: 0,
@@ -242,10 +248,7 @@ const SalePriceCalculator = () => {
                   { key: 'id', label: 'รหัสยี่ห้อ', width: '30%' },
                   { key: 'name', label: 'ชื่อยี่ห้อ', width: '70%' }
                 ]}
-                data={[
-                  { id: 'V-001', name: 'Honda' },
-                  { id: 'V-002', name: 'Yamaha' }
-                ]}
+                data={brandLookupData}
                 onSelect={(row) => {
                   setF('vehicle_code')(row.id);
                   setIsVehicleModalOpen(false);

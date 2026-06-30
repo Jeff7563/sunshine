@@ -18,6 +18,7 @@ interface BackendCtmCareer {
   min_income?: number;
   max_income?: number;
   company_os_id?: number | null;
+  occupation_group_id?: number | null;
 }
 
 const toCtmCareerRecord = (item: BackendCtmCareer): CtmCareerRecord => ({
@@ -32,6 +33,7 @@ const toCtmCareerRecord = (item: BackendCtmCareer): CtmCareerRecord => ({
   min_income: item.min_income,
   max_income: item.max_income,
   company_os_id: item.company_os_id,
+  occupation_group_id: item.occupation_group_id,
 });
 
 export const ctmCareerAPI = {

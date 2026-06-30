@@ -25,42 +25,22 @@ export const ApprovalHistoryTab = ({ hasSelection }: ApprovalHistoryTabProps) =>
     );
   }
 
-  const columns: DataGridColumn<ContractHistoryRow>[] = [
-    { key: 'customerCode', header: 'รหัสลูกค้า', headerClassName: thCls, className: 'px-2 py-1.5 text-xs' },
-    { key: 'contractNo', header: 'เลขที่สัญญา', headerClassName: thCls, className: 'px-2 py-1.5 text-xs font-medium' },
-    { key: 'branch', header: 'สาขา', headerClassName: thCls, className: 'px-2 py-1.5 text-xs' },
-    {
-      key: 'salesDate',
-      header: 'วันที่ขาย',
-      headerClassName: thCls,
-      className: 'px-2 py-1.5 text-xs',
-      render: (row) => fmtDate(row.salesDate),
-    },
-    {
-      key: 'salesPrice',
-      header: 'ราคาขาย',
-      headerClassName: thCls,
-      align: 'right',
-      className: 'px-2 py-1.5 text-xs tabular-nums',
-      render: (row) => fmtMoney(row.salesPrice),
-    },
-    {
-      key: 'paidAmount',
-      header: 'ชำระแล้ว',
-      headerClassName: thCls,
-      align: 'right',
-      className: 'px-2 py-1.5 text-xs tabular-nums',
-      render: (row) => fmtMoney(row.paidAmount),
-    },
-    {
-      key: 'remainingDebtor',
-      header: 'ลูกหนี้คงเหลือ',
-      headerClassName: thCls,
-      align: 'right',
-      className: 'px-2 py-1.5 text-xs tabular-nums',
-      render: (row) => fmtMoney(row.remainingDebtor),
-    },
+  const columns: DataGridColumn<any>[] = [
+    { key: 'createdAt', header: 'วันที่ขอสินเชื่อ', width: '150px', headerClassName: thCls },
+    { key: 'branch', header: 'สาขา', headerClassName: thCls },
+    { key: 'salesDate', header: 'วันที่ขาย', headerClassName: thCls },
+    { key: 'customerName', header: 'ชื่อลูกค้า', width: '200px', headerClassName: thCls },
+    { key: 'contractNo', header: 'เลขที่สัญญา', headerClassName: thCls },
+    { key: 'salesPrice', header: 'ราคาขาย', headerClassName: thCls, align: 'right' },
+    { key: 'paidAmount', header: 'ชำระแล้ว', headerClassName: thCls, align: 'right' },
+    { key: 'outstandingBalance', header: 'จำนวนเงินที่ค้าง', headerClassName: thCls, align: 'right' },
+    { key: 'remainingDebtor', header: 'ลูกหนี้คงเหลือ', headerClassName: thCls, align: 'right' },
+    { key: 'contractStatus', header: 'สถานะในสัญญา(ผู้ซื้อ+ผู้ค้ำ)', headerClassName: thCls },
+    { key: 'carCondition', header: 'สภาพรถ(ใหม่/มือสอง)', headerClassName: thCls },
+    { key: 'status', header: 'สถานะสัญญา(ปกติ/ยึด)', headerClassName: thCls },
   ];
+
+  const data: any[] = [];
 
   return (
     <div className="rounded-lg border border-slate-200 overflow-hidden">

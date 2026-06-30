@@ -30,17 +30,17 @@ export const AddressTab = ({ formState, setModalOpen, readOnly }: any) => {
               disabled={readOnly}
             />
           </div>
-          <Field label="Latitude" className="col-span-12 md:col-span-3">
-            <InputField hideLabel value={formData.currentAddressLat || ''} onChange={(e) => setField('currentAddressLat', e.target.value)} placeholder="เช่น 13.7563" />
-          </Field>
-          <Field label="Longitude" className="col-span-12 md:col-span-3">
-            <InputField hideLabel value={formData.currentAddressLng || ''} onChange={(e) => setField('currentAddressLng', e.target.value)} placeholder="เช่น 100.5018" />
+          <Field label="พิกัด GPS" className="col-span-12 md:col-span-6">
+            <InputField hideLabel value={formData.gps_coordinates || ''} onChange={(e) => setField('gps_coordinates', e.target.value)} placeholder="เช่น 13.7563, 100.5018" />
           </Field>
           <Field label="สถานที่สำคัญ" className="col-span-12 md:col-span-6">
             <InputField hideLabel value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
           </Field>
-          <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12 md:col-span-6" required>
+          <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12 md:col-span-3" required>
             <LookupField label="" value={formData.housingType} placeholder="เลือกลักษณะที่อยู่อาศัย" onClick={() => setModalOpen?.('housingType', true)} />
+          </Field>
+          <Field label="ระยะเวลาที่อยู่อาศัย" className="col-span-12 md:col-span-3">
+            <InputField hideLabel value={formData.housingDuration || ''} onChange={(e) => setField('housingDuration', e.target.value)} placeholder="เช่น 2 ปี 5 เดือน" />
           </Field>
         </div>
       </div>

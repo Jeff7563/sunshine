@@ -111,7 +111,12 @@ const MoveDataRecordPage: React.FC = () => {
             onCancel={handleGoBack}
             onNew={handleStartNew}
             newLabel="เพิ่มรายการใหม่"
-            onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-move-data-save',
+            editingId: contractNo ? 1 : null,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+          }}
             saveLabel="บันทึกย้ายข้อมูล"
             isNew={!contractNo}
             onBack={handleGoBack}

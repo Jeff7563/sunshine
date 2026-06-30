@@ -24,7 +24,7 @@ export interface FormTableProps<T> {
   isWhiteHeader?: boolean;
 }
 
-const FormTable = <T extends any>({
+const FormTable = <T,>({
   title,
   icon: Icon,
   headerRight,

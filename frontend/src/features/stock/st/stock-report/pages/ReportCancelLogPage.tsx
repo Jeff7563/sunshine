@@ -3,7 +3,6 @@ import {
   PageHeader, ScrollToTop,
   Button, DatePicker, SelectField,
   BodyText, SectionTitle,
-  FormSection,
 } from '@/components';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -16,8 +15,8 @@ import {
 } from 'react-icons/tb';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
-import { usePagination } from '../../../hooks/usePagination';
-import { stockReportApi } from '../services/reportApi';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
+import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
 
 interface CancelLogItem {
   id: number;
@@ -45,7 +44,7 @@ const ReportCancelLogPage = () => {
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
-  const { users: activeUsers, myId: presenceMyId } = usePresence(
+  usePresence(
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
@@ -95,7 +94,7 @@ const ReportCancelLogPage = () => {
   const handleProcess = async () => {
     setLoading(true);
     try {
-      const result = await stockReportApi.getCancelLogs(filters);
+      const result = await stStockReportAPI.getCancelLogs(filters);
       setProcessedData(result);
       setShowResults(true);
       setShouldScroll(true);

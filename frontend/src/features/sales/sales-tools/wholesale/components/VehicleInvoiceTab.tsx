@@ -21,7 +21,7 @@ const fmt = (n: number | "") =>
     : Number(n).toLocaleString("th-TH", { minimumFractionDigits: 2 });
 
 const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }: VehicleInvoiceTabProps) => {
-  const vehicles: VehicleItem[] = vehiclesProp ?? [];
+  const vehicles: VehicleItem[] = useMemo(() => vehiclesProp ?? [], [vehiclesProp]);
   const [invoiceForm, setInvoiceForm] = useState<InvoiceFormData>({
     ...INITIAL_INVOICE_FORM,
   });

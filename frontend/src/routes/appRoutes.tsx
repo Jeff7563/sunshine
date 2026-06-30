@@ -7,7 +7,7 @@ const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
 const CeoDashboardPage = lazy(() => import('@/features/ceo').then(m => ({ default: m.CeoDashboardPage })));
 const MotorcycleList = lazy(() => import('@/features/motorcycles').then(m => ({ default: m.MotorcycleList })));
-const ParametersPage = lazy(() => import('@/features/parameters/pages/ParametersPage'));
+const SidebarMenuLayout = lazy(() => import('@/components/navigation/SidebarMenuLayout'));
 const ProductSetup = lazy(() => import('@/features/parameters/setup-product/product-type/pages/ProductSetup'));
 const BrandSetup = lazy(() => import('@/features/parameters/setup-product/product-brand/pages/BrandSetup'));
 const ModelSetup = lazy(() => import('@/features/parameters/setup-product/product-model/pages/ModelSetup'));
@@ -33,9 +33,8 @@ const BranchSetup = lazy(() => import('@/features/parameters/setup-organization/
 const WarehouseSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup'));
 const WarehouseTypeSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse-type/pages/WarehouseTypeSetup'));
 const MenuManagement = lazy(() => import('@/features/menu').then(m => ({ default: m.MenuManagement })));
-const CompanyLicensePage = lazy(() => import('@/features/parameters/setup-organization/company-license'));
+const CompanyLicensePage = lazy(() => import('@/features/rbac/company-license'));
 
-const StockLayout = lazy(() => import('@/features/stock').then(m => ({ default: m.StockLayout })));
 const StockReceivePage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockReceivePage })));
 const StockCostPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockCostPage })));
 const CostHistoryPage = lazy(() => import('@/features/stock').then(m => ({ default: m.CostHistoryPage })));
@@ -77,7 +76,6 @@ const StockOnDatePage = lazy(() => import('@/features/inquiry').then(m => ({ def
 const VehicleStockQueryPage = lazy(() => import('@/features/inquiry').then(m => ({ default: m.VehicleStockQueryPage })));
 const InquirySellableStockPage = lazy(() => import('@/features/inquiry').then(m => ({ default: m.InquirySellableStockPage })));
 const InquiryInTransitPage = lazy(() => import('@/features/inquiry').then(m => ({ default: m.InquiryInTransitPage })));
-const TabNavigation = lazy(() => import('@/features/inquiry/layout/TabNavigation'));
 
 const PrefixDocOsPage = lazy(() => import('@/features/parameters/setup-document/pages/PrefixDocOsPage'));
 const VendorCompanySetup = lazy(() => import('@/features/parameters/setup-company/vendor-companies/pages/VendorPage'));
@@ -88,12 +86,14 @@ const ResidentialTypesPage = lazy(() => import('@/features/parameters/setup-scor
 const InquiryDashboard = lazy(() => import('@/pages/InquiryDashboard'));
 const IdentificationCardsPage = lazy(() => import('@/features/parameters/setup-sell/setup-identification-cards').then(m => ({ default: m.IdentificationCardsPage })));
 const ReportBuilderPage = lazy(() => import('@/features/report-builder').then(m => ({ default: m.ReportBuilderPage })));
+const HttpStatusIndexPage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusIndexPage })));
+const HttpStatusDetailPage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusDetailPage })));
+const HttpStatusRuntimePage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusRuntimePage })));
 const IncomeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-income').then(m => ({ default: m.IncomeRangesPage })));
 const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-age-ranges').then(m => ({ default: m.AgeRangesPage })));
 const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
 const CollateralsPage = lazy(() => import('@/features/parameters/setup-scoring/setup-collateral').then(m => ({ default: m.CollateralsPage })));
 const ActivitiesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-activity').then(m => ({ default: m.ActivitiesPage })));
-const OccupationGroupPage = lazy(() => import('@/features/parameters/setup-scoring/occupation-group'));
 const CampaignsPage = lazy(() => import('@/features/parameters/setup-sell/setup-campaigns').then(m => ({ default: m.CampaignsPage })));
 const ContractStatuses = lazy(() => import('@/features/parameters/setup-sell/setup-contract-statuses').then(m => ({ default: m.ContractStatuses })));
 const CollectionZones = lazy(() => import('@/features/parameters/setup-sell/setup-collection-zones').then(m => ({ default: m.CollectionZones })));
@@ -122,7 +122,6 @@ const CustomerHistoryPage = lazy(() => import('@/features/sales/sales-inquiry/cu
 const GuarantorHistoryPage = lazy(() => import('@/features/sales/sales-inquiry/guarantor-history').then(m => ({ default: m.GuarantorHistoryPage })));
 const CustomerGroupPage = lazy(() => import('@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage').then(m => ({ default: m.CustomerGroupPage })));
 const CanceledContractPage = lazy(() => import('@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage').then(m => ({ default: m.CanceledContractPage })));
-const SalesLayout = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesLayout })));
 const SalesBookingPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesBookingPage })));
 const SalesOrderPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesOrderPage })));
 const SalesHistoryPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesHistoryPage })));
@@ -143,6 +142,7 @@ const SalesInstallmentCreditApprovalPage = lazy(() => import('@/features/sales/s
 const SalesInstallmentCreditRequestPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentCreditRequestPage })));
 const SalesInstallmentCreditInquiryPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentCreditInquiryPage })));
 const SalesHirePurchaseRequestPage = lazy(() => import('@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage'));
+const RequestDashboardPage = lazy(() => import('@/features/sales/sales-installment/pages/RequestDashboardPage'));
 const CashSalesForm = lazy(() => import('@/features/sales/cash-sales/pages/CashSalesForm'));
 const FinanceSalesForm = lazy(() => import('@/features/sales/finance-sales/pages/FinanceSalesForm'));
 const SalesAgentPage = lazy(() => import('@/features/sales/sales-agent').then(m => ({ default: m.SalesAgentPage })));
@@ -186,14 +186,12 @@ const RiskAssignmentPage = lazy(() => import('@/features/sales/checker-site-visi
 const MySiteVisitTasksPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage'));
 const SiteVisitSubmitPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage'));
 
-const FinanceLayout = lazy(() => import('@/features/finance').then(m => ({ default: m.FinanceLayout })));
 const FinancePaymentPage = lazy(() => import('@/features/finance').then(m => ({ default: m.FinancePaymentPage })));
 const AccountReceivableSetupPage = lazy(() => import('@/features/finance').then(m => ({ default: m.AccountReceivableSetupPage })));
 
 const SalesPromotionPage = lazy(() => import('@/features/premiums/sales/SalesPromotionPage'));
 const ProductSalesPage = lazy(() => import('@/features/premiums/sales/ProductSalesPage'));
 const GiftSpareStockPage = lazy(() => import('@/features/premiums/gift-spare/stock/GiftSpareStockPage'));
-const PremiumsLayout = lazy(() => import('@/features/premiums/layout/PremiumsLayout'));
 const PremiumsReceivePage = lazy(() => import('@/features/premiums/product/receive/pages/PremiumsReceivePage'));
 const WarehouseTransferPage = lazy(() => import('@/features/premiums/transfer/warehouse/WarehouseTransferPage'));
 const BranchTransferPage = lazy(() => import('@/features/premiums/transfer/branch/BranchTransferPage'));
@@ -253,7 +251,7 @@ const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
 const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
 const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
-const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/product-group'));
+const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle'));
 const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
 const DocumentStatusPage = lazy(() => import('@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage'));
 const NewSalesStatusPage = lazy(() => import('@/features/parameters/setup-all-status/new-sales-status').then(m => ({ default: m.NewSalesStatusPage })));
@@ -274,6 +272,14 @@ const AppRoutes = () => {
           element={<Login />}
         />
         <Route path="/report-builder" element={<ReportBuilderPage />} />
+
+        {/* HTTP Status Reference (public) */}
+        <Route path="/middleware" element={<Navigate to="/middleware/http-status" replace />} />
+        <Route path="/middleware/http-status" element={<HttpStatusIndexPage />} />
+        <Route path="/middleware/http-status/:code" element={<HttpStatusDetailPage />} />
+
+        {/* Runtime status pages (real app usage) */}
+        <Route path="/status/:code" element={<HttpStatusRuntimePage />} />
 
         <Route
           path="/system-monitor"
@@ -321,7 +327,7 @@ const AppRoutes = () => {
             path="parameters"
             element={
               <ProtectedModuleRoute>
-                <ParametersPage />
+                <SidebarMenuLayout title="จัดการพารามิเตอร์" />
               </ProtectedModuleRoute>
             }
           >
@@ -356,7 +362,6 @@ const AppRoutes = () => {
             <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
             <Route path="setup-sell/nationality" element={<NationalityPage />} />
             <Route path="setup-scoring/careers" element={<CareersPage />} />
-            <Route path="setup-scoring/occupation-group" element={<OccupationGroupPage />} />
             <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
             <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
             <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
@@ -383,7 +388,7 @@ const AppRoutes = () => {
             <Route path="setup-finance/interest-rates" element={<InterestRatesPage />} />
             <Route path="setup-finance/penalty-rates" element={<PenaltyRatesPage />} />
             <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
-            <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
+            <Route path="rbac/company-license" element={<CompanyLicensePage />} />
             <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
             <Route path="setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
             <Route path="setup-document/setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
@@ -407,7 +412,7 @@ const AppRoutes = () => {
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
             <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
             <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
-            <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+            <Route path="setup-product/pd_product_type_vehicle" element={<ProductGroupPage />} />
             <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
             <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
             <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
@@ -417,14 +422,14 @@ const AppRoutes = () => {
           </Route>
 
           <Route path="menu-management" element={<MenuManagement />} />
-          <Route path="setup-product" element={<ParametersPage />} />
+          <Route path="setup-product" element={<SidebarMenuLayout title="จัดการพารามิเตอร์" />} />
 
           {/* Stock Management */}
           <Route
             path="stock"
             element={
               <ProtectedModuleRoute>
-                <StockLayout />
+                <SidebarMenuLayout title="ระบบจัดการสต็อก" />
               </ProtectedModuleRoute>
             }
           >
@@ -473,7 +478,7 @@ const AppRoutes = () => {
             path="sales"
             element={
               <ProtectedModuleRoute>
-                <SalesLayout />
+                <SidebarMenuLayout title="ระบบงานขาย" />
               </ProtectedModuleRoute>
             }
           >
@@ -481,7 +486,7 @@ const AppRoutes = () => {
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
             <Route path="quotation" element={<QuotationPage />} />
             <Route path="purchase-request" element={<PurchaseRequestPage />} />
-            <Route path="dashboard" element={<SalesDashboardPage />} />
+            <Route path="installment/dashboard" element={<RequestDashboardPage />} />
             <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
             <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
             <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
@@ -568,7 +573,7 @@ const AppRoutes = () => {
             path="finance"
             element={
               <ProtectedModuleRoute>
-                <FinanceLayout />
+                <SidebarMenuLayout title="ระบบงานการเงิน" />
               </ProtectedModuleRoute>
             }
           >
@@ -590,7 +595,7 @@ const AppRoutes = () => {
             path="inquiry"
             element={
               <ProtectedModuleRoute>
-                <TabNavigation />
+                <SidebarMenuLayout title="สอบถามข้อมูล" />
               </ProtectedModuleRoute>
             }
           >
@@ -602,56 +607,56 @@ const AppRoutes = () => {
             <Route path="in-transit" element={<InquiryInTransitPage />} />
           </Route>
 
-          {/* Premiums Section */}
-          <Route
-            path="premiums"
-            element={
-              <ProtectedModuleRoute>
-                <PremiumsLayout />
-              </ProtectedModuleRoute>
-            }
-          >
-            <Route index element={<GiftSpareStockPage />} />
-            <Route path="receive" element={<PremiumsReceivePage />} />
-            <Route path="sales" element={<ProductSalesPage />} />
-            <Route path="warehouse-status" element={<WarehouseStatusPage />} />
-            <Route path="transfer" element={<WarehouseTransferPage />} />
-            <Route path="in-transit" element={<InTransitItemsPage />} />
-            <Route path="return" element={<PremiumsReturnPage />} />
-            <Route path="return-exchange" element={<ReturnExchangePage />} />
-            <Route path="credit-note" element={<CreditNotePage />} />
-            <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
-            <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
-            <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
-            <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
-            <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-            <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
-            <Route path="backlog" element={<PremiumsBacklogPage />} />
-            <Route path="picking-slip" element={<PickingSlipPage />} />
-            <Route path="service-return" element={<ServiceReturnPage />} />
-            <Route path="product-management" element={<ProductManagementPage />} />
-            <Route path="depreciation" element={<InventoryDepreciationPage />} />
-            <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
-            <Route path="promotions" element={<SalesPromotionPage />} />
-            <Route path="quotation" element={<PremiumsQuotationPage />} />
-            <Route path="setup/brands" element={<BrandSetupPage />} />
-            <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
-            <Route path="setup/product-master" element={<ProductMasterPage />} />
-            <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
-            <Route path="reports">
-              <Route index element={<PremiumReportsOverview />} />
-              <Route path="receive" element={<ReceiveReportPage />} />
-              <Route path="stock-balance" element={<StockBalanceReportPage />} />
-              <Route path="movement" element={<MovementReportPage />} />
-              <Route path="transfer" element={<TransferReportPage />} />
-              <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
-              <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
-              <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
-              <Route path="adjustment" element={<AdjustmentReportPage />} />
-              <Route path="non-moving" element={<NonMovingReportPage />} />
-              <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
-            </Route>
+        {/* Premiums Section */}
+        <Route
+          path="premiums"
+          element={
+            <ProtectedModuleRoute>
+              <SidebarMenuLayout title="จัดการของแถม" />
+            </ProtectedModuleRoute>
+          }
+        >
+          <Route index element={<GiftSpareStockPage />} />
+          <Route path="receive" element={<PremiumsReceivePage />} />
+          <Route path="sales" element={<ProductSalesPage />} />
+          <Route path="warehouse-status" element={<WarehouseStatusPage />} />
+          <Route path="transfer" element={<WarehouseTransferPage />} />
+          <Route path="in-transit" element={<InTransitItemsPage />} />
+          <Route path="return" element={<PremiumsReturnPage />} />
+          <Route path="return-exchange" element={<ReturnExchangePage />} />
+          <Route path="credit-note" element={<CreditNotePage />} />
+          <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
+          <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
+          <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
+          <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+          <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+          <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
+          <Route path="backlog" element={<PremiumsBacklogPage />} />
+          <Route path="picking-slip" element={<PickingSlipPage />} />
+          <Route path="service-return" element={<ServiceReturnPage />} />
+          <Route path="product-management" element={<ProductManagementPage />} />
+          <Route path="depreciation" element={<InventoryDepreciationPage />} />
+          <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+          <Route path="promotions" element={<SalesPromotionPage />} />
+          <Route path="quotation" element={<PremiumsQuotationPage />} />
+          <Route path="setup/brands" element={<BrandSetupPage />} />
+          <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+          <Route path="setup/product-master" element={<ProductMasterPage />} />
+          <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
+          <Route path="reports">
+            <Route index element={<PremiumReportsOverview />} />
+            <Route path="receive" element={<ReceiveReportPage />} />
+            <Route path="stock-balance" element={<StockBalanceReportPage />} />
+            <Route path="movement" element={<MovementReportPage />} />
+            <Route path="transfer" element={<TransferReportPage />} />
+            <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
+            <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
+            <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
+            <Route path="adjustment" element={<AdjustmentReportPage />} />
+            <Route path="non-moving" element={<NonMovingReportPage />} />
+            <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
           </Route>
+        </Route>
 
           {/* RBAC Workspace Routes */}
           <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
@@ -666,7 +671,7 @@ const AppRoutes = () => {
         </Route>
 
         {/* 404 Route */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/status/404" replace />} />
       </Routes>
     </Suspense>
   );

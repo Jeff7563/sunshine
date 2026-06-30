@@ -8,3 +8,4 @@ export { default as StatusBadge } from './StatusBadge';
 export { default as Typography, PageTitle, SectionTitle, BodyText } from './Typography';
 export { default as DataGrid } from './DataGrid';
 export type { DataGridProps, DataGridColumn } from './DataGrid';
+export { ColumnVisibilitySelector } from './ColumnVisibilitySelector';

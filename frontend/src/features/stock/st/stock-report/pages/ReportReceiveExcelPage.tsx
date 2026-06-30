@@ -3,14 +3,13 @@ import {
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField,
   BodyText, SectionTitle,
-  FormSection,
 } from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -28,7 +27,7 @@ const ReportReceiveExcelPage = () => {
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
-  const { users: activeUsers, myId: presenceMyId } = usePresence(
+  usePresence(
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
@@ -36,7 +35,7 @@ const ReportReceiveExcelPage = () => {
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { brands, models, colors } = useSetupProduct();
   const auth = useAuth();
