@@ -46,9 +46,9 @@ export const useProductGroupCrud = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.group_name ? "กรุณาระบุชื่อกลุ่มสินค้า" : null),
+    validate: (form) => (!form.group_name ? "กรุณาระบุชื่อกลุ่มประเภทสินค้ารถ" : null),
     deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
-    entityLabel: "กลุ่มสินค้า",
+    entityLabel: "กลุ่มประเภทสินค้ารถ",
     onSave: async (form, id) => {
       const payload = {
         name: form.group_name,

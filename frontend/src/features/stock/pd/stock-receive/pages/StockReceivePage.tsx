@@ -34,6 +34,7 @@ const StockReceivePage = () => {
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
+    productGroupOptions, vehicleConditionOptions, isBranchLocked,
     activeTab, setActiveTab, editingId,
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
@@ -433,6 +434,8 @@ const StockReceivePage = () => {
                         <ReceiveTabContent
                             formData={formData} setFormData={setFormData}
                             activeBranches={activeBranches} activeWarehouses={activeWarehouses} creditorOptions={creditorOptions}
+                            productGroupOptions={productGroupOptions} vehicleConditionOptions={vehicleConditionOptions}
+                            isBranchLocked={isBranchLocked}
                             onOpenBranchModal={() => setModalOpen('branch', true)}
                             onOpenCreditorModal={() => setModalOpen('creditor', true)}
                             onOpenInvoiceIssuerModal={() => setModalOpen('invoice_issuer', true)}

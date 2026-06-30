@@ -234,7 +234,7 @@ import MySiteVisitTasksPage from '@/features/sales/checker-site-visit/field-staf
 import SiteVisitSubmitPage from '@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
-import ProductGroupPage from '@/features/parameters/setup-product/product-group';
+import ProductGroupPage from '@/features/parameters/setup-product/pd_product_type_vehicle';
 import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
 import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
 import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
@@ -386,7 +386,7 @@ const AppRoutes = () => {
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
             <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
             <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
-            <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+            <Route path="setup-product/pd_product_type_vehicle" element={<ProductGroupPage />} />
             <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
             <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
             <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
