@@ -439,19 +439,11 @@ export const customerProfileAddressSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.addressType === "mailing") {
-      if (data.lat === null) {
+      if (data.lat === null || data.lng === null) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["lat"],
-          message: "กรุณาระบุ Latitude",
-        });
-      }
-
-      if (data.lng === null) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["lng"],
-          message: "กรุณาระบุ Longitude",
+          message: "กรุณาระบุพิกัด GPS",
         });
       }
     }

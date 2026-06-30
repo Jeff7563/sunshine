@@ -7,13 +7,15 @@ import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContrac
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 
 import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
-import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallmentContractForm';
+import { useInstallmentContractForm } from '../hooks/useInstallmentContractForm';
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
 import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
+import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
+import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const PRODUCT_TYPE_OPTIONS = [
@@ -58,6 +60,8 @@ const SalesInstallmentContractPage = () => {
   const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
+  const { data: addressTypes } = useCtmAddressType();
+  const { data: freebieCatalog } = usePrFreebie();
 
   const [activeTab, setActiveTab] = useState('customer');
 
@@ -65,7 +69,10 @@ const SalesInstallmentContractPage = () => {
     items, addItem, updateItem, deleteItem, completeItem, 
     (title, text, icon) => Swal.fire({ title, text, icon }),
     Swal.fire,
-    (mode) => { if (mode === 'dashboard') navigate('/sales/installment/dashboard'); }, setActiveTab
+    (mode) => { if (mode === 'dashboard') navigate('/sales/installment/dashboard'); },
+    setActiveTab,
+    addressTypes,
+    freebieCatalog,
   );
 
   const customerLookupData = Array.from(new Map(items.filter((i) => i.customer_id).map((i) => [i.customer_id, { customer_id: i.customer_id, full_name: `${i.prefix}${i.first_name} ${i.last_name}`, phone: i.phone }])).values());
@@ -115,7 +122,13 @@ const SalesInstallmentContractPage = () => {
               setActiveTab('customer');
             }}
             newLabel="เพิ่มรายการใหม่"
-            onSave={formMethods.handleSubmit}
+            notifySave={{
+              triggerId: 'btn-installment-contract-save',
+              editingId: formMethods.editingId,
+              onCancel: handleGoBack,
+              onSubmit: formMethods.handleSubmit,
+              formData: formMethods.formData,
+            }}
             isNew={!formMethods.editingId}
             saveLabel="บันทึกสัญญา"
             docNo={formMethods.formData.contract_no || '--'}
@@ -140,7 +153,7 @@ const SalesInstallmentContractPage = () => {
             <InstallmentContractForm
               {...formMethods}
               activeBranches={activeBranches}
-              emptyAccessory={emptyAccessory}
+              freebieCatalog={freebieCatalog}
               activeTab={activeTab}
               setActiveTab={setActiveTab}
               setViewMode={() => navigate('/sales/installment/dashboard')}
@@ -153,6 +166,7 @@ const SalesInstallmentContractPage = () => {
         modals={formMethods.modals}
         setModal={formMethods.setModal}
         set={formMethods.set}
+        formData={formMethods.formData}
         customerLookupData={customerLookupData}
         bookingLookupData={bookingLookupData}
         quotationLookupData={quotationLookupData}
@@ -160,6 +174,9 @@ const SalesInstallmentContractPage = () => {
         salespersonLookupData={salespersonLookupData}
         financeStaffLookupData={financeStaffLookupData}
         activeBranches={activeBranches}
+        addAccessoryFromCatalog={formMethods.addAccessoryFromCatalog}
+        applyFreebieSet={formMethods.applyFreebieSet}
+        accessoryModalContext={formMethods.accessoryModalContext}
       />
     </div>
   );

@@ -11,7 +11,6 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import { useProductGroupCrud } from "../hooks";
 import type { ProductGroupItem } from "../types";
 import type { ColumnDefinition } from '@/components';
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 interface ProductGroupPageProps {
@@ -163,10 +162,13 @@ const ProductGroupPage = ({ hideTable = false, hideForm = false }: ProductGroupP
                 placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม, หมายเหตุ..."
               />
               {editingId !== null && (
-                <SetupAddButton
+                <button
+                  type="button"
                   onClick={resetForm}
-                  label="เพิ่มกลุ่มประเภทสินค้ารถใหม่"
-                />
+                  className="px-4 py-2 rounded-lg bg-primary-500 text-white text-sm font-semibold hover:bg-primary-600 transition-colors whitespace-nowrap"
+                >
+                  + เพิ่มกลุ่มประเภทสินค้ารถใหม่
+                </button>
               )}
             </>
           }

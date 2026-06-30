@@ -3,7 +3,7 @@ import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCredi
 import { Alert } from '@/utils/sweetalert';
 import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
 
-type CreditRequestTab = 'price_calculation' | 'product' | 'accessories' | 'attachments' | 'guarantor';
+type CreditRequestTab = 'product' | 'accessories' | 'attachments' | 'guarantor';
 
 const roundValue = (value: number, roundType: RoundType | ''): number => {
   if (!roundType || roundType === 'none') return value;
@@ -15,7 +15,7 @@ let _gid = 1;
 let _cid = 1;
 
 export const useCreditRequestForm = () => {
-  const [activeTab, setActiveTab] = useState<CreditRequestTab>('price_calculation');
+  const [activeTab, setActiveTab] = useState<CreditRequestTab>('product');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [showBranchLookup, setShowBranchLookup] = useState(false);
@@ -42,7 +42,7 @@ export const useCreditRequestForm = () => {
           setCollaterals([]);
           setIsTransactionActive(false);
           setEditingId(null);
-          setActiveTab('price_calculation');
+          setActiveTab('product');
         }
       });
     } else {
@@ -51,20 +51,27 @@ export const useCreditRequestForm = () => {
     }
   };
  
+  const [activeTradeInIndex, setActiveTradeInIndex] = useState<number | null>(null);
+
   const [modals, setModals] = useState<Record<string, boolean>>({
     productType: false,
     brand: false,
     model: false,
+    subModel: false,
     variant: false,
     color: false,
     size: false,
+    grade: false,
+    chassisNo: false,
     vehicleUser: false,
     prefix: false,
     branch: false,
     salesperson: false,
     financeCompany: false,
     primaryOccName: false,
+    primaryOccType: false,
     secondaryOccName: false,
+    secondaryOccType: false,
     housingType: false,
     ref1Relation: false,
     ref2Relation: false,
@@ -74,6 +81,10 @@ export const useCreditRequestForm = () => {
     guarantorHousingType: false,
     guarantorOccName: false,
     previousCreditRequest: false,
+    campaignCode: false,
+    promotionCode: false,
+    tradeIn: false,
+    booking: false,
     company: false,
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) =>
@@ -169,6 +180,30 @@ export const useCreditRequestForm = () => {
       interestSummary: Math.round(totalInterest * 100) / 100,
       contractTotal: Math.round(contractTotal * 100) / 100,
     }));
+  };
+
+  const handleProductCalculate = () => {
+    const fd = formData as SalesInstallmentCreditRequestFormData & Record<string, unknown>;
+    const financeAmount = Number(fd.financeAmount) || Number(fd.priceTotal) || 0;
+    const downTotal = Number(fd.downTotal) || 0;
+    const installments = Number(fd.installments) || 0;
+    const rate = Number(fd.interestRate) || 0;
+    const remaining = Math.max(financeAmount - downTotal, 0);
+    const monthlyRate = rate / 100;
+    const installmentAmount =
+      installments > 0 && monthlyRate > 0
+        ? (remaining * monthlyRate * Math.pow(1 + monthlyRate, installments)) /
+          (Math.pow(1 + monthlyRate, installments) - 1)
+        : installments > 0
+          ? remaining / installments
+          : 0;
+
+    setFormData((prev) => ({
+      ...prev,
+      financeAmount: String(financeAmount),
+      remainingPrice: String(remaining),
+      installmentAmount: String(Math.round(installmentAmount * 100) / 100),
+    }) as typeof prev);
   };
 
   const handleSave = async (onSuccess: () => void) => {
@@ -288,12 +323,13 @@ export const useCreditRequestForm = () => {
     activeTab, setActiveTab,
     editingId, setEditingId,
     isTransactionActive, setIsTransactionActive,
-    handleNew, handleSave, handleCalculate,
+    handleNew, handleSave, handleCalculate, handleProductCalculate,
     formData, setField,
     showBranchLookup, setShowBranchLookup,
     showCustomerLookup, setShowCustomerLookup,
     showSalespersonLookup, setShowSalespersonLookup,
     modals, setModalOpen,
+    activeTradeInIndex, setActiveTradeInIndex,
     guarantors, selectedG, setSelectedG, addGuarantor, removeGuarantor, updateGuarantor,
     collaterals, selectedC, setSelectedC, addCollateral, removeCollateral, updateCollateral,
     drafts, saveDraft, loadDraft, deleteDraft,

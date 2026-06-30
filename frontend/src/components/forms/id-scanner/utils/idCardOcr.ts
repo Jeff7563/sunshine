@@ -371,8 +371,8 @@ function parseReligion(text: string): string | null {
   if (match && match[1]) {
     const candidate = match[1];
     // Loose matching for religion words (since watermarks/seals block them)
-    if (/^[พทธุ]/i.test(candidate) || /[ทธด]$/.test(candidate) || /พ/.test(candidate)) return 'พุทธ';
-    if (/^[ออิ]/i.test(candidate) || /ลาม/i.test(candidate)) return 'อิสลาม';
+    if (/^พ|^ท|^ธ/.test(candidate) || /ทธด$/.test(candidate) || candidate.includes('พ')) return 'พุทธ';
+    if (/^อ/.test(candidate) || /ลาม/i.test(candidate)) return 'อิสลาม';
     if (/^[คร]/i.test(candidate) || /ริส/i.test(candidate)) return 'คริสต์';
   }
 
@@ -613,7 +613,7 @@ function getSortedDates(text: string): { day: string, month: string, year: numbe
 
   // Match any Day (1-2 digits) + Month (Thai/English chars, dots, digits like 3.8. or 3.9.) + Year (4 digits)
   // Example matches: "14 3.8. 2564", "23 3.9. 2573", "24 ม.ค. 2549", "24 Jan. 2006"
-  const dateRegex = /(\d{1,2})\s*([\u0E00-\u0E7F[a-zA-Z\d.,\-\/]+)\s*(\d{4})/g;
+  const dateRegex = /(\d{1,2})\s*([\u0E00-\u0E7Fa-zA-Z\d.,\-/]+)\s*(\d{4})/g;
   const matches = [...preCleaned.matchAll(dateRegex)];
 
   for (const m of matches) {

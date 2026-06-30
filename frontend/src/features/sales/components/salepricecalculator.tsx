@@ -179,7 +179,7 @@ const SalePriceCalculator = () => {
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const { data: brands = [] } = usePdProductBrand();
   const brandLookupData = useMemo(
-    () => brands.map(b => ({ id: b.brand_code, name: b.brand_name })),
+    () => brands.map(b => ({ id: b.id, name: b.name })),
     [brands],
   );
   const [form, setForm] = useState<FormState>({

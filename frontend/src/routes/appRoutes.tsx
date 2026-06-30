@@ -87,6 +87,9 @@ const ResidentialTypesPage = lazy(() => import('@/features/parameters/setup-scor
 const InquiryDashboard = lazy(() => import('@/pages/InquiryDashboard'));
 const IdentificationCardsPage = lazy(() => import('@/features/parameters/setup-sell/setup-identification-cards').then(m => ({ default: m.IdentificationCardsPage })));
 const ReportBuilderPage = lazy(() => import('@/features/report-builder').then(m => ({ default: m.ReportBuilderPage })));
+const HttpStatusIndexPage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusIndexPage })));
+const HttpStatusDetailPage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusDetailPage })));
+const HttpStatusRuntimePage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusRuntimePage })));
 const IncomeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-income').then(m => ({ default: m.IncomeRangesPage })));
 const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-age-ranges').then(m => ({ default: m.AgeRangesPage })));
 const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
@@ -248,7 +251,7 @@ const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
 const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
 const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
-const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle'));
+const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle/pages/PdProductTypeVehiclePage'));
 const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
 const DocumentStatusPage = lazy(() => import('@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage'));
 const NewSalesStatusPage = lazy(() => import('@/features/parameters/setup-all-status/new-sales-status').then(m => ({ default: m.NewSalesStatusPage })));
@@ -269,6 +272,14 @@ const AppRoutes = () => {
           element={<Login />}
         />
         <Route path="/report-builder" element={<ReportBuilderPage />} />
+
+        {/* HTTP Status Reference (public) */}
+        <Route path="/middleware" element={<Navigate to="/middleware/http-status" replace />} />
+        <Route path="/middleware/http-status" element={<HttpStatusIndexPage />} />
+        <Route path="/middleware/http-status/:code" element={<HttpStatusDetailPage />} />
+
+        {/* Runtime status pages (real app usage) */}
+        <Route path="/status/:code" element={<HttpStatusRuntimePage />} />
 
         <Route
           path="/system-monitor"
@@ -377,7 +388,7 @@ const AppRoutes = () => {
             <Route path="setup-finance/interest-rates" element={<InterestRatesPage />} />
             <Route path="setup-finance/penalty-rates" element={<PenaltyRatesPage />} />
             <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
-            <Route path="rbac/company-license" element={<CompanyLicensePage />} />
+            <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
             <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
             <Route path="setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
             <Route path="setup-document/setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
@@ -401,7 +412,7 @@ const AppRoutes = () => {
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
             <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
             <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
-            <Route path="setup-product/pd_product_type_vehicle" element={<ProductGroupPage />} />
+            <Route path="setup-product/product-group" element={<ProductGroupPage />} />
             <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
             <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
             <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
@@ -475,7 +486,7 @@ const AppRoutes = () => {
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
             <Route path="quotation" element={<QuotationPage />} />
             <Route path="purchase-request" element={<PurchaseRequestPage />} />
-            {/* <Route path="installment/dashboard" element={<RequestDashboardPage />} /> */}
+            <Route path="dashboard" element={<SalesDashboardPage />} />
             <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
             <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
             <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />

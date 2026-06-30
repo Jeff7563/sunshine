@@ -42,7 +42,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
         currentContainer.removeEventListener("scroll", toggleVisibility);
       }
     };
-  }, [containerRef, containerRef?.current]);
+  }, [containerRef]);
 
   const scrollToTop = (e: React.MouseEvent) => {
     e.preventDefault();

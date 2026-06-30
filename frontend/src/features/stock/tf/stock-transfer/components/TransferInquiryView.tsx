@@ -14,7 +14,7 @@ import DatePicker from '@/components/forms/DatePicker';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
-import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { getAuditLogs } from '@/features/stock/utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';

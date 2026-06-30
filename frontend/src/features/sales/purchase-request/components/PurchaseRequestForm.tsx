@@ -72,7 +72,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
 
   const emptyForm = (): PurchaseRequestFormData => ({
     request_code: '',
-    request_date: new Date().toISOString().split('T')[0],
+    request_date: new Date().toISOString().split('T')[0] ?? '',
     branch_name: branch_name ?? '',
     salesperson_name: account?.acc_user ?? '',
     customer_id: null,
@@ -145,7 +145,17 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
           title="สร้างใบคำขอซื้อใหม่"
           icon={TbFileText}
           onBack={onClose}
-          onSave={isTransactionActive ? () => onSave(formData) : undefined}
+          notifySave={
+            isTransactionActive
+              ? {
+                  triggerId: 'btn-purchase-request-save',
+                  editingId: null,
+                  onCancel: onClose,
+                  onSubmit: () => onSave(formData),
+                  formData,
+                }
+              : undefined
+          }
           onNew={handleNew}
           newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           newIcon={isTransactionActive ? TbX : TbPlus}

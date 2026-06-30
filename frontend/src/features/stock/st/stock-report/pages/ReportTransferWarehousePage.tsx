@@ -31,10 +31,7 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
-import { useAuth } from '@/features/auth';
-import { usePresence } from '@/regionAPI/presence/hook';
-import { StepFormLayout, StockStickyFormHeader } from '@/features/stock/components';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
@@ -78,7 +75,7 @@ const ReportTransferWarehousePage = () => {
   >([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStStockTransfer();
+  const { items } = useStockTransfer();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 
@@ -183,7 +180,7 @@ const ReportTransferWarehousePage = () => {
     }
     setProcessedData(memoizedData);
     setCurrentPage(1);
-  }, [filters, transferStatus, sortOrder, items, memoizedData, setCurrentPage]);
+  }, [filters, transferStatus, sortOrder, items]);
 
   const handleResetFilters = () => {
     setFilters({

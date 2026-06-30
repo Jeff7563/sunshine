@@ -22,7 +22,7 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
   filteredHistory,
   historyFilterType,
   setHistoryFilterType,
-  _historySearchQuery,
+  historySearchQuery,
   setHistorySearchQuery,
   historyDateFrom,
   setHistoryDateFrom,

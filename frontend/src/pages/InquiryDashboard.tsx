@@ -291,7 +291,7 @@ const InquiryDashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [showOnlyFeatured, setShowOnlyFeatured] = useState<boolean>(false);
   const [selectedReportPath, setSelectedReportPath] = useState<string>('');
 

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { TbChevronRight, TbLayoutGrid, TbLogout, TbDots } from 'react-icons/tb';
 import * as LucideIcons from 'lucide-react';
 import { useModule } from '@/regionAPI/hooks/useModule';
@@ -16,9 +15,20 @@ interface SidebarProps {
 const Sidebar = ({ account, handleLogout }: SidebarProps) => {
     const { modules, roleCodes } = useModule();
     const location = useLocation();
+    const navigate = useNavigate();
+
+    // หา path ของหน้าแรกสุดในกลุ่ม (recursive ทุกชั้น) — สำหรับคลิกกลุ่มแล้วเข้าหน้าแรกทันที
+    const firstLeafPath = (module: any): string | undefined => {
+        if (Array.isArray(module?.children)) {
+            for (const child of module.children) {
+                const nested = firstLeafPath(child);
+                if (nested) return nested;
+            }
+        }
+        if (typeof module?.path === 'string' && module.path.trim()) return module.path;
+        return undefined;
+    };
     const [activeDropdown, setActiveDropdown] = useState<number | string | null>(null);
-    const [dropdownPosition, setDropdownPosition] = useState<'top' | 'bottom'>('top');
-    const [dropdownRect, setDropdownRect] = useState<{ top: number, bottom: number }>({ top: 0, bottom: 0 });
     const [dbConnected, setDbConnected] = useState<boolean>(true);
     const [showMobileMore, setShowMobileMore] = useState(false);
 
@@ -52,18 +62,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
         return <span>{title}</span>;
     };
 
-    const permissionLabels = (permissions: any) => {
-        if (!permissions) return [];
-        const labels: string[] = [];
-        if (permissions.view) labels.push('V');
-        if (permissions.create) labels.push('C');
-        if (permissions.update) labels.push('U');
-        if (permissions.cancel) labels.push('X');
-        if (permissions.export) labels.push('E');
-        if (permissions.print) labels.push('P');
-        return labels;
-    };
-
     const isMenuActive = (menu: any) => {
         const isPathMatch = (path: string) => {
             if (!path) return false;
@@ -79,28 +77,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
         (Array.isArray(module.children) ? module.children : []).filter(
             (child: any) => typeof child?.path === 'string' && child.path.trim().length > 0
         );
-
-    const renderPermissionBadges = (permissions: any, compact = false) => {
-        const labels = permissionLabels(permissions);
-        if (labels.length === 0) return null;
-
-        return (
-            <span className={`flex items-center gap-1 shrink-0 ${compact ? 'ml-1' : ''}`}>
-                {labels.map((label) => (
-                    <span
-                        key={`${compact ? 'compact' : 'normal'}-${label}`}
-                        className={`rounded border text-center font-semibold ${
-                            compact
-                                ? 'h-4 min-w-4 px-1 border-zinc-300/80 bg-white/85 text-[9px] leading-4 text-zinc-600'
-                                : 'h-5 min-w-5 px-1 border-blue-200 bg-blue-50 text-[10px] leading-5 text-blue-700'
-                        }`}
-                    >
-                        {label}
-                    </span>
-                ))}
-            </span>
-        );
-    };
 
     return (
         <>
@@ -256,28 +232,24 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                             <div 
                                 key={moduleId} 
                                 className="relative flex flex-col"
-                                onMouseEnter={(e) => {
-                                    if (hasDropdown) {
-                                        setActiveDropdown(moduleId);
-                                        const rect = e.currentTarget.getBoundingClientRect();
-                                        setDropdownRect({
-                                            top: rect.top,
-                                            bottom: window.innerHeight - rect.bottom
-                                        });
-                                        const spaceBelow = window.innerHeight - rect.top;
-                                        if (spaceBelow < 400) {
-                                            setDropdownPosition('bottom');
-                                        } else {
-                                            setDropdownPosition('top');
-                                        }
-                                    }
+                                onMouseEnter={() => {
+                                    if (hasDropdown) setActiveDropdown(moduleId);
                                 }}
                                 onMouseLeave={() => {
                                     if (hasDropdown) setActiveDropdown(null);
                                 }}
                             >
                                 {hasDropdown ? (
-                                    <div className={itemClassName}>
+                                    <div
+                                        className={`${itemClassName} cursor-pointer`}
+                                        onClick={() => {
+                                            const target = firstLeafPath(module);
+                                            if (target) {
+                                                setActiveDropdown(null);
+                                                navigate(target);
+                                            }
+                                        }}
+                                    >
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
                                             {(() => {
                                                 if (module.icon && (LucideIcons as any)[module.icon]) {
@@ -293,7 +265,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                     {module.name}
                                                 </span>
                                                 <div className="flex items-center gap-1 shrink-0">
-                                                    {renderPermissionBadges(module.permissions, true)}
                                                     <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-primary-600' : ''}`} />
                                                 </div>
                                             </div>
@@ -315,66 +286,11 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                 <span className="text-[13px] font-bold whitespace-nowrap">
                                                     {module.name}
                                                 </span>
-                                                <div className="flex items-center shrink-0">
-                                                    {renderPermissionBadges(module.permissions, true)}
-                                                </div>
                                             </div>
                                         </div>
                                     </Link>
                                 )}
 
-                                {/* Floating Submenu using Portal to avoid clipping */}
-                                {hasDropdown && isDropdownOpen && createPortal(
-                                    <div 
-                                        className={`fixed z-[1000] pl-2 w-max py-2 ${dropdownPosition === 'bottom' ? 'bottom-0' : 'top-0 -mt-2'}`}
-                                        style={{
-                                            left: '280px',
-                                            ...(dropdownPosition === 'top' 
-                                                ? { top: `${dropdownRect.top}px`, bottom: 'auto' } 
-                                                : { bottom: `${dropdownRect.bottom}px`, top: 'auto' })
-                                        }}
-                                        onMouseEnter={() => setActiveDropdown(moduleId)}
-                                        onMouseLeave={() => setActiveDropdown(null)}
-                                    >
-                                        <div 
-                                            className="min-w-[200px] border border-zinc-200 bg-white/95 backdrop-blur-xl p-2 shadow-xl rounded-xl animate-in fade-in slide-in-from-left-2"
-                                        >
-                                            <div className="bg-white/95 backdrop-blur-xl z-10 -mt-2 -mx-2 px-4 py-2 mb-2 border-b border-zinc-100 rounded-t-xl">
-                                                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                                                    {module.name}
-                                                </p>
-                                            </div>
-                                            <div 
-                                                className="grid gap-x-4 gap-y-1"
-                                                style={{
-                                                    gridTemplateRows: `repeat(${Math.ceil(navChildren.length / (navChildren.length > 16 ? 3 : (navChildren.length > 8 ? 2 : 1)))}, min-content)`,
-                                                    gridAutoFlow: 'column'
-                                                }}
-                                            >
-                                                {navChildren.map((child: any) => (
-                                                    <Link
-                                                        key={child.id ?? child.code ?? child.name}
-                                                        to={child.path}
-                                                        onClick={() => {
-                                                            setActiveDropdown(null);
-                                                        }}
-                                                        className={`flex items-center justify-between gap-6 px-3 py-2 rounded-lg text-[12px] font-semibold transition-colors whitespace-nowrap ${
-                                                            (location.pathname === child.path || location.pathname.startsWith(`${child.path}/`))
-                                                                ? 'bg-primary-600/10 text-primary-600'
-                                                                : 'text-zinc-600 hover:text-primary-600 hover:bg-primary-600/5'
-                                                        }`}
-                                                    >
-                                                        <span>{child.name}</span>
-                                                        <div className="shrink-0">
-                                                            {renderPermissionBadges(child.permissions, true)}
-                                                        </div>
-                                                    </Link>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>,
-                                    document.body
-                                )}
                             </div>
                         );
                     })}

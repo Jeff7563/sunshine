@@ -263,7 +263,13 @@ const WholesaleCostAdjustment = () => {
           title="แก้ไขต้นทุนขายส่ง"
           icon={FaHandshake}
           onBack={() => window.history.back()}
-          onSave={handleSubmit}
+          notifySave={{
+            triggerId: 'btn-wholesale-cost-save',
+            editingId,
+            onCancel: () => window.history.back(),
+            onSubmit: handleSubmit,
+            formData,
+          }}
           onNew={() => {
             resetForm();
             setContractVehicles(undefined);

@@ -188,7 +188,7 @@ const DateFilterSidebar: React.FC<{
       setFrom(today);
       setTo(today);
     }
-  }, []);
+  }, [config.value.from, config.value.to, today]);
 
   const apply = () => {
     config.onChange({ mode: 'range', from, to });

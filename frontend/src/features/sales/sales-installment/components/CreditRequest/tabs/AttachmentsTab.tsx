@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { SectionTitle } from '@/components';
 
 import { TbPaperclip } from 'react-icons/tb';
@@ -10,6 +11,24 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   const attachments = formData.attachmentsList || [];
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const pendingUploadId = useRef<number | null>(null);
+
+  const triggerUpload = (id: number) => {
+    pendingUploadId.current = id;
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || pendingUploadId.current === null) return;
+    const url = URL.createObjectURL(file);
+    updateAttachment(pendingUploadId.current, 'fileUrl', url);
+    updateAttachment(pendingUploadId.current, 'fileName', file.name);
+    updateAttachment(pendingUploadId.current, 'status', 'complete');
+    pendingUploadId.current = null;
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const addAttachment = () => {
     setField('attachmentsList', [...attachments, { id: Date.now(), type: '', status: 'incomplete', note: '', fileUrl: '' }]);
@@ -60,7 +79,13 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
     { 
       key: 'file', header: 'ไฟล์แนบ', width: '120px', align: 'center',
       render: (doc: any) => (
-        <button type="button" className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center ${doc.fileUrl ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'} transition-colors`} disabled={readOnly}>
+        <button
+          type="button"
+          onClick={() => !readOnly && doc.type && triggerUpload(doc.id)}
+          className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center ${doc.fileUrl ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'} transition-colors disabled:opacity-50`}
+          disabled={readOnly || !doc.type}
+          title={!doc.type ? 'เลือกประเภทเอกสารก่อน' : undefined}
+        >
           <FaUpload size={14} />
           {doc.fileUrl ? 'อัพโหลดแล้ว' : 'อัพโหลด'}
         </button>
@@ -78,6 +103,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
 
   return (
     <div className={`space-y-4 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
+      <input ref={fileInputRef} type="file" className="hidden" accept="image/*,.pdf,.doc,.docx" onChange={handleFileChange} />
       <DashboardMainTable
         title="รายการเอกสารประกอบการพิจารณา"
         subtitle={`${attachments.length} รายการ`}

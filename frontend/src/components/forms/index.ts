@@ -11,6 +11,7 @@ export type {
   LookupFieldComboboxProps,
 } from './LookupField';
 export { default as LookupModal } from './LookupModal';
+export type { LookupColumn } from './LookupModal';
 export { default as SearchBar } from './SearchBar';
 export { default as SegmentedControl } from './SegmentedControl';
 export { default as InquiryButton } from './InquiryButton';

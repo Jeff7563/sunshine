@@ -1,7 +1,7 @@
 export type StockDocumentType = 'รับเข้าสต็อก' | 'โอนย้ายสต็อก' | 'แจ้งซ่อม/ต้นทุน' | 'เรียกคืนรถ';
-export type StockStatus = 'pending' | 'completed' | 'cancelled' | 'in_progress';
+export type StockDashboardStatus = 'pending' | 'completed' | 'cancelled' | 'in_progress';
 export type VehicleType = 'new' | 'used';
-export type VehicleCondition = 'new' | 'old';
+export type StockDashboardVehicleCondition = 'new' | 'old';
 
 export type StockDashboardCase = {
   id: string | number;
@@ -13,9 +13,9 @@ export type StockDashboardCase = {
   licensePlate?: string;
   sourceWarehouse?: string;
   destinationWarehouse?: string;
-  status: StockStatus;
+  status: StockDashboardStatus;
   vehicleType: VehicleType;
-  vehicleCondition: VehicleCondition;
+  vehicleCondition: StockDashboardVehicleCondition;
 };
 
 export interface StockDashboardFilters {

@@ -193,7 +193,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return false;
     }
 
-    const targetModule = modules.find((m) => m.path === modulePath);
+    // modules เป็น tree (มี children ซ้อน) — ต้องค้นแบบ recursive ทั้งต้นไม้
+    const findByPath = (items: UserModule[]): UserModule | undefined => {
+      for (const item of items) {
+        if (item.path === modulePath) return item;
+        if (item.children?.length) {
+          const found = findByPath(item.children);
+          if (found) return found;
+        }
+      }
+      return undefined;
+    };
+
+    const targetModule = findByPath(modules);
     if (!targetModule) return false;
 
     return Boolean(targetModule.permissions[action]);

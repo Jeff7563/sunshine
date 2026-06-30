@@ -76,36 +76,6 @@ export interface TransferReceivingFormData {
 export type StockTransferFormData = any;
 export type TransferVehicleFormData = Omit<TransferVehicle, 'id'>;
 
-export interface VehicleEditDetailFormData extends MotorcycleBase {
-  contract_no: string;
-  product_group: string;
-  sale_type: string;
-  new_engine_no: string;
-  key_no: string;
-  vin_no: string;
-  vehicle_registration: string;
-  sale_date: string;
-  grade: string;
-}
-
-export interface VehicleEditChassisFormData {
-  chassis_no_old: string;
-  chassis_no_new: string;
-  sale_type: string;
-  contract_no: string;
-  customer_code: string;
-  tax_invoice_no: string;
-}
-
-export interface CancellationLogEntry {
-  id: number;
-  created_by: string;
-  ref_doc_type: string;
-  ref_doc_no: string;
-  void_date: string;
-  void_remark: string;
-}
-
 export type { TransferApprovalItem, TransferApprovalVehicle } from '../st_stock_shared/types';
 export type TransferWarehouseVehicle = TransferVehicle;
 export type TransferReceivingVehicle = TransferVehicle;

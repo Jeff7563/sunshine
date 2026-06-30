@@ -15,7 +15,7 @@ import {
 } from 'react-icons/tb';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
-import { usePagination } from '../../../hooks/usePagination';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
 
 interface CancelLogItem {

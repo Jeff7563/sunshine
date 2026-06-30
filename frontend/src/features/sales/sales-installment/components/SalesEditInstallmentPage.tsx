@@ -215,7 +215,12 @@ const SalesEditInstallmentPage: React.FC = () => {
       onCancel={handleGoBack}
       onNew={handleToggleNew}
       newLabel="เพิ่มรายการใหม่"
-      onSave={handleSave}
+      notifySave={{
+        triggerId: 'btn-sales-edit-installment-save',
+        editingId: formData.contract_no ? 1 : null,
+        onCancel: handleGoBack,
+        onSubmit: handleSave,
+      }}
       saveLabel="บันทึก"
       isNew={!formData.contract_no}
       onBack={handleGoBack}

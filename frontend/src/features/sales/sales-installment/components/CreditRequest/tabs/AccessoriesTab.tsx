@@ -166,6 +166,17 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       )
     },
     { 
+      key: 'payTo', header: 'หมวดการจ่าย', 
+      width: '150px',
+      render: (acc: any) => (
+        <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[36px]" value={acc.payTo || ''} onChange={(e) => updateOtherExpense(acc.id, 'payTo', e.target.value)} disabled={readOnly}>
+          <option value="">เลือกหมวด...</option>
+          <option value="customer">จ่ายให้ลูกค้า</option>
+          <option value="company">จ่ายให้เรา</option>
+        </select>
+      )
+    },
+    { 
       key: 'price', header: 'ราคา', width: '180px',
       render: (acc: any) => (
         <UnitInput type="text" value={acc.price} onChange={(e) => updateOtherExpense(acc.id, 'price', e.target.value)} unit="บาท" className="!h-[36px]" />

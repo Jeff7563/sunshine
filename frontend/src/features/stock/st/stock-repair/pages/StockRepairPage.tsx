@@ -19,13 +19,12 @@ import type {
   AuthAccount,
   RepairStatus,
 } from '../types';
-import type { BranchItem } from '@/features/stock/types';
+import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/form/RepairInfoForm';
 import RepairPartsTable from '../components/form/RepairPartsTable';
 import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
-import NotifySave from '@/components/notifysave/NotifySave';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -263,7 +262,29 @@ const StockRepairPage = () => {
             icon={TbTools}
             onBack={handleGoBack}
             onCancel={handleGoBack}
-            onSave={isReadOnly ? undefined : () => document.getElementById('notifysave-submit-btn')?.click()}
+            notifySave={
+              isReadOnly
+                ? undefined
+                : {
+                    editingId,
+                    onCancel: handleGoBack,
+                    onSubmit: handleSubmit,
+                    onBeforeSubmit: () => ({
+                      'เลขที่บันทึกซ่อม': formData.record_no || 'สร้างใหม่อัตโนมัติ',
+                      'เลขที่ใบสั่งซ่อม (JOB)': formData.job_no || '-',
+                      'วันที่ซ่อม': formData.record_date || '-',
+                      'พนักงานรับเรื่อง': formData.staff_name || '-',
+                      'ช่างผู้ซ่อม': formData.mechanic_name || '-',
+                      'เลขตัวถังรถ': formData.chassis_no || '-',
+                      'ทะเบียนรถ': formData.license_plate || '-',
+                      'รุ่นรถย่อย': formData.sub_model || '-',
+                      'เลขที่สัญญา': formData.contract_no || '-',
+                      'เกรดรถหลังซ่อม': formData.vehicle_grade || 'N/A',
+                      'ยอดรวมค่าซ่อม': `${Number(repairLines?.reduce((sum: number, item: any) => sum + (item.total_inc_vat || 0), 0) || 0).toLocaleString()} บาท`,
+                    }),
+                    formData,
+                  }
+            }
             onNew={handleNew}
             onVoid={
               !editingId || isReadOnly ? undefined : () => handleOpenVoidModal(editingId)
@@ -322,28 +343,6 @@ const StockRepairPage = () => {
                 jobNo={formData.job_no}
               />
               
-              {!isReadOnly && (
-                 <NotifySave 
-                    hideButtons={true}
-                    editingId={editingId} 
-                    onCancel={handleGoBack} 
-                    onSubmit={handleSubmit} 
-                    onBeforeSubmit={() => ({
-                      'เลขที่บันทึกซ่อม': formData.record_no || 'สร้างใหม่อัตโนมัติ',
-                      'เลขที่ใบสั่งซ่อม (JOB)': formData.job_no || '-',
-                      'วันที่ซ่อม': formData.record_date || '-',
-                      'พนักงานรับเรื่อง': formData.staff_name || '-',
-                      'ช่างผู้ซ่อม': formData.mechanic_name || '-',
-                      'เลขตัวถังรถ': formData.chassis_no || '-',
-                      'ทะเบียนรถ': formData.license_plate || '-',
-                      'รุ่นรถย่อย': formData.sub_model || '-',
-                      'เลขที่สัญญา': formData.contract_no || '-',
-                      'เกรดรถหลังซ่อม': formData.vehicle_grade || 'N/A',
-                      'ยอดรวมค่าซ่อม': `${Number(repairLines?.reduce((sum: number, item: any) => sum + (item.total_inc_vat || 0), 0) || 0).toLocaleString()} บาท`
-                    })}
-                    formData={formData} 
-                 />
-              )}
             </div>
           </div>
         </div>
