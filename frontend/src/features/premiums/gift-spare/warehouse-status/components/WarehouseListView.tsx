@@ -50,11 +50,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                 </div>
             )
         },
-        { 
-            header: 'ผู้รับผิดชอบ', 
-            key: 'manager', 
-            sortable: true 
-        },
+
         { 
             header: 'จำนวนสินค้าคงคลัง', 
             key: 'totalItems', 

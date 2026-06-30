@@ -53,3 +53,12 @@ export const useStWarehouses = () => {
     deleteData,
   };
 };
+
+/**
+ * Alias ของ useStWarehouses ที่คืน data เป็น `items`
+ * ใช้แทน legacy hook เดิม (features/.../warehouse/hooks/useSetupWarehouse)
+ */
+export const useSetupWarehouse = () => {
+  const { data, loading, error, refetch } = useStWarehouses();
+  return { items: data, loading, error, refetch };
+};

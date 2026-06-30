@@ -5,7 +5,7 @@
 export interface OgSetInsurverseCompanyRecord {
 	id: number;
 	insurverse_company_code: string;
-	insurverse_prefix_name?: string;
+	prefix_id?: number;
 	insurverse_company_name: string;
 	insurverse_address_line1: string;
 	insurverse_address_line2: string;
@@ -24,7 +24,7 @@ export interface OgSetInsurverseCompanyRecord {
 
 export interface OgSetInsurverseCompanyUpsertPayload {
 	insurverse_company_code: string;
-	insurverse_prefix_name?: string;
+	prefix_id?: number;
 	insurverse_company_name: string;
 	insurverse_address_line1?: string;
 	insurverse_address_line2?: string;

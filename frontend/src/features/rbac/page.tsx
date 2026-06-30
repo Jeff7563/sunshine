@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import OverviewTab from './components/OverviewTab';
 import UsersTab from './components/UsersTab';
@@ -20,16 +20,16 @@ import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
   if (error?.response?.status === 404) return `ไม่พบ API (404 Not Found): ${error?.config?.url || error?.request?.responseURL || 'ไม่ระบุ URL'}`;
-  
+
   const data = error?.response?.data;
   let detail = error?.message || fallback;
-  
+
   if (typeof data === 'string') {
     detail = data;
   } else if (data && typeof data === 'object') {
     detail = data.message || data.error || JSON.stringify(data);
   }
-  
+
   return `${fallback} \nรายละเอียด: ${detail}`;
 };
 
@@ -95,15 +95,15 @@ const Page = () => {
   const fetchUsers = async (branchLookup: Record<number, string> = branchNameById) => {
     try {
       const list = await rbacAPI.listUsers();
-      
+
       const mappedUsers = list.map((user: any) => ({
         ...user,
         roles: Array.isArray(user?.roles)
           ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
           : String(user?.role_codes ?? '')
-              .split(',')
-              .map((role: string) => role.trim())
-              .filter(Boolean),
+            .split(',')
+            .map((role: string) => role.trim())
+            .filter(Boolean),
         department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
         branch:
           user?.branch
@@ -111,7 +111,7 @@ const Page = () => {
           || branchLookup[Number(user?.branch_id)]
           || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
       }));
-      
+
       setUsers(mappedUsers);
     } catch (error: any) {
       console.error("fetchUsers error:", error);
@@ -133,7 +133,7 @@ const Page = () => {
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og_main_company');
+      const res = await api.get('/api/og-company');
       setCompanies(unwrapData<any[]>(res, []));
     } catch (error: any) {
       console.error("fetchCompanies error:", error);
@@ -313,14 +313,14 @@ const Page = () => {
 
       {/* Main Unified Dashboard Container */}
       <div className="w-full flex-1 bg-white/70 backdrop-blur-2xl border border-white/60 rounded-xl sm:rounded-2xl flex flex-col overflow-hidden">
-        
+
         {/* Unified Minimal Header */}
         <header className="border-b border-slate-100 bg-white px-6 py-4 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-col">
             <h1 className="text-lg font-extrabold tracking-tight text-slate-800">Dashboard</h1>
             <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">RBAC Project โ€ข {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</p>
           </div>
-          
+
           {/* Central Search */}
           <div className="flex-1 max-w-md hidden md:block">
             <div className="relative">
@@ -342,7 +342,7 @@ const Page = () => {
 
         {/* Unified Layout Body */}
         <div className="flex-1 flex flex-col lg:flex-row relative">
-          
+
           {/* Sidebar — desktop: column, mobile: bottom navbar via portal inside component */}
           <aside className="hidden lg:block w-[280px] shrink-0 border-r border-slate-200/60 bg-white/20 p-8">
             <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
@@ -352,7 +352,7 @@ const Page = () => {
           <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-white/40">
             <div className="transition-all duration-300 h-full">
               {activeTab === 'overview' && (
-                <OverviewTab 
+                <OverviewTab
                   users={users}
                   roles={roles}
                   activeUsersCount={activeUsersCount}
@@ -362,19 +362,19 @@ const Page = () => {
 
               {activeTab === 'users' && (
                 <UsersTab
-                users={users}
-                roles={roles}
-                companies={companies}
-                branchesList={Object.entries(branchNameById).map(([id, name]) => ({ branch_id: Number(id), branch_name: name }))}
-                selectedUser={selectedUser}
-                setSelectedUser={setSelectedUser}
-                handleSaveUserRoles={handleSaveUserRoles}
-                handleSaveUserCompanies={handleSaveUserCompanies}
-                handleSaveUserBranches={handleSaveUserBranches}
-                handleToggleUserStatus={handleToggleUserStatus}
-                matrixData={{ role_permissions: rolePermissions, actions, resources }}
-                initialSearch={globalSearch}
-              />
+                  users={users}
+                  roles={roles}
+                  companies={companies}
+                  branchesList={Object.entries(branchNameById).map(([id, name]) => ({ branch_id: Number(id), branch_name: name }))}
+                  selectedUser={selectedUser}
+                  setSelectedUser={setSelectedUser}
+                  handleSaveUserRoles={handleSaveUserRoles}
+                  handleSaveUserCompanies={handleSaveUserCompanies}
+                  handleSaveUserBranches={handleSaveUserBranches}
+                  handleToggleUserStatus={handleToggleUserStatus}
+                  matrixData={{ role_permissions: rolePermissions, actions, resources }}
+                  initialSearch={globalSearch}
+                />
               )}
 
               {activeTab === 'intra-sync' && (
@@ -385,7 +385,7 @@ const Page = () => {
                 <CompaniesTab />
               )}
               {activeTab === 'templates' && (
-                <TemplatesTab 
+                <TemplatesTab
                   companies={companies}
                   departments={departments}
                   actions={actions}

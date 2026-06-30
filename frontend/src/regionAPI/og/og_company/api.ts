@@ -8,6 +8,7 @@ import type { OgCompanyRecord, OgCompanyUpsertPayload } from './types';
 
 interface BackendOgCompany {
 	OgCompanyId?: number;
+	PrefixId?: number;
 	OgCompanyName?: string;
 	OgAddressLine?: string;
 	OgPhoneNumber?: string;
@@ -18,6 +19,7 @@ interface BackendOgCompany {
 
 const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
 	id: item.OgCompanyId,
+	prefix_id: item.PrefixId ?? undefined,
 	company_name: item.OgCompanyName ?? '',
 	address_line: item.OgAddressLine ?? '',
 	phone_number: item.OgPhoneNumber ?? '',
@@ -27,6 +29,7 @@ const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
 });
 
 const toBackendPayload = (payload: OgCompanyUpsertPayload) => ({
+	PrefixId: payload.prefix_id || null,
 	OgCompanyName: payload.company_name,
 	OgAddressLine: payload.address_line || '',
 	OgPhoneNumber: payload.phone_number,

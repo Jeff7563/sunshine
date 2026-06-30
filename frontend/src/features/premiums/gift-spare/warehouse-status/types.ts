@@ -7,7 +7,6 @@ export interface WarehouseStock {
     sparesCount: number;
     lowStockCount: number;
     lastMovement: string;
-    manager: string;
     status: 'active' | 'full' | 'maintenance';
 }
 

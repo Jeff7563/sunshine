@@ -10,7 +10,7 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
 import type { ColumnDefinition  } from '@/components';
 import { DataGrid } from '@/components';
