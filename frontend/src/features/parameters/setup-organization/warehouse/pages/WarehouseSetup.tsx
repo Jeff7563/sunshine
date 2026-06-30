@@ -10,13 +10,13 @@ import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable, LookupInput } from '@/components';
 import type { ColumnDefinition } from '@/components';
 
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 import type { StWarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import { useStWarehouses } from "@/regionAPI/st/st_warehouses/hook";
+import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
 import { useOgBranch } from "@/regionAPI";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
@@ -27,6 +27,7 @@ interface WarehouseFormState {
   warehouse_code: string;
   warehouse_name: string;
   location_text: string;
+  warehouse_type: string;
   is_active: boolean;
 }
 
@@ -37,13 +38,22 @@ const EMPTY_FORM: WarehouseFormState = {
   warehouse_code: "",
   warehouse_name: "",
   location_text: "",
+  warehouse_type: "",
   is_active: true,
 };
 
 const WarehouseSetup = () => {
   const { account } = useAuth();
   const { data: warehouses, createData, updateData, deleteData } = useStWarehouses();
+  const { data: warehouseTypes } = useStWarehouseTypes();
   const { data: branches } = useOgBranch();
+
+  const warehouseTypeOptions = warehouseTypes
+    .filter(t => t.is_active)
+    .map(t => ({ value: t.type_code, label: t.type_name }));
+
+  const warehouseTypeLabel = (value: string) =>
+    warehouseTypes.find(t => t.type_code === value)?.type_name ?? value;
 
   const branchFromToken = (): Pick<WarehouseFormState, "og_branch_id" | "branch_code" | "branch_name"> => ({
     og_branch_id: account?.branch_id ?? null,
@@ -75,8 +85,9 @@ const WarehouseSetup = () => {
       branch_name: item.branch_name,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
-      location_text: item.location_text,
-      is_active: item.is_active,
+      location_text: item.location_text || "",
+      warehouse_type: item.warehouse_type || "",
+      is_active: item.is_active ?? true,
     });
     document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -104,6 +115,7 @@ const WarehouseSetup = () => {
       branch_code: formData.branch_code,
       branch_name: formData.branch_name,
       location_text: formData.location_text.trim(),
+      warehouse_type: formData.warehouse_type,
       is_active: formData.is_active,
     };
     if (editingId !== null) {
@@ -124,19 +136,6 @@ const WarehouseSetup = () => {
   const totalItems = filtered.length;
   const pagedItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  const getBranchDisplay = (og_branch_id: number | null) => {
-    if (!og_branch_id) return "";
-    const b = branches.find(b => b.og_branch_id === og_branch_id);
-    if (b) return `${b.og_branch_code} - ${b.og_branch_name}`;
-    // fallback: ใช้ค่าที่มีใน formData (จาก token / ตอน edit)
-    if (formData.branch_name) {
-      return formData.branch_code
-        ? `${formData.branch_code} - ${formData.branch_name}`
-        : formData.branch_name;
-    }
-    return "";
-  };
-
   const columns: ColumnDefinition<StWarehouseRecord>[] = [
     { header: "รหัสคลัง", key: "warehouse_code", width: "15%" },
     { header: "ชื่อคลังสินค้า", key: "warehouse_name", width: "25%" },
@@ -145,6 +144,12 @@ const WarehouseSetup = () => {
       key: "branch_name",
       width: "25%",
       render: (item) => item.branch_name || "-",
+    },
+    {
+      header: "ประเภทคลัง",
+      key: "warehouse_type",
+      width: "15%",
+      render: (item) => warehouseTypeLabel(item.warehouse_type),
     },
     {
       header: "สถานะ",
@@ -168,6 +173,18 @@ const WarehouseSetup = () => {
       ),
     },
   ];
+
+  const getBranchDisplay = (og_branch_id: number | null) => {
+    if (!og_branch_id) return "";
+    const b = branches.find(b => b.og_branch_id === og_branch_id);
+    if (b) return `${b.og_branch_code} - ${b.og_branch_name}`;
+    if (formData.branch_name) {
+      return formData.branch_code
+        ? `${formData.branch_code} - ${formData.branch_name}`
+        : formData.branch_name;
+    }
+    return "";
+  };
 
   return (
     <div className="space-y-6">
@@ -222,6 +239,14 @@ const WarehouseSetup = () => {
             value={formData.location_text}
             onChange={(v) => updateField("location_text", v as string)}
           />
+          <FormInput
+            label="ประเภทคลัง"
+            type="select"
+            required
+            value={formData.warehouse_type}
+            onChange={(v) => updateField("warehouse_type", v as string)}
+            options={[{ value: "", label: "-- เลือกประเภทคลัง --" }, ...warehouseTypeOptions]}
+          />
         </div>
         <div className="mt-4">
           <IsActive
@@ -251,10 +276,7 @@ const WarehouseSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาด้วยรหัส, ชื่อ, สาขา..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มคลังสินค้าใหม่" />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage,

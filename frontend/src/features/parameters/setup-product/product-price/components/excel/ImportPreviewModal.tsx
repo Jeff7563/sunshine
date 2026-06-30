@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { TbAlertTriangle, TbTrash, TbX } from "react-icons/tb";
-import type { ImportPreviewSheet } from "../../types";
+import type { PdProductPriceImportPreviewSheet } from "@/regionAPI/pd/pd_product_price";
 
 const ImportPreviewModal = ({
   isOpen,
@@ -15,7 +15,7 @@ const ImportPreviewModal = ({
   isOpen: boolean;
   onClose: () => void;
   fileName: string;
-  importSheets: ImportPreviewSheet[];
+  importSheets: PdProductPriceImportPreviewSheet[];
   hasErrors: boolean;
   onClear: () => void;
   onRemoveRow: (sheetName: string, id: number) => void;

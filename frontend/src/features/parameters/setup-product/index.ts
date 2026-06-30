@@ -15,7 +15,6 @@ export { default as StatusSetup } from "@/features/parameters/setup-all-status/p
 // Export shared UI primitives
 export { default as ActionButtons } from "@/features/parameters/shared/components/ActionButtons";
 export { default as SetupPageHeader } from "@/features/parameters/shared/components/SetupPageHeader";
-export { default as SetupAddButton } from "@/features/parameters/shared/components/SetupAddButton";
 export { default as RHFNotifySave } from "@/components/notifysave/RHFNotifySave";
 
 // Export shared hook
@@ -31,7 +30,9 @@ export type { ModelItem, ModelFormData } from "./product-model";
 export type { StyleItem, StyleFormData } from "./product-style";
 export type { ColorItem, ColorFormData } from "./product-color";
 export type { SizeItem, SizeFormData } from "./product-size";
-export type { PriceItem, PriceFormData } from "@/features/parameters/setup-product/product-price/pages/PriceSetup";
+export type {
+  PdProductPriceRecord,
+} from "@/regionAPI/pd/pd_product_price";
 export type { ConditionItem, ConditionFormData } from "./product-conditions";
 export type { GradeItem, GradeFormData } from "./product-grades";
 export type { StatusItem, StatusFormData } from "@/features/parameters/setup-all-status/product-status/types";

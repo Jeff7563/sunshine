@@ -14,8 +14,6 @@ import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
 import { useCtmPrefix } from "@/regionAPI";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
-
 const INITIAL_NAME_PREFIX_FORM = { code: "", name: "", remark: "", is_active: true };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -170,10 +168,7 @@ const NamePrefixSetup = () => {
           placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

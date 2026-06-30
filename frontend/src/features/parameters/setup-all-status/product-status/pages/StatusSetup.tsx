@@ -12,7 +12,6 @@ import type { StatusItem, StatusFormData } from "../types";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { usePdProductStatus } from "@/regionAPI/pd";
 import { Alert } from "../../../../../utils/sweetalert";
 import { toApiPayload, toStatusItem } from "../types";
@@ -209,13 +208,7 @@ const StatusSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา status_id, ชื่อสถานะ..."
             />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มข้อมูลใหม่"
-              />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBriefcase } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -315,10 +314,7 @@ const CareersPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่ออาชีพ..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มอาชีพใหม่" />
-            )}
-          </>
+            </>
         }
       />
     </div>

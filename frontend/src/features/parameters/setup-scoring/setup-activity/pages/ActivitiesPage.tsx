@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbCalendarEvent } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -255,10 +254,7 @@ const ActivitiesPage = () => {
           placeholder="ค้นหารหัส, ชื่อกิจกรรม..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มกิจกรรมใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

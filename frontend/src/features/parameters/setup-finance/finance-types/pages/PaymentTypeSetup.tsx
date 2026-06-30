@@ -15,7 +15,6 @@ import { filterItems } from "../../../shared/utils/filterUtils";
 import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
 
@@ -307,10 +306,7 @@ const PaymentTypeSetup = () => {
           placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มประเภทการชำระเงินใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

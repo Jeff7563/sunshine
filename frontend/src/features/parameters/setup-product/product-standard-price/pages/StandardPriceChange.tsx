@@ -6,7 +6,6 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable, SectionTitle } from '@/components';
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -438,13 +437,7 @@ const StandardPriceChange = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหา brand, model, design, color..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มรายการเปลี่ยนราคาใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

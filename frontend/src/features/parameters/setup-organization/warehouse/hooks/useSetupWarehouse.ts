@@ -9,6 +9,6 @@ export const useSetupWarehouse = () => {
     refetch,
     createData,
     updateData,
-    deleteData
+    deleteData,
   };
 };

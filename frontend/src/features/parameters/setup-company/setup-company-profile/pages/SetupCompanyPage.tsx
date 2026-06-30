@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { TbX, TbBuilding } from "react-icons/tb";
+import { TbBuilding } from 'react-icons/tb';
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
@@ -25,6 +24,7 @@ import {
 } from "../../../../../utils/validation";
 
 const defaultFormData: CompanySetupFormData = {
+  prefix_id: undefined,
   company_name: "",
   address_line: "",
   phone_number: "",
@@ -47,8 +47,7 @@ const SetupCompanyPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CompanySetupFormData>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -75,6 +74,12 @@ const SetupCompanyPage = () => {
   }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<CompanyProfileItem>[] = [
+    {
+      header: "รหัสคำนำหน้า",
+      key: "prefix_id",
+      width: "15%",
+      render: (item) => item.prefix_id?.toString() || "-",
+    },
     {
       header: "ชื่อบริษัท",
       key: "company_name",
@@ -149,9 +154,6 @@ const SetupCompanyPage = () => {
   const handleSubmit = async () => {
       console.log("ข้อมูลที่กำลังจะบันทึก (Form Data):", formData);
     if (!validateFormData()) return;
-  
-
-    setIsSaving(true);
     try {
       if (editingId !== null) {
         await updateCompanySetup(editingId, formData);
@@ -173,14 +175,13 @@ const SetupCompanyPage = () => {
         "บันทึกไม่สำเร็จ",
         err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลบริษัทได้",
       );
-    } finally {
-      setIsSaving(false);
     }
   };
 
   const handleEdit = (item: CompanyProfileItem) => {
     setEditingId(item.id ?? null);
     setFormData({
+      prefix_id: item.prefix_id,
       company_name: item.company_name,
       address_line: item.address_line,
       phone_number: item.phone_number,
@@ -221,10 +222,7 @@ const SetupCompanyPage = () => {
           placeholder="ค้นหาชื่อบริษัท, เบอร์โทร, เลขภาษี..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (
@@ -243,6 +241,13 @@ const SetupCompanyPage = () => {
         icon={TbBuilding}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            type="number"
+            label="รหัสคำนำหน้าบริษัท"
+            placeholder="เช่น 1, 2"
+            value={formData.prefix_id?.toString() || ""}
+            onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
+          />
           <FormInput
             label="ชื่อบริษัท"
             placeholder="ระบุชื่อบริษัท"

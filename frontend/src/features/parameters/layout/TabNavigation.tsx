@@ -40,7 +40,7 @@ const parametersMenuItems: SubNavbarItem[] = [
           { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
           {
             path: "/parameters/setup-product/segment",
-            label: "ระบบเกียร์/ออโต้",
+            label: "ผลิตถภัณฑ์โครงสร้าง",
           },
           {
             path: "/parameters/setup-product/vehicle-source",
@@ -146,6 +146,7 @@ const parametersMenuItems: SubNavbarItem[] = [
     children: [
       { path: "/parameters/setup-organization/branch", label: "สาขา" },
       { path: "/parameters/setup-organization/warehouse", label: "คลังสินค้า" },
+      { path: "/parameters/setup-organization/warehouse-type", label: "ประเภทคลัง" },
 
       {
         path: "/parameters/setup-organization/company-license",
@@ -158,7 +159,12 @@ const parametersMenuItems: SubNavbarItem[] = [
     label: "Setup Scoring",
     icon: TbPackage,
     children: [
+      {
+        path: "/parameters/setup-scoring/occupation-group",
+        label: "กลุ่มอาชีพ",
+      },
       { path: "/parameters/setup-scoring/careers", label: "อาชีพ" },
+      
       {
         path: "/parameters/setup-scoring/income-ranges",
         label: "แฟ้มช่วงรายได้และคะแนน",

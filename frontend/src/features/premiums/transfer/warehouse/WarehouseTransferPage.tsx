@@ -2,7 +2,9 @@
  * หน้า "โอนย้ายของแถมระหว่างคลัง" (Warehouse Transfer Page)
  * ทำหน้าที่จัดการการโอนย้ายสินค้าพรีเมียมและอะไหล่ระหว่างคลังภายในสาขาเดียวกันหรือต่างสาขา
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import Swal from 'sweetalert2';
 import { 
     TbArrowsLeftRight, TbPlus, TbFileText, 
@@ -16,6 +18,7 @@ const MOCK_TRANSFER_RECORDS: any[] = [];
 const MOCK_PREMIUM_STOCK: any[] = [];
 const MOCK_BRANCHES: any[] = [];
 const MOCK_WAREHOUSES: any[] = [];
+const MOCK_STAFF: any[] = [];
 
 import { 
     StickyFormHeader, 
@@ -30,7 +33,7 @@ import { StatusBadge } from '@/components/data-display';
 import { FormSection, FormField, LookupField, InputField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { 
-    BranchSelectionModal, WarehouseSelectionModal 
+    BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
 } from './components/SelectionModals';
 import InquiryModal from './components/InquiryModal';
 import { usePremiumsTransferUser } from '../utils/transferUser';
@@ -59,25 +62,56 @@ const WarehouseTransferPage = () => {
         transfer_no: '',
         transfer_date: new Date().toISOString().split('T')[0] ?? '',
         from_branch_code: '',
+        from_branch_name: '',
         from_warehouse_code: '',
         to_branch_code: '',
         to_warehouse_code: '',
         transfer_staff_code: '',
+        transfer_staff_name: '',
         remark: '',
     });
+
+    const { account } = useAuth();
+    const { data: warehouses } = useStWarehouses();
+    const { data: stockBalance, loadData: loadStock } = useStAccessoryStockBalance();
+    const { data: stockMovements, loadData: loadMovements } = useStAccessoryStockMovement();
+
+    useEffect(() => {
+        loadStock();
+        loadMovements();
+    }, [loadStock, loadMovements]);
+
+    useEffect(() => {
+        if (account && view === 'entry' && !form.from_branch_code) {
+            setForm(prev => ({
+                ...prev,
+                from_branch_code: account.branch_code || '',
+                from_branch_name: account.branch_name || '',
+                transfer_staff_code: account.acc_user || '',
+                transfer_staff_name: `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || '',
+            }));
+        }
+    }, [account, view]);
 
     const [selectedVehicles, setSelectedVehicles] = useState<TransferVehicleItem[]>([]);
 
     // Modal UI States
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
     const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
     const [isFromWHModalOpen, setIsFromWHModalOpen] = useState(false);
     const [isToWHModalOpen, setIsToWHModalOpen] = useState(false);
 
     // Derived Data
-    const availableVehicles = MOCK_PREMIUM_STOCK.filter(v => !selectedVehicles.find(sv => sv.id === v.id));
-    const fromWarehouses = MOCK_WAREHOUSES;
-    const toWarehouses = MOCK_WAREHOUSES;
+    const availableVehicles = stockBalance.filter(v => !selectedVehicles.find(sv => sv.id === v.accessory_id)).map(v => ({
+        id: v.accessory_id,
+        chassis_no: `ACC-${v.accessory_id}`, // Mock chassis for accessory
+        brand: 'Accessory',
+        model: `ID: ${v.accessory_id}`,
+        color: v.status,
+    }));
+    const fromWarehouses = warehouses;
+    const toWarehouses = warehouses;
 
     const handleSelect = (v: TransferVehicleItem) => {
         if (!selectedVehicles.find(item => item.id === v.id)) {
@@ -148,7 +182,7 @@ const WarehouseTransferPage = () => {
             transfer_date: record.date,
             from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
             to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
-            transfer_staff_code: record.staff || staffCode,
+            transfer_staff_code: MOCK_STAFF.find((e: any) => e.employee_name === record.staff)?.employee_code || '',
         });
         setIsInquiryOpen(false);
         setView('entry');
@@ -263,7 +297,7 @@ const WarehouseTransferPage = () => {
                             <SummaryCard
                                 icon={TbArrowsLeftRight}
                                 label="รายการโอนวันนี้"
-                                value={MOCK_TRANSFER_RECORDS.length}
+                                value={stockMovements.filter(m => m.movement_type === 'TRANSFER').length}
                                 unit="ใบ"
                                 color="orange"
                                 isActive={true}
@@ -279,7 +313,7 @@ const WarehouseTransferPage = () => {
                             title="ประวัติการโอนย้ายล่าสุด"
                             subtitle="RECENT WAREHOUSE TRANSFERS"
                             icon={TbHistory}
-                            data={MOCK_TRANSFER_RECORDS.filter((r: any) => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.to.toLowerCase().includes(search.toLowerCase()) || r.from.toLowerCase().includes(search.toLowerCase()))}
+                            data={stockMovements.filter(m => m.movement_type === 'TRANSFER')}
                             searchConfig={{
                                 value: search,
                                 onChange: setSearch,
@@ -301,9 +335,9 @@ const WarehouseTransferPage = () => {
                                     key: 'docNo',
                                     render: (item: any) => (
                                         <div className="flex flex-col">
-                                            <span className="font-bold text-primary-600 text-sm tracking-tight">{item.docNo}</span>
+                                            <span className="font-bold text-primary-600 text-sm tracking-tight">{item.st_accessory_stock_movement_id}</span>
                                             <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
-                                                <TbCalendar size={14} /> {item.date}
+                                                <TbCalendar size={14} /> {item.created_at || '-'}
                                             </div>
                                         </div>
                                     )
@@ -313,9 +347,9 @@ const WarehouseTransferPage = () => {
                                     key: 'from',
                                     render: (item: any) => (
                                         <div className="flex items-center gap-2">
-                                            <span className="font-semibold text-gray-800 text-sm">{item.from}</span>
+                                            <span className="font-semibold text-gray-800 text-sm">{item.source_warehouse_id || '-'}</span>
                                             <TbArrowRight size={14} className="text-gray-400" />
-                                            <span className="font-semibold text-blue-600 text-sm">{item.to}</span>
+                                            <span className="font-semibold text-blue-600 text-sm">{item.destination_warehouse_id || '-'}</span>
                                         </div>
                                     )
                                 },
@@ -323,7 +357,7 @@ const WarehouseTransferPage = () => {
                                 { 
                                     header: 'จำนวน', 
                                     key: 'items',
-                                    render: (item: any) => <span className="font-bold text-gray-900 text-sm">{item.items} รายการ</span>,
+                                    render: (item: any) => <span className="font-bold text-gray-900 text-sm">{item.quantity} รายการ</span>,
                                     align: 'right',
                                 },
                                 { 
@@ -415,18 +449,19 @@ const WarehouseTransferPage = () => {
                                     </FormField>
 
                                     <FormField label="สาขาที่ดำเนินการ" required>
-                                        <LookupField 
-                                            value={MOCK_BRANCHES.find((b: any) => b.branch_code === form.from_branch_code)?.branch_name || ''}
-                                            placeholder="เลือกสาขา..."
-                                            onClick={() => setIsBranchModalOpen(true)}
+                                        <InputField 
+                                            value={form.from_branch_name || form.from_branch_code}
+                                            readOnly
+                                            placeholder="ดึงจากระบบ..."
+                                            className="bg-slate-50 cursor-not-allowed text-slate-500"
                                         />
                                     </FormField>
 
-                                    <FormField label="รหัสพนักงาน" required>
-                                        <InputField
-                                            readOnly
-                                            value={form.transfer_staff_code || staffCode}
-                                            placeholder="รหัสพนักงานผู้ใช้งาน..."
+                                    <FormField label="พนักงานผู้โอน" required>
+                                        <LookupField 
+                                            value={MOCK_STAFF.find((e: any) => e.employee_code === form.transfer_staff_code)?.employee_name || form.transfer_staff_code}
+                                            placeholder="เลือกพนักงานผู้โอน..."
+                                            onClick={() => setIsStaffModalOpen(true)}
                                         />
                                     </FormField>
 
@@ -652,11 +687,18 @@ const WarehouseTransferPage = () => {
                 onSelect={(b: any) => setForm({ ...form, from_branch_code: b.code })}
             />
 
+            <StaffSelectionModal 
+                isOpen={isStaffModalOpen}
+                onClose={() => setIsStaffModalOpen(false)}
+                items={MOCK_STAFF}
+                onSelect={(s: any) => setForm({ ...form, transfer_staff_code: s.code })}
+            />
+
             <WarehouseSelectionModal 
                 title="เลือกคลังสินค้าต้นทาง"
                 isOpen={isFromWHModalOpen}
                 onClose={() => setIsFromWHModalOpen(false)}
-                items={MOCK_WAREHOUSES}
+                items={warehouses}
                 onSelect={(w: any) => setForm({ ...form, from_warehouse_code: w.code })}
             />
 
@@ -664,7 +706,7 @@ const WarehouseTransferPage = () => {
                 title="เลือกคลังสินค้าปลายทาง"
                 isOpen={isToWHModalOpen}
                 onClose={() => setIsToWHModalOpen(false)}
-                items={MOCK_WAREHOUSES}
+                items={warehouses}
                 onSelect={(w: any) => setForm({ ...form, to_warehouse_code: w.code })}
             />
 
