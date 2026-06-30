@@ -15,7 +15,6 @@ import NotifySave from '@/components/notifysave/NotifySave';
 import type { CustomerGroupItem, CustomerGroupFormState } from '../types';
 import type { ColumnDefinition  } from '@/components';
 import { useCtmGroup } from '@/regionAPI';
-import SetupAddButton from '../../../shared/components/SetupAddButton';
 import { validateForm, customerGroupSchema } from "../../../../../utils/validation";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -233,10 +232,7 @@ const CustomerGroupSetup = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

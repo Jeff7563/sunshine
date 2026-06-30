@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbCurrencyBaht } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -403,10 +402,7 @@ const IncomeRangesPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัสกลุ่มรายได้..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มช่วงรายได้ใหม่" />
-            )}
-          </>
+            </>
         }
       />
     </div>

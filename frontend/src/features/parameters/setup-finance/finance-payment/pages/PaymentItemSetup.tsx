@@ -17,7 +17,6 @@ const PAYMENT_ITEM_CODE_LOOKUP_DATA: any[] = [];
 const CHART_OF_ACCOUNTS_DATA: any[] = [];
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
 
@@ -352,10 +351,7 @@ const PaymentItemSetup = () => {
           placeholder="ค้นหารหัสรายการ, ชื่อรายการ..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มรายการชำระเงินใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

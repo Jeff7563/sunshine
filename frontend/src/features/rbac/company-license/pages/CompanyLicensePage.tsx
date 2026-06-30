@@ -1,6 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbShieldCheck } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaCertificate } from "react-icons/fa6";
 import { Alert } from "@/utils/sweetalert";
 
@@ -190,10 +189,7 @@ const CompanyLicensePage = () => {
           placeholder="ค้นหาเลขลิขสิทธิ์, ชื่อบริษัท..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มบริษัทลิขสิทธิ์ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

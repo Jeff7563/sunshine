@@ -19,8 +19,8 @@ import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-o
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
-import type { StockTransferItem } from "../../../tf/stock-transfer/types";
+import { usePagination } from '../../../hooks/usePagination';
+import type { StockTransferItem } from '../../../tf/stock-transfer/types';
 
 type SortOrder = "by_branch" | "by_date" | "by_brand_product" | "by_type";
 type PrintType = "horizontal" | "vertical";

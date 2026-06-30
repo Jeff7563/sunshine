@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbMapPin } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
@@ -261,10 +260,7 @@ const CollectionZones = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสเขต, ชื่อเขต..."
       />
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มเขตบริหารหนี้ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

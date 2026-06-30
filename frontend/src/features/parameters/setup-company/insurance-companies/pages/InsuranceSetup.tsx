@@ -18,7 +18,6 @@ import { DashboardMainTable, SectionTitle } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { validateForm, insuranceCompanySchema } from "@/utils/validation";
 
@@ -291,8 +290,7 @@ const InsuranceSetup = () => {
       <div className="w-80">
         <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหารหัส, ชื่อบริษัท..." />
       </div>
-      {editingId !== null && <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />}
-    </>
+      </>
   );
 
   return (

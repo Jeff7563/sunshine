@@ -18,8 +18,6 @@ import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import NotifySave from '@/components/notifysave/NotifySave';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
-
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const CreditorProfileSetup = () => {
@@ -168,13 +166,7 @@ const CreditorProfileSetup = () => {
           placeholder="ค้นหาชื่อผู้จำหน่าย, เบอร์โทรศัพท์..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton
-          onClick={resetForm}
-          label="เพิ่มเจ้าหนี้ใหม่"
-        />
-      )}
-    </>
+      </>
   );
 
   return (

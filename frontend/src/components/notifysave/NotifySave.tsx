@@ -7,72 +7,96 @@ interface NotifySaveProps {
   editingId: number | null;
   onCancel: () => void;
   onSubmit: () => void;
+  /** บันทึกฉบับร่าง — ไม่ส่งอนุมัติ แก้ไขต่อได้ภายหลัง */
+  onDraft?: () => void;
   formData?: any;
   onBeforeSubmit?: () => Promise<any> | any;
   disabled?: boolean;
+  submitLabel?: string;
+  draftLabel?: string;
   ConfirmModalComponent?: React.ComponentType<{
     isOpen: boolean;
     onClose: () => void;
     onConfirm: () => void;
     data: any;
+    title?: string;
+    description?: string;
   }>;
-  hideButtons?: boolean;
-  triggerId?: string;
+  confirmTitle?: string;
+  confirmDescription?: string;
+  draftConfirmTitle?: string;
+  draftConfirmDescription?: string;
 }
+
+type SaveAction = "submit" | "draft";
 
 const NotifySave = ({
   editingId,
   onCancel,
   onSubmit,
+  onDraft,
   formData,
   onBeforeSubmit,
   disabled = false,
+  submitLabel,
+  draftLabel = "บันทึกฉบับร่าง",
   ConfirmModalComponent,
-  hideButtons = false,
-  triggerId,
+  confirmTitle,
+  confirmDescription,
+  draftConfirmTitle = "ตรวจสอบข้อมูลฉบับร่าง",
+  draftConfirmDescription = "ข้อมูลจะถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้ภายหลัง",
 }: NotifySaveProps) => {
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState<any>(null);
+  const [pendingAction, setPendingAction] = useState<SaveAction>("submit");
   const Modal = ConfirmModalComponent ?? ConfirmSubmitModal;
 
-  const handleInitialSubmit = async () => {
+  const openPreviewModal = async (action: SaveAction) => {
     let currentData = formData;
 
     if (onBeforeSubmit) {
       const result = await onBeforeSubmit();
       if (!result) return;
 
-      // If onBeforeSubmit returns an object, use it as the data for confirmation
       if (typeof result === "object" && result !== null) {
         currentData = result;
       }
     }
 
     if (currentData) {
+      setPendingAction(action);
       setModalData(currentData);
       setShowModal(true);
+      return;
+    }
+
+    if (action === "draft") {
+      onDraft?.();
     } else {
       onSubmit();
     }
   };
 
+  const handleInitialSubmit = () => openPreviewModal("submit");
+  const handleInitialDraft = () => openPreviewModal("draft");
+
   const handleConfirm = () => {
     setShowModal(false);
-    onSubmit();
+    if (pendingAction === "draft") {
+      onDraft?.();
+    } else {
+      onSubmit();
+    }
   };
+
+  const modalTitle =
+    pendingAction === "draft" ? draftConfirmTitle : confirmTitle;
+  const modalDescription =
+    pendingAction === "draft" ? draftConfirmDescription : confirmDescription;
 
   return (
     <>
-      {hideButtons ? (
-        <button
-          id={triggerId || "notifysave-submit-btn"}
-          onClick={handleInitialSubmit}
-          type="button"
-          disabled={disabled}
-          className="hidden"
-        />
-      ) : (
-        <div className="mt-6 flex items-center justify-end gap-3  pt-5">
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3 pt-5">
         <button
           onClick={onCancel}
           type="button"
@@ -81,8 +105,17 @@ const NotifySave = ({
         >
           ยกเลิก
         </button>
+        {onDraft && (
+          <button
+            onClick={handleInitialDraft}
+            type="button"
+            disabled={disabled}
+            className="px-6 py-2.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95"
+          >
+            {draftLabel}
+          </button>
+        )}
         <button
-          id={triggerId || "notifysave-submit-btn"}
           onClick={handleInitialSubmit}
           type="button"
           disabled={disabled}
@@ -96,12 +129,12 @@ const NotifySave = ({
           ) : (
             <>
               <FaFloppyDisk className="w-4 h-4" />
-              {editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล"}
+              {submitLabel ??
+                (editingId !== null ? "อัพเดทข้อมูล" : "บันทึกข้อมูล")}
             </>
           )}
         </button>
       </div>
-      )}
 
       {showModal && (
         <Modal
@@ -109,6 +142,8 @@ const NotifySave = ({
           onClose={() => setShowModal(false)}
           onConfirm={handleConfirm}
           data={modalData || formData}
+          title={modalTitle}
+          description={modalDescription}
         />
       )}
     </>

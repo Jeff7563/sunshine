@@ -6,7 +6,6 @@ import FormSection from "@/features/parameters/shared/components/FormSection";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -200,13 +199,7 @@ const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourc
                 onChange={setSearchTerm}
                 placeholder="ค้นหารหัส, ชื่อที่มา..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มที่มาของรถใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

@@ -7,7 +7,6 @@ import IsActive from '@/features/parameters/shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
-import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
 import SearchBar from '@/components/forms/SearchBar';
@@ -363,13 +362,7 @@ const BranchProductPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสสาขา, รหัสสินค้า, ชื่อสินค้า, ชื่อคลัง..."
             />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มแฟ้มสินค้าใหม่"
-              />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

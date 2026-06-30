@@ -6,12 +6,12 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { useProductGroupCrud } from "../hooks";
 import type { ProductGroupItem } from "../types";
 import type { ColumnDefinition } from '@/components';
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 interface ProductGroupPageProps {

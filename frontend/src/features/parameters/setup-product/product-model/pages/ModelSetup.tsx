@@ -7,7 +7,6 @@ import { DashboardMainTable } from "@/components";
 import { useEffect, useMemo, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -452,13 +451,7 @@ const ModelSetup = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหา model_id, model_name, brand_id..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มรุ่นสินค้าหลักใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,
