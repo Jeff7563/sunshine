@@ -475,7 +475,7 @@ const AppRoutes = () => {
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
             <Route path="quotation" element={<QuotationPage />} />
             <Route path="purchase-request" element={<PurchaseRequestPage />} />
-            <Route path="installment/dashboard" element={<RequestDashboardPage />} />
+            {/* <Route path="installment/dashboard" element={<RequestDashboardPage />} /> */}
             <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
             <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
             <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
