@@ -13,6 +13,7 @@ import { AttachmentsTab } from './tabs/AttachmentsTab';
 import { GuarantorTab } from './tabs/GuarantorTab';
 import { CreditLookupModals } from './CreditLookupModals';
 import { NewCustomerModal } from './NewCustomerModal';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 const MAIN_TABS = [
   { id: 'price_calculation', label: 'คำนวณราคาขาย', icon: TbCalculator },
@@ -51,7 +52,10 @@ export const CreditRequestForm = ({
             onCancel={() => setViewMode('dashboard')}
             onNew={handleNew}
             newLabel="เพิ่มรายการใหม่"
-            onSave={() => formState.handleSave(() => setViewMode('dashboard'))}
+            onSave={() => {
+              const btn = document.getElementById('btn-credit-request-save');
+              if (btn) btn.click();
+            }}
             docNo={formData.creditRequestNo || 'รอสร้างอัตโนมัติ'}
             docLabel="เลขที่ใบคำขอ"
             recorderName="ผู้ใช้งานปัจจุบัน"
@@ -122,6 +126,15 @@ export const CreditRequestForm = ({
         formState={formState}
         setModalOpen={formState.setModalOpen}
         options={options}
+      />
+
+      <NotifySave 
+        hideButtons={true} 
+        triggerId="btn-credit-request-save" 
+        editingId={editingId} 
+        onCancel={() => setViewMode('dashboard')} 
+        onSubmit={() => formState.handleSave(() => setViewMode('dashboard'))} 
+        formData={formData} 
       />
     </div>
   );

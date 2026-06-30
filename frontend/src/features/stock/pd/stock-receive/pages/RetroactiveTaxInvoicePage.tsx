@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbFileInvoice } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '../hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { formatDate } from '@/utils/format';
 
 import RetroactiveSearch from '../components/RetroactiveSearch';
@@ -26,7 +26,7 @@ const RetroactiveTaxInvoicePage = () => {
   const navigate = useNavigate();
   const { account } = useAuth();
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
-  const { allItems: items, fetchItems, updateInvoices } = useStockReceive();
+  const { allItems: items, fetchItems, updateInvoices } = useStStockReceive();
 
   const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
@@ -93,14 +93,14 @@ const RetroactiveTaxInvoicePage = () => {
     }
     const searchStr = searchValue.trim().toUpperCase();
     if (searchType === 'receive_id') {
-      const found = displayItems.find(item => item.receive_id.toUpperCase() === searchStr);
+      const found = items.find(item => item.receive_id.toUpperCase() === searchStr);
       if (!found) {
         Alert.error('ไม่พบเอกสาร', `ไม่พบเลขที่รับเข้า "${searchValue}"`);
         return;
       }
       processFoundItem(found, mode);
     } else {
-      const foundItem = displayItems.find((item: any) => item.vehicles.some((v: any) => v.chassis_no.toUpperCase().includes(searchStr)));
+      const foundItem = items.find((item: any) => item.vehicles.some((v: any) => v.chassis_no.toUpperCase().includes(searchStr)));
       if (!foundItem) {
         Alert.error('ไม่พบข้อมูล', `ไม่พบเลขตัวถัง "${searchValue}"`);
         return;
@@ -114,7 +114,7 @@ const RetroactiveTaxInvoicePage = () => {
       setSearchValue(selected.receive_id);
       processFoundItem(selected as StockReceiveItem, mode);
     } else {
-      const parent = displayItems.find(i => i.receive_id === selected.receive_id);
+      const parent = items.find(i => i.receive_id === selected.receive_id);
       if (parent) {
         setSearchValue(selected.chassis_no);
         processFoundItem(parent, mode);
@@ -133,7 +133,7 @@ const RetroactiveTaxInvoicePage = () => {
       return;
     }
     const trimmedNo = invoiceNo.trim().toUpperCase();
-    const isDuplicateInDb = displayItems.some(item => 
+    const isDuplicateInDb = items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === trimmedNo) || 
@@ -149,7 +149,7 @@ const RetroactiveTaxInvoicePage = () => {
 
   const handleApplyAll = () => {
     const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo ? displayItems.some(item => 
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
@@ -167,7 +167,7 @@ const RetroactiveTaxInvoicePage = () => {
 
   const handleApplySelected = () => {
     const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo ? displayItems.some(item => 
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) || 
@@ -237,31 +237,6 @@ const RetroactiveTaxInvoicePage = () => {
 
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
   const someSelected = vehicles.some((v) => v.selected);
-
-  const _mockItems = [
-    {
-      id: 9999,
-      receive_id: 'RCV-2606-0001',
-      receive_date: '2026-06-25',
-      creditor_name: 'บริษัท ฮอนด้า มอเตอร์ จำกัด',
-      invoice_no: '',
-      vehicles: [
-        { id: 10001, chassis_no: 'MLH-0001', model_desc: 'CBR150R', tax_invoice_no: '', contract_no: '' },
-        { id: 10002, chassis_no: 'MLH-0002', model_desc: 'CBR150R', tax_invoice_no: '', contract_no: '' },
-      ]
-    },
-    {
-      id: 9998,
-      receive_id: 'RCV-2606-0002',
-      receive_date: '2026-06-20',
-      creditor_name: 'บริษัท ฮอนด้า มอเตอร์ จำกัด',
-      invoice_no: 'INV-0099',
-      vehicles: [
-        { id: 10003, chassis_no: 'MLH-0003', model_desc: 'WAVE110I', tax_invoice_no: 'INV-0099', contract_no: '' },
-      ]
-    }
-  ] as any;
-  const displayItems = [..._mockItems, ...items];
 
   const stepItems = [
     {
@@ -410,7 +385,7 @@ const RetroactiveTaxInvoicePage = () => {
           title={searchType === 'receive_id' ? 'เลือกเอกสารรับเข้า' : 'เลือกจากรายการรถยนต์'}
           data={
             searchType === 'receive_id'
-            ? displayItems
+            ? items
                 .filter(item => item.status !== 'cancelled')
                 .filter(item => mode === 'edit' || !item.invoice_no || item.vehicles.some((v: any) => !v.tax_invoice_no)) 
                 .map(item => ({
@@ -418,7 +393,7 @@ const RetroactiveTaxInvoicePage = () => {
                   receive_date: formatDate(item.receive_date),
                   total_vehicles: item.vehicles.length
                 }))
-            : displayItems
+            : items
                 .filter(item => item.status !== 'cancelled')
                 .flatMap(item => 
                 item.vehicles

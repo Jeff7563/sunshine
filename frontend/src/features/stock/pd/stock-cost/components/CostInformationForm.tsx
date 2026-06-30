@@ -54,10 +54,11 @@ const CostInformationForm = ({
   return (
     <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={4}>
-        <FormField label="วันที่บันทึกรับต้นทุน" required>
-          <DatePicker
-            value={formData.record_date || ''}
-            onChange={(val: string) => setFormData((p) => ({ ...p, record_date: val }))}
+        <FormField label="เลขใบรับสินค้า" required>
+          <StockReadonlyLookup
+            value={formData.receive_ref_no || ''}
+            placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
+            onClick={openReceiveModal}
             disabled={isReadOnly}
           />
         </FormField>
@@ -72,11 +73,10 @@ const CostInformationForm = ({
           />
         </FormField>
 
-        <FormField label="เลขใบรับสินค้า" required>
-          <StockReadonlyLookup
-            value={formData.receive_ref_no || ''}
-            placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
-            onClick={openReceiveModal}
+        <FormField label="วันที่บันทึกรับต้นทุน" required>
+          <DatePicker
+            value={formData.record_date || ''}
+            onChange={(val: string) => setFormData((p) => ({ ...p, record_date: val }))}
             disabled={isReadOnly}
           />
         </FormField>
@@ -168,27 +168,31 @@ const CostInformationForm = ({
           </div>
         </FormField>
 
-        <FormField label="จำนวนวันเครดิต">
-          <input
-            type="text"
-            inputMode="numeric"
-            value={formData.credit_days || 0}
-            onChange={(e) =>
-              setFormData((p) => ({
-                ...p,
-                credit_days: Number(e.target.value.replace(/\D/g, '')),
-              }))
-            }
-            disabled={isReadOnly || formData.payment_type === 1}
-            className={STOCK_INPUT_CLASS}
-          />
-        </FormField>
+        {formData.payment_type === 2 && (
+          <>
+            <FormField label="จำนวนวันเครดิต">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={formData.credit_days || 0}
+                onChange={(e) =>
+                  setFormData((p) => ({
+                    ...p,
+                    credit_days: Number(e.target.value.replace(/\D/g, '')),
+                  }))
+                }
+                disabled={isReadOnly}
+                className={STOCK_INPUT_CLASS}
+              />
+            </FormField>
 
-        <FormField label="วันที่ครบกำหนดชำระ">
-          <div className={`${STOCK_INPUT_READONLY_CLASS} flex items-center`}>
-            {dueDate ? formatDisplayDate(dueDate) : '-'}
-          </div>
-        </FormField>
+            <FormField label="วันที่ครบกำหนดชำระ">
+              <div className={`${STOCK_INPUT_READONLY_CLASS} flex items-center`}>
+                {dueDate ? formatDisplayDate(dueDate) : '-'}
+              </div>
+            </FormField>
+          </>
+        )}
 
         <FormField label="หมายเหตุเพิ่มเติม" colSpan={4}>
           <textarea

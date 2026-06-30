@@ -1,7 +1,7 @@
 /**
  * หน้าตั้งค่ากลุ่มสินค้า (Product Group)
  */
-import ProductGroupPage from '@/features/parameters/setup-product/product-group/pages/ProductGroupPage';
+import ProductGroupPage from '@/features/parameters/setup-product/pd_product_type_vehicle/pages/PdProductTypeVehiclePage';
 
 const ProductGroupSetupPage = () => {
     return (

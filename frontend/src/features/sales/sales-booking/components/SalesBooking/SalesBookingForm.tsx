@@ -3,6 +3,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool, TbPlus, TbX } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 import { BookerDetailsTab } from './tabs/BookerDetailsTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
@@ -94,7 +95,10 @@ export const SalesBookingForm = ({
           onCancel={handleGoBack}
           onNew={() => handleNew(false)}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSubmit}
+          onSave={() => {
+            const btn = document.getElementById('btn-sales-booking-save');
+            if (btn) btn.click();
+          }}
           isNew={!editingId}
           saveLabel="บันทึกใบจอง"
           docNo={formData.booking_code || '--'}
@@ -153,6 +157,15 @@ export const SalesBookingForm = ({
         newAcc={newAcc}
         setNewAcc={setNewAcc}
         addAccessory={addAccessory}
+      />
+
+      <NotifySave 
+        hideButtons={true} 
+        triggerId="btn-sales-booking-save" 
+        editingId={editingId} 
+        onCancel={handleGoBack} 
+        onSubmit={handleSubmit} 
+        formData={formData} 
       />
     </StepFormLayout>
   );

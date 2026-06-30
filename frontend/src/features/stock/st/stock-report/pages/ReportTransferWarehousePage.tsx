@@ -1,24 +1,23 @@
 import { 
-  LookupModal, PageHeader, ScrollToTop,
+  LookupModal, ScrollToTop,
   Button, DatePicker, LookupField, SegmentedControl,
-  BodyText, SectionTitle, StepFormLayout, FormSection
+  BodyText, SectionTitle, FormSection
 } from '@/components';
-import StockStickyFormHeader from '../../../components/StockStickyFormHeader';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
   TbDownload, TbRefresh, 
   TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse
 } from 'react-icons/tb';
-import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
+import { useAuth } from '@/features/auth';
+import { usePresence } from '@/regionAPI/presence/hook';
+import { StepFormLayout, StockStickyFormHeader } from '@/features/stock/components';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
 
 import { usePagination } from '../../../hooks/usePagination';
 import type { StockTransferItem } from '../../../tf/stock-transfer/types';
@@ -59,7 +58,7 @@ const ReportTransferWarehousePage = () => {
   >([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStockTransfer();
+  const { items } = useStStockTransfer();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 
@@ -164,7 +163,7 @@ const ReportTransferWarehousePage = () => {
     }
     setProcessedData(memoizedData);
     setCurrentPage(1);
-  }, [filters, transferStatus, sortOrder, items]);
+  }, [filters, transferStatus, sortOrder, items, memoizedData, setCurrentPage]);
 
   const handleResetFilters = () => {
     setFilters({

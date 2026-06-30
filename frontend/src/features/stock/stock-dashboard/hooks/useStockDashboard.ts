@@ -1,13 +1,13 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useStVehicleStockMovement } from '@/regionAPI/st/st_vehicle_stock_movement/hook';
-import { useStockReceive } from '../../pd/stock-receive/hooks/useStockReceive';
-import { useStockTransfer } from '../../tf/stock-transfer/hooks/useStockTransfer';
-import { useStockRepair } from '../../st/stock-repair/hooks/useStockRepair';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
+import { useStockTransfer } from '../../tf/stock-transfer';
+import { useStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import type { StockDashboardCase, StockDashboardFilters } from '../types';
 
 export const useStockDashboard = () => {
   const { loading: loadingMovements, loadData: fetchMovements } = useStVehicleStockMovement();
-  const { allItems: receives, fetchItems: fetchReceives } = useStockReceive();
+  const { allItems: receives, fetchItems: fetchReceives } = useStStockReceive();
   const { items: transfers, fetchItems: fetchTransfers } = useStockTransfer();
   const { allItems: repairs, fetchItems: fetchRepairs } = useStockRepair();
 

@@ -21,6 +21,7 @@ import {
   useFinanceCompanySetup,
   useCompanySetup,
   useVendorCompany,
+  useOgPrefixesCompany,
   type OgSetupFinanceCompanyRecord,
   type OgSetupFinanceCompanyUpsertPayload,
   type OgMainCompanyUpsertPayload,
@@ -56,6 +57,15 @@ const FinanceSetup = () => {
     updateFinanceCompanySetup,
     deleteFinanceCompanySetup,
   } = useFinanceCompanySetup();
+
+  const { data: prefixes } = useOgPrefixesCompany();
+  const prefixOptions = useMemo(
+    () =>
+      (prefixes || [])
+        .filter((p) => p.id != null)
+        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+    [prefixes]
+  );
 
   const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: vendorList } = useVendorCompany();
@@ -364,8 +374,10 @@ const FinanceSetup = () => {
                 required
               />
               <FormInput
-                type="number"
+                type="select"
                 label="รหัสคำนำหน้าบริษัท"
+                placeholder="เลือกคำนำหน้าบริษัท"
+                options={prefixOptions}
                 value={formData.prefix_id?.toString() || ""}
                 onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
               />

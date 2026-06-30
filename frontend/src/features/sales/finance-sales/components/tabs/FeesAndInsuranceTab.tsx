@@ -40,6 +40,7 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
     formData.insuranceFee,
     formData.deliveryFee,
     formData.financeCommission,
+    formData.netPayable,
     readOnly,
     setField
   ]);

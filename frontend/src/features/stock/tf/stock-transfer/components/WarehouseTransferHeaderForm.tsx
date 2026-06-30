@@ -1,5 +1,6 @@
-
+import { useEffect } from 'react';
 import { FormField, DatePicker, FormSection } from '@/components';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { TransferWarehouseFormData } from '../types';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
@@ -20,6 +21,18 @@ const WarehouseTransferHeaderForm = ({
   branchWarehouses,
   isReadOnly,
 }: WarehouseTransferHeaderFormProps) => {
+  const auth = useAuth();
+  const rawName = auth?.account ? `${auth.account.acc_fname || ''} ${auth.account.acc_lname || ''}`.trim() : '';
+  const empCode = auth?.account?.acc_user || auth?.account?.acc_id || '';
+  const employeeName = rawName ? `[${empCode}] ${rawName}` : String(empCode);
+  const employeeId = auth?.account?.acc_id || '';
+
+  // Auto-fill transfer_staff_id if empty
+  useEffect(() => {
+    if (!formData.transfer_staff_id && employeeId) {
+      handleInputChange('transfer_staff_id', employeeId);
+    }
+  }, [formData.transfer_staff_id, employeeId, handleInputChange]);
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
@@ -48,7 +61,8 @@ const WarehouseTransferHeaderForm = ({
               <input
                 type="text"
                 readOnly
-                value={formData.transfer_staff_id}
+                value={employeeName}
+                placeholder={employeeName ? "" : "ระบบกำลังดึงข้อมูลพนักงาน..."}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
               />
             </FormField>

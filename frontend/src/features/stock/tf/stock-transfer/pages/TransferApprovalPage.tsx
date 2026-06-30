@@ -1,12 +1,12 @@
 
-import { ScrollToTop } from '@/components';
+import { ScrollToTop, ColumnVisibilitySelector } from '@/components';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
@@ -15,7 +15,7 @@ import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/typ
 
 import type { ColumnDefinition  } from '@/components';
 import { VoidModal } from '@/features/stock/components';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { TransferApprovalItem, TransferVehicle } from '../types';
@@ -162,16 +162,19 @@ const getColumns = (
 
 const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
   {
+    key: 'row_number',
     header: 'ลำดับ',
     align: 'center',
     width: '50px',
     render: (_, i) => <BodyText className="text-xs font-medium text-slate-400">{i + 1}</BodyText>
   },
   {
+    key: 'brand',
     header: 'ยี่ห้อ',
     render: (v) => <BodyText className="text-sm font-medium text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
   },
   {
+    key: 'model_desc',
     header: 'รุ่น',
     render: (v) => (
       <div className="flex flex-col">
@@ -181,19 +184,23 @@ const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
     )
   },
   {
+    key: 'type_code',
     header: 'แบบ',
     render: (v) => <BodyText className="text-sm font-medium text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
+    key: 'engine_size',
     header: 'CC',
     align: 'center',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
   },
   {
+    key: 'chassis_no',
     header: 'เลขตัวถัง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
   },
   {
+    key: 'engine_no',
     header: 'เลขเครื่อง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
   },
@@ -245,16 +252,18 @@ const TransferApprovalPage = () => {
 
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { items: savedItems, updateItem, approveItem } = useStockTransfer();
+  const { items: savedItems, updateItem, approveItem } = useStStockTransfer();
   const [formData, setFormData] = useState<any>({ ...emptyForm });
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
+  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>(['row_number', 'brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no']);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [itemToApprove, setItemToApprove] = useState<{item: any, vehicles: any[]}>({item: null, vehicles: []});
 
   const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status !== 'pending');
@@ -270,47 +279,42 @@ const TransferApprovalPage = () => {
 
   const isPending = formData.status === 'pending';
 
-  const executeApprove = async (itemToApprove: any, itemVehicles: any[]) => {
+  const executeApprove = (itemToApproveObj: any, itemVehicles: any[]) => {
+    setItemToApprove({item: itemToApproveObj, vehicles: itemVehicles});
+    setTimeout(() => {
+      document.getElementById('notifysave-submit-btn-approve')?.click();
+    }, 100);
+  };
+
+  const performActualApprove = () => {
+    const { item, vehicles: itemVehicles } = itemToApprove;
+    if (!item) return;
     const autoApprovedVehicles = itemVehicles.map(v => ({ ...v, approved_status: 'Approved' }));
-
-    const fromBranchName = branches.find(b => b.id === itemToApprove.from_branch_id || (b as any).branch_id === itemToApprove.from_branch_id)?.branch_name || '-';
-    const toBranchName = branches.find(b => b.id === itemToApprove.to_branch_id || (b as any).branch_id === itemToApprove.to_branch_id)?.branch_name || '-';
-    const fromWarehouseName = warehouses.find(w => w.id === itemToApprove.from_warehouse_id)?.warehouse_name || '-';
-    const toWarehouseName = warehouses.find(w => w.id === itemToApprove.to_warehouse_id)?.warehouse_name || '-';
-
-    const headerFields = [
-      { label: 'เลขที่ใบโอนย้าย', value: itemToApprove.transfer_no || '-' },
-      { label: 'วันที่โอนย้าย', value: itemToApprove.transfer_date || '-' },
-      { label: 'ต้นทาง (สาขา / คลัง)', value: `${fromBranchName} / ${fromWarehouseName}` },
-      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
-      { label: 'ผู้ทำรายการ', value: itemToApprove.sender_staff_id || itemToApprove.created_by || '-' },
-    ];
-
-    const confirmVehicleList = autoApprovedVehicles.map(v => ({
-      brand: v.brand,
-      model_desc: v.model_desc || '-',
-      chassis_no: v.chassis_no,
-      engine_no: v.engine_no || '-',
-      color: v.color,
-      engine_size: v.engine_size,
-      license_plate: v.license_plate || '-',
-      location: toWarehouseName,
-      remark: '✅ อนุมัติโอนย้าย',
-    }));
-
-    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-    const confirmResult = (await showVehicleConfirmAlert({
-      headerFields,
-      vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการอนุมัติโอนย้าย',
-      headerTitle: 'อนุมัติการโอนย้ายสินค้า',
-    })) as any;
-
-    if (!confirmResult.isConfirmed) return;
-
-    approveItem(itemToApprove.id, userName, autoApprovedVehicles);
+    approveItem(item.id, userName, autoApprovedVehicles);
     Alert.success('อนุมัติสำเร็จ');
     setDetailsModalOpen(false);
+  };
+
+  const handleBeforeApproveSubmit = () => {
+    const { item, vehicles: itemVehicles } = itemToApprove;
+    if (!item) return false;
+
+    const fromBranchName = branches.find(b => b.id === item.from_branch_id || (b as any).branch_id === item.from_branch_id)?.branch_name || '-';
+    const toBranchName = branches.find(b => b.id === item.to_branch_id || (b as any).branch_id === item.to_branch_id)?.branch_name || '-';
+    const fromWarehouseName = warehouses.find(w => w.id === item.from_warehouse_id)?.warehouse_name || '-';
+    const toWarehouseName = warehouses.find(w => w.id === item.to_warehouse_id)?.warehouse_name || '-';
+
+    return {
+      'เลขที่ใบโอนย้าย': item.transfer_no || '-',
+      'วันที่โอนย้าย': item.transfer_date || '-',
+      'ต้นทาง (สาขา / คลัง)': `${fromBranchName} / ${fromWarehouseName}`,
+      'ปลายทาง (สาขา / คลัง)': `${toBranchName} / ${toWarehouseName}`,
+      'ผู้ทำรายการ': item.sender_staff_id || item.created_by || '-',
+      vehicleList: itemVehicles.map(v => ({
+        ...v,
+        remark: '✅ อนุมัติโอนย้าย'
+      }))
+    };
   };
 
   const handleApprove = () => executeApprove(formData, vehicles);
@@ -434,25 +438,33 @@ const TransferApprovalPage = () => {
             </div>
           </div>
 
+          <NotifySave 
+            triggerId="notifysave-submit-btn-approve"
+            hideButtons={true}
+            editingId={null}
+            onCancel={() => {}}
+            onSubmit={performActualApprove}
+            onBeforeSubmit={handleBeforeApproveSubmit}
+          />
         </div>
 
       {detailsModalOpen && createPortal(
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white rounded-[2rem] w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
             {/* Header */}
-            <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-primary-900 px-6 py-5 text-white flex items-center justify-between shrink-0">
+            <div className="bg-white border-b border-slate-100 px-6 py-5 text-slate-800 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center border border-primary-400/30 text-primary-400">
+                <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center border border-primary-100 text-primary-600">
                   <TbClipboardList size={22} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold tracking-tight text-white">รายละเอียดเอกสารโอนย้าย</h3>
-                  <p className="text-xs text-primary-200">เลขที่: {formData.transfer_no || '-'}</p>
+                  <h3 className="text-lg font-semibold tracking-tight text-slate-900">รายละเอียดเอกสารโอนย้าย</h3>
+                  <p className="text-xs text-slate-500">เลขที่: {formData.transfer_no || '-'}</p>
                 </div>
               </div>
               <button
                 onClick={() => setDetailsModalOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 transition-all text-white/50 hover:text-white"
+                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-50 hover:bg-slate-100 transition-all text-slate-400 hover:text-slate-600"
               >
                 <TbX size={20} />
               </button>
@@ -467,22 +479,33 @@ const TransferApprovalPage = () => {
               <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
               
               <div className="flex flex-col gap-4">
-                <FilterPanel 
-                  filters={vehicleFilters as SalesDashboardFilters}
-                  onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
-                  onReset={() => setVehicleFilters({})}
-                  searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-                  hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
-                  numericFilterConfig={[
-                    { key: 'cc', label: 'CC' },
-                    { key: 'year', label: 'ปีผลิต' },
-                  ]}
-                />
+                <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center justify-between">
+                  <div className="flex-1 w-full sm:w-auto">
+                    <FilterPanel 
+                      filters={vehicleFilters as SalesDashboardFilters}
+                      onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+                      onReset={() => setVehicleFilters({})}
+                      searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+                      hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+                      numericFilterConfig={[
+                        { key: 'cc', label: 'CC' },
+                        { key: 'year', label: 'ปีผลิต' },
+                      ]}
+                    />
+                  </div>
+                  <div className="shrink-0 flex items-center justify-end w-full sm:w-auto">
+                    <ColumnVisibilitySelector 
+                      columns={getVehiclesColumns().filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))} 
+                      visibleKeys={visibleColumnKeys} 
+                      onChange={setVisibleColumnKeys} 
+                    />
+                  </div>
+                </div>
                 <DashboardMainTable
                   title="รายการรถที่โอนย้ายในเอกสารฉบับนี้"
                   icon={TbClipboardList}
                   isWhiteHeader={true}
-                  columns={getVehiclesColumns()}
+                  columns={getVehiclesColumns().filter(c => !c.key || visibleColumnKeys.includes(c.key as string))}
                   data={filteredVehicles}
                   emptyMessage="ไม่มีรายการรถ"
                   containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
@@ -496,22 +519,33 @@ const TransferApprovalPage = () => {
             </div>
             
             {/* Footer */}
-            {isPending && (
-              <div className="p-5 border-t border-slate-100 bg-slate-50 flex justify-end gap-3 shrink-0">
-                <button
-                  onClick={() => { setDetailsModalOpen(false); setVoidModalOpen(true); }}
-                  className="px-6 py-2.5 rounded-xl text-sm font-semibold border border-red-200 bg-white text-red-600 hover:bg-red-50 transition-colors"
-                >
-                  ปฏิเสธรายการนี้
-                </button>
-                <button
-                  onClick={handleApprove}
-                  className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 shadow-md shadow-primary-200 transition-all"
-                >
-                  ยืนยันอนุมัติทั้งหมด
-                </button>
+            <div className="p-5 border-t border-slate-100 bg-white flex justify-between items-center gap-3 shrink-0 rounded-b-[2rem]">
+              <div className="flex flex-col">
+                <BodyText className="text-xs text-slate-500">
+                  ผู้อนุมัติ: <span className="font-medium text-slate-700">{formData.approver_id || userName}</span>
+                </BodyText>
+                <BodyText className="text-xs text-slate-500">
+                  เวลา: <span className="font-medium text-slate-700">{formatMetaDate(formData.approved_date || new Date().toISOString())}</span>
+                </BodyText>
               </div>
-            )}
+              
+              {isPending && (
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => { setDetailsModalOpen(false); setVoidModalOpen(true); }}
+                    className="px-6 py-2.5 rounded-xl text-sm font-semibold border border-red-200 bg-white text-red-600 hover:bg-red-50 transition-colors"
+                  >
+                    ปฏิเสธรายการนี้
+                  </button>
+                  <button
+                    onClick={handleApprove}
+                    className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 shadow-md shadow-primary-200 transition-all"
+                  >
+                    ยืนยันอนุมัติทั้งหมด
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>,
         document.body
@@ -523,8 +557,8 @@ const TransferApprovalPage = () => {
         open={voidModalOpen}
         onClose={() => setVoidModalOpen(false)}
         onConfirm={(reason) => {
-          updateItem(formData.id, { status: 'cancelled', remark: reason });
-          Alert.info('ปฏิเสธรายการแล้ว');
+          updateItem(formData.id, { status: 'cancelled', remark: reason, approver_id: userName, approved_date: new Date().toISOString() });
+          Alert.info('ปฏิเสธ/ตีกลับแก้ไขรายการแล้ว');
           setDetailsModalOpen(false);
           setVoidModalOpen(false);
         }}

@@ -15,7 +15,7 @@ import { LookupModal } from '@/components/forms';
 
 import { useCashSalesForm } from '../hooks/useCashSalesForm';
 
-export default function CashSalesForm({}: { setViewMode?: (mode: string) => void }) {
+export default function CashSalesForm(_: { setViewMode?: (mode: string) => void }) {
   const formStateFull = useCashSalesForm();
   const { 
     isTransactionActive, editingId, formData, handleNew, handleSave, 

@@ -24,7 +24,7 @@ const parametersMenuItems: SubNavbarItem[] = [
         label: "ข้อมูลหลัก",
         children: [
           { path: "/parameters/setup-product/product-type", label: "ประเภทสินค้า" },
-          { path: "/parameters/setup-product/product-group", label: "กลุ่มสินค้า" },
+          { path: "/parameters/setup-product/pd_product_type_vehicle", label: "กลุ่มประเภทสินค้ารถ" },
           { path: "/parameters/setup-product/brand", label: "ยี่ห้อสินค้า" },
           { path: "/parameters/setup-product/model", label: "รุ่นสินค้าหลัก" },
           { path: "/parameters/setup-product/sub-model", label: "รุ่นสินค้าย่อย" },

@@ -1,7 +1,7 @@
 import { exportToExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '../hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -16,11 +16,14 @@ import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle';
+import { usePdProductCondition } from '@/regionAPI/pd/pd_product_condition/hook';
+import { useCurrentBranch } from '@/regionAPI/auth/hook';
 
 import { useChassisEngineValidation } from './useChassisEngineValidation';
 import { useVehicleFormSync } from './useVehicleFormSync';
 import { useReceiveFilters } from './useReceiveFilters';
-import { emptyReceiveForm, emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
+import { emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
 
 export interface ModalsState {
   branch: boolean;
@@ -42,15 +45,30 @@ export type ReceiveFormErrors = {
 };
 
 export const useStockReceiveForm = () => {
-  const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
+  const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStStockReceive();
   
   const { data: branches = [] } = useOgBranch();
   const { data: warehouses = [] } = useStWarehouses();
   const { data: brands = [] } = usePdProductBrand();
   const { data: models = [] } = usePdProductModel();
   const { data: colors = [] } = usePdProductColor();
-  
+  const { data: productGroups = [] } = usePdProductTypeVehicle();
+  const { data: vehicleConditions = [] } = usePdProductCondition();
+
   const { account } = useAuth();
+  const currentBranch = useCurrentBranch();
+
+  // กลุ่มสินค้า: ดึงจาก pd_product_type_vehicle (value=id, label=code - name)
+  const productGroupOptions = productGroups.map((g) => ({
+    value: g.id,
+    label: g.code ? `${g.code} - ${g.name}` : g.name,
+  }));
+
+  // ประเภทรถ: ดึงจาก pd_product_conditions (เก็บ condition เป็นชื่อ เพื่อให้ map คลังอัตโนมัติได้)
+  const vehicleConditionOptions = vehicleConditions.map((c) => ({
+    value: c.name,
+    label: c.name,
+  }));
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
@@ -58,7 +76,7 @@ export const useStockReceiveForm = () => {
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
+  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list' | 'accessories'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -98,8 +116,7 @@ export const useStockReceiveForm = () => {
   const {
     chassisStatus, setChassisStatus,
     engineStatus, setEngineStatus,
-    handleChassisBlur, handleEngineBlur,
-    getAutoFillDataFromMaster
+    handleChassisBlur, handleEngineBlur
   } = useChassisEngineValidation({
     vehicleForm,
     vehicleList,
@@ -164,6 +181,14 @@ export const useStockReceiveForm = () => {
     }
   }, [isFormOpen, editingId, formData.receive_id, isTransactionActive, formData.branch_id, branches, warehouses, formData.condition, account?.branch_id, account?.branch_code, generateDocumentNumber]);
 
+  // Lock สาขาที่รับ = สาขาของ user จาก token (เลือกเองไม่ได้)
+  useEffect(() => {
+    if (editingId) return; // ตอนแก้ไขใช้สาขาเดิมของเอกสาร
+    if (currentBranch.branch_id && formData.branch_id !== currentBranch.branch_id) {
+      setFormData((p) => ({ ...p, branch_id: currentBranch.branch_id as number }));
+    }
+  }, [currentBranch.branch_id, editingId, formData.branch_id]);
+
   // Fetch items on status filter change
   useEffect(() => {
     fetchItems(statusFilter);
@@ -182,7 +207,7 @@ export const useStockReceiveForm = () => {
     if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
       setFormData(prev => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
     }
-  }, [formData.supplier_id, formData.creditor_name]);
+  }, [formData.supplier_id, formData.creditor_name, formData.invoice_issuer_name]);
 
   // === Handlers ===
   const validateForm = () => {
@@ -511,6 +536,8 @@ export const useStockReceiveForm = () => {
     items: items || [], allItems: allItems || [], filteredItems: filteredItems || [],
     branches: branches || [], warehouses: warehouses || [], brands: brands || [], 
     models: models || [], colors: colors || [], userName,
+    productGroupOptions, vehicleConditionOptions,
+    currentBranch, isBranchLocked: !!currentBranch.branch_id,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedReceiveId, setSelectedReceiveId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter, dateFilterVal, setDateFilterVal,

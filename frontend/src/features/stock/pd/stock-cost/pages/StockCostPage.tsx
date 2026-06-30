@@ -5,18 +5,19 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { TbCurrencyBaht } from 'react-icons/tb';
+import { TbCurrencyBaht, TbUser } from 'react-icons/tb';
 import { ScrollToTop, StepFormLayout, InquiryButton } from '@/components';
 import {
   StockStickyFormHeader,
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
-} from '../../../components';
+} from '@/features/stock/components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
+import NotifySave from '@/components/notifysave/NotifySave';
 import type { BranchItem } from '../../../types';
 
 const formatMetaDate = (dateStr?: string) => {
@@ -201,7 +202,7 @@ const StockCostPage = () => {
             icon={TbCurrencyBaht}
             onBack={handleGoBack}
             onCancel={handleGoBack}
-            onSave={isCancelled || isReadOnly ? undefined : handleSaveRedirect}
+            onSave={isCancelled || isReadOnly ? undefined : () => document.getElementById('notifysave-submit-btn')?.click()}
             onNew={() => handleNew(true)}
             onVoid={
               !editingId || isCancelled
@@ -223,8 +224,13 @@ const StockCostPage = () => {
                   { key: 'cost_code', label: 'เลขที่ต้นทุน' },
                   { key: 'receive_ref_no', label: 'เลขใบรับ' },
                   { key: 'creditor_name', label: 'ผู้จำหน่าย' },
+                  { key: 'delivery_no', label: 'เลขใบส่ง' },
+                  { key: 'chassis_list', label: 'เลขตัวถัง' },
                 ]}
-                data={items}
+                data={items.map((i: any) => ({
+                  ...i,
+                  chassis_list: i.vehicles?.map((v: any) => v.chassis_no).filter(Boolean).join(', ') || '-'
+                }))}
                 onSelect={handleEdit}
               />
             }
@@ -269,7 +275,48 @@ const StockCostPage = () => {
                 vatAmountValue={vatAmountValue}
                 totalAmountIncTaxValue={totalAmountIncTaxValue}
               />
+              
+              {!isCancelled && !isReadOnly && (
+                 <NotifySave 
+                    hideButtons={true}
+                    editingId={editingId} 
+                    onCancel={handleGoBack} 
+                    onSubmit={handleSaveRedirect} 
+                    onBeforeSubmit={() => ({
+                      'เลขที่บันทึกต้นทุน': formData.cost_code || 'รายการใหม่',
+                      'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
+                      'วันที่บันทึก': formData.record_date || '-',
+                      'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
+                      'พนักงานผู้รับรถ': (uiEmployees?.find(e => e.id === Number(formData.receiver_id)) as any)?.name || formData.receiver_id || '-',
+                      'ใบกำกับภาษี': formData.tax_invoice_no || '-',
+                      'วันที่ใบกำกับ': formData.tax_invoice_date || '-',
+                      'ใบส่งของ': formData.delivery_no || '-',
+                      'จำนวนรถ (คัน)': `${vehicleList?.length || 0} คัน`,
+                      'จำนวนเงินรวม (ก่อนภาษี)': `${Number(formData.amount_before_tax || 0).toLocaleString()} บาท`,
+                      'ภาษีมูลค่าเพิ่ม': `${Number(formData.vat_amount || 0).toLocaleString()} บาท`,
+                      'จำนวนเงินรวมทั้งสิ้น': `${Number(formData.total_amount_inc_tax || 0).toLocaleString()} บาท`
+                    })}
+                    formData={formData} 
+                 />
+              )}
             </div>
+          </div>
+        </div>
+
+        {/* Recorder Info Card */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex items-center justify-between mt-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center text-primary-600 border border-primary-100">
+              <TbUser size={24} />
+            </div>
+            <div>
+              <div className="text-sm text-gray-500 font-medium">ผู้ทำรายการ (พนักงานที่ล็อกอิน)</div>
+              <div className="text-base font-bold text-gray-900">{formData.created_by || userName || '-'}</div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-sm text-gray-500 font-medium">วัน-เวลาที่บันทึกข้อมูล</div>
+            <div className="text-base font-semibold text-gray-900">{formatMetaDate(formData.created_date) || '-'}</div>
           </div>
         </div>
       </StepFormLayout>

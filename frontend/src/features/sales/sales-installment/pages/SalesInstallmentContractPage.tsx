@@ -15,6 +15,7 @@ import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallm
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
 import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const PRODUCT_TYPE_OPTIONS = [
   { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
   { code: 'รถยนต์', name: 'รถยนต์' },
@@ -22,6 +23,7 @@ export const PRODUCT_TYPE_OPTIONS = [
   { code: 'สกูตเตอร์', name: 'สกูตเตอร์' },
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const VEHICLE_STATUS_OPTIONS = [
   { code: 'พร้อมจำหน่าย', name: 'พร้อมจำหน่าย' },
   { code: 'รอนำเข้า', name: 'รอนำเข้า' },
@@ -29,12 +31,14 @@ export const VEHICLE_STATUS_OPTIONS = [
   { code: 'ส่งมอบแล้ว', name: 'ส่งมอบแล้ว' },
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const PREFIX_OPTIONS = [
   { code: 'นาย', name: 'นาย' },
   { code: 'นาง', name: 'นาง' },
   { code: 'นางสาว', name: 'นางสาว' },
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const FINANCE_COMPANY_OPTIONS = [
   { code: 'AEON', name: 'บริษัท อิออน ธนสิน' },
   { code: 'KBANK', name: 'ธนาคารกสิกรไทย' },

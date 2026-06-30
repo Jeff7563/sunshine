@@ -16,21 +16,25 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4" required>
             <LookupField label="" value={formData.primaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('primaryOccName', true)} />
           </Field>
+          {(formData.primaryOccName === 'อื่นๆ' || formData.primaryOccName === 'ธุรกิจส่วนตัว') && (
+            <Field label="รายละเอียดอาชีพหลัก" className="col-span-12 md:col-span-4" required>
+              <InputField type="text" hideLabel value={formData.primaryOccDetails || ''} onChange={(e) => setField('primaryOccDetails', e.target.value)} placeholder="โปรดระบุรายละเอียดอาชีพ" />
+            </Field>
+          )}
           <Field label="ประเภทรายได้" className="col-span-12 md:col-span-4" required>
             <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.primaryOccType || ''} onChange={(e) => setField('primaryOccType', e.target.value)}>
               <option value="">เลือก...</option>
-              <option value="salary">เงินเดือน</option>
-              <option value="business">ธุรกิจส่วนตัว</option>
-              <option value="freelance">รับจ้างทั่วไป/อิสระ</option>
+              <option value="monthly">ต่อเดือน</option>
+              <option value="yearly">ต่อปี</option>
             </select>
           </Field>
-          <Field label="รายได้ต่อเดือน" className="col-span-12 md:col-span-4" required>
-            <UnitInput type="text" value={formData.primaryOccIncome || ''} onChange={(e) => setField('primaryOccIncome', e.target.value)} unit="บาท/เดือน" />
+          <Field label="รายได้" className="col-span-12 md:col-span-4" required>
+            <UnitInput type="text" value={formData.primaryOccIncome || ''} onChange={(e) => setField('primaryOccIncome', e.target.value)} unit={formData.primaryOccType === 'yearly' ? "บาท/ปี" : "บาท/เดือน"} />
           </Field>
-          <Field label="อายุงาน (ปี)" className="col-span-6 md:col-span-2" required>
+          <Field label="อายุงาน (ปี)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.primaryOccYears || ''} onChange={(e) => setField('primaryOccYears', e.target.value)} />
           </Field>
-          <Field label="อายุงาน (เดือน)" className="col-span-6 md:col-span-2" required>
+          <Field label="อายุงาน (เดือน)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.primaryOccMonths || ''} onChange={(e) => setField('primaryOccMonths', e.target.value)} />
           </Field>
           <Field label="สถานที่ทำงาน" className="col-span-12 md:col-span-5" required>
@@ -49,16 +53,20 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4">
             <LookupField label="" value={formData.secondaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('secondaryOccName', true)} />
           </Field>
+          {(formData.secondaryOccName === 'อื่นๆ' || formData.secondaryOccName === 'ธุรกิจส่วนตัว') && (
+            <Field label="รายละเอียดอาชีพรอง" className="col-span-12 md:col-span-4">
+              <InputField type="text" hideLabel value={formData.secondaryOccDetails || ''} onChange={(e) => setField('secondaryOccDetails', e.target.value)} placeholder="โปรดระบุรายละเอียดอาชีพ" />
+            </Field>
+          )}
           <Field label="ประเภทรายได้" className="col-span-12 md:col-span-4">
             <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.secondaryOccType || ''} onChange={(e) => setField('secondaryOccType', e.target.value)}>
               <option value="">เลือก...</option>
-              <option value="salary">เงินเดือน</option>
-              <option value="business">ธุรกิจส่วนตัว</option>
-              <option value="freelance">รับจ้างทั่วไป/อิสระ</option>
+              <option value="monthly">ต่อเดือน</option>
+              <option value="yearly">ต่อปี</option>
             </select>
           </Field>
-          <Field label="รายได้ต่อเดือน" className="col-span-12 md:col-span-4">
-            <UnitInput type="text" value={formData.secondaryOccIncome || ''} onChange={(e) => setField('secondaryOccIncome', e.target.value)} unit="บาท/เดือน" />
+          <Field label="รายได้" className="col-span-12 md:col-span-4">
+            <UnitInput type="text" value={formData.secondaryOccIncome || ''} onChange={(e) => setField('secondaryOccIncome', e.target.value)} unit={formData.secondaryOccType === 'yearly' ? "บาท/ปี" : "บาท/เดือน"} />
           </Field>
           <Field label="อายุงาน (ปี)" className="col-span-6 md:col-span-2">
             <InputField type="text" hideLabel value={formData.secondaryOccYears || ''} onChange={(e) => setField('secondaryOccYears', e.target.value)} />
@@ -139,6 +147,11 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
                     <option value="">เลือก...</option>
                     <option value="own">ตัวเอง</option>
                     <option value="rent">เช่า</option>
+                    <option value="ns3k">โฉนด นส3ก</option>
+                    <option value="krut_black">ครุฑดำ</option>
+                    <option value="krut_green">ครุฑเขียว</option>
+                    <option value="krut_red">ครุฑแดง</option>
+                    <option value="farmer_book">สมุดเกษตรกร</option>
                   </select>
                 </Field>
                 <Field label="จำนวน (ไร่)" className="col-span-12 md:col-span-6">

@@ -24,6 +24,7 @@ import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
+import NotifySave from '@/components/notifysave/NotifySave';
 
 const StockReceivePage = () => {
   const location = useLocation();
@@ -33,6 +34,7 @@ const StockReceivePage = () => {
 
   const {
     allItems, filteredItems, branches, warehouses, brands, models, colors,
+    productGroupOptions, vehicleConditionOptions, isBranchLocked,
     activeTab, setActiveTab, editingId,
     modals, setModalOpen,
     formData, setFormData, vehicleList, setVehicleList,
@@ -260,6 +262,13 @@ const StockReceivePage = () => {
       subtitle: 'กรอกข้อมูลรถยนต์',
       isActive: activeTab === 'vehicle_form',
       onClick: () => setActiveTab('vehicle_form')
+    },
+    {
+      id: 'accessories',
+      title: 'ของตกแต่งที่มากับรถ',
+      subtitle: 'บันทึกของตกแต่ง',
+      isActive: activeTab === 'accessories',
+      onClick: () => setActiveTab('accessories')
     }
   ];
 
@@ -271,7 +280,7 @@ const StockReceivePage = () => {
           icon={TbBuildingWarehouse}
           topOffset="top-0"
           onBack={handleGoBack}
-          onSave={formData.status === 'pending' ? handleSave : undefined}
+          onSave={formData.status === 'pending' ? () => document.getElementById('notifysave-submit-btn')?.click() : undefined}
           onNew={() => handleNew(true)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -425,6 +434,8 @@ const StockReceivePage = () => {
                         <ReceiveTabContent
                             formData={formData} setFormData={setFormData}
                             activeBranches={activeBranches} activeWarehouses={activeWarehouses} creditorOptions={creditorOptions}
+                            productGroupOptions={productGroupOptions} vehicleConditionOptions={vehicleConditionOptions}
+                            isBranchLocked={isBranchLocked}
                             onOpenBranchModal={() => setModalOpen('branch', true)}
                             onOpenCreditorModal={() => setModalOpen('creditor', true)}
                             onOpenInvoiceIssuerModal={() => setModalOpen('invoice_issuer', true)}
@@ -446,10 +457,10 @@ const StockReceivePage = () => {
                             editingItemId={editingId}
                             onOpenNewCreditor={() => setIsNewCreditorModalOpen(true)}
                         />
-                    ) : (
+                    ) : activeTab === 'vehicle_form' || activeTab === 'vehicle_list' ? (
                         <VehicleTabContent
                             brands={brands} models={modelLookupData} colors={colors} storages={activeWarehouses}
-                            activeTab={activeTab === 'vehicle_form' || activeTab === 'vehicle_list' ? activeTab : undefined}
+                            activeTab={activeTab}
                             receiveCondition={formData.condition} vehicleForm={vehicleForm} setVehicleForm={setVehicleForm}
                             vehicleList={vehicleList} editingVehicleId={editingVehicleId}
                             isReadOnly={formData.status !== 'pending'}
@@ -475,6 +486,47 @@ const StockReceivePage = () => {
                             onDeleteVehicle={(id: number) => setVehicleList(prev => prev.filter(v => v.id !== id))}
                             onCancelEditVehicle={() => { setEditingVehicleId(null); setVehicleForm(prev => ({ ...prev, chassis_no: '', engine_no: '', license_plate: '' })); }}
                         />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center p-10 bg-slate-50 border border-slate-200 rounded-xl">
+                        <BodyText as="h3" className="text-lg font-bold text-slate-700">หน้าของตกแต่งที่มากับรถ</BodyText>
+                        <BodyText as="p" className="text-sm text-slate-500 mt-2">กำลังอยู่ในระหว่างการพัฒนา</BodyText>
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mt-6 shadow-sm">
+                      <div className="flex flex-col">
+                        <span className="text-xs text-slate-500 font-medium uppercase tracking-widest">ผู้บันทึกรายการ</span>
+                        <span className="text-sm font-bold text-slate-700">{formData.created_by || userName || '-'}</span>
+                      </div>
+                      <div className="w-px h-8 bg-slate-200" />
+                      <div className="flex flex-col">
+                        <span className="text-xs text-slate-500 font-medium uppercase tracking-widest">วันที่/เวลาบันทึก</span>
+                        <span className="text-sm font-bold text-slate-700">{formatMetaDate(formData.created_date) || '-'}</span>
+                      </div>
+                    </div>
+                    
+                    {formData.status === 'pending' && (
+                       <NotifySave 
+                          hideButtons={true}
+                          editingId={editingId} 
+                          onCancel={handleGoBack} 
+                          onSubmit={handleSave} 
+                          onBeforeSubmit={() => ({
+                            'เลขที่รับรถ': formData.receive_id || 'สร้างใหม่อัตโนมัติ',
+                            'วันที่รับรถ': formData.receive_date,
+                            'ผู้จำหน่าย/เจ้าหนี้': formData.creditor_name || '-',
+                            'เลขที่ใบส่งของ': formData.delivery_no || '-',
+                            'วันที่ใบส่งของ': formData.delivery_date || '-',
+                            'เลขที่ใบกำกับ/Invoice': formData.invoice_no || '-',
+                            'วันที่ใบกำกับ/Invoice': formData.invoice_date || '-',
+                            'ผู้ออกใบกำกับ': formData.invoice_issuer_name || '-',
+                            'สภาพรถ': formData.condition === 'new' ? 'รถใหม่' : formData.condition === 'used' ? 'รถมือสอง' : formData.condition || '-',
+                            'แหล่งที่มา': formData.source_from || '-',
+                            'หมายเหตุ': formData.remark || '-',
+                            'จำนวนรถ': `${vehicleList?.length || 0} คัน`
+                          })}
+                          formData={formData} 
+                       />
                     )}
                 </div>
             </div>

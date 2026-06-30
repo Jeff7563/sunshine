@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
@@ -33,7 +33,7 @@ const InquiryCustomTrigger = (onClick: () => void) => (
 );
 
 const TransferImportPage = () => {
-  const { items: transferItems } = useStockTransfer();
+  const { items: transferItems } = useStStockTransfer();
   useSetupBranch();
   useSetupWarehouse();
 

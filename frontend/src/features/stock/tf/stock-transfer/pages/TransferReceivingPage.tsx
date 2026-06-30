@@ -1,13 +1,13 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
+import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout, ColumnVisibilitySelector } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import NotifySave from '@/components/notifysave/NotifySave';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
@@ -19,7 +19,7 @@ import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/typ
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
 import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
@@ -59,12 +59,8 @@ const TransferReceivingPage = () => {
     : 'User';
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { items: savedItems, receiveItem } = useStockTransfer();
+  const { items: savedItems, receiveItem } = useStStockTransfer();
   const { data: systemUsers, fetchUsers } = useSystemUsers();
-
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
 
   const formattedUsers = useMemo(() => {
     return (systemUsers || []).map(u => ({
@@ -79,11 +75,26 @@ const TransferReceivingPage = () => {
 
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
   const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
+  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>(['brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no', 'transfer_status', 'aging_days']);
   const {
     formData, setFormData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false, transferNo: false
   });
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // Set default receiver staff id from token if empty
+  useEffect(() => {
+    if (account && !formData.receiver_staff_id) {
+      setFormData(prev => ({
+        ...prev,
+        receiver_staff_id: `${account.acc_user || ''} - ${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
+      }));
+    }
+  }, [account, formData.receiver_staff_id, setFormData]);
   
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
@@ -112,47 +123,32 @@ const TransferReceivingPage = () => {
     backUrl: '/stock/transfer'
   });
 
-  const handleSubmit = async () => {
+  const handleBeforeSubmit = () => {
     if (!formData.transfer_no || !formData.receive_date) {
-      Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่โอนและวันที่รับรถให้เรียบร้อย');
-      return;
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ใบสั่งโยกย้ายและวันที่รับรถ');
+      return false;
     }
 
     const fromBranchName = branches.find(b => b.id === formData.dispatch_branch_id || (b as any).branch_id === formData.dispatch_branch_id)?.branch_name || '-';
     const toBranchName = branches.find(b => b.id === formData.receiving_branch_id || (b as any).branch_id === formData.receiving_branch_id)?.branch_name || '-';
     const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
 
-    const headerFields = [
-      { label: 'เลขที่ใบโอนย้าย', value: formData.transfer_no || '-' },
-      { label: 'วันที่ส่งโอน', value: formData.transfer_date || '-' },
-      { label: 'วันที่รับเข้าคลัง', value: formData.receive_date || '-' },
-      { label: 'ต้นทาง (สาขา)', value: fromBranchName },
-      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
-      { label: 'พนักงานผู้รับโอน', value: formData.receiver_staff_id || '-' },
-    ];
+    return {
+      'เลขที่ใบสั่งโยกย้าย': formData.transfer_no || '-',
+      'วันที่โอนย้าย': formData.transfer_date || '-',
+      'วันที่รับรถเข้าคลัง': formData.receive_date || '-',
+      'สาขา (ส่งรถ)': fromBranchName,
+      'สาขารับ (สาขา / คลัง)': `${toBranchName} / ${toWarehouseName}`,
+      'ผู้รับรถเข้าคลัง': formData.receiver_staff_id || '-',
+      'จำนวนรถที่รับ': `${vehicles.length} คัน`,
+      vehicleList: vehicles.map(v => ({
+        ...v,
+        remark: 'รับเข้าสินค้าจากการโอนย้าย'
+      }))
+    };
+  };
 
-    const confirmVehicleList = vehicles.map(v => ({
-      brand: v.brand,
-      model_desc: v.model_desc || '-',
-      chassis_no: v.chassis_no,
-      engine_no: v.engine_no || '-',
-      color: v.color,
-      engine_size: v.engine_size,
-      license_plate: '-',
-      location: toWarehouseName,
-      remark: 'พร้อมรับเข้าสต็อก',
-    }));
-
-    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
-    const confirmResult = await showVehicleConfirmAlert({
-      headerFields,
-      vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการรับโอนย้าย',
-      headerTitle: 'รับสินค้าโอนย้ายเข้าคลัง',
-    }) as any;
-
-    if (!confirmResult.isConfirmed) return;
-
+  const handleSubmit = async () => {
     const transferDoc = savedItems.find(i => i.transfer_no === formData.transfer_no);
     if (transferDoc) {
       await receiveItem(transferDoc.id, formData.receiver_staff_id, formData.receive_date);
@@ -179,7 +175,12 @@ const TransferReceivingPage = () => {
   }, [savedItems, branches, auth]);
 
   const pendingTransferData = useMemo(() => {
-    return savedItems.filter(i => i.status === 'approved' && i.to_branch_id === auth?.account?.branch_id).map(item => ({
+    const isHQ = auth?.account?.role === 'admin' || auth?.account?.role === 'hq';
+    return savedItems.filter(i => {
+      if (i.status !== 'approved') return false;
+      if (isHQ) return true;
+      return i.to_branch_id === auth?.account?.branch_id;
+    }).map(item => ({
       ...item,
       from_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id)?.branch_name || '-',
       to_branch_name: (branches || []).find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id)?.branch_name || '-'
@@ -200,10 +201,12 @@ const TransferReceivingPage = () => {
     render: (_, i) => <BodyText className="text-xs font-medium text-slate-400">{i + 1}</BodyText>
   },
   {
+    key: 'brand',
     header: 'ยี่ห้อ',
     render: (v) => <BodyText className="text-sm font-medium text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
   },
   {
+    key: 'model_desc',
     header: 'รุ่น',
     render: (v) => (
       <div className="flex flex-col">
@@ -213,23 +216,28 @@ const TransferReceivingPage = () => {
     )
   },
   {
+    key: 'type_code',
     header: 'แบบ',
     render: (v) => <BodyText className="text-sm font-medium text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
+    key: 'engine_size',
     header: 'CC',
     align: 'center',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
   },
   {
+    key: 'chassis_no',
     header: 'เลขตัวถัง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
   },
   {
+    key: 'engine_no',
     header: 'เลขเครื่อง',
     render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
   },
   {
+    key: 'transfer_status',
     header: 'สถานะโอนย้าย',
     align: 'center',
     render: (v) => (
@@ -245,6 +253,7 @@ const TransferReceivingPage = () => {
     )
   },
   {
+    key: 'aging_days',
     header: 'จำนวนวันที่อยู่ในสต๊อค',
     align: 'center',
     render: (v) => agingBadge(v.aging_days || 0)
@@ -287,7 +296,7 @@ const TransferReceivingPage = () => {
         <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
           title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา" icon={TbPackageImport}
           onBack={handleGoBack}
-          onSave={() => handleSubmit()}
+          onSave={() => document.getElementById('notifysave-submit-btn-receiving')?.click()}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'}
@@ -365,20 +374,31 @@ const TransferReceivingPage = () => {
           />
 
           <div className="pt-4 border-t border-gray-100 flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <FilterPanel 
-              filters={vehicleFilters as SalesDashboardFilters}
-              onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
-              onReset={() => setVehicleFilters({})}
-              searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-              hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
-              numericFilterConfig={[
-                { key: 'cc', label: 'CC' },
-                { key: 'year', label: 'ปีผลิต' },
-              ]}
-            />
+            <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center justify-between">
+              <div className="flex-1 w-full sm:w-auto">
+                <FilterPanel 
+                  filters={vehicleFilters as SalesDashboardFilters}
+                  onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+                  onReset={() => setVehicleFilters({})}
+                  searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+                  hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+                  numericFilterConfig={[
+                    { key: 'cc', label: 'CC' },
+                    { key: 'year', label: 'ปีผลิต' },
+                  ]}
+                />
+              </div>
+              <div className="shrink-0 flex items-center justify-end w-full sm:w-auto">
+                <ColumnVisibilitySelector 
+                  columns={vehiclesColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))} 
+                  visibleKeys={visibleColumnKeys} 
+                  onChange={setVisibleColumnKeys} 
+                />
+              </div>
+            </div>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <DataGrid
-                columns={vehiclesColumns as any}
+                columns={vehiclesColumns.filter(c => !c.key || visibleColumnKeys.includes(c.key as string)) as any}
                 data={filteredVehicles}
                 rowClassName={() => 'hover:bg-slate-50 transition-colors'}
                 emptyMessage={
@@ -395,6 +415,16 @@ const TransferReceivingPage = () => {
           </div>
         </div>
       </div>
+      
+      <NotifySave 
+        triggerId="notifysave-submit-btn-receiving"
+        hideButtons={true}
+        editingId={null}
+        onCancel={handleGoBack}
+        onSubmit={handleSubmit}
+        onBeforeSubmit={handleBeforeSubmit}
+      />
+      
       <LookupModal open={!!modals.transferNo} title="เลือกใบโอนที่รอรับเข้า" data={pendingTransferData} columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'from_branch_name', label: 'สาขาต้นทาง' }]} onSelect={(item: StockTransferItem) => {
         setFormData({
           ...formData,
