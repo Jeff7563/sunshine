@@ -45,6 +45,7 @@ const toApiBody = (payload: PdProductPriceUpsertPayload, colorId: number | null)
   retail_price_inc_vat: payload.retail_price_inc_vat,
   remark: payload.remark,
   is_active: payload.is_active,
+  approval_status: payload.approval_status,
 });
 
 export const pdProductPriceAPI = {
@@ -59,13 +60,21 @@ export const pdProductPriceAPI = {
 
   /** 1 payload หลายสี → หลาย POST (1 price record ต่อ 1 สี) */
   createPrice: async (payload: PdProductPriceUpsertPayload): Promise<PdProductPriceRecord[]> => {
-    if (payload.color_id.length === 0) {
+    const isDraft = payload.approval_status === 'draft';
+    const colorIdsToCreate: (number | null)[] =
+      payload.color_id.length > 0
+        ? payload.color_id
+        : isDraft
+          ? [null]
+          : [];
+
+    if (colorIdsToCreate.length === 0) {
       throw new Error('color_id is required');
     }
 
     const results: PdProductPriceRecord[] = [];
 
-    for (const colorId of payload.color_id) {
+    for (const colorId of colorIdsToCreate) {
       const res = await requestJson<PdApiResponse<PdProductPriceApiRow> | PdProductPriceApiRow>(
         '/api/pd/pd_product_setup_price/prices',
         {

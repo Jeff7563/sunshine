@@ -15,7 +15,6 @@ export { default as StatusSetup } from "@/features/parameters/setup-all-status/p
 // Export shared UI primitives
 export { default as ActionButtons } from "@/features/parameters/shared/components/ActionButtons";
 export { default as SetupPageHeader } from "@/features/parameters/shared/components/SetupPageHeader";
-export { default as SetupAddButton } from "@/features/parameters/shared/components/SetupAddButton";
 export { default as RHFNotifySave } from "@/components/notifysave/RHFNotifySave";
 
 // Export shared hook

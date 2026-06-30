@@ -12,8 +12,6 @@ import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
-import SetupAddButton from '../../../shared/components/SetupAddButton';
-
 const UI_CASHIERS: CashierRegisterItem[] = [];
 const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
   branch_id: '',
@@ -183,10 +181,7 @@ const CashierRegisterPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลแคชเชียร์" />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

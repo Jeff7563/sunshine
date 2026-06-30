@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbBuilding } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -229,10 +228,7 @@ const CollateralsPage = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหาคำอธิบายหลักทรัพย์..."
       />
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มหลักทรัพย์ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

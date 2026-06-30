@@ -10,7 +10,6 @@ import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition } from '@/components';
 
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -172,10 +171,7 @@ const WarehouseTypeSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาด้วยรหัส, ชื่อ..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มประเภทคลังใหม่" />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage,

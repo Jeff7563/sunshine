@@ -3,7 +3,6 @@ import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -251,13 +250,7 @@ const SegmentPage = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหารหัส, ชื่อผลิตภัณฑ์โครงสร้าง..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มผลิตภัณฑ์โครงสร้างใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage,

@@ -10,7 +10,6 @@ import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
 import type { BankItem, BankFormData } from "../types";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { useBkBankCompany } from "@/regionAPI/bk";
 
 const BankPage = () => {
@@ -187,10 +186,7 @@ const BankPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อธนาคาร..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลธนาคารใหม่" />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage,

@@ -6,7 +6,6 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import { DashboardMainTable } from "@/components";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import type { ColumnDefinition } from "@/components";
@@ -280,13 +279,7 @@ const ConditionsSetup = ({ hideTable = false, hideForm = false }: ConditionsSetu
                 onChange={setSearchTerm}
                 placeholder="ค้นหา Cond ID, ชื่อสภาพรถ, หมายเหตุ..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มสภาพรถใหม่"
-                />
-              )}
-            </div>
+              </div>
           }
           pagination={{
             currentPage: pagination.currentPage,

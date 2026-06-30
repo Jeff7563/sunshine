@@ -10,7 +10,6 @@ import type {
   VatConfigUpsertPayload,
 } from "@/regionAPI/vat/vat_config/types";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
@@ -172,10 +171,7 @@ const VatPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา vat_id, อัตราภาษี..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: currentPage,

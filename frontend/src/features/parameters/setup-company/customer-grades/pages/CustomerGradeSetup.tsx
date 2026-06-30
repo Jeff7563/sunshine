@@ -15,8 +15,6 @@ import type { ColumnDefinition } from "@/components";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
 import { useCtmGrade } from "@/regionAPI";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
-
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const INITIAL_CUSTOMER_GRADE_FORM: CustomerGradeFormData = {
@@ -189,10 +187,7 @@ const CustomerGradeSetup = () => {
           placeholder="ค้นหารหัสเกรด, รายละเอียด..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

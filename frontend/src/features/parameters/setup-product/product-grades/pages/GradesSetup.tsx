@@ -6,7 +6,6 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
@@ -301,13 +300,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
                 onChange={setSearchTerm}
                 placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มเกรดสินค้าใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

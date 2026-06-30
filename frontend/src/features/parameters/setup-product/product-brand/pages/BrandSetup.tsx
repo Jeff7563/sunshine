@@ -5,7 +5,6 @@ import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
@@ -349,10 +348,7 @@ const BrandSetup = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหา ยี่ห้อ, ประเภท..."
               />
-              {editingId !== null && (
-                <SetupAddButton onClick={resetForm} label="เพิ่มยี่ห้อใหม่" />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

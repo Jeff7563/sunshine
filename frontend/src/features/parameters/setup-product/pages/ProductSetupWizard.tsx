@@ -10,8 +10,8 @@ import type { ColumnDefinition } from "@/components";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
+import StatusBadge from "@/components/data-display/StatusBadge";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
@@ -21,6 +21,8 @@ import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
+
+type ProductApprovalStatus = "draft" | "pending" | "approved";
 
 interface ProductFormData {
   type_id: number;
@@ -41,6 +43,7 @@ interface ProductFormData {
   cost_price: string;
   selling_price: string;
   selling_price_vat: string;
+  approval_status: ProductApprovalStatus;
 }
 
 interface ProductSetupItem extends ProductFormData {
@@ -77,6 +80,7 @@ const INITIAL_FORM: ProductFormData = {
   cost_price: "",
   selling_price: "",
   selling_price_vat: "",
+  approval_status: "draft",
 };
 
 interface QuickAddForm {
@@ -144,6 +148,8 @@ const ProductSetupWizard: React.FC = () => {
     productTypes.find((t) => t.category_id === typeId)?.category_name ?? "";
 
   const {
+    items,
+    setItems,
     editingId,
     searchTerm,
     setSearchTerm,
@@ -151,7 +157,6 @@ const ProductSetupWizard: React.FC = () => {
     setFormData,
     updateField,
     pagination,
-    handleSubmit,
     handleEdit,
     resetForm,
   } = useSetupCrud<ProductSetupItem, ProductFormData>({
@@ -189,6 +194,81 @@ const ProductSetupWizard: React.FC = () => {
     extraFilter: (items) =>
       items.filter((item) => item.type_id === listFilterType),
   });
+
+  const buildItem = (
+    form: ProductFormData,
+    id: number,
+    status: ProductApprovalStatus,
+  ): ProductSetupItem => ({
+    id,
+    ...form,
+    approval_status: status,
+    color_names: form.color_ids
+      .map((colorId) => colors.find((c) => c.id === colorId)?.name || "")
+      .filter(Boolean)
+      .join(", "),
+  });
+
+  const validateForApproval = (form: ProductFormData) => {
+    if (!form.brand_id) return "กรุณาเลือกแบรนด์";
+    if (!form.model_id) return "กรุณาเลือกรุ่นหลัก";
+    return null;
+  };
+
+  const handleSave = async (mode: "draft" | "pending") => {
+    const isDraft = mode === "draft";
+
+    if (!isDraft) {
+      const error = validateForApproval(formData);
+      if (error) {
+        Alert.warning("ข้อมูลไม่ครบถ้วน", error);
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+    try {
+      if (editingId !== null) {
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === editingId
+              ? buildItem(formData, editingId, mode)
+              : item,
+          ),
+        );
+      } else {
+        const newId = items.reduce((max, i) => Math.max(max, i.id), 0) + 1;
+        setItems((prev) => [...prev, buildItem(formData, newId, mode)]);
+      }
+
+      if (isDraft) {
+        await Alert.success(
+          "บันทึกฉบับร่างสำเร็จ",
+          "ข้อมูลถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้",
+        );
+      } else {
+        await Alert.success(
+          editingId !== null ? "ส่งขออนุมัติสำเร็จ" : "บันทึกและส่งขออนุมัติสำเร็จ",
+          "ข้อมูลถูกส่งไปรออนุมัติจาก CEO แล้ว",
+        );
+      }
+
+      resetForm();
+      setFormData({
+        ...INITIAL_FORM,
+        type_id: listFilterType,
+        type_name: getTypeNameById(listFilterType),
+      });
+    } catch (err) {
+      console.error(err);
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSaveDraft = () => handleSave("draft");
+  const handleSubmitForApproval = () => handleSave("pending");
 
   const { data: models, createModel } = usePdProductModel(
     formData.brand_id || undefined,
@@ -401,8 +481,35 @@ const ProductSetupWizard: React.FC = () => {
   };
 
   const handleEditItem = (item: ProductSetupItem) => {
+    if (item.approval_status === "pending") {
+      Alert.info(
+        "ไม่สามารถแก้ไขได้",
+        "รายการนี้อยู่ระหว่างรออนุมัติจาก CEO กรุณารอผลอนุมัติก่อน",
+      );
+      return;
+    }
+    if (item.approval_status === "approved") {
+      Alert.info(
+        "ไม่สามารถแก้ไขได้",
+        "รายการนี้ได้รับการอนุมัติแล้ว",
+      );
+      return;
+    }
     setListFilterType(item.type_id);
     handleEdit(item);
+  };
+
+  const getApprovalStatusLabel = (status: ProductApprovalStatus) => {
+    switch (status) {
+      case "draft":
+        return "ฉบับร่าง";
+      case "pending":
+        return "รออนุมัติ";
+      case "approved":
+        return "อนุมัติแล้ว";
+      default:
+        return status;
+    }
   };
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
@@ -442,13 +549,23 @@ const ProductSetupWizard: React.FC = () => {
       render: (item) => item.selling_price || "-",
     },
     {
+      header: "สถานะ",
+      key: "approval_status",
+      align: "center",
+      width: "120px",
+      render: (item) => (
+        <StatusBadge
+          status={item.approval_status}
+          label={getApprovalStatusLabel(item.approval_status)}
+        />
+      ),
+    },
+    {
       header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEditItem(item)}
-        />
+        <ActionButtons onEdit={() => handleEditItem(item)} />
       ),
     },
   ];
@@ -723,8 +840,18 @@ const ProductSetupWizard: React.FC = () => {
         <NotifySave
           editingId={editingId}
           onCancel={handleClearForm}
-          onSubmit={handleSubmit}
+          onDraft={handleSaveDraft}
+          onSubmit={handleSubmitForApproval}
           formData={formData}
+          disabled={isSubmitting}
+          submitLabel={
+            editingId !== null ? "ส่งขออนุมัติ" : "บันทึกเพื่อรออนุมัติ"
+          }
+          draftLabel="บันทึกฉบับร่าง"
+          confirmTitle="ยืนยันส่งขออนุมัติ"
+          confirmDescription="ข้อมูลจะถูกส่งไปรออนุมัติจาก CEO หลังจากยืนยันแล้วจะไม่สามารถแก้ไขได้จนกว่าจะได้รับผลอนุมัติ"
+          draftConfirmTitle="ตรวจสอบข้อมูลฉบับร่าง"
+          draftConfirmDescription="ข้อมูลจะถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้ภายหลัง"
         />
       </FormSection>
 
@@ -742,13 +869,7 @@ const ProductSetupWizard: React.FC = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา แบรนด์, รุ่น, สี, ราคา..."
             />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={handleClearForm}
-                label="เพิ่มสินค้าใหม่"
-              />
-            )}
-          </div>
+            </div>
         }
         pagination={{
           currentPage: pagination.currentPage,

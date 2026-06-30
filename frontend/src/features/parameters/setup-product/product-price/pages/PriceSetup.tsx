@@ -7,8 +7,8 @@ import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
+import StatusBadge from "@/components/data-display/StatusBadge";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { InlineCreateSelect } from "@/components/forms";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -27,6 +27,7 @@ import type {
   PdProductPriceImportPreviewRow,
   PdProductPriceImportPreviewSheet,
   PdProductPriceTableRow,
+  PdProductPriceApprovalStatus,
 } from "@/regionAPI/pd/pd_product_price";
 import { Alert } from "@/utils/sweetalert";
 import {
@@ -56,6 +57,7 @@ const INITIAL_PRICE_FORM: PdProductPriceRecord = {
   product_type_id: null,
   condition_id: null,
   grade_id: null,
+  approval_status: "draft",
 };
 
 const parsePriceField = (value: string | number | ""): number | null => {
@@ -77,6 +79,7 @@ const formatPriceWithDecimal = (price: number | null | undefined) =>
 
 const mapRecordToUpsertPayload = (
   record: PdProductPriceRecord,
+  approvalStatus: PdProductPriceApprovalStatus,
 ): PdProductPriceUpsertPayload => ({
   product_type_id: record.product_type_id ?? 1,
   condition_id: record.condition_id,
@@ -86,10 +89,11 @@ const mapRecordToUpsertPayload = (
   color_id: record.color_id,
   size_id: record.size_id,
   grade_id: record.grade_id,
-  cost_price_ex_vat: record.cost_price_ex_vat as number,
-  retail_price_inc_vat: record.retail_price_inc_vat as number,
+  cost_price_ex_vat: record.cost_price_ex_vat ?? 0,
+  retail_price_inc_vat: record.retail_price_inc_vat ?? 0,
   remark: record.remark,
   is_active: record.is_active ?? true,
+  approval_status: approvalStatus,
 });
 
 interface PriceSetupProps {
@@ -171,6 +175,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     useState<PdProductPriceRecord>(INITIAL_PRICE_FORM);
   const [currentPage, setCurrentPage] = useState(1);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [importSheets, setImportSheets] = useState<
     PdProductPriceImportPreviewSheet[]
   >([]);
@@ -251,16 +256,28 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
   // Handle edit
   const handleEdit = (item: PdProductPriceRecord) => {
-    setFormData({ ...item });
+    if (item.approval_status === "pending") {
+      Alert.info(
+        "ไม่สามารถแก้ไขได้",
+        "รายการนี้อยู่ระหว่างรออนุมัติจาก CEO กรุณารอผลอนุมัติก่อน",
+      );
+      return;
+    }
+    if (item.approval_status === "approved") {
+      Alert.info("ไม่สามารถแก้ไขได้", "รายการนี้ได้รับการอนุมัติแล้ว");
+      return;
+    }
+    setFormData({
+      ...item,
+      approval_status: item.approval_status ?? "draft",
+    });
     setEditingId(item.price_id);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Handle submit
-  const handleSubmit = async () => {
-    // Validation
+  const validateForApproval = () => {
     const isInvalidId = (val: number | null) => val == null || val === 0;
     if (
       isInvalidId(formData.brand_id) ||
@@ -271,31 +288,47 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       formData.retail_price_inc_vat == null ||
       formData.retail_price_inc_vat <= 0
     ) {
-      const errorMsg =
-        "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)";
-      setSubmitError(errorMsg);
-      Alert.warning("ข้อมูลไม่ครบถ้วน", errorMsg);
-      return;
+      return "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)";
+    }
+    return null;
+  };
+
+  const handleSave = async (mode: PdProductPriceApprovalStatus) => {
+    const isDraft = mode === "draft";
+
+    if (!isDraft) {
+      const errorMsg = validateForApproval();
+      if (errorMsg) {
+        setSubmitError(errorMsg);
+        Alert.warning("ข้อมูลไม่ครบถ้วน", errorMsg);
+        return;
+      }
     }
 
+    setIsSaving(true);
     try {
+      const payload = mapRecordToUpsertPayload(
+        editingId !== null
+          ? { ...formData, color_id: formData.color_id.slice(0, 1) }
+          : formData,
+        mode,
+      );
+
       if (editingId !== null) {
-        await updatePrice(
-          editingId,
-          mapRecordToUpsertPayload({
-            ...formData,
-            color_id: formData.color_id.slice(0, 1),
-          }),
-        );
-        Alert.success(
-          "อัพเดตสำเร็จ",
-          "ตั้งค่าราคามาตรฐานถูกอัพเดตเรียบร้อยแล้ว",
+        await updatePrice(editingId, payload);
+        await Alert.success(
+          isDraft ? "บันทึกฉบับร่างสำเร็จ" : "ส่งขออนุมัติสำเร็จ",
+          isDraft
+            ? "ข้อมูลถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้"
+            : "ข้อมูลถูกส่งไปรออนุมัติจาก CEO แล้ว",
         );
       } else {
-        await createPrice(mapRecordToUpsertPayload(formData));
-        Alert.success(
-          "บันทึกสำเร็จ",
-          "ตั้งค่าราคามาตรฐานถูกบันทึกเรียบร้อยแล้ว",
+        await createPrice(payload);
+        await Alert.success(
+          isDraft ? "บันทึกฉบับร่างสำเร็จ" : "บันทึกและส่งขออนุมัติสำเร็จ",
+          isDraft
+            ? "ข้อมูลถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้"
+            : "ข้อมูลถูกส่งไปรออนุมัติจาก CEO แล้ว",
         );
       }
       resetForm();
@@ -304,6 +337,25 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       console.error("Error saving price:", err);
       setSubmitError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
       Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveDraft = () => handleSave("draft");
+  const handleSubmitForApproval = () => handleSave("pending");
+
+  const getApprovalStatusLabel = (status?: PdProductPriceApprovalStatus) => {
+    if (!status) return "ใช้งานอยู่";
+    switch (status) {
+      case "draft":
+        return "ฉบับร่าง";
+      case "pending":
+        return "รออนุมัติ";
+      case "approved":
+        return "อนุมัติแล้ว";
+      default:
+        return status;
     }
   };
 
@@ -729,7 +781,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     if (!allRows.length || hasImportErrors) return;
     try {
       const payloads: PdProductPriceUpsertPayload[] = allRows.map((row) =>
-        mapRecordToUpsertPayload(row.data),
+        mapRecordToUpsertPayload(row.data, "pending"),
       );
       await Promise.all(payloads.map((payload) => createPrice(payload)));
       Alert.success("บันทึกสำเร็จ", "บันทึกข้อมูลจากไฟล์ Excel แล้ว");
@@ -775,6 +827,18 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         item.retail_price_inc_vat != null
           ? formatPrice(item.retail_price_inc_vat)
           : "-",
+    },
+    {
+      header: "สถานะอนุมัติ",
+      key: "approval_status",
+      align: "center",
+      width: "120px",
+      render: (item) => (
+        <StatusBadge
+          status={item.approval_status ?? "approved"}
+          label={getApprovalStatusLabel(item.approval_status)}
+        />
+      ),
     },
     {
       header: "สถานะ",
@@ -994,8 +1058,18 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           <NotifySave
             editingId={editingId}
             onCancel={resetForm}
-            onSubmit={handleSubmit}
+            onDraft={handleSaveDraft}
+            onSubmit={handleSubmitForApproval}
             formData={formData}
+            disabled={isSaving}
+            submitLabel={
+              editingId !== null ? "ส่งขออนุมัติ" : "บันทึกเพื่อรออนุมัติ"
+            }
+            draftLabel="บันทึกฉบับร่าง"
+            confirmTitle="ยืนยันส่งขออนุมัติ"
+            confirmDescription="ข้อมูลจะถูกส่งไปรออนุมัติจาก CEO หลังจากยืนยันแล้วจะไม่สามารถแก้ไขได้จนกว่าจะได้รับผลอนุมัติ"
+            draftConfirmTitle="ตรวจสอบข้อมูลฉบับร่าง"
+            draftConfirmDescription="ข้อมูลจะถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้ภายหลัง"
           />
         </FormSection>
       )}
@@ -1009,19 +1083,11 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           data={pagedItems}
           emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
           headerActions={
-            <>
-              <SearchFilter
-                value={searchTerm}
-                onChange={setSearchTerm}
-                placeholder="ค้นหา Price Config ID, หมายเหตุ..."
-              />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มราคามาตรฐานใหม่"
-                />
-              )}
-            </>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา Price Config ID, หมายเหตุ..."
+            />
           }
           pagination={{
             currentPage,

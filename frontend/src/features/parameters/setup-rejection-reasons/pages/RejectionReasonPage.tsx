@@ -15,8 +15,6 @@ import { useRejectionReason } from "../hooks/useRejectionReason";
 import { rejectionReasonApi } from "../services/rejectionReasonApi";
 import { Alert } from "@/utils/sweetalert";
 import SearchFilter from "../../shared/components/SearchFilter";
-import { SetupAddButton } from "../../setup-product";
-
 const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();
 
@@ -212,13 +210,7 @@ const RejectionReasonPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสเหตุผล, ชื่อเหตุผล, คำอธิบาย..."
             />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มเหตุผลใหม่"
-              />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

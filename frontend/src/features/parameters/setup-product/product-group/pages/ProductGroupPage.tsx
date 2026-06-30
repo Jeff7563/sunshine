@@ -6,7 +6,6 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { useProductGroupCrud } from "../hooks";
@@ -162,13 +161,7 @@ const ProductGroupPage = ({ hideTable = false, hideForm = false }: ProductGroupP
                 onChange={setSearchTerm}
                 placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม, หมายเหตุ..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มกลุ่มสินค้าใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

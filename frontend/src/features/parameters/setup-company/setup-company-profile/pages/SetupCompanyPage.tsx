@@ -3,7 +3,6 @@ import { TbBuilding } from 'react-icons/tb';
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
@@ -223,10 +222,7 @@ const SetupCompanyPage = () => {
           placeholder="ค้นหาชื่อบริษัท, เบอร์โทร, เลขภาษี..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

@@ -7,7 +7,6 @@ import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import type { ReturnTypeItem, ReturnTypeFormData } from "../types";
@@ -187,13 +186,7 @@ const ReturnTypePage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อประเภทการคืน, หมายเหตุ..."
             />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มประเภทการคืนใหม่"
-              />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

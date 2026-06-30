@@ -13,7 +13,6 @@ import FormInput from "../../../shared/components/FormInput";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import LookupModal from "@/components/forms/LookupModal";
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
@@ -308,10 +307,7 @@ const FinanceSetup = () => {
           placeholder="ค้นหา รหัสบริษัท, ชื่อบริษัท, โทรศัพท์, อีเมล..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

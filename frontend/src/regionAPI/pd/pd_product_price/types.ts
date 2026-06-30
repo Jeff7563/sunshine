@@ -16,6 +16,8 @@
 // ถ้า backend จะรองรับหลายสีใน request เดียว ให้เปลี่ยน POST/PUT body เป็น color_id: number[]
 // แล้วลบ logic แตกสีใน api.ts ได้
 
+export type PdProductPriceApprovalStatus = "draft" | "pending" | "approved";
+
 export interface PdProductPriceRecord {
   price_id: number;
   product_type_id: number | null;
@@ -32,6 +34,8 @@ export interface PdProductPriceRecord {
   retail_price_inc_vat: number | null;
   remark: string;
   is_active: boolean | null;
+  /** draft = ฉบับร่างแก้ไขได้ | pending = รออนุมัติ CEO | approved = อนุมัติแล้ว */
+  approval_status?: PdProductPriceApprovalStatus;
 }
 
 export interface PdProductPriceUpsertPayload {
@@ -48,6 +52,7 @@ export interface PdProductPriceUpsertPayload {
   retail_price_inc_vat: number;
   remark: string;
   is_active: boolean;
+  approval_status?: PdProductPriceApprovalStatus;
 }
 
 export interface PdProductPriceImportPreviewRow {
