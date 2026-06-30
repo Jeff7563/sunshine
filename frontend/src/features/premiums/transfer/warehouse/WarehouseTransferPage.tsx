@@ -14,11 +14,8 @@ import {
     TbDownload, TbHistory, TbX
 } from 'react-icons/tb';
 
-const MOCK_TRANSFER_RECORDS: any[] = [];
-const MOCK_PREMIUM_STOCK: any[] = [];
-const MOCK_BRANCHES: any[] = [];
-const MOCK_WAREHOUSES: any[] = [];
-const MOCK_STAFF: any[] = [];
+import { useStAccessoryStockBalance } from '@/regionAPI/st/st_accessory_stock_balance/hook';
+import { useStAccessoryStockMovement } from '@/regionAPI/st/st_accessory_stock_movement/hook';
 
 import { 
     StickyFormHeader, 
@@ -33,7 +30,7 @@ import { StatusBadge } from '@/components/data-display';
 import { FormSection, FormField, LookupField, InputField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { 
-    BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
+    WarehouseSelectionModal 
 } from './components/SelectionModals';
 import InquiryModal from './components/InquiryModal';
 import { usePremiumsTransferUser } from '../utils/transferUser';
@@ -97,8 +94,6 @@ const WarehouseTransferPage = () => {
 
     // Modal UI States
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
-    const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
-    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
     const [isFromWHModalOpen, setIsFromWHModalOpen] = useState(false);
     const [isToWHModalOpen, setIsToWHModalOpen] = useState(false);
 
@@ -180,9 +175,9 @@ const WarehouseTransferPage = () => {
             ...form,
             transfer_no: record.docNo,
             transfer_date: record.date,
-            from_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
-            to_warehouse_code: MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
-            transfer_staff_code: MOCK_STAFF.find((e: any) => e.employee_name === record.staff)?.employee_code || '',
+            from_warehouse_code: warehouses.find((w: any) => w.warehouse_code === record.from || w.warehouse_name === record.from)?.warehouse_code || '',
+            to_warehouse_code: warehouses.find((w: any) => w.warehouse_code === record.to || w.warehouse_name === record.to)?.warehouse_code || '',
+            transfer_staff_code: record.staff || '',
         });
         setIsInquiryOpen(false);
         setView('entry');
@@ -458,10 +453,11 @@ const WarehouseTransferPage = () => {
                                     </FormField>
 
                                     <FormField label="พนักงานผู้โอน" required>
-                                        <LookupField 
-                                            value={MOCK_STAFF.find((e: any) => e.employee_code === form.transfer_staff_code)?.employee_name || form.transfer_staff_code}
-                                            placeholder="เลือกพนักงานผู้โอน..."
-                                            onClick={() => setIsStaffModalOpen(true)}
+                                        <InputField 
+                                            value={form.transfer_staff_name || form.transfer_staff_code}
+                                            readOnly
+                                            placeholder="ดึงจากระบบ..."
+                                            className="bg-slate-50 cursor-not-allowed text-slate-500"
                                         />
                                     </FormField>
 
@@ -680,19 +676,6 @@ const WarehouseTransferPage = () => {
                 searchQuery="" setSearchQuery={() => {}}
             />
 
-            <BranchSelectionModal 
-                isOpen={isBranchModalOpen}
-                onClose={() => setIsBranchModalOpen(false)}
-                items={MOCK_BRANCHES}
-                onSelect={(b: any) => setForm({ ...form, from_branch_code: b.code })}
-            />
-
-            <StaffSelectionModal 
-                isOpen={isStaffModalOpen}
-                onClose={() => setIsStaffModalOpen(false)}
-                items={MOCK_STAFF}
-                onSelect={(s: any) => setForm({ ...form, transfer_staff_code: s.code })}
-            />
 
             <WarehouseSelectionModal 
                 title="เลือกคลังสินค้าต้นทาง"

@@ -93,7 +93,6 @@ const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/set
 const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
 const CollateralsPage = lazy(() => import('@/features/parameters/setup-scoring/setup-collateral').then(m => ({ default: m.CollateralsPage })));
 const ActivitiesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-activity').then(m => ({ default: m.ActivitiesPage })));
-const OccupationGroupPage = lazy(() => import('@/features/parameters/setup-scoring/occupation-group'));
 const CampaignsPage = lazy(() => import('@/features/parameters/setup-sell/setup-campaigns').then(m => ({ default: m.CampaignsPage })));
 const ContractStatuses = lazy(() => import('@/features/parameters/setup-sell/setup-contract-statuses').then(m => ({ default: m.ContractStatuses })));
 const CollectionZones = lazy(() => import('@/features/parameters/setup-sell/setup-collection-zones').then(m => ({ default: m.CollectionZones })));
@@ -115,80 +114,44 @@ const CashierRegisterPage = lazy(() => import('@/features/parameters/setup-finan
 const WebSetupPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupPage })));
 const WebSetupListPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupListPage })));
 
-const MovedSystemDataPage = lazy(() => import('@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage').then(m => ({ default: m.MovedSystemDataPage })));
-const MoveDataRecordPage = lazy(() => import('@/features/sales/sales-transfer/pages/MoveDataRecordPage'));
-const MoveDataDashboard = lazy(() => import('@/features/sales/sales-transfer/pages/MoveDataDashboard'));
-const CustomerHistoryPage = lazy(() => import('@/features/sales/sales-inquiry/customer-history').then(m => ({ default: m.CustomerHistoryPage })));
-const GuarantorHistoryPage = lazy(() => import('@/features/sales/sales-inquiry/guarantor-history').then(m => ({ default: m.GuarantorHistoryPage })));
-const CustomerGroupPage = lazy(() => import('@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage').then(m => ({ default: m.CustomerGroupPage })));
-const CanceledContractPage = lazy(() => import('@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage').then(m => ({ default: m.CanceledContractPage })));
-const SalesLayout = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesLayout })));
-const SalesBookingPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesBookingPage })));
-const SalesOrderPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesOrderPage })));
-const SalesHistoryPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesHistoryPage })));
-const SalesTransactionPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesTransactionPage })));
-const SalesTransactionDetailPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesTransactionDetailPage })));
-const BookingHistoryPage = lazy(() => import('@/features/sales/sales-booking/pages/BookingHistoryPage'));
-const OrderDashboardPage = lazy(() => import('@/features/sales/sales-order/pages/OrderDashboardPage'));
-const BookingApprovalPage = lazy(() => import('@/features/sales/sales-booking-approval/pages/BookingApprovalPage'));
-const SalesBookingRefundPage = lazy(() => import('@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage'));
-const BookingRefundApprovalPage = lazy(() => import('@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage'));
-const BookingDashboardPage = lazy(() => import('@/features/sales/sales-booking/pages/BookingDashboardPage'));
-const DepositReceiptPage = lazy(() => import('@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage').then(m => ({ default: m.DepositReceiptPage })));
-const SalesFinancePage = lazy(() => import('@/features/sales/sales-finance').then(m => ({ default: m.SalesFinancePage })));
-const SalesDashboardPage = lazy(() => import('@/features/sales/sales-dashboard/pages/SalesDashboardPage'));
-const SalesEditInstallmentPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesEditInstallmentPage })));
-const SalesInstallmentContractPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentContractPage })));
-const SalesInstallmentCreditApprovalPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentCreditApprovalPage })));
-const SalesInstallmentCreditRequestPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentCreditRequestPage })));
-const SalesInstallmentCreditInquiryPage = lazy(() => import('@/features/sales/sales-installment').then(m => ({ default: m.SalesInstallmentCreditInquiryPage })));
-const SalesHirePurchaseRequestPage = lazy(() => import('@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage'));
-const CashSalesForm = lazy(() => import('@/features/sales/cash-sales/pages/CashSalesForm'));
-const FinanceSalesForm = lazy(() => import('@/features/sales/finance-sales/pages/FinanceSalesForm'));
-const SalesAgentPage = lazy(() => import('@/features/sales/sales-agent').then(m => ({ default: m.SalesAgentPage })));
-const MonthlyIncomeRecordPage = lazy(() => import('@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage'));
-const MonthlyIncomeDashboard = lazy(() => import('@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard'));
-const CustomerPage = lazy(() => import('@/features/sales/customer/pages/Customerpage'));
-const SalesReport = lazy(() => import('@/features/sales/sales-report/pages/SalesReportPage').then(m => ({ default: m.SalesReport })));
-const BookingReservationReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport'));
-const BookingNoChassisReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport'));
-const QuotationPage = lazy(() => import('@/features/sales/quotation/pages/QuotationPage'));
-const QuotationDashboardPage = lazy(() => import('@/features/sales/quotation/pages/QuotationDashboardPage'));
-const PurchaseRequestPage = lazy(() => import('@/features/sales/purchase-request/pages/PurchaseRequestPage'));
-const BookingReservedReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport'));
-const BookingUnsoldReport = lazy(() => import('@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport'));
-const PriceEvaluationRequestPage = lazy(() => import('@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage'));
-const ValuationRequestHistoryPage = lazy(() => import('@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage'));
-const PriceEvaluationRecordPage = lazy(() => import('@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage'));
-const CheckAgentReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport'));
-const CheckFinanceReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport'));
-const CheckGuarantorReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport'));
-const CheckInstallmentReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckInstallmentReport'));
-const AuditAgentReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport'));
-const AuditFinanceReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport'));
-const AuditInstallmentReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport'));
-const AuditOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleAudit/AuditOrderReport'));
-const SumBankReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSummarize/SumBankReport'));
-const SumIncomeReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSummarize/SumIncomeReport'));
-const CustomerHistoryReport = lazy(() => import('@/features/sales/sales-report/pages/ReportCustomer/CustomerHistoryReport'));
-const CustomerPassReport = lazy(() => import('@/features/sales/sales-report/pages/ReportCustomer/CustomerPassReport'));
-const OtherApproveReport = lazy(() => import('@/features/sales/sales-report/pages/ReportOther/OtherApproveReport'));
-const OtherEquipmentReport = lazy(() => import('@/features/sales/sales-report/pages/ReportOther/OtherEquipmentReport'));
-const OtherLogoutReport = lazy(() => import('@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport'));
-const OtherStatusReport = lazy(() => import('@/features/sales/sales-report/pages/ReportOther/OtherStatusReport'));
-const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
-const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
-const DawnpayPage = lazy(() => import('@/features/sales/sales-tools/dawnpay').then(m => ({ default: m.DawnpayPage })));
-const WholesaleCostAdjustmentPage = lazy(() => import('@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment'));
-const EfratePage = lazy(() => import('@/features/sales/sales-enhance/pages/EfratePage'));
-const PendingReviewPage = lazy(() => import('@/features/sales/checker-site-visit/supervisor-view/pages/PendingReviewPage'));
-const RiskAssignmentPage = lazy(() => import('@/features/sales/checker-site-visit/supervisor-view/pages/RiskAssignmentPage'));
-const MySiteVisitTasksPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage'));
-const SiteVisitSubmitPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage'));
+import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
+import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
+import MoveDataDashboard from '@/features/sales/sales-transfer/pages/MoveDataDashboard';
+import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
+import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
+import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
+import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
+import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import BookingHistoryPage from '@/features/sales/sales-booking/pages/BookingHistoryPage';
+import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
+import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
+import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
+import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
+import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDashboardPage';
+import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
+import { SalesFinancePage } from '@/features/sales/sales-finance';
+import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
+import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
 
-const FinanceLayout = lazy(() => import('@/features/finance').then(m => ({ default: m.FinanceLayout })));
-const FinancePaymentPage = lazy(() => import('@/features/finance').then(m => ({ default: m.FinancePaymentPage })));
-const AccountReceivableSetupPage = lazy(() => import('@/features/finance').then(m => ({ default: m.AccountReceivableSetupPage })));
+import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
+import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
+import { SalesAgentPage } from '@/features/sales/sales-agent';
+import MonthlyIncomeRecordPage from '@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage';
+import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard';
+import CustomerPage from '@/features/sales/customer/pages/Customerpage';
+import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
+
+import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
+import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
+import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
+import QuotationDashboardPage from '@/features/sales/quotation/pages/QuotationDashboardPage';
+import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
+import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import ValuationRequestHistoryPage from '@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage';
+import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
 
 const SalesPromotionPage = lazy(() => import('@/features/premiums/sales/SalesPromotionPage'));
 const ProductSalesPage = lazy(() => import('@/features/premiums/sales/ProductSalesPage'));
@@ -205,7 +168,11 @@ const PremiumsReturnApprovePage = lazy(() => import('@/features/premiums/product
 const PickingSlipPage = lazy(() => import('@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage'));
 const ServiceReturnPage = lazy(() => import('@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage'));
 const PremiumsWithdrawalPage = lazy(() => import('@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage'));
-const EquipmentGiftWithdrawalPage = lazy(() => import('@/features/premiums/gift-spare/withdrawal/pages/EquipmentGiftWithdrawalPage'));
+const EquipmentGiftWithdrawalPage = lazy(() => import('@/features/premiums/product/equipment-gift-withdrawal/pages/PremiumsEquipmentGiftWithdrawalPage'));
+const PremiumsWithdrawalReturnPage = lazy(() => import('@/features/premiums/product/withdrawal-return/pages/PremiumsWithdrawalReturnPage'));
+const PremiumsNewSellPricePage = lazy(() => import('@/features/premiums/product/adjustment/pages/PremiumsNewSellPricePage'));
+const PremiumsStockCheckExportPage = lazy(() => import('@/features/premiums/product/adjustment/pages/PremiumsStockCheckExportPage'));
+const PremiumsStockCountVariancePage = lazy(() => import('@/features/premiums/product/adjustment/pages/PremiumsStockCountVariancePage'));
 const PremiumsPriceUpdatePage = lazy(() => import('@/features/premiums/product/price-update/PremiumsPriceUpdatePage'));
 const InventoryDepreciationPage = lazy(() => import('@/features/premiums/product/depreciation/pages/InventoryDepreciationPage'));
 const PremiumsReturnVendorPage = lazy(() => import('@/features/premiums/product/return-vendor/PremiumsReturnVendorPage'));
@@ -237,11 +204,39 @@ const StockInTransitInquiryPage = lazy(() => import('@/features/premiums/inquiry
 const StockBalanceInquiryPage = lazy(() => import('@/features/premiums/inquiry/stock-balance/StockBalanceInquiryPage'));
 const WithdrawalNoInvoiceInquiryPage = lazy(() => import('@/features/premiums/inquiry/withdrawal-no-invoice/WithdrawalNoInvoiceInquiryPage'));
 
+import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
+import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
+import CheckGuarantorReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport';
+import CheckInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckInstallmentReport';
+
+import AuditAgentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport';
+import AuditFinanceReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport';
+import AuditInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport';
+import AuditOrderReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditOrderReport';
+import SumBankReport from '@/features/sales/sales-report/pages/ReportSummarize/SumBankReport';
+import SumIncomeReport from '@/features/sales/sales-report/pages/ReportSummarize/SumIncomeReport';
+import CustomerHistoryReport from '@/features/sales/sales-report/pages/ReportCustomer/CustomerHistoryReport';
+import CustomerPassReport from '@/features/sales/sales-report/pages/ReportCustomer/CustomerPassReport';
+import OtherApproveReport from '@/features/sales/sales-report/pages/ReportOther/OtherApproveReport';
+import OtherEquipmentReport from '@/features/sales/sales-report/pages/ReportOther/OtherEquipmentReport';
+import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
+import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
+
+import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
+
+const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
+const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
 const RBACWorkspace = lazy(() => import('@/features/rbac/page'));
+const DawnpayPage = lazy(() => import('@/features/sales/sales-tools/dawnpay').then(m => ({ default: m.DawnpayPage })));
+const WholesaleCostAdjustmentPage = lazy(() => import('@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment'));
+const EfratePage = lazy(() => import('@/features/sales/sales-enhance/pages/EfratePage'));
+const PendingReviewPage = lazy(() => import('@/features/sales/checker-site-visit/supervisor-view/pages/PendingReviewPage'));
+const RiskAssignmentPage = lazy(() => import('@/features/sales/checker-site-visit/supervisor-view/pages/RiskAssignmentPage'));
+const MySiteVisitTasksPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage'));
+const SiteVisitSubmitPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage'));
 
 const StandardPriceChange = lazy(() => import('@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange'));
 const GiftStockPage = lazy(() => import('@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage'));
-const VehicleGiftSetupWizard = lazy(() => import('@/features/parameters/setup-gift/vehicle-gift-setup/pages/VehicleGiftSetupWizard'));
 const ProductMasterList = lazy(() => import('@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList'));
 const SegmentPage = lazy(() => import('@/features/parameters/setup-product/setup-segment/pages/SegmentPage'));
 const CommissionPage = lazy(() => import('@/features/parameters/setup-sell/setup-commission').then(m => ({ default: m.CommissionPage })));
@@ -356,7 +351,6 @@ const AppRoutes = () => {
             <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
             <Route path="setup-sell/nationality" element={<NationalityPage />} />
             <Route path="setup-scoring/careers" element={<CareersPage />} />
-            <Route path="setup-scoring/occupation-group" element={<OccupationGroupPage />} />
             <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
             <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
             <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
@@ -391,7 +385,6 @@ const AppRoutes = () => {
             <Route path="setup-document/prefix-doc-os" element={<PrefixDocOsPage />} />
             <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
             <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
-            <Route path="setup-gift/vehicle-gift-setup" element={<VehicleGiftSetupWizard />} />
             <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
             <Route path="setup-gift/freebie-group" element={<FreebieGroupPage />} />
             <Route path="setup-gift/freebie-type" element={<FreebieTypePage />} />
@@ -601,7 +594,6 @@ const AppRoutes = () => {
             <Route path="sellable-stock" element={<InquirySellableStockPage />} />
             <Route path="in-transit" element={<InquiryInTransitPage />} />
           </Route>
-
           {/* Premiums Section */}
           <Route
             path="premiums"
@@ -616,6 +608,8 @@ const AppRoutes = () => {
             <Route path="sales" element={<ProductSalesPage />} />
             <Route path="warehouse-status" element={<WarehouseStatusPage />} />
             <Route path="transfer" element={<WarehouseTransferPage />} />
+            <Route path="transfer-branch" element={<BranchTransferPage />} />
+            <Route path="transfer-receive" element={<BranchReceivePage />} />
             <Route path="in-transit" element={<InTransitItemsPage />} />
             <Route path="return" element={<PremiumsReturnPage />} />
             <Route path="return-exchange" element={<ReturnExchangePage />} />
@@ -626,12 +620,17 @@ const AppRoutes = () => {
             <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
             <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
             <Route path="equipment-gift" element={<EquipmentGiftWithdrawalPage />} />
+            <Route path="equipment-gift-withdrawal" element={<EquipmentGiftWithdrawalPage />} />
+            <Route path="withdrawal-return" element={<PremiumsWithdrawalReturnPage />} />
             <Route path="backlog" element={<PremiumsBacklogPage />} />
             <Route path="picking-slip" element={<PickingSlipPage />} />
             <Route path="service-return" element={<ServiceReturnPage />} />
             <Route path="product-management" element={<ProductManagementPage />} />
             <Route path="depreciation" element={<InventoryDepreciationPage />} />
             <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+            <Route path="new-sell-price" element={<PremiumsNewSellPricePage />} />
+            <Route path="stock-check-export" element={<PremiumsStockCheckExportPage />} />
+            <Route path="stock-count-variance" element={<PremiumsStockCountVariancePage />} />
             <Route path="promotions" element={<SalesPromotionPage />} />
             <Route path="quotation" element={<PremiumsQuotationPage />} />
             <Route path="setup/brands" element={<BrandSetupPage />} />
@@ -643,6 +642,7 @@ const AppRoutes = () => {
               <Route path="receive" element={<ReceiveReportPage />} />
               <Route path="stock-balance" element={<StockBalanceReportPage />} />
               <Route path="movement" element={<MovementReportPage />} />
+              <Route path="movement-summary" element={<MovementSummaryReportPage />} />
               <Route path="transfer" element={<TransferReportPage />} />
               <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
               <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
@@ -651,6 +651,13 @@ const AppRoutes = () => {
               <Route path="non-moving" element={<NonMovingReportPage />} />
               <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
             </Route>
+            <Route path="inquiry">
+              <Route path="product-movement" element={<ProductMovementInquiryPage />} />
+              <Route path="stock-in-transit" element={<StockInTransitInquiryPage />} />
+              <Route path="stock-balance" element={<StockBalanceInquiryPage />} />
+              <Route path="withdrawal-no-invoice" element={<WithdrawalNoInvoiceInquiryPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/premiums" replace />} />
           </Route>
 
           {/* RBAC Workspace Routes */}

@@ -3,13 +3,31 @@ import { Alert } from '@/utils/sweetalert';
 import { useNavigate } from 'react-router-dom';
 
 const emptyForm = {
+  customerCode: '',
+  customerId: '',
+  customerName: '',
+  prefix: '',
+  firstName: '',
+  lastName: '',
+  idCard: '',
+  contactAddress: '',
+  address: '',
+  phone: '',
+  referencePerson: '',
   cashPriceBeforeTax: '',
   cashPriceTax: '',
   cashPriceTotal: '',
+  storeCashPrice: '',
+  bookingAmount: '',
+  remainingAmount: '',
   discountAmount: '',
   discountApprovalNo: '',
   approverName: '',
   reservationNo: '',
+  cashRequestNo: '',
+  approvalStatus: '',
+  discountApproved: false,
+  insuranceApproved: false,
   tradeInCarNo: '',
   
   actPaymentType: '',
@@ -29,7 +47,12 @@ const emptyForm = {
   cc: '',
   condition: '',
   grade: '',
-  
+
+  giftVehicleType: '',
+  giftFamilyLimit: '',
+  bringAlongFeeHas: 'no',
+  bringAlongFeeAmount: '',
+
   accessories: [],
   attachments: {}
 };

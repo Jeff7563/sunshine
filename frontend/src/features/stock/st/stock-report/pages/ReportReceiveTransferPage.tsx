@@ -1,16 +1,35 @@
-import { 
-  LookupModal, PageHeader, ScrollToTop,
-  Button, DatePicker, LookupField, SegmentedControl,
-  BodyText, SectionTitle 
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/regionAPI/presence/hook';
+import {
+  LookupModal,
+  PageHeader,
+  ScrollToTop,
+  StepFormLayout,
+  Button,
+  DatePicker,
+  LookupField,
+  SegmentedControl,
+  BodyText,
+  SectionTitle,
+  FormSection,
 } from '@/components';
+import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { 
-  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
-  TbDownload, TbRefresh, 
-  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse
+import {
+  TbChartBar,
+  TbFilter,
+  TbPrinter,
+  TbPlayerPlay,
+  TbDownload,
+  TbRefresh,
+  TbCoins,
+  TbChevronDown,
+  TbChevronUp,
+  TbChecklist,
+  TbBuildingWarehouse,
 } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
