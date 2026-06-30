@@ -240,6 +240,7 @@ const CommissionPage = lazy(() => import('@/features/parameters/setup-sell/setup
 const DownPaymentPage = lazy(() => import('@/features/parameters/setup-sell/setup-down-payment').then(m => ({ default: m.DownPaymentPage })));
 const UnitPage = lazy(() => import('@/features/parameters/setup-system/setup-unit/pages/UnitPage'));
 const VatPage = lazy(() => import('@/features/parameters/setup-system/setup-vat/pages/VatPage'));
+const VatTypesPage = lazy(() => import('@/features/parameters/setup-system/setup-vat/pages/VatTypesPage'));
 const VehicleSourcePage = lazy(() => import('@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage'));
 const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage'));
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
@@ -393,6 +394,7 @@ const AppRoutes = () => {
             <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
             <Route path="setup-system/setup-unit" element={<UnitPage />} />
             <Route path="setup-system/setup-vat" element={<VatPage />} />
+            <Route path="setup-system/setup-vat-types" element={<VatTypesPage />} />
             <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
             <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />

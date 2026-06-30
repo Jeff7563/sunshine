@@ -230,7 +230,16 @@ const parametersMenuItems: SubNavbarItem[] = [
       { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
       {
         path: "/parameters/setup-system/setup-vat",
+        label: "อัตราภาษีมูลค่าเพิ่ม",
+      },
+      {
+        path: "/parameters/setup-system/setup-vat",
         label: "ภาษีมูลค่าเพิ่ม (VAT)",
+      },
+
+      {
+        path: "/parameters/setup-system/setup-vat-types",
+        label: "ประเภท VAT",
       },
       {
         path: "/parameters/setup-system/setup-damaged-part",
