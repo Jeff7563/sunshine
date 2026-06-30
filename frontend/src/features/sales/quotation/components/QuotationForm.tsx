@@ -372,7 +372,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
       if (docNo) setFormData(prev => ({ ...prev, quotation_code: docNo }));
     });
-  }, [branch_code]);
+  }, [branch_code, item]);
 
   useEffect(() => {
     const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);
