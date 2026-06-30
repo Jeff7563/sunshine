@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbFileInvoice } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '../hooks/useStockReceive';
+import { useStockReceive } from '@/regionAPI/st/st_vehicle_receive';
 import { formatDate } from '@/utils/format';
 
 import RetroactiveSearch from '../components/RetroactiveSearch';

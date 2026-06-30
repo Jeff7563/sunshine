@@ -12,7 +12,7 @@ import {
   TbDownload, TbRefresh, 
   TbChevronDown, TbChevronUp, TbChecklist, TbCalendarStats
 } from 'react-icons/tb';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useStockReceive } from '@/regionAPI/st/st_vehicle_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { DashboardMainTable } from '@/components/data-display';

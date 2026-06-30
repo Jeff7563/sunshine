@@ -1,7 +1,7 @@
 import { exportToExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '../hooks/useStockReceive';
+import { useStockReceive } from '@/regionAPI/st/st_vehicle_receive';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';

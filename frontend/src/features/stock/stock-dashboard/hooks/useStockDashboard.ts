@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useStVehicleStockMovement } from '@/regionAPI/st/st_vehicle_stock_movement/hook';
-import { useStockReceive } from '../../pd/stock-receive/hooks/useStockReceive';
+import { useStockReceive } from '@/regionAPI/st/st_vehicle_receive';
 import { useStockTransfer } from '../../tf/stock-transfer/hooks/useStockTransfer';
 import { useStockRepair } from '../../st/stock-repair/hooks/useStockRepair';
 import type { StockDashboardCase, StockDashboardFilters } from '../types';
