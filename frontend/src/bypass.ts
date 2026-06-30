@@ -88,7 +88,6 @@ const MOCK_DEV_MODULES = [
     { name: 'โปรไฟล์ลูกค้า', path: '/parameters/setup-sell/customer-profile' },
     { name: 'สัญชาติ', path: '/parameters/setup-sell/nationality' },
     { name: 'อาชีพ', path: '/parameters/setup-scoring/careers' },
-    { name: 'กลุ่มอาชีพ', path: '/parameters/setup-scoring/occupation-group' },
     { name: 'ประเภทที่อยู่อาศัย', path: '/parameters/setup-scoring/residential-types' },
     { name: 'คู่ค้า/ผู้จำหน่าย', path: '/parameters/setup-company/vendor-companies' },
     { name: 'บัตรประจำตัว', path: '/parameters/setup-sell/identification-cards' },

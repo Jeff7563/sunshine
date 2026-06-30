@@ -159,10 +159,6 @@ const parametersMenuItems: SubNavbarItem[] = [
     label: "Setup Scoring",
     icon: TbPackage,
     children: [
-      {
-        path: "/parameters/setup-scoring/occupation-group",
-        label: "กลุ่มอาชีพ",
-      },
       { path: "/parameters/setup-scoring/careers", label: "อาชีพ" },
       
       {
