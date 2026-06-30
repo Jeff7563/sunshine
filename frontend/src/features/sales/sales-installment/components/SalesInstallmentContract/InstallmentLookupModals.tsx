@@ -1,18 +1,77 @@
 import { LookupModal } from '../../../../stock/components';
+import { CustomerDetailModal, VehicleDetailModal } from '@/components';
 import { PREFIX_OPTIONS, PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, FINANCE_COMPANY_OPTIONS, LEASE_TERM_OPTIONS } from '../../pages/SalesInstallmentContractPage';
+import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
+import { useCtmCustomers, useCtmPrefix } from '@/regionAPI/ctm';
+import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
+import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/features/sales/utils/accessoryHelpers';
 
 export const InstallmentLookupModals = ({
-  modals, setModal, set, customerLookupData, bookingLookupData, quotationLookupData, creditLookupData,
-  salespersonLookupData, financeStaffLookupData, activeBranches
+  modals, setModal, set, formData,
+  customerLookupData, bookingLookupData, quotationLookupData, creditLookupData,
+  salespersonLookupData, financeStaffLookupData, activeBranches,
+  addAccessoryFromCatalog, applyFreebieSet, accessoryModalContext,
 }: any) => {
+  const { data: addressTypes } = useCtmAddressType();
+  const { data: customers } = useCtmCustomers();
+  const { data: prefixes } = useCtmPrefix();
+  const { data: freebies } = usePrFreebie();
+
+  const customerDetailData = {
+    customerId: formData.customer_id,
+    customerCode: formData.customer_id,
+    prefix: formData.prefix,
+    firstName: formData.first_name,
+    lastName: formData.last_name,
+    phone: formData.phone,
+    address: formData.address,
+    idCardNo: formData.id_card_no,
+  };
+
+  const vehicleDetailData = {
+    chassisNo: formData.chassisNo || formData.chassis_no,
+    licensePlate: formData.license_plate,
+    brand: formData.brand,
+    model: formData.model,
+    style: formData.variant,
+    size: formData.size,
+    branch_id: formData.branch_id,
+    engineNo: formData.engine_no,
+  };
+
+  const giftSets = loadVehicleGiftSets().map((s) => ({
+    id: s.id,
+    brand_name: s.brand_name,
+    model_name: s.model_name,
+    freebie_names: s.freebie_names || `${s.freebie_ids?.length ?? 0} รายการ`,
+    freebie_ids: s.freebie_ids,
+  }));
+
+  const catalogData = freebies.filter((f) => f.is_active !== false).map((f) => ({
+    id: f.freebie_id,
+    freebie_code: f.freebie_code,
+    freebie_name: f.freebie_name,
+    amount: f.amount,
+  }));
+
   return (
     <>
       <LookupModal
         open={modals.chassis} title="เลือกเลขตัวถัง"
-        columns={[{ key: 'chassisNo', label: 'เลขตัวถัง' }]}
+        columns={[{ key: 'chassisNo', label: 'เลขตัวถัง' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model', label: 'รุ่น' }]}
         data={[]}
         onClose={() => setModal('chassis', false)}
-        onSelect={(row) => { set({ chassisNo: String(row.chassisNo ?? '') }); setModal('chassis', false); }}
+        onSelect={(row) => {
+          set({
+            chassisNo: String(row.chassisNo ?? row.chassis_no ?? ''),
+            chassis_no: String(row.chassisNo ?? row.chassis_no ?? ''),
+            brand: row.brand ? String(row.brand) : formData.brand,
+            model: row.model ? String(row.model) : formData.model,
+            engine_no: row.engine_no ? String(row.engine_no) : formData.engine_no,
+            license_plate: row.license_plate ? String(row.license_plate) : formData.license_plate,
+          });
+          setModal('chassis', false);
+        }}
       />
       <LookupModal
         open={modals.branch} title="เลือกสาขา"
@@ -24,9 +83,30 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.customer} title="เลือกลูกค้า"
         columns={[{ key: 'customer_id', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone', label: 'โทรศัพท์' }]}
-        data={customerLookupData}
+        data={customerLookupData.length > 0 ? customerLookupData : customers.map((c: any) => ({
+          customer_id: c.customer_code ?? c.customerCode ?? '',
+          full_name: c.fullName || `${c.prefix_name || ''}${c.first_name || c.firstName || ''} ${c.last_name || c.lastName || ''}`.trim(),
+          phone: c.mobile_phone || c.mobilePhone || c.phone || '',
+          prefix: c.prefix_name || '',
+          first_name: c.first_name || c.firstName || '',
+          last_name: c.last_name || c.lastName || '',
+          id_card_no: c.id_card_no || c.idCardNo || '',
+        }))}
         onClose={() => setModal('customer', false)}
-        onSelect={(row) => { set({ customer_id: String(row.customer_id ?? '') }); setModal('customer', false); }}
+        onSelect={(row) => {
+          const defaultType = findDefaultIdCardAddressType(addressTypes);
+          set({
+            customer_id: String(row.customer_id ?? row.customer_code ?? ''),
+            prefix: row.prefix ?? formData.prefix,
+            first_name: row.first_name ?? formData.first_name,
+            last_name: row.last_name ?? formData.last_name,
+            phone: row.phone ?? formData.phone,
+            id_card_no: row.id_card_no ?? formData.id_card_no,
+            printAddress: formData.printAddress || (defaultType ? String(defaultType.code) : ''),
+            printAddressLabel: formData.printAddressLabel || (defaultType ? defaultType.name : ''),
+          });
+          setModal('customer', false);
+        }}
       />
       <LookupModal
         open={modals.booking} title="เลือกเลขที่ใบจอง"
@@ -52,9 +132,21 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.prefix} title="เลือกคำนำหน้า"
         columns={[{ key: 'code', label: 'คำนำหน้า' }, { key: 'name', label: 'รายละเอียด' }]}
-        data={PREFIX_OPTIONS}
+        data={prefixes.length > 0
+          ? prefixes.map((p: any) => ({ code: p.prefix_name, name: p.prefix_name }))
+          : PREFIX_OPTIONS}
         onClose={() => setModal('prefix', false)}
-        onSelect={(row) => { set({ prefix: String(row.code ?? '') }); setModal('prefix', false); }}
+        onSelect={(row) => { set({ prefix: String(row.code ?? row.prefix_name ?? '') }); setModal('prefix', false); }}
+      />
+      <LookupModal
+        open={modals.printAddress} title="เลือกประเภทที่อยู่พิมพ์"
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภทที่อยู่' }]}
+        data={addressTypes.map((t) => ({ id: t.id, code: t.code, name: t.name }))}
+        onClose={() => setModal('printAddress', false)}
+        onSelect={(row) => {
+          set({ printAddress: String(row.code ?? ''), printAddressLabel: String(row.name ?? '') });
+          setModal('printAddress', false);
+        }}
       />
       <LookupModal
         open={modals.salesperson} title="เลือกพนักงานขาย"
@@ -99,70 +191,34 @@ export const InstallmentLookupModals = ({
         onSelect={(row) => { set({ vehicle_status: String(row.code) }); setModal('vehicleStatus', false); }}
       />
       <LookupModal
-        open={modals.collectionZone} title="เลือกโซนเก็บเงิน"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อโซน' }]}
-        data={[]}
-        onClose={() => setModal('collectionZone', false)}
+        open={modals.accessory}
+        title={accessoryModalContext?.isGift ? 'เลือกของแถม' : 'เลือกอุปกรณ์'}
+        columns={[{ key: 'freebie_code', label: 'รหัส' }, { key: 'freebie_name', label: 'ชื่อ' }, { key: 'amount', label: 'ราคา' }]}
+        data={catalogData}
+        onClose={() => setModal('accessory', false)}
         onSelect={(row) => {
-          set({ collection_zone_code: String(row.code ?? ''), collection_zone_name: String(row.name ?? '') });
-          setModal('collectionZone', false);
+          const found = freebies.find((f) => f.freebie_id === row.id || f.freebie_code === row.freebie_code);
+          if (found) addAccessoryFromCatalog(found);
         }}
       />
       <LookupModal
-        open={modals.collector} title="เลือกพนักงานเก็บเงิน"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ-สกุล' }]}
-        data={[]}
-        onClose={() => setModal('collector', false)}
-        onSelect={(row) => {
-          set({ collector_code: String(row.code ?? ''), collector_name: String(row.name ?? '') });
-          setModal('collector', false);
-        }}
+        open={modals.freebie_set}
+        title="เลือก Set ของแถม (รถ+ของแถม)"
+        columns={[{ key: 'brand_name', label: 'ยี่ห้อ' }, { key: 'model_name', label: 'รุ่น' }, { key: 'freebie_names', label: 'ของแถมใน Set' }]}
+        data={giftSets}
+        onClose={() => setModal('freebie_set', false)}
+        onSelect={(row) => applyFreebieSet(row.freebie_ids ?? [])}
       />
-      <LookupModal
-        open={modals.inspector} title="เลือกผู้ตรวจสอบ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ-สกุล' }]}
-        data={[]}
-        onClose={() => setModal('inspector', false)}
-        onSelect={(row) => {
-          set({ inspector_code: String(row.code ?? ''), inspector_name: String(row.name ?? '') });
-          setModal('inspector', false);
-        }}
+
+      <CustomerDetailModal
+        isOpen={modals.customerDetail}
+        onClose={() => setModal('customerDetail', false)}
+        formData={customerDetailData}
       />
-      <LookupModal
-        open={modals.salesActivity} title="เลือกกิจกรรมการขาย"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อกิจกรรม' }]}
-        data={[]}
-        onClose={() => setModal('salesActivity', false)}
-        onSelect={(row) => {
-          set({ sales_activity_code: String(row.code ?? ''), sales_activity_name: String(row.name ?? '') });
-          setModal('salesActivity', false);
-        }}
-      />
-      <LookupModal
-        open={modals.paymentMethod}
-        title="เลือกวิธีชำระเงิน"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'วิธีชำระ' }]}
-        data={[
-          { code: 'CASH', name: 'เงินสด' },
-          { code: 'TRANSFER', name: 'โอนเงิน' },
-          { code: 'CHEQUE', name: 'เช็ค' },
-        ]}
-        onClose={() => setModal('paymentMethod', false)}
-        onSelect={(row) => {
-          set({ payment_method: String(row.name ?? row.code ?? '') });
-          setModal('paymentMethod', false);
-        }}
-      />
-      <LookupModal
-        open={modals.referrer}
-        title="เลือกผู้แนะนำการซื้อ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อผู้แนะนำ' }]}
-        data={[]}
-        onClose={() => setModal('referrer', false)}
-        onSelect={(row) => {
-          set({ referrer_name: String(row.name ?? row.code ?? '') });
-          setModal('referrer', false);
-        }}
+      <VehicleDetailModal
+        isOpen={modals.chassisDetail}
+        onClose={() => setModal('chassisDetail', false)}
+        formData={vehicleDetailData}
       />
     </>
   );

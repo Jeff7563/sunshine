@@ -1,43 +1,26 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { 
+  LookupModal, ScrollToTop,
+  Button, DatePicker, InputField, LookupField, SegmentedControl,
+  BodyText, SectionTitle, FormSection
+} from '@/components';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { 
+  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
+  TbDownload, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbChecklist
+} from 'react-icons/tb';
+import { useAuth } from '@/features/auth';
 import { usePresence } from '@/regionAPI/presence/hook';
-import {
-  LookupModal,
-  PageHeader,
-  ScrollToTop,
-  StepFormLayout,
-  Button,
-  DatePicker,
-  InputField,
-  LookupField,
-  SegmentedControl,
-  BodyText,
-  SectionTitle,
-  FormSection,
-} from "@/components";
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
-import { useState, useRef, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
-import { FaArrowLeft } from "react-icons/fa6";
-import {
-  TbChartBar,
-  TbFilter,
-  TbPrinter,
-  TbPlayerPlay,
-  TbDownload,
-  TbRefresh,
-  TbCoins,
-  TbChevronDown,
-  TbChevronUp,
-  TbChecklist,
-} from "react-icons/tb";
-import { useStockReceive } from "../../../pd/stock-receive/hooks/useStockReceive";
-import { useSetupBranch as useStockBranch } from "../../../../parameters/setup-organization/branch/hooks/useSetupBranch";
-import { useSetupWarehouse as useStockWarehouse } from "../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse";
-import { useSetupProduct as useMotorcycleCategories } from "@/features/parameters/setup-product";
-import { DashboardMainTable } from "@/components/data-display";
+import { StepFormLayout, StockStickyFormHeader } from '@/features/stock/components';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
+import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { formatDate } from "../../../utils/formatDate";
 import { StockReceiveItem } from "../../../pd/stock-receive/types";
 
@@ -78,7 +61,7 @@ const ReportReceiveCostPage = () => {
   const [processedData, setProcessedData] = useState<ReceiveCostVehicle[]>([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { models, colors } = useMotorcycleCategories();

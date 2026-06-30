@@ -5,7 +5,6 @@ import FormInput from '@/features/parameters/shared/components/FormInput';
 import IsActive from '@/features/parameters/shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
 import SearchFilter from '@/features/parameters/shared/components/SearchFilter';
@@ -214,13 +213,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
                 onChange={setSearchTerm}
                 placeholder="ค้นหารหัส, ชื่อประเภท, หมายเหตุ..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มประเภทสินค้าใหม่"
-                />
-              )}
-            </div>
+              </div>
           }
           pagination={{
             currentPage: pagination.currentPage,

@@ -37,7 +37,7 @@ export const useSalesDashboard = (filterFn?: (item: SalesDashboardCase) => boole
     return () => {
       isMounted = false;
     };
-  }, [filters]);
+  }, [filters, filterFn]);
 
   const summary = useMemo(
     () => ({

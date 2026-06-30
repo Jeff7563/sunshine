@@ -138,7 +138,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         setStatusText('กำลังโหลด AI Model...');
                     }
                 },
-                // @ts-ignore
+                // @ts-expect-error tesseract.js worker options include langPath
                 langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
             });
 
@@ -434,7 +434,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     const cleanLineText = lineText.toLowerCase();
 
                     switch (fieldId) {
-                        case 'idNumber':
+                        case 'idNumber': {
                             const digitsCount = (lineText.match(/\d/g) || []).length;
                             if (digitsCount >= 10) heuristicScore += 60;
                             if (digitsCount >= 5) heuristicScore += 25;
@@ -442,6 +442,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                                 heuristicScore += 40;
                             }
                             break;
+                        }
 
                         case 'thaiName':
                             if (/(นาย|นาง|นางสาว|น\.ส\.)/.test(lineText)) heuristicScore += 60;
@@ -637,7 +638,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     const repairWorker = await Tesseract.createWorker('tha', 1, {
                         corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core.wasm.js',
                         workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
-                        // @ts-ignore
+                        // @ts-expect-error tesseract.js worker options include langPath
                         langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
                     });
 
@@ -687,7 +688,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         // Replace if confidence improved
                         if (newConf > word.confidence && newText.length > 0 && /[\u0E00-\u0E7Fa-zA-Z0-9]/.test(newText)) {
                             // Regex escape word.text for replacement
-                            const escapedOld = word.text.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                            const escapedOld = word.text.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
                             ocrText = ocrText.replace(new RegExp(escapedOld, 'g'), newText);
                             word.text = newText;
                             word.confidence = newConf;

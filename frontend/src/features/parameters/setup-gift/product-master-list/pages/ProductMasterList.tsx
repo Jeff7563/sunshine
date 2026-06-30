@@ -7,7 +7,6 @@ import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchBar from "@/components/forms/SearchBar";
@@ -622,13 +621,7 @@ const ProductMasterList = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหา Product ID, ชื่อสินค้า, ยี่ห้อ..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มสินค้าหลักใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

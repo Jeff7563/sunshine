@@ -7,38 +7,39 @@ import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
 import type { OgMainCompanyRecord, OgMainCompanyUpsertPayload } from './types';
 
 interface BackendOgMainCompany {
-	OgMainCompanyId?: number;
-	OgCompanyName?: string;
-	OgAddressLine?: string;
-	OgPhoneNumber?: string;
-	OgTaxId?: string;
-	OgEmail?: string;
-	OgLicenseKey?: string;
+	company_os_id?: number;
+	company_os_name?: string;
+	address_line?: string;
+	phone_number?: string;
+	tax_id?: string;
+	email?: string;
+	license_key?: string;
 }
 
 const toOgMainCompanyRecord = (item: BackendOgMainCompany): OgMainCompanyRecord => ({
-	id: item.OgMainCompanyId,
-	company_name: item.OgCompanyName ?? '',
-	address_line: item.OgAddressLine ?? '',
-	phone_number: item.OgPhoneNumber ?? '',
-	tax_id: item.OgTaxId ?? '',
-	email: item.OgEmail ?? '',
-	License_Key: item.OgLicenseKey ?? '',
+	id: item.company_os_id,
+	company_name: item.company_os_name ?? '',
+	address_line: item.address_line ?? '',
+	phone_number: item.phone_number ?? '',
+	tax_id: item.tax_id ?? '',
+	email: item.email ?? '',
+	License_Key: item.license_key ?? '',
 });
 
 const toOgMainCompanyBackendPayload = (payload: OgMainCompanyUpsertPayload) => ({
-	OgCompanyName: payload.company_name,
-	OgAddressLine: payload.address_line || '',
-	OgPhoneNumber: payload.phone_number,
-	OgTaxId: payload.tax_id || '',
-	OgEmail: payload.email,
-	OgLicenseKey: payload.License_Key || '',
+	company_os_name: payload.company_name,
+	address_line: payload.address_line || '',
+	phone_number: payload.phone_number,
+	tax_id: payload.tax_id || '',
+	email: payload.email,
+	license_key: payload.License_Key || '',
 });
 
 export const companySetupAPI = {
+	// list ทุกบริษัทในระบบ (สำหรับแท็บบริษัทลิขสิทธิ์ของ DevOps — ไม่ filter ตาม company scope)
 	listSetupCompany: async (): Promise<OgMainCompanyRecord[]> => {
 		const res = await requestJson<ApiResponse<BackendOgMainCompany[]> | BackendOgMainCompany[]>(
-			'/api/og-main-company',
+			'/api/og_main_company/all',
 			{ method: 'GET' },
 			'Failed to fetch og setup company list'
 		);
@@ -47,7 +48,7 @@ export const companySetupAPI = {
 
 	createSetupCompany: async (payload: OgMainCompanyUpsertPayload): Promise<OgMainCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgMainCompany> | BackendOgMainCompany>(
-			'/api/og-main-company',
+			'/api/og_main_company',
 			{
 				method: 'POST',
 				body: JSON.stringify(toOgMainCompanyBackendPayload(payload)),
@@ -61,7 +62,7 @@ export const companySetupAPI = {
 
 	updateSetupCompany: async (id: number, payload: OgMainCompanyUpsertPayload): Promise<OgMainCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgMainCompany> | BackendOgMainCompany>(
-			`/api/og-main-company/${id}`,
+			`/api/og_main_company/${id}`,
 			{
 				method: 'PUT',
 				body: JSON.stringify(toOgMainCompanyBackendPayload(payload)),
@@ -75,7 +76,7 @@ export const companySetupAPI = {
 
 	deleteSetupCompany: async (id: number): Promise<void> => {
 		await requestJson<unknown>(
-			`/api/og-main-company/${id}`,
+			`/api/og_main_company/${id}`,
 			{ method: 'DELETE' },
 			'Failed to delete og setup company'
 		);

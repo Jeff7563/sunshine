@@ -1,5 +1,6 @@
 import { SectionTitle } from '@/components';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
+import { TbPlus, TbTrash } from 'react-icons/tb';
 
 export const ContactTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
@@ -22,56 +23,133 @@ export const ContactTab = ({ formState, setModalOpen, readOnly }: any) => {
 
       {/* References & Village Headman in one card */}
       <div className="space-y-6 pt-6 border-t border-slate-100">
-        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">บุคคลอ้างอิง และผู้ใหญ่บ้าน</SectionTitle>
+        <div className="flex justify-between items-center mb-4">
+          <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">บุคคลที่สามารถติดต่อได้ (บุคคลอ้างอิง / ผู้นำชุมชน)</SectionTitle>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={() => {
+                const contacts = formData.contacts || [];
+                setField('contacts', [...contacts, { type: '', name: '', nickname: '', tel: '', address: '' }]);
+              }}
+              className="flex items-center gap-1 text-sm text-primary-600 font-semibold hover:text-primary-700 bg-primary-50 px-3 py-1 rounded-lg"
+            >
+              <TbPlus size={16} />
+              เพิ่มผู้ติดต่อ
+            </button>
+          )}
+        </div>
         
-        {/* Reference 1 */}
-        <div className="space-y-4">
-          <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">บุคคลอ้างอิงคนที่ 1</SectionTitle>
-          <div className="grid grid-cols-12 gap-4">
-            <Field label="ความสัมพันธ์" className="col-span-12 md:col-span-4" required>
-              <LookupField label="" value={formData.ref1Relation} placeholder="เลือกความสัมพันธ์" onClick={() => setModalOpen?.('ref1Relation', true)} />
-            </Field>
-            <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-4" required>
-              <InputField hideLabel value={formData.ref1Name || ''} onChange={(e) => setField('ref1Name', e.target.value)} />
-            </Field>
-            <Field label="เบอร์โทรศัพท์" className="col-span-12 md:col-span-4" required>
-              <InputField hideLabel value={formData.ref1Tel || ''} onChange={(e) => setField('ref1Tel', e.target.value.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="08XXXXXXXX" />
-            </Field>
+        {(!formData.contacts || formData.contacts.length === 0) ? (
+          <div className="text-center py-8 text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+            ไม่มีข้อมูลผู้ติดต่อ กดปุ่ม "เพิ่มผู้ติดต่อ" เพื่อระบุข้อมูล
           </div>
-        </div>
+        ) : (
+          <div className="space-y-4">
+            {formData.contacts.map((contact: any, index: number) => (
+              <div key={index} className="p-4 border border-gray-200 rounded-lg bg-gray-50/50 relative">
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newContacts = formData.contacts.filter((_: any, i: number) => i !== index);
+                      setField('contacts', newContacts);
+                    }}
+                    className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors"
+                  >
+                    <TbTrash size={18} />
+                  </button>
+                )}
+                <div className="grid grid-cols-12 gap-4">
+                  <Field label="ประเภทผู้ติดต่อ" className="col-span-12 md:col-span-4" required>
+                    <select
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]"
+                      value={contact.type || ''}
+                      onChange={(e) => {
+                        const newContacts = [...formData.contacts];
+                        newContacts[index] = { ...newContacts[index], type: e.target.value };
+                        setField('contacts', newContacts);
+                      }}
+                      disabled={readOnly}
+                    >
+                      <option value="">เลือกประเภท...</option>
+                      <option value="reference">บุคคลอ้างอิง</option>
+                      <option value="headman">ผู้ใหญ่บ้าน</option>
+                      <option value="kamnan">กำนัน</option>
+                      <option value="leader">ผู้นำชุมชน</option>
+                      <option value="other">อื่นๆ</option>
+                    </select>
+                  </Field>
+                  <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-4" required>
+                    <InputField
+                      hideLabel
+                      value={contact.name || ''}
+                      onChange={(e) => {
+                        const newContacts = [...formData.contacts];
+                        newContacts[index] = { ...newContacts[index], name: e.target.value };
+                        setField('contacts', newContacts);
+                      }}
+                    />
+                  </Field>
+                  <Field label="เบอร์โทรศัพท์" className="col-span-12 md:col-span-4" required>
+                    <InputField
+                      hideLabel
+                      value={contact.tel || ''}
+                      onChange={(e) => {
+                        const newContacts = [...formData.contacts];
+                        newContacts[index] = { ...newContacts[index], tel: e.target.value.replace(/\D/g, '').slice(0, 10) };
+                        setField('contacts', newContacts);
+                      }}
+                      maxLength={10}
+                      placeholder="08XXXXXXXX"
+                    />
+                  </Field>
 
-        <div className="border-t border-dashed border-gray-200"></div>
+                  {contact.type === 'reference' && (
+                    <>
+                      <Field label="ชื่อเล่น" className="col-span-12 md:col-span-4">
+                        <InputField
+                          hideLabel
+                          value={contact.nickname || ''}
+                          onChange={(e) => {
+                            const newContacts = [...formData.contacts];
+                            newContacts[index] = { ...newContacts[index], nickname: e.target.value };
+                            setField('contacts', newContacts);
+                          }}
+                        />
+                      </Field>
+                      <Field label="ชื่อผู้ใหญ่บ้าน" className="col-span-12 md:col-span-8">
+                        <InputField
+                          hideLabel
+                          value={contact.headmanName || ''}
+                          onChange={(e) => {
+                            const newContacts = [...formData.contacts];
+                            newContacts[index] = { ...newContacts[index], headmanName: e.target.value };
+                            setField('contacts', newContacts);
+                          }}
+                          placeholder="ระบุชื่อผู้ใหญ่บ้าน"
+                        />
+                      </Field>
+                    </>
+                  )}
 
-        {/* Reference 2 */}
-        <div className="space-y-4">
-          <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">บุคคลอ้างอิงคนที่ 2</SectionTitle>
-          <div className="grid grid-cols-12 gap-4">
-            <Field label="ความสัมพันธ์" className="col-span-12 md:col-span-4">
-              <LookupField label="" value={formData.ref2Relation} placeholder="เลือกความสัมพันธ์" onClick={() => setModalOpen?.('ref2Relation', true)} />
-            </Field>
-            <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-4">
-              <InputField hideLabel value={formData.ref2Name || ''} onChange={(e) => setField('ref2Name', e.target.value)} />
-            </Field>
-            <Field label="เบอร์โทรศัพท์" className="col-span-12 md:col-span-4">
-              <InputField hideLabel value={formData.ref2Tel || ''} onChange={(e) => setField('ref2Tel', e.target.value.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="08XXXXXXXX" />
-            </Field>
+                  <Field label="ที่อยู่" className="col-span-12">
+                    <InputField
+                      hideLabel
+                      value={contact.address || ''}
+                      onChange={(e) => {
+                        const newContacts = [...formData.contacts];
+                        newContacts[index] = { ...newContacts[index], address: e.target.value };
+                        setField('contacts', newContacts);
+                      }}
+                      placeholder="ที่อยู่ผู้ติดต่อ"
+                    />
+                  </Field>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
-
-        <div className="border-t border-dashed border-gray-200"></div>
-
-        {/* Village Headman */}
-        <div className="space-y-4">
-          <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">ผู้ใหญ่บ้าน</SectionTitle>
-          <div className="grid grid-cols-12 gap-4">
-            <Field label="ชื่อ-นามสกุล ผู้ใหญ่บ้าน (ถ้ามี)" className="col-span-12 md:col-span-6">
-              <InputField hideLabel value={formData.headmanName || ''} onChange={(e) => setField('headmanName', e.target.value)} />
-            </Field>
-            <Field label="เบอร์โทรศัพท์ผู้ใหญ่บ้าน" className="col-span-12 md:col-span-6">
-              <InputField hideLabel value={formData.headmanTel || ''} onChange={(e) => setField('headmanTel', e.target.value.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="08XXXXXXXX" />
-            </Field>
-          </div>
-        </div>
+        )}
       </div>
 
     </fieldset>

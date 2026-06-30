@@ -13,12 +13,18 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 import { usePresence } from '@/regionAPI/presence/hook';
+import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
+
+/** @deprecated Use NotifySaveHeaderConfig from @/components/notifysave/NotifySave */
+export type SalesNotifySaveConfig = NotifySaveHeaderConfig;
 
 interface SalesStickyFormHeaderProps {
   title: string;
   icon: IconType;
   onBack: () => void;
+  /** @deprecated Prefer `notifySave` — header save will trigger NotifySave confirm flow. */
   onSave?: () => void;
+  notifySave?: NotifySaveHeaderConfig;
   onNew?: () => void;
   onInquiry?: () => void;
   onVoid?: () => void;
@@ -47,6 +53,7 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   icon,
   onBack,
   onSave,
+  notifySave,
   onNew,
   onInquiry,
   onVoid,
@@ -83,7 +90,7 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   );
 
   const displayActiveUsers = propsActiveUsers || internalActiveUsers;
-  const displayMyId = propsMyPresenceId || internalMyId;
+  const displayMyId = propsMyPresenceId || String(account?.acc_id || internalMyId);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -94,6 +101,12 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   }, []);
 
   const isScrolled = sticky && scrollY > 140;
+
+  const saveTriggerId = notifySave?.triggerId ?? 'notifysave-submit-btn';
+  const showSaveButton = Boolean(notifySave || onSave);
+  const handleHeaderSave = notifySave
+    ? () => document.getElementById(saveTriggerId)?.click()
+    : onSave;
 
   return (
     <>
@@ -202,10 +215,10 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
             </Button>
           )}
 
-          {onSave && (
+          {showSaveButton && (
             <Button
               variant="dark"
-              onClick={onSave}
+              onClick={handleHeaderSave}
               icon={TbDeviceFloppy}
             >
               {saveLabel}
@@ -213,6 +226,20 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
           )}
         </div>
       </div>
+
+      {notifySave && (
+        <NotifySave
+          hideButtons
+          triggerId={saveTriggerId}
+          editingId={notifySave.editingId}
+          onCancel={notifySave.onCancel}
+          onSubmit={notifySave.onSubmit}
+          formData={notifySave.formData}
+          onBeforeSubmit={notifySave.onBeforeSubmit}
+        disabled={notifySave.disabled}
+        ConfirmModalComponent={notifySave.ConfirmModalComponent}
+      />
+    )}
     </>
   );
 };

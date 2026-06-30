@@ -13,7 +13,6 @@ import FormInput from "../../../shared/components/FormInput";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import LookupModal from "@/components/forms/LookupModal";
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
@@ -22,6 +21,7 @@ import {
   useFinanceCompanySetup,
   useCompanySetup,
   useVendorCompany,
+  useOgPrefixesCompany,
   type OgSetupFinanceCompanyRecord,
   type OgSetupFinanceCompanyUpsertPayload,
   type OgMainCompanyUpsertPayload,
@@ -57,6 +57,15 @@ const FinanceSetup = () => {
     updateFinanceCompanySetup,
     deleteFinanceCompanySetup,
   } = useFinanceCompanySetup();
+
+  const { data: prefixes } = useOgPrefixesCompany();
+  const prefixOptions = useMemo(
+    () =>
+      (prefixes || [])
+        .filter((p) => p.id != null)
+        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+    [prefixes]
+  );
 
   const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: vendorList } = useVendorCompany();
@@ -308,10 +317,7 @@ const FinanceSetup = () => {
           placeholder="ค้นหา รหัสบริษัท, ชื่อบริษัท, โทรศัพท์, อีเมล..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (
@@ -368,8 +374,10 @@ const FinanceSetup = () => {
                 required
               />
               <FormInput
-                type="number"
+                type="select"
                 label="รหัสคำนำหน้าบริษัท"
+                placeholder="เลือกคำนำหน้าบริษัท"
+                options={prefixOptions}
                 value={formData.prefix_id?.toString() || ""}
                 onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
               />

@@ -11,7 +11,6 @@ import { DashboardMainTable } from "@/components";
 import { LookupInput } from "@/components";
 import type { ColumnDefinition } from "@/components";
 
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -308,10 +307,7 @@ const BranchSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัสสาขา, ชื่อสาขา, จังหวัด..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มสาขาใหม่" />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: currentPage,

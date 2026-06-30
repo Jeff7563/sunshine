@@ -29,12 +29,14 @@ const SalesBookingPage = () => {
     backUrl: '/sales/booking/history',
   });
 
+  const { openEdit } = formMethods;
+
   useEffect(() => {
     if (location.state?.editItem) {
       const editId = location.state.editItem.id;
-      if (editId) formMethods.openEdit(editId);
+      if (editId) openEdit(editId);
     }
-  }, [location.state]);
+  }, [location.state, openEdit]);
 
   const customerLookupData = Array.from(new Map(items.filter((i) => i.customer_id).map((i) => [i.customer_id, { customer_id: i.customer_id, full_name: `${i.prefix}${i.first_name} ${i.last_name}` }])).values());
   const salespersonLookupData = Array.from(new Set(items.map((i) => i.salesperson_code).filter(Boolean))).map((v) => ({ salesperson_code: v }));

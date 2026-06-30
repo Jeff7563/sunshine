@@ -7,7 +7,7 @@ let nextId = 100;
 
 const computeGrandTotal = (data: SalesInstallmentContractFormData): number => {
   const accTotal = (data.accessories || []).reduce(
-    (sum, a) => sum + (a.unit_price * a.quantity - a.discount),
+    (sum, a) => sum + (a.unit_price * a.quantity - (a.discount ?? 0)),
     0,
   );
   return (data.vehicle_price || 0) - (data.vehicle_discount || 0) + accTotal;

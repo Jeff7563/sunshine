@@ -94,7 +94,13 @@ export const SalesBookingForm = ({
           onCancel={handleGoBack}
           onNew={() => handleNew(false)}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSubmit}
+          notifySave={{
+            triggerId: 'btn-sales-booking-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSubmit,
+            formData,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกใบจอง"
           docNo={formData.booking_code || '--'}
@@ -154,6 +160,7 @@ export const SalesBookingForm = ({
         setNewAcc={setNewAcc}
         addAccessory={addAccessory}
       />
+
     </StepFormLayout>
   );
 };

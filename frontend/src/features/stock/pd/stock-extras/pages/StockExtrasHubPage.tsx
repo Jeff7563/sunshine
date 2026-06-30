@@ -71,7 +71,7 @@ const extrasMenuItems = [
 
 const StockExtrasHubPage = () => {
   const navigate = useNavigate();
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPath, setSelectedPath] = useState<string>(extrasMenuItems[0]?.path ?? '');
 

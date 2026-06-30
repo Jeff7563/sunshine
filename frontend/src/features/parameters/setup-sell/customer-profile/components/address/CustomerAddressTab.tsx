@@ -98,13 +98,15 @@ const CustomerAddressTab = ({
     enabled: canShowMap,
   });
 
-  // ── editable lat/lng text ──
-  const [latText, setLatText] = useState("");
-  const [lngText, setLngText] = useState("");
+  // ── editable gps text ──
+  const [gpsText, setGpsText] = useState("");
 
   useEffect(() => {
-    setLatText(current.lat !== null ? String(current.lat) : "");
-    setLngText(current.lng !== null ? String(current.lng) : "");
+    if (current.lat !== null && current.lng !== null) {
+      setGpsText(`${current.lat}, ${current.lng}`);
+    } else {
+      setGpsText("");
+    }
   }, [current.lat, current.lng]);
 
   return (

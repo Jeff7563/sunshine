@@ -46,6 +46,9 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
     formData.advancePayment, 
     formData.financePriceTotal, 
     formData.downTotal,
+    formData.financePriceTax,
+    formData.downTax,
+    formData.remainingBalance,
     readOnly, 
     setField
   ]);

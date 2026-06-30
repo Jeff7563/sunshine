@@ -1,4 +1,4 @@
-import type { AuditFieldChange, AuditActionLog } from '../types';
+import type { AuditFieldChange, AuditActionLog } from '@/regionAPI/st/st_stock_shared/types';
 import { auditActionLogAPI } from '@/regionAPI/audit/audit_action_log/api';
 
 /**

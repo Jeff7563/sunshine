@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbHome, TbX } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -238,10 +237,7 @@ const ResidentialTypesPage = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัส, คำอธิบาย, คะแนน..."
       />
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มลักษณะที่อยู่ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

@@ -8,10 +8,8 @@ type CustomerAddressMapSectionProps = {
   lat: number | null;
   lng: number | null;
 
-  latText: string;
-  lngText: string;
-  setLatText: (value: string) => void;
-  setLngText: (value: string) => void;
+  gpsText: string;
+  setGpsText: (value: string) => void;
 
   setLat: (value: number | null) => void;
   setLng: (value: number | null) => void;
@@ -37,10 +35,8 @@ type CustomerAddressMapSectionProps = {
 const CustomerAddressMapSection = ({
   lat,
   lng,
-  latText,
-  lngText,
-  setLatText,
-  setLngText,
+  gpsText,
+  setGpsText,
   setLat,
   setLng,
   onClearLocation,
@@ -76,29 +72,24 @@ const CustomerAddressMapSection = ({
 
       <div className="border-t border-gray-100" />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <FormInput
-          label="Latitude"
-          type="number"
-          required
-          placeholder="0.000000"
-          value={latText}
+          label="พิกัด GPS"
+          type="text"
+          placeholder="เช่น 13.7563, 100.5018"
+          value={gpsText}
           onChange={(v: string | number) => {
-            setLatText(String(v));
-            const n = parseFloat(String(v));
-            if (!isNaN(n)) setLat(n);
-          }}
-        />
-        <FormInput
-          label="Longitude"
-          type="number"
-          required
-          placeholder="0.000000"
-          value={lngText}
-          onChange={(v: string | number) => {
-            setLngText(String(v));
-            const n = parseFloat(String(v));
-            if (!isNaN(n)) setLng(n);
+            const val = String(v);
+            setGpsText(val);
+            const parts = val.split(',');
+            if (parts.length >= 2) {
+              const parsedLat = parseFloat(parts[0].trim());
+              const parsedLng = parseFloat(parts[1].trim());
+              if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+                setLat(parsedLat);
+                setLng(parsedLng);
+              }
+            }
           }}
         />
       </div>

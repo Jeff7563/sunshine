@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { TbFileText, TbCheck, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
@@ -9,11 +10,19 @@ import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
 import { useSalesDashboardStore } from '../../sales-dashboard/store';
 import { useSalesDashboard } from '../../sales-dashboard/hooks/useSalesDashboard';
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { SalesDashboardCase } from '../../sales-dashboard/types';
 
 const OrderDashboardPage = () => {
   const navigate = useNavigate();
+  const { account } = useAuth();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
+
+  useEffect(() => {
+    if (!filters.branch && account?.branch_name) {
+      setFilters({ branch: account.branch_name });
+    }
+  }, [account?.branch_name, filters.branch, setFilters]);
   const { cases: orderCases, loading, error, refresh, cancelCase } = useSalesDashboard(
     (c) => c.documentType.includes('ขายสด') || c.documentType.includes('ไฟแนนซ์') || c.documentType.includes('เช่าซื้อ') || c.source === 'direct-sale'
   );
@@ -118,7 +127,7 @@ const OrderDashboardPage = () => {
       onReset={resetFilters}
       isOpen={true}
       hideOpenForSale={true}
-      hideSource={false}
+      hideSource={true}
       customDocumentOptions={['all', 'ขายสด', 'ขายไฟแนนซ์', 'ขายเช่าซื้อ', 'ขายส่งเอเย่นต์']}
       customStatusOptions={[
         { value: 'all', label: 'ทั้งหมด' },
@@ -141,6 +150,7 @@ const OrderDashboardPage = () => {
         title="รายการบันทึกการขาย"
         subtitle="ประวัติการขายทั้งหมด"
         icon={TbFileText}
+        isWhiteHeader={true}
         loading={loading}
         error={error}
         data={pagedItems}
@@ -183,6 +193,13 @@ const OrderDashboardPage = () => {
             key: 'customerName',
             width: '20%',
             render: (item: SalesDashboardCase) => <span className="text-sm font-medium text-gray-900">{item.customerName}</span>,
+          },
+          {
+            header: 'ประเภทรถ',
+            key: 'vehicleType',
+            width: '10%',
+            align: 'center',
+            render: (item: SalesDashboardCase) => <span className="text-sm text-gray-700">{item.vehicleType === 'new' ? 'รถใหม่' : 'รถมือสอง'}</span>,
           },
           {
             header: 'สถานะ',

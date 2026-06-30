@@ -14,8 +14,11 @@ export interface SalesAccessoryItem {
   gift_type: string;
   quantity: number;
   unit_price: number;
-  discount: number;
-  source: 'internal' | 'external';
+  discount?: number;
+  source?: 'internal' | 'external';
+  type?: 'internal' | 'external';
+  stock_remain?: number;
+  status?: 'normal' | 'pending';
 }
 
 export interface SalesInstallmentContractFormData {
@@ -61,6 +64,8 @@ export interface SalesInstallmentContractFormData {
   remark: string;
   vatType: 'inclusive' | 'exclusive';
   printAddress: string;
+  printAddressLabel?: string;
+  paidOnBehalf?: number;
   license_plate: string;
   payment_method: string;
   warehouse_code: string;

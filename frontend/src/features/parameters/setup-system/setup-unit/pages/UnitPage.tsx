@@ -6,7 +6,6 @@ import IsActive from '../../../shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
@@ -183,8 +182,7 @@ const UnitPage = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา id, ชื่อหน่วยนับ..." />
-            {editingId !== null && <SetupAddButton onClick={resetForm} />}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

@@ -1,6 +1,8 @@
+/* eslint-disable react-refresh/only-export-components */
 // Barrel exports for sales shared components
 
 export { default as SalesStickyFormHeader } from './SalesStickyFormHeader';
+export type { SalesNotifySaveConfig } from './SalesStickyFormHeader';
 export { CostTable } from './costtable';
 export { DataTable } from './datatable';
 export { FilterView } from './filterview';
@@ -149,6 +151,7 @@ const Page = () => {
 
   useEffect(() => {
     void fetchBootstrap();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const matrixData = useMemo(

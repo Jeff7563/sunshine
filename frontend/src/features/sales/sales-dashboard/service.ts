@@ -1,8 +1,6 @@
 import { requestJson } from '@/regionAPI/shared/fetch';
 import type { SalesDashboardCase, SalesDashboardFilters } from './types';
 
-const useLocalFallback = (import.meta.env.VITE_SALES_DASHBOARD_USE_LOCAL === 'true') || import.meta.env.DEV;
-
 const buildQueryParams = (filters: SalesDashboardFilters) => {
   const params: Record<string, string> = {};
 
@@ -23,50 +21,6 @@ const buildQueryParams = (filters: SalesDashboardFilters) => {
 export const fetchSalesDashboardCases = async (
   filters: SalesDashboardFilters,
 ): Promise<SalesDashboardCase[]> => {
-  if (useLocalFallback) {
-    return new Promise((resolve) => {
-      let filtered: SalesDashboardCase[] = [];
-      
-      if (filters.searchTerm) {
-        const term = filters.searchTerm.toLowerCase();
-        filtered = filtered.filter(item => 
-          item.contractNo.toLowerCase().includes(term) || 
-          item.invoiceNo?.toLowerCase().includes(term) || 
-          item.customerName.toLowerCase().includes(term)
-        );
-      }
-      if (filters.dateFrom) {
-        filtered = filtered.filter(item => item.date >= filters.dateFrom);
-      }
-      if (filters.dateTo) {
-        filtered = filtered.filter(item => item.date <= filters.dateTo);
-      }
-      if (filters.branch && filters.branch !== 'all') {
-        filtered = filtered.filter(item => item.branch === filters.branch);
-      }
-      if (filters.documentType && filters.documentType !== 'all') {
-        filtered = filtered.filter(item => item.documentType === filters.documentType);
-      }
-      if (filters.vehicleType && filters.vehicleType !== 'all') {
-        filtered = filtered.filter(item => item.vehicleType === filters.vehicleType);
-      }
-      if (filters.vehicleCondition && filters.vehicleCondition !== 'all') {
-        filtered = filtered.filter(item => item.vehicleCondition === filters.vehicleCondition);
-      }
-      if (filters.source && filters.source !== 'all') {
-        filtered = filtered.filter(item => item.source === filters.source);
-      }
-      if (filters.status && filters.status !== 'all') {
-        filtered = filtered.filter(item => item.status === filters.status);
-      }
-      if (filters.openForSale && filters.openForSale !== 'all') {
-        filtered = filtered.filter(item => (filters.openForSale === 'opened' ? item.openForSale : !item.openForSale));
-      }
-
-      window.setTimeout(() => resolve(filtered), 200);
-    });
-  }
-
   const params = buildQueryParams(filters);
   const query = new URLSearchParams(params).toString();
   const endpoint = `/api/sales/dashboard/cases${query ? `?${query}` : ''}`;
@@ -75,10 +29,6 @@ export const fetchSalesDashboardCases = async (
 };
 
 export const cancelSalesDashboardCase = async (id: number): Promise<void> => {
-  if (useLocalFallback) {
-    return;
-  }
-
   await requestJson<void>(`/api/sales/dashboard/cases/${id}/cancel`, { method: 'POST' }, 'Failed to cancel case');
 };
 
@@ -86,10 +36,6 @@ export const updateOpenForSaleStatus = async (
   id: number,
   openForSale: boolean,
 ): Promise<void> => {
-  if (useLocalFallback) {
-    return;
-  }
-
   await requestJson<void>(`/api/sales/dashboard/cases/${id}/open-for-sale`, {
     method: 'PUT',
     headers: {

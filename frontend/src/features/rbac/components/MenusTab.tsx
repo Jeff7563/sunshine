@@ -38,6 +38,7 @@ export default function MenusTab() {
     menu_code: '',
     menu_name: '',
     module_id: null as number | null,
+    parent_resource_id: null as number | null,
     route_path: '',
     icon: '',
     sort_order: 0,
@@ -54,6 +55,35 @@ export default function MenusTab() {
     if (!iconSearch) return iconList;
     return iconList.filter(name => name.toLowerCase().includes(iconSearch.toLowerCase()));
   }, [iconList, iconSearch]);
+
+  // จัด All Menus เป็น tree (parent -> child) แล้ว flatten ตามลำดับ DFS พร้อม depth สำหรับ indent
+  const orderedMenus = useMemo(() => {
+    const byParent = new Map<number | null, any[]>();
+    (menus as any[]).forEach((m) => {
+      const pid = (m.parent_id ?? null) as number | null;
+      if (!byParent.has(pid)) byParent.set(pid, []);
+      byParent.get(pid)!.push(m);
+    });
+    byParent.forEach((arr) => arr.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)));
+
+    const knownIds = new Set((menus as any[]).map((m) => m.menu_id));
+    const result: { menu: any; depth: number }[] = [];
+    const walk = (parentId: number | null, depth: number) => {
+      for (const m of byParent.get(parentId) ?? []) {
+        result.push({ menu: m, depth });
+        walk(m.menu_id, depth + 1);
+      }
+    };
+    walk(null, 0);
+    // เผื่อ node ที่ parent หลุด (orphan) — เอามาต่อท้ายเป็น root
+    (menus as any[]).forEach((m) => {
+      const pid = (m.parent_id ?? null) as number | null;
+      if (pid !== null && !knownIds.has(pid) && !result.some((r) => r.menu.menu_id === m.menu_id)) {
+        result.push({ menu: m, depth: 0 });
+      }
+    });
+    return result;
+  }, [menus]);
 
   const getIconComponent = (name: string) => {
     return (LucideIcons as any)[name];
@@ -161,6 +191,7 @@ export default function MenusTab() {
       menu_code: menu.menu_code || '',
       menu_name: menu.menu_name || '',
       module_id: menu.module_id || null,
+      parent_resource_id: menu.parent_id ?? menu.parent_resource_id ?? null,
       route_path: menu.route_path || '',
       icon: menu.icon || '',
       sort_order: menu.sort_order || 0,
@@ -171,7 +202,7 @@ export default function MenusTab() {
   const handleCancelEdit = () => {
     setIsEditing(false);
     setEditMenuId(null);
-    setNewMenu({ menu_code: '', menu_name: '', module_id: null, route_path: '', icon: '', sort_order: 0, is_active: true });
+    setNewMenu({ menu_code: '', menu_name: '', module_id: null, parent_resource_id: null, route_path: '', icon: '', sort_order: 0, is_active: true });
   };
 
   const handleDeleteClick = async (menuId: number, menuName: string) => {
@@ -199,6 +230,37 @@ export default function MenusTab() {
       fetchMenus();
     } catch (error) {
       toast.error('เปลี่ยนสถานะเมนูไม่สำเร็จ');
+    }
+  };
+
+  // สลับลำดับกับเมนูพี่น้อง (parent เดียวกัน) ที่อยู่ก่อน/หลัง
+  const handleMove = async (menu: any, direction: 'up' | 'down') => {
+    const siblings = (menus as any[])
+      .filter((m) => (m.parent_id ?? null) === (menu.parent_id ?? null))
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const idx = siblings.findIndex((m) => m.menu_id === menu.menu_id);
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= siblings.length) return; // สุดขอบแล้ว
+
+    const other = siblings[swapIdx];
+    const toPayload = (m: any, sortOrder: number) => ({
+      module_id: m.module_id ?? null,
+      parent_resource_id: m.parent_id ?? m.parent_resource_id ?? null,
+      menu_code: m.menu_code,
+      menu_name: m.menu_name,
+      route_path: m.route_path ?? '',
+      icon: m.icon ?? '',
+      sort_order: sortOrder,
+      is_active: m.is_active !== false,
+    });
+
+    try {
+      await rbacAPI.updateMenu(menu.menu_id, toPayload(menu, other.sort_order ?? 0));
+      await rbacAPI.updateMenu(other.menu_id, toPayload(other, menu.sort_order ?? 0));
+      fetchMenus();
+      await refreshUser();
+    } catch (error) {
+      toast.error('ย้ายลำดับไม่สำเร็จ');
     }
   };
 
@@ -287,6 +349,23 @@ export default function MenusTab() {
                     {mod.module_name} ({mod.module_code})
                   </option>
                 ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">เมนูแม่ (Parent)</label>
+              <select
+                value={newMenu.parent_resource_id || ''}
+                onChange={(e) => setNewMenu({ ...newMenu, parent_resource_id: e.target.value ? Number(e.target.value) : null })}
+                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5 text-xs focus:border-primary-400 focus:ring focus:ring-primary-100 transition-all outline-none"
+              >
+                <option value="">-- ไม่มี (เมนูระดับบนสุด) --</option>
+                {menus
+                  .filter((m: any) => m.menu_id !== editMenuId)
+                  .map((m: any) => (
+                    <option key={m.menu_id} value={m.menu_id}>
+                      {m.menu_name} ({m.menu_code})
+                    </option>
+                  ))}
               </select>
             </div>
             <div>
@@ -471,14 +550,17 @@ export default function MenusTab() {
               </div>
             )}
 
-            {menus.map((m: any) => {
+            {orderedMenus.map(({ menu: m, depth }) => {
               const FoundIcon = getIconComponent(m.icon);
               const isActiveEdit = editMenuId === m.menu_id;
 
               return (
                 <div
                   key={m.menu_id}
+                  style={depth > 0 ? { marginLeft: depth * 24 } : undefined}
                   className={`group relative flex justify-between items-center border rounded-2xl p-4 transition-all duration-300 ${
+                    depth > 0 ? 'border-l-4 border-l-primary-200' : ''
+                  } ${
                     isActiveEdit
                       ? 'border-primary-500 bg-primary-50'
                       : 'border-slate-100 bg-white hover:border-slate-300'
@@ -527,6 +609,22 @@ export default function MenusTab() {
                   {/* Right: action buttons */}
                   <div className="flex flex-col items-end gap-2 shrink-0 self-start">
                     <div className="flex gap-1.5">
+                      {/* Move Up */}
+                      <button
+                        onClick={() => handleMove(m, 'up')}
+                        className="flex items-center justify-center w-8 h-8 bg-slate-50 border border-slate-200 text-slate-500 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 rounded-full transition-all"
+                        title="ย้ายขึ้น"
+                      >
+                        <LucideIcons.ChevronUp className="w-4 h-4" />
+                      </button>
+                      {/* Move Down */}
+                      <button
+                        onClick={() => handleMove(m, 'down')}
+                        className="flex items-center justify-center w-8 h-8 bg-slate-50 border border-slate-200 text-slate-500 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 rounded-full transition-all"
+                        title="ย้ายลง"
+                      >
+                        <LucideIcons.ChevronDown className="w-4 h-4" />
+                      </button>
                       {/* Assign Roles Button */}
                       <button
                         onClick={() => handleOpenAssign(m)}

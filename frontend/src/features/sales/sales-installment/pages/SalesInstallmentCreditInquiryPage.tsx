@@ -72,7 +72,6 @@ export default function SalesInstallmentCreditInquiryPage() {
 
   const columns = [
     { key: 'branch', header: 'สาขา', align: 'center' as const },
-    { key: 'contractType', header: 'ประเภทสัญญา', align: 'center' as const },
     { key: 'carCondition', header: 'สภาพรถ', align: 'center' as const },
     { key: 'reqNo', header: 'เลขที่ใบคำขอ', align: 'center' as const, className: 'font-bold text-primary-600' },
     { key: 'reqDate', header: 'วันที่สร้าง', align: 'center' as const },

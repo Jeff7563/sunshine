@@ -8,7 +8,7 @@ import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { VoidModal } from '../../../components';
 import { Alert } from '@/utils/sweetalert';
-import { useStockRepair } from '../hooks/useStockRepair';
+import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { formatDate } from '../../../utils/formatDate';
@@ -43,7 +43,7 @@ const statusBadge = (status: string) => (
 const RepairHistoryPage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
-  const { allItems, addItem, requestCancel, deleteItem } = useStockRepair();
+  const { allItems, addItem, requestCancel, deleteItem } = useStStockRepair();
   const { items: branches } = useSetupBranch();
   
   const account = auth?.account;

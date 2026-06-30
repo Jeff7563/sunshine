@@ -1,5 +1,5 @@
 import { TbHistory, TbUserCircle, TbClock, TbEdit, TbPlus, TbTrash, TbBan, TbArrowsTransferDown, TbBuildingWarehouse } from 'react-icons/tb';
-import type { AuditActionLog } from '../types';
+import type { AuditActionLog } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface AuditLogTimelineProps {

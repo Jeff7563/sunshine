@@ -6,7 +6,6 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -255,10 +254,7 @@ const damagedPartPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อสภาพสินค้า..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} />
-            )}
-          </>
+            </>
         }
         pagination={{
           currentPage: pagination.currentPage,

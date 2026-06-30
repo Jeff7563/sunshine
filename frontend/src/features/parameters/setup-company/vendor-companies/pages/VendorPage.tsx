@@ -15,7 +15,6 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useForm, FormProvider } from "react-hook-form";
@@ -23,6 +22,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useVendorCompany,
   useCompanySetup,
+  useOgPrefixesCompany,
 } from "@/regionAPI";
 import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
@@ -89,6 +89,14 @@ const VendorPage = () => {
   } = useVendorCompany();
 
   const { data: companies } = useCompanySetup();
+  const { data: prefixes } = useOgPrefixesCompany();
+  const prefixOptions = useMemo(
+    () =>
+      (prefixes || [])
+        .filter((p) => p.id != null)
+        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+    [prefixes]
+  );
   const { data: customers } = useCtmCustomers();
   const { data: banks } = useBkBankCompany();
   const { data: vendorCompanyTypes } = useOgVendorCompanyTypes();
@@ -314,10 +322,7 @@ const VendorPage = () => {
           placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทรศัพท์, เลขประจำตัวผู้เสียภาษี..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลเจ้าหนี้ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (
@@ -347,8 +352,10 @@ const VendorPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
               <FormInput
-                type="number"
+                type="select"
                 label="รหัสคำนำหน้าบริษัท"
+                placeholder="เลือกคำนำหน้าบริษัท"
+                options={prefixOptions}
                 value={formData.prefix_id?.toString() || ""}
                 onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
               />
