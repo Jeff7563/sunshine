@@ -275,6 +275,50 @@ export const useCreditRequestForm = () => {
     }
   };
 
+  const [drafts, setDrafts] = useState<any[]>(() => {
+    try {
+      const saved = localStorage.getItem('sunshine_credit_request_drafts');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const saveDraft = () => {
+    if (!formData.creditRequestNo) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาระบุเลขที่ใบคำขอสินเชื่อก่อนบันทึกร่าง');
+      return;
+    }
+    const newDraft = {
+      id: formData.creditRequestNo,
+      draftName: `ร่าง: ${formData.creditRequestNo} - ${formData.customerName || `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || 'ไม่ระบุชื่อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`,
+      savedAt: new Date().toISOString(),
+      formData,
+      guarantors,
+      collaterals,
+    };
+
+    const updated = [newDraft, ...drafts.filter(d => d.id !== formData.creditRequestNo)];
+    setDrafts(updated);
+    localStorage.setItem('sunshine_credit_request_drafts', JSON.stringify(updated));
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draft: any) => {
+    setFormData(draft.formData);
+    setGuarantors(draft.guarantors || []);
+    setCollaterals(draft.collaterals || []);
+    setIsTransactionActive(true);
+    setEditingId(draft.id);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const deleteDraft = (draftId: string) => {
+    const updated = drafts.filter(d => d.id !== draftId);
+    setDrafts(updated);
+    localStorage.setItem('sunshine_credit_request_drafts', JSON.stringify(updated));
+  };
+
   return {
     activeTab, setActiveTab,
     editingId, setEditingId,
@@ -288,5 +332,6 @@ export const useCreditRequestForm = () => {
     activeTradeInIndex, setActiveTradeInIndex,
     guarantors, selectedG, setSelectedG, addGuarantor, removeGuarantor, updateGuarantor,
     collaterals, selectedC, setSelectedC, addCollateral, removeCollateral, updateCollateral,
+    drafts, saveDraft, loadDraft, deleteDraft,
   };
 };

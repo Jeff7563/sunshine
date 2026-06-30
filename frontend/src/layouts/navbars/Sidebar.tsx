@@ -62,18 +62,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
         return <span>{title}</span>;
     };
 
-    const permissionLabels = (permissions: any) => {
-        if (!permissions) return [];
-        const labels: string[] = [];
-        if (permissions.view) labels.push('V');
-        if (permissions.create) labels.push('C');
-        if (permissions.update) labels.push('U');
-        if (permissions.cancel) labels.push('X');
-        if (permissions.export) labels.push('E');
-        if (permissions.print) labels.push('P');
-        return labels;
-    };
-
     const isMenuActive = (menu: any) => {
         const isPathMatch = (path: string) => {
             if (!path) return false;
@@ -89,28 +77,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
         (Array.isArray(module.children) ? module.children : []).filter(
             (child: any) => typeof child?.path === 'string' && child.path.trim().length > 0
         );
-
-    const renderPermissionBadges = (permissions: any, compact = false) => {
-        const labels = permissionLabels(permissions);
-        if (labels.length === 0) return null;
-
-        return (
-            <span className={`flex items-center gap-1 shrink-0 ${compact ? 'ml-1' : ''}`}>
-                {labels.map((label) => (
-                    <span
-                        key={`${compact ? 'compact' : 'normal'}-${label}`}
-                        className={`rounded border text-center font-semibold ${
-                            compact
-                                ? 'h-4 min-w-4 px-1 border-zinc-300/80 bg-white/85 text-[9px] leading-4 text-zinc-600'
-                                : 'h-5 min-w-5 px-1 border-blue-200 bg-blue-50 text-[10px] leading-5 text-blue-700'
-                        }`}
-                    >
-                        {label}
-                    </span>
-                ))}
-            </span>
-        );
-    };
 
     return (
         <>
@@ -299,7 +265,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                     {module.name}
                                                 </span>
                                                 <div className="flex items-center gap-1 shrink-0">
-                                                    {renderPermissionBadges(module.permissions, true)}
                                                     <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-primary-600' : ''}`} />
                                                 </div>
                                             </div>
@@ -321,9 +286,6 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                 <span className="text-[13px] font-bold whitespace-nowrap">
                                                     {module.name}
                                                 </span>
-                                                <div className="flex items-center shrink-0">
-                                                    {renderPermissionBadges(module.permissions, true)}
-                                                </div>
                                             </div>
                                         </div>
                                     </Link>

@@ -1,15 +1,7 @@
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { Button } from '@/components';
-
-const STATUS_LEGEND = [
-  { code: 'W', label: 'รอพิจารณา' },
-  { code: 'P', label: 'อนุมัติสินเชื่อ ผ่าน' },
-  { code: 'C', label: 'ทำสัญญาแล้ว' },
-  { code: 'R', label: 'Reject' },
-  { code: 'U', label: 'ยกเลิกใบคำขอสินเชื่อ' },
-  { code: 'L', label: 'LOCK สินเชื่อ' },
-];
+import { STATUS_LEGEND } from '../CreditApprovalTabs/constants';
 
 export const TopSection = ({
   formState,
@@ -101,13 +93,19 @@ export const TopSection = ({
 
           <div className="grid grid-cols-12 gap-4">
             <Field
-              label={isRejected ? 'เลขที่ใบคำขอสินเชื่อ เดิม *** R:Reject' : 'เลขที่ใบคำขอสินเชื่อ เดิม'}
+              label={
+                <div className="flex items-center gap-1.5">
+                  <span>เลขที่ใบคำขอสินเชื่อ เดิม</span>
+                  <span className="text-red-500 font-bold text-xs">* ***R: Reject</span>
+                </div>
+              }
               className="col-span-12 md:col-span-6"
             >
               <LookupField
                 label=""
                 value={formData.previousCreditRequestNo}
-                placeholder="ค้นหาใบคำขอเดิม"
+                placeholder={isRejected ? "ค้นหาใบคำขอเดิม" : "กรอกได้เฉพาะสถานะ R: Reject เท่านั้น"}
+                disabled={!isRejected}
                 onClick={() => setModalOpen?.('previousCreditRequest', true)}
               />
             </Field>
@@ -136,23 +134,35 @@ export const TopSection = ({
           </div>
         </div>
 
-        {/* Status legend */}
+        {/* Status options — match credit-approval panel styling */}
         <div className="lg:col-span-3">
-          <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 h-full">
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">สถานะใบคำขอ</p>
-            <ul className="space-y-1.5">
+          <fieldset className="rounded-lg border border-slate-200 p-3 sm:p-4 h-full">
+            <legend className="px-2 text-xs font-semibold text-slate-600">สถานะใบคำขอ</legend>
+            <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1">
               {STATUS_LEGEND.map((s) => (
-                <li key={s.code} className="flex items-start gap-2 text-xs">
-                  <span
-                    className={`font-black shrink-0 w-4 ${s.code === 'R' ? 'text-red-600' : 'text-gray-700'}`}
-                  >
-                    {s.code}:
+                <label
+                  key={s.code}
+                  className={`flex items-start gap-2 cursor-pointer text-xs hover:opacity-90 ${s.colorClass}`}
+                >
+                  <input
+                    type="radio"
+                    name="approvalStatus"
+                    className="mt-0.5 accent-primary-500"
+                    checked={formData.approvalStatus === s.code}
+                    onChange={() => {
+                      setField('approvalStatus', s.code);
+                      if (s.code !== 'R') {
+                        setField('previousCreditRequestNo', '');
+                      }
+                    }}
+                  />
+                  <span className="leading-snug">
+                    <span className="font-semibold">{s.code}:</span> {s.label}
                   </span>
-                  <span className={s.code === 'R' ? 'text-red-600' : 'text-gray-600'}>{s.label}</span>
-                </li>
+                </label>
               ))}
-            </ul>
-          </div>
+            </div>
+          </fieldset>
         </div>
       </div>
     </fieldset>

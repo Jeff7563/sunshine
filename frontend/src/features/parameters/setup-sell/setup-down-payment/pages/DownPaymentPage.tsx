@@ -63,6 +63,7 @@ const DownPaymentPage = () => {
     is_active: true,
   });
 
+
   const {
     editingId,
     searchTerm,
@@ -372,6 +373,7 @@ const DownPaymentPage = () => {
             required
           />
         </div>
+
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
           <InlineCreateSelect

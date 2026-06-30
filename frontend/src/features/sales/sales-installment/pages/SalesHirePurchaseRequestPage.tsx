@@ -1,102 +1,154 @@
-import { useCreditRequestForm } from '../hooks/useCreditRequestForm';
-import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import { TbFileText } from 'react-icons/tb';
+import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 
-const PRODUCT_TYPE_OPTIONS = [
-  { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
-  { code: 'รถยนต์', name: 'รถยนต์' },
-  { code: 'รถไฟฟ้า', name: 'รถไฟฟ้า' },
-  { code: 'สกูตเตอร์', name: 'สกูตเตอร์' },
-];
-const BRAND_OPTIONS = [
-  { code: 'Honda', name: 'Honda' },
-  { code: 'Yamaha', name: 'Yamaha' },
-  { code: 'Suzuki', name: 'Suzuki' },
-  { code: 'Kawasaki', name: 'Kawasaki' },
-];
-const MODEL_OPTIONS = [
-  { code: 'Wave 125', name: 'Wave 125' },
-  { code: 'NMAX', name: 'NMAX' },
-  { code: 'Ninja 300', name: 'Ninja 300' },
-];
-const VARIANT_OPTIONS = [
-  { code: 'Standard', name: 'Standard' },
-  { code: 'Sport', name: 'Sport' },
-];
-const COLOR_OPTIONS = [
-  { code: 'แดง', name: 'แดง' },
-  { code: 'น้ำเงิน', name: 'น้ำเงิน' },
-  { code: 'ขาว', name: 'ขาว' },
-  { code: 'ดำ', name: 'ดำ' },
-];
-const SIZE_OPTIONS = [
-  { code: '125cc', name: '125 cc' },
-  { code: '150cc', name: '150 cc' },
-  { code: '300cc', name: '300 cc' },
-];
-const CUSTOMER_CAR_USAGE = [
-  { code: 'CX-01', name: 'กสิกร จงพรรคดี'},
-  { code: 'CX-02', name: 'กรุงไทย จงทำดี'},
-];
+import { StepFormLayout } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
+import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
-const thCls = "bg-gray-100/80 px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200";
+import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallmentContractForm';
+import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
+import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
 
-const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
-  return (
-    <tr 
-      onClick={onSelect}
-      className={`
-        group cursor-pointer transition-colors border-b border-gray-50 last:border-0
-        ${selected ? 'bg-primary-50/50' : 'hover:bg-gray-50/50'}
-      `}
-    >
-      <td className="px-4 py-3 text-center text-sm font-medium text-gray-500">
-        {idx + 1}
-      </td>
-      {columns.map((col: any) => (
-        <td key={col.key} className="px-4 py-2">
-          <input 
-            type="text" 
-            value={row[col.key]}
-            onChange={(e) => onChange(row.id, col.key, e.target.value)}
-            placeholder={col.placeholder}
-            className={`
-              w-full bg-transparent px-3 py-2 text-[15px] font-normal outline-none transition-all rounded-lg border border-transparent
-              ${selected 
-                ? 'focus:bg-white focus:border-primary-200 focus:ring-4 focus:ring-primary-500/10' 
-                : 'group-hover:bg-white group-hover:border-gray-200 focus:bg-white focus:border-gray-200'}
-            `}
-          />
-        </td>
-      ))}
-    </tr>
-  );
-};
+const PAGE_TITLE = 'บันทึกการขายผ่อน/เช่าซื้อ';
+
+const TAB_ITEMS = [
+  { id: 'customer', title: 'รายละเอียดผู้เช่าซื้อ/รถ' },
+  { id: 'accessories', title: 'อุปกรณ์ + ของแถม' },
+  { id: 'conditions', title: 'เงื่อนไขการขายผ่อน' },
+  { id: 'vehicle', title: 'รายละเอียดสัญญา' },
+  { id: 'guarantees', title: 'การค้ำประกัน' },
+  { id: 'finance', title: 'สรุปรายการเก็บเงิน' },
+  { id: 'documents', title: 'เอกสารทำสัญญา' },
+] as const;
 
 export default function SalesHirePurchaseRequestPage() {
   const navigate = useNavigate();
-  const formState = useCreditRequestForm();
+  const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
+  const { items: branches } = useSetupBranch();
+  const activeBranches = branches.filter((b) => b.is_active);
 
-  const roundOptions = [
-    { value: 'none', label: 'ไม่ปัด' },
-    { value: '1', label: 'ปัด 1 บาท' },
-    { value: '5', label: 'ปัด 5 บาท' },
-    { value: '10', label: 'ปัด 10 บาท' },
-  ];
+  const [activeTab, setActiveTab] = useState<string>('customer');
 
-  const options = {
-    PRODUCT_TYPE_OPTIONS, BRAND_OPTIONS, MODEL_OPTIONS,
-    VARIANT_OPTIONS, COLOR_OPTIONS, SIZE_OPTIONS, CUSTOMER_CAR_USAGE,
-    roundOptions, thCls, TableRow
-  };
+  const formMethods = useInstallmentContractForm(
+    items,
+    addItem,
+    updateItem,
+    deleteItem,
+    completeItem,
+    (title, text, icon) => Swal.fire({ title, text, icon }),
+    Swal.fire,
+    (mode) => {
+      if (mode === 'dashboard') navigate('/sales/installment/dashboard');
+    },
+    setActiveTab,
+  );
+
+  const customerLookupData = Array.from(
+    new Map(
+      items
+        .filter((i) => i.customer_id)
+        .map((i) => [
+          i.customer_id,
+          {
+            customer_id: i.customer_id,
+            full_name: `${i.prefix}${i.first_name} ${i.last_name}`,
+            phone: i.phone,
+          },
+        ]),
+    ).values(),
+  );
+  const bookingLookupData = Array.from(new Set(items.map((i) => i.booking_no).filter(Boolean))).map(
+    (v) => ({ booking_no: v }),
+  );
+  const quotationLookupData = Array.from(new Set(items.map((i) => i.quotation_no).filter(Boolean))).map(
+    (v) => ({ quotation_no: v }),
+  );
+  const creditLookupData = Array.from(new Set(items.map((i) => i.credit_approval_no).filter(Boolean))).map(
+    (v) => ({ credit_approval_no: v }),
+  );
+  const salespersonLookupData = Array.from(new Set(items.map((i) => i.salesperson_code).filter(Boolean))).map(
+    (v) => ({ salesperson_code: v }),
+  );
+  const financeStaffLookupData = Array.from(new Set(items.map((i) => i.finance_staff_code).filter(Boolean))).map(
+    (v) => ({ finance_staff_code: v }),
+  );
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: formMethods.isTransactionActive || Boolean(formMethods.editingId),
+    onConfirmLeave: () => {
+      formMethods.setIsTransactionActive(false);
+      navigate('/sales/installment/dashboard');
+    },
+    backUrl: '/sales/installment/dashboard',
+  });
 
   return (
-    <CreditRequestForm 
-      formState={formState} 
-      options={options} 
-      setViewMode={() => navigate('/sales/installment/dashboard')} 
-      title="บันทึกใบคำขอเช่าซื้อ" 
-      isHirePurchase={true} 
-    />
+    <div className="relative min-h-0">
+      <StepFormLayout
+        header={
+          <SalesStickyFormHeader
+            title={PAGE_TITLE}
+            icon={TbFileText}
+            onBack={handleGoBack}
+            onInquiry={() => navigate('/sales/installment/dashboard')}
+            onCancel={handleGoBack}
+            onNew={() => {
+              formMethods.resetForm();
+              setActiveTab('customer');
+            }}
+            newLabel="เพิ่มรายการใหม่"
+            onSave={formMethods.handleSubmit}
+            isNew={!formMethods.editingId}
+            saveLabel={PAGE_TITLE}
+            docNo={formMethods.formData.contract_no || '--'}
+            docLabel="เลขที่สัญญา"
+          />
+        }
+      >
+        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+          <div className="px-4 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <LineTabs
+                tabs={TAB_ITEMS.map((t) => ({
+                  id: t.id,
+                  label: t.title,
+                }))}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id)}
+                className="!z-10 !static !border-none !px-0 !pt-0"
+              />
+            </div>
+          </div>
+          <div className="p-4">
+            <InstallmentContractForm
+              {...formMethods}
+              activeBranches={activeBranches}
+              emptyAccessory={emptyAccessory}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              setViewMode={() => navigate('/sales/installment/dashboard')}
+            />
+          </div>
+        </div>
+      </StepFormLayout>
+
+      <InstallmentLookupModals
+        modals={formMethods.modals}
+        setModal={formMethods.setModal}
+        set={formMethods.set}
+        customerLookupData={customerLookupData}
+        bookingLookupData={bookingLookupData}
+        quotationLookupData={quotationLookupData}
+        creditLookupData={creditLookupData}
+        salespersonLookupData={salespersonLookupData}
+        financeStaffLookupData={financeStaffLookupData}
+        activeBranches={activeBranches}
+      />
+    </div>
   );
 }

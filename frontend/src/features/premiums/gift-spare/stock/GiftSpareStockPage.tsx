@@ -47,6 +47,15 @@ const GiftSpareStockPage = () => {
         setView(parseGiftSpareHubView(searchParams.get('view')));
     }, [searchParams]);
 
+    // มุมมองที่ควรไปหน้าเต็ม — ไม่ปล่อยให้ค้างหน้าขาว
+    useEffect(() => {
+        if (view === 'import') {
+            navigate('/premiums/receive', { replace: true });
+        } else if (view === 'adjustment') {
+            navigate('/premiums/adjustment', { replace: true });
+        }
+    }, [view, navigate]);
+
     const goDashboard = useCallback(() => {
         setSearchParams({});
     }, [setSearchParams]);
@@ -136,7 +145,6 @@ const GiftSpareStockPage = () => {
     if (view === 'management') return <ProductManagementPage onBack={goDashboard} />;
     if (view === 'track-order') return <OrderTrackingPage onBack={goDashboard} />;
     if (view === 'warehouse-status') return <WarehouseStatusPage onBack={goDashboard} />;
-    // if (view === 'adjustment') return <PremiumsAdjustmentPage />;
 
     // --- Form Views ---
     if (view === 'cut-pending' || view === 'depreciation') {
@@ -154,7 +162,36 @@ const GiftSpareStockPage = () => {
         );
     }
 
-    return null;
+    if (view === 'import' || view === 'adjustment') {
+        return (
+            <div className="flex items-center justify-center min-h-[240px] text-sm text-slate-500">
+                กำลังเปิดหน้า...
+            </div>
+        );
+    }
+
+    // --- VIEW: DASHBOARD (fallback สำหรับมุมมองที่ไม่รู้จัก) ---
+    return (
+        <GiftSpareDashboard
+            items={items}
+            filteredItems={filteredItems}
+            search={search}
+            onSearchChange={setSearch}
+            showDiscontinued={showDiscontinued}
+            onToggleDiscontinued={setShowDiscontinued}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
+            onExport={handleExport}
+            onStatusChange={handleStatusChange}
+            getDaysSince={getDaysSince}
+            onOrderNow={(alert) =>
+                alert.stock === 0
+                    ? syncGiftSpareHubToUrl(setView, setSearchParams, 'track-order')
+                    : navigate('/premiums/receive')
+            }
+            onManageItem={() => syncGiftSpareHubToUrl(setView, setSearchParams, 'management')}
+        />
+    );
 };
 
 export default GiftSpareStockPage;

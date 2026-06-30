@@ -1,3 +1,5 @@
+import type { DocCreditRequestRecord } from '@/regionAPI/doc/doc_credit_request/types';
+
 export type CreditStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L' | 'WLP';
 
 export interface CreditRequestRow {
@@ -11,6 +13,16 @@ export interface CreditRequestRow {
   lockBy: string;
   lock: boolean;
   status: CreditStatus;
+  raw?: DocCreditRequestRecord;
 }
 
-export type TabKey = 'occupation' | 'address' | 'productDetails' | 'accessories' | 'guarantor' | 'contact' | 'attachments' | 'history' | 'result';
+export type TabKey = 'list' | 'conditions' | 'guarantor' | 'history' | 'result';
+
+export interface CreditApprovalFilters {
+  branchCode: string;
+  branchName: string;
+  customerCode: string;
+  customerName: string;
+  requestDate: string;
+  creditRequestNo: string;
+}
