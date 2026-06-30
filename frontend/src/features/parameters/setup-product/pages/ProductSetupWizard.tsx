@@ -408,6 +408,14 @@ const ProductSetupWizard: React.FC = () => {
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {
+      header: "ลำดับ",
+      key: "id",
+      align: "center",
+      width: "60px",
+      render: (_item, index) =>
+        (pagination.currentPage - 1) * (pagination.pageSize ?? 10) + index + 1,
+    },
+    {
       header: "ประเภท",
       key: "type_name",
       render: (item) => item.type_name || "-",
