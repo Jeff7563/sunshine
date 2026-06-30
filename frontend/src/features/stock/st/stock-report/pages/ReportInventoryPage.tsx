@@ -15,12 +15,12 @@ import {
   TbDownload, TbRefresh, 
   TbChevronDown, TbChevronUp, TbChecklist, TbCalendarStats
 } from 'react-icons/tb';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from '../../../hooks/usePagination';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
@@ -48,7 +48,7 @@ const ReportInventoryPage = () => {
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
   const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
-  const { users: activeUsers, myId: presenceMyId } = usePresence(
+  usePresence(
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
@@ -60,7 +60,7 @@ const ReportInventoryPage = () => {
   const [processedData, setProcessedData] = useState<InventoryVehicle[]>([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
 

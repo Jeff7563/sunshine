@@ -4,7 +4,7 @@ import { SharedAccessoriesForm } from '../../../../components/SharedAccessoriesF
 export const AccessoriesTab = ({
   formData, setField
 }: any) => {
-  const accessories = formData.accessories || [];
+  const accessories = useMemo(() => formData.accessories || [], [formData.accessories]);
 
   const summary = useMemo(() => {
     const giftTotal = accessories
@@ -28,7 +28,7 @@ export const AccessoriesTab = ({
       accessoryTotal,
       grandTotal: accessoryTotal + giftVat,
     };
-  }, [accessories]);
+  }, [accessories, formData.paidOnBehalf]);
 
   const removeAccessory = (id: number) => {
     setField('accessories', accessories.filter((a: any) => a.id !== id));

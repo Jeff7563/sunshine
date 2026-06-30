@@ -16,12 +16,17 @@ import PageHeader from '@/components/layout/PageHeader';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
+import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
+
+export type StockNotifySaveConfig = NotifySaveHeaderConfig;
 
 interface StickyFormHeaderProps {
   title: string;
   icon: IconType;
   onBack: () => void;
+  /** @deprecated Prefer `notifySave` */
   onSave?: () => void;
+  notifySave?: NotifySaveHeaderConfig;
   onNew?: () => void;
   onInquiry?: () => void;
   onVoid?: () => void;
@@ -51,6 +56,7 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   icon,
   onBack,
   onSave,
+  notifySave,
   onNew,
   onInquiry,
   onVoid,
@@ -86,6 +92,12 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   
   // You can adjust this threshold based on where the header normally sits
   const isScrolled = sticky && scrollY > 140;
+
+  const saveTriggerId = notifySave?.triggerId ?? 'notifysave-submit-btn';
+  const showSaveButton = Boolean(notifySave || onSave);
+  const handleHeaderSave = notifySave
+    ? () => document.getElementById(saveTriggerId)?.click()
+    : onSave;
 
   return (
     <>
@@ -128,7 +140,7 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         
         {/* Active Users Presence */}
         <div className="pr-4 mr-2 border-r border-gray-200">
-          <ActiveUserPresence users={activeUsers || []} myId={myPresenceId || String(account?.acc_id || '')} myCode={account?.acc_user || ''} />
+          <ActiveUserPresence users={activeUsers || []} myId={String(account?.acc_id || myPresenceId || '')} myCode={account?.acc_user || ''} />
         </div>
 
         {/* Inquiry button */}
@@ -206,10 +218,10 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         )}
 
         {/* Save button — solid black, hover orange */}
-        {onSave && (
+        {showSaveButton && (
           <Button
             variant="dark"
-            onClick={onSave}
+            onClick={handleHeaderSave}
             icon={TbDeviceFloppy}
           >
             {saveLabel}
@@ -217,6 +229,20 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         )}
       </div>
     </div>
+
+    {notifySave && (
+      <NotifySave
+        hideButtons
+        triggerId={saveTriggerId}
+        editingId={notifySave.editingId}
+        onCancel={notifySave.onCancel}
+        onSubmit={notifySave.onSubmit}
+        formData={notifySave.formData}
+        onBeforeSubmit={notifySave.onBeforeSubmit}
+        disabled={notifySave.disabled}
+        ConfirmModalComponent={notifySave.ConfirmModalComponent}
+      />
+    )}
     </>
   );
 };

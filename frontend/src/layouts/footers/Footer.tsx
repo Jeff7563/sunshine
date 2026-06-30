@@ -31,7 +31,7 @@ const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="relative bg-zinc-900 text-zinc-400 border-t border-zinc-800 pt-16 pb-8 mt-auto overflow-hidden">
+    <footer className="relative bg-zinc-900 text-zinc-400 border-t border-zinc-800 pt-8 pb-5 mt-10 overflow-hidden">
       
       {/* Decorative Brand Glow background */}
       <div 
@@ -46,7 +46,7 @@ const Footer: React.FC = () => {
       <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-12 relative z-10">
         
         {/* Top 4-Column Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-12 border-b border-zinc-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 pb-6 border-b border-zinc-800">
           
           {/* Column 1: System Brand Info (Col span 4) */}
           <div className="lg:col-span-4 space-y-4">
@@ -164,7 +164,7 @@ const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar: Copyright & Credit */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 select-none">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-3 pt-5 select-none">
           <BodyText className="text-[11px] text-zinc-500">{copyright}</BodyText>
           <div className="flex items-center gap-2">
             <BodyText as="span" className="text-[11px] text-zinc-500">Powered by</BodyText>

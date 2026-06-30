@@ -1,13 +1,14 @@
-import { TbReceipt, TbUser, TbCashBanknote, TbReceiptTax, TbPlus, TbX } from 'react-icons/tb';
+import { useNavigate } from 'react-router-dom';
+import { TbReceipt } from 'react-icons/tb';
 import { DepositReceiptForm } from '../components/DepositReceiptForm';
 import { useDepositReceiptForm } from '../hooks/useDepositReceiptForm';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { StepFormLayout } from '@/components';
+import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { Alert } from '@/utils/sweetalert';
 
 export const DepositReceiptPage: React.FC = () => {
+  const navigate = useNavigate();
   const formMethods = useDepositReceiptForm();
   const { isTransactionActive, editingId, data, handleNew, handleSave, activeTab, setActiveTab } = formMethods;
 
@@ -55,7 +56,13 @@ export const DepositReceiptPage: React.FC = () => {
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-deposit-receipt-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData: data,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกรับเงิน"
           docNo={data.deposit_doc_no || '--'}

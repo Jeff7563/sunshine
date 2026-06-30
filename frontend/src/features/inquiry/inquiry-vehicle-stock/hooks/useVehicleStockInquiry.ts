@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { InquiryResultItem } from '../../types';
-import { vehicleStockInquiryApi, type VehicleStockSearchType } from '../services/vehicleStockInquiryApi';
+import { vehicleStockInquiryApi } from '../services/vehicleStockInquiryApi';
+import type { VehicleStockSearchType } from '../types';
 
 export const useVehicleStockInquiry = () => {
   const [results, setResults] = useState<InquiryResultItem[]>([]);

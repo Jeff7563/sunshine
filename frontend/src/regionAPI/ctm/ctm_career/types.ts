@@ -14,6 +14,7 @@ export interface CtmCareerRecord {
   min_income?: number;
   max_income?: number;
   company_os_id?: number | null;
+  occupation_group_id?: number | null;
 }
 
 export interface CtmCareerUpsertPayload {
@@ -27,4 +28,5 @@ export interface CtmCareerUpsertPayload {
   min_income?: number;
   max_income?: number;
   company_os_id?: number | null;
+  occupation_group_id?: number | null;
 }

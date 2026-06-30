@@ -16,12 +16,15 @@ import PageHeader from './PageHeader';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import Button from '../forms/Button';
 import ActiveUserPresence from '../data-display/ActiveUserPresence';
+import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
 
 interface StickyFormHeaderProps {
   title: string;
   icon: IconType;
   onBack: () => void;
+  /** @deprecated Prefer `notifySave` */
   onSave?: () => void;
+  notifySave?: NotifySaveHeaderConfig;
   onNew?: () => void;
   onInquiry?: () => void;
   onVoid?: () => void;
@@ -50,6 +53,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   icon,
   onBack,
   onSave,
+  notifySave,
   onNew,
   onInquiry,
   onVoid,
@@ -74,7 +78,14 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 }) => {
   const { account } = useAuth();
 
+  const saveTriggerId = notifySave?.triggerId ?? 'notifysave-submit-btn';
+  const showSaveButton = Boolean(notifySave || onSave);
+  const handleHeaderSave = notifySave
+    ? () => document.getElementById(saveTriggerId)?.click()
+    : onSave;
+
   return (
+    <>
     <div 
       className={`
         ${sticky ? `sticky ${topOffset}` : 'relative'} 
@@ -191,10 +202,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         )}
 
         {/* Save button — solid black, hover orange */}
-        {onSave && (
+        {showSaveButton && (
           <Button
             variant="dark"
-            onClick={onSave}
+            onClick={handleHeaderSave}
             icon={TbDeviceFloppy}
           >
             {saveLabel}
@@ -202,6 +213,21 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         )}
       </div>
     </div>
+
+    {notifySave && (
+      <NotifySave
+        hideButtons
+        triggerId={saveTriggerId}
+        editingId={notifySave.editingId}
+        onCancel={notifySave.onCancel}
+        onSubmit={notifySave.onSubmit}
+        formData={notifySave.formData}
+        onBeforeSubmit={notifySave.onBeforeSubmit}
+        disabled={notifySave.disabled}
+        ConfirmModalComponent={notifySave.ConfirmModalComponent}
+      />
+    )}
+    </>
   );
 };
 

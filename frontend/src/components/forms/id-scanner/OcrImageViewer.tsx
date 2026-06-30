@@ -226,7 +226,7 @@ export const OcrImageViewer: React.FC<OcrImageViewerProps> = ({
         return () => {
             if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
         };
-    }, [status, ocrWords, ocrStepBoxes]);
+    }, [status, ocrWords, ocrStepBoxes, activeWordBboxRef]);
 
     return (
         <div ref={imageContainerRef} className="flex-[2] bg-gray-100 flex items-center justify-center p-4 relative min-h-[300px]">

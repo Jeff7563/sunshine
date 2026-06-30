@@ -213,9 +213,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
           { key: 'booking_branch', label: 'สาขา', width: '20%' },
           { key: 'deposit_amount', label: 'ยอดมัดจำ', width: '20%' },
         ]}
-        data={[
-          { id: 1, booking_code: '98RV-241100006', customer_code: '98ARS0001471', customer_name: 'นางสาวพลอยไพลิน ไชยะมาตย์', booking_branch: 'ฝฝ', deposit_amount: 500, receipt_no: '' }
-        ]}
+        data={[]}
         onSelect={(row) => {
           setFormData((prev: any) => ({
             ...prev,

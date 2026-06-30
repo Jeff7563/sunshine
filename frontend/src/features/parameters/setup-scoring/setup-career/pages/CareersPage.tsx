@@ -8,14 +8,17 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import { DashboardMainTable } from "@/components";
+import { DashboardMainTable, InlineCreateSelect } from "@/components";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCtmCareer } from "@/regionAPI/ctm/ctm_career";
+import { useCtmOccupationGroup } from "@/regionAPI/ctm/ctm_occupation_group";
 import type {
   CtmCareerRecord,
   CtmCareerUpsertPayload,
 } from "@/regionAPI/ctm/ctm_career/types";
+import type { CtmOccupationGroupUpsertPayload } from "@/regionAPI/ctm/ctm_occupation_group/types";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import {
@@ -28,24 +31,56 @@ const defaultFormData: CtmCareerUpsertPayload = {
   name: "",
   score: 0,
   is_active: true,
+  occupation_group_id: null,
+};
+
+const defaultOccupationGroupForm: CtmOccupationGroupUpsertPayload = {
+  code: "",
+  name: "",
+  is_active: true,
 };
 
 const CareersPage = () => {
   const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem, deleteItem } =
-    useCtmCareer();
+  const { data, loading, error, createItem, updateItem } = useCtmCareer();
+  const {
+    data: occupationGroups,
+    createItem: createOccupationGroup,
+  } = useCtmOccupationGroup();
   const [items, setItems] = useState<CtmCareerRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CtmCareerUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isOccupationGroupModalOpen, setIsOccupationGroupModalOpen] =
+    useState(false);
+  const [occupationGroupForm, setOccupationGroupForm] =
+    useState<CtmOccupationGroupUpsertPayload>(defaultOccupationGroupForm);
+  const [isSubmittingOccupationGroup, setIsSubmittingOccupationGroup] =
+    useState(false);
+
+  const occupationGroupOptions = useMemo(
+    () =>
+      occupationGroups
+        .filter((g) => g.is_active !== false)
+        .map((g) => ({
+          value: g.id,
+          label: `${g.code} - ${g.name}`,
+        })),
+    [occupationGroups],
+  );
+
+  const occupationGroupMap = useMemo(
+    () => new Map(occupationGroups.map((g) => [g.id, g])),
+    [occupationGroups],
+  );
 
   const filteredItems = useMemo(
     () =>
       filterItems({
         items,
         searchTerm,
-        searchFields: ["name"],
+        searchFields: ["name", "code"],
       }),
     [items, searchTerm],
   );
@@ -54,64 +89,16 @@ const CareersPage = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<CtmCareerRecord>[] = [
-    {
-      header: "รหัสอาชีพ",
-      key: "code",
-      width: "20%",
-    },
-    {
-      header: "ชื่ออาชีพ",
-      key: "name",
-      width: "30%",
-    },
-    {
-      header: "คะแนน",
-      key: "score",
-      align: "center",
-      width: "20%",
-      render: (item) => (
-        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
-          {item.score ?? ""}
-        </span>
-      ),
-    },
-    {
-      header: "สถานะ",
-      align: "center",
-      width: "10%",
-      render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
-        </span>
-      ),
-    },
-    {
-      header: "จัดการ",
-      align: "center",
-      width: "20%",
-      render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
-      ),
-    },
-  ];
-
   const validateForm = () => {
     if (
+      !formData.occupation_group_id ||
       !formData.code.trim() ||
       !formData.name.trim() ||
       isNaN(Number(formData.score))
     ) {
       Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน",
+        "กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน",
       );
       return false;
     }
@@ -142,6 +129,7 @@ const CareersPage = () => {
             "score",
             "is_active",
             "remark",
+            "occupation_group_id",
           ]);
           if (changes.length > 0) {
             createAuditEntry({
@@ -170,6 +158,7 @@ const CareersPage = () => {
             "score",
             "is_active",
             "remark",
+            "occupation_group_id",
           ]),
         });
       }
@@ -203,37 +192,109 @@ const CareersPage = () => {
       max_age: item.max_age,
       min_income: item.min_income,
       max_income: item.max_income,
+      occupation_group_id: item.occupation_group_id ?? null,
     });
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteItem(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting career:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลอาชีพได้",
+  const handleOccupationGroupSubmit = async () => {
+    if (!occupationGroupForm.code.trim() || !occupationGroupForm.name.trim()) {
+      await Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณากรอกรหัสและชื่อกลุ่มอาชีพ",
       );
+      return;
+    }
+
+    setIsSubmittingOccupationGroup(true);
+    try {
+      const created = await createOccupationGroup({
+        ...occupationGroupForm,
+        company_os_id: account?.company_os_id ?? null,
+      });
+      setFormData((prev) => ({
+        ...prev,
+        occupation_group_id: created.id,
+      }));
+      setIsOccupationGroupModalOpen(false);
+      setOccupationGroupForm(defaultOccupationGroupForm);
+      await Alert.success("บันทึกสำเร็จ", "เพิ่มกลุ่มอาชีพเรียบร้อยแล้ว");
+    } catch (err) {
+      console.error("Error creating occupation group:", err);
+      await Alert.error(
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถเพิ่มกลุ่มอาชีพได้",
+      );
+    } finally {
+      setIsSubmittingOccupationGroup(false);
     }
   };
+
+  const columns: ColumnDefinition<CtmCareerRecord>[] = useMemo(
+    () => [
+      {
+        header: "กลุ่มอาชีพ",
+        key: "occupation_group_id",
+        width: "20%",
+        render: (item) => {
+          const group = item.occupation_group_id
+            ? occupationGroupMap.get(item.occupation_group_id)
+            : undefined;
+          return group ? `${group.code} - ${group.name}` : "-";
+        },
+      },
+      {
+        header: "รหัสอาชีพ",
+        key: "code",
+        width: "15%",
+      },
+      {
+        header: "ชื่ออาชีพ",
+        key: "name",
+        width: "25%",
+      },
+      {
+        header: "คะแนน",
+        key: "score",
+        align: "center",
+        width: "15%",
+        render: (item) => (
+          <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+            {item.score ?? ""}
+          </span>
+        ),
+      },
+      {
+        header: "สถานะ",
+        align: "center",
+        width: "10%",
+        render: (item) => (
+          <span
+            className={
+              item.is_active !== false ? "text-green-600" : "text-red-600"
+            }
+          >
+            {item.is_active !== false ? "เปิด" : "ปิด"}
+          </span>
+        ),
+      },
+      {
+        header: "จัดการ",
+        align: "center",
+        width: "15%",
+        render: (item) => <ActionButtons onEdit={() => handleEdit(item)} />,
+      },
+    ],
+    [occupationGroupMap],
+  );
 
   return (
     <div className="space-y-6">
       <SetupPageHeader
         title="อาชีพ"
-        subtitle="จัดการข้อมูลอาชีพที่ใช้ในระบบ"
+        subtitle="จัดการข้อมูลอาชีพและกลุ่มอาชีพที่ใช้ในระบบ"
         icon={TbBriefcase}
       />
 
@@ -242,7 +303,28 @@ const CareersPage = () => {
         title={editingId !== null ? "แก้ไขข้อมูลอาชีพ" : "เพิ่มข้อมูลอาชีพใหม่"}
         icon={TbBriefcase}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <InlineCreateSelect
+            label="กลุ่มอาชีพ"
+            placeholder="เลือกหรือเพิ่มกลุ่มอาชีพ..."
+            options={occupationGroupOptions}
+            value={formData.occupation_group_id}
+            onChange={(v) =>
+              setFormData({
+                ...formData,
+                occupation_group_id: v ? Number(v) : null,
+              })
+            }
+            onTriggerCreate={(searchTerm) => {
+              setOccupationGroupForm({
+                code: "",
+                name: searchTerm,
+                is_active: true,
+              });
+              setIsOccupationGroupModalOpen(true);
+            }}
+            required
+          />
           <FormInput
             label="รหัสอาชีพ"
             placeholder="ระบุรหัสอาชีพ"
@@ -314,9 +396,68 @@ const CareersPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่ออาชีพ..."
             />
-            </>
+          </>
         }
       />
+
+      {isOccupationGroupModalOpen && (
+        <ModalFrame
+          title="เพิ่มกลุ่มอาชีพใหม่"
+          maxWidth="md"
+          onClose={() => setIsOccupationGroupModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="รหัส"
+              placeholder="เช่น OCC001"
+              value={occupationGroupForm.code}
+              onChange={(v) =>
+                setOccupationGroupForm((prev) => ({
+                  ...prev,
+                  code: v as string,
+                }))
+              }
+              required
+            />
+            <FormInput
+              label="ชื่อ"
+              placeholder="เช่น กลุ่มพนักงานบริษัท"
+              value={occupationGroupForm.name}
+              onChange={(v) =>
+                setOccupationGroupForm((prev) => ({
+                  ...prev,
+                  name: v as string,
+                }))
+              }
+              required
+            />
+            <IsActive
+              value={occupationGroupForm.is_active ?? true}
+              onChange={(v) =>
+                setOccupationGroupForm((prev) => ({
+                  ...prev,
+                  is_active: v,
+                }))
+              }
+            />
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsOccupationGroupModalOpen(false)}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleOccupationGroupSubmit}
+                disabled={isSubmittingOccupationGroup}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
+              >
+                {isSubmittingOccupationGroup ? "กำลังบันทึก..." : "บันทึก"}
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

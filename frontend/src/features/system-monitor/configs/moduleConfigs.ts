@@ -153,6 +153,7 @@ export const MODULE_CONFIGS: AppModule[] = [
           { method: 'GET', url: '/api/ctm/customer-address-types', description: 'ประเภทที่อยู่' },
           { method: 'GET', url: '/api/ctm/customer-age-ranges', description: 'ช่วงอายุ' },
           { method: 'GET', url: '/api/ctm/customer-careers', description: 'อาชีพ' },
+          { method: 'GET', url: '/api/ctm/customer-occupation-groups', description: 'กลุ่มอาชีพ' },
           { method: 'GET', url: '/api/ctm/customer-citizen-card-types', description: 'ประเภทบัตรประชาชน' },
           { method: 'GET', url: '/api/ctm/customer-collaterals', description: 'หลักทรัพย์ค้ำประกัน' },
           { method: 'GET', url: '/api/ctm/customer-complimentary-items', description: 'ของแถม' },

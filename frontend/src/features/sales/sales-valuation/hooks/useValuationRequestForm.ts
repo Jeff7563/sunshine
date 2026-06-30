@@ -8,49 +8,77 @@ export interface PriceEvaluationRequest {
   branch: string;
   requester: string;
   customer: string;
+  brand: string;
+  model: string;
   vehicleModel: string;
+  chassisNo: string;
+  engineNo: string;
+  bodyCondition: string;
+  extCondition: string;
+  intCondition: string;
+  engineCondition: string;
   status: string;
+  evaluatedPrice?: string;
   remark: string;
+  photos: string[];
+  video: string | null;
 }
 
-const emptyForm: PriceEvaluationRequest = {
+const today = () => new Date().toISOString().slice(0, 10);
+
+const createEmptyForm = (): PriceEvaluationRequest => ({
   id: 0,
-  requestNo: '',
-  requestDate: new Date().toISOString().slice(0, 10),
+  requestNo: `RQE-${Date.now().toString().slice(-6)}`,
+  requestDate: today(),
   branch: '',
   requester: '',
   customer: '',
+  brand: '',
+  model: '',
   vehicleModel: '',
+  chassisNo: '',
+  engineNo: '',
+  bodyCondition: 'good',
+  extCondition: 'good',
+  intCondition: 'good',
+  engineCondition: 'good',
   status: 'รอการประเมิน',
-  remark: ''
-};
+  remark: '',
+  photos: [],
+  video: null,
+});
 
 export const useValuationRequestForm = () => {
-  const [formData, setFormData] = useState<PriceEvaluationRequest>({ ...emptyForm });
-  const [activeTab, setActiveTab] = useState<'general' | 'vehicle'>('general');
+  const [formData, setFormData] = useState<PriceEvaluationRequest>(createEmptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [isTransactionActive, setIsTransactionActive] = useState(false);
+  const [isTransactionActive, setIsTransactionActive] = useState(true);
 
   const resetForm = () => {
-    setFormData({ ...emptyForm, requestNo: `REQ-${Date.now().toString().slice(-6)}` });
+    setFormData(createEmptyForm());
     setEditingId(null);
-    setIsTransactionActive(false);
-    setActiveTab('general');
+    setIsTransactionActive(true);
+  };
+
+  const loadEditItem = (item: any) => {
+    setFormData({
+      ...createEmptyForm(),
+      ...item,
+      brand: item.brand || (item.vehicleModel?.split(' ')[0] ?? ''),
+      model: item.model || item.vehicleModel?.split(' ').slice(1).join(' ') || '',
+    });
+    setEditingId(item.id ?? null);
+    setIsTransactionActive(true);
   };
 
   const handleNew = (onConfirm?: () => void) => {
     const startNew = () => {
       resetForm();
-      setIsTransactionActive(true);
       if (onConfirm) onConfirm();
     };
 
     if (isTransactionActive || editingId) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
-        if (result.isConfirmed) {
-          resetForm();
-          setIsTransactionActive(false);
-        }
+        if (result.isConfirmed) startNew();
       });
       return;
     }
@@ -61,13 +89,12 @@ export const useValuationRequestForm = () => {
   return {
     formData,
     setFormData,
-    activeTab,
-    setActiveTab,
     editingId,
     setEditingId,
     isTransactionActive,
     setIsTransactionActive,
     resetForm,
-    handleNew
+    loadEditItem,
+    handleNew,
   };
 };

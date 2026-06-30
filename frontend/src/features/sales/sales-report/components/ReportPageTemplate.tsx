@@ -7,7 +7,7 @@ import { SalesReportLayout } from './SalesReportLayout';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePagination } from '@/features/stock/hooks/usePagination';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 

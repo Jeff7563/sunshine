@@ -12,7 +12,7 @@ export interface StVehicleStockMovement {
     updated_at?: string | null;
 }
 
-export interface ReceiveVehicleItem {
+export interface StockMovementVehicleItem {
     vehicle_id: number;
     chassis_number?: string | null;
     engine_number?: string | null;
@@ -20,7 +20,7 @@ export interface ReceiveVehicleItem {
 
 export interface ReceiveVehiclesRequest {
     warehouse_id: number;
-    items: ReceiveVehicleItem[];
+    items: StockMovementVehicleItem[];
 }
 
 export interface TransferVehicleRequest {

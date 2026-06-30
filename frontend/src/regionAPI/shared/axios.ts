@@ -7,6 +7,17 @@ import { logger } from '../../utils/logger';
 import { clearAuthSession } from './authSession';
 import { API_URL, getHeaders } from './config';
 
+const APP_BASE = (import.meta as any).env?.BASE_URL || '/';
+const toAppPath = (path: string) => {
+  const base = String(APP_BASE || '/');
+  const normBase = base.endsWith('/') ? base.slice(0, -1) : base;
+  const normPath = path.startsWith('/') ? path : `/${path}`;
+  return `${normBase}${normPath}` || normPath;
+};
+
+const isAlreadyOnStatusPage = () =>
+  typeof window !== 'undefined' && window.location.pathname.includes('/status/');
+
 const http = axios.create({
   baseURL: API_URL,
   withCredentials: true,
@@ -41,12 +52,33 @@ http.interceptors.response.use(
   (error) => {
     // แจ้งเตือนเมื่อเชื่อมต่อ Backend ไม่สำเร็จ (ไม่มี response กลับมาเลย)
     if (!error.response) {
+      // Backend down / network error → show 503 runtime page
+      if (!isAlreadyOnStatusPage() && typeof window !== 'undefined') {
+        const from = encodeURIComponent(window.location.pathname + window.location.search);
+        const url = encodeURIComponent(error.config?.url || '');
+        window.location.assign(toAppPath(`/status/503?from=${from}&url=${url}`));
+      }
     }
 
     // ล้าง state เฉพาะเมื่อ 401 มาจาก auth endpoint
     // 401 ที่ไม่ใช่ auth ให้ component เรียกใช้งานจัดการเอง โดยไม่ต้องบังคับ logout
     if (error.response?.status === 401 && isAuthEndpoint(error.config?.url)) {
       clearAuthSession();
+    }
+
+    // Runtime status page for real user-facing errors
+    const status = error.response?.status;
+    const shouldShowStatusPage =
+      status === 403 ||
+      status === 404 ||
+      status === 408 ||
+      status === 429 ||
+      (typeof status === 'number' && status >= 500);
+
+    if (shouldShowStatusPage && !isAlreadyOnStatusPage() && typeof window !== 'undefined') {
+      const from = encodeURIComponent(window.location.pathname + window.location.search);
+      const url = encodeURIComponent(error.config?.url || '');
+      window.location.assign(toAppPath(`/status/${status}?from=${from}&url=${url}`));
     }
 
     const responseData = error.response?.data;

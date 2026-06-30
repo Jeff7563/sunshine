@@ -33,20 +33,13 @@ import {
   STATUS_CONFIG,
   type FilterStatus,
 } from "../../constants/statusConfigs";
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PAGE_SIZE = 10;
-
-const BRANCHES = [
-  "ทั้งหมด",
-  "สาขากรุงเทพ (BKK001)",
-  "สาขาเชียงใหม่ (CNX001)",
-  "สาขาภูเก็ต (HKT001)",
-  "สาขาขอนแก่น (KKN001)",
-];
 
 type SortKey = "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -61,6 +54,12 @@ export default function PendingReviewPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { requests } = useProductRequests();
+  const { items: branchItems } = useSetupBranch();
+
+  const branchNames = useMemo(
+    () => ['ทั้งหมด', ...branchItems.map(b => b.branch_name)],
+    [branchItems],
+  );
 
   const { account } = useAuth();
   const currentUser = account
@@ -336,7 +335,7 @@ export default function PendingReviewPage() {
   ];
 
   // ── Branch options for dropdown ───────────────────────────────────────────
-  const branchOptions = BRANCHES.map((b) => ({ value: b, label: b }));
+  const branchOptions = branchNames.map((b) => ({ value: b, label: b }));
   const sortOptions = SORT_OPTIONS;
 
   return (
