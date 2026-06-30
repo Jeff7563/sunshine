@@ -23,6 +23,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useVendorCompany,
   useCompanySetup,
+  useOgPrefixesCompany,
 } from "@/regionAPI";
 import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
@@ -89,6 +90,14 @@ const VendorPage = () => {
   } = useVendorCompany();
 
   const { data: companies } = useCompanySetup();
+  const { data: prefixes } = useOgPrefixesCompany();
+  const prefixOptions = useMemo(
+    () =>
+      (prefixes || [])
+        .filter((p) => p.id != null)
+        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+    [prefixes]
+  );
   const { data: customers } = useCtmCustomers();
   const { data: banks } = useBkBankCompany();
   const { data: vendorCompanyTypes } = useOgVendorCompanyTypes();
@@ -347,8 +356,10 @@ const VendorPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
               <FormInput
-                type="number"
+                type="select"
                 label="รหัสคำนำหน้าบริษัท"
+                placeholder="เลือกคำนำหน้าบริษัท"
+                options={prefixOptions}
                 value={formData.prefix_id?.toString() || ""}
                 onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
               />

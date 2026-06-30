@@ -11,7 +11,7 @@ import SearchFilter from "../../../shared/components/SearchFilter";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useOgCompany } from "@/regionAPI";
+import { useOgCompany, useOgPrefixesCompany } from "@/regionAPI";
 import type {
   OgCompanyUpsertPayload as CompanySetupFormData,
   OgCompanyRecord as CompanyProfileItem,
@@ -45,6 +45,14 @@ const SetupCompanyPage = () => {
     updateOgCompany: updateCompanySetup,
     deleteOgCompany: deleteCompanySetup,
   } = useOgCompany();
+  const { data: prefixes } = useOgPrefixesCompany();
+  const prefixOptions = useMemo(
+    () =>
+      (prefixes || [])
+        .filter((p) => p.id != null)
+        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+    [prefixes]
+  );
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CompanySetupFormData>(defaultFormData);
@@ -246,9 +254,10 @@ const SetupCompanyPage = () => {
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <FormInput
-            type="number"
+            type="select"
             label="รหัสคำนำหน้าบริษัท"
-            placeholder="เช่น 1, 2"
+            placeholder="เลือกคำนำหน้าบริษัท"
+            options={prefixOptions}
             value={formData.prefix_id?.toString() || ""}
             onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
           />
