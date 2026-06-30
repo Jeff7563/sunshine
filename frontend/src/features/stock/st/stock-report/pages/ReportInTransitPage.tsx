@@ -14,14 +14,14 @@ import {
   TbDownload, TbRefresh, 
   TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse
 } from 'react-icons/tb';
-import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';
-import { stockReportApi } from '../services/reportApi';
+import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
 import { createAuditEntry } from '../../../utils/auditLogger';
 
 type PrintType = 'horizontal' | 'vertical';
@@ -52,7 +52,7 @@ const ReportInTransitPage = () => {
   const [loading, setLoading] = useState(false);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStockTransfer();
+  const { items } = useStStockTransfer();
   const { items: branches } = useSetupBranch();
   const auth = useAuth();
   const account = auth?.account as Account | null;
@@ -108,7 +108,7 @@ const ReportInTransitPage = () => {
   const handleProcess = async () => {
     setLoading(true);
     try {
-      const apiData = await stockReportApi.getInTransit(filters);
+      const apiData = await stStockReportAPI.getInTransit(filters);
       if (apiData && apiData.length > 0) {
         setProcessedData(apiData);
       } else {

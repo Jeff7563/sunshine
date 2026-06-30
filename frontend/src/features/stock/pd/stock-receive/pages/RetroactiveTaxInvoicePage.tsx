@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbFileInvoice } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '../hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { formatDate } from '@/utils/format';
 
 import RetroactiveSearch from '../components/RetroactiveSearch';
@@ -26,7 +26,7 @@ const RetroactiveTaxInvoicePage = () => {
   const navigate = useNavigate();
   const { account } = useAuth();
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
-  const { allItems: items, fetchItems, updateInvoices } = useStockReceive();
+  const { allItems: items, fetchItems, updateInvoices } = useStStockReceive();
 
   const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');

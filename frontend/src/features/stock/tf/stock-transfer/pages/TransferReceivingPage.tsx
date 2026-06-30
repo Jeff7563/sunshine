@@ -19,7 +19,7 @@ import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/typ
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
 import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
@@ -59,7 +59,7 @@ const TransferReceivingPage = () => {
     : 'User';
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { items: savedItems, receiveItem } = useStockTransfer();
+  const { items: savedItems, receiveItem } = useStStockTransfer();
   const { data: systemUsers, fetchUsers } = useSystemUsers();
 
   const formattedUsers = useMemo(() => {

@@ -15,13 +15,13 @@ import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import NotifySave from '@/components/notifysave/NotifySave';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 
 const VehicleShiftPage = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
-  const { items: transferOrders } = useStockTransfer();
+  const { items: transferOrders } = useStStockTransfer();
   const { items: branches } = useSetupBranch();
   const { data: warehouses = [] } = useStWarehouses();
 

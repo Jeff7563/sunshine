@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useStockCost } from '../hooks/useStockCost';
+import { useStStockCost } from '@/regionAPI/st/st_stock_cost';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useStockReceive } from '@/features/stock/pd/stock-receive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
@@ -34,9 +34,9 @@ const emptyCostForm: StockCostFormData = {
 };
 
 export const useStockCostForm = () => {
-  const { items, deleteItem, requestCancel } = useStockCost();
+  const { items, deleteItem, requestCancel } = useStStockCost();
   const { items: branches } = useSetupBranch();
-  const { items: receiveItems } = useStockReceive();
+  const { items: receiveItems } = useStStockReceive();
   const { data: employees, fetchUsers } = useSystemUsers();
   const { data: vendorCompanies } = useVendorCompany();
   

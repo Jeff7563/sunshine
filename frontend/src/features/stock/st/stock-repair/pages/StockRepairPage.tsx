@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools, TbUser } from 'react-icons/tb';
-import { useStockRepair } from '../hooks/useStockRepair';
+import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import {
   StockStickyFormHeader,
@@ -22,11 +22,11 @@ import type {
 import type { BranchItem } from '@/features/stock/types';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import RepairInfoForm from '../components/RepairInfoForm';
-import RepairPartsTable from '../components/RepairPartsTable';
-import RepairImportExcelModal from '../components/RepairImportExcelModal';
+import RepairInfoForm from '../components/form/RepairInfoForm';
+import RepairPartsTable from '../components/form/RepairPartsTable';
+import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
 import NotifySave from '@/components/notifysave/NotifySave';
-import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
 const emptyForm: StockRepairFormData = {
@@ -84,7 +84,7 @@ const StockRepairPage = () => {
   const [statusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [page] = useState(1);
   const [pageSize] = useState(10);
-  const { items, addItem, updateItem, requestCancel, fetchItems } = useStockRepair();
+  const { items, addItem, updateItem, requestCancel, fetchItems } = useStStockRepair();
   const { items: branches } = useSetupBranch();
   const { vehicles, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } =
     useVehicleMaster();

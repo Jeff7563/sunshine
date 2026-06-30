@@ -19,8 +19,8 @@ import type { BranchItem } from '@/features/stock/types';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
-import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockRecall } from '../../stock-recall/hooks/useStockRecall';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import type { TransferBranchFormData, TransferBranchVehicle, TransferVehicle } from '../types';
@@ -53,8 +53,8 @@ const StockTransferPage = () => {
   const userName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User' : 'User';
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { items: savedItems, addItem, updateItem } = useStockTransfer();
-  const { items: recallItems } = useStockRecall();
+  const { items: savedItems, addItem, updateItem } = useStStockTransfer();
+  const { items: recallItems } = useStStockRecall();
   const { data: systemUsers, fetchUsers } = useSystemUsers();
   const { vehicles } = useVehicleMaster();
 

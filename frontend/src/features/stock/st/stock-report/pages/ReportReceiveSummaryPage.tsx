@@ -14,7 +14,7 @@ import {
 import { useAuth } from '@/features/auth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { StepFormLayout, StockStickyFormHeader } from '@/features/stock/components';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
@@ -58,7 +58,7 @@ const ReportReceiveSummaryPage = () => {
     setCurrentPage,
     setPageSize,
   } = usePagination(processedData);
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();

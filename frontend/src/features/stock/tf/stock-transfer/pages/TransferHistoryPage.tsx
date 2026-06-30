@@ -10,14 +10,14 @@ import {
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import type { StockTransferItem } from '../types';
 
 const TransferHistoryPage = () => {
-  const { items, fetchItems } = useStockTransfer();
+  const { items, fetchItems } = useStStockTransfer();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');

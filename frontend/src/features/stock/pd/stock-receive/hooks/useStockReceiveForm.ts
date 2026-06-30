@@ -1,7 +1,7 @@
 import { exportToExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '../hooks/useStockReceive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -42,7 +42,7 @@ export type ReceiveFormErrors = {
 };
 
 export const useStockReceiveForm = () => {
-  const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
+  const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStStockReceive();
   
   const { data: branches = [] } = useOgBranch();
   const { data: warehouses = [] } = useStWarehouses();

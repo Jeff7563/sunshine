@@ -15,7 +15,7 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../types';
 
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
@@ -62,7 +62,7 @@ const TransferWarehousePage = () => {
 
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { items: savedItems, addItem } = useStockTransfer();
+  const { items: savedItems, addItem } = useStStockTransfer();
   const { data: stockBalances, loadData: fetchStock, loading: _loadingStock } = useStVehicleStockBalance();
   const { data: brands } = usePdProductBrand();
   const { data: models } = usePdProductModel();

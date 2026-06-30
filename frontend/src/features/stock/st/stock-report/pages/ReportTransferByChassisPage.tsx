@@ -25,7 +25,7 @@ import {
   TbCalendarStats,
   TbHistory,
 } from "react-icons/tb";
-import { useStockTransfer } from "../../../tf/stock-transfer/hooks/useStockTransfer";
+import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "../../../hooks/usePagination";
@@ -56,7 +56,7 @@ const ReportTransferByChassisPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const { items } = useStockTransfer();
+  const { items } = useStStockTransfer();
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account

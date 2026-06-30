@@ -17,7 +17,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { getAuditLogs } from '@/features/stock/utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 import { 
@@ -68,7 +68,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [transferHistory, setTransferHistory] = useState<any[]>([]);
   const { vehicles } = useVehicleMaster();
-  const { items: savedTransfers } = useStockTransfer();
+  const { items: savedTransfers } = useStStockTransfer();
 
   const combinedVehiclesForLookup = useMemo(() => {
     return vehicles.filter(v => {

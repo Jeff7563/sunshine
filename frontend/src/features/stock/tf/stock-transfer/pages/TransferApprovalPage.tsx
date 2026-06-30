@@ -15,7 +15,7 @@ import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/typ
 
 import type { ColumnDefinition  } from '@/components';
 import { VoidModal } from '@/features/stock/components';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { TransferApprovalItem, TransferVehicle } from '../types';
@@ -252,7 +252,7 @@ const TransferApprovalPage = () => {
 
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
-  const { items: savedItems, updateItem, approveItem } = useStockTransfer();
+  const { items: savedItems, updateItem, approveItem } = useStStockTransfer();
   const [formData, setFormData] = useState<any>({ ...emptyForm });
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);

@@ -16,7 +16,7 @@ import {
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
-import { stockReportApi } from '../services/reportApi';
+import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
 
 interface CancelLogItem {
   id: number;
@@ -94,7 +94,7 @@ const ReportCancelLogPage = () => {
   const handleProcess = async () => {
     setLoading(true);
     try {
-      const result = await stockReportApi.getCancelLogs(filters);
+      const result = await stStockReportAPI.getCancelLogs(filters);
       setProcessedData(result);
       setShowResults(true);
       setShouldScroll(true);
