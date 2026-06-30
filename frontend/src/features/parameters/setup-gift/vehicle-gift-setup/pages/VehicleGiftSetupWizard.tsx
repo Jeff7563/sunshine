@@ -9,7 +9,6 @@ import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import type { VehicleGiftFormData, VehicleGiftSetupItem } from "../types";
@@ -410,10 +409,7 @@ const VehicleGiftSetupWizard: React.FC = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา แบรนด์, รุ่น, ของแถม..."
             />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มรายการใหม่" />
-            )}
-          </div>
+            </div>
         }
         pagination={{
           currentPage: pagination.currentPage,

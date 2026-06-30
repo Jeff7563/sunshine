@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbSpeakerphone } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
@@ -246,10 +245,7 @@ const CampaignsPage = () => {
           placeholder="ค้นหารหัส, ชื่อแคมเปญ..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มแคมเปญใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

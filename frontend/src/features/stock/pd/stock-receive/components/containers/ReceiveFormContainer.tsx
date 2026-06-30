@@ -23,6 +23,7 @@ import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel,
 import { VoidInformationBanner } from '@/features/stock/components';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
+import { receiveProductGroupOptions } from '../form/VehicleFormSections';
 import VehicleTabContent from '../form/VehicleTabContent';
 import ReceiveLookupModals from '../form/ReceiveLookupModals';
 import VehicleListTable from '../form/VehicleListTable';
@@ -995,6 +996,7 @@ export default function ReceiveFormContainer() {
                 activeBranches={activeBranches}
                 activeWarehouses={activeWarehouses}
                 creditorOptions={creditorOptions}
+                productGroupOptions={receiveProductGroupOptions}
                 onOpenBranchModal={() => setModalOpen('branch', true)}
                 onOpenCreditorModal={() => setModalOpen('creditor', true)}
                 onOpenInvoiceIssuerModal={() => setModalOpen('invoice_issuer', true)}

@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { TbFolder } from 'react-icons/tb';
 import { FormField, FormSection } from '@/components';
-import { LookupField, DatePicker, SegmentedControl, InlineCreateSelect } from '@/components/forms';
+import { LookupField, DatePicker, InlineCreateSelect } from '@/components/forms';
 import { BodyText } from '@/components/data-display/Typography';
 import type { StockReceiveFormData } from '@/regionAPI/st/st_stock_receive/types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
+type SelectOption = { value: string | number; label: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; remark?: string; };
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
@@ -23,6 +24,8 @@ type Props = {
   activeBranches: BranchOption[];
   activeWarehouses: WarehouseOption[];
   creditorOptions: CreditorOption[];
+  productGroupOptions: SelectOption[];
+  isBranchLocked?: boolean;
   onOpenBranchModal: () => void;
   onOpenWarehouseModal: () => void;
   errors: ReceiveFormErrors;
@@ -35,38 +38,6 @@ type Props = {
   onOpenNewCreditor: () => void;
 };
 
-const sourceOptions = [
-  { value: '100', label: '100 - รถรอผลิต' },
-  { value: '101', label: '101 - รอประมูลเรียกค่าเสียหาย' },
-  { value: '102', label: '102 - รอผลิตแฮนด์เหลือง-A+' },
-  { value: '103', label: '103 - รอผลิตแฮนด์ส้ม-A+' },
-  { value: '104', label: '104 - รอผลิตแฮนด์แดง-A+' },
-  { value: '105', label: '105 - รถซาก' },
-  { value: '106', label: '106 - รอขายส่ง(P)' },
-  { value: '107', label: '107 - รอผลิตแฮนด์เขียว-A+' },
-  { value: '108', label: '108 - รถรอผลิตแฮนด์ฟ้า' },
-  { value: '109', label: '109 - รอผลิตแฮนด์เหลือง-A' },
-  { value: '110', label: '110 - รอผลิตแฮนด์แดง-A' },
-  { value: '111', label: '111 - รอผลิตแฮนด์เหลือง-B' },
-  { value: '113', label: '113 - รอผลิตแฮนด์ส้ม-B' },
-  { value: '114', label: '114 - รอผลิตแฮนด์แดง-B' },
-  { value: '200', label: '200 - รถแลกเปลี่ยน' },
-  { value: '201', label: '201 - รถยนต์ส่วนบุคคลไม่เกิน 7 ที่นั่ง' },
-  { value: '300', label: '300 - รถมือสองเกรดA' },
-  { value: '301', label: '301 - รถมือสองเกรดAพรีเมี่ยม' },
-  { value: '302', label: '302 - รถมือสองเกรดB' },
-  { value: '303', label: '303 - รถมือสองเกรดC' },
-  { value: '304', label: '304 - รถใช้งาน' },
-  { value: '305', label: '305 - รถมือสองแฮนด์ฟ้า' },
-  { value: '307', label: '307 - รถล้างขายตามสภาพ' },
-  { value: '400', label: '400 - เปลี่ยนสภาพลูกหนี้กฎหมาย' },
-  { value: '500', label: '500 - รถรอซ่อมจากสาขา' },
-  { value: '600', label: '600 - รถติดคดีห้ามบิ้ว' },
-  { value: '800', label: '800 - จำนำทะเบียน' },
-  { value: '900', label: '900 - รถจักรยานยนต์ใหม่' },
-  { value: '901', label: '901 - รถจักรยานยนต์ใหม่และปล่อยเงินกู้' },
-  { value: '902', label: '902 - รถใหม่ขายเป็นรถมือสอง' },
-];
 
 const InvoiceStatusBadge = ({
   invoiceDuplicate,
@@ -106,6 +77,7 @@ const InvoiceStatusBadge = ({
 
 const ReceiveTabContent = ({
   formData, setFormData, activeBranches, activeWarehouses, creditorOptions,
+  productGroupOptions, isBranchLocked = false,
   onOpenBranchModal, onOpenWarehouseModal, errors,
   onOpenCreditorModal, onOpenInvoiceIssuerModal, onClearError,
   existingItems = [], editingItemId,
@@ -178,19 +150,30 @@ const ReceiveTabContent = ({
         {/* แถว 1–2: สาขา → คลัง → ประเภท → กลุ่มสินค้า (ซ้ายไปขวา) */}
         <FormSection title="ข้อมูลทั่วไป" cols={4} showDivider={false}>
           <FormField label="สาขาที่รับ" required error={errors.branch_id}>
-            <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+            {isBranchLocked ? (
+              // Lock สาขา = สาขาของผู้ใช้จาก token (เลือกเองไม่ได้)
               <input
                 type="text"
                 readOnly
                 value={branchValue}
-                placeholder="เลือกสาขา..."
-                onClick={onOpenBranchModal}
-                className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white min-w-0"
+                placeholder="สาขาของผู้ใช้"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
               />
-              <button type="button" onClick={onOpenBranchModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors">
-                <TbFolder size={16} />
-              </button>
-            </div>
+            ) : (
+              <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
+                <input
+                  type="text"
+                  readOnly
+                  value={branchValue}
+                  placeholder="เลือกสาขา..."
+                  onClick={onOpenBranchModal}
+                  className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white min-w-0"
+                />
+                <button type="button" onClick={onOpenBranchModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors">
+                  <TbFolder size={16} />
+                </button>
+              </div>
+            )}
           </FormField>
 
           <FormField label="วันที่รับรถ" required error={errors.receive_date}>
@@ -237,39 +220,54 @@ const ReceiveTabContent = ({
           </FormField>
 
           <FormField label="ประเภทรถ">
-            <SegmentedControl<string>
-              options={[
-                { value: 'รถใหม่', label: 'รถใหม่' },
-                { value: 'รถมือสอง', label: 'รถมือสอง' },
-              ]}
-              value={formData.condition || 'รถใหม่'}
-              onChange={(val) => {
-                const newWarehouse = val === 'รถใหม่'
-                  ? activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id
-                  : activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
-
-                setFormData((p) => ({
-                  ...p,
-                  condition: val,
-                  source_from: val === 'รถใหม่' ? '900' : p.source_from,
-                  warehouse_id: newWarehouse,
-                }));
-              }}
-            />
+            <div className="flex items-center gap-6 mt-1.5 h-[38px]">
+              <label className="flex items-center gap-2 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={formData.condition === 'รถใหม่'}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id;
+                      setFormData((p) => ({ ...p, condition: 'รถใหม่', source_from: '900', warehouse_id: newWarehouse }));
+                    } else if (formData.condition === 'รถใหม่') {
+                      setFormData((p) => ({ ...p, condition: '' }));
+                    }
+                  }}
+                  className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 cursor-pointer"
+                />
+                <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">รถใหม่</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={formData.condition === 'รถมือสอง'}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
+                      setFormData((p) => ({ ...p, condition: 'รถมือสอง', warehouse_id: newWarehouse }));
+                    } else if (formData.condition === 'รถมือสอง') {
+                      setFormData((p) => ({ ...p, condition: '' }));
+                    }
+                  }}
+                  className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 cursor-pointer"
+                />
+                <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">รถมือสอง</span>
+              </label>
+            </div>
           </FormField>
 
           <FormField label="กลุ่มสินค้า" required error={errors.source_from}>
             <InlineCreateSelect
-              options={sourceOptions}
-              value={formData.condition === 'รถใหม่' ? '900' : (formData.source_from || '')}
+              options={productGroupOptions}
+              value={formData.source_from || ''}
               onChange={(val: string | number) => {
                 setFormData({ ...formData, source_from: String(val) });
                 onClearError('source_from');
               }}
-              placeholder="-- เลือก --"
+              placeholder="-- เลือกกลุ่มสินค้า --"
               noCreate={true}
-              disabled={formData.condition === 'รถใหม่'}
               triggerClassName="!truncate"
+              disabled={formData.condition === 'รถใหม่'}
             />
           </FormField>
         </FormSection>

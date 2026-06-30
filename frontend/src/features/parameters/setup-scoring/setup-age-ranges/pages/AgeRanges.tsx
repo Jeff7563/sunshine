@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbCalendarUser } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -291,10 +290,7 @@ const AgeRanges = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสกลุ่มอายุ..."
       />
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มช่วงอายุใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

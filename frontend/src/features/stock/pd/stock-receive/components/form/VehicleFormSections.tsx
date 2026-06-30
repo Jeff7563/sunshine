@@ -42,6 +42,16 @@ const sourceOptions = [
   { value: '902', label: '902 - รถใหม่ขายเป็นรถมือสอง' },
 ];
 
+export const receiveVehicleConditionOptions = [
+  { value: 'รถใหม่', label: 'รถใหม่' },
+  { value: 'รถมือสอง', label: 'รถมือสอง' },
+];
+
+export const receiveProductGroupOptions = sourceOptions.map((o) => ({
+  value: o.value,
+  label: o.label,
+}));
+
 const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
 
 type Props = {

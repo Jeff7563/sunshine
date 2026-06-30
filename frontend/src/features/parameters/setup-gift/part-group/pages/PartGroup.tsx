@@ -6,7 +6,6 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import { usePartGroupCrud } from "../hooks";
@@ -162,13 +161,7 @@ const PartGroup = ({ hideTable = false, hideForm = false }: PartGroupProps) => {
                 onChange={setSearchTerm}
                 placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม, หมายเหตุ..."
               />
-              {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มกลุ่มอะไหล่ใหม่"
-                />
-              )}
-            </>
+              </>
           }
           pagination={{
             currentPage: pagination.currentPage,

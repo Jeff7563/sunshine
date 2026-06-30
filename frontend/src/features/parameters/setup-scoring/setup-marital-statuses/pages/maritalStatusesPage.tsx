@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { FiSave, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import { useCtmMaritalStatus } from "@/regionAPI/ctm/ctm_marital_status/hook";
@@ -116,9 +115,6 @@ const MaritalStatusPage: React.FC = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหาคำอธิบายสถานภาพ..."
       />
-      {isEditing && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มสถานภาพใหม่" />
-      )}
     </>
   );
 

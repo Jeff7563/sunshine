@@ -8,6 +8,7 @@ export * from './ctm_grade';
 export * from './ctm_activity';
 export * from './ctm_age_range';
 export * from './ctm_career';
+export * from './ctm_occupation_group';
 export * from './ctm_collateral';
 export * from './ctm_complimentary_item';
 export * from './ctm_address_type';

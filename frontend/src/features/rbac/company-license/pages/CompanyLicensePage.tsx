@@ -1,14 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbShieldCheck } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaCertificate } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from "@/utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { filterItems } from "@/features/parameters/shared/utils/filterUtils";
 import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
 import type {
   OgMainCompanyRecord,
@@ -16,7 +15,6 @@ import type {
 } from "@/regionAPI/og/og_main_company/types";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
-import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -191,10 +189,7 @@ const CompanyLicensePage = () => {
           placeholder="ค้นหาเลขลิขสิทธิ์, ชื่อบริษัท..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มบริษัทลิขสิทธิ์ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

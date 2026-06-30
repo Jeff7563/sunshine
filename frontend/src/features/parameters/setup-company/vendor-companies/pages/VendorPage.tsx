@@ -15,7 +15,6 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useForm, FormProvider } from "react-hook-form";
@@ -323,10 +322,7 @@ const VendorPage = () => {
           placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทรศัพท์, เลขประจำตัวผู้เสียภาษี..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลเจ้าหนี้ใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (

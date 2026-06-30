@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbBook2 } from "react-icons/tb";
-import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from "@/components";
@@ -280,10 +279,7 @@ const PassBookPage = () => {
           placeholder="ค้นหาเลขที่บัญชี, ธนาคาร, ชื่อบัญชี..."
         />
       </div>
-      {editingId !== null && (
-        <SetupAddButton onClick={resetForm} label="เพิ่มบัญชีนำฝากใหม่" />
-      )}
-    </>
+      </>
   );
 
   return (
