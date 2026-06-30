@@ -9,48 +9,10 @@ import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
 
-const sourceOptions = [
-  { value: '100', label: '100 - รถรอผลิต' },
-  { value: '101', label: '101 - รอประมูลเรียกค่าเสียหาย' },
-  { value: '102', label: '102 - รอผลิตแฮนด์เหลือง-A+' },
-  { value: '103', label: '103 - รอผลิตแฮนด์ส้ม-A+' },
-  { value: '104', label: '104 - รอผลิตแฮนด์แดง-A+' },
-  { value: '105', label: '105 - รถซาก' },
-  { value: '106', label: '106 - รอขายส่ง(P)' },
-  { value: '107', label: '107 - รอผลิตแฮนด์เขียว-A+' },
-  { value: '108', label: '108 - รถรอผลิตแฮนด์ฟ้า' },
-  { value: '109', label: '109 - รอผลิตแฮนด์เหลือง-A' },
-  { value: '110', label: '110 - รอผลิตแฮนด์แดง-A' },
-  { value: '111', label: '111 - รอผลิตแฮนด์เหลือง-B' },
-  { value: '113', label: '113 - รอผลิตแฮนด์ส้ม-B' },
-  { value: '114', label: '114 - รอผลิตแฮนด์แดง-B' },
-  { value: '200', label: '200 - รถแลกเปลี่ยน' },
-  { value: '201', label: '201 - รถยนต์ส่วนบุคคลไม่เกิน 7 ที่นั่ง' },
-  { value: '300', label: '300 - รถมือสองเกรดA' },
-  { value: '301', label: '301 - รถมือสองเกรดAพรีเมี่ยม' },
-  { value: '302', label: '302 - รถมือสองเกรดB' },
-  { value: '303', label: '303 - รถมือสองเกรดC' },
-  { value: '304', label: '304 - รถใช้งาน' },
-  { value: '305', label: '305 - รถมือสองแฮนด์ฟ้า' },
-  { value: '307', label: '307 - รถล้างขายตามสภาพ' },
-  { value: '400', label: '400 - เปลี่ยนสภาพลูกหนี้กฎหมาย' },
-  { value: '500', label: '500 - รถรอซ่อมจากสาขา' },
-  { value: '600', label: '600 - รถติดคดีห้ามบิ้ว' },
-  { value: '800', label: '800 - จำนำทะเบียน' },
-  { value: '900', label: '900 - รถจักรยานยนต์ใหม่' },
-  { value: '901', label: '901 - รถจักรยานยนต์ใหม่และปล่อยเงินกู้' },
-  { value: '902', label: '902 - รถใหม่ขายเป็นรถมือสอง' },
-];
-
-export const receiveVehicleConditionOptions = [
+const receiveVehicleConditionOptions = [
   { value: 'รถใหม่', label: 'รถใหม่' },
   { value: 'รถมือสอง', label: 'รถมือสอง' },
 ];
-
-export const receiveProductGroupOptions = sourceOptions.map((o) => ({
-  value: o.value,
-  label: o.label,
-}));
 
 const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
 
@@ -63,6 +25,7 @@ type Props = {
   models?: any[];
   colors?: any[];
   storages?: any[];
+  productTypeOptions?: { value: string | number; label: string }[];
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
   onOpenColorModal: () => void;
@@ -78,7 +41,7 @@ type Props = {
 
 const VehicleFormSections = ({
   condition, vehicleForm, setVehicleForm, editingVehicleId,
-  brands, models, colors, storages,
+  brands, models, colors, storages, productTypeOptions = [],
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
   onEngineBlur, engineStatus,
@@ -251,10 +214,10 @@ const VehicleFormSections = ({
           />
         </FormField>
 
-        <FormField label="กลุ่มสินค้า">
+        <FormField label="กลุ่มประเภทสินค้ารถ">
           <InlineCreateSelect
-            options={sourceOptions.map(o => ({ value: o.value, label: o.label }))}
-            value={vehicleForm.source_from || 'พร้อมขาย'}
+            options={productTypeOptions}
+            value={vehicleForm.source_from || ''}
             onChange={(val: any) => setVehicleForm(p => ({ ...p, source_from: String(val) }))}
             placeholder="เลือกกลุ่ม..."
             noCreate={true}

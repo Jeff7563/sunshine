@@ -23,7 +23,6 @@ import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel,
 import { VoidInformationBanner } from '@/features/stock/components';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
-import { receiveProductGroupOptions } from '../form/VehicleFormSections';
 import VehicleTabContent from '../form/VehicleTabContent';
 import ReceiveLookupModals from '../form/ReceiveLookupModals';
 import VehicleListTable from '../form/VehicleListTable';
@@ -39,6 +38,7 @@ import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import { useChassisEngineValidation } from '../../lib/chassisEngineValidation';
 import { useVehicleFormSync } from '../../lib/vehicleFormSync';
 import {
@@ -79,8 +79,16 @@ export default function ReceiveFormContainer() {
   const { data: brands = [] } = usePdProductBrand();
   const { data: models = [] } = usePdProductModel();
   const { data: colors = [] } = usePdProductColor();
+  const { data: productTypes = [] } = usePdProductTypeVehicle();
   const { account } = useAuth();
   const { data: vendors } = useVendorCompany();
+
+  const productTypeOptions = productTypes
+    .filter((pt) => pt.is_active)
+    .map((pt) => ({
+      value: pt.code || '',
+      label: pt.code ? `${pt.code} - ${pt.name}` : pt.name,
+    }));
 
   const userName = account
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
@@ -996,7 +1004,7 @@ export default function ReceiveFormContainer() {
                 activeBranches={activeBranches}
                 activeWarehouses={activeWarehouses}
                 creditorOptions={creditorOptions}
-                productGroupOptions={receiveProductGroupOptions}
+                productGroupOptions={productTypeOptions}
                 onOpenBranchModal={() => setModalOpen('branch', true)}
                 onOpenCreditorModal={() => setModalOpen('creditor', true)}
                 onOpenInvoiceIssuerModal={() => setModalOpen('invoice_issuer', true)}
@@ -1026,6 +1034,7 @@ export default function ReceiveFormContainer() {
                 models={modelLookupData}
                 colors={colors}
                 storages={activeWarehouses}
+                productTypeOptions={productTypeOptions}
                 activeTab={activeTab}
                 receiveCondition={formData.condition}
                 vehicleForm={vehicleForm}

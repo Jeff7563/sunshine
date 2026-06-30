@@ -13,6 +13,7 @@ type Props = {
   models?: any[];
   colors?: any[];
   storages?: any[];
+  productTypeOptions?: { value: string | number; label: string }[];
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
   onOpenColorModal: () => void;
@@ -33,7 +34,7 @@ type Props = {
 const VehicleTabContent = ({
   receiveCondition,
   vehicleForm, setVehicleForm, vehicleList, editingVehicleId,
-  brands, models, colors, storages,
+  brands, models, colors, storages, productTypeOptions,
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal, onOpenInvoiceIssuerModal,
   onAddVehicle,  onCancelEditVehicle,
   onChassisBlur, chassisStatus,
@@ -49,6 +50,7 @@ const VehicleTabContent = ({
           setVehicleForm={setVehicleForm}
           editingVehicleId={editingVehicleId}
           brands={brands} models={models} colors={colors} storages={storages}
+          productTypeOptions={productTypeOptions}
           onOpenBrandModal={onOpenBrandModal}
           onOpenModelModal={onOpenModelModal}
           onOpenColorModal={onOpenColorModal}

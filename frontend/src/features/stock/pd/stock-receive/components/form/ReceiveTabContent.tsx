@@ -219,7 +219,7 @@ const ReceiveTabContent = ({
             </div>
           </FormField>
 
-          <FormField label="ประเภทรถ">
+          <FormField label="สภาพรถ">
             <div className="flex items-center gap-6 mt-1.5 h-[38px]">
               <label className="flex items-center gap-2 cursor-pointer group">
                 <input
@@ -256,7 +256,7 @@ const ReceiveTabContent = ({
             </div>
           </FormField>
 
-          <FormField label="กลุ่มสินค้า" required error={errors.source_from}>
+          <FormField label="กลุ่มประเภทสินค้ารถ" required error={errors.source_from}>
             <InlineCreateSelect
               options={productGroupOptions}
               value={formData.source_from || ''}
@@ -264,7 +264,7 @@ const ReceiveTabContent = ({
                 setFormData({ ...formData, source_from: String(val) });
                 onClearError('source_from');
               }}
-              placeholder="-- เลือกกลุ่มสินค้า --"
+              placeholder="-- เลือกกลุ่มประเภทสินค้ารถ --"
               noCreate={true}
               triggerClassName="!truncate"
               disabled={formData.condition === 'รถใหม่'}

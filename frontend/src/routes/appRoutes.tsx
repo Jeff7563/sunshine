@@ -88,6 +88,9 @@ const ResidentialTypesPage = lazy(() => import('@/features/parameters/setup-scor
 const InquiryDashboard = lazy(() => import('@/pages/InquiryDashboard'));
 const IdentificationCardsPage = lazy(() => import('@/features/parameters/setup-sell/setup-identification-cards').then(m => ({ default: m.IdentificationCardsPage })));
 const ReportBuilderPage = lazy(() => import('@/features/report-builder').then(m => ({ default: m.ReportBuilderPage })));
+const HttpStatusIndexPage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusIndexPage })));
+const HttpStatusDetailPage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusDetailPage })));
+const HttpStatusRuntimePage = lazy(() => import('@/features/middleware').then(m => ({ default: m.HttpStatusRuntimePage })));
 const IncomeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-income').then(m => ({ default: m.IncomeRangesPage })));
 const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-age-ranges').then(m => ({ default: m.AgeRangesPage })));
 const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
@@ -267,6 +270,14 @@ const AppRoutes = () => {
           element={<Login />}
         />
         <Route path="/report-builder" element={<ReportBuilderPage />} />
+
+        {/* HTTP Status Reference (public) */}
+        <Route path="/middleware" element={<Navigate to="/middleware/http-status" replace />} />
+        <Route path="/middleware/http-status" element={<HttpStatusIndexPage />} />
+        <Route path="/middleware/http-status/:code" element={<HttpStatusDetailPage />} />
+
+        {/* Runtime status pages (real app usage) */}
+        <Route path="/status/:code" element={<HttpStatusRuntimePage />} />
 
         <Route
           path="/system-monitor"
@@ -658,7 +669,7 @@ const AppRoutes = () => {
         </Route>
 
         {/* 404 Route */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/status/404" replace />} />
       </Routes>
     </Suspense>
   );
