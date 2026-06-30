@@ -110,7 +110,7 @@ const MOCK_DEV_MODULES = [
     { name: 'สมุดบัญชี', path: '/parameters/setup-finance/passbook' },
     { name: 'เหตุผลเช็คคืน', path: '/parameters/setup-finance/returned-check-reasons' },
     { name: 'ลงทะเบียนแคชเชียร์', path: '/parameters/setup-finance/cashier/register' },
-    { name: 'ใบอนุญาตบริษัท', path: '/parameters/setup-organization/company-license' },
+    { name: 'ใบอนุญาตบริษัท', path: '/parameters/rbac/company-license' },
     { name: 'จังหวัด', path: '/parameters/setup-system/provinces' },
     { name: 'อำเภอ', path: '/parameters/setup-system/districts' },
     { name: 'ตำบล', path: '/parameters/setup-system/sub-districts' },

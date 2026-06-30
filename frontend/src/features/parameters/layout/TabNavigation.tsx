@@ -149,7 +149,7 @@ const parametersMenuItems: SubNavbarItem[] = [
       { path: "/parameters/setup-organization/warehouse-type", label: "ประเภทคลัง" },
 
       {
-        path: "/parameters/setup-organization/company-license",
+        path: "/parameters/rbac/company-license",
         label: "บริษัทลิขสิทธิ์",
       },
     ],
