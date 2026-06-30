@@ -27,19 +27,35 @@ interface SubNavbarProps {
   onAction?: (action: string) => void;
 }
 
-const MobileSubMenu: React.FC<{
+function isPathActive(path: string | undefined, pathname: string): boolean {
+  if (!path || path === '#') return false;
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+function isSubMenuPathActive(menu: SubNavbarChild, pathname: string): boolean {
+  if (isPathActive(menu.path, pathname)) return true;
+  return menu.children?.some((child) => isSubMenuPathActive(child, pathname)) ?? false;
+}
+
+interface MobileSubMenuProps {
   child: SubNavbarChild;
   level: number;
   setMobileSheetOpen: (open: boolean) => void;
-  location: ReturnType<typeof useLocation>;
-}> = ({ child, level, setMobileSheetOpen, location }) => {
+  pathname: string;
+}
+
+const MobileSubMenu: React.FC<MobileSubMenuProps> = ({
+  child,
+  level,
+  setMobileSheetOpen,
+  pathname,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
-  const hasChildren = !!child.children?.length;
+  const nestedChildren = child.children;
+  const childActive = isPathActive(child.path, pathname);
+  const active = isSubMenuPathActive(child, pathname);
 
-  const childActive = child.path ? location.pathname === child.path || location.pathname.startsWith(child.path + '/') : false;
-  const active = childActive || child.children?.some(c => c.path ? location.pathname === c.path || location.pathname.startsWith(c.path + '/') : false);
-
-  if (!hasChildren) {
+  if (!nestedChildren?.length) {
     return (
       <Link
         to={child.path || '#'}
@@ -72,13 +88,13 @@ const MobileSubMenu: React.FC<{
       </button>
       {isOpen && (
         <div className="space-y-0.5 border-l-2 border-gray-100 ml-3">
-          {child.children!.map((subChild, idx) => (
+          {nestedChildren.map((subChild, idx) => (
             <MobileSubMenu
-              key={subChild.path || subChild.label || idx}
+              key={subChild.path || subChild.label || `${level}-${idx}`}
               child={subChild}
               level={level + 1}
               setMobileSheetOpen={setMobileSheetOpen}
-              location={location}
+              pathname={pathname}
             />
           ))}
         </div>
@@ -97,10 +113,8 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
   const containerRef = useRef<HTMLUListElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  const isSubMenuActive = (menu: SubNavbarChild): boolean => {
-    if (menu.path && menu.path !== '#') return location.pathname === menu.path;
-    return menu.children?.some(isSubMenuActive) ?? false;
-  };
+  const isSubMenuActive = (menu: SubNavbarChild): boolean =>
+    isSubMenuPathActive(menu, location.pathname);
 
   const isMenuActive = (item: SubNavbarItem) => {
     if (item.path) return location.pathname === item.path;
@@ -315,13 +329,13 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId: _activeId, title
                     </button>
                     {isOpen && (
                       <div className="ml-4 mt-1 space-y-0.5 border-l-2 border-gray-100 pl-3">
-                        {item.children!.map((child, idx) => (
+                        {(item.children ?? []).map((child, idx) => (
                           <MobileSubMenu
                             key={child.path || child.label || idx}
                             child={child}
                             level={0}
                             setMobileSheetOpen={setMobileSheetOpen}
-                            location={location}
+                            pathname={location.pathname}
                           />
                         ))}
                       </div>

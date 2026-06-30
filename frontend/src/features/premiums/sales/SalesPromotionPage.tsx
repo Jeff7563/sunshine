@@ -2,9 +2,12 @@
  * หน้า "โปรโมชันการขาย" (Sales Promotion Page)
  * ทำหน้าที่จัดการแคมเปญโปรโมชัน ติดตามสิทธิประโยชน์ และวิเคราะห์ผลลัพธ์การใช้งานโปรโมชันในระบบ Sunshine
  */
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { ScrollToTop } from '@/components';
+
+import { useSalesPromotionPage } from '@/regionAPI/pr/pr_promotion/pageHooks/useSalesPromotionPage';
+import type { PrPromotionUpsertPayload } from '@/regionAPI/pr/pr_promotion/types';
 
 // Import types & Views
 import type { PromotionConfig } from './types';
@@ -46,12 +49,69 @@ const SalesPromotionPage = () => {
     const [inquiryType, setInquiryType] = useState<'promotion' | 'product'>('promotion');
 
     // Data State
-    const [promotions, setPromotions] = useState<PromotionConfig[]>(PROMOTIONS_UI_ONLY);
+    const {
+        promotionRecords,
+        loading,
+        error,
+        refetchPromotions,
+        getPromotion,
+        createPromotion,
+        updatePromotion,
+    } = useSalesPromotionPage();
+
+    const promotions = useMemo<PromotionConfig[]>(
+        () => promotionRecords.map((record) => ({
+            id: record.id,
+            name: record.name,
+            type: record.type,
+            discountPercent: record.discount_percent,
+            minPurchase: record.min_purchase,
+            startDate: record.start_date,
+            endDate: record.end_date,
+            products: record.products ?? [],
+            branch: record.branch,
+            branches: record.branches,
+            branchCondition: record.branch_condition ?? 'all',
+            isAllBranches: record.is_all_branches,
+            customerGroup: record.customer_group,
+            customerGroups: record.customer_groups,
+            groupCondition: record.group_condition ?? 'all',
+            isAllCustomerGroups: record.is_all_customer_groups,
+            vehicleBrands: record.vehicle_brands,
+            motorcycleTypes: record.motorcycle_types,
+            paymentTypes: record.payment_types,
+            salesCommissionPercent: record.sales_commission_percent,
+        })),
+        [promotionRecords],
+    );
+
     const [saleRecords] = useState(SALE_RECORDS_UI_ONLY);
     const [selectedPromo, setSelectedPromo] = useState<PromotionConfig | null>(null);
     const [form, setForm] = useState(INITIAL_PROMOTION_FORM as any);
 
-    const submitPromotion = () => {
+    const toPrPromotionPayload = (promotion: PromotionConfig): PrPromotionUpsertPayload => ({
+        name: promotion.name,
+        type: promotion.type,
+        discount_percent: promotion.discountPercent,
+        min_purchase: promotion.minPurchase,
+        start_date: promotion.startDate,
+        end_date: promotion.endDate,
+        products: promotion.products,
+        branch: promotion.branch,
+        branches: promotion.branches,
+        branch_condition: promotion.branchCondition,
+        is_all_branches: promotion.isAllBranches,
+        customer_group: promotion.customerGroup,
+        customer_groups: promotion.customerGroups,
+        group_condition: promotion.groupCondition,
+        is_all_customer_groups: promotion.isAllCustomerGroups,
+        vehicle_brands: promotion.vehicleBrands,
+        motorcycle_types: promotion.motorcycleTypes,
+        payment_types: promotion.paymentTypes,
+        sales_commission_percent: promotion.salesCommissionPercent,
+    });
+
+    const submitPromotion = async () => {
         if (!form.name || form.products.length === 0) {
             void Swal.fire({
                 title: 'ข้อมูลไม่ครบ',
@@ -70,11 +130,24 @@ const SalesPromotionPage = () => {
             confirmButtonText: 'ยืนยัน',
             cancelButtonText: 'ยกเลิก',
             customClass: { popup: 'rounded-[2rem]' }
-        }).then((res) => {
-            if (res.isConfirmed) {
-                setPromotions((prev) => [{ id: Date.now(), ...form } as PromotionConfig, ...prev]);
-                void Swal.fire('สำเร็จ', 'บันทึกแคมเปญใหม่เรียบร้อยแล้ว', 'success');
+        }).then(async (res) => {
+            if (!res.isConfirmed) return;
+
+            try {
+                if (selectedPromo?.id) {
+                    await updatePromotion(Number(selectedPromo.id), toPrPromotionPayload(form));
+                    void Swal.fire('สำเร็จ', 'อัปเดตแคมเปญเรียบร้อยแล้ว', 'success');
+                } else {
+                    await createPromotion(toPrPromotionPayload(form));
+                    void Swal.fire('สำเร็จ', 'บันทึกแคมเปญใหม่เรียบร้อยแล้ว', 'success');
+                }
+                await refetchPromotions();
+                setSelectedPromo(null);
+                setForm(INITIAL_PROMOTION_FORM as any);
                 setView('list');
+            } catch (err) {
+                console.error('Failed to save promotion', err);
+                void Swal.fire('ผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง', 'error');
             }
         });
     };

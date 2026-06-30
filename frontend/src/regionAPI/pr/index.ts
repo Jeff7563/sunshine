@@ -4,3 +4,4 @@
 
 export * from './pr_freebie';
 export * from './pr_promotion';
+export * from './pageHooks';

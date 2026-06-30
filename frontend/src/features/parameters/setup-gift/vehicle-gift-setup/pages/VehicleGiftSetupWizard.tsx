@@ -15,7 +15,7 @@ import type { VehicleGiftFormData, VehicleGiftSetupItem } from "../types";
 
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
-import { usePrFreebie } from "@/regionAPI/pr/pr_freebie/hook";
+import { usePrFreebiePage } from '@/regionAPI/pr/pr_freebie/pageHooks/usePrFreebiePage';
 type ModalType = "brand" | "model" | "gift" | null;
 
 const INITIAL_FORM: VehicleGiftFormData = {
@@ -52,7 +52,7 @@ const VehicleGiftSetupWizard: React.FC = () => {
   const giftDropdownRef = useRef<HTMLDivElement>(null);
 
   const { data: brands, createBrand } = usePdProductBrand();
-  const { data: freebies, createPrFreebie } = usePrFreebie();
+  const { data: freebies, createPrFreebie } = usePrFreebiePage();
 
   const {
     editingId,
