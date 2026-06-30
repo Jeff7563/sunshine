@@ -24,6 +24,9 @@ import type { ColumnDefinition } from "@/components";
 import type {
   PdProductPriceRecord,
   PdProductPriceUpsertPayload,
+  PdProductPriceImportPreviewRow,
+  PdProductPriceImportPreviewSheet,
+  PdProductPriceTableRow,
 } from "@/regionAPI/pd/pd_product_price";
 import { Alert } from "@/utils/sweetalert";
 import {
@@ -37,21 +40,28 @@ import {
   ImportPreviewModal,
   ImportExcelDropOverlay,
 } from "../components";
-import type { ImportPreviewRow, PriceFormData, PriceItem, ImportPreviewSheet } from "../types";
 import { downloadExcelTemplate } from "../utils/excelTemplates";
 
-const INITIAL_PRICE_FORM: PriceFormData = {
-  brand_id: "",
-  model_id: "",
-  design_id: "",
+const INITIAL_PRICE_FORM: PdProductPriceRecord = {
+  price_id: 0,
+  brand_id: null,
+  model_id: null,
+  design_style_id: null,
   color_id: [],
-  size_id: "",
-  cost_exclude_vat: "",
-  sale_include_vat: "",
+  size_id: null,
+  cost_price_ex_vat: null,
+  retail_price_inc_vat: null,
   remark: "",
   is_active: true,
-  product_type_id: "",
-  condition_id: "",
+  product_type_id: null,
+  condition_id: null,
+  grade_id: null,
+};
+
+const parsePriceField = (value: string | number | ""): number | null => {
+  if (value === "" || value == null) return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
 };
 
 const formatPrice = (price: number) =>
@@ -65,41 +75,21 @@ const formatPriceWithDecimal = (price: number | null | undefined) =>
       })
     : "";
 
-// Convert API record to UI item
-const mapApiRecordToPriceItem = (record: PdProductPriceRecord): PriceItem => {
-  return {
-    id: record.price_id,
-    price_config_id: record.price_id,
-    brand_id: record.brand_id || 0,
-    model_id: record.model_id || 0,
-    design_id: record.design_style_id || 0,
-    color_id: record.color_id || 0,
-    size_id: record.size_id || 0,
-    cost_exclude_vat: record.cost_price_ex_vat,
-    sale_include_vat: record.retail_price_inc_vat,
-    remark: record.remark,
-    is_active: record.is_active ?? true,
-    product_type_id: record.product_type_id || 0,
-    condition_id: record.condition_id || null,
-  };
-};
-
-// Convert form data to API payload
-const mapFormDataToApiPayload = (
-  form: Omit<PriceFormData, "color_id"> & { color_id: number | null },
+const mapRecordToUpsertPayload = (
+  record: PdProductPriceRecord,
 ): PdProductPriceUpsertPayload => ({
-  product_type_id: form.product_type_id !== "" ? form.product_type_id : 1,
-  condition_id: form.condition_id !== "" ? Number(form.condition_id) : null,
-  brand_id: form.brand_id !== "" ? form.brand_id : null,
-  model_id: form.model_id !== "" ? form.model_id : null,
-  design_style_id: form.design_id !== "" ? form.design_id : null,
-  color_id: form.color_id,
-  size_id: form.size_id !== "" ? form.size_id : null,
-  grade_id: null,
-  cost_price_ex_vat: form.cost_exclude_vat as number,
-  retail_price_inc_vat: form.sale_include_vat as number,
-  remark: form.remark,
-  is_active: form.is_active,
+  product_type_id: record.product_type_id ?? 1,
+  condition_id: record.condition_id,
+  brand_id: record.brand_id,
+  model_id: record.model_id,
+  design_style_id: record.design_style_id,
+  color_id: record.color_id,
+  size_id: record.size_id,
+  grade_id: record.grade_id,
+  cost_price_ex_vat: record.cost_price_ex_vat as number,
+  retail_price_inc_vat: record.retail_price_inc_vat as number,
+  remark: record.remark,
+  is_active: record.is_active ?? true,
 });
 
 interface PriceSetupProps {
@@ -178,24 +168,22 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   // UI State
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<PriceFormData>(INITIAL_PRICE_FORM);
+  const [formData, setFormData] = useState<PdProductPriceRecord>(INITIAL_PRICE_FORM);
   const [currentPage, setCurrentPage] = useState(1);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [importSheets, setImportSheets] = useState<ImportPreviewSheet[]>([]);
+  const [importSheets, setImportSheets] = useState<PdProductPriceImportPreviewSheet[]>([]);
   const [importFileName, setImportFileName] = useState("");
   const [showTemplatePreview, setShowTemplatePreview] = useState(false);
   const [showImportPreview, setShowImportPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const costIncludeVat = useMemo(() => {
-    if (formData.cost_exclude_vat === "") return null;
-    const base = Number(formData.cost_exclude_vat);
-    return Number.isFinite(base) ? base * (1 + VAT_RATE) : null;
-  }, [formData.cost_exclude_vat]);
+    if (formData.cost_price_ex_vat == null || formData.cost_price_ex_vat <= 0) return null;
+    return formData.cost_price_ex_vat * (1 + VAT_RATE);
+  }, [formData.cost_price_ex_vat]);
   const saleExcludeVat = useMemo(() => {
-    if (formData.sale_include_vat === "") return null;
-    const saleInc = Number(formData.sale_include_vat);
-    return Number.isFinite(saleInc) ? saleInc / (1 + VAT_RATE) : null;
-  }, [formData.sale_include_vat]);
+    if (formData.retail_price_inc_vat == null || formData.retail_price_inc_vat <= 0) return null;
+    return formData.retail_price_inc_vat / (1 + VAT_RATE);
+  }, [formData.retail_price_inc_vat]);
 
   // Modals state
   const [productTypeModal, setProductTypeModal] = useState({
@@ -223,30 +211,29 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     initialName: "",
   });
 
-  // Map API records to UI items (memoized)
-  const priceItems = useMemo(() => {
-    return apiData.map((record) => mapApiRecordToPriceItem(record));
-  }, [apiData]);
-
-  // Filter items based on search term (memoized)
   const filteredItems = useMemo(() => {
-    return priceItems.filter((item) => {
+    return apiData.filter((item) => {
       if (!searchTerm) return true;
       const searchLower = searchTerm.toLowerCase();
       return (
-        String(item.price_config_id).includes(searchLower) ||
+        String(item.price_id).includes(searchLower) ||
         String(item.remark || "")
           .toLowerCase()
           .includes(searchLower)
       );
     });
-  }, [priceItems, searchTerm]);
+  }, [apiData, searchTerm]);
+
+  const tableItems = useMemo<PdProductPriceTableRow[]>(
+    () => filteredItems.map((item) => ({ ...item, id: item.price_id })),
+    [filteredItems],
+  );
 
   // Pagination
   const pageSize = 10;
   const totalItems = filteredItems.length;
   const startIndex = (currentPage - 1) * pageSize;
-  const pagedItems = filteredItems.slice(startIndex, startIndex + pageSize);
+  const pagedItems = tableItems.slice(startIndex, startIndex + pageSize);
 
   // Reset form
   const resetForm = () => {
@@ -256,21 +243,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   };
 
   // Handle edit
-  const handleEdit = (item: PriceItem) => {
-    setFormData({
-      brand_id: item.brand_id || "",
-      model_id: item.model_id || "",
-      design_id: item.design_id || "",
-      color_id: item.color_id ? [item.color_id] : [],
-      size_id: item.size_id || "",
-      cost_exclude_vat: item.cost_exclude_vat || "",
-      sale_include_vat: item.sale_include_vat || "",
-      remark: item.remark ?? "",
-      is_active: item.is_active,
-      product_type_id: item.product_type_id || "",
-      condition_id: item.condition_id || "",
-    });
-    setEditingId(item.price_config_id);
+  const handleEdit = (item: PdProductPriceRecord) => {
+    setFormData({ ...item });
+    setEditingId(item.price_id);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -291,13 +266,15 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   // Handle submit
   const handleSubmit = async () => {
     // Validation
-    const isInvalidId = (val: number | "") => val === "" || val === 0;
+    const isInvalidId = (val: number | null) => val == null || val === 0;
     if (
       isInvalidId(formData.brand_id) ||
       isInvalidId(formData.model_id) ||
       formData.color_id.length === 0 ||
-      formData.cost_exclude_vat === "" ||
-      formData.sale_include_vat === ""
+      formData.cost_price_ex_vat == null ||
+      formData.cost_price_ex_vat <= 0 ||
+      formData.retail_price_inc_vat == null ||
+      formData.retail_price_inc_vat <= 0
     ) {
       const errorMsg =
         "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)";
@@ -308,24 +285,19 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
     try {
       if (editingId !== null) {
-        const payload = mapFormDataToApiPayload({
-          ...formData,
-          color_id: formData.color_id[0] || null,
-        });
-        await updatePrice(editingId, payload);
+        await updatePrice(
+          editingId,
+          mapRecordToUpsertPayload({
+            ...formData,
+            color_id: formData.color_id.slice(0, 1),
+          }),
+        );
         Alert.success(
           "อัพเดตสำเร็จ",
           "ตั้งค่าราคามาตรฐานถูกอัพเดตเรียบร้อยแล้ว",
         );
       } else {
-        const promises = formData.color_id.map((cid) => {
-          const payload = mapFormDataToApiPayload({
-            ...formData,
-            color_id: cid,
-          });
-          return createPrice(payload);
-        });
-        await Promise.all(promises);
+        await createPrice(mapRecordToUpsertPayload(formData));
         Alert.success(
           "บันทึกสำเร็จ",
           "ตั้งค่าราคามาตรฐานถูกบันทึกเรียบร้อยแล้ว",
@@ -341,11 +313,11 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   };
 
   // Update form field
-  const updateField = <K extends keyof PriceFormData>(
+  const updateField = <K extends keyof PdProductPriceRecord>(
     field: K,
-    value: PriceFormData[K],
+    value: PdProductPriceRecord[K],
   ) => {
-    setFormData((prev: PriceFormData) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (submitError) setSubmitError(null);
   };
 
@@ -373,7 +345,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     sheetName: string,
     headers: string[],
     rows: any[]
-  ): ImportPreviewRow[] => {
+  ): PdProductPriceImportPreviewRow[] => {
     const getRowValue = (row: any, keys: string[]): string => {
       for (const key of keys) {
         if (row[key] !== undefined && row[key] !== null) {
@@ -390,7 +362,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       salesTypeNormalized = "ขายผ่อน";
     }
 
-    const firstPass: ImportPreviewRow[] = rows.map((row, idx): ImportPreviewRow => {
+    const firstPass: PdProductPriceImportPreviewRow[] = rows.map((row, idx): PdProductPriceImportPreviewRow => {
       const rawBrand = getRowValue(row, ["ยี่ห้อ", "brand", "brand_id", "brand_name"]);
       const rawModel = getRowValue(row, ["ชื่อรุ่น", "รุ่น", "รุ่น/แบบ", "model", "model_id", "model_name"]);
       const rawDesign = getRowValue(row, ["สไตล์", "แบบ", "สไตล์/แบบ", "design", "design_id", "design_style", "design_name"]);
@@ -411,19 +383,19 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       const rawIsActive = getRowValue(row, ["สถานะ", "is_active", "active"]);
 
       const brandRec = brandData.find(b => String(b.name).trim().toLowerCase() === rawBrand.toLowerCase() || String(b.id) === rawBrand);
-      const brandId = brandRec ? brandRec.id : (Number(rawBrand) || "");
+      const brandId = brandRec ? brandRec.id : (Number(rawBrand) || null);
 
       const modelRec = submodelData.find(m => String(m.name).trim().toLowerCase() === rawModel.toLowerCase() || String(m.id) === rawModel);
-      const modelId = modelRec ? modelRec.id : (Number(rawModel) || "");
+      const modelId = modelRec ? modelRec.id : (Number(rawModel) || null);
 
       const designRec = designData.find(d => String(d.name).trim().toLowerCase() === rawDesign.toLowerCase() || String(d.id) === rawDesign);
-      const designId = designRec ? designRec.id : (Number(rawDesign) || "");
+      const designId = designRec ? designRec.id : (Number(rawDesign) || null);
 
       const sizeRec = sizeData.find(s => String(s.name).trim().toLowerCase() === rawSize.toLowerCase() || String(s.id) === rawSize);
-      const sizeId = sizeRec ? sizeRec.id : (Number(rawSize) || "");
+      const sizeId = sizeRec ? sizeRec.id : (Number(rawSize) || null);
 
       const ptRec = productTypeData.find(t => String(t.category_name).trim().toLowerCase() === rawProductType.toLowerCase() || String(t.category_id) === rawProductType);
-      const productTypeId = ptRec ? ptRec.category_id : (Number(rawProductType) || "");
+      const productTypeId = ptRec ? ptRec.category_id : (Number(rawProductType) || null);
 
       const rawColorsList = rawColor.split(",").map(s => s.trim()).filter(Boolean);
       const colorIds = rawColorsList.map(rc => {
@@ -444,7 +416,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       }
 
       const condRec = conditionData.find(c => c.name === rowSalesType);
-      const conditionId = condRec ? condRec.id : "";
+      const conditionId = condRec ? condRec.id : null;
 
       const hasCostColumn = headers.some(h => h.includes("ทุน") || h.toLowerCase().includes("cost"));
       const costExcludeVat = hasCostColumn ? parseNumber(rawCostExcludeVat) : 0;
@@ -472,17 +444,19 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         sheetName,
         raw: rawMapping,
         data: {
+          price_id: 0,
           brand_id: brandId,
           model_id: modelId,
-          design_id: designId,
+          design_style_id: designId,
           color_id: colorIds,
           size_id: sizeId,
-          cost_exclude_vat: Number.isFinite(costExcludeVat) ? costExcludeVat : 0,
-          sale_include_vat: Number.isFinite(saleIncludeVat) ? saleIncludeVat : "",
+          cost_price_ex_vat: Number.isFinite(costExcludeVat) ? costExcludeVat : 0,
+          retail_price_inc_vat: Number.isFinite(saleIncludeVat) ? saleIncludeVat : 0,
           remark,
           is_active: isActive,
-          product_type_id: productTypeId || 1,
+          product_type_id: productTypeId ?? 1,
           condition_id: conditionId,
+          grade_id: null,
         },
         errors,
         isDuplicateInSystem: false,
@@ -490,16 +464,16 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       };
     });
 
-    return firstPass.map((row, idx): ImportPreviewRow => {
+    return firstPass.map((row, idx): PdProductPriceImportPreviewRow => {
       const isDuplicateInSystem = row.data.color_id.some(cid => {
         return apiData.some(item => 
           item.brand_id === row.data.brand_id &&
           item.model_id === row.data.model_id &&
-          item.design_style_id === row.data.design_id &&
-          item.color_id === cid &&
+          item.design_style_id === row.data.design_style_id &&
+          item.color_id.includes(cid) &&
           item.size_id === row.data.size_id &&
           item.product_type_id === row.data.product_type_id &&
-          item.condition_id === (row.data.condition_id || null)
+          item.condition_id === row.data.condition_id
         );
       });
 
@@ -509,7 +483,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         return (
           row.data.brand_id === otherRow.data.brand_id &&
           row.data.model_id === otherRow.data.model_id &&
-          row.data.design_id === otherRow.data.design_id &&
+          row.data.design_style_id === otherRow.data.design_style_id &&
           hasCommonColor &&
           row.data.size_id === otherRow.data.size_id &&
           row.data.product_type_id === otherRow.data.product_type_id &&
@@ -539,7 +513,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         return;
       }
 
-      const tempSheets: ImportPreviewSheet[] = [];
+      const tempSheets: PdProductPriceImportPreviewSheet[] = [];
 
       for (const sheetName of workbook.SheetNames) {
         const worksheet = workbook.Sheets[sheetName];
@@ -624,17 +598,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     const allRows = importSheets.flatMap((sheet) => sheet.rows);
     if (!allRows.length || hasImportErrors) return;
     try {
-      const payloads: PdProductPriceUpsertPayload[] = [];
-      allRows.forEach((row) => {
-        row.data.color_id.forEach((cid) => {
-          payloads.push(
-            mapFormDataToApiPayload({
-              ...row.data,
-              color_id: cid,
-            }),
-          );
-        });
-      });
+      const payloads: PdProductPriceUpsertPayload[] = allRows.map((row) =>
+        mapRecordToUpsertPayload(row.data),
+      );
       await Promise.all(payloads.map((payload) => createPrice(payload)));
       Alert.success("บันทึกสำเร็จ", "บันทึกข้อมูลจากไฟล์ Excel แล้ว");
       resetImportPreview();
@@ -645,10 +611,10 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     }
   };
 
-  const columns: ColumnDefinition<PriceItem>[] = [
+  const columns: ColumnDefinition<PdProductPriceTableRow>[] = [
     {
       header: "รหัส",
-      key: "price_config_id",
+      key: "price_id",
       width: "12%",
     },
     {
@@ -662,16 +628,19 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     {
       header: "รหัสสี",
       key: "color_id",
+      render: (item) => item.color_id.join(", ") || "-",
     },
     {
       header: "ราคาทุนไม่รวม Vat",
-      key: "cost_exclude_vat",
-      render: (item) => formatPrice(item.cost_exclude_vat),
+      key: "cost_price_ex_vat",
+      render: (item) =>
+        item.cost_price_ex_vat != null ? formatPrice(item.cost_price_ex_vat) : "-",
     },
     {
       header: "ราคาขายรวม Vat",
-      key: "sale_include_vat",
-      render: (item) => formatPrice(item.sale_include_vat),
+      key: "retail_price_inc_vat",
+      render: (item) =>
+        item.retail_price_inc_vat != null ? formatPrice(item.retail_price_inc_vat) : "-",
     },
     {
       header: "สถานะ",
@@ -691,7 +660,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.price_config_id)}
+          onDelete={() => handleDelete(item.price_id)}
         />
       ),
     },
@@ -824,8 +793,8 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               label="สไตล์"
               placeholder="ค้นหาหรือเพิ่มสไตล์..."
               options={designOptions}
-              value={formData.design_id}
-              onChange={(val) => updateField("design_id", val as number)}
+              value={formData.design_style_id}
+              onChange={(val) => updateField("design_style_id", val as number)}
               onTriggerCreate={(name) =>
                 setDesignStyleModal({ isOpen: true, initialName: name })
               }
@@ -846,8 +815,8 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               label="ราคาทุน (ไม่รวม VAT)"
               type="number"
               placeholder="0.00"
-              value={formData.cost_exclude_vat}
-              onChange={(v) => updateField("cost_exclude_vat", Number(v))}
+              value={formData.cost_price_ex_vat ?? ""}
+              onChange={(v) => updateField("cost_price_ex_vat", parsePriceField(v))}
               required
             />
             <FormInput
@@ -862,8 +831,8 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               label="ราคาขาย (รวม VAT)"
               type="number"
               placeholder="0.00"
-              value={formData.sale_include_vat}
-              onChange={(v) => updateField("sale_include_vat", Number(v))}
+              value={formData.retail_price_inc_vat ?? ""}
+              onChange={(v) => updateField("retail_price_inc_vat", parsePriceField(v))}
               required
             />
             <FormInput
@@ -899,7 +868,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       )}
 
       {!hideTable && (
-        <DashboardMainTable<PriceItem>
+        <DashboardMainTable<PdProductPriceTableRow>
           title="รายการตั้งค่าราคากลาง"
           subtitle="ข้อมูลราคากลางทั้งหมด"
           icon={FaMoneyBillWave}
@@ -972,7 +941,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         isOpen={designStyleModal.isOpen}
         onClose={() => setDesignStyleModal((p) => ({ ...p, isOpen: false }))}
         initialName={designStyleModal.initialName}
-        onSuccess={(id) => updateField("design_id", id)}
+        onSuccess={(id) => updateField("design_style_id", id)}
       />
     </div>
   );

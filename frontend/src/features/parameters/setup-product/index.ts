@@ -31,7 +31,9 @@ export type { ModelItem, ModelFormData } from "./product-model";
 export type { StyleItem, StyleFormData } from "./product-style";
 export type { ColorItem, ColorFormData } from "./product-color";
 export type { SizeItem, SizeFormData } from "./product-size";
-export type { PriceItem, PriceFormData } from "@/features/parameters/setup-product/product-price/pages/PriceSetup";
+export type {
+  PdProductPriceRecord,
+} from "@/regionAPI/pd/pd_product_price";
 export type { ConditionItem, ConditionFormData } from "./product-conditions";
 export type { GradeItem, GradeFormData } from "./product-grades";
 export type { StatusItem, StatusFormData } from "@/features/parameters/setup-all-status/product-status/types";
