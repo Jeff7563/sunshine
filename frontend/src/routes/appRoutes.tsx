@@ -93,7 +93,6 @@ const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/set
 const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
 const CollateralsPage = lazy(() => import('@/features/parameters/setup-scoring/setup-collateral').then(m => ({ default: m.CollateralsPage })));
 const ActivitiesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-activity').then(m => ({ default: m.ActivitiesPage })));
-const OccupationGroupPage = lazy(() => import('@/features/parameters/setup-scoring/occupation-group'));
 const CampaignsPage = lazy(() => import('@/features/parameters/setup-sell/setup-campaigns').then(m => ({ default: m.CampaignsPage })));
 const ContractStatuses = lazy(() => import('@/features/parameters/setup-sell/setup-contract-statuses').then(m => ({ default: m.ContractStatuses })));
 const CollectionZones = lazy(() => import('@/features/parameters/setup-sell/setup-collection-zones').then(m => ({ default: m.CollectionZones })));
@@ -350,7 +349,6 @@ const AppRoutes = () => {
             <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
             <Route path="setup-sell/nationality" element={<NationalityPage />} />
             <Route path="setup-scoring/careers" element={<CareersPage />} />
-            <Route path="setup-scoring/occupation-group" element={<OccupationGroupPage />} />
             <Route path="setup-scoring/residential-types" element={<ResidentialTypesPage />} />
             <Route path="setup-sell/residential-types" element={<ResidentialTypesPage />} />
             <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
