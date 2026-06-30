@@ -69,7 +69,7 @@ export const CustomerTab = ({
               <input type="text" value={formData.tax_rate} onChange={(e) => set({ tax_rate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} min={0} max={100} step={0.5} />
             </Field>
             <Field label="ที่อยู่พิมพ์">
-              <input type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => set({ printAddress: e.target.value })} />
+              <LookupField label="" value={formData.printAddress} placeholder="เลือกประเภทที่อยู่พิมพ์" onClick={() => setModal('PrintAddress', true)} />
             </Field>
           </div>
 

@@ -16,7 +16,6 @@ import {
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
-import NotifySave from '@/components/notifysave/NotifySave';
 import { TbClockBolt } from 'react-icons/tb';
 
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
@@ -215,7 +214,23 @@ const VehicleEditDetailContainer = () => {
           title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
           onBack={handleGoBack}
-          onSave={() => document.getElementById('notifysave-submit-btn')?.click()}
+          notifySave={{
+            editingId: null,
+            onCancel: () => setFormData(emptyForm),
+            onSubmit: handleSubmit,
+            onBeforeSubmit: () => ({
+              'เลขตัวถัง': formData.chassis_no || '-',
+              'เลขเครื่องยนต์': formData.engine_no || '-',
+              'ยี่ห้อ / รุ่น': `${formData.brand || '-'} / ${formData.model || '-'}`,
+              'สีรถ': formData.color || '-',
+              'เลขไมล์': `${formData.mileage || 0} กม.`,
+              'เกรดรถตอนรับ': formData.grade_in || '-',
+              'เกรดรถปัจจุบัน': formData.grade_out || '-',
+              'ประเภทการขาย': formData.sale_type === 'C' ? 'ขายเงินสด' : formData.sale_type === 'F' ? 'ขายจัดไฟแนนซ์' : formData.sale_type || '-',
+              'เหตุผลที่แก้ไข': formData.edit_reason || '-',
+            }),
+            formData,
+          }}
           recorderName={userName}
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
@@ -440,24 +455,6 @@ const VehicleEditDetailContainer = () => {
                 </div>
               </div>
 
-              <NotifySave
-                hideButtons={true}
-                editingId={null}
-                onCancel={() => setFormData(emptyForm)}
-                onSubmit={handleSubmit}
-                onBeforeSubmit={() => ({
-                  'เลขตัวถัง': formData.chassis_no || '-',
-                  'เลขเครื่องยนต์': formData.engine_no || '-',
-                  'ยี่ห้อ / รุ่น': `${formData.brand || '-'} / ${formData.model || '-'}`,
-                  'สีรถ': formData.color || '-',
-                  'เลขไมล์': `${formData.mileage || 0} กม.`,
-                  'เกรดรถตอนรับ': formData.grade_in || '-',
-                  'เกรดรถปัจจุบัน': formData.grade_out || '-',
-                  'ประเภทการขาย': formData.sale_type === 'C' ? 'ขายเงินสด' : formData.sale_type === 'F' ? 'ขายจัดไฟแนนซ์' : formData.sale_type || '-',
-                  'เหตุผลที่แก้ไข': formData.edit_reason || '-'
-                })}
-                formData={formData}
-              />
             </>
           )}
         </div>

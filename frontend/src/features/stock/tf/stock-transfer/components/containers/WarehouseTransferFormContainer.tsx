@@ -18,7 +18,6 @@ import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../../
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
 import TransferDashboardTab from '../dashboard/TransferDashboardTab';
 import TransferVehicleSelection from '@/components/forms/TransferVehicleSelection';
-import NotifySave from '@/components/notifysave/NotifySave';
 import TransferWarehouseConfirmModal from '../form/TransferWarehouseConfirmModal';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
@@ -203,7 +202,18 @@ const WarehouseTransferFormContainer = () => {
             title="บันทึกโอนย้ายสินค้าระหว่างคลัง"
             icon={TbBuildingWarehouse}
             onBack={handleGoBack}
-            onSave={activeTab === 'form' ? () => document.getElementById('notifysave-submit-btn-wh')?.click() : undefined}
+            notifySave={
+              activeTab === 'form'
+                ? {
+                    triggerId: 'notifysave-submit-btn-wh',
+                    editingId: null,
+                    onCancel: handleGoBack,
+                    onSubmit: handleSubmit,
+                    onBeforeSubmit: handleBeforeSubmit,
+                    ConfirmModalComponent: TransferWarehouseConfirmModal,
+                  }
+                : undefined
+            }
             onNew={() => window.location.reload()}
             newLabel="เพิ่มรายการใหม่"
             recorderName={formData.created_by || userName || '-'}
@@ -279,17 +289,6 @@ const WarehouseTransferFormContainer = () => {
                   fromBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
                   toBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
                   isReadOnly={false}
-                />
-              </div>
-              <div className="hidden">
-                <NotifySave
-                  triggerId="notifysave-submit-btn-wh"
-                  hideButtons={true}
-                  editingId={null}
-                  onCancel={handleGoBack}
-                  onSubmit={handleSubmit}
-                  onBeforeSubmit={handleBeforeSubmit}
-                  ConfirmModalComponent={TransferWarehouseConfirmModal}
                 />
               </div>
             </div>

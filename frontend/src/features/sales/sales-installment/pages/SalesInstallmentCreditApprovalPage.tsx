@@ -155,7 +155,13 @@ export default function SalesInstallmentCreditApprovalPage() {
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-credit-approval-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกผลการอนุมัติ"
           docNo={(formData as any).requestDocNo || '--'}

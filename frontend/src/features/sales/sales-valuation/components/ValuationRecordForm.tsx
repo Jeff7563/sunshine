@@ -1,28 +1,31 @@
 import { useState, forwardRef, useImperativeHandle, useMemo, useEffect } from 'react';
-import { FormCard, FormSection } from '@/components/forms/FormLayout';
+import { FormField } from '@/components/forms';
 import InputField from '@/components/forms/InputField';
-import DatePicker from '@/components/forms/DatePicker';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
-import { TbDeviceFloppy, TbX } from 'react-icons/tb';
+import { TbDeviceFloppy, TbBan, TbCamera, TbVideo } from 'react-icons/tb';
 import { PriceEvaluationRecord } from '../hooks/useValuationRecordForm';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
+import { loadValuationRequests } from '../utils/valuationStorage';
+import { ValuationCol, ValuationFormShell, ValuationGrid, ValuationSection } from './ValuationFormLayout';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   onSave: (payload: any) => void;
+  onReject?: (payload: any) => void;
   inline?: boolean;
+  readOnly?: boolean;
   formData: PriceEvaluationRecord;
   setFormData: React.Dispatch<React.SetStateAction<PriceEvaluationRecord>>;
-  activeTab?: string;
 }
 
 export interface ValuationRecordFormRef {
   submit: () => void;
+  reject: () => void;
 }
 
 const conditionOptions = [
@@ -32,256 +35,316 @@ const conditionOptions = [
   { value: 'poor', label: 'ต้องปรับปรุง (D)' },
 ];
 
-const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData, activeTab }, ref) => {
-  const { items: branchItems } = useSetupBranch();
-  const { data: systemUsers, fetchUsers } = useSystemUsers();
+const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(
+  ({ open, onClose, onSave, onReject, inline, readOnly, formData, setFormData }, ref) => {
+    const { items: branchItems } = useSetupBranch();
+    const { data: systemUsers, fetchUsers } = useSystemUsers();
 
-  const branches = useMemo(
-    () => branchItems.map(b => ({ id: String(b.id), name: b.branch_name })),
-    [branchItems],
-  );
-
-  const evaluators = useMemo(
-    () => (systemUsers || []).map(u => ({
-      id: u.username,
-      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
-    })),
-    [systemUsers],
-  );
-
-  const customers: any[] = [];
-
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
-
-  const [lookupOpen, setLookupOpen] = useState(false);
-  const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
-  const [lookupData, setLookupData] = useState<any[]>([]);
-  const [lookupTarget, setLookupTarget] = useState<'branch'|'evaluator'|'customer'|null>(null);
-
-  useImperativeHandle(ref, () => ({
-    submit: handleSave
-  }));
-
-  const openLookup = (target: 'branch'|'evaluator'|'customer') => {
-    setLookupTarget(target);
-    if (target === 'branch') {
-      setLookupColumns([{ key: 'name', label: 'สาขา' }]);
-      setLookupData(branches.map((b) => ({ id: b.id, name: b.name })));
-    }
-    if (target === 'evaluator') {
-      setLookupColumns([{ key: 'name', label: 'ผู้ประเมิน' }]);
-      setLookupData(evaluators.map((u) => ({ id: u.id, name: u.name })));
-    }
-    if (target === 'customer') {
-      setLookupColumns([{ key: 'name', label: 'ชื่อลูกค้า' }]);
-      setLookupData(customers.map((c) => ({ id: c.id, name: c.name })));
-    }
-    setLookupOpen(true);
-  };
-
-  const handleSelect = (row: any) => {
-    if (!lookupTarget) return;
-    if (lookupTarget === 'branch') setFormData(prev => ({ ...prev, branch: row.name || '' }));
-    if (lookupTarget === 'evaluator') setFormData(prev => ({ ...prev, evaluator: row.name || '' }));
-    if (lookupTarget === 'customer') setFormData(prev => ({ ...prev, customer: row.name || '' }));
-    setLookupOpen(false);
-  };
-
-  const handleSave = () => {
-    onSave(formData);
-  };
-
-  if (!open && !inline) return null;
-
-  const FormFields = (
-    <div className="space-y-8">
-      {(!activeTab || activeTab === 'document') && (
-        <FormSection title="ข้อมูลเอกสาร" cols={2}>
-          <DatePicker
-            label="วันที่บันทึกประเมิน"
-            value={formData.evaluationDate}
-            onChange={(val) => setFormData(prev => ({ ...prev, evaluationDate: val }))}
-            required
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <LookupField
-            label="สาขา"
-            value={formData.branch}
-            onClick={() => openLookup('branch')}
-            placeholder="เลือกสาขา"
-            required
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <LookupField
-            label="ผู้ประเมินราคา"
-            value={formData.evaluator}
-            onClick={() => openLookup('evaluator')}
-            placeholder="เลือกผู้ประเมิน"
-            required
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <LookupField
-            label="ชื่อลูกค้า"
-            value={formData.customer}
-            onClick={() => openLookup('customer')}
-            placeholder="เลือกลูกค้า"
-            required
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-        </FormSection>
-      )}
-
-      {(!activeTab || activeTab === 'vehicle') && (
-        <FormSection title="ข้อมูลทางเทคนิคของรถ" cols={3}>
-          <InputField
-            label="รุ่นรถ / ยี่ห้อ"
-            value={formData.vehicleModel}
-            onChange={(e) => setFormData(prev => ({ ...prev, vehicleModel: e.target.value }))}
-            placeholder="เช่น Honda Civic 2026"
-            required
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <InputField
-            label="เลขทะเบียนรถ"
-            value={formData.licensePlate}
-            onChange={(e) => setFormData(prev => ({ ...prev, licensePlate: e.target.value }))}
-            placeholder="กก 1234"
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <InputField
-            label="เลขไมล์ (km)"
-            type="number"
-            value={formData.mileage}
-            onChange={(e) => setFormData(prev => ({ ...prev, mileage: e.target.value }))}
-            placeholder="0"
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <InputField
-            label="เลขตัวถัง (Chassis)"
-            value={formData.chassisNo}
-            onChange={(e) => setFormData(prev => ({ ...prev, chassisNo: e.target.value }))}
-            placeholder="ระบุเลขตัวถัง"
-            required
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-          <InputField
-            label="เลขเครื่องยนต์"
-            value={formData.engineNo}
-            onChange={(e) => setFormData(prev => ({ ...prev, engineNo: e.target.value }))}
-            placeholder="ระบุเลขเครื่องยนต์"
-            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-          />
-        </FormSection>
-      )}
-
-      {(!activeTab || activeTab === 'assessment') && (
-        <>
-          <FormSection title="ผลการประเมินสภาพ" cols={3}>
-            <SelectField
-              label="สภาพภายนอก"
-              value={formData.extCondition}
-              onChange={(e) => setFormData(prev => ({ ...prev, extCondition: e.target.value }))}
-              options={conditionOptions}
-              className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-            />
-            <SelectField
-              label="สภาพภายใน"
-              value={formData.intCondition}
-              onChange={(e) => setFormData(prev => ({ ...prev, intCondition: e.target.value }))}
-              options={conditionOptions}
-              className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-            />
-            <SelectField
-              label="สภาพเครื่องยนต์"
-              value={formData.engineCondition}
-              onChange={(e) => setFormData(prev => ({ ...prev, engineCondition: e.target.value }))}
-              options={conditionOptions}
-              className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-            />
-          </FormSection>
-
-          <FormSection title="สรุปราคาประเมิน" cols={2}>
-            <InputField
-              label="ราคาประเมินที่เสนอ (บาท)"
-              type="number"
-              value={formData.evaluatedPrice}
-              onChange={(e) => setFormData(prev => ({ ...prev, evaluatedPrice: e.target.value }))}
-              placeholder="0.00"
-              className="text-lg font-normal text-primary-600 !h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
-              required
-            />
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5">หมายเหตุการประเมิน</span>
-              <textarea 
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 outline-none transition-all text-sm bg-white resize-none min-h-[80px]"
-                value={formData.remark}
-                onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
-                placeholder="สรุปสภาพรถและเหตุผลการให้ราคา..."
-              />
-            </label>
-          </FormSection>
-        </>
-      )}
-    </div>
-  );
-
-  const ActionButtons = (
-    <div className="mt-10 flex items-center justify-end gap-3 border-t border-gray-100 pt-8">
-      <Button 
-        variant="secondary" 
-        onClick={onClose}
-        icon={TbX}
-      >
-        ยกเลิก
-      </Button>
-      <Button 
-        variant="primary" 
-        onClick={handleSave}
-        icon={TbDeviceFloppy}
-        className="bg-primary-600 hover:bg-primary-700 shadow-lg px-8"
-      >
-        บันทึกผลการประเมิน
-      </Button>
-    </div>
-  );
-
-  if (inline) {
-    return (
-      <div className="animate-in slide-in-from-top-4 duration-300">
-        {FormFields}
-        <LookupModal
-          open={lookupOpen}
-          title="เลือกข้อมูล"
-          columns={lookupColumns}
-          data={lookupData}
-          onSelect={handleSelect}
-          onClose={() => setLookupOpen(false)}
-        />
-      </div>
+    const branches = useMemo(
+      () => branchItems.map((b) => ({ id: String(b.id), name: b.branch_name })),
+      [branchItems],
     );
-  }
 
-  return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300" onClick={onClose} />
-      <div className="z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
-        <FormCard title="บันทึกผลการประเมินราคารถ" className="shadow-xl border-t-4 border-t-primary-500">
-          {FormFields}
-          {ActionButtons}
-        </FormCard>
-      </div>
+    const evaluators = useMemo(
+      () =>
+        (systemUsers || []).map((u) => ({
+          id: u.username,
+          name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+        })),
+      [systemUsers],
+    );
+
+    useEffect(() => {
+      fetchUsers();
+    }, [fetchUsers]);
+
+    const [lookupOpen, setLookupOpen] = useState(false);
+    const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
+    const [lookupData, setLookupData] = useState<any[]>([]);
+    const [lookupTarget, setLookupTarget] = useState<'evaluator' | 'request' | null>(null);
+
+    useImperativeHandle(ref, () => ({
+      submit: handleSave,
+      reject: handleReject,
+    }));
+
+    const openLookup = (target: 'evaluator' | 'request') => {
+      if (readOnly) return;
+      setLookupTarget(target);
+      if (target === 'evaluator') {
+        setLookupColumns([{ key: 'name', label: 'ผู้ประเมิน', width: '280px' }]);
+        setLookupData(evaluators);
+      } else {
+        setLookupColumns([
+          { key: 'requestNo', label: 'เลขที่ใบคำขอ', width: '160px' },
+          { key: 'customer', label: 'ลูกค้า', width: '200px' },
+          { key: 'vehicleModel', label: 'รุ่นรถ', width: '220px' },
+          { key: 'chassisNo', label: 'เลขตัวถัง', width: '180px' },
+        ]);
+        setLookupData(
+          loadValuationRequests().filter(
+            (r) => r.status === 'รอการประเมิน' || r.status === 'กำลังดำเนินการ' || !r.evaluatedPrice,
+          ),
+        );
+      }
+      setLookupOpen(true);
+    };
+
+    const handleSelect = (row: any) => {
+      if (!lookupTarget) return;
+      if (lookupTarget === 'evaluator') {
+        setFormData((prev) => ({ ...prev, evaluator: row.name || '' }));
+      } else {
+        setFormData((prev) => ({
+          ...prev,
+          requestNo: row.requestNo || '',
+          branch: row.branch || prev.branch,
+          customer: row.customer || prev.customer,
+          brand: row.brand || '',
+          model: row.model || '',
+          vehicleModel: row.vehicleModel || `${row.brand || ''} ${row.model || ''}`.trim(),
+          chassisNo: row.chassisNo || '',
+          engineNo: row.engineNo || '',
+          bodyCondition: row.bodyCondition || row.extCondition || 'good',
+          extCondition: row.extCondition || 'good',
+          intCondition: row.intCondition || 'good',
+          engineCondition: row.engineCondition || 'good',
+          photos: row.photos,
+          video: row.video,
+        }));
+      }
+      setLookupOpen(false);
+    };
+
+    const handleSave = () => onSave(formData);
+
+    const handleReject = () => {
+      const payload = { ...formData, status: 'ไม่ผ่านการประเมิน', evaluatedPrice: '0' };
+      setFormData(payload);
+      if (onReject) onReject(payload);
+      else onSave(payload);
+    };
+
+    if (!open && !inline) return null;
+
+    const lookupModal = (
       <LookupModal
         open={lookupOpen}
-        title="เลือกข้อมูล"
+        title={lookupTarget === 'request' ? 'เลือกใบคำขอประเมิน' : 'เลือกผู้ประเมิน'}
         columns={lookupColumns}
         data={lookupData}
         onSelect={handleSelect}
         onClose={() => setLookupOpen(false)}
+        selectOnRowClick
       />
-    </div>
-  );
-});
+    );
+
+    const formBody = (
+      <>
+        <ValuationSection title="ข้อมูลเอกสาร" showDivider={false}>
+          <ValuationGrid>
+            <ValuationCol span={4}>
+              <FormField label="วันที่บันทึกประเมิน" required>
+                <InputField hideLabel type="date" value={formData.evaluationDate} onChange={() => {}} disabled />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="อ้างอิงใบคำขอประเมิน" required>
+                <LookupField
+                  hideLabel
+                  value={formData.requestNo}
+                  onClick={() => openLookup('request')}
+                  placeholder="เลือกใบคำขอ"
+                  disabled={readOnly}
+                />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="สาขา">
+                <InputField hideLabel value={formData.branch} onChange={() => {}} disabled />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="ผู้ประเมินราคา" required>
+                <LookupField
+                  hideLabel
+                  value={formData.evaluator}
+                  onClick={() => openLookup('evaluator')}
+                  placeholder="เลือกผู้ประเมิน"
+                  disabled={readOnly}
+                />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={8}>
+              <FormField label="ชื่อลูกค้า">
+                <InputField hideLabel value={formData.customer} onChange={() => {}} disabled />
+              </FormField>
+            </ValuationCol>
+          </ValuationGrid>
+        </ValuationSection>
+
+        <ValuationSection title="ข้อมูลทางเทคนิคของรถ (ดึงจากใบคำขอ)">
+          <ValuationGrid>
+            <ValuationCol span={4}>
+              <FormField label="ยี่ห้อ">
+                <InputField hideLabel value={formData.brand || formData.vehicleModel?.split(' ')[0] || ''} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="รุ่น">
+                <InputField hideLabel value={formData.model || formData.vehicleModel?.split(' ').slice(1).join(' ') || ''} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="เลขตัวถัง (Chassis)">
+                <InputField hideLabel value={formData.chassisNo} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="เลขเครื่องยนต์">
+                <InputField hideLabel value={formData.engineNo} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="เลขทะเบียนรถ">
+                <InputField hideLabel value={formData.licensePlate} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="เลขไมล์ (km)">
+                <InputField hideLabel value={formData.mileage} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+          </ValuationGrid>
+        </ValuationSection>
+
+        <ValuationSection title="ผลการประเมินสภาพ (ดึงจากใบคำขอ)">
+          <ValuationGrid>
+            <ValuationCol span={4}>
+              <FormField label="สภาพภายนอก">
+                <SelectField hideLabel value={formData.extCondition} options={conditionOptions} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="สภาพภายใน">
+                <SelectField hideLabel value={formData.intCondition} options={conditionOptions} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="สภาพเครื่องยนต์">
+                <SelectField hideLabel value={formData.engineCondition} options={conditionOptions} disabled onChange={() => {}} />
+              </FormField>
+            </ValuationCol>
+          </ValuationGrid>
+        </ValuationSection>
+
+        {(formData.photos?.length || formData.video) && (
+          <ValuationSection title="ไฟล์แนบจากใบคำขอ">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 min-h-[120px]">
+                {formData.photos?.length ? (
+                  <div className="flex flex-wrap gap-2">
+                    {formData.photos.map((photo, i) => (
+                      <div key={i} className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200">
+                        <img src={photo} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full text-gray-400 py-4">
+                    <TbCamera className="w-7 h-7 mb-1" />
+                    <span className="text-sm">ไม่มีรูปภาพ</span>
+                  </div>
+                )}
+              </div>
+              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center min-h-[120px]">
+                {formData.video ? (
+                  <video src={formData.video} controls className="max-w-full max-h-[180px] rounded-lg" />
+                ) : (
+                  <div className="flex flex-col items-center text-gray-400">
+                    <TbVideo className="w-7 h-7 mb-1" />
+                    <span className="text-sm">ไม่มีวิดีโอ</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </ValuationSection>
+        )}
+
+        <ValuationSection title="สรุปราคาประเมิน">
+          <ValuationGrid>
+            <ValuationCol span={4}>
+              <FormField label="สถานะการประเมิน">
+                <SelectField
+                  hideLabel
+                  value={formData.status}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
+                  options={[
+                    { value: 'ประเมินแล้ว', label: 'ระบุราคา (Submit)' },
+                    { value: 'ไม่ผ่านการประเมิน', label: 'ไม่รับ/ไม่อนุมัติ (Reject)' },
+                  ]}
+                  disabled={readOnly}
+                />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={4}>
+              <FormField label="ราคาประเมินที่เสนอ (บาท)" required={formData.status === 'ประเมินแล้ว'}>
+                <InputField
+                  hideLabel
+                  type="number"
+                  value={formData.evaluatedPrice}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, evaluatedPrice: e.target.value }))}
+                  placeholder="0.00"
+                  disabled={readOnly || formData.status === 'ไม่ผ่านการประเมิน'}
+                />
+              </FormField>
+            </ValuationCol>
+            <ValuationCol span={12}>
+              <FormField label="หมายเหตุการประเมิน">
+                <textarea
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:border-primary-500 outline-none text-sm bg-white resize-none min-h-[80px] disabled:bg-gray-50"
+                  value={formData.remark}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, remark: e.target.value }))}
+                  placeholder="สรุปสภาพรถและเหตุผลการให้ราคา..."
+                  disabled={readOnly}
+                />
+              </FormField>
+            </ValuationCol>
+          </ValuationGrid>
+        </ValuationSection>
+
+        {!readOnly && !inline && (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-gray-100">
+            <Button variant="danger-solid" onClick={handleReject} icon={TbBan} size="md">
+              ไม่ให้เลือก (Reject)
+            </Button>
+            <Button variant="primary" onClick={handleSave} icon={TbDeviceFloppy} size="md">
+              กดส่งผลประเมิน
+            </Button>
+          </div>
+        )}
+      </>
+    );
+
+    if (inline) {
+      return (
+        <ValuationFormShell>
+          {formBody}
+          {lookupModal}
+        </ValuationFormShell>
+      );
+    }
+
+    return (
+      <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
+        <div className="relative z-10 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+          <ValuationFormShell>{formBody}</ValuationFormShell>
+        </div>
+        {lookupModal}
+      </div>
+    );
+  },
+);
 
 export default ValuationRecordForm;

@@ -68,7 +68,13 @@ const MonthlyIncomeRecordPage = () => {
                     onCancel={handleGoBack}
                     onNew={onStartNew}
                     newLabel="เพิ่มรายการใหม่"
-                    onSave={handleSave}
+                    notifySave={{
+                        triggerId: 'btn-monthly-income-save',
+                        editingId: form.contractNo ? 1 : null,
+                        onCancel: handleGoBack,
+                        onSubmit: handleSave,
+                        formData: form,
+                    }}
                     isNew={!form.contractNo}
                     saveLabel="บันทึกข้อมูล"
                     recorderName={'-'}

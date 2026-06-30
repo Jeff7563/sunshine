@@ -5,9 +5,10 @@ export const ApprovalHistoryTab = () => {
   const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
 
   const columns: DataGridColumn<any>[] = [
+    { key: 'createdAt', header: 'วันที่ขอสินเชื่อ', width: '150px', headerClassName: thCls },
     { key: 'branch', header: 'สาขา', headerClassName: thCls },
-    { key: 'contractType', header: 'ประเภทสัญญา', headerClassName: thCls },
     { key: 'salesDate', header: 'วันที่ขาย', headerClassName: thCls },
+    { key: 'customerName', header: 'ชื่อลูกค้า', width: '200px', headerClassName: thCls },
     { key: 'contractNo', header: 'เลขที่สัญญา', headerClassName: thCls },
     { key: 'salesPrice', header: 'ราคาขาย', headerClassName: thCls, align: 'right' },
     { key: 'paidAmount', header: 'ชำระแล้ว', headerClassName: thCls, align: 'right' },

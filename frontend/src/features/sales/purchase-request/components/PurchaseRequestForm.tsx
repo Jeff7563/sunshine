@@ -145,7 +145,17 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
           title="สร้างใบคำขอซื้อใหม่"
           icon={TbFileText}
           onBack={onClose}
-          onSave={isTransactionActive ? () => onSave(formData) : undefined}
+          notifySave={
+            isTransactionActive
+              ? {
+                  triggerId: 'btn-purchase-request-save',
+                  editingId: null,
+                  onCancel: onClose,
+                  onSubmit: () => onSave(formData),
+                  formData,
+                }
+              : undefined
+          }
           onNew={handleNew}
           newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           newIcon={isTransactionActive ? TbX : TbPlus}

@@ -21,7 +21,6 @@ import {
 } from '@/features/stock/components';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import type { StockCostItem, StockCostFormData, CostVehicleItem } from '@/regionAPI/st/st_stock_cost/types';
-import NotifySave from '@/components/notifysave/NotifySave';
 import CostInformationForm from '../form/CostInformationForm';
 import CostVehicleForm from '../form/CostVehicleForm';
 import CostLookupModals from '../form/CostLookupModals';
@@ -406,7 +405,30 @@ export default function CostFormContainer() {
             icon={TbCurrencyBaht}
             onBack={handleGoBack}
             onCancel={handleGoBack}
-            onSave={isCancelled || isReadOnly ? undefined : () => document.getElementById('notifysave-submit-btn')?.click()}
+            notifySave={
+              isCancelled || isReadOnly
+                ? undefined
+                : {
+                    editingId,
+                    onCancel: handleGoBack,
+                    onSubmit: handleSaveRedirect,
+                    onBeforeSubmit: () => ({
+                      'เลขที่บันทึกต้นทุน': formData.cost_code || 'รายการใหม่',
+                      'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
+                      'วันที่บันทึก': formData.record_date || '-',
+                      'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
+                      'พนักงานผู้รับรถ': (uiEmployees?.find((e) => e.id === Number(formData.receiver_id)) as { name?: string } | undefined)?.name || formData.receiver_id || '-',
+                      'ใบกำกับภาษี': formData.tax_invoice_no || '-',
+                      'วันที่ใบกำกับ': formData.tax_invoice_date || '-',
+                      'ใบส่งของ': formData.delivery_no || '-',
+                      'จำนวนรถ (คัน)': `${vehicleList?.length || 0} คัน`,
+                      'จำนวนเงินรวม (ก่อนภาษี)': `${Number(formData.amount_before_tax || 0).toLocaleString()} บาท`,
+                      'ภาษีมูลค่าเพิ่ม': `${Number(formData.vat_amount || 0).toLocaleString()} บาท`,
+                      'จำนวนเงินรวมทั้งสิ้น': `${Number(formData.total_amount_inc_tax || 0).toLocaleString()} บาท`,
+                    }),
+                    formData,
+                  }
+            }
             onNew={() => handleNew(true)}
             onVoid={
               !editingId || isCancelled
@@ -480,29 +502,6 @@ export default function CostFormContainer() {
                 totalAmountIncTaxValue={totalAmountIncTaxValue}
               />
 
-              {!isCancelled && !isReadOnly && (
-                <NotifySave
-                  hideButtons={true}
-                  editingId={editingId}
-                  onCancel={handleGoBack}
-                  onSubmit={handleSaveRedirect}
-                  onBeforeSubmit={() => ({
-                    'เลขที่บันทึกต้นทุน': formData.cost_code || 'รายการใหม่',
-                    'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
-                    'วันที่บันทึก': formData.record_date || '-',
-                    'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
-                    'พนักงานผู้รับรถ': (uiEmployees?.find((e) => e.id === Number(formData.receiver_id)) as { name?: string } | undefined)?.name || formData.receiver_id || '-',
-                    'ใบกำกับภาษี': formData.tax_invoice_no || '-',
-                    'วันที่ใบกำกับ': formData.tax_invoice_date || '-',
-                    'ใบส่งของ': formData.delivery_no || '-',
-                    'จำนวนรถ (คัน)': `${vehicleList?.length || 0} คัน`,
-                    'จำนวนเงินรวม (ก่อนภาษี)': `${Number(formData.amount_before_tax || 0).toLocaleString()} บาท`,
-                    'ภาษีมูลค่าเพิ่ม': `${Number(formData.vat_amount || 0).toLocaleString()} บาท`,
-                    'จำนวนเงินรวมทั้งสิ้น': `${Number(formData.total_amount_inc_tax || 0).toLocaleString()} บาท`,
-                  })}
-                  formData={formData}
-                />
-              )}
             </div>
           </div>
         </div>

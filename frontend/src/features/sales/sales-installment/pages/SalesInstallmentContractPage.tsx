@@ -115,7 +115,13 @@ const SalesInstallmentContractPage = () => {
               setActiveTab('customer');
             }}
             newLabel="เพิ่มรายการใหม่"
-            onSave={formMethods.handleSubmit}
+            notifySave={{
+              triggerId: 'btn-installment-contract-save',
+              editingId: formMethods.editingId,
+              onCancel: handleGoBack,
+              onSubmit: formMethods.handleSubmit,
+              formData: formMethods.formData,
+            }}
             isNew={!formMethods.editingId}
             saveLabel="บันทึกสัญญา"
             docNo={formMethods.formData.contract_no || '--'}

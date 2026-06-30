@@ -6,7 +6,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import VehicleSelectionModal from '@/components/forms/VehicleSelectionModal';
 import { TbArrowsTransferDown, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
-import NotifySave from '@/components/notifysave/NotifySave';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
@@ -217,7 +216,35 @@ const BranchTransferFormContainer = () => {
           title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'}
           icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
           onBack={handleGoBack}
-          onSave={isLocked ? undefined : () => document.getElementById('notifysave-submit-btn-tf')?.click()}
+          notifySave={
+            isLocked
+              ? undefined
+              : {
+                  triggerId: 'notifysave-submit-btn-tf',
+                  editingId: editingId ? Number(editingId) : null,
+                  onCancel: handleGoBack,
+                  onSubmit: handleActualSubmit,
+                  onBeforeSubmit: () => {
+                    if (!formData.from_branch_id || !formData.to_branch_id || !formData.to_warehouse_id || targetVehicles.length === 0) {
+                      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุสาขาต้นทาง ปลายทาง คลังรับรถ และเลือกรถอย่างน้อย 1 คัน');
+                      return false;
+                    }
+                    return {
+                      'เลขที่ใบโอนย้าย': formData.transfer_no || 'สร้างใหม่อัตโนมัติ',
+                      'วันที่โอนย้าย': formData.transfer_date || '-',
+                      'ประเภทการโอน': formData.transfer_type === 'warehouse' ? 'โอนย้ายคลังภายใน' : 'โอนย้ายระหว่างสาขา',
+                      'สาขาต้นทาง': fromBranchName || '-',
+                      'คลังต้นทาง': fromWarehouseName || '-',
+                      'สาขาปลายทาง': toBranchName || '-',
+                      'คลังปลายทาง': toWarehouseName || '-',
+                      'พนักงานที่โอน': formData.transfer_staff_id || '-',
+                      'พนักงานที่รับ': formData.receiver_staff_id || '-',
+                      'หมายเหตุ': formData.remark || '-',
+                      'จำนวนรถ': `${targetVehicles.length} คัน`,
+                    };
+                  },
+                }
+          }
           onVoid={(!editingId || isLocked) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -314,37 +341,6 @@ const BranchTransferFormContainer = () => {
       <LookupModal open={!!modals.toBranch} title="เลือกสาขาปลายทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); handleInputChange('to_warehouse_id', 0); setModal('toBranch', false); }} onClose={() => setModal('toBranch', false)} />
       <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={toWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
       <LookupModal open={!!modals.receiver} title="เลือกพนักงานรับโอน" data={formattedUsers} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
-      {!isLocked && (
-        <div className="px-6 pb-6">
-          <NotifySave
-            triggerId="notifysave-submit-btn-tf"
-            hideButtons={true}
-            editingId={editingId ? Number(editingId) : null}
-            onCancel={handleGoBack}
-            onSubmit={handleActualSubmit}
-            onBeforeSubmit={() => {
-              if (!formData.from_branch_id || !formData.to_branch_id || !formData.to_warehouse_id || targetVehicles.length === 0) {
-                Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุสาขาต้นทาง ปลายทาง คลังรับรถ และเลือกรถอย่างน้อย 1 คัน');
-                return false;
-              }
-              return {
-                'เลขที่ใบโอนย้าย': formData.transfer_no || 'สร้างใหม่อัตโนมัติ',
-                'วันที่โอนย้าย': formData.transfer_date || '-',
-                'ประเภทการโอน': formData.transfer_type === 'warehouse' ? 'โอนย้ายคลังภายใน' : 'โอนย้ายระหว่างสาขา',
-                'สาขาต้นทาง': fromBranchName || '-',
-                'คลังต้นทาง': fromWarehouseName || '-',
-                'สาขาปลายทาง': toBranchName || '-',
-                'คลังปลายทาง': toWarehouseName || '-',
-                'พนักงานที่โอน': formData.transfer_staff_id || '-',
-                'พนักงานที่รับ': formData.receiver_staff_id || '-',
-                'หมายเหตุ': formData.remark || '-',
-                'จำนวนรถ': `${targetVehicles.length} คัน`
-              };
-            }}
-          />
-        </div>
-      )}
-
       <ScrollToTop />
     </StepFormLayout>
   );

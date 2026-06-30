@@ -13,7 +13,6 @@ import {
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
-import NotifySave from '@/components/notifysave/NotifySave';
 import { TbClockBolt } from 'react-icons/tb';
 
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
@@ -212,7 +211,17 @@ const VehicleEditChassisContainer = () => {
                title="แก้ไขเลขตัวถัง (เปลี่ยนตัวถังรถ)"
                icon={TbReplace}
                onBack={handleGoBack}
-               onSave={() => document.getElementById('notifysave-submit-btn')?.click()}
+               notifySave={{
+                  editingId: null,
+                  onCancel: handleGoBack,
+                  onSubmit: handleSubmit,
+                  onBeforeSubmit: () => ({
+                    'เลขตัวถังเดิม': formData.chassis_no_old || '-',
+                    'เลขตัวถังใหม่': formData.chassis_no_new || '-',
+                    'เหตุผลที่แก้ไข': formData.audit_remark || '-',
+                  }),
+                  formData,
+               }}
                recorderName={userName}
             />
          }
@@ -354,18 +363,6 @@ const VehicleEditChassisContainer = () => {
                   </div>
                </div>
 
-               <NotifySave
-                  hideButtons={true}
-                  editingId={null}
-                  onCancel={handleGoBack}
-                  onSubmit={handleSubmit}
-                  onBeforeSubmit={() => ({
-                    'เลขตัวถังเดิม': formData.chassis_no_old || '-',
-                    'เลขตัวถังใหม่': formData.chassis_no_new || '-',
-                    'เหตุผลที่แก้ไข': formData.audit_remark || '-'
-                  })}
-                  formData={formData}
-               />
                </>
                )}
             </div>

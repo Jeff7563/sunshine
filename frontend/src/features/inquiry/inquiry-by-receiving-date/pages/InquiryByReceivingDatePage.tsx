@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft, FaEye, FaDownload } from 'react-icons/fa6';
 import * as XLSX from 'xlsx';
 import { useInquiryByReceivingDate } from '../hooks/useInquiryByReceivingDate';
@@ -147,7 +147,7 @@ const InquiryByReceivingDatePage = () => {
       'เน€เธฅเธเธเธธเธเนเธ': item.keyNo || '-',
       'เธเธฅเธฑเธเธ—เธตเนเน€เธเนเธ': item.warehouse || '-',
       'เธงเธฑเธเธ—เธตเนเธเธฒเธข': formatDateDMY(item.saleDate),
-      'เธเธฃเธฐเน€เธ เธ—เธเธฒเธข': item.saleType || '-',
+      'เธเธฃเธฐเน€เธ เธ—เธเธฒเธข': item.saleType || '-',
       'เน€เธฅเธเธ—เธตเนเธชเธฑเธเธเธฒ': item.contractNo || '-',
       'เน€เธฅเธเธ—เธตเนเธเธญเธ': item.reservationNo || '-',
       'เธงเธฑเธเธ—เธตเนเธเธญเธ': formatDateDMY(item.reservationDate),
@@ -535,7 +535,7 @@ const InquiryByReceivingDatePage = () => {
                   <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.saleDate)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธเธฃเธฐเน€เธ เธ—เธเธฒเธข</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธเธฃเธฐเน€เธ เธ—เธเธฒเธข</p>
                   <p className="text-sm text-gray-700">{selectedResult.saleType || '-'}</p>
                 </div>
                 <div>

@@ -1,7 +1,6 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout, ColumnVisibilitySelector } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import NotifySave from '@/components/notifysave/NotifySave';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbArrowsLeftRight } from 'react-icons/tb';
@@ -289,7 +288,13 @@ const TransferReceivingFormContainer = () => {
             title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา"
             icon={TbPackageImport}
             onBack={handleGoBack}
-            onSave={() => document.getElementById('notifysave-submit-btn-receiving')?.click()}
+            notifySave={{
+              triggerId: 'notifysave-submit-btn-receiving',
+              editingId: null,
+              onCancel: handleGoBack,
+              onSubmit: handleSubmit,
+              onBeforeSubmit: handleBeforeSubmit,
+            }}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.transfer_no || '--'}
@@ -386,15 +391,6 @@ const TransferReceivingFormContainer = () => {
             </div>
           </div>
         </div>
-
-        <NotifySave
-          triggerId="notifysave-submit-btn-receiving"
-          hideButtons={true}
-          editingId={null}
-          onCancel={handleGoBack}
-          onSubmit={handleSubmit}
-          onBeforeSubmit={handleBeforeSubmit}
-        />
 
         <LookupModal open={!!modals.transferNo} title="เลือกใบโอนที่รอรับเข้า" data={pendingTransferData} columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'from_branch_name', label: 'สาขาต้นทาง' }]} onSelect={(item: StockTransferItem) => { applyTransferSelection(item); setModal('transferNo', false); }} onClose={() => setModal('transferNo', false)} />
         <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />

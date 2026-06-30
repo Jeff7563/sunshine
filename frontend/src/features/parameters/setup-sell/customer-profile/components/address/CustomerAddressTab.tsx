@@ -99,13 +99,15 @@ const CustomerAddressTab = ({
     enabled: canShowMap,
   });
 
-  // ── editable lat/lng text ──
-  const [latText, setLatText] = useState("");
-  const [lngText, setLngText] = useState("");
+  // ── editable gps text ──
+  const [gpsText, setGpsText] = useState("");
 
   useEffect(() => {
-    setLatText(current.lat !== null ? String(current.lat) : "");
-    setLngText(current.lng !== null ? String(current.lng) : "");
+    if (current.lat !== null && current.lng !== null) {
+      setGpsText(`${current.lat}, ${current.lng}`);
+    } else {
+      setGpsText("");
+    }
   }, [current.lat, current.lng]);
 
   return (
@@ -373,28 +375,25 @@ const CustomerAddressTab = ({
 
                     <div className="border-t border-gray-100" />
 
-                    {/* ── GPS Latitude / Longitude inputs ── */}
-                    <div className="grid grid-cols-2 gap-4">
+                    {/* ── GPS input ── */}
+                    <div className="grid grid-cols-1 gap-4">
                       <FormInput
-                        label="GPS Latitude"
-                        type="number"
-                        placeholder="0.000000"
-                        value={latText}
+                        label="พิกัด GPS"
+                        type="text"
+                        placeholder="เช่น 13.7563, 100.5018"
+                        value={gpsText}
                         onChange={(v: string | number) => {
-                          setLatText(String(v));
-                          const n = parseFloat(String(v));
-                          if (!isNaN(n)) setField("lat", n);
-                        }}
-                      />
-                      <FormInput
-                        label="GPS Longitude"
-                        type="number"
-                        placeholder="0.000000"
-                        value={lngText}
-                        onChange={(v: string | number) => {
-                          setLngText(String(v));
-                          const n = parseFloat(String(v));
-                          if (!isNaN(n)) setField("lng", n);
+                          const val = String(v);
+                          setGpsText(val);
+                          const parts = val.split(',');
+                          if (parts.length >= 2) {
+                            const parsedLat = parseFloat(parts[0].trim());
+                            const parsedLng = parseFloat(parts[1].trim());
+                            if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+                              setField("lat", parsedLat);
+                              setField("lng", parsedLng);
+                            }
+                          }
                         }}
                       />
                     </div>

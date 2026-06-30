@@ -249,7 +249,12 @@ const SalesOrderPage = () => {
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-sales-order-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
           docNo={formData.saleDocumentNo || '--'}

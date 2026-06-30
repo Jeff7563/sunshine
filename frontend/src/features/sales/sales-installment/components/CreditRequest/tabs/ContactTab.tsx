@@ -91,17 +91,6 @@ export const ContactTab = ({ formState, setModalOpen, readOnly }: any) => {
                       }}
                     />
                   </Field>
-                  <Field label="ชื่อเล่น" className="col-span-12 md:col-span-4">
-                    <InputField
-                      hideLabel
-                      value={contact.nickname || ''}
-                      onChange={(e) => {
-                        const newContacts = [...formData.contacts];
-                        newContacts[index] = { ...newContacts[index], nickname: e.target.value };
-                        setField('contacts', newContacts);
-                      }}
-                    />
-                  </Field>
                   <Field label="เบอร์โทรศัพท์" className="col-span-12 md:col-span-4" required>
                     <InputField
                       hideLabel
@@ -115,7 +104,36 @@ export const ContactTab = ({ formState, setModalOpen, readOnly }: any) => {
                       placeholder="08XXXXXXXX"
                     />
                   </Field>
-                  <Field label="ที่อยู่" className="col-span-12 md:col-span-8">
+
+                  {contact.type === 'reference' && (
+                    <>
+                      <Field label="ชื่อเล่น" className="col-span-12 md:col-span-4">
+                        <InputField
+                          hideLabel
+                          value={contact.nickname || ''}
+                          onChange={(e) => {
+                            const newContacts = [...formData.contacts];
+                            newContacts[index] = { ...newContacts[index], nickname: e.target.value };
+                            setField('contacts', newContacts);
+                          }}
+                        />
+                      </Field>
+                      <Field label="ชื่อผู้ใหญ่บ้าน" className="col-span-12 md:col-span-8">
+                        <InputField
+                          hideLabel
+                          value={contact.headmanName || ''}
+                          onChange={(e) => {
+                            const newContacts = [...formData.contacts];
+                            newContacts[index] = { ...newContacts[index], headmanName: e.target.value };
+                            setField('contacts', newContacts);
+                          }}
+                          placeholder="ระบุชื่อผู้ใหญ่บ้าน"
+                        />
+                      </Field>
+                    </>
+                  )}
+
+                  <Field label="ที่อยู่" className="col-span-12">
                     <InputField
                       hideLabel
                       value={contact.address || ''}

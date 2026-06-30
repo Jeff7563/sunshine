@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Button, SectionTitle } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
-import { TbTool } from 'react-icons/tb';
+import { TbTool, TbGift } from 'react-icons/tb';
+import { LineTabs } from '@/components/navigation/LineTabs';
+import { Alert } from '@/utils/sweetalert';
 
 interface SharedAccessoriesFormProps {
   accessories: any[];
@@ -15,7 +18,15 @@ interface SharedAccessoriesFormProps {
   vehiclePrice: number;
   isFinance?: boolean;
   vehiclePriceWithAccessories?: number;
+  onOpenAccessoryLookup?: () => void;
 }
+
+const ACCESSORY_TABS = [
+  { id: 'equipment', label: 'อุปกรณ์', icon: TbTool },
+  { id: 'freebie', label: 'ของแถม', icon: TbGift },
+] as const;
+
+type AccTab = (typeof ACCESSORY_TABS)[number]['id'];
 
 export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
   accessories,
@@ -23,173 +34,209 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
   removeAccessory,
   accessoryTotal,
   giftTotal,
-  giftVat,
   nonGiftTotal,
   paidOnBehalf,
   totalWithGift,
   vehiclePrice,
   isFinance = false,
-  vehiclePriceWithAccessories
+  vehiclePriceWithAccessories,
+  onOpenAccessoryLookup,
 }) => {
+  const [activeTab, setActiveTab] = useState<AccTab>('equipment');
+
+  const equipmentItems = accessories.filter((a) => a.is_gift !== 'Y');
+  const freebieItems = accessories.filter((a) => a.is_gift === 'Y');
+  const displayItems = activeTab === 'equipment' ? equipmentItems : freebieItems;
+
+  const addItem = () => {
+    if (onOpenAccessoryLookup) {
+      onOpenAccessoryLookup();
+      return;
+    }
+    const newId = Date.now();
+    setField('accessories', [
+      ...accessories,
+      {
+        id: newId,
+        code: '',
+        name: '',
+        is_gift: activeTab === 'freebie' ? 'Y' : 'N',
+        quantity: 1,
+        unit_price: 0,
+        type: 'internal',
+        stock_remain: 0,
+        status: 'normal',
+      },
+    ]);
+  };
+
+  const updateAcc = (id: number, field: string, value: any) => {
+    setField(
+      'accessories',
+      accessories.map((a) => (a.id === id ? { ...a, [field]: value } : a)),
+    );
+  };
+
+  const validateCode = async (acc: any) => {
+    if (!acc.code?.trim()) {
+      await Alert.warning('รหัสไม่ถูกต้อง', 'กรุณาระบุรหัสอุปกรณ์/ของแถม');
+      return false;
+    }
+    return true;
+  };
+
+  const renderTable = (items: any[]) => (
+    <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
+      <table className="w-full text-sm">
+        <thead className="bg-gray-50 border-b border-gray-200">
+          <tr>
+            {['#', 'ประเภทของแถม', 'รหัส', 'ชื่ออุปกรณ์', 'จำนวน', 'ราคา/หน่วย', 'สต๊อกคงเหลือ', ''].map((h) => (
+              <th key={h} className="px-4 py-3 text-left whitespace-nowrap first:rounded-tl-xl">
+                <span className="text-[13px] font-bold text-gray-600">{h}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {items.length === 0 ? (
+            <tr>
+              <td colSpan={8} className="py-12 text-center text-gray-400">
+                <TbTool className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                <span className="text-sm font-medium">ยังไม่มีรายการ</span>
+              </td>
+            </tr>
+          ) : (
+            items.map((acc, index) => (
+              <tr key={acc.id} className="hover:bg-gray-50/50 transition-colors">
+                <td className="px-4 py-2 text-center text-gray-500 w-12">{index + 1}</td>
+                <td className="px-4 py-2 w-32">
+                  <select
+                    value={acc.type || 'internal'}
+                    onChange={(e) => updateAcc(acc.id, 'type', e.target.value)}
+                    className="w-full bg-white border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-primary-500"
+                  >
+                    <option value="internal">ภายใน</option>
+                    <option value="external">ภายนอก</option>
+                  </select>
+                </td>
+                <td className="px-4 py-2 w-28">
+                  <input
+                    type="text"
+                    value={acc.code || ''}
+                    onBlur={() => validateCode(acc)}
+                    onChange={(e) => updateAcc(acc.id, 'code', e.target.value)}
+                    placeholder="รหัส"
+                    className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-primary-500 font-normal"
+                  />
+                </td>
+                <td className="px-4 py-2 min-w-[160px]">
+                  <input
+                    type="text"
+                    value={acc.name || ''}
+                    onChange={(e) => updateAcc(acc.id, 'name', e.target.value)}
+                    placeholder="ชื่ออุปกรณ์"
+                    className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-primary-500 font-normal"
+                  />
+                </td>
+                <td className="px-4 py-2 w-20">
+                  <input
+                    type="number"
+                    value={acc.quantity || 1}
+                    min={1}
+                    onChange={(e) => updateAcc(acc.id, 'quantity', Number(e.target.value))}
+                    className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm text-center outline-none focus:border-primary-500"
+                  />
+                </td>
+                <td className="px-4 py-2 w-28">
+                  <input
+                    type="number"
+                    value={acc.unit_price || 0}
+                    onChange={(e) => updateAcc(acc.id, 'unit_price', Number(e.target.value))}
+                    className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm text-right outline-none focus:border-primary-500"
+                  />
+                </td>
+                <td className="px-4 py-2 w-24 text-right text-gray-600 tabular-nums">
+                  {acc.stock_remain ?? '-'}
+                </td>
+                <td className="px-4 py-2 text-center w-12">
+                  <button
+                    type="button"
+                    onClick={() => removeAccessory(acc.id)}
+                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+                  >
+                    <FaTrash className="w-3.5 h-3.5" />
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
-    <div className="space-y-4">
-      <SectionTitle as="h3" className="text-base font-bold text-gray-800 px-1">อุปกรณ์ตกแต่งที่แถมให้ลูกค้า</SectionTitle>
-      <div className="flex items-center justify-between mb-4">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800">
+          อุปกรณ์ & ของแถม
+        </SectionTitle>
         <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm">
-          <div className="px-4 py-2.5 text-sm font-bold text-gray-700">รวมมูลค่าอุปกรณ์และของแถม</div>
-          <div className="px-6 py-2.5 text-base font-black text-gray-900 bg-[#a5f3fc] w-40 text-right">
+          <div className="px-4 py-2.5 text-sm font-bold text-gray-700">รวมมูลค่า</div>
+          <div className="px-6 py-2.5 text-base font-black text-gray-900 bg-[#a5f3fc] min-w-[140px] text-right tabular-nums">
             {totalWithGift.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </div>
         </div>
-
-        {/* ── Action Buttons ── */}
-        <div className="flex items-center gap-3">
-          <Button variant="primary" size="sm" icon={FaPlus} onClick={() => {
-            const newId = Date.now();
-            setField('accessories', [...accessories, { id: newId, code: '', name: '', is_gift: 'N', quantity: 1, unit_price: 0, discount: 0, source: 'internal' }]);
-          }}>
-            เพิ่มรายการภายใน
-          </Button>
-          <Button variant="outline" size="sm" icon={FaPlus} onClick={() => {
-            const newId = Date.now();
-            setField('accessories', [...accessories, { id: newId, code: '', name: '', is_gift: 'N', quantity: 1, unit_price: 0, discount: 0, source: 'external' }]);
-          }} className="text-[#1e3a8a] border-[#1e3a8a]/20">
-            เพิ่มรายการภายนอก
-          </Button>
-        </div>
       </div>
 
-      {/* ── Accessories Table ── */}
-      <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              {['รหัสอุปกรณ์', 'ชื่ออุปกรณ์', 'OPTION', 'จำนวน', 'ราคาขาย/หน่วย', 'ส่วนลด (บาท)', 'ยอดรวม', 'คูณ%', 'ประเภทของแถม', ''].map((h) => (
-                <th key={h} className="px-3 py-3 text-left whitespace-nowrap first:rounded-tl-xl">
-                  <span className="text-[13px] font-bold text-gray-600">{h}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {accessories.length === 0 ? (
-              <tr>
-                <td colSpan={10} className="py-12 text-center text-gray-400">
-                  <TbTool className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-                  <span className="text-sm font-medium text-gray-400">ยังไม่มีรายการอุปกรณ์</span>
-                </td>
-              </tr>
-            ) : (
-              accessories.map((acc: any, index: number) => {
-                const total = (acc.quantity * acc.unit_price) - acc.discount;
-                const updateAcc = (field: string, value: any) => {
-                  const updated = [...accessories];
-                  updated[index] = { ...acc, [field]: value };
-                  setField('accessories', updated);
-                };
-                return (
-                  <tr key={acc.id} className={`group hover:bg-gray-50/50 transition-colors ${acc.source === 'external' ? 'border-l-2 border-l-fuchsia-500' : 'border-l-2 border-l-indigo-500'}`}>
-                    <td className="px-3 py-2 w-32"><input type="text" value={acc.code} onChange={e => updateAcc('code', e.target.value)} placeholder="รหัส" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" /></td>
-                    <td className="px-3 py-2 min-w-[150px]"><input type="text" value={acc.name} onChange={e => updateAcc('name', e.target.value)} placeholder="ชื่ออุปกรณ์" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" /></td>
-                    <td className="px-3 py-2 w-24"><input type="text" value={acc.option ?? ''} onChange={e => updateAcc('option', e.target.value)} placeholder="OPTION" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" /></td>
-                    <td className="px-3 py-2 w-20"><input type="text" value={acc.quantity} onChange={e => updateAcc('quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-center font-normal" /></td>
-                    <td className="px-3 py-2 w-28"><input type="text" value={acc.unit_price} onChange={e => updateAcc('unit_price', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" /></td>
-                    <td className="px-3 py-2 w-24"><input type="text" value={acc.discount} onChange={e => updateAcc('discount', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" /></td>
-                    <td className="px-3 py-2 w-28"><input type="text" value={total} readOnly className="w-full bg-gray-50 border border-gray-200 rounded-md px-2 py-1.5 text-sm font-normal text-gray-800 text-right" /></td>
-                    <td className="px-3 py-2 w-20"><input type="text" value={acc.multiply_percent ?? ''} onChange={e => updateAcc('multiply_percent', e.target.value)} placeholder="%" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-center font-normal" /></td>
-                    <td className="px-3 py-2 w-24">
-                      <select value={acc.is_gift} onChange={e => updateAcc('is_gift', e.target.value)} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal">
-                        <option value="N">N</option>
-                        <option value="Y">Y</option>
-                        <option value="A">A</option>
-                      </select>
-                    </td>
-                    <td className="px-3 py-2 text-center w-12">
-                      <button onClick={() => removeAccessory(acc.id)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
-                        <FaTrash className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-          <tfoot className="bg-gray-50 border-t border-gray-200">
-            <tr>
-              <td colSpan={8} className="px-3 py-3 text-right uppercase tracking-wide">
-                <span className="text-[13px] font-bold text-gray-500">รวมอุปกรณ์</span>
-              </td>
-              <td className="px-3 py-3 text-right">
-                <span className="text-[15px] font-black text-gray-800 tabular-nums">฿{accessoryTotal.toLocaleString()}</span>
-              </td>
-              <td colSpan={2} />
-            </tr>
-          </tfoot>
-        </table>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+        <LineTabs
+          tabs={ACCESSORY_TABS.map((t) => ({ id: t.id, label: t.label }))}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as AccTab)}
+          className="!static !border-none !px-0"
+        />
+        <Button variant="primary" size="sm" icon={FaPlus} onClick={addItem}>
+          เพิ่มรายการ (ภายใน/ภายนอก)
+        </Button>
       </div>
 
-      {/* ── Summary Cards ── */}
-      {/* ── Summary Cards ── */}
-      <div className="mt-6 pt-6 border-t border-gray-100">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Column 1: Gift values */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปของแถม</h4>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-600">มูลค่าของแถม</span>
-                <span className="font-semibold">{giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-600">ภาษีของแถม</span>
-                <span className="font-semibold">{giftVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                <span className="font-bold text-gray-800">รวมของแถม</span>
-                <span className="font-black text-gray-900">{(giftTotal + giftVat).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              </div>
-            </div>
+      {renderTable(displayItems)}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
+        <div className="space-y-3 text-sm">
+          <h4 className="font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปของแถม</h4>
+          <div className="flex justify-between">
+            <span className="text-gray-600">มูลค่าของแถม</span>
+            <span className="font-semibold tabular-nums">{giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
           </div>
-
-          {/* Column 2: Additional calculations */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปราคา</h4>
-            <div className="space-y-3 text-sm">
-              {isFinance && (
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">ยอดจ่ายแทนลูกค้า</span>
-                  <input
-                    type="text"
-                    value={paidOnBehalf || ''}
-                    onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                    className="w-32 bg-gray-50 border border-gray-200 rounded px-2 py-1 text-right outline-none focus:border-cyan-500 font-semibold"
-                    placeholder="0.00"
-                  />
-                </div>
-              )}
-              <div className="flex justify-between items-center">
-                <span className="text-gray-600">ราคาอุปกรณ์</span>
-                <span className="font-semibold">{nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                <span className="font-bold text-gray-800">ราคาขายรถรวมอุปกรณ์</span>
-                {isFinance ? (
-                  <input
-                    type="text"
-                    value={vehiclePriceWithAccessories !== undefined ? vehiclePriceWithAccessories : ((vehiclePrice || 0) + accessoryTotal)}
-                    onChange={(e) => setField('vehiclePriceWithAccessories', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                    className="w-32 bg-amber-50 border border-amber-200 text-amber-700 rounded px-2 py-1 text-right outline-none focus:border-amber-500 font-black"
-                    placeholder="0.00"
-                  />
-                ) : (
-                  <span className="font-black text-amber-700">{((vehiclePrice || 0) + accessoryTotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                )}
-              </div>
+        </div>
+        <div className="space-y-3 text-sm">
+          <h4 className="font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปราคา</h4>
+          {isFinance && (
+            <div className="flex justify-between items-center">
+              <span className="text-gray-600">ยอดจ่ายแทนลูกค้า</span>
+              <input
+                type="text"
+                value={paidOnBehalf || ''}
+                onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
+                className="w-32 bg-gray-50 border border-gray-200 rounded px-2 py-1 text-right outline-none focus:border-primary-500 font-semibold"
+                placeholder="0.00"
+              />
             </div>
+          )}
+          <div className="flex justify-between">
+            <span className="text-gray-600">ราคาอุปกรณ์</span>
+            <span className="font-semibold tabular-nums">{nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+          </div>
+          <div className="flex justify-between pt-2 border-t border-gray-100">
+            <span className="font-bold text-gray-800">ราคาขายรถรวมอุปกรณ์</span>
+            <span className="font-black text-amber-700 tabular-nums">
+              {(vehiclePriceWithAccessories ?? (vehiclePrice || 0) + accessoryTotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </span>
           </div>
         </div>
       </div>
-
     </div>
   );
 };

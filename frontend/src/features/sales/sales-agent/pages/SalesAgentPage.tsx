@@ -75,7 +75,13 @@ const SalesAgentPage = () => {
         <SalesStickyFormHeader
           title="บันทึกการขายส่งเอเย่นต์"
           icon={TbReceipt2}
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-sales-agent-save',
+            editingId: formData.saleDocumentNo ? 1 : null,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData,
+          }}
           onInquiry={() => navigate('/sales/order/dashboard')}
           onCancel={handleGoBack}
           onNew={openNew}

@@ -13,7 +13,6 @@ import {
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import NotifySave from '@/components/notifysave/NotifySave';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -174,7 +173,21 @@ const VehicleShiftFormContainer = () => {
             title="การโยกรถ"
             icon={TbArrowsRightLeft}
             onBack={handleGoBack}
-            onSave={() => document.getElementById('notifysave-submit-btn-shift')?.click()}
+            notifySave={{
+              triggerId: 'notifysave-submit-btn-shift',
+              editingId: null,
+              onCancel: handleNew,
+              onSubmit: handleSubmit,
+              onBeforeSubmit: () => ({
+                'ใบสั่งโยกย้าย (อ้างอิง)': formData.transfer_no || '-',
+                'สาขาต้นทาง': formData.from_branch || '-',
+                'คลังต้นทาง': formData.from_warehouse || '-',
+                'สาขาปลายทาง': formData.to_branch || '-',
+                'คลังปลายทาง': formData.to_warehouse || '-',
+                'จำนวนรถที่โยกย้าย': `${transferVehicles?.length || 0} คัน`,
+              }),
+              formData,
+            }}
             recorderName={userName}
             recordDate={new Date().toLocaleDateString('th-TH')}
             docNo={formData.transfer_no || '--'}
@@ -239,22 +252,6 @@ const VehicleShiftFormContainer = () => {
               <LookupField label="คลังปลายทาง" value={formData.to_warehouse} onClick={() => setModal('warehouse', true)} required />
             </FormSection>
 
-            <NotifySave
-              triggerId="notifysave-submit-btn-shift"
-              hideButtons={true}
-              editingId={null}
-              onCancel={handleNew}
-              onSubmit={handleSubmit}
-              onBeforeSubmit={() => ({
-                'ใบสั่งโยกย้าย (อ้างอิง)': formData.transfer_no || '-',
-                'สาขาต้นทาง': formData.from_branch || '-',
-                'คลังต้นทาง': formData.from_warehouse || '-',
-                'สาขาปลายทาง': formData.to_branch || '-',
-                'คลังปลายทาง': formData.to_warehouse || '-',
-                'จำนวนรถที่โยกย้าย': `${transferVehicles?.length || 0} คัน`,
-              })}
-              formData={formData}
-            />
           </div>
         </div>
       </StepFormLayout>

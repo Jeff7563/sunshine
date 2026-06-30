@@ -320,7 +320,15 @@ export default function RetroactiveTaxInvoiceContainer() {
           title="ใบกำกับภาษีย้อนหลัง"
           icon={TbFileInvoice}
           onBack={() => navigate('/stock/receive/history')}
-          onSave={vehicles.length > 0 ? handleSave : undefined}
+          notifySave={
+            vehicles.length > 0
+              ? {
+                  editingId: receiveDoc?.id ?? null,
+                  onCancel: () => navigate('/stock/receive/history'),
+                  onSubmit: handleSave,
+                }
+              : undefined
+          }
           saveLabel="บันทึกข้อมูล"
           docNo={receiveDoc?.receive_id || '--'}
           docLabel="Receive ID"

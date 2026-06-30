@@ -132,10 +132,6 @@ const salesMenuItems: SubNavbarItem[] = [
         ],
       },
       {
-        label: "บันทึกสรุปรายได้ประจำเดือนรายสัญญา",
-        children: [{ path: "/sales/mrr", label: "บันทึกรายได้ประจำเดือน" }],
-      },
-      {
         label: "ย้ายข้อมูลออกจากระบบงาน",
         children: [
           {

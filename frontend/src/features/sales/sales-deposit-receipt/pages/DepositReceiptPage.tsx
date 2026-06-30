@@ -55,7 +55,13 @@ export const DepositReceiptPage: React.FC = () => {
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-deposit-receipt-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData: data,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกรับเงิน"
           docNo={data.deposit_doc_no || '--'}

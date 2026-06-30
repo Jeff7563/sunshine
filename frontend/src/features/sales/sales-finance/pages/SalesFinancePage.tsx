@@ -112,7 +112,13 @@ export const SalesFinancePage = () => {
 						onCancel={handleGoBack}
 						onNew={handleNew}
 						newLabel="เพิ่มรายการใหม่"
-						onSave={handleSubmit}
+						notifySave={{
+							triggerId: 'btn-sales-finance-save',
+							editingId,
+							onCancel: handleGoBack,
+							onSubmit: handleSubmit,
+							formData,
+						}}
 						isNew={!editingId}
 						saveLabel="บันทึกจัดไฟแนนซ์"
 						docNo={formData.saleDocumentNo || '--'}

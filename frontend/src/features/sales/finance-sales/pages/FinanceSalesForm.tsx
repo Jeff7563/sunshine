@@ -79,7 +79,13 @@ export default function FinanceSalesForm(props: { setViewMode?: (mode: string) =
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-finance-sales-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            formData,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
           docNo={formData.reservationNo || '--'}

@@ -1,4 +1,4 @@
-﻿import { SectionTitle } from '@/components';
+import { SectionTitle } from '@/components';
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
 import type { VehicleStockData } from '../types';
 
@@ -113,8 +113,8 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         <th className="px-4 py-3">เธงเธฑเธเธ—เธตเน JOB</th>
                                         <th className="px-4 py-3">เธฃเธซเธฑเธชเธชเธฒเธเธฒ</th>
                                         <th className="px-4 py-3 text-right">เธกเธนเธฅเธเนเธฒเธ•เนเธเธ—เธธเธ</th>
-                                        <th className="px-4 py-3 text-right">เธ เธฒเธฉเธต</th>
-                                        <th className="px-4 py-3 text-right">เธขเธญเธ”เธฃเธงเธกเธ เธฒเธฉเธต</th>
+                                        <th className="px-4 py-3 text-right">เธ เธฒเธฉเธต</th>
+                                        <th className="px-4 py-3 text-right">เธขเธญเธ”เธฃเธงเธกเธ เธฒเธฉเธต</th>
                                         <th className="px-4 py-3 text-center">เธเธเธฑเธเธเธฒเธ</th>
                                         <th className="px-4 py-3 text-center">เธฃเธซเธฑเธชเธเนเธฒเธ</th>
                                         <th className="px-4 py-3 text-center">เธชเธ–เธฒเธเธฐ</th>
@@ -176,7 +176,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         </td>
                                         <td className="px-4 py-4 text-right align-middle">
                                             <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
-                                                เธ เธฒเธฉเธต
+                                                เธ เธฒเธฉเธต
                                             </span>
                                             <span className="mt-1 block text-base font-bold text-slate-50">
                                                 {totalTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -184,7 +184,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         </td>
                                         <td className="px-4 py-4 text-right align-middle">
                                             <span className="block text-[11px] uppercase tracking-[0.2em] text-primary-300">
-                                                เธขเธญเธ”เธฃเธงเธกเธ เธฒเธฉเธต
+                                                เธขเธญเธ”เธฃเธงเธกเธ เธฒเธฉเธต
                                             </span>
                                             <span className="mt-1 block text-xl font-black text-primary-400">
                                                 {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
@@ -222,7 +222,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                         <DataField label="เธฃเธซเธฑเธชเธฅเธนเธเธเนเธฒ" value={vehicleData.customerCode ?? ''} />
                                         <DataField label="เธเธทเนเธญเธฅเธนเธเธเนเธฒ" value={vehicleData.customer} />
                                         <DataField label="เน€เธฅเธเธ—เธตเนเธชเธฑเธเธเธฒ" value={vehicleData.contractNo ?? ''} />
-                                        <DataField label="เธเธฃเธฐเน€เธ เธ—เธเธฒเธฃเธเธฒเธข" value={vehicleData.saleType ?? ''} />
+                                        <DataField label="เธเธฃเธฐเน€เธ เธ—เธเธฒเธฃเธเธฒเธข" value={vehicleData.saleType ?? ''} />
                                     </div>
                                 </div>
 
@@ -280,7 +280,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                             </div>
                                         </div>
                                         <div className="flex justify-between items-end border-b border-white/20 pb-4">
-                                            <span className="text-primary-100 font-medium">เธ เธฒเธฉเธต (VAT 7%)</span>
+                                            <span className="text-primary-100 font-medium">เธ เธฒเธฉเธต (VAT 7%)</span>
                                             <div className="text-right">
                                                 <span className="text-xl font-semibold">
                                                     {Number(vehicleData.tax).toLocaleString()}
@@ -296,7 +296,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                                 <span className="text-3xl font-black text-yellow-300">
                                                     {Number(vehicleData.totalCost).toLocaleString()}
                                                 </span>
-                                                <span className="block text-xs text-primary-100">เธชเธธเธ—เธเธด (เธฃเธงเธกเธ เธฒเธฉเธต)</span>
+                                                <span className="block text-xs text-primary-100">เธชเธธเธ—เธเธด (เธฃเธงเธกเธ เธฒเธฉเธต)</span>
                                             </div>
                                         </div>
                                     </div>

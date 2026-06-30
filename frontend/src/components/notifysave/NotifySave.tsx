@@ -20,6 +20,19 @@ interface NotifySaveProps {
   triggerId?: string;
 }
 
+/** Config for wiring StickyFormHeader save button → hidden NotifySave trigger. */
+export type NotifySaveHeaderConfig = Pick<
+  NotifySaveProps,
+  | 'triggerId'
+  | 'editingId'
+  | 'onCancel'
+  | 'onSubmit'
+  | 'formData'
+  | 'onBeforeSubmit'
+  | 'disabled'
+  | 'ConfirmModalComponent'
+>;
+
 const NotifySave = ({
   editingId,
   onCancel,

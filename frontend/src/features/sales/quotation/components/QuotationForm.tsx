@@ -435,7 +435,12 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           onCancel={onClose}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={() => onSave(formData)}
+          notifySave={{
+            triggerId: 'btn-quotation-save',
+            editingId: item?.id ?? null,
+            onCancel: onClose,
+            onSubmit: () => onSave(formData),
+          }}
           docNo={item ? item.quotation_code : formData.quotation_code}
           docLabel="เลขที่ใบเสนอราคา"
           leftActions={null}

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquiry } from '../../hooks/useInquiry';
 import { inquiryApi } from '../services/inquiryApi';
@@ -409,7 +409,7 @@ const InquiryByConditionsPage = () => {
                   <div className="text-sm text-gray-700">{statusBadge(selectedResult.status)}</div>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธเธฃเธฐเน€เธ เธ—เธเธฒเธข</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธเธฃเธฐเน€เธ เธ—เธเธฒเธข</p>
                   <p className="text-sm text-gray-700">{selectedResult.saleType || '-'}</p>
                 </div>
               </div>

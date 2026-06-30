@@ -34,10 +34,10 @@ export const NewCustomerModal = ({
     <ModalFrame
       title="บันทึกลูกค้าใหม่"
       subtitle="กรอกข้อมูลลูกค้าใหม่ อาชีพ ที่อยู่ และช่องทางติดต่อ"
-      maxWidth="5xl"
+      maxWidth="6xl"
       onClose={onClose}
     >
-      <div className="flex flex-col md:flex-row gap-6 min-h-[480px]">
+      <div className="flex flex-col lg:flex-row gap-8 min-h-[520px]">
         {/* Stepper sidebar */}
         <div className="w-full md:w-[260px] shrink-0">
           <div className="bg-white rounded-xl border border-zinc-200 p-4">
@@ -83,7 +83,7 @@ export const NewCustomerModal = ({
         </div>
 
         {/* Step content */}
-        <div className="flex-1 min-w-0 overflow-y-auto max-h-[60vh] pr-1">
+        <div className="flex-1 min-w-0 overflow-y-auto max-h-[70vh] pr-1">
           {activeStep === 'occupation' && (
             <OccupationTab formState={formState} setModalOpen={setModalOpen} options={options} />
           )}
