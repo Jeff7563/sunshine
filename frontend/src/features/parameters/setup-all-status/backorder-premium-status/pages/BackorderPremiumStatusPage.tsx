@@ -25,7 +25,6 @@ const BackorderPremiumStatusPage = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
