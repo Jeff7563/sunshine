@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import {
   TbBox,
   TbBuildingFactory2,
@@ -8,8 +8,9 @@ import {
   TbFileText,
 } from "react-icons/tb";
 
-import SubNavbar, { SubNavbarItem } from "@/components/navigation/SubNavbar";
+import SubNavbar, { SubNavbarItem, SubNavbarChild } from "@/components/navigation/SubNavbar";
 import { giftSetupMenuItem } from "./giftSetupMenu";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 
 
@@ -292,13 +293,64 @@ const parametersMenuItems: SubNavbarItem[] = [
   },
 ];
 
+// กรอง children ตามสิทธิ์ view ของผู้ใช้ (recursive)
+// - leaf (มี path) เก็บไว้เมื่อ canView(path) เป็น true
+// - node ที่มี children เก็บเฉพาะเมื่อยังมีลูกเหลืออยู่
+const filterChildrenByPermission = (
+  children: SubNavbarChild[],
+  canView: (path: string) => boolean,
+): SubNavbarChild[] =>
+  children
+    .map((child) => {
+      if (child.children?.length) {
+        const kept = filterChildrenByPermission(child.children, canView);
+        return kept.length ? { ...child, children: kept } : null;
+      }
+      if (child.path) {
+        return canView(child.path) ? child : null;
+      }
+      return child;
+    })
+    .filter((c): c is SubNavbarChild => c !== null);
+
 const TabNavigation = () => {
+  const { hasPermission, isAdmin } = useAuth();
+  const location = useLocation();
+  const admin = isAdmin();
+
+  // กั้นการเข้าหน้า: ถ้าไม่ใช่ admin และไม่มีสิทธิ์ view ของ path ปัจจุบัน → ไม่ให้เข้า
+  const canViewCurrent = admin || hasPermission(location.pathname, "view");
+
+  // admin เห็นทุกเมนู; ผู้ใช้ทั่วไปกรองตามสิทธิ์ view
+  const visibleItems: SubNavbarItem[] = admin
+    ? parametersMenuItems
+    : parametersMenuItems
+        .map((item) => {
+          if (!item.children?.length) {
+            return item.path && !hasPermission(item.path, "view") ? null : item;
+          }
+          const kept = filterChildrenByPermission(item.children, (p) =>
+            hasPermission(p, "view"),
+          );
+          return kept.length ? { ...item, children: kept } : null;
+        })
+        .filter((i): i is SubNavbarItem => i !== null);
+
   return (
     <div className="space-y-6 relative">
-      <SubNavbar items={parametersMenuItems} title="จัดการพารามิเตอร์" />
+      <SubNavbar items={visibleItems} title="จัดการพารามิเตอร์" />
 
       <div className="relative z-0 min-w-0">
-        <Outlet />
+        {canViewCurrent ? (
+          <Outlet />
+        ) : (
+          <div className="flex items-center justify-center py-24">
+            <div className="text-center space-y-2">
+              <p className="text-2xl font-bold text-slate-800">ไม่มีสิทธิ์เข้าถึง</p>
+              <p className="text-slate-500">คุณไม่มีสิทธิ์เข้าถึงเมนูนี้ กรุณาติดต่อผู้ดูแลระบบ</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

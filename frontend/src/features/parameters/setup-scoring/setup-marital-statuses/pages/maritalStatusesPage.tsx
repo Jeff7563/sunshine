@@ -115,8 +115,6 @@ const MaritalStatusPage: React.FC = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหาคำอธิบายสถานภาพ..."
       />
-      {isEditing && (
-        )}
     </>
   );
 
