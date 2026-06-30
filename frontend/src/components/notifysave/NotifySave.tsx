@@ -4,7 +4,7 @@ import ConfirmSubmitModal from "@/components/modals/ConfirmSubmitModal";
 import type React from "react";
 
 interface NotifySaveProps {
-  editingId: number | null;
+  editingId: number | string | null;
   onCancel: () => void;
   onSubmit: () => void;
   formData?: any;

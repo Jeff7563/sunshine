@@ -1,11 +1,17 @@
 import { useState, useEffect } from 'react';
-import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
+import { TbSearch } from 'react-icons/tb';
 import { useInquiry } from '../../hooks/useInquiry';
 import { inquiryApi } from '../services/inquiryApi';
 import type { InquiryResultItem } from '../../types';
 import type { LookupColumn } from '@/components';
-import { SectionTitle, LookupInput } from '@/components';
-import { Pagination } from '@/components';
+import { LookupInput } from '@/components';
+import InquiryPageShell from '../../layout/InquiryPageShell';
+import InquiryFilterCard from '../../components/InquiryFilterCard';
+import InquiryEmptyState from '../../components/InquiryEmptyState';
+import InquiryResultsCard from '../../components/InquiryResultsCard';
+import InquiryResultRow, { InquiryResultField } from '../../components/InquiryResultRow';
+import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
+import { Pagination } from '../../components/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '../../../../utils/format';
 
@@ -72,38 +78,38 @@ const InquiryByConditionsPage = () => {
   }, []);
 
   const brandColumns: LookupColumn[] = [
-    { key: 'brand_id', label: 'เธฃเธซเธฑเธชเธขเธตเนเธซเนเธญ' },
-    { key: 'brand_name', label: 'เธเธทเนเธญเธขเธตเนเธซเนเธญ' },
+    { key: 'brand_id', label: 'รหัสยี่ห้อ' },
+    { key: 'brand_name', label: 'ชื่อยี่ห้อ' },
   ];
 
   const modelColumns: LookupColumn[] = [
-    { key: 'model_id', label: 'เธฃเธซเธฑเธชเธฃเธธเนเธ' },
-    { key: 'model_name', label: 'เธเธทเนเธญเธฃเธธเนเธ' },
-    { key: 'brand_name', label: 'เธเธทเนเธญเธขเธตเนเธซเนเธญ' },
-    { key: 'note', label: 'เธซเธกเธฒเธขเน€เธซเธ•เธธ' },
+    { key: 'model_id', label: 'รหัสรุ่น' },
+    { key: 'model_name', label: 'ชื่อรุ่น' },
+    { key: 'brand_name', label: 'ชื่อยี่ห้อ' },
+    { key: 'note', label: 'หมายเหตุ' },
   ];
 
   const styleColumns: LookupColumn[] = [
-    { key: 'styleName', label: 'เธเธทเนเธญเนเธเธเธฃเธ–' },
-    { key: 'model', label: 'เธเธทเนเธญเธฃเธธเนเธ' },
-    { key: 'brand', label: 'เธเธทเนเธญเธขเธตเนเธซเนเธญ' },
-    { key: 'details', label: 'เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”' },
-    { key: 'limit', label: 'Limit เธเธญเธเนเธ–เธก' },
+    { key: 'styleName', label: 'ชื่อแบบรถ' },
+    { key: 'model', label: 'ชื่อรุ่น' },
+    { key: 'brand', label: 'ชื่อยี่ห้อ' },
+    { key: 'details', label: 'รายละเอียด' },
+    { key: 'limit', label: 'Limit ของแถม' },
   ];
 
   const colorColumns: LookupColumn[] = [
-    { key: 'coler_name', label: 'เธเธทเนเธญเธชเธตเธฃเธ–' },
+    { key: 'coler_name', label: 'ชื่อสีรถ' },
   ];
 
   const branchColumns: LookupColumn[] = [
-    { key: 'branch_code', label: 'เธฃเธซเธฑเธชเธชเธฒเธเธฒ' },
-    { key: 'branch_name', label: 'เธเธทเนเธญเธชเธฒเธเธฒ' },
-    { key: 'address', label: 'เธ—เธตเนเธญเธขเธนเน' },
+    { key: 'branch_code', label: 'รหัสสาขา' },
+    { key: 'branch_name', label: 'ชื่อสาขา' },
+    { key: 'address', label: 'ที่อยู่' },
   ];
 
   const warehouseColumns: LookupColumn[] = [
-    { key: 'warehouse_code', label: 'เธฃเธซเธฑเธชเธเธฅเธฑเธ' },
-    { key: 'warehouse_name', label: 'เธเธณเธญเธเธดเธเธฒเธข' },
+    { key: 'warehouse_code', label: 'รหัสคลัง' },
+    { key: 'warehouse_name', label: 'คำอธิบาย' },
   ];
 
   const handleSearchClick = () => {
@@ -166,23 +172,18 @@ const InquiryByConditionsPage = () => {
   const paginatedResults = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <SectionTitle as="h3" className="font-bold text-gray-700 text-lg">เธเนเธเธซเธฒเธ•เธฒเธกเน€เธเธทเนเธญเธเนเธ</SectionTitle>
-          <button
-            onClick={handleReset}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
-          >
-            <FaRotateLeft className="w-3.5 h-3.5" />
-            เธฃเธตเน€เธเนเธ•
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <InquiryPageShell
+      title="ตามยี่ห้อ รุ่น แบบ สี"
+      icon={TbSearch}
+      onSearch={handleSearchClick}
+      onReset={handleReset}
+      loading={loading}
+      searchLabel="ค้นหา"
+    >
+      <InquiryFilterCard>
           <LookupInput
-            label="เธขเธตเนเธซเนเธญ"
-            placeholder="เน€เธฅเธทเธญเธเธขเธตเนเธซเนเธญ"
+            label="ยี่ห้อ"
+            placeholder="เลือกยี่ห้อ"
             value={brandCode}
             displayValue={brandCode}
             onChange={setBrandCode}
@@ -192,12 +193,12 @@ const InquiryByConditionsPage = () => {
             }}
             lookupColumns={brandColumns}
             lookupData={brands}
-            lookupTitle="เธเนเธเธซเธฒเธขเธตเนเธซเนเธญ"
+            lookupTitle="ค้นหายี่ห้อ"
           />
 
           <LookupInput
-            label="เธฃเธธเนเธ"
-            placeholder="เน€เธฅเธทเธญเธเธฃเธธเนเธ"
+            label="รุ่น"
+            placeholder="เลือกรุ่น"
             value={modelCode}
             displayValue={modelCode}
             onChange={setModelCode}
@@ -207,12 +208,12 @@ const InquiryByConditionsPage = () => {
             }}
             lookupColumns={modelColumns}
             lookupData={models}
-            lookupTitle="เธเนเธเธซเธฒเธฃเธธเนเธ"
+            lookupTitle="ค้นหารุ่น"
           />
 
           <LookupInput
-            label="เนเธเธ"
-            placeholder="เน€เธฅเธทเธญเธเนเธเธ"
+            label="แบบ"
+            placeholder="เลือกแบบ"
             value={styleCode}
             displayValue={styleCode}
             onChange={setStyleCode}
@@ -222,12 +223,12 @@ const InquiryByConditionsPage = () => {
             }}
             lookupColumns={styleColumns}
             lookupData={styles}
-            lookupTitle="เธเนเธเธซเธฒเนเธเธ"
+            lookupTitle="ค้นหาแบบ"
           />
 
           <LookupInput
-            label="เธชเธต"
-            placeholder="เน€เธฅเธทเธญเธเธชเธต"
+            label="สี"
+            placeholder="เลือกสี"
             value={colorCode}
             displayValue={colorCode}
             onChange={setColorCode}
@@ -237,26 +238,26 @@ const InquiryByConditionsPage = () => {
             }}
             lookupColumns={colorColumns}
             lookupData={colors}
-            lookupTitle="เธเนเธเธซเธฒเธชเธต"
+            lookupTitle="ค้นหาสี"
           />
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1.5">
-              เธเธเธฒเธ” CC&gt;=
+            <label className={inquiryLabelClass}>
+              ขนาด CC&gt;=
             </label>
             <input
               type="number"
-              placeholder="เธฃเธฐเธเธธเธเธเธฒเธ” CC"
+              placeholder="ระบุขนาด CC"
               value={ccMin || ''}
               onChange={(e) => setCcMin(e.target.value ? Number(e.target.value) : undefined)}
-              onWheel={(e) => e.currentTarget.blur()} // เธเนเธญเธเธเธฑเธเนเธกเนเนเธซเนเธเนเธฒเน€เธเธฅเธตเนเธขเธเน€เธกเธทเนเธญเน€เธฅเธทเนเธญเธเน€เธกเธฒเธชเน
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
+              onWheel={(e) => e.currentTarget.blur()}
+              className={inquiryInputClass}
             />
           </div>
 
           <LookupInput
-            label="เธชเธ–เธฒเธเธ—เธตเนเน€เธเนเธ"
-            placeholder="เน€เธฅเธทเธญเธเธชเธ–เธฒเธเธ—เธตเนเน€เธเนเธ"
+            label="สถานที่เก็บ"
+            placeholder="เลือกสถานที่เก็บ"
             value={branchCode}
             displayValue={branchCode}
             onChange={setBranchCode}
@@ -266,12 +267,12 @@ const InquiryByConditionsPage = () => {
             }}
             lookupColumns={branchColumns}
             lookupData={branches}
-            lookupTitle="เธเนเธเธซเธฒเธชเธ–เธฒเธเธ—เธตเนเน€เธเนเธ"
+            lookupTitle="ค้นหาสถานที่เก็บ"
           />
 
           <LookupInput
-            label="เธเธฅเธฑเธเธ—เธตเนเน€เธเนเธ"
-            placeholder="เน€เธฅเธทเธญเธเธเธฅเธฑเธเธ—เธตเนเน€เธเนเธ"
+            label="คลังที่เก็บ"
+            placeholder="เลือกคลังที่เก็บ"
             value={warehouseCode}
             displayValue={warehouseCode}
             onChange={setWarehouseCode}
@@ -281,160 +282,108 @@ const InquiryByConditionsPage = () => {
             }}
             lookupColumns={warehouseColumns}
             lookupData={warehouses}
-            lookupTitle="เธเนเธเธซเธฒเธเธฅเธฑเธเธ—เธตเนเน€เธเนเธ"
+            lookupTitle="ค้นหาคลังที่เก็บ"
           />
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1.5">
-              เธชเธ–เธฒเธเธฐ
+            <label className={inquiryLabelClass}>
+              สถานะ
             </label>
             <input
               type="text"
               placeholder="N, O"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-400 outline-none transition-all"
+              className={inquiryInputClass}
             />
           </div>
 
-          
-
           <div className="flex items-end">
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-2 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-600 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={includeTransferring}
                 onChange={(e) => setIncludeTransferring(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
+                className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
               />
-              เธฃเธงเธกเธฃเธ–เธเธณเธฅเธฑเธเนเธญเธเธขเนเธฒเธข
+              รวมรถกำลังโอนย้าย
             </label>
           </div>
-        </div>
+      </InquiryFilterCard>
 
-        <div className="mt-6 flex justify-center">
-          <button
-            onClick={handleSearchClick}
-            disabled={loading}
-            className="flex items-center gap-2 bg-primary-500 text-primary-text px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <FaMagnifyingGlass className="w-4 h-4" />
-            เน€เธฃเธดเนเธกเธเนเธเธซเธฒเธ•เธฒเธกเน€เธเธทเนเธญเธเนเธ
-          </button>
-        </div>
-      </div>
-
-      {!loading && hasSearched && results.length === 0 && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
-          <div className="flex flex-col items-center justify-center space-y-4">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-              <FaMagnifyingGlass className="w-8 h-8 text-gray-400" />
-            </div>
-            <SectionTitle as="h3" className="text-lg font-bold text-gray-700">เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธ—เธตเนเธเนเธเธซเธฒ</SectionTitle>
-            <p className="text-sm text-gray-500">เธฅเธญเธเน€เธเธฅเธตเนเธขเธเน€เธเธทเนเธญเธเนเธเธเธฒเธฃเธเนเธเธซเธฒเนเธฅเนเธงเธฅเธญเธเนเธซเธกเนเธญเธตเธเธเธฃเธฑเนเธ</p>
-          </div>
-        </div>
-      )}
+      {!loading && hasSearched && results.length === 0 && <InquiryEmptyState />}
 
       {results.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-50">
-            <SectionTitle as="h3" className="font-bold text-gray-700 text-lg">เธเธฅเธเธฒเธฃเธเนเธเธซเธฒ ({results.length} เธฃเธฒเธขเธเธฒเธฃ)</SectionTitle>
-          </div>
-
-          <div className="divide-y divide-gray-100">
+        <InquiryResultsCard
+          count={results.length}
+          footer={
+            <Pagination
+              currentPage={currentPage}
+              totalItems={results.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
+            />
+          }
+        >
             {paginatedResults.map((item, idx) => (
-              <div key={item.chassisNo || idx} className="p-4 hover:bg-gray-50/50 transition-all">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4 min-w-0">
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">เน€เธฅเธเธ—เธตเนเธชเธฑเธเธเธฒ</p>
-                      <p className="text-sm font-bold text-gray-900 truncate">{item.contractNo || '-'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">เธขเธตเนเธซเนเธญ/เธฃเธธเนเธ</p>
-                      <p className="text-sm font-medium text-gray-700 truncate">
-                        {item.brand} {item.model}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">เธชเธ–เธฒเธเธฐ</p>
-                      <div className="text-sm text-gray-600">{statusBadge(item.status)}</div>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 font-semibold mb-1">เธเธฅเธฑเธเธ—เธตเนเน€เธเนเธ</p>
-                      <p className="text-sm text-gray-600">{item.warehouse || '-'}</p>
-                    </div>
-                </div>
-
-                  <button
-                    onClick={() => setSelectedResult(item)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-primary-500 hover:bg-primary-500/10 transition-all"
-                  >
-                    <FaEye className="w-4 h-4" />
-                    เธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”
-                  </button>
-                </div>
-              </div>
+              <InquiryResultRow key={item.chassisNo || idx} onView={() => setSelectedResult(item)}>
+                <InquiryResultField label="เลขที่สัญญา" value={item.contractNo || '-'} />
+                <InquiryResultField label="ยี่ห้อ/รุ่น" value={`${item.brand} ${item.model}`} />
+                <InquiryResultField label="สถานะ" value={statusBadge(item.status)} />
+                <InquiryResultField label="คลังที่เก็บ" value={item.warehouse || '-'} />
+              </InquiryResultRow>
             ))}
-          </div>
-          <Pagination
-            currentPage={currentPage}
-            totalItems={results.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }}
-          />
-        </div>
+        </InquiryResultsCard>
       )}
 
       {selectedResult && (
         <ModalFrame
-          title="เธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธเนเธญเธกเธนเธฅเธ•เธฒเธกเน€เธเธทเนเธญเธเนเธ"
+          title="รายละเอียดข้อมูลตามเงื่อนไข"
           onClose={() => setSelectedResult(null)}
         >
           <div className="space-y-5">
             <section className="rounded-2xl border border-primary-100 bg-primary-50/40 p-5">
-              <SectionTitle as="h4" className="text-sm font-bold text-primary-700 mb-4 flex items-center gap-2">
-                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-primary-600 text-primary-text text-xs">1</span>
-                เธเนเธญเธกเธนเธฅเธชเธฑเธเธเธฒ
-              </SectionTitle>
+              <h4 className="text-sm font-bold text-primary-700 mb-4 flex items-center gap-2">
+                <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-primary-600 text-white text-xs">1</span>
+                ข้อมูลสัญญา
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เน€เธฅเธเธ—เธตเนเธชเธฑเธเธเธฒ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่สัญญา</p>
                   <p className="text-sm font-bold text-gray-900">{selectedResult.contractNo || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธชเธ–เธฒเธเธฐ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานะ</p>
                   <div className="text-sm text-gray-700">{statusBadge(selectedResult.status)}</div>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธเธฃเธฐเน€เธ เธ—เธเธฒเธข</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ประเภทขาย</p>
                   <p className="text-sm text-gray-700">{selectedResult.saleType || '-'}</p>
                 </div>
               </div>
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <SectionTitle as="h4" className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">2</span>
-                เธเนเธญเธกเธนเธฅเธฃเธ–
-              </SectionTitle>
+                ข้อมูลรถ
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธขเธตเนเธซเนเธญ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
                   <p className="text-sm font-medium text-gray-900">{selectedResult.brand}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธฃเธธเนเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">รุ่น</p>
                   <p className="text-sm text-gray-700">{selectedResult.model}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เนเธเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">แบบ</p>
                   <p className="text-sm text-gray-700">{selectedResult.style}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธชเธต</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สี</p>
                   <p className="text-sm text-gray-700">{selectedResult.color}</p>
                 </div>
                 <div>
@@ -442,32 +391,32 @@ const InquiryByConditionsPage = () => {
                   <p className="text-sm text-gray-700">{selectedResult.cc}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธเธฅเธฑเธเธ—เธตเนเน€เธเนเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">คลังที่เก็บ</p>
                   <p className="text-sm text-gray-700">{selectedResult.warehouse || '-'}</p>
                 </div>
               </div>
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <SectionTitle as="h4" className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">3</span>
-                เน€เธฅเธเธญเนเธฒเธเธญเธดเธเธฃเธ–
-              </SectionTitle>
+                เลขอ้างอิงรถ
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธซเธกเธฒเธขเน€เธฅเธเธ–เธฑเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเลขถัง</p>
                   <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
                     {selectedResult.chassisNo}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เน€เธฅเธเน€เธเธฃเธทเนเธญเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขเครื่อง</p>
                   <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
                     {selectedResult.engineNo}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เน€เธฅเธเธเธธเธเนเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขกุญแจ</p>
                   <p className="text-sm font-mono text-gray-900 bg-gray-100 rounded px-3 py-2 break-all">
                     {selectedResult.keyNo}
                   </p>
@@ -476,33 +425,33 @@ const InquiryByConditionsPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <SectionTitle as="h4" className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">4</span>
-                เธเนเธญเธกเธนเธฅเนเธญเธเธขเนเธฒเธขเนเธฅเธฐเธฃเธฑเธเน€เธเนเธฒ
-              </SectionTitle>
+                ข้อมูลโอนย้ายและรับเข้า
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เน€เธฅเธเธ—เธตเนเนเธเนเธเธขเนเธฒเธข</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่แจ้งย้าย</p>
                   <p className="text-sm text-gray-700">{selectedResult.transferNotifyNo || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธงเธฑเธเธ—เธตเนเนเธเนเธเธขเนเธฒเธข</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่แจ้งย้าย</p>
                   <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.transferNotifyDate)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธชเธ–เธฒเธเธ—เธตเนเธฃเธฑเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">สถานที่รับ</p>
                   <p className="text-sm text-gray-700">{selectedResult.receivingLocation || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เน€เธฅเธเธ—เธตเนเธฃเธฑเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่รับ</p>
                   <p className="text-sm text-gray-700">{selectedResult.receivingNo || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธงเธฑเธเธ—เธตเนเธฃเธฑเธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">วันที่รับ</p>
                   <p className="text-sm text-gray-700">{formatDateDMY(selectedResult.receivingDate)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เธซเธกเธฒเธขเน€เธซเธ•เธธ</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase mb-2">หมายเหตุ</p>
                   <p className="text-sm text-gray-700">{selectedResult.note || '-'}</p>
                 </div>
               </div>
@@ -510,7 +459,7 @@ const InquiryByConditionsPage = () => {
           </div>
         </ModalFrame>
       )}
-    </div>
+    </InquiryPageShell>
   );
 };
 

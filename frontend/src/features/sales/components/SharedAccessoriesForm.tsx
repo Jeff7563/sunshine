@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Button, SectionTitle } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
-import { TbTool, TbGift } from 'react-icons/tb';
+import { TbTool, TbGift, TbBox } from 'react-icons/tb';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { Alert } from '@/utils/sweetalert';
+import { findFreebieByCode } from '@/features/sales/utils/accessoryHelpers';
 
 interface SharedAccessoriesFormProps {
   accessories: any[];
@@ -18,7 +19,10 @@ interface SharedAccessoriesFormProps {
   vehiclePrice: number;
   isFinance?: boolean;
   vehiclePriceWithAccessories?: number;
-  onOpenAccessoryLookup?: () => void;
+  onOpenAccessoryLookup?: (ctx: { isGift: boolean; type: 'internal' | 'external' }) => void;
+  onOpenFreebieSet?: () => void;
+  freebieCatalog?: Array<{ freebie_code: string; freebie_name: string; amount?: number }>;
+  showGiftStatus?: boolean;
 }
 
 const ACCESSORY_TABS = [
@@ -41,16 +45,20 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
   isFinance = false,
   vehiclePriceWithAccessories,
   onOpenAccessoryLookup,
+  onOpenFreebieSet,
+  freebieCatalog = [],
+  showGiftStatus = false,
 }) => {
   const [activeTab, setActiveTab] = useState<AccTab>('equipment');
 
-  const equipmentItems = accessories.filter((a) => a.is_gift !== 'Y');
-  const freebieItems = accessories.filter((a) => a.is_gift === 'Y');
+  const equipmentItems = accessories.filter((a) => a.is_gift !== 'Y' && a.status !== 'pending');
+  const freebieItems = accessories.filter((a) => a.is_gift === 'Y' && a.status !== 'pending');
   const displayItems = activeTab === 'equipment' ? equipmentItems : freebieItems;
 
   const addItem = () => {
+    const ctx = { isGift: activeTab === 'freebie', type: 'internal' as const };
     if (onOpenAccessoryLookup) {
-      onOpenAccessoryLookup();
+      onOpenAccessoryLookup(ctx);
       return;
     }
     const newId = Date.now();
@@ -82,16 +90,36 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
       await Alert.warning('รหัสไม่ถูกต้อง', 'กรุณาระบุรหัสอุปกรณ์/ของแถม');
       return false;
     }
+    if (freebieCatalog.length > 0) {
+      const found = findFreebieByCode(freebieCatalog, acc.code);
+      if (!found) {
+        await Alert.warning('รหัสไม่ถูกต้อง', 'ไม่พบรหัสอุปกรณ์/ของแถมในระบบ');
+        return false;
+      }
+      updateAcc(acc.id, 'name', found.freebie_name);
+      updateAcc(acc.id, 'unit_price', Number(found.amount ?? acc.unit_price ?? 0));
+      const stock = Number(acc.stock_remain ?? 0);
+      if (acc.is_gift === 'Y' && stock <= 0) {
+        const result = await Alert.confirm('สต๊อกของแถมไม่เพียงพอ', 'ต้องการบันทึกเป็นค้างของแถมหรือไม่?');
+        if (result.isConfirmed) {
+          updateAcc(acc.id, 'status', 'pending');
+        }
+      }
+    }
     return true;
   };
+
+  const tableHeaders = ['#', 'ประเภทของแถม', 'รหัส', 'ชื่ออุปกรณ์', 'จำนวน', 'ราคา/หน่วย', 'สต๊อกคงเหลือ'];
+  if (showGiftStatus && activeTab === 'freebie') tableHeaders.push('สถานะ');
+  tableHeaders.push('');
 
   const renderTable = (items: any[]) => (
     <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
       <table className="w-full text-sm">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>
-            {['#', 'ประเภทของแถม', 'รหัส', 'ชื่ออุปกรณ์', 'จำนวน', 'ราคา/หน่วย', 'สต๊อกคงเหลือ', ''].map((h) => (
-              <th key={h} className="px-4 py-3 text-left whitespace-nowrap first:rounded-tl-xl">
+            {tableHeaders.map((h) => (
+              <th key={h || 'actions'} className="px-4 py-3 text-left whitespace-nowrap first:rounded-tl-xl">
                 <span className="text-[13px] font-bold text-gray-600">{h}</span>
               </th>
             ))}
@@ -100,7 +128,7 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
         <tbody className="divide-y divide-gray-100">
           {items.length === 0 ? (
             <tr>
-              <td colSpan={8} className="py-12 text-center text-gray-400">
+              <td colSpan={tableHeaders.length} className="py-12 text-center text-gray-400">
                 <TbTool className="w-8 h-8 mx-auto mb-2 text-gray-300" />
                 <span className="text-sm font-medium">ยังไม่มีรายการ</span>
               </td>
@@ -158,6 +186,18 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
                 <td className="px-4 py-2 w-24 text-right text-gray-600 tabular-nums">
                   {acc.stock_remain ?? '-'}
                 </td>
+                {showGiftStatus && activeTab === 'freebie' && (
+                  <td className="px-4 py-2 w-32">
+                    <select
+                      value={acc.status || 'normal'}
+                      onChange={(e) => updateAcc(acc.id, 'status', e.target.value)}
+                      className={`w-full rounded-md px-2 py-1.5 text-sm outline-none border ${acc.status === 'pending' ? 'bg-orange-50 border-orange-200 text-orange-700' : 'bg-green-50 border-green-200 text-green-700'}`}
+                    >
+                      <option value="normal">ปกติ</option>
+                      <option value="pending">ค้างของแถม</option>
+                    </select>
+                  </td>
+                )}
                 <td className="px-4 py-2 text-center w-12">
                   <button
                     type="button"
@@ -196,9 +236,16 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
           onChange={(id) => setActiveTab(id as AccTab)}
           className="!static !border-none !px-0"
         />
-        <Button variant="primary" size="sm" icon={FaPlus} onClick={addItem}>
-          เพิ่มรายการ (ภายใน/ภายนอก)
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenFreebieSet && (
+            <Button variant="outline" size="sm" icon={TbBox} onClick={onOpenFreebieSet}>
+              เลือก Set ของแถม
+            </Button>
+          )}
+          <Button variant="primary" size="sm" icon={FaPlus} onClick={addItem}>
+            เพิ่มรายการ (ภายใน/ภายนอก)
+          </Button>
+        </div>
       </div>
 
       {renderTable(displayItems)}

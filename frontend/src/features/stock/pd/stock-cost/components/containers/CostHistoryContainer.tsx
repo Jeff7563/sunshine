@@ -87,7 +87,7 @@ export default function CostHistoryContainer() {
         ...dateFilterVal,
         from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
         to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
-        mode: 'custom',
+        mode: 'range',
       });
     }
   };

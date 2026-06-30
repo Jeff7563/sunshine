@@ -17,11 +17,15 @@ import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import type { TransferBranchFormData, TransferBranchVehicle, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
+import type { TransferBranchFormData, TransferBranchVehicle, TransferVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import TransferHeaderForm from '../form/TransferHeaderForm';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '@/components/forms/TransferVehicleSelection';
 import { BodyText } from '@/components/data-display/Typography';
+import type { StWarehouseRecord } from '@/regionAPI/st/st_warehouses/types';
+
+const filterWarehousesByBranch = (warehouses: StWarehouseRecord[], branchId: number) =>
+  warehouses.filter((w) => w.is_active && (branchId === 0 || w.og_branch_id === branchId));
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -136,7 +140,7 @@ const BranchTransferFormContainer = () => {
 
       return {
         ...v,
-        id: (v as { vehicle_id?: number }).vehicle_id || (v as { chassis_no?: string }).chassis_no || Date.now(),
+        id: (v as unknown as { vehicle_id?: number }).vehicle_id || (v as unknown as { chassis_no?: string }).chassis_no || Date.now(),
         brand: v.brand_name || '',
         model_name: v.model_name || '',
         model_desc: v.model_name || '',
@@ -193,8 +197,9 @@ const BranchTransferFormContainer = () => {
         created_date: formData.created_date || new Date().toISOString()
       };
 
-      if (editingId) await updateItem(editingId, { ...auditData, vehicles: targetVehicles });
-      else await addItem({ ...auditData, vehicles: targetVehicles }, 'branch');
+      const payload = { ...auditData, vehicles: targetVehicles } as Partial<StockTransferItem>;
+      if (editingId) await updateItem(editingId, payload);
+      else await addItem(payload, 'branch');
 
       Alert.success('บันทึกข้อมูลการโอนย้ายสำเร็จ').then(() => {
         setViewMode('form');
@@ -206,8 +211,8 @@ const BranchTransferFormContainer = () => {
   };
 
   const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
-  const fromWarehouses = (warehouses || []).filter((w: { is_active?: boolean; branch_id?: number; og_branch_id?: number }) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id || w.og_branch_id === formData.from_branch_id));
-  const toWarehouses = (warehouses || []).filter((w: { is_active?: boolean; branch_id?: number; og_branch_id?: number }) => w.is_active && (formData.to_branch_id === 0 || w.branch_id === formData.to_branch_id || w.og_branch_id === formData.to_branch_id));
+  const fromWarehouses = filterWarehousesByBranch(warehouses || [], formData.from_branch_id);
+  const toWarehouses = filterWarehousesByBranch(warehouses || [], formData.to_branch_id ?? 0);
 
   return (
     <StepFormLayout
@@ -298,7 +303,7 @@ const BranchTransferFormContainer = () => {
                 else setModal(key, val);
               }}
               activeBranches={activeBranches}
-              branchWarehouses={warehouses.filter((w: { is_active?: boolean; branch_id?: number; og_branch_id?: number }) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id || w.og_branch_id === formData.from_branch_id))}
+              branchWarehouses={filterWarehousesByBranch(warehouses || [], formData.from_branch_id)}
               isReadOnly={isLocked}
             />
           ) : (

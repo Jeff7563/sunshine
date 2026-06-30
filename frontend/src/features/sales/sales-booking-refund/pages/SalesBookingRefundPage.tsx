@@ -1,13 +1,14 @@
-import { TbReceiptRefund, TbFileDescription, TbCashBanknote, TbPhoto, TbPlus, TbX } from 'react-icons/tb';
+import { useNavigate } from 'react-router-dom';
+import { TbReceiptRefund } from 'react-icons/tb';
 import { BookingRefundForm } from '../components/BookingRefundForm';
 import { useBookingRefundForm } from '../hooks/useBookingRefundForm';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { StepFormLayout } from '@/components';
+import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { Alert } from '@/utils/sweetalert';
 
 export const SalesBookingRefundPage = () => {
+  const navigate = useNavigate();
   const formMethods = useBookingRefundForm();
   const { isTransactionActive, editingId, formData, handleNew, handleSave, activeTab, setActiveTab } = formMethods;
 

@@ -14,7 +14,7 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { useTransferForm } from '../../lib/transferFormState';
 import { useTransferVehicles } from '../../lib/transferVehicles';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../../types';
+import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '../../types';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
 import TransferDashboardTab from '../dashboard/TransferDashboardTab';
 import TransferVehicleSelection from '@/components/forms/TransferVehicleSelection';
@@ -145,7 +145,7 @@ const WarehouseTransferFormContainer = () => {
       ...auditData,
       vehicles: targetVehicles,
       status: 'completed',
-    }, 'warehouse');
+    } as Partial<StockTransferItem>, 'warehouse');
 
     Alert.success('บันทึกโอนคลังสำเร็จ');
     navigate('/stock/transfer');

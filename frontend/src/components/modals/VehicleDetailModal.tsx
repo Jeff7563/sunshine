@@ -1,7 +1,13 @@
-import { SectionTitle } from '../data-display/Typography';
 import React from 'react';
-import { createPortal } from 'react-dom';
-import { TbCar, TbX } from 'react-icons/tb';
+import { TbCar } from 'react-icons/tb';
+import {
+  DetailModalShell,
+  DetailSectionTitle,
+  DetailTableHead,
+  detailTableClass,
+  detailLabelCell,
+  detailValueCell,
+} from './DetailModalShell';
 
 interface VehicleDetailModalProps {
   isOpen: boolean;
@@ -9,92 +15,86 @@ interface VehicleDetailModalProps {
   formData: any;
 }
 
+const val = (data: any, ...keys: string[]) => {
+  for (const key of keys) {
+    const v = data?.[key];
+    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v);
+  }
+  return '';
+};
+
+const formatPrice = (data: any) => {
+  const raw = data?.sellingPrice ?? data?.vehiclePrice ?? data?.sale_price_vat ?? data?.netVehiclePrice ?? data?.vehicle_price;
+  if (raw === undefined || raw === null || raw === '') return '';
+  const num = Number(raw);
+  if (Number.isNaN(num)) return String(raw);
+  return `฿${num.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+};
+
 const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({ isOpen, onClose, formData }) => {
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
+  const leftRows = [
+    { label: 'เลขตัวถัง', value: val(formData, 'chassisNo', 'chassis_no', 'chassisNo'), highlight: true },
+    { label: 'ยี่ห้อ', value: val(formData, 'brand', 'brand_name') },
+    { label: 'แบบ', value: val(formData, 'style', 'model_desc', 'model_name', 'variant') },
+    { label: 'ขนาด (ซีซี)', value: val(formData, 'cc', 'engine_size', 'size', 'displacement') },
+    { label: 'เลขอ้างอิง', value: val(formData, 'referenceNo', 'referenceDocumentNo', 'saleDocumentNo', 'ref_no', 'contract_no') },
+    { label: 'สาขา', value: val(formData, 'branch_name', 'branchName', 'branch_id') },
+  ];
 
-  return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
-      <div className="bg-white rounded-2xl shadow-2xl w-[800px] max-w-[95vw] overflow-hidden transform transition-all duration-300 scale-100">
-        <div className="bg-gradient-to-r from-primary-500 to-red-600 px-6 py-4 flex items-center justify-between">
-          <SectionTitle className="text-xl font-bold text-white flex items-center gap-2">
-            <TbCar className="w-6 h-6" />
-            รายละเอียดทรัพย์สิน
-          </SectionTitle>
-          <button onClick={onClose} className="text-white/80 hover:text-white hover:bg-white/20 p-2 rounded-full transition-colors">
-            <TbX className="w-5 h-5" />
-          </button>
-        </div>
-        
-        <div className="p-8 bg-gray-50/50">
-          <div className="grid grid-cols-2 gap-x-12 gap-y-5">
-            {/* Left Column */}
-            <div className="space-y-5">
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">เลขตัวถัง</label>
-                 <input type="text" readOnly className="flex-1 bg-blue-50 border border-blue-200 text-blue-700 font-normal px-3 py-2 rounded-lg text-sm focus:outline-none" value={formData?.chassisNo || formData?.chassis_number || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">ยี่ห้อ</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-gray-600" value={formData?.brand || formData?.brand_name || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">แบบ</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-gray-600" value={formData?.style || formData?.model_desc || formData?.model_name || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">ขนาด(ซีซี)</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-blue-600 text-right font-normal" value={formData?.cc || formData?.engine_size || formData?.size || formData?.displacement || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">เลขอ้างอิง</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-gray-600" value={formData?.referenceNo || formData?.referenceDocumentNo || formData?.saleDocumentNo || formData?.ref_no || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">สาขา</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-blue-600 font-normal" value={formData?.branch_id || formData?.branch_name || formData?.branchName || ''} />
-              </div>
-            </div>
+  const rightRows = [
+    { label: 'เลขเครื่องยนต์', value: val(formData, 'engineNo', 'engine_no') },
+    { label: 'รุ่น', value: val(formData, 'model', 'variant', 'series') },
+    { label: 'สี', value: val(formData, 'color', 'color_name') },
+    { label: 'สถานะ (N,O)', value: val(formData, 'status', 'vehicle_status') },
+    { label: 'เลขกุญแจ', value: val(formData, 'keyNo', 'key_no') },
+    { label: 'ทะเบียน', value: val(formData, 'licensePlate', 'license_plate') },
+    { label: 'ราคาขาย', value: formatPrice(formData) },
+  ];
 
-            {/* Right Column */}
-            <div className="space-y-5">
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">เลขเครื่องยนต์</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 text-indigo-700 font-normal px-3 py-2 rounded-lg text-sm focus:outline-none" value={formData?.engineNo || formData?.engine_no || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">รุ่น</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-gray-600" value={formData?.model || formData?.variant || formData?.series || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">สี</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-indigo-600 font-normal" value={formData?.color || formData?.color_name || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">สถานะ(N,O)</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-indigo-600 font-normal" value={formData?.status || formData?.vehicle_status || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">เลขกุญแจ</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-gray-600" value={formData?.keyNo || formData?.key_no || ''} />
-              </div>
-              <div className="flex items-center gap-4">
-                 <label className="w-28 text-sm font-medium text-gray-700 text-left flex-shrink-0">ราคาขาย</label>
-                 <input type="text" readOnly className="flex-1 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg text-sm focus:outline-none text-gray-600" value={formData?.sellingPrice || formData?.vehiclePrice || formData?.sale_price_vat || formData?.netVehiclePrice ? `฿${Number(formData?.sellingPrice || formData?.vehiclePrice || formData?.sale_price_vat || formData?.netVehiclePrice).toLocaleString()}` : ''} />
-              </div>
-            </div>
-          </div>
-        </div>
+  const maxLen = Math.max(leftRows.length, rightRows.length);
+  const pairedRows = Array.from({ length: maxLen }, (_, i) => ({
+    left: leftRows[i],
+    right: rightRows[i],
+  }));
 
-        <div className="px-6 py-4 bg-gray-100 border-t border-gray-200 flex justify-end items-center rounded-b-2xl">
-          <button type="button" onClick={onClose} className="flex items-center gap-2 px-6 py-2.5 bg-gray-800 text-white rounded-lg hover:bg-gray-900 shadow-md hover:shadow-lg font-medium transition-all">
-            <TbX className="w-5 h-5" />
-            Close
-          </button>
+  return (
+    <DetailModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="รายละเอียดทรัพย์สิน"
+      subtitle="ข้อมูลรถและรายละเอียดตัวถัง"
+      icon={<TbCar className="w-6 h-6" />}
+      footer={(
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto inline-flex items-center gap-2 px-5 py-2.5 bg-slate-800 text-white rounded-xl hover:bg-slate-900 text-sm font-semibold transition-colors"
+        >
+          ปิด
+        </button>
+      )}
+    >
+      <div>
+        <DetailSectionTitle>ข้อมูลรถ</DetailSectionTitle>
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className={detailTableClass}>
+            <DetailTableHead columns={['รายการ', 'ข้อมูล', 'รายการ', 'ข้อมูล']} />
+            <tbody className="divide-y divide-slate-100">
+              {pairedRows.map((pair, index) => (
+                <tr key={index} className="hover:bg-slate-50/60 transition-colors">
+                  <td className={detailLabelCell}>{pair.left?.label ?? ''}</td>
+                  <td className={`${detailValueCell} ${pair.left?.highlight ? 'text-primary-600 font-semibold' : ''}`}>
+                    {pair.left?.value || '—'}
+                  </td>
+                  <td className={detailLabelCell}>{pair.right?.label ?? ''}</td>
+                  <td className={detailValueCell}>{pair.right?.value || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
-    </div>,
-    document.body
+    </DetailModalShell>
   );
 };
 

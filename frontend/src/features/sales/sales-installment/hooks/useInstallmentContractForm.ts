@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import type {
   SalesInstallmentContractFormData,
   SalesAccessoryItem,
   SalesInstallmentCollateral,
   SalesInstallmentGuarantor,
 } from '../type';
+import {
+  calcAccessorySummary,
+  findDefaultIdCardAddressType,
+  freebiesToAccessories,
+  loadVehicleGiftSets,
+  matchVehicleGiftSet,
+} from '../../utils/accessoryHelpers';
+import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type/types';
+import type { PrFreebieRecord } from '@/regionAPI/pr/pr_freebie/types';
 
 let _gid = 1;
 let _cid = 1;
@@ -101,7 +110,9 @@ export function useInstallmentContractForm(
   fireOnTop: (title: string, text: string, icon: 'warning'|'success') => void,
   swalFire: any,
   setViewMode: (mode: 'dashboard'|'contract_form') => void,
-  setActiveTab: (tab: any) => void
+  setActiveTab: (tab: any) => void,
+  addressTypes: CtmAddressTypeRecord[] = [],
+  freebieCatalog: PrFreebieRecord[] = [],
 ) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
@@ -114,10 +125,32 @@ export function useInstallmentContractForm(
 
   // Modal states
   const [modals, setModals] = useState<Record<string, boolean>>({
-    chassis: false, branch: false, customer: false, booking: false, quotation: false,
-    creditApproval: false, prefix: false, salesperson: false, financeStaff: false,
-    financeCompany: false, leaseTerm: false, productType: false, vehicleStatus: false
+    chassis: false,
+    branch: false,
+    customer: false,
+    booking: false,
+    quotation: false,
+    creditApproval: false,
+    prefix: false,
+    salesperson: false,
+    financeStaff: false,
+    financeCompany: false,
+    leaseTerm: false,
+    productType: false,
+    vehicleStatus: false,
+    printAddress: false,
+    customerDetail: false,
+    chassisDetail: false,
+    accessory: false,
+    freebie_set: false,
   });
+
+  const [accessoryModalContext, setAccessoryModalContext] = useState<{ isGift: boolean; type: 'internal' | 'external' }>({
+    isGift: false,
+    type: 'internal',
+  });
+
+  const appliedGiftSetKeyRef = useRef<string>('');
 
   const setModal = (key: string, val: boolean) => {
     setModals((p) => ({ ...p, [key]: val }));
@@ -142,19 +175,103 @@ export function useInstallmentContractForm(
   };
 
   // ── Computed Totals ──────────────────────────────────────────────────────────
-  const accessoryTotal = formData.accessories.reduce(
-    (sum, a) => sum + (a.unit_price * a.quantity - a.discount), 0,
+  const accessorySummary = useMemo(
+    () => calcAccessorySummary(formData.accessories, formData.tax_rate, formData.paidOnBehalf),
+    [formData.accessories, formData.tax_rate, formData.paidOnBehalf],
   );
+  const {
+    accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
+  } = accessorySummary;
   const vehicleNet = formData.vehicle_price - formData.vehicle_discount;
   const grandTotal = vehicleNet + accessoryTotal;
 
-  // ── Helpers ──────────────────────────────────────────────────────────────────
+  const applyDefaultPrintAddress = useCallback(() => {
+    const defaultType = findDefaultIdCardAddressType(addressTypes);
+    if (!defaultType) return;
+    setFormData((p) => ({
+      ...p,
+      printAddress: p.printAddress || String(defaultType.code),
+      printAddressLabel: p.printAddressLabel || defaultType.name,
+    }));
+  }, [addressTypes]);
+
+  useEffect(() => {
+    if (addressTypes.length > 0) {
+      applyDefaultPrintAddress();
+    }
+  }, [addressTypes, applyDefaultPrintAddress]);
+
+  useEffect(() => {
+    if (!formData.brand || !formData.model || freebieCatalog.length === 0) return;
+    const giftKey = `${formData.brand}|${formData.model}`;
+    if (appliedGiftSetKeyRef.current === giftKey) return;
+
+    const matchedSet = matchVehicleGiftSet(loadVehicleGiftSets(), formData.brand, formData.model);
+    if (!matchedSet?.freebie_ids?.length) return;
+
+    const newItems = freebiesToAccessories(freebieCatalog, matchedSet.freebie_ids).map((item) => ({
+      ...item,
+      id: Date.now() + Math.random(),
+    }));
+
+    if (newItems.length === 0) return;
+    appliedGiftSetKeyRef.current = giftKey;
+    setFormData((p) => ({ ...p, accessories: [...p.accessories, ...newItems] }));
+  }, [formData.brand, formData.model, freebieCatalog]);
+
+  const openAccessoryLookup = (ctx: { isGift: boolean; type: 'internal' | 'external' }) => {
+    setAccessoryModalContext(ctx);
+    setModal('accessory', true);
+  };
+
+  const addAccessoryFromCatalog = (
+    row: PrFreebieRecord,
+    opts?: { isGift?: boolean; type?: 'internal' | 'external'; forcePending?: boolean },
+  ) => {
+    const isGift = opts?.isGift ?? accessoryModalContext.isGift;
+    const type = opts?.type ?? accessoryModalContext.type;
+    const stockRemain = 0;
+    const shouldPending = opts?.forcePending || (isGift && stockRemain <= 0);
+
+    setFormData((p) => ({
+      ...p,
+      accessories: [
+        ...p.accessories,
+        {
+          id: Date.now(),
+          code: row.freebie_code,
+          name: row.freebie_name,
+          is_gift: isGift ? 'Y' : 'N',
+          quantity: 1,
+          unit_price: Number(row.amount ?? 0),
+          discount: 0,
+          source: type,
+          type,
+          stock_remain: stockRemain,
+          status: shouldPending ? 'pending' : 'normal',
+        },
+      ],
+    }));
+    setModal('accessory', false);
+  };
+
+  const applyFreebieSet = (freebieIds: number[]) => {
+    const newItems = freebiesToAccessories(freebieCatalog, freebieIds).map((item) => ({
+      ...item,
+      id: Date.now() + Math.random(),
+    }));
+    setFormData((p) => ({ ...p, accessories: [...p.accessories, ...newItems] }));
+    setModal('freebie_set', false);
+  };
+
   const resetForm = () => {
+    appliedGiftSetKeyRef.current = '';
     setFormData({ ...emptyForm });
     setNewAcc({ ...emptyAccessory });
     setGuarantors([]);
     setCollaterals([]);
     setEditingId(null);
+    applyDefaultPrintAddress();
   };
 
   const updateCollateral = (id: number, key: keyof SalesInstallmentCollateral, val: string) =>
@@ -193,7 +310,13 @@ export function useInstallmentContractForm(
   // ── Open New / Edit ───────────────────────────────────────────────────────────
   const openNew = () => {
     setEditingId(null);
-    setFormData({ ...emptyForm });
+    appliedGiftSetKeyRef.current = '';
+    const defaultType = findDefaultIdCardAddressType(addressTypes);
+    setFormData({
+      ...emptyForm,
+      printAddress: defaultType ? String(defaultType.code) : '',
+      printAddressLabel: defaultType ? defaultType.name : '',
+    });
     setActiveTab('customer');
     setViewMode('contract_form');
     setIsTransactionActive(true);
@@ -283,12 +406,13 @@ export function useInstallmentContractForm(
 
   return {
     editingId, formData, newAcc, selectedG, selectedC, guarantors, collaterals, modals,
-    paymentItems, accessoryTotal, grandTotal,
+    paymentItems, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift, grandTotal,
     set, setField, setModal, setNewAcc,
     updatePaymentItem,
     resetForm, updateCollateral, updateGuarantor, addCollateral, removeCollateral,
     addGuarantor, removeGuarantor, removeAccessory, addAccessory,
+    openAccessoryLookup, addAccessoryFromCatalog, applyFreebieSet, accessoryModalContext,
     openEdit, openNew, handleSubmit, handleDelete, handleComplete,
-    setSelectedG, setSelectedC, isTransactionActive, setIsTransactionActive
+    setSelectedG, setSelectedC, isTransactionActive, setIsTransactionActive,
   };
 }

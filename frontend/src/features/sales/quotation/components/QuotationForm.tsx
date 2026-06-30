@@ -324,6 +324,19 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   });
 
   // Group products for display
+  type ProductGroup = {
+    key: string;
+    product_type: string;
+    brand: string;
+    model_code: string;
+    model: string;
+    type: string;
+    color: string;
+    size: string;
+    condition: string;
+    items: QuotationProductItem[];
+  };
+
   const groupedProducts = filteredProducts.reduce((acc, p) => {
     const key = `${p.product_type}-${p.brand}-${p.model_code}-${p.model}-${p.type}-${p.color}-${p.size}-${p.condition}`;
     if (!acc[key]) {
@@ -342,7 +355,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     }
     acc[key].items.push(p);
     return acc;
-  }, {} as Record<string, any>);
+  }, {} as Record<string, ProductGroup>);
 
   const toggleGroup = (key: string) => {
     setExpandedGroups(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
@@ -496,7 +509,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                 label="วันที่ใบเสนอราคา" 
                 value={formData.quotation_date || ''} 
                 onChange={(val) => handleChange('quotation_date', val)}
-                className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
               />
               <Input
                 label="สาขาที่ออก"
@@ -519,7 +531,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                 onClick={() => setIsCustomerLookupOpen(true)}
                 readOnly={false}
                 onChange={(e) => handleChange('customer_code', e.target.value)}
-                className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
               />
               <Input 
                 label="ชื่อ-นามสกุล" 
@@ -578,21 +590,21 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.brand} 
                   onClick={() => setIsBrandLookupOpen(true)}
                   disabled={!isFieldEnabled('brand')}
-                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="รุ่น" 
                   value={masterProduct.model} 
                   onClick={() => setIsModelLookupOpen(true)}
                   disabled={!isFieldEnabled('model')}
-                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField 
                   label="แบบ" 
                   value={masterProduct.type} 
                   onClick={() => setIsTypeLookupOpen(true)}
                   disabled={!isFieldEnabled('type')}
-                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <div className="relative">
                   <label className="block text-[13px] font-bold text-slate-700 mb-1.5">สี (เลือกได้หลายสี)</label>
@@ -637,7 +649,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.size} 
                   onClick={() => setIsSizeLookupOpen(true)}
                   disabled={!isFieldEnabled('size')}
-                  className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <Select 
                   label="สภาพสินค้า" 
@@ -829,7 +841,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                           </td>
                         </tr>
                       ) : (
-                        Object.values(groupedProducts).map((group: any, gIdx: number) => (
+                        Object.values(groupedProducts).map((group, gIdx: number) => (
                           <React.Fragment key={group.key}>
                             {/* Group Header Row */}
                             <tr className={`border-b border-slate-100 transition-colors ${expandedGroups.includes(group.key) ? 'bg-blue-50/30' : 'hover:bg-slate-50'}`}>
@@ -885,8 +897,8 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                                 <label className="flex items-center justify-end gap-2 cursor-pointer">
                                   <span>
                                     {(() => {
-                                      const prices = Array.from(new Set(group.items.map((p: any) => p.price)));
-                                      if (prices.length === 1) return prices[0] > 0 ? prices[0].toLocaleString() : '';
+                                      const prices = Array.from(new Set(group.items.map((p) => p.price)));
+                                      if (prices.length === 1) return prices[0]! > 0 ? prices[0]!.toLocaleString() : '';
                                       return `${Math.min(...prices).toLocaleString()} - ${Math.max(...prices).toLocaleString()}`;
                                     })()}
                                   </span>

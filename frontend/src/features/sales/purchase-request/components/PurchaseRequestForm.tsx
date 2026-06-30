@@ -72,7 +72,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
 
   const emptyForm = (): PurchaseRequestFormData => ({
     request_code: '',
-    request_date: new Date().toISOString().split('T')[0],
+    request_date: new Date().toISOString().split('T')[0] ?? '',
     branch_name: branch_name ?? '',
     salesperson_name: account?.acc_user ?? '',
     customer_id: null,

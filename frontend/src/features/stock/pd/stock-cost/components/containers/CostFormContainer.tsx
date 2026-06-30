@@ -131,13 +131,13 @@ export default function CostFormContainer() {
         chassis_no: v.chassis_no,
         engine_no: v.engine_no,
         brand: v.brand,
-        model_desc: (v as Record<string, unknown>).model as string || v.model_desc || '',
-        variant: ((v as Record<string, unknown>).variant as string) ?? '',
-        product_type: ((v as Record<string, unknown>).product_type as string) ?? '',
+        model_desc: (v as unknown as Record<string, unknown>).model as string || v.model_desc || '',
+        variant: ((v as unknown as Record<string, unknown>).variant as string) ?? '',
+        product_type: ((v as unknown as Record<string, unknown>).product_type as string) ?? '',
         color: v.color,
-        cc: ((v as Record<string, unknown>).cc as number) || v.engine_size,
+        cc: ((v as unknown as Record<string, unknown>).cc as number) || v.engine_size,
         quantity: 1,
-        cost_price: ((v as Record<string, unknown>).cost_price as number) || 0,
+        cost_price: ((v as unknown as Record<string, unknown>).cost_price as number) || 0,
         sell_price_vat: v.sale_price_vat,
         registration_date: v.registration_date,
         manufacture_year: v.manufacture_year,
@@ -187,9 +187,9 @@ export default function CostFormContainer() {
   const creditorOptions = Array.from(
     new Map(
       [
-        ...(vendorCompanies || []).map((c: Record<string, unknown>) => ({
-          creditor_code: (c.vendor_id as number)?.toString() || (c.id as number)?.toString(),
-          creditor_name: c.vendor_name as string,
+        ...(vendorCompanies || []).map((c) => ({
+          creditor_code: c.vendor_id?.toString() || c.id?.toString(),
+          creditor_name: c.vendor_name,
         })),
         ...receiveItems
           .filter((i) => i.supplier_id || i.creditor_name)
@@ -417,7 +417,11 @@ export default function CostFormContainer() {
                       'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
                       'วันที่บันทึก': formData.record_date || '-',
                       'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
-                      'พนักงานผู้รับรถ': (uiEmployees?.find((e) => e.id === Number(formData.receiver_id)) as { name?: string } | undefined)?.name || formData.receiver_id || '-',
+                      'พนักงานผู้รับรถ': (() => {
+                        const emp = uiEmployees?.find((e) => e.user_id === Number(formData.receiver_id));
+                        const name = emp ? `${emp.first_name ?? ''} ${emp.last_name ?? ''}`.trim() : '';
+                        return name || formData.receiver_id || '-';
+                      })(),
                       'ใบกำกับภาษี': formData.tax_invoice_no || '-',
                       'วันที่ใบกำกับ': formData.tax_invoice_date || '-',
                       'ใบส่งของ': formData.delivery_no || '-',
@@ -480,7 +484,7 @@ export default function CostFormContainer() {
                 formData={formData}
                 setFormData={setFormData}
                 branches={branches as Record<string, unknown>[]}
-                uiEmployees={uiEmployees as Record<string, unknown>[]}
+                uiEmployees={uiEmployees as unknown as Record<string, unknown>[]}
                 creditorOptions={creditorOptions as Record<string, unknown>[]}
                 openReceiveModal={() => setModalOpen('receive', true)}
                 setBranchModalOpen={() => setModalOpen('branch', true)}
@@ -533,7 +537,7 @@ export default function CostFormContainer() {
         }}
         employeeModalOpen={modals.employee}
         onCloseEmployee={() => setModalOpen('employee', false)}
-        uiEmployees={uiEmployees as Record<string, unknown>[]}
+        uiEmployees={uiEmployees as unknown as Record<string, unknown>[]}
         onSelectEmployee={(row: Record<string, unknown>) => {
           setFormData((p) => ({ ...p, receiver_id: row.employee_code as string }));
           setModalOpen('employee', false);

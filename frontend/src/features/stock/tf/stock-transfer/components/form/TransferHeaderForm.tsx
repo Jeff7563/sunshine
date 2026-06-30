@@ -98,7 +98,7 @@ const TransferHeaderForm = ({
 
             <LookupInput
               label="เลขที่เรียกเก็บ"
-              value={formData.recall_no}
+              value={formData.recall_no ?? ''}
               onClick={handleModal('recall')}
               placeholder="ระบุเลขที่เรียกเก็บ (ถ้ามี)..."
               disabled={isReadOnly}
@@ -118,7 +118,7 @@ const TransferHeaderForm = ({
 
             <LookupInput
               label="พนักงานผู้รับรถ"
-              value={formData.receiver_staff_id}
+              value={formData.receiver_staff_id ?? ''}
               onClick={handleModal('receiver')}
               placeholder="เลือกพนักงานรับ..."
               disabled={isReadOnly}
