@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from 'react';
+import { useState, forwardRef, useImperativeHandle, useMemo, useEffect } from 'react';
 import { FormCard, FormSection } from '@/components/forms/FormLayout';
 import InputField from '@/components/forms/InputField';
 import DatePicker from '@/components/forms/DatePicker';
@@ -7,6 +7,8 @@ import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import { TbDeviceFloppy, TbX } from 'react-icons/tb';
 import { PriceEvaluationRequest } from '../hooks/useValuationRequestForm';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 interface Props {
   open: boolean;
@@ -21,19 +23,28 @@ export interface ValuationRequestFormRef {
   submit: () => void;
 }
 
-const branches = [
-  { id: 'bkk', name: 'สาขากรุงเทพ' },
-  { id: 'chon', name: 'สาขาชลบุรี' },
-];
-
-const users = [
-  { id: 'u1', name: 'พนักงานขาย A' },
-  { id: 'u2', name: 'พนักงานขาย B' },
-];
-
-const customers: any[] = [];
-
 const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData }, ref) => {
+  const { items: branchItems } = useSetupBranch();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  const branches = useMemo(
+    () => branchItems.map(b => ({ id: String(b.id), name: b.branch_name })),
+    [branchItems],
+  );
+
+  const users = useMemo(
+    () => (systemUsers || []).map(u => ({
+      id: u.username,
+      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+    })),
+    [systemUsers],
+  );
+
+  const customers: any[] = [];
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);

@@ -20,6 +20,8 @@ import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStockRecall } from '../../stock-recall/hooks/useStockRecall';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import type { TransferBranchFormData, TransferBranchVehicle, TransferVehicle } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
@@ -52,7 +54,30 @@ const StockTransferPage = () => {
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, addItem, updateItem } = useStockTransfer();
+  const { items: recallItems } = useStockRecall();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
   const { vehicles } = useVehicleMaster();
+
+  const formattedUsers = useMemo(() => {
+    return (systemUsers || []).map(u => ({
+      emp_code: u.username,
+      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+    }));
+  }, [systemUsers]);
+
+  const recallInquiryData = useMemo(() => {
+    return recallItems.map(r => ({
+      id: r.id,
+      recall_no: r.recall_no,
+      recall_date: r.recall_date,
+      from_warehouse: r.from_branch_name,
+      status: r.status,
+    }));
+  }, [recallItems]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
 
   const [viewMode, setViewMode] = useState<'form'>('form');
@@ -212,7 +237,7 @@ const StockTransferPage = () => {
             leftActions={
               formData.transfer_type === 'warehouse' ? undefined : (
                 <InquiryButton title="สอบถามใบเรียกเก็บ (Recall Inquiry)"
-                  data={[{ id: 1, recall_no: 'RECALL-240401', recall_date: '2024-04-01', from_warehouse: 'คลังหน้าร้าน', status: 'Pending' }]}
+                  data={recallInquiryData}
                   columns={[{ key: 'recall_no', label: 'เลขที่ใบเรียกเก็บ' }, { key: 'recall_date', label: 'วันที่' }, { key: 'status', label: 'สถานะ' }]}
                   onSelect={r => { 
                     handleInputChange('recall_no', r.recall_no);
@@ -299,7 +324,7 @@ const StockTransferPage = () => {
           />
         <LookupModal open={!!modals.toBranch} title="เลือกสาขาปลายทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); handleInputChange('to_warehouse_id', 0); setModal('toBranch', false); }} onClose={() => setModal('toBranch', false)} />
         <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={toWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-        <LookupModal open={!!modals.receiver} title="เลือกพนักงานรับโอน" data={[{ id: 1, emp_code: 'ER001', name: 'นายมานะ ขยันงาน' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
+        <LookupModal open={!!modals.receiver} title="เลือกพนักงานรับโอน" data={formattedUsers} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
         {!isLocked && (
           <div className="px-6 pb-6">
             <NotifySave 

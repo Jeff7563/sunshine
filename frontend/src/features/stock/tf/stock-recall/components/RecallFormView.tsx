@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbArrowBackUp, TbBan, TbClockBolt } from 'react-icons/tb';
 import { LookupModal, ScrollToTop, StepFormLayout } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
+import { getAuditLogs } from '@/features/stock/utils/auditLogger';
 import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
@@ -100,12 +101,10 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
     { id: 'history', label: 'ประวัติ/ไทม์ไลน์ดำเนินงาน', icon: TbClockBolt }
   ];
 
-  const mockAuditLogs: any[] = [
-    { id: 1, action: 'สร้างเอกสารเรียกเก็บ', created_by: form.created_by || userName, created_at: form.recall_date || new Date().toISOString(), details: 'ระบบสร้างเอกสารใบเรียกเก็บรถ', ip_address: '192.168.1.1' },
-    { id: 2, action: 'อัปเดตรายการรถ', created_by: form.created_by || userName, created_at: form.recall_date || new Date().toISOString(), details: 'เพิ่มรถเข้ารายการเรียกเก็บจำนวน ' + selectedIds.size + ' คัน', ip_address: '192.168.1.1' }
-  ];
-
-
+  const auditLogs = useMemo(() => {
+    if (!form.recall_no) return [];
+    return getAuditLogs().filter(log => log.ref_no === form.recall_no);
+  }, [form.recall_no]);
 
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -259,7 +258,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
               </div>
             ) : (
               <div className="space-y-6 animate-fadeIn">
-                <AuditLogTimeline logs={mockAuditLogs} />
+                <AuditLogTimeline logs={auditLogs} />
               </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
@@ -15,9 +15,25 @@ import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import NotifySave from '@/components/notifysave/NotifySave';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
+import { useStockTransfer } from '../../stock-transfer/hooks/useStockTransfer';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 
 const VehicleShiftPage = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
+  const { items: transferOrders } = useStockTransfer();
+  const { items: branches } = useSetupBranch();
+  const { data: warehouses = [] } = useStWarehouses();
+
+  const branchLookupData = useMemo(
+    () => branches.map(b => ({ code: String(b.id), name: b.branch_name })),
+    [branches],
+  );
+
+  const warehouseLookupData = useMemo(
+    () => warehouses.map(w => ({ code: w.warehouse_code || String(w.id), name: w.warehouse_name })),
+    [warehouses],
+  );
   const auth = useAuth();
   const account = auth?.account;
 
@@ -123,7 +139,6 @@ const VehicleShiftPage = () => {
       console.log('[SHIFT AUDIT LOG]:', auditLog);
 
       for (const v of transferVehicles) {
-         // Mock update for each vehicle
          const masterV = vehicles.find(m => m.chassis_no === v.chassis_no);
          if (masterV) {
             await upsertVehicle({
@@ -237,29 +252,20 @@ const VehicleShiftPage = () => {
       <LookupModal
          open={modals.transfer}
          title="เลือกใบสั่งโยกย้าย"
-         data={[
-            { 
-               transfer_no: 'TR-2606-0001', 
-               from_branch: 'สาขาสำนักงานใหญ่', 
-               to_branch: 'สาขาเชียงใหม่', 
-               from_warehouse: 'W01 - คลังกลาง', 
-               to_warehouse: 'W03 - คลังเชียงใหม่',
-               vehicles: [
-                  { chassis_no: 'MOCK-CHASSIS-001', brand: 'HONDA', model_desc: 'CIVIC 1.8 E', color: 'ขาว', car_condition: 'ใหม่' },
-                  { chassis_no: 'MOCK-CHASSIS-002', brand: 'TOYOTA', model_desc: 'CAMRY 2.0 G', color: 'ดำ', car_condition: 'ใหม่' }
-               ]
-            },
-            { 
-               transfer_no: 'TR-2606-0005', 
-               from_branch: 'สาขาเชียงใหม่', 
-               to_branch: 'สาขาขอนแก่น', 
-               from_warehouse: 'W03 - คลังเชียงใหม่', 
-               to_warehouse: 'W04 - คลังขอนแก่น',
-               vehicles: [
-                  { chassis_no: 'MOCK-CHASSIS-003', brand: 'ISUZU', model_desc: 'D-MAX 1.9', color: 'เทา', car_condition: 'มือสอง' }
-               ]
-            }
-         ]}
+         data={transferOrders.map(t => ({
+            transfer_no: t.transfer_no,
+            from_branch: t.from_branch_name || '-',
+            to_branch: t.to_branch_name || '-',
+            from_warehouse: t.from_warehouse_name || '-',
+            to_warehouse: t.to_warehouse_name || '-',
+            vehicles: (t.vehicles || []).map(v => ({
+               chassis_no: v.chassis_no,
+               brand: v.brand,
+               model_desc: v.model_desc || v.model_name,
+               color: v.color,
+               car_condition: v.condition,
+            })),
+         }))}
          columns={[
             { key: 'transfer_no', label: 'เลขที่ใบโอน' },
             { key: 'from_branch', label: 'สาขาต้นทาง' },
@@ -283,7 +289,7 @@ const VehicleShiftPage = () => {
       <LookupModal
          open={modals.branch}
          title="เลือกสาขาปลายทาง"
-         data={[{ code: 'B01', name: 'สาขาสำนักงานใหญ่' }, { code: 'B02', name: 'สาขาเชียงใหม่' }]}
+         data={branchLookupData}
          columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }]}
          onSelect={(v: any) => {
             setFormData(p => ({ ...p, to_branch: v.name }));
@@ -295,7 +301,7 @@ const VehicleShiftPage = () => {
       <LookupModal
          open={modals.warehouse}
          title="เลือกคลังปลายทาง"
-         data={[{ code: 'W01', name: 'คลังกลาง' }, { code: 'W02', name: 'คลังหน้าร้าน' }, { code: 'W03', name: 'คลังเชียงใหม่' }]}
+         data={warehouseLookupData}
          columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อคลัง' }]}
          onSelect={(v: any) => {
             setFormData(p => ({ ...p, to_warehouse: `${v.code} - ${v.name}` }));

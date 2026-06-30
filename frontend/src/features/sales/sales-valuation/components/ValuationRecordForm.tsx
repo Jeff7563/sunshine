@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from 'react';
+import { useState, forwardRef, useImperativeHandle, useMemo, useEffect } from 'react';
 import { FormCard, FormSection } from '@/components/forms/FormLayout';
 import InputField from '@/components/forms/InputField';
 import DatePicker from '@/components/forms/DatePicker';
@@ -8,6 +8,8 @@ import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
 import { TbDeviceFloppy, TbX } from 'react-icons/tb';
 import { PriceEvaluationRecord } from '../hooks/useValuationRecordForm';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 interface Props {
   open: boolean;
@@ -23,18 +25,6 @@ export interface ValuationRecordFormRef {
   submit: () => void;
 }
 
-const branches = [
-  { id: 'bkk', name: 'สาขากรุงเทพ' },
-  { id: 'chon', name: 'สาขาชลบุรี' },
-];
-
-const evaluators = [
-  { id: 'e1', name: 'ผู้ประเมิน A' },
-  { id: 'e2', name: 'ผู้ประเมิน B' },
-];
-
-const customers: any[] = [];
-
 const conditionOptions = [
   { value: 'excellent', label: 'ดีเยี่ยม (A)' },
   { value: 'good', label: 'ดี (B)' },
@@ -43,6 +33,28 @@ const conditionOptions = [
 ];
 
 const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData, activeTab }, ref) => {
+  const { items: branchItems } = useSetupBranch();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  const branches = useMemo(
+    () => branchItems.map(b => ({ id: String(b.id), name: b.branch_name })),
+    [branchItems],
+  );
+
+  const evaluators = useMemo(
+    () => (systemUsers || []).map(u => ({
+      id: u.username,
+      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+    })),
+    [systemUsers],
+  );
+
+  const customers: any[] = [];
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);

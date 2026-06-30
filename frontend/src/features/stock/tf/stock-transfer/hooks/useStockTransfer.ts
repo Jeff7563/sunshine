@@ -13,50 +13,15 @@ export const useStockTransfer = () => {
 
   const fetchItems = useCallback(async (status?: TransferStatus) => {
     setLoading(true);
-    
-    const mockData: StockTransferItem[] = [{
-      id: 999,
-      transfer_no: 'TR-MOCK-001',
-      transfer_date: new Date().toISOString().split('T')[0],
-      transfer_type: 'branch',
-      status: 'pending',
-      from_branch_id: 1,
-      to_branch_id: 2,
-      from_warehouse_id: 1,
-      to_warehouse_id: 2,
-      transfer_staff_id: 'STAFF_1',
-      created_by: 'Mock User',
-      created_date: new Date().toISOString(),
-      vehicles: [
-        {
-          id: 1, chassis_no: 'VIN-MOCK-1111', engine_no: 'ENG-MOCK-1111',
-          brand: 'YAMAHA', model_name: 'AEROX 155', model_desc: 'AEROX 155 STD',
-          color: 'RED', type_code: 'AT', engine_size: '155', condition: 'รถใหม่',
-          transfer_status: 'รอโอนย้าย', approved_status: 'Pending'
-        },
-        {
-          id: 2, chassis_no: 'VIN-MOCK-2222', engine_no: 'ENG-MOCK-2222',
-          brand: 'HONDA', model_name: 'PCX 160', model_desc: 'PCX 160 ABS',
-          color: 'WHITE', type_code: 'AT', engine_size: '160', condition: 'รถใหม่',
-          transfer_status: 'รอโอนย้าย', approved_status: 'Pending'
-        }
-      ]
-    } as unknown as StockTransferItem];
 
     try {
       const data = await stockTransferApi.getAll(status);
-      
-      // Inject Mock Data if empty for testing Tab 2
-      if (data.length === 0) {
-        data.push(...mockData);
-      }
-      
       setItems(data);
       setError(null);
     } catch (err: any) {
-      console.warn("API Failed, using mock data for testing", err);
-      setItems(mockData);
-      setError(null);
+      console.error('Failed to fetch stock transfers:', err);
+      setItems([]);
+      setError(err?.message || 'ไม่สามารถโหลดข้อมูลการโอนย้ายได้');
     } finally {
       setLoading(false);
     }
