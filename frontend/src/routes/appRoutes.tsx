@@ -7,7 +7,7 @@ const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
 const CeoDashboardPage = lazy(() => import('@/features/ceo').then(m => ({ default: m.CeoDashboardPage })));
 const MotorcycleList = lazy(() => import('@/features/motorcycles').then(m => ({ default: m.MotorcycleList })));
-const ParametersPage = lazy(() => import('@/features/parameters/pages/ParametersPage'));
+const SidebarMenuLayout = lazy(() => import('@/components/navigation/SidebarMenuLayout'));
 const ProductSetup = lazy(() => import('@/features/parameters/setup-product/product-type/pages/ProductSetup'));
 const BrandSetup = lazy(() => import('@/features/parameters/setup-product/product-brand/pages/BrandSetup'));
 const ModelSetup = lazy(() => import('@/features/parameters/setup-product/product-model/pages/ModelSetup'));
@@ -35,7 +35,6 @@ const WarehouseTypeSetup = lazy(() => import('@/features/parameters/setup-organi
 const MenuManagement = lazy(() => import('@/features/menu').then(m => ({ default: m.MenuManagement })));
 const CompanyLicensePage = lazy(() => import('@/features/rbac/company-license'));
 
-const StockLayout = lazy(() => import('@/features/stock').then(m => ({ default: m.StockLayout })));
 const StockReceivePage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockReceivePage })));
 const StockCostPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockCostPage })));
 const CostHistoryPage = lazy(() => import('@/features/stock').then(m => ({ default: m.CostHistoryPage })));
@@ -77,7 +76,6 @@ const StockOnDatePage = lazy(() => import('@/features/inquiry').then(m => ({ def
 const VehicleStockQueryPage = lazy(() => import('@/features/inquiry').then(m => ({ default: m.VehicleStockQueryPage })));
 const InquirySellableStockPage = lazy(() => import('@/features/inquiry').then(m => ({ default: m.InquirySellableStockPage })));
 const InquiryInTransitPage = lazy(() => import('@/features/inquiry').then(m => ({ default: m.InquiryInTransitPage })));
-const TabNavigation = lazy(() => import('@/features/inquiry/layout/TabNavigation'));
 
 const PrefixDocOsPage = lazy(() => import('@/features/parameters/setup-document/pages/PrefixDocOsPage'));
 const VendorCompanySetup = lazy(() => import('@/features/parameters/setup-company/vendor-companies/pages/VendorPage'));
@@ -121,7 +119,6 @@ const CustomerHistoryPage = lazy(() => import('@/features/sales/sales-inquiry/cu
 const GuarantorHistoryPage = lazy(() => import('@/features/sales/sales-inquiry/guarantor-history').then(m => ({ default: m.GuarantorHistoryPage })));
 const CustomerGroupPage = lazy(() => import('@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage').then(m => ({ default: m.CustomerGroupPage })));
 const CanceledContractPage = lazy(() => import('@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage').then(m => ({ default: m.CanceledContractPage })));
-const SalesLayout = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesLayout })));
 const SalesBookingPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesBookingPage })));
 const SalesOrderPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesOrderPage })));
 const SalesHistoryPage = lazy(() => import('@/features/sales').then(m => ({ default: m.SalesHistoryPage })));
@@ -186,14 +183,12 @@ const RiskAssignmentPage = lazy(() => import('@/features/sales/checker-site-visi
 const MySiteVisitTasksPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/MySiteVisitTasksPage'));
 const SiteVisitSubmitPage = lazy(() => import('@/features/sales/checker-site-visit/field-staff-view/pages/SiteVisitSubmitPage'));
 
-const FinanceLayout = lazy(() => import('@/features/finance').then(m => ({ default: m.FinanceLayout })));
 const FinancePaymentPage = lazy(() => import('@/features/finance').then(m => ({ default: m.FinancePaymentPage })));
 const AccountReceivableSetupPage = lazy(() => import('@/features/finance').then(m => ({ default: m.AccountReceivableSetupPage })));
 
 const SalesPromotionPage = lazy(() => import('@/features/premiums/sales/SalesPromotionPage'));
 const ProductSalesPage = lazy(() => import('@/features/premiums/sales/ProductSalesPage'));
 const GiftSpareStockPage = lazy(() => import('@/features/premiums/gift-spare/stock/GiftSpareStockPage'));
-const PremiumsLayout = lazy(() => import('@/features/premiums/layout/PremiumsLayout'));
 const PremiumsReceivePage = lazy(() => import('@/features/premiums/product/receive/pages/PremiumsReceivePage'));
 const WarehouseTransferPage = lazy(() => import('@/features/premiums/transfer/warehouse/WarehouseTransferPage'));
 const InTransitItemsPage = lazy(() => import('@/features/premiums/transfer/in-transit/InTransitItemsPage'));
@@ -314,7 +309,7 @@ const AppRoutes = () => {
             path="parameters"
             element={
               <ProtectedModuleRoute>
-                <ParametersPage />
+                <SidebarMenuLayout title="จัดการพารามิเตอร์" />
               </ProtectedModuleRoute>
             }
           >
@@ -409,14 +404,14 @@ const AppRoutes = () => {
           </Route>
 
           <Route path="menu-management" element={<MenuManagement />} />
-          <Route path="setup-product" element={<ParametersPage />} />
+          <Route path="setup-product" element={<SidebarMenuLayout title="จัดการพารามิเตอร์" />} />
 
           {/* Stock Management */}
           <Route
             path="stock"
             element={
               <ProtectedModuleRoute>
-                <StockLayout />
+                <SidebarMenuLayout title="ระบบจัดการสต็อก" />
               </ProtectedModuleRoute>
             }
           >
@@ -465,7 +460,7 @@ const AppRoutes = () => {
             path="sales"
             element={
               <ProtectedModuleRoute>
-                <SalesLayout />
+                <SidebarMenuLayout title="ระบบงานขาย" />
               </ProtectedModuleRoute>
             }
           >
@@ -560,7 +555,7 @@ const AppRoutes = () => {
             path="finance"
             element={
               <ProtectedModuleRoute>
-                <FinanceLayout />
+                <SidebarMenuLayout title="ระบบงานการเงิน" />
               </ProtectedModuleRoute>
             }
           >
@@ -582,7 +577,7 @@ const AppRoutes = () => {
             path="inquiry"
             element={
               <ProtectedModuleRoute>
-                <TabNavigation />
+                <SidebarMenuLayout title="สอบถามข้อมูล" />
               </ProtectedModuleRoute>
             }
           >
@@ -599,7 +594,7 @@ const AppRoutes = () => {
           path="premiums"
           element={
             <ProtectedModuleRoute>
-              <PremiumsLayout />
+              <SidebarMenuLayout title="จัดการของแถม" />
             </ProtectedModuleRoute>
           }
         >
