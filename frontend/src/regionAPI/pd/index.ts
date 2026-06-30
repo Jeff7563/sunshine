@@ -9,6 +9,7 @@ export * from './pd_shared';
 export * from './pd_product_brand';
 export * from './pd_product_type';
 export * from './pd_product_type_vehicle';
+export * from './pd_product_vehicle_source';
 export * from './pd_product_model';
 export * from './pd_product_submodel';
 export * from './pd_product_design_style';
