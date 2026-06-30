@@ -19,7 +19,7 @@ import type {
   AuthAccount,
   RepairStatus,
 } from '../types';
-import type { BranchItem } from '@/features/stock/types';
+import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/form/RepairInfoForm';

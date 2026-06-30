@@ -22,9 +22,9 @@ export interface ImportRecord {
   vehicles: any[];
   status: string;
 }
-import ImportSummaryCards from '../components/ImportSummaryCards';
-import ImportSelectionForm from '../components/ImportSelectionForm';
-import ImportMainTable from '../components/ImportMainTable';
+import ImportSummaryCards from '../components/import/ImportSummaryCards';
+import ImportSelectionForm from '../components/import/ImportSelectionForm';
+import ImportMainTable from '../components/import/ImportMainTable';
 
 const InquiryCustomTrigger = (onClick: () => void) => (
   <button type="button" onClick={onClick} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all shadow-sm">

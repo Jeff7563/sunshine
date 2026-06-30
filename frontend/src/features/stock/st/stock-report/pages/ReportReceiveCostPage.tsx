@@ -20,7 +20,7 @@ import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_wareho
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { formatDate } from "../../../utils/formatDate";
 import { StockReceiveItem } from "../../../pd/stock-receive/types";
 

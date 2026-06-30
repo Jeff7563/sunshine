@@ -31,7 +31,7 @@ import {
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
 import { useSetupBranch as useStockBranch } from "@/features/parameters/setup-organization/branch/hooks/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
-import { usePagination } from "@/features/stock/hooks/usePagination";
+import { usePagination } from "@/regionAPI/hooks/usePagination";
 import type { StockTransferItem } from "../types";
 
 type VehicleStatusFilter = "all" | "new" | "used";
