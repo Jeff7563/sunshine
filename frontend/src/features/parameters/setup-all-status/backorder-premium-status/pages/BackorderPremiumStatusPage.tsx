@@ -1,5 +1,4 @@
 import { FaGift } from "react-icons/fa6";
-import { useEffect } from "react";
 import InputField from "@/components/forms/InputField";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -30,7 +29,6 @@ const BackorderPremiumStatusPage = () => {
     pagination,
     handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
   } = useSetupCrud<PendingFreebieStatusItem, PendingFreebieStatusFormData>({
     initialData: [],
@@ -60,53 +58,6 @@ const BackorderPremiumStatusPage = () => {
     deleteConfirmText: "คุณต้องการลบข้อมูลสถานะนี้หรือไม่?",
     entityLabel: "สถานะของแถม",
   });
-
-  // Mock data for development
-  useEffect(() => {
-    const mockData: PendingFreebieStatusItem[] = [
-      {
-        id: 1,
-        pending_freebie_status_id: 1,
-        pending_freebie_status_code: "PENDING",
-        pending_freebie_status_name: "รอตรวจสอบ",
-        pending_freebie_status_remarks: "รอการตรวจสอบสถานะของแถม",
-        is_active: true,
-      },
-      {
-        id: 2,
-        pending_freebie_status_id: 2,
-        pending_freebie_status_code: "PROCESSING",
-        pending_freebie_status_name: "กำลังดำเนินการ",
-        pending_freebie_status_remarks: "อยู่ระหว่างการจัดเตรียมของแถม",
-        is_active: true,
-      },
-      {
-        id: 3,
-        pending_freebie_status_id: 3,
-        pending_freebie_status_code: "READY",
-        pending_freebie_status_name: "พร้อมรับของแถม",
-        pending_freebie_status_remarks: "ของแถมพร้อมให้รับแล้ว",
-        is_active: true,
-      },
-      {
-        id: 4,
-        pending_freebie_status_id: 4,
-        pending_freebie_status_code: "COMPLETED",
-        pending_freebie_status_name: "รับของแถมแล้ว",
-        pending_freebie_status_remarks: "ลูกค้าได้รับของแถมเรียบร้อยแล้ว",
-        is_active: true,
-      },
-      {
-        id: 5,
-        pending_freebie_status_id: 5,
-        pending_freebie_status_code: "CANCELLED",
-        pending_freebie_status_name: "ยกเลิก",
-        pending_freebie_status_remarks: "ยกเลิกการรับของแถม",
-        is_active: false,
-      },
-    ];
-    setItems(mockData);
-  }, [setItems]);
 
   const columns: ColumnDefinition<PendingFreebieStatusItem>[] = [
     {
@@ -146,7 +97,6 @@ const BackorderPremiumStatusPage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.pending_freebie_status_id)}
         />
       ),
     },
@@ -155,8 +105,8 @@ const BackorderPremiumStatusPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="สถานะของแถมที่ค้างจ่าย"
-        subtitle="จัดการข้อมูลสถานะของแถมที่ค้างจ่าย"
+        title="สถานะของแถม"
+        subtitle="จัดการข้อมูลสถานะของแถม"
         icon={FaGift}
       />
 
