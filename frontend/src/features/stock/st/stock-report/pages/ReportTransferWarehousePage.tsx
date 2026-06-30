@@ -1,8 +1,9 @@
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, LookupField, SegmentedControl,
-  BodyText, SectionTitle 
+  BodyText, SectionTitle, StepFormLayout, FormSection
 } from '@/components';
+import StockStickyFormHeader from '../../../components/StockStickyFormHeader';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
@@ -16,9 +17,11 @@ import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTrans
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/regionAPI/presence/hook';
 
-import { usePagination } from "../../../hooks/usePagination";
-import type { StockTransferItem } from "../../../tf/stock-transfer/types";
+import { usePagination } from '../../../hooks/usePagination';
+import type { StockTransferItem } from '../../../tf/stock-transfer/types';
 
 type SortOrder = "by_branch" | "by_date" | "by_brand_product" | "by_type";
 type PrintType = "horizontal" | "vertical";
@@ -618,7 +621,7 @@ const ReportTransferWarehousePage = () => {
           data={warehouses.filter(
             (w) =>
               !filters.from_branch_id ||
-              w.branch_id === Number(filters.from_branch_id),
+              w.og_branch_id === Number(filters.from_branch_id),
           )}
           onClose={() => setModal("from_warehouse", false)}
           onSelect={(w: any) => {
