@@ -8,6 +8,7 @@ import MenusTab from './components/MenusTab';
 import ActionsTab from './components/ActionsTab';
 import AccIntraTab from './components/AccIntraTab';
 import { CompaniesTab } from './components/CompaniesTab';
+import CompanyLicensePage from './company-license';
 import { TemplatesTab } from './components/TemplatesTab';
 import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
@@ -292,7 +293,7 @@ const Page = () => {
   );
 
   useEffect(() => {
-    if (!canAccessDevopsTabs && ['modules', 'resources', 'actions'].includes(activeTab)) {
+    if (!canAccessDevopsTabs && ['modules', 'resources', 'actions', 'company-license'].includes(activeTab)) {
       setActiveTab('users');
     }
     if (activeTab === 'matrix') {
@@ -383,6 +384,9 @@ const Page = () => {
 
               {activeTab === 'companies' && (
                 <CompaniesTab />
+              )}
+              {activeTab === 'company-license' && (
+                <CompanyLicensePage />
               )}
               {activeTab === 'templates' && (
                 <TemplatesTab

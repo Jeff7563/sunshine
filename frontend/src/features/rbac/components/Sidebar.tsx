@@ -1,4 +1,4 @@
-import { Users, Shield, Box, Grid, Activity, Database, Building2, LayoutDashboard, FileText, MoreHorizontal } from 'lucide-react';
+import { Users, Shield, Box, Grid, Activity, Database, Building2, LayoutDashboard, FileText, MoreHorizontal, KeyRound } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Sidebar({
@@ -27,6 +27,7 @@ export default function Sidebar({
     { id: 'menus',   label: 'Menus',   desc: 'จัดการเมนูและ Module', icon: Box },
     { id: 'actions', label: 'Actions', desc: 'ประเภท Permission',    icon: Activity },
     { id: 'matrix',  label: 'Matrix',  desc: 'ตารางสิทธิ์',           icon: Grid },
+    { id: 'company-license', label: 'บริษัทลิขสิทธิ์', desc: 'จัดการใบอนุญาตบริษัท', icon: KeyRound },
   ];
 
   // bottom nav shows first 4 main tabs + "more" button
