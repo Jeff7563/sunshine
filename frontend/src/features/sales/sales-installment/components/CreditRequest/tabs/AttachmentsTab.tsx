@@ -1,112 +1,99 @@
 import { SectionTitle } from '@/components';
 
 import { TbPaperclip } from 'react-icons/tb';
-import { SmartImageUploader } from '../../../../../../components/forms';
+import { Button } from '@/components';
+import { FaPlus, FaTrash, FaUpload } from 'react-icons/fa6';
+import { InputField } from '@/components/forms';
+import { DashboardMainTable } from '@/components/data-display';
 
 export const AttachmentsTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
-  const handleUpload = (key: string, val: string) => {
-    const updated = { ...formData.attachments, [key]: val };
-    setField('attachments', updated);
+  const attachments = formData.attachmentsList || [];
+
+  const addAttachment = () => {
+    setField('attachmentsList', [...attachments, { id: Date.now(), type: '', status: 'incomplete', note: '', fileUrl: '' }]);
   };
 
-  const getVal = (key: string) => formData.attachments?.[key] || '';
+  const removeAttachment = (id: number) => {
+    setField('attachmentsList', attachments.filter((a: any) => a.id !== id));
+  };
+
+  const updateAttachment = (id: number, field: string, value: any) => {
+    setField('attachmentsList', attachments.map((a: any) => a.id === id ? { ...a, [field]: value } : a));
+  };
+
+  const columns: any[] = [
+    { key: 'seq', header: 'ลำดับ', width: '60px', align: 'center', render: (_: any, index: number) => <span className="font-medium text-gray-500">{index + 1}</span> },
+    { 
+      key: 'type', header: 'ประเภทเอกสาร', 
+      render: (doc: any) => (
+        <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[36px]" value={doc.type || ''} onChange={(e) => updateAttachment(doc.id, 'type', e.target.value)} disabled={readOnly}>
+          <option value="">เลือกประเภท...</option>
+          <option value="id_card">รูปบัตรประชาชน (ซื้อ/ค้ำ)</option>
+          <option value="id_card_copy">สำเนาบัตร (ซื้อ/ค้ำ)</option>
+          <option value="house_reg">สำเนาทะเบียนบ้าน</option>
+          <option value="contract">หน้าสัญญาขายเชื่อ</option>
+          <option value="app_form">ใบคำขอ (มีลายเซ็น)</option>
+          <option value="warning">หนังสือเตือนค้ำ</option>
+          <option value="trade_in">รถเทิร์น สำเนาเล่ม</option>
+          <option value="farmer">สมุดเกษตรกร</option>
+          <option value="other">อื่นๆ</option>
+        </select>
+      )
+    },
+    { 
+      key: 'status', header: 'สถานะ', width: '150px',
+      render: (doc: any) => (
+        <select className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none h-[36px] ${doc.status === 'complete' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`} value={doc.status || 'incomplete'} onChange={(e) => updateAttachment(doc.id, 'status', e.target.value)} disabled={readOnly}>
+          <option value="complete">สมบูรณ์</option>
+          <option value="incomplete">ไม่สมบูรณ์</option>
+        </select>
+      )
+    },
+    { 
+      key: 'note', header: 'หมายเหตุ',
+      render: (doc: any) => (
+        <InputField hideLabel value={doc.note} onChange={(e) => updateAttachment(doc.id, 'note', e.target.value)} placeholder="ระบุหมายเหตุ" className="!h-[36px]" disabled={readOnly} />
+      )
+    },
+    { 
+      key: 'file', header: 'ไฟล์แนบ', width: '120px', align: 'center',
+      render: (doc: any) => (
+        <button type="button" className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 w-full justify-center ${doc.fileUrl ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'} transition-colors`} disabled={readOnly}>
+          <FaUpload size={14} />
+          {doc.fileUrl ? 'อัพโหลดแล้ว' : 'อัพโหลด'}
+        </button>
+      )
+    },
+    ...(readOnly ? [] : [{ 
+      key: 'actions', header: '', width: '60px', align: 'center',
+      render: (doc: any) => (
+        <button onClick={() => removeAttachment(doc.id)} className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+          <FaTrash />
+        </button>
+      )
+    }]) as any[]
+  ];
 
   return (
-    <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
-      <div className="space-y-4">
-        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">
-          <TbPaperclip className="text-slate-500" size={18} />
-          รายการเอกสารประกอบการพิจารณา
-        </SectionTitle>
-        
-        <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 mb-4">
-            <SmartImageUploader
-              label="รูปบัตรประชาชน(ซื้อ+ค้ำ) บัตรจริง"
-              value={getVal('id_card_original_all')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('id_card_original_all', v)}
-              enableSmartCrop={true}
-              showGuidelineModal={true}
-            />
-            <SmartImageUploader
-              label="สำเนาบัตร(ซื้อ+ค้ำ)"
-              value={getVal('id_card_copy_all')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('id_card_copy_all', v)}
-              enableSmartCrop={true}
-              showGuidelineModal={true}
-            />
-            <SmartImageUploader
-              label="สำเนาทะเบียนบ้าน"
-              value={getVal('house_registration_copy')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('house_registration_copy', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="หน้าสัญญาขายเชื่อ"
-              value={getVal('credit_sales_contract')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('credit_sales_contract', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="ใบคำขอ(มีลายเซ็นลูกค้า) ซื้อ+ค้ำ"
-              value={getVal('application_form_all')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('application_form_all', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="หนังสือเตือนค้ำ"
-              value={getVal('guarantor_warning_letter')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('guarantor_warning_letter', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="รถเทิร์น สำเนาเล่ม+เลขขูด"
-              value={getVal('trade_in_car_docs')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('trade_in_car_docs', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="สมุดเกษตรกร"
-              value={getVal('farmers_handbook')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('farmers_handbook', v)}
-              enableSmartCrop={false}
-            />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-4">
-            <SmartImageUploader
-              label="รูปเพิ่มเติม 1"
-              value={getVal('additional_photo_1')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('additional_photo_1', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="รูปเพิ่มเติม 2"
-              value={getVal('additional_photo_2')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('additional_photo_2', v)}
-              enableSmartCrop={false}
-            />
-            <SmartImageUploader
-              label="รูปเพิ่มเติม 3"
-              value={getVal('additional_photo_3')}
-              readOnly={readOnly}
-              onChange={(v) => handleUpload('additional_photo_3', v)}
-              enableSmartCrop={false}
-            />
-          </div>
-        </div>
-      </div>
+    <div className={`space-y-4 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
+      <DashboardMainTable
+        title="รายการเอกสารประกอบการพิจารณา"
+        subtitle={`${attachments.length} รายการ`}
+        icon={TbPaperclip}
+        headerActions={
+          !readOnly && (
+            <Button variant="primary" size="sm" icon={FaPlus} onClick={addAttachment}>
+              เพิ่มเอกสาร
+            </Button>
+          )
+        }
+        columns={columns as any}
+        data={attachments}
+        emptyMessage="ไม่มีเอกสารแนบ"
+        isWhiteHeader={true}
+      />
     </div>
   );
 };

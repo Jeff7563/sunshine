@@ -16,6 +16,8 @@ interface NotifySaveProps {
     onConfirm: () => void;
     data: any;
   }>;
+  hideButtons?: boolean;
+  triggerId?: string;
 }
 
 const NotifySave = ({
@@ -26,6 +28,8 @@ const NotifySave = ({
   onBeforeSubmit,
   disabled = false,
   ConfirmModalComponent,
+  hideButtons = false,
+  triggerId,
 }: NotifySaveProps) => {
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState<any>(null);
@@ -59,7 +63,16 @@ const NotifySave = ({
 
   return (
     <>
-      <div className="mt-6 flex items-center justify-end gap-3  pt-5">
+      {hideButtons ? (
+        <button
+          id={triggerId || "notifysave-submit-btn"}
+          onClick={handleInitialSubmit}
+          type="button"
+          disabled={disabled}
+          className="hidden"
+        />
+      ) : (
+        <div className="mt-6 flex items-center justify-end gap-3  pt-5">
         <button
           onClick={onCancel}
           type="button"
@@ -69,6 +82,7 @@ const NotifySave = ({
           ยกเลิก
         </button>
         <button
+          id={triggerId || "notifysave-submit-btn"}
           onClick={handleInitialSubmit}
           type="button"
           disabled={disabled}
@@ -87,6 +101,7 @@ const NotifySave = ({
           )}
         </button>
       </div>
+      )}
 
       {showModal && (
         <Modal

@@ -1,10 +1,12 @@
 import { LookupModal } from '../../../../stock/components';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
+import { useEffect, useMemo } from 'react';
 
 const PREFIX_OPTIONS = [{ code: 'นาย', name: 'นาย' }, { code: 'นาง', name: 'นาง' }, { code: 'นางสาว', name: 'นางสาว' }];
 const MARITAL_STATUS_OPTIONS = [{ code: 'single', name: 'โสด' }, { code: 'married', name: 'สมรส' }, { code: 'divorced', name: 'หย่าร้าง' }, { code: 'widowed', name: 'หม้าย' }];
 const RELATION_OPTIONS = [{ code: 'parent', name: 'บิดา/มารดา' }, { code: 'sibling', name: 'พี่/น้อง' }, { code: 'relative', name: 'ญาติ' }, { code: 'friend', name: 'เพื่อน' }, { code: 'colleague', name: 'เพื่อนร่วมงาน' }, { code: 'other', name: 'อื่นๆ' }];
 const HOUSING_TYPE_OPTIONS = [{ code: 'own', name: 'บ้านตนเอง' }, { code: 'parent', name: 'บ้านบิดามารดา' }, { code: 'rent', name: 'บ้านเช่า / หอพัก' }, { code: 'welfare', name: 'บ้านสวัสดิการ / แฟลต' }];
-const FINANCE_COMPANY_OPTIONS = [{ code: 'F01', name: 'บริษัท ไฟแนนซ์ A' }, { code: 'F02', name: 'บริษัท ไฟแนนซ์ B' }];
 const OCCUPATION_OPTIONS = [{ code: 'EMP', name: 'พนักงานบริษัท' }, { code: 'GOV', name: 'ข้าราชการ/รัฐวิสาหกิจ' }, { code: 'OWN', name: 'ธุรกิจส่วนตัว/ค้าขาย' }, { code: 'FRE', name: 'อาชีพอิสระ' }, { code: 'STU', name: 'นักศึกษา' }];
 
 export const CreditLookupModals = ({
@@ -13,6 +15,26 @@ export const CreditLookupModals = ({
   PRODUCT_TYPE_OPTIONS, BRAND_OPTIONS, MODEL_OPTIONS,
   VARIANT_OPTIONS, COLOR_OPTIONS, SIZE_OPTIONS, CUSTOMER_CAR_USAGE
 }: any) => {
+  const { items: branches } = useSetupBranch();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  const branchOptions = useMemo(
+    () => branches.map(b => ({ code: String(b.id), name: b.branch_name })),
+    [branches],
+  );
+
+  const salespersonOptions = useMemo(
+    () => (systemUsers || []).map(u => ({
+      code: u.username,
+      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+    })),
+    [systemUsers],
+  );
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
   return (
     <>
       <LookupModal open={modals.productType} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} data={PRODUCT_TYPE_OPTIONS} onClose={() => setModalOpen('productType', false)} onSelect={(row) => { setField('productType', String(row.code)); setModalOpen('productType', false); }} />
@@ -26,7 +48,7 @@ export const CreditLookupModals = ({
       <LookupModal open={modals.prefix} title="เลือกคำนำหน้า" columns={[{ key: 'name', label: 'คำนำหน้า' }]} data={PREFIX_OPTIONS} onClose={() => setModalOpen('prefix', false)} onSelect={(row) => { setField('prefix', String(row.name)); setModalOpen('prefix', false); }} />
       <LookupModal open={modals.guarantorPrefix} title="เลือกคำนำหน้า (ผู้ค้ำ)" columns={[{ key: 'name', label: 'คำนำหน้า' }]} data={PREFIX_OPTIONS} onClose={() => setModalOpen('guarantorPrefix', false)} onSelect={(row) => { setField('guarantorPrefix', String(row.name)); setModalOpen('guarantorPrefix', false); }} />
       
-      <LookupModal open={modals.financeCompany} title="เลือกบริษัทไฟแนนซ์" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อบริษัท' }]} data={FINANCE_COMPANY_OPTIONS} onClose={() => setModalOpen('financeCompany', false)} onSelect={(row) => { setField('financeCompany', String(row.name)); setModalOpen('financeCompany', false); }} />
+      <LookupModal open={modals.financeCompany} title="เลือกบริษัทไฟแนนซ์" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อบริษัท' }]} data={[]} onClose={() => setModalOpen('financeCompany', false)} onSelect={(row) => { setField('financeCompany', String(row.name)); setModalOpen('financeCompany', false); }} />
 
       <LookupModal open={modals.primaryOccName} title="เลือกอาชีพหลัก" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่ออาชีพ' }]} data={OCCUPATION_OPTIONS} onClose={() => setModalOpen('primaryOccName', false)} onSelect={(row) => { setField('primaryOccName', String(row.name)); setModalOpen('primaryOccName', false); }} />
       <LookupModal open={modals.secondaryOccName} title="เลือกอาชีพรอง" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่ออาชีพ' }]} data={OCCUPATION_OPTIONS} onClose={() => setModalOpen('secondaryOccName', false)} onSelect={(row) => { setField('secondaryOccName', String(row.name)); setModalOpen('secondaryOccName', false); }} />
@@ -45,8 +67,8 @@ export const CreditLookupModals = ({
         open={modals.branch}
         title="ค้นหาสาขา"
         columns={[{ key: 'code', label: 'รหัสสาขา', width: '120px' }, { key: 'name', label: 'ชื่อสาขา' }]}
-        data={[{ code: '01', name: 'สำนักงานใหญ่' }, { code: '02', name: 'สาขาเชียงใหม่' }]}
-        onSelect={(row) => { setField('branchCode', row.code); setField('branch', row.name); setModalOpen('branch', false); }}
+        data={branchOptions}
+        onSelect={(row) => { setField('branchCode', row.code); setField('branchName', row.name); setField('branch', row.name); setModalOpen('branch', false); }}
         onClose={() => setModalOpen('branch', false)}
       />
       
@@ -63,9 +85,22 @@ export const CreditLookupModals = ({
         open={modals.salesperson}
         title="ค้นหาพนักงานขาย"
         columns={[{ key: 'code', label: 'รหัสพนักงาน', width: '120px' }, { key: 'name', label: 'ชื่อพนักงาน' }]}
-        data={[{ code: 'EMP01', name: 'พนักงานขาย 1' }, { code: 'EMP02', name: 'พนักงานขาย 2' }]}
-        onSelect={(row) => { setField('salespersonId', row.code); setField('salesperson', row.name); setModalOpen('salesperson', false); }}
+        data={salespersonOptions}
+        onSelect={(row) => { setField('salespersonId', row.code); setField('salespersonName', row.name); setField('salesperson', row.name); setModalOpen('salesperson', false); }}
         onClose={() => setModalOpen('salesperson', false)}
+      />
+
+      <LookupModal
+        open={modals.previousCreditRequest}
+        title="ค้นหาใบคำขอสินเชื่อเดิม"
+        columns={[{ key: 'code', label: 'เลขที่ใบคำขอ', width: '140px' }, { key: 'name', label: 'ลูกค้า' }, { key: 'status', label: 'สถานะ', width: '80px' }]}
+        data={[]}
+        onSelect={(row) => {
+          setField('previousCreditRequestNo', row.code);
+          if (row.status === 'R') setField('approvalStatus', 'R');
+          setModalOpen('previousCreditRequest', false);
+        }}
+        onClose={() => setModalOpen('previousCreditRequest', false)}
       />
     </>
   );

@@ -1,6 +1,6 @@
-import { TbFolder, TbCalendar } from 'react-icons/tb';
 import { FormSection, FormField } from '@/components';
-import React from 'react';
+import { DatePicker, LookupField } from '@/components/forms';
+import { StockReadonlyLookup, STOCK_INPUT_CLASS, STOCK_TEXTAREA_CLASS, STOCK_INPUT_READONLY_CLASS } from '../../../components';
 import type { StockCostFormData } from '../types';
 import { BodyText } from '@/components/data-display/Typography';
 
@@ -9,6 +9,7 @@ interface CostInformationFormProps {
   setFormData: React.Dispatch<React.SetStateAction<StockCostFormData>>;
   branches: Record<string, any>[];
   uiEmployees: Record<string, any>[];
+  creditorOptions: Record<string, any>[];
   openReceiveModal: () => void;
   setBranchModalOpen: () => void;
   setEmployeeModalOpen: () => void;
@@ -17,45 +18,11 @@ interface CostInformationFormProps {
   isReadOnly?: boolean;
 }
 
-const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", formatDisplayDate }: any) => {
-  const inputRef = React.useRef<HTMLInputElement>(null);
-
-  const handleClick = () => {
-    if (!disabled && inputRef.current) {
-      try {
-        if ('showPicker' in inputRef.current) {
-          (inputRef.current as any).showPicker();
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  };
-
-  return (
-    <div className="relative">
-      <input
-        type="text"
-        value={formatDisplayDate(value)}
-        readOnly
-        onClick={handleClick}
-        disabled={disabled}
-        placeholder={placeholder}
-        className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white cursor-pointer"
-      />
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-        <TbCalendar size={18} />
-      </div>
-      <input
-        ref={inputRef}
-        type="date"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
-        tabIndex={-1}
-      />
-    </div>
-  );
+const formatDisplayDate = (dateStr: string) => {
+  if (!dateStr || dateStr === '-') return '';
+  const parts = dateStr.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return dateStr;
 };
 
 const CostInformationForm = ({
@@ -63,6 +30,7 @@ const CostInformationForm = ({
   setFormData,
   branches,
   uiEmployees,
+  creditorOptions,
   openReceiveModal,
   setBranchModalOpen,
   setEmployeeModalOpen,
@@ -70,260 +38,234 @@ const CostInformationForm = ({
   dueDate,
   isReadOnly,
 }: CostInformationFormProps) => {
-  // Helper to find employee name
   const getEmployeeDisplay = (id?: string) => {
     if (!id) return '';
-    const emp = uiEmployees?.find(e => e.employee_code === id);
-    return emp ? `${id} - ${emp.display_name || emp.first_name + ' ' + emp.last_name}` : id;
+    const emp = uiEmployees?.find((e) => e.employee_code === id);
+    if (!emp) return id;
+    const name = emp.display_name || `${emp.first_name || ''} ${emp.last_name || ''}`.trim();
+    return name ? `[${id}] ${name}` : id;
   };
-  
-  // Helper to format date to DD/MM/YYYY
-  const formatDisplayDate = (dateStr: string) => {
-    if (!dateStr || dateStr === '-') return '';
-    try {
-      const parts = dateStr.split('-');
-      if (parts.length === 3) {
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      }
-      return dateStr;
-    } catch {
-      return dateStr;
-    }
-  };
+
+  const currentBranch = branches.find((b) => b.id === formData.branch_id);
+  const branchValue = currentBranch
+    ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
+    : '';
 
   return (
-    <div className="bg-transparent flex flex-col gap-6">
-      <div className="relative z-10 space-y-8">
-        {/* Section 1: ข้อมูลเอกสารหลัก */}
-        <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={3}>
+    <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
+      <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={4}>
+        <FormField label="เลขใบรับสินค้า" required>
+          <StockReadonlyLookup
+            value={formData.receive_ref_no || ''}
+            placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
+            onClick={openReceiveModal}
+            disabled={isReadOnly}
+          />
+        </FormField>
 
+        <FormField label="เลขที่ต้นทุน">
+          <input
+            type="text"
+            readOnly
+            value={formData.cost_code || ''}
+            placeholder="สร้างอัตโนมัติ"
+            className={STOCK_INPUT_READONLY_CLASS}
+          />
+        </FormField>
 
-            <FormField label="วันที่บันทึก" required>
-              <DateInput
-                value={formData.record_date || ''}
-                onChange={(val: string) => setFormData(p => ({ ...p, record_date: val }))}
-                disabled={isReadOnly}
-                formatDisplayDate={formatDisplayDate}
-              />
-            </FormField>
+        <FormField label="วันที่บันทึกรับต้นทุน" required>
+          <DatePicker
+            value={formData.record_date || ''}
+            onChange={(val: string) => setFormData((p) => ({ ...p, record_date: val }))}
+            disabled={isReadOnly}
+          />
+        </FormField>
 
-            <FormField label="เลขใบรับสินค้า" required>
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                <input
-                  type="text"
-                  readOnly
-                  value={formData.receive_ref_no || ''}
-                  placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
-                  onClick={openReceiveModal}
-                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
-                />
-                <button
-                  type="button"
-                  onClick={openReceiveModal}
-                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                >
-                  <TbFolder size={20} />
-                </button>
-              </div>
-            </FormField>
+        <FormField label="สาขา">
+          <StockReadonlyLookup
+            value={branchValue}
+            placeholder="เลือกสาขา..."
+            onClick={setBranchModalOpen}
+            disabled={isReadOnly}
+          />
+        </FormField>
 
-            <FormField label="บันทึกที่สาขา">
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                <input
-                  type="text"
-                  readOnly
-                  value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''}
-                  placeholder="เลือกสาขา..."
-                  onClick={setBranchModalOpen}
-                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
-                />
-                <button
-                  type="button"
-                  onClick={setBranchModalOpen}
-                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                >
-                  <TbFolder size={20} />
-                </button>
-              </div>
-            </FormField>
+        <FormField label="เลขที่ใบส่งสินค้า">
+          <input
+            type="text"
+            value={formData.delivery_no || ''}
+            onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))}
+            placeholder="ระบุเลขที่ใบส่งสินค้า..."
+            disabled={isReadOnly}
+            className={STOCK_INPUT_CLASS}
+          />
+        </FormField>
 
-            <FormField label="เลขที่ใบส่งของ">
+        <FormField label="วันที่ส่งสินค้า">
+          <DatePicker
+            value={formData.delivery_date || ''}
+            onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
+            disabled={isReadOnly}
+          />
+        </FormField>
+
+        <FormField label="พนักงานรับสินค้า">
+          <StockReadonlyLookup
+            value={getEmployeeDisplay(formData.receiver_id)}
+            placeholder="เลือกพนักงานรับสินค้า..."
+            onClick={setEmployeeModalOpen}
+            disabled={isReadOnly}
+          />
+        </FormField>
+
+        <FormField label="เจ้าหนี้">
+          <LookupField
+            hideLabel
+            options={creditorOptions.map((c) => ({
+              value: c.supplier_id,
+              label: `[${c.supplier_id}] ${c.creditor_name}`,
+            }))}
+            value={formData.supplier_id || ''}
+            onChange={(val: string | number) => {
+              const match = creditorOptions.find(
+                (c) => String(c.supplier_id) === String(val),
+              );
+              setFormData((p) => ({
+                ...p,
+                supplier_id: String(val),
+                creditor_name: match?.creditor_name || '',
+              }));
+            }}
+            onClick={setCreditorModalOpen}
+            placeholder="ค้นหาเจ้าหนี้..."
+            noCreate
+            disabled={isReadOnly}
+          />
+        </FormField>
+
+        <FormField label="ประเภทการชำระ">
+          <div className="flex items-center gap-6 h-[38px] px-1">
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
-                type="text"
-                value={formData.delivery_no || ''}
-                onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
-                placeholder="ระบุเลขที่ใบส่งของ..."
+                type="checkbox"
+                checked={formData.payment_type === 1}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
+                onChange={() => setFormData((p) => ({ ...p, payment_type: 1 }))}
+                className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20"
               />
-            </FormField>
-
-            <FormField label="วันที่รับรถ">
-              <DateInput
-                value={formData.delivery_date || ''}
-                onChange={(val: string) => setFormData(p => ({ ...p, delivery_date: val }))}
+              <BodyText className="text-sm font-medium text-gray-700">เงินสด</BodyText>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.payment_type === 2}
                 disabled={isReadOnly}
-                formatDisplayDate={formatDisplayDate}
+                onChange={() => setFormData((p) => ({ ...p, payment_type: 2 }))}
+                className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20"
               />
-            </FormField>
+              <BodyText className="text-sm font-medium text-gray-700">เครดิต</BodyText>
+            </label>
+          </div>
+        </FormField>
 
-            <FormField label="ผู้รับสินค้า">
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                <input
-                  type="text"
-                  readOnly
-                  value={getEmployeeDisplay(formData.receiver_id)}
-                  placeholder="เลือกผู้รับสินค้า..."
-                  onClick={setEmployeeModalOpen}
-                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
-                />
-                <button
-                  type="button"
-                  onClick={setEmployeeModalOpen}
-                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                >
-                  <TbFolder size={20} />
-                </button>
-              </div>
-            </FormField>
-
-            <FormField label="เจ้าหนี้">
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                <input
-                  type="text"
-                  readOnly
-                  value={formData.supplier_id ? `${formData.supplier_id} | ${formData.creditor_name || ''}` : ''}
-                  placeholder="เลือกเจ้าหนี้..."
-                  onClick={setCreditorModalOpen}
-                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
-                />
-                <button
-                  type="button"
-                  onClick={setCreditorModalOpen}
-                  className="w-12 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
-                >
-                  <TbFolder size={20} />
-                </button>
-              </div>
-            </FormField>
-
-            <FormField label="ประเภทการชำระ">
-              <div className="flex items-center gap-6 h-[42px] px-2">
-                <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.payment_type === 1}
-                    disabled={isReadOnly}
-                    onChange={() => setFormData(p => ({ ...p, payment_type: 1 }))}
-                    className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
-                  />
-                  <BodyText className="text-xs font-medium text-gray-700">เงินสด</BodyText>
-                </label>
-                <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.payment_type === 2}
-                    disabled={isReadOnly}
-                    onChange={() => setFormData(p => ({ ...p, payment_type: 2 }))}
-                    className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
-                  />
-                  <BodyText className="text-xs font-medium text-gray-700">เครดิต</BodyText>
-                </label>
-              </div>
-            </FormField>
-
-            <FormField label="จำนวนวัน (วัน)">
+        {formData.payment_type === 2 && (
+          <>
+            <FormField label="จำนวนวันเครดิต">
               <input
                 type="text"
                 inputMode="numeric"
                 value={formData.credit_days || 0}
-                onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/\D/g, '')) }))}
-                disabled={isReadOnly || formData.payment_type === 1}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
+                onChange={(e) =>
+                  setFormData((p) => ({
+                    ...p,
+                    credit_days: Number(e.target.value.replace(/\D/g, '')),
+                  }))
+                }
+                disabled={isReadOnly}
+                className={STOCK_INPUT_CLASS}
               />
             </FormField>
 
-            <FormField label="วันครบกำหนด">
-              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-semibold cursor-default select-none h-[42px] flex items-center">
+            <FormField label="วันที่ครบกำหนดชำระ">
+              <div className={`${STOCK_INPUT_READONLY_CLASS} flex items-center`}>
                 {dueDate ? formatDisplayDate(dueDate) : '-'}
               </div>
             </FormField>
+          </>
+        )}
 
-            <FormField label="หมายเหตุเพิ่มเติม" colSpan={3}>
-              <textarea 
-                value={formData.note || ''} 
-                onChange={(e) => setFormData(p => ({ ...p, note: e.target.value }))} 
-                rows={2} 
-                placeholder="ระบุข้อความ..."
-                disabled={isReadOnly}
-                className={`w-full px-4 py-3 rounded-2xl border border-gray-200 text-xs focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none font-normal text-gray-900 transition-all shadow-sm resize-none min-h-[80px] bg-white ${isReadOnly ? 'cursor-not-allowed' : ''}`} 
-              />
-            </FormField>
-          </FormSection>
+        <FormField label="หมายเหตุเพิ่มเติม" colSpan={4}>
+          <textarea
+            value={formData.note || ''}
+            onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
+            rows={2}
+            placeholder="ระบุข้อความ..."
+            disabled={isReadOnly}
+            className={STOCK_TEXTAREA_CLASS}
+          />
+        </FormField>
+      </FormSection>
 
-          {/* Section 2: ข้อมูลภาษีซื้อ */}
-          <FormSection title="ข้อมูลภาษีซื้อ" showDivider={true} cols={3}>
-            <FormField label="เลขใบกำกับภาษี">
+      <FormSection title="ข้อมูลภาษีซื้อ" showDivider={false} cols={4} className="pt-1 border-t border-gray-100">
+        <FormField label="เลขใบกำกับภาษี">
+          <input
+            type="text"
+            value={formData.tax_invoice_no || ''}
+            onChange={(e) => setFormData((p) => ({ ...p, tax_invoice_no: e.target.value }))}
+            disabled={isReadOnly}
+            placeholder="ระบุเลขใบกำกับ..."
+            className={`${STOCK_INPUT_CLASS} uppercase`}
+          />
+        </FormField>
+
+        <FormField label="อัตราภาษี">
+          <div className="flex items-center h-[38px] px-1">
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
-                type="text"
-                value={formData.tax_invoice_no || ''}
-                onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))}
+                type="checkbox"
+                checked={formData.vat_rate === 7}
                 disabled={isReadOnly}
-                placeholder="ระบุเลขใบกำกับ..."
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white uppercase"
+                onChange={(e) =>
+                  setFormData((p) => ({ ...p, vat_rate: e.target.checked ? 7 : 0 }))
+                }
+                className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20"
               />
-            </FormField>
+              <BodyText className="text-sm font-medium text-gray-700">
+                {formData.vat_rate === 7 ? 'คิดภาษีมูลค่าเพิ่ม 7%' : 'ไม่มีภาษี (0%)'}
+              </BodyText>
+            </label>
+          </div>
+        </FormField>
 
-            <FormField label="อัตราภาษี">
-              <div className="flex items-center h-[42px] px-2">
-                <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.vat_rate === 7}
-                    disabled={isReadOnly}
-                    onChange={(e) => setFormData(p => ({ ...p, vat_rate: e.target.checked ? 7 : 0 }))}
-                    className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
-                  />
-                  <BodyText className="text-xs font-medium text-gray-700">
-                    {formData.vat_rate === 7 ? 'คิดภาษีมูลค่าเพิ่ม 7%' : 'ไม่มีภาษี (0%)'}
-                  </BodyText>
-                </label>
-              </div>
-            </FormField>
+        <FormField label="ผู้ออกใบกำกับภาษี">
+          <input
+            type="text"
+            value={formData.invoice_issuer_name || ''}
+            onChange={(e) =>
+              setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))
+            }
+            placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
+            disabled={isReadOnly}
+            className={STOCK_INPUT_CLASS}
+          />
+        </FormField>
 
-            <FormField label="ผู้ออกใบกำกับภาษี">
-              <input
-                type="text"
-                value={formData.invoice_issuer_name || ''}
-                onChange={e => setFormData(p => ({ ...p, invoice_issuer_name: e.target.value }))}
-                placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
-                disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
-              />
-            </FormField>
+        <FormField label="วันที่ใบกำกับภาษี">
+          <DatePicker
+            value={formData.tax_invoice_date || ''}
+            onChange={(val: string) => setFormData((p) => ({ ...p, tax_invoice_date: val }))}
+            disabled={isReadOnly}
+          />
+        </FormField>
 
-            <FormField label="ลงวันที่ใบกำกับ">
-              <DateInput
-                value={formData.tax_invoice_date || ''}
-                onChange={(val: string) => setFormData(p => ({ ...p, tax_invoice_date: val }))}
-                disabled={isReadOnly}
-                formatDisplayDate={formatDisplayDate}
-              />
-            </FormField>
-
-            <FormField label="วันที่ได้รับจริง">
-              <DateInput
-                value={formData.tax_received_date || ''}
-                onChange={(val: string) => setFormData(p => ({ ...p, tax_received_date: val }))}
-                disabled={isReadOnly}
-                formatDisplayDate={formatDisplayDate}
-              />
-            </FormField>
-
-
-
-          </FormSection>
-      </div>
+        <FormField label="วันที่รับใบกำกับภาษี">
+          <DatePicker
+            value={formData.tax_received_date || ''}
+            onChange={(val: string) => setFormData((p) => ({ ...p, tax_received_date: val }))}
+            disabled={isReadOnly}
+          />
+        </FormField>
+      </FormSection>
     </div>
   );
 };

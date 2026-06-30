@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useMemo } from 'react';
 import {  useNavigate } from 'react-router-dom';
 import { ScrollToTop, PageHeader, BodyText, DashboardMainTable } from '@/components';
@@ -179,6 +181,16 @@ const reportCategories: ReportCategory[] = [
 ];
 
 const StockReportHubPage = () => {
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  usePresence(
+    _presenceUserName,
+    'report-page',
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -267,7 +279,7 @@ const StockReportHubPage = () => {
         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
           report.isExcel 
             ? 'bg-emerald-50 border-emerald-100 text-emerald-700' 
-            : 'bg-slate-50 border-slate-100 text-slate-500'
+            : 'bg-zinc-50 border-zinc-100 text-slate-500'
         }`}>
           {report.isExcel ? 'Excel File' : 'Standard'}
         </span>
@@ -283,7 +295,7 @@ const StockReportHubPage = () => {
             e.stopPropagation();
             navigate(report.path);
           }}
-          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-zinc-200 text-xs font-semibold transition-all active:scale-95 shadow-sm"
         >
           <FaEye />
         </button>
@@ -294,7 +306,7 @@ const StockReportHubPage = () => {
   return (
     <div className="bg-white min-h-[calc(100vh-140px)] flex flex-col gap-6 p-8 max-w-[1600px] mx-auto w-full">
       {/* Top breadcrumbs and title bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-5">
         <PageHeader 
           icon={TbChartBar}
           title="ศูนย์รายงานระบบสต็อกสินค้า"
@@ -311,7 +323,7 @@ const StockReportHubPage = () => {
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               showOnlyFeatured 
                 ? 'bg-primary-50 border-primary-200 text-primary-600 shadow-sm' 
-                : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                : 'bg-zinc-50 border-zinc-200 text-slate-500 hover:bg-slate-100'
             }`}
           >
             <TbFlame size={15} />
@@ -329,7 +341,7 @@ const StockReportHubPage = () => {
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
               activeTab === 'all' 
                 ? 'bg-slate-900 border-slate-900 text-white shadow-sm shadow-slate-950/20' 
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                : 'bg-white border-zinc-200 text-slate-600 hover:bg-zinc-50 hover:text-slate-900'
             }`}
           >
             <TbLayoutGrid size={15} /> 
@@ -349,7 +361,7 @@ const StockReportHubPage = () => {
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
                   isActive 
                     ? 'bg-primary-500 border-primary-500 text-white shadow-sm shadow-primary-500/10' 
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    : 'bg-white border-zinc-200 text-slate-600 hover:bg-zinc-50 hover:text-slate-900'
                 }`}
               >
                 <CatIcon size={15} /> 

@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { 
   TbDoorExit, TbFileInvoice, TbPlus, TbX, TbAlertTriangle
 } from 'react-icons/tb';
-import { StepFormLayout, StickyFormHeader } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';
 import { InstallmentTableModal } from '../components/InstallmentTableModal';
 import { ContractDetailsModal } from '../components/ContractDetailsModal';
@@ -102,30 +104,32 @@ const MoveDataRecordPage: React.FC = () => {
     <div className="relative min-h-0">
       <StepFormLayout
         header={
-          <StickyFormHeader 
+          <SalesStickyFormHeader 
             title="บันทึกย้ายข้อมูล" 
             icon={TbDoorExit}
-            onNew={handleStartNew}
             onInquiry={() => setIsContractModalOpen(true)}
+            onCancel={handleGoBack}
+            onNew={handleStartNew}
+            newLabel="เพิ่มรายการใหม่"
             onSave={handleSave}
             saveLabel="บันทึกย้ายข้อมูล"
             isNew={!contractNo}
-            newLabel={(isTransactionActive || contractNo) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-            newIcon={(isTransactionActive || contractNo) ? TbX : TbPlus}
             onBack={handleGoBack}
             docNo={contractNo || '--'}
           />
         }
-        steps={[{ id: 'main', title: 'ข้อมูลหลัก', isActive: true, onClick: () => {} }]}
-        tools={null}
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          {(!isTransactionActive && !contractNo) && (
-            <div 
-              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-            />
-          )}
+          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <LineTabs
+                tabs={[{ id: 'main', label: 'ข้อมูลหลัก' }]}
+                activeTab="main"
+                onChange={() => {}}
+                className="!z-10 !static !border-none !px-0 !pt-0"
+              />
+            </div>
+          </div>
           
           <div className="p-6 space-y-8">
             <div className="bg-red-50 border border-red-100 rounded-xl p-3.5 shadow-sm text-red-900 w-full animate-in fade-in duration-300">

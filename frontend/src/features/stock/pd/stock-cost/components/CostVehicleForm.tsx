@@ -15,6 +15,8 @@ interface CostVehicleFormProps {
   vatAmountValue: number;
   totalAmountIncTaxValue: number;
   isReadOnly?: boolean;
+  /** When true, render flat inside tab panel (no nested card chrome) */
+  embedded?: boolean;
 }
 
 interface CostVehicleUI extends CostVehicleItem {
@@ -31,10 +33,33 @@ const CostVehicleForm = ({
   amountBeforeTaxValue,
   vatAmountValue,
   totalAmountIncTaxValue,
-  isReadOnly = false
+  isReadOnly = false,
+  embedded = false,
 }: CostVehicleFormProps) => {
+  const panelClass = embedded
+    ? 'bg-zinc-50/80 border border-zinc-100 rounded-xl'
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm';
+  const tableWrapClass = embedded
+    ? 'border border-zinc-100 rounded-xl overflow-hidden'
+    : 'bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden';
+  const footerClass = embedded
+    ? 'bg-zinc-50 border border-zinc-100 rounded-xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6'
+    : 'bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [isColumnSelectOpen, setIsColumnSelectOpen] = useState(false);
+
+  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
+    brand: true,
+    model: true,
+    color: true,
+    chassis: true,
+    engine: true,
+    year: true,
+    cost: true,
+    vat: true,
+    total: true,
+  });
 
   // 1. Calculate stats based on _isSelected !== false
   const selectedCount = useMemo(() => {
@@ -129,14 +154,20 @@ const CostVehicleForm = ({
     },
     {
       header: 'ยี่ห้อ',
+      key: 'brand',
+      sortable: true,
       render: (row) => <BodyText as="span" className="font-semibold text-gray-905 uppercase">{row.brand || '-'}</BodyText>
     },
     {
       header: 'รุ่น',
+      key: 'model_desc',
+      sortable: true,
       render: (row) => <BodyText className="text-gray-800 uppercase truncate max-w-[150px] font-medium">{row.model_desc || (row as any).model || '-'}</BodyText>
     },
     {
-      header: 'สี / สเปก',
+      header: 'สี',
+      key: 'color',
+      sortable: true,
       render: (row) => (
         <div className="flex flex-col gap-0.5">
           <BodyText as="span" className="text-gray-750 uppercase text-xs font-medium">{row.color || '-'}</BodyText>
@@ -146,14 +177,20 @@ const CostVehicleForm = ({
     },
     {
       header: 'เลขตัวถัง',
+      key: 'chassis_no',
+      sortable: true,
       render: (row) => <BodyText as="span" className="font-mono text-gray-905 tracking-tight uppercase font-semibold">{row.chassis_no || '-'}</BodyText>
     },
     {
       header: 'เลขเครื่อง',
+      key: 'engine_no',
+      sortable: true,
       render: (row) => <BodyText as="span" className="font-mono text-gray-700 tracking-tight uppercase font-medium">{row.engine_no || '-'}</BodyText>
     },
     {
       header: 'ปีผลิต/จดทะเบียน',
+      key: 'manufacture_year',
+      sortable: true,
       render: (row) => (
         <BodyText as="span" className="text-xs text-gray-600 font-medium">
           {row.manufacture_year || '-'} {row.registration_date ? ` / ${new Date(row.registration_date).toLocaleDateString('th-TH')}` : ''}
@@ -161,7 +198,9 @@ const CostVehicleForm = ({
       )
     },
     {
-      header: 'ต้นทุนก่อนภาษี (บาท) *',
+      header: 'ราคาก่อนภาษี',
+      key: 'cost_price',
+      sortable: true,
       width: '220px',
       align: 'right',
       render: (row) => (
@@ -184,7 +223,9 @@ const CostVehicleForm = ({
       )
     },
     {
-      header: `ภาษี (${vatRate}%)`,
+      header: 'ภาษี',
+      key: 'vat',
+      sortable: false,
       width: '140px',
       align: 'right',
       render: (row) => {
@@ -197,7 +238,9 @@ const CostVehicleForm = ({
       }
     },
     {
-      header: 'ต้นทุนรวมสุทธิ',
+      header: 'รวมสุทธิ',
+      key: 'total',
+      sortable: false,
       width: '160px',
       align: 'right',
       render: (row) => {
@@ -212,10 +255,23 @@ const CostVehicleForm = ({
     }
   ];
 
+  const activeColumns = columns.filter(col => {
+    if (col.key === 'cost_price') return visibleColumns.cost;
+    if (col.key === 'brand') return visibleColumns.brand;
+    if (col.key === 'model_desc') return visibleColumns.model;
+    if (col.key === 'color') return visibleColumns.color;
+    if (col.key === 'chassis_no') return visibleColumns.chassis;
+    if (col.key === 'engine_no') return visibleColumns.engine;
+    if (col.key === 'manufacture_year') return visibleColumns.year;
+    if (col.key === 'vat') return visibleColumns.vat;
+    if (col.key === 'total') return visibleColumns.total;
+    return true; // Checkbox and Index are always visible
+  });
+
   return (
     <div className="w-full flex flex-col gap-6">
       {/* Top Action Bar & Summary (Matching /stock/transfer style) */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+      <div className={`${panelClass} flex flex-col md:flex-row items-center justify-between p-4 gap-4 relative z-50`}>
         {/* Left: Summary Stats */}
         <div className="flex items-center gap-6 px-4">
           <div className="flex flex-col">
@@ -257,6 +313,41 @@ const CostVehicleForm = ({
             </button>
           </div>
 
+          {/* Column Visibility Filter */}
+          <div className="relative inline-block text-left">
+            <button 
+              type="button"
+              onClick={() => setIsColumnSelectOpen(!isColumnSelectOpen)}
+              className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-medium text-gray-700 hover:bg-gray-100 transition-all shadow-sm"
+            >
+              เลือกคอลัมน์
+            </button>
+            {isColumnSelectOpen && (
+              <div className="absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none z-[100]">
+                <div className="p-2 space-y-1 max-h-60 overflow-y-auto">
+                  {Object.keys(visibleColumns).map((key) => {
+                    const labelMap: Record<string, string> = {
+                      brand: 'ยี่ห้อ', model: 'รุ่น', color: 'สี', chassis: 'เลขตัวถัง',
+                      engine: 'เลขเครื่อง', year: 'ปีผลิต/จดทะเบียน', cost: 'ราคาก่อนภาษี',
+                      vat: 'ภาษี', total: 'รวมสุทธิ'
+                    };
+                    return (
+                      <label key={key} className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={visibleColumns[key]}
+                          onChange={(e) => setVisibleColumns(prev => ({ ...prev, [key]: e.target.checked }))}
+                          className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                        />
+                        {labelMap[key]}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Search Box */}
           <div className="relative">
             <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
@@ -272,9 +363,9 @@ const CostVehicleForm = ({
       </div>
 
       {/* Main Single Table (DataGrid) */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className={tableWrapClass}>
         <DataGrid<CostVehicleUI>
-          columns={columns}
+          columns={activeColumns}
           data={displayedVehicles}
           emptyMessage={
             <div className="py-16 flex flex-col items-center justify-center text-gray-400">
@@ -294,42 +385,40 @@ const CostVehicleForm = ({
       </div>
 
       {/* Footer Controls & Summary (Styled and Clean) */}
-      {vehicleList.length > 0 && (
-        <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-white border border-zinc-200 rounded-xl text-primary-500 shadow-sm shrink-0">
-              <TbInfoCircle size={24} />
-            </div>
-            <div>
-              <BodyText className="font-bold text-zinc-800 text-sm">การคำนวณราคาทุนรวมสุทธิ</BodyText>
-              <BodyText className="text-xs text-zinc-400 mt-1 leading-relaxed max-w-sm">
-                ระบบจะนำเอาเฉพาะราคาทุนรถคันที่ติ๊กถูกมาคิดยอดเงินรวม เพื่อคำนวณภาษีมูลค่าเพิ่ม ({vatRate}%) และยอดสุทธิของเอกสารฉบับนี้
-              </BodyText>
-            </div>
+      <div className={footerClass}>
+        <div className="flex items-start gap-4">
+          <div className="p-3 bg-white border border-zinc-200 rounded-xl text-primary-500 shadow-sm shrink-0">
+            <TbInfoCircle size={24} />
           </div>
-
-          <div className="flex bg-white border border-zinc-200 rounded-xl divide-x divide-zinc-200 shadow-sm overflow-hidden w-full lg:w-auto">
-            <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
-              <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ต้นทุนก่อนภาษีรวม</BodyText>
-              <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
-                {amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-              </BodyText>
-            </div>
-            <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
-              <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ภาษีมูลค่าเพิ่มรวม</BodyText>
-              <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
-                {vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-              </BodyText>
-            </div>
-            <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[180px] text-center bg-zinc-50/50">
-              <BodyText className="text-[10px] text-primary-500 uppercase tracking-wider font-bold mb-1">ยอดเงินสุทธิทั้งสิ้น</BodyText>
-              <BodyText className="text-lg font-black text-primary-600 tabular-nums">
-                {totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-              </BodyText>
-            </div>
+          <div>
+            <BodyText className="font-bold text-zinc-800 text-sm">การคำนวณราคาทุนรวมสุทธิ</BodyText>
+            <BodyText className="text-xs text-zinc-400 mt-1 leading-relaxed max-w-sm">
+              ระบบจะนำเอาเฉพาะราคาทุนรถคันที่ติ๊กถูกมาคิดยอดเงินรวม เพื่อคำนวณภาษีมูลค่าเพิ่ม ({vatRate}%) และยอดสุทธิของเอกสารฉบับนี้
+            </BodyText>
           </div>
         </div>
-      )}
+
+        <div className="flex bg-white border border-zinc-200 rounded-xl divide-x divide-zinc-200 shadow-sm overflow-hidden w-full lg:w-auto">
+          <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
+            <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ต้นทุนก่อนภาษีรวม</BodyText>
+            <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
+              {amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </BodyText>
+          </div>
+          <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
+            <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ภาษีมูลค่าเพิ่มรวม</BodyText>
+            <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
+              {vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </BodyText>
+          </div>
+          <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[180px] text-center bg-zinc-50/50">
+            <BodyText className="text-[10px] text-primary-500 uppercase tracking-wider font-bold mb-1">ยอดเงินสุทธิทั้งสิ้น</BodyText>
+            <BodyText className="text-lg font-black text-primary-600 tabular-nums">
+              {totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </BodyText>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

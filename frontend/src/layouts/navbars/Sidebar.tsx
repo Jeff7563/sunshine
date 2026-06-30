@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronRight, TbLayoutGrid, TbLogout, TbDots } from 'react-icons/tb';
 import * as LucideIcons from 'lucide-react';
@@ -17,6 +18,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
     const location = useLocation();
     const [activeDropdown, setActiveDropdown] = useState<number | string | null>(null);
     const [dropdownPosition, setDropdownPosition] = useState<'top' | 'bottom'>('top');
+    const [dropdownRect, setDropdownRect] = useState<{ top: number, bottom: number }>({ top: 0, bottom: 0 });
     const [dbConnected, setDbConnected] = useState<boolean>(true);
     const [showMobileMore, setShowMobileMore] = useState(false);
 
@@ -236,7 +238,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                 </div>
 
                 {/* Nav Items */}
-                <div className="flex-1 py-4 flex flex-col gap-1 px-3" style={{ overflow: 'visible' }}>
+                <div className="flex-1 py-4 flex flex-col gap-1 px-3 overflow-y-auto overflow-x-hidden custom-scrollbar">
                     {safeModules.map((module: any) => {
                         const moduleId = module.id ?? module.code ?? module.name;
                         const navChildren = getNavChildren(module);
@@ -258,6 +260,10 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                     if (hasDropdown) {
                                         setActiveDropdown(moduleId);
                                         const rect = e.currentTarget.getBoundingClientRect();
+                                        setDropdownRect({
+                                            top: rect.top,
+                                            bottom: window.innerHeight - rect.bottom
+                                        });
                                         const spaceBelow = window.innerHeight - rect.top;
                                         if (spaceBelow < 400) {
                                             setDropdownPosition('bottom');
@@ -317,9 +323,19 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                     </Link>
                                 )}
 
-                                {/* Floating Submenu */}
-                                {hasDropdown && isDropdownOpen && (
-                                    <div className={`absolute left-full z-[210] pl-2 w-max py-2 ${dropdownPosition === 'bottom' ? 'bottom-0' : 'top-0 -mt-2'}`}>
+                                {/* Floating Submenu using Portal to avoid clipping */}
+                                {hasDropdown && isDropdownOpen && createPortal(
+                                    <div 
+                                        className={`fixed z-[1000] pl-2 w-max py-2 ${dropdownPosition === 'bottom' ? 'bottom-0' : 'top-0 -mt-2'}`}
+                                        style={{
+                                            left: '280px',
+                                            ...(dropdownPosition === 'top' 
+                                                ? { top: `${dropdownRect.top}px`, bottom: 'auto' } 
+                                                : { bottom: `${dropdownRect.bottom}px`, top: 'auto' })
+                                        }}
+                                        onMouseEnter={() => setActiveDropdown(moduleId)}
+                                        onMouseLeave={() => setActiveDropdown(null)}
+                                    >
                                         <div 
                                             className="min-w-[200px] border border-zinc-200 bg-white/95 backdrop-blur-xl p-2 shadow-xl rounded-xl animate-in fade-in slide-in-from-left-2"
                                         >
@@ -356,7 +372,8 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                 ))}
                                             </div>
                                         </div>
-                                    </div>
+                                    </div>,
+                                    document.body
                                 )}
                             </div>
                         );

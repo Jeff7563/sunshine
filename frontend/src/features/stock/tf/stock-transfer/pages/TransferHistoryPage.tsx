@@ -10,14 +10,14 @@ import {
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { useStockTransfer } from '../hooks/useStockTransfer';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import type { StockTransferItem } from '../types';
 
 const TransferHistoryPage = () => {
-  const { items, fetchItems } = useStockTransfer();
+  const { items, fetchItems } = useStStockTransfer();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -166,7 +166,7 @@ const TransferHistoryPage = () => {
               }
               columns={[
                 { 
-                  header: 'เลขที่โอน', 
+                  header: 'เลขที่โอนย้าย', 
                   key: 'transfer_no', 
                   width: '15%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
@@ -177,7 +177,7 @@ const TransferHistoryPage = () => {
                   ) 
                 },
                 { 
-                  header: 'วันที่โอน', 
+                  header: 'วันที่โอนย้าย', 
                   key: 'transfer_date', 
                   width: '15%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
@@ -188,7 +188,7 @@ const TransferHistoryPage = () => {
                   ) 
                 },
                 { 
-                  header: 'คลังสินค้าต้นทาง', 
+                  header: 'ย้ายจากคลัง', 
                   key: 'from_warehouse_name', 
                   width: '25%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
@@ -200,7 +200,7 @@ const TransferHistoryPage = () => {
                   ) 
                 },
                 { 
-                  header: 'คลังสินค้าปลายทาง', 
+                  header: 'ไปยังคลัง', 
                   key: 'to_warehouse_name', 
                   width: '25%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
@@ -223,7 +223,7 @@ const TransferHistoryPage = () => {
                   ) 
                 },
                 { 
-                  header: 'สถานะ', 
+                  header: 'สถานะโอนย้าย', 
                   align: 'center', 
                   width: '10%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 

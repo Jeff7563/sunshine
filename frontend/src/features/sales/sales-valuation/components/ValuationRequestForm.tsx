@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from 'react';
+import { useState, forwardRef, useImperativeHandle, useMemo, useEffect } from 'react';
 import { FormCard, FormSection } from '@/components/forms/FormLayout';
 import InputField from '@/components/forms/InputField';
 import DatePicker from '@/components/forms/DatePicker';
@@ -7,6 +7,8 @@ import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import { TbDeviceFloppy, TbX } from 'react-icons/tb';
 import { PriceEvaluationRequest } from '../hooks/useValuationRequestForm';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 interface Props {
   open: boolean;
@@ -21,19 +23,28 @@ export interface ValuationRequestFormRef {
   submit: () => void;
 }
 
-const branches = [
-  { id: 'bkk', name: 'สาขากรุงเทพ' },
-  { id: 'chon', name: 'สาขาชลบุรี' },
-];
-
-const users = [
-  { id: 'u1', name: 'พนักงานขาย A' },
-  { id: 'u2', name: 'พนักงานขาย B' },
-];
-
-const customers: any[] = [];
-
 const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData }, ref) => {
+  const { items: branchItems } = useSetupBranch();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  const branches = useMemo(
+    () => branchItems.map(b => ({ id: String(b.id), name: b.branch_name })),
+    [branchItems],
+  );
+
+  const users = useMemo(
+    () => (systemUsers || []).map(u => ({
+      id: u.username,
+      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+    })),
+    [systemUsers],
+  );
+
+  const customers: any[] = [];
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);
@@ -82,6 +93,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           value={formData.requestDate}
           onChange={(val) => setFormData(prev => ({ ...prev, requestDate: val }))}
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
         <LookupField
           label="สาขา"
@@ -89,6 +101,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onClick={() => openLookup('branch')}
           placeholder="เลือกสาขา"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
         <LookupField
           label="พนักงานผู้ขอ"
@@ -96,6 +109,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onClick={() => openLookup('requester')}
           placeholder="เลือกผู้ขอ"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
         <LookupField
           label="ชื่อลูกค้า"
@@ -103,6 +117,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onClick={() => openLookup('customer')}
           placeholder="เลือกลูกค้า"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
       </FormSection>
 
@@ -113,11 +128,12 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
           onChange={(e) => setFormData(prev => ({ ...prev, vehicleModel: e.target.value }))}
           placeholder="เช่น Honda Civic 2026"
           required
+          className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
         />
-        <label className="flex flex-col">
-          <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุเพิ่มเติม</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5">หมายเหตุเพิ่มเติม</span>
           <textarea 
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[100px]"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 outline-none transition-all text-sm bg-white resize-none min-h-[80px]"
             value={formData.remark}
             onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
             placeholder="รายละเอียดที่ต้องการเน้นเป็นพิเศษ..."

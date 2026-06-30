@@ -16,4 +16,14 @@ export * from './st_spare_part_stock_balance';
 export * from './st_spare_part_stock_movement';
 export * from './st_accessory_stock_balance';
 export * from './st_accessory_stock_movement';
+export * from './st_stock_shared';
+export * from './st_stock_recall';
+export * from './st_stock_vehicle';
+export * from './st_stock_receive';
+export * from './st_stock_cost';
+export * from './st_stock_repair';
+export * from './st_stock_transfer';
+export * from './st_stock_report';
+export * from './st_stock_extras';
+export * from './st_stock_dashboard';
 

@@ -1,7 +1,8 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { 
   PageHeader, ScrollToTop,
   Button, DatePicker, SelectField,
-  BodyText, SectionTitle 
+  BodyText, SectionTitle,
 } from '@/components';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -15,7 +16,7 @@ import {
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
-import { stockReportApi } from '../services/reportApi';
+import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
 
 interface CancelLogItem {
   id: number;
@@ -39,6 +40,16 @@ const cancelTypeOptions = [
 ];
 
 const ReportCancelLogPage = () => {
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  usePresence(
+    _presenceUserName,
+    'report-page',
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
   const navigate = useNavigate();
   const location = useLocation();
   const auth = useAuth();
@@ -83,7 +94,7 @@ const ReportCancelLogPage = () => {
   const handleProcess = async () => {
     setLoading(true);
     try {
-      const result = await stockReportApi.getCancelLogs(filters);
+      const result = await stStockReportAPI.getCancelLogs(filters);
       setProcessedData(result);
       setShowResults(true);
       setShouldScroll(true);
@@ -108,24 +119,24 @@ const ReportCancelLogPage = () => {
       case 'STOCK_RECEIVE': return 'bg-blue-50 text-blue-700 border-blue-100';
       case 'STOCK_TRANSFER': return 'bg-purple-50 text-purple-700 border-purple-100';
       case 'STOCK_COST': return 'bg-amber-50 text-amber-700 border-amber-100';
-      default: return 'bg-slate-50 text-slate-700 border-slate-100';
+      default: return 'bg-zinc-50 text-slate-700 border-zinc-100';
     }
   };
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
       {/* Top Bar — Dynamic breadcrumb based on origin route */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-6 py-3 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-6 py-3 border-b border-zinc-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <button
             onClick={() => navigate(backPath)}
-            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95 shrink-0"
+            className="p-2 bg-zinc-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-zinc-200 active:scale-95 shrink-0"
           >
             <TbArrowLeft size={18} />
           </button>
           <PageHeader
             icon={TbHistory}
-            title="รายงานการยกเลิกเอกสารสต็อก"
+            title="ตารางเก็บการยกเลิก"
             breadcrumbs={[
               { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
               { label: backLabel, onClick: () => navigate(parentPath) },
@@ -160,10 +171,10 @@ const ReportCancelLogPage = () => {
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-5">
 
         {/* Unified Filter Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
           <div
             onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-            className="px-5 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+            className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between cursor-pointer hover:bg-zinc-50/50 transition-colors"
           >
             <div className="flex items-center gap-2">
               <TbFilter className="text-primary-500" size={18} />
@@ -197,7 +208,7 @@ const ReportCancelLogPage = () => {
               </div>
 
               {/* Actions Row */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+              <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-4">
                 <div className="bg-amber-50 px-4 py-2.5 rounded-xl border border-amber-100 text-xs font-medium text-amber-800 flex items-center gap-2 flex-1">
                   <TbHistory size={15} />
                   รายงานแสดงประวัติการยกเลิกเอกสารสต็อกย้อนหลัง เพื่อการติดตามตรวจสอบ
@@ -221,7 +232,7 @@ const ReportCancelLogPage = () => {
             <div ref={resultRef} className="space-y-5 animate-in fade-in duration-300">
               {/* Summary Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
                   <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 border border-rose-100">
                     <TbHistory size={20} />
                   </div>
@@ -233,7 +244,7 @@ const ReportCancelLogPage = () => {
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
                   <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center shrink-0 border border-primary-100">
                     <TbUser size={20} />
                   </div>
@@ -243,7 +254,7 @@ const ReportCancelLogPage = () => {
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-100">
                     <TbCoins size={20} />
                   </div>
@@ -257,7 +268,7 @@ const ReportCancelLogPage = () => {
               </div>
 
               {/* Data Table */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
                   title="ประวัติการยกเลิกเอกสารในระบบสต็อก"
                   subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รวม ${processedData.length} รายการ`}
@@ -351,8 +362,8 @@ const ReportCancelLogPage = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 py-24 text-center shadow-sm">
-              <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50">
+            <div className="bg-white rounded-xl border border-zinc-200 py-24 text-center shadow-sm">
+              <div className="w-16 h-16 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-200/50">
                 <TbHistory className="w-8 h-8 text-slate-300" />
               </div>
               <SectionTitle as="h4" className="text-base font-bold text-slate-600">ไม่พบข้อมูลการยกเลิกเอกสาร</SectionTitle>

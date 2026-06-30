@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from 'react';
+import { useState, forwardRef, useImperativeHandle, useMemo, useEffect } from 'react';
 import { FormCard, FormSection } from '@/components/forms/FormLayout';
 import InputField from '@/components/forms/InputField';
 import DatePicker from '@/components/forms/DatePicker';
@@ -8,6 +8,8 @@ import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
 import { TbDeviceFloppy, TbX } from 'react-icons/tb';
 import { PriceEvaluationRecord } from '../hooks/useValuationRecordForm';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 interface Props {
   open: boolean;
@@ -23,18 +25,6 @@ export interface ValuationRecordFormRef {
   submit: () => void;
 }
 
-const branches = [
-  { id: 'bkk', name: 'สาขากรุงเทพ' },
-  { id: 'chon', name: 'สาขาชลบุรี' },
-];
-
-const evaluators = [
-  { id: 'e1', name: 'ผู้ประเมิน A' },
-  { id: 'e2', name: 'ผู้ประเมิน B' },
-];
-
-const customers: any[] = [];
-
 const conditionOptions = [
   { value: 'excellent', label: 'ดีเยี่ยม (A)' },
   { value: 'good', label: 'ดี (B)' },
@@ -43,6 +33,28 @@ const conditionOptions = [
 ];
 
 const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, onClose, onSave, inline, formData, setFormData, activeTab }, ref) => {
+  const { items: branchItems } = useSetupBranch();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  const branches = useMemo(
+    () => branchItems.map(b => ({ id: String(b.id), name: b.branch_name })),
+    [branchItems],
+  );
+
+  const evaluators = useMemo(
+    () => (systemUsers || []).map(u => ({
+      id: u.username,
+      name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || '-',
+    })),
+    [systemUsers],
+  );
+
+  const customers: any[] = [];
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
   const [lookupData, setLookupData] = useState<any[]>([]);
@@ -92,6 +104,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             value={formData.evaluationDate}
             onChange={(val) => setFormData(prev => ({ ...prev, evaluationDate: val }))}
             required
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <LookupField
             label="สาขา"
@@ -99,6 +112,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             onClick={() => openLookup('branch')}
             placeholder="เลือกสาขา"
             required
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <LookupField
             label="ผู้ประเมินราคา"
@@ -106,6 +120,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             onClick={() => openLookup('evaluator')}
             placeholder="เลือกผู้ประเมิน"
             required
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <LookupField
             label="ชื่อลูกค้า"
@@ -113,6 +128,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             onClick={() => openLookup('customer')}
             placeholder="เลือกลูกค้า"
             required
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
         </FormSection>
       )}
@@ -125,12 +141,14 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             onChange={(e) => setFormData(prev => ({ ...prev, vehicleModel: e.target.value }))}
             placeholder="เช่น Honda Civic 2026"
             required
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <InputField
             label="เลขทะเบียนรถ"
             value={formData.licensePlate}
             onChange={(e) => setFormData(prev => ({ ...prev, licensePlate: e.target.value }))}
             placeholder="กก 1234"
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <InputField
             label="เลขไมล์ (km)"
@@ -138,6 +156,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             value={formData.mileage}
             onChange={(e) => setFormData(prev => ({ ...prev, mileage: e.target.value }))}
             placeholder="0"
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <InputField
             label="เลขตัวถัง (Chassis)"
@@ -145,12 +164,14 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
             onChange={(e) => setFormData(prev => ({ ...prev, chassisNo: e.target.value }))}
             placeholder="ระบุเลขตัวถัง"
             required
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
           <InputField
             label="เลขเครื่องยนต์"
             value={formData.engineNo}
             onChange={(e) => setFormData(prev => ({ ...prev, engineNo: e.target.value }))}
             placeholder="ระบุเลขเครื่องยนต์"
+            className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
           />
         </FormSection>
       )}
@@ -163,18 +184,21 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
               value={formData.extCondition}
               onChange={(e) => setFormData(prev => ({ ...prev, extCondition: e.target.value }))}
               options={conditionOptions}
+              className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
             />
             <SelectField
               label="สภาพภายใน"
               value={formData.intCondition}
               onChange={(e) => setFormData(prev => ({ ...prev, intCondition: e.target.value }))}
               options={conditionOptions}
+              className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
             />
             <SelectField
               label="สภาพเครื่องยนต์"
               value={formData.engineCondition}
               onChange={(e) => setFormData(prev => ({ ...prev, engineCondition: e.target.value }))}
               options={conditionOptions}
+              className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
             />
           </FormSection>
 
@@ -185,13 +209,13 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
               value={formData.evaluatedPrice}
               onChange={(e) => setFormData(prev => ({ ...prev, evaluatedPrice: e.target.value }))}
               placeholder="0.00"
-              className="text-lg font-normal text-primary-600"
+              className="text-lg font-normal text-primary-600 !h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
               required
             />
-            <label className="flex flex-col">
-              <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุการประเมิน</span>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5">หมายเหตุการประเมิน</span>
               <textarea 
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[80px]"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 outline-none transition-all text-sm bg-white resize-none min-h-[80px]"
                 value={formData.remark}
                 onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
                 placeholder="สรุปสภาพรถและเหตุผลการให้ราคา..."

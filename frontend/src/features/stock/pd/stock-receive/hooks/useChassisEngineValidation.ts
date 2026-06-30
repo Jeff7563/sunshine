@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { MasterVehicle } from '@/features/stock/types';
 import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
@@ -42,13 +42,13 @@ export const useChassisEngineValidation = ({
   const [chassisStatus, setChassisStatus] = useState<DuplicateStatus>(null);
   const [engineStatus, setEngineStatus] = useState<DuplicateStatus>(null);
 
-  const checkDuplicateInCurrentList = (value: string, field: 'chassis_no' | 'engine_no'): boolean => {
+  const checkDuplicateInCurrentList = useCallback((value: string, field: 'chassis_no' | 'engine_no'): boolean => {
     return vehicleList.some(v => 
       v.id !== editingVehicleId && v[field].toUpperCase() === value
     );
-  };
+  }, [vehicleList, editingVehicleId]);
 
-  const checkDuplicateInMaster = (value: string, field: 'chassis_no' | 'engine_no') => {
+  const checkDuplicateInMaster = useCallback((value: string, field: 'chassis_no' | 'engine_no') => {
     const existing = masterVehicles.find((v: MasterVehicle) => 
       field === 'chassis_no' 
         ? v.chassis_no.toUpperCase() === value 
@@ -67,7 +67,7 @@ export const useChassisEngineValidation = ({
       existing,
       isSold: !!existing.contract_no
     };
-  };
+  }, [masterVehicles, editingId, formDataReceiveId, allItems]);
 
   // Real-time Chassis Duplicate Check
   useEffect(() => {
@@ -88,7 +88,7 @@ export const useChassisEngineValidation = ({
     } else {
       setChassisStatus(masterCheck.isSold ? 'duplicate-sold' : 'duplicate-unsold');
     }
-  }, [vehicleForm.chassis_no, vehicleList, editingVehicleId, masterVehicles, editingId, formDataReceiveId, allItems]);
+  }, [vehicleForm.chassis_no, checkDuplicateInCurrentList, checkDuplicateInMaster]);
 
   // Real-time Engine Duplicate Check
   useEffect(() => {
@@ -109,7 +109,7 @@ export const useChassisEngineValidation = ({
     } else {
       setEngineStatus(masterCheck.isSold ? 'duplicate-sold' : 'duplicate-unsold');
     }
-  }, [vehicleForm.engine_no, vehicleList, editingVehicleId, masterVehicles, editingId, formDataReceiveId, allItems]);
+  }, [vehicleForm.engine_no, checkDuplicateInCurrentList, checkDuplicateInMaster]);
 
   const handleChassisBlur = () => {
     const chassis = vehicleForm.chassis_no.trim().toUpperCase();

@@ -1,14 +1,15 @@
+import { usePresence } from '@/regionAPI/presence/hook';
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField,
-  BodyText, SectionTitle 
+  BodyText, SectionTitle,
 } from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
-import { useStockReceive } from '@/regionAPI/st/st_vehicle_receive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -22,9 +23,19 @@ interface ReceiveExcelItem extends ReceiveVehicleItem {
 }
 
 const ReportReceiveExcelPage = () => {
+
+  const _presenceAuth = useAuth();
+  const _presenceAccount = _presenceAuth?.account;
+  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  usePresence(
+    _presenceUserName,
+    'report-page',
+    _presenceAccount?.branch_name || 'Sunshine',
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
+  );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { brands, models, colors } = useSetupProduct();
   const auth = useAuth();
@@ -81,11 +92,11 @@ const ReportReceiveExcelPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
       {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-zinc-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-zinc-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-zinc-200 active:scale-95"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
             <PageHeader
               icon={TbTableExport}
@@ -115,8 +126,8 @@ const ReportReceiveExcelPage = () => {
       <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left/Middle Column: Form Filters */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-sm">
-            <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
+          <div className="lg:col-span-2 bg-white rounded-xl border border-zinc-200 p-6 space-y-6 shadow-sm">
+            <div className="flex items-center gap-2 pb-4 border-b border-zinc-100">
               <TbFilter className="text-primary-500" size={20} />
               <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการส่งออกข้อมูลการรับรถ</SectionTitle>
             </div>
@@ -143,7 +154,7 @@ const ReportReceiveExcelPage = () => {
               />
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex justify-end">
+            <div className="pt-4 border-t border-zinc-100 flex justify-end">
               <Button
                 variant="outline"
                 size="sm"
@@ -158,7 +169,7 @@ const ReportReceiveExcelPage = () => {
           {/* Right Column: Information & Forecast */}
           <div className="space-y-6">
             {/* Forecast Card */}
-            <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6 text-white shadow-xl relative overflow-hidden">
+            <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 text-white shadow-xl relative overflow-hidden">
               <div className="absolute right-0 bottom-0 translate-x-4 translate-y-4 opacity-5 pointer-events-none">
                 <TbTableExport size={160} />
               </div>
@@ -173,7 +184,7 @@ const ReportReceiveExcelPage = () => {
             </div>
 
             {/* Instruction Box */}
-            <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100 flex items-start gap-3">
+            <div className="bg-amber-50 p-5 rounded-xl border border-amber-100 flex items-start gap-3">
               <div className="p-2 bg-amber-500 text-white rounded-lg shrink-0"><TbFilter size={20} /></div>
               <div>
                 <SectionTitle as="h4" className="!text-sm font-bold text-amber-900">คำแนะนำการออกรายงาน</SectionTitle>
@@ -184,8 +195,8 @@ const ReportReceiveExcelPage = () => {
             </div>
 
             {/* User Info */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+            <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-zinc-50 border border-zinc-100 text-slate-500 flex items-center justify-center shrink-0">
                 <TbUser size={20} />
               </div>
               <div>

@@ -1,7 +1,9 @@
 import { useIncomeContract } from '../hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
 import { TbReceipt, TbPlus, TbX } from 'react-icons/tb';
-import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { StepFormLayout, PageTitle, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/sweetalert';
 import { BranchPickerModal } from '../components/IncomeContract/IncomeLookupModals';
@@ -58,16 +60,16 @@ const MonthlyIncomeRecordPage = () => {
     return (
         <StepFormLayout
             header={
-                <StickyFormHeader
+                <SalesStickyFormHeader
                     title="บันทึกสรุปรายได้ประจำเดือนรายสัญญา"
                     icon={TbReceipt}
                     onBack={handleGoBack}
-                    onSave={handleSave}
-                    onNew={onStartNew}
                     onInquiry={handleInquiry}
+                    onCancel={handleGoBack}
+                    onNew={onStartNew}
+                    newLabel="เพิ่มรายการใหม่"
+                    onSave={handleSave}
                     isNew={!form.contractNo}
-                    newLabel={(isTransactionActive || form.contractNo) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-                    newIcon={(isTransactionActive || form.contractNo) ? TbX : TbPlus}
                     saveLabel="บันทึกข้อมูล"
                     recorderName={'-'}
                     recordDate={form.month && form.year ? `${form.month}/${form.year}` : '-'}
@@ -76,24 +78,26 @@ const MonthlyIncomeRecordPage = () => {
                     leftActions={null}
                 />
             }
-            steps={stepItems}
-            tools={tools}
         >
             <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-                {(!isTransactionActive && !form.contractNo) && (
-                    <div 
-                        className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-                        onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-                    />
-                )}
                 
-                <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-zinc-800">
-                        <TbReceipt className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลสรุปรายได้</PageTitle>
+                <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                        <LineTabs
+                            tabs={stepItems.map(s => ({
+                                id: s.id,
+                                label: s.title,
+                            }))}
+                            activeTab="info"
+                            onChange={() => {}}
+                            className="!z-10 !static !border-none !px-0 !pt-0"
+                        />
                     </div>
-                    <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
-                        {form.contractNo ? `View Mode / ${form.contractNo}` : 'รายการใหม่'}
-                    </BodyText>
+                    <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+                        <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
+                            {form.contractNo ? `View Mode / ${form.contractNo}` : 'รายการใหม่'}
+                        </BodyText>
+                    </div>
                 </div>
 
                 <div className="p-6">

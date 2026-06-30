@@ -19,7 +19,28 @@ const STATUS_CONFIG: Record<UserStatus, { label: string; color: string; pulse: b
     approving: { label: 'กำลังกดอนุมัติ...', color: '#8b5cf6', pulse: true  },
 };
 
-function getInitials(name: string): string {
+const DEFAULT_STATUS: UserStatus = 'viewing';
+
+function createFallbackUser(id: string, name: string): PresenceUser {
+    const now = Date.now();
+    return {
+        id,
+        name,
+        status: DEFAULT_STATUS,
+        updated_at: now,
+        updatedAt: now,
+        avatar_color: '#3b82f6',
+    };
+}
+
+function getStatusConfig(status: string) {
+    if (status in STATUS_CONFIG) {
+        return STATUS_CONFIG[status as UserStatus];
+    }
+    return STATUS_CONFIG[DEFAULT_STATUS];
+}
+
+function getInitials(name: string): string {    
     return name
         .split(' ')
         .map(n => n[0])
@@ -31,11 +52,15 @@ function getInitials(name: string): string {
 const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, myCode }) => {
     const [expanded, setExpanded] = useState(false);
 
-    if (users.length === 0) return null;
+    let displayUsers = [...users];
+    if (displayUsers.length === 0) {
+        // Fallback: ALWAYS show at least the current user if server returns empty
+        displayUsers = [createFallbackUser(myId, myCode || 'Me')];
+    }
 
-    const others = users.filter(u => u.id !== myId);
-    const me = users.find(u => u.id === myId);
-    const allUsers = me ? [me, ...others] : others;
+    const others = displayUsers.filter(u => String(u.id) !== String(myId));
+    const me = displayUsers.find(u => String(u.id) === String(myId)) || createFallbackUser(myId, myCode || 'Me');
+    const allUsers = [me, ...others];
 
     const showUsers = expanded ? allUsers : allUsers.slice(0, 5);
     const hasMore = !expanded && allUsers.length > 5;
@@ -45,7 +70,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
             {/* Avatar stack */}
             <div className="flex -space-x-2">
                 {showUsers.map((u) => {
-                    const cfg = STATUS_CONFIG[u.status];
+                    const cfg = getStatusConfig(u.status);
                     return (
                         <div key={u.id} className="relative group cursor-pointer transition-transform hover:scale-110 hover:z-20">
                             <div
@@ -63,7 +88,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
                             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 flex flex-col items-center">
                                 <div className="bg-slate-800 text-white text-xs rounded-lg py-1.5 px-3 whitespace-nowrap shadow-xl flex flex-col items-center gap-1">
                                     <span className="font-bold text-slate-100">
-                                        <span className="text-primary-300 mr-1">{u.id === myId && myCode ? myCode : u.id}</span>
+                                        <span className="text-primary-300 mr-1">{String(u.id) === String(myId) && myCode ? myCode : u.id}</span>
                                         | {u.name}
                                     </span>
                                     <div className="flex items-center gap-1.5 bg-slate-700/50 rounded-full px-2 py-0.5 mt-0.5">

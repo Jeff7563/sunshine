@@ -90,6 +90,7 @@ export function BranchPickerModal({
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const THAI_MONTHS = [
     'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
     'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'

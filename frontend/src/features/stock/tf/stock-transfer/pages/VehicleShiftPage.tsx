@@ -1,26 +1,39 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
-  StickyFormHeader, 
   LookupModal, 
-  InputField, 
   LookupField, 
-  SectionTitle,
   StepFormLayout,
-  PageTitle,
-  DashboardGridLayout,
-  DashboardGridColumn,
-  SelectField
+  FormSection,
+  DashboardMainTable
 } from '@/components';
+import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import NotifySave from '@/components/notifysave/NotifySave';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 
 const VehicleShiftPage = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
+  const { items: transferOrders } = useStStockTransfer();
+  const { items: branches } = useSetupBranch();
+  const { data: warehouses = [] } = useStWarehouses();
+
+  const branchLookupData = useMemo(
+    () => branches.map(b => ({ code: String(b.id), name: b.branch_name })),
+    [branches],
+  );
+
+  const warehouseLookupData = useMemo(
+    () => warehouses.map(w => ({ code: w.warehouse_code || String(w.id), name: w.warehouse_name })),
+    [warehouses],
+  );
   const auth = useAuth();
   const account = auth?.account;
 
@@ -36,7 +49,7 @@ const VehicleShiftPage = () => {
   
   const [formData, setFormData] = useState({
     transfer_no: '',
-    from_branch: 'สาขาสำนักงานใหญ่',
+    from_branch: account?.branch_name || 'สาขาสำนักงานใหญ่',
     to_branch: '',
     from_warehouse: 'W01 - คลังกลาง',
     to_warehouse: '',
@@ -52,7 +65,7 @@ const VehicleShiftPage = () => {
   const _fd = typeof formData !== 'undefined' ? formData : (typeof form !== 'undefined' ? form : null);
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
@@ -60,8 +73,9 @@ const VehicleShiftPage = () => {
   );
 
 
-  const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
-  const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false });
+  const [transferVehicles, setTransferVehicles] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false, transfer: false });
   const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
   const [isTransactionActive, setIsTransactionActive] = useState(true);
@@ -69,10 +83,11 @@ const VehicleShiftPage = () => {
   const handleNew = () => {
     const startNew = () => {
       setFormData({
-        transfer_no: '', from_branch: 'สาขาสำนักงานใหญ่', to_branch: '',
+        transfer_no: '', from_branch: account?.branch_name || 'สาขาสำนักงานใหญ่', to_branch: '',
         from_warehouse: 'W01 - คลังกลาง', to_warehouse: '', chassis_no: '', car_condition: 'ใหม่'
       });
-      setSelectedVehicle(null);
+      setTransferVehicles([]);
+      setSearchQuery('');
       setIsTransactionActive(true);
     };
 
@@ -94,13 +109,13 @@ const VehicleShiftPage = () => {
     backUrl: '/stock/extras'
   });
 
-  const handleSubmit = () => {
-    if (!formData.chassis_no) {
-      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกเลขตัวถังที่ต้องการโยก');
-      return;
-    }
+  const handleSubmit = async () => {
     if (!formData.transfer_no) {
       Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุใบสั่งโยกย้าย (ใบโอนย้าย)');
+      return;
+    }
+    if (transferVehicles.length === 0) {
+      Alert.error('ข้อมูลไม่พบ', 'ไม่พบรถในใบสั่งโยกย้ายนี้');
       return;
     }
     if (!formData.to_warehouse) {
@@ -108,49 +123,47 @@ const VehicleShiftPage = () => {
       return;
     }
 
-    Alert.confirm('ยืนยันการโยกรถ?', `คุณต้องการโยกรถหมายเลข ${formData.chassis_no} ไปยังคลัง ${formData.to_warehouse} ใช่หรือไม่?`).then(async (result) => {
-      if (result.isConfirmed) {
-        Alert.loading('กำลังประมวลผลข้อมูล...');
-        try {
-          const auditLog = createAuditEntry({
-            action_type: 'UPDATE',
-            module_name: 'vehicle-shift',
-            ref_no: formData.transfer_no,
-            vehicle_id: String(selectedVehicle?.vehicle_id || ''),
-            performed_by: userName,
-            reason: `โยกรถใบสั่ง ${formData.transfer_no}`,
-            changes: [
-               { field_name: 'warehouse', field_label: 'คลังสินค้า', old_value: formData.from_warehouse, new_value: formData.to_warehouse }
-            ]
-          });
-          console.log('[SHIFT AUDIT LOG]:', auditLog);
+    Alert.loading('กำลังประมวลผลข้อมูล...');
+    try {
+      const auditLog = createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'vehicle-shift',
+        ref_no: formData.transfer_no,
+        vehicle_id: 'Multiple',
+        performed_by: userName,
+        reason: `โยกรถตามใบสั่ง ${formData.transfer_no}`,
+        changes: [
+           { field_name: 'warehouse', field_label: 'คลังสินค้า', old_value: formData.from_warehouse, new_value: formData.to_warehouse }
+        ]
+      });
+      console.log('[SHIFT AUDIT LOG]:', auditLog);
 
-          if (selectedVehicle) {
-             const updatedData = {
-                ...selectedVehicle,
-                warehouse_name: formData.to_warehouse,
-                updated_at: new Date().toISOString()
-             };
-             await upsertVehicle(updatedData);
-          }
-
-          Alert.success('บันทึกข้อมูลเรียบร้อย', 'โยกรถสำเร็จ');
-          handleNew();
-        } catch (e) {
-          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโยกรถได้');
-        }
+      for (const v of transferVehicles) {
+         const masterV = vehicles.find(m => m.chassis_no === v.chassis_no);
+         if (masterV) {
+            await upsertVehicle({
+               ...masterV,
+               warehouse_name: formData.to_warehouse,
+               updated_at: new Date().toISOString()
+            });
+         }
       }
-    });
+
+      Alert.success('บันทึกข้อมูลเรียบร้อย', 'โยกรถสำเร็จ');
+      handleNew();
+    } catch (e) {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถโยกรถได้');
+    }
   };
   return (
-    <>
+    <div className="relative min-h-0 bg-slate-50/50">
       <StepFormLayout
         header={
-          <StickyFormHeader onCancel={handleGoBack} activeUsers={activeUsers} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
-            title="โยกรถด่วน"
+          <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId} newLabel="เพิ่มรายการใหม่" onNew={() => window.location.reload()} onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')} voidLabel="ยกเลิกเอกสาร"
+            title="การโยกรถ"
             icon={TbArrowsRightLeft}
             onBack={handleGoBack}
-            onSave={handleSubmit}
+            onSave={() => document.getElementById('notifysave-submit-btn-shift')?.click()}
             recorderName={userName}
             recordDate={new Date().toLocaleDateString('th-TH')}
             docNo={formData.transfer_no || '--'}
@@ -158,132 +171,125 @@ const VehicleShiftPage = () => {
             saveLabel="ยืนยันการโยกย้าย"
           />
         }
-        steps={[
-          {
-            id: 'shift',
-            title: 'ข้อมูลการโยกย้าย',
-            subtitle: 'ระบุรายละเอียด',
-            isActive: true,
-            onClick: () => {}
-          }
-        ]}
-        tools={
-          <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4 shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50/50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-              <div className="flex items-center gap-2 border-b border-gray-50 pb-3 relative z-10">
-                 <SectionTitle as="h4" className="text-sm font-bold text-gray-900 m-0 tracking-tight">ข้อมูลรถปัจจุบัน</SectionTitle>
-              </div>
-
-              {selectedVehicle ? (
-                 <div className="relative z-10 space-y-6 pt-2">
-                    <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-                       <TbCar size={20} className="text-blue-500" />
-                       <span className="text-[13px] font-bold text-gray-800">รายละเอียดรถ</span>
-                    </div>
-
-                    <div className="space-y-4">
-                       <div>
-                          <p className="text-[13px] font-medium text-gray-500 mb-1">ยี่ห้อ / รุ่นรถ</p>
-                          <p className="font-bold text-sm leading-tight text-gray-900">{selectedVehicle.brand_name} {selectedVehicle.model_name}</p>
-                       </div>
-                       <div>
-                          <p className="text-[13px] font-medium text-gray-500 mb-1">สีรถ</p>
-                          <p className="font-bold text-sm text-gray-900">{selectedVehicle.color_name}</p>
-                       </div>
-                       <div>
-                          <p className="text-[13px] font-medium text-gray-500 mb-1">สถานะ</p>
-                          <p className="font-bold text-sm text-gray-900">{formData.car_condition}</p>
-                       </div>
-                    </div>
-                 </div>
-              ) : (
-                 <div className="bg-white rounded-xl p-6 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center space-y-2">
-                    <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-300">
-                       <TbCar size={20} />
-                    </div>
-                    <p className="text-[10px] font-medium text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</p>
-                 </div>
-              )}
-            </div>
-          </div>
-        }
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-             <div className="flex items-center gap-2 text-zinc-800">
-                <TbArrowsRightLeft className="text-primary-500 w-6 h-6" /> <PageTitle>บันทึกการโยกรถ</PageTitle>
-             </div>
-          </div>
-
+          
           <div className="p-6 lg:p-8 space-y-6">
-            <DashboardGridLayout>
-               <DashboardGridColumn title="ข้อมูลใบสั่งและการอ้างอิง">
-                  <InputField 
-                    label="ใบสั่งโยกย้าย (อ้างอิงใบโอน)" 
-                    value={formData.transfer_no} 
-                    onChange={e => setFormData(p => ({ ...p, transfer_no: e.target.value }))} 
-                    required 
-                  />
-                  <LookupField 
-                    label="เลขตัวถัง (VIN)" 
-                    value={formData.chassis_no} 
-                    onClick={() => setModal('chassis', true)} 
-                    required 
-                  />
-                  <SelectField 
-                    label="สถานะรถยนต์" 
-                    value={formData.car_condition} 
-                    onChange={e => setFormData(p => ({ ...p, car_condition: e.target.value }))} 
-                    options={[{value:'ใหม่', label:'รถใหม่'}, {value:'มือสอง', label:'รถมือสอง'}]} 
-                  />
-               </DashboardGridColumn>
 
-               <DashboardGridColumn title="ข้อมูลการโยกย้าย (ต้นทาง -> ปลายทาง)">
-                  <div className="grid grid-cols-2 gap-4">
-                     <LookupField label="สาขาต้นทาง" value={formData.from_branch} onClick={() => {}} disabled />
-                     <LookupField label="คลังต้นทาง" value={formData.from_warehouse} onClick={() => {}} disabled />
-                  </div>
-                  <div className="flex items-center justify-center py-2 text-slate-300">
-                     <TbArrowsRightLeft size={24} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                     <LookupField label="สาขาปลายทาง" value={formData.to_branch} onClick={() => setModal('branch', true)} required />
-                     <LookupField label="คลังปลายทาง" value={formData.to_warehouse} onClick={() => setModal('warehouse', true)} required />
-                  </div>
-               </DashboardGridColumn>
-            </DashboardGridLayout>
+
+
+            <FormSection title="ข้อมูลใบสั่งและการอ้างอิง" cols={4}>
+               <LookupField 
+                 label="ใบสั่งโยกย้าย (อ้างอิงใบโอน)" 
+                 value={formData.transfer_no} 
+                 onClick={() => setModal('transfer', true)} 
+                 required 
+                 placeholder="คลิกเพื่อเลือกใบสั่งโยกย้าย..."
+               />
+            </FormSection>
+
+            {transferVehicles.length > 0 && (
+               <div className="mt-8 space-y-4 animate-fadeIn">
+                  <DashboardMainTable
+                     title={`รายการรถในใบสั่ง ${formData.transfer_no}`}
+                     icon={TbCar}
+                     isWhiteHeader={true}
+                     searchConfig={{
+                        value: searchQuery,
+                        onChange: setSearchQuery,
+                        placeholder: "ค้นหาเลขตัวถัง, ยี่ห้อ, สี..."
+                     }}
+                     data={transferVehicles.filter(v => 
+                        !searchQuery || 
+                        v.chassis_no.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        v.brand?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        v.model_desc?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        v.color?.toLowerCase().includes(searchQuery.toLowerCase())
+                     )}
+                     columns={[
+                        { id: 'chassis_no', header: 'เลขตัวถัง', key: 'chassis_no', sortable: true },
+                        { id: 'model_desc', header: 'รายละเอียดรถ (ยี่ห้อ / รุ่น)', accessor: (row: any) => `${row.brand} ${row.model_desc}`, sortable: true },
+                        { id: 'color', header: 'สีรถ', key: 'color', sortable: true },
+                        { id: 'car_condition', header: 'ประเภท', accessor: (row: any) => (
+                           <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                              row.car_condition === 'ใหม่' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'
+                           }`}>
+                              {row.car_condition}
+                           </span>
+                        ) }
+                     ]}
+                  />
+               </div>
+            )}
+
+            <FormSection title="ข้อมูลการโยกย้าย (ต้นทาง -> ปลายทาง)" cols={4}>
+               <LookupField label="สาขาต้นทาง" value={formData.from_branch} onClick={() => {}} disabled />
+               <LookupField label="คลังต้นทาง" value={formData.from_warehouse} onClick={() => {}} disabled />
+               <LookupField label="สาขาปลายทาง" value={formData.to_branch} onClick={() => setModal('branch', true)} required />
+               <LookupField label="คลังปลายทาง" value={formData.to_warehouse} onClick={() => setModal('warehouse', true)} required />
+            </FormSection>
+             
+             <NotifySave 
+                triggerId="notifysave-submit-btn-shift"
+                hideButtons={true}
+                editingId={null} 
+                onCancel={handleNew} 
+                onSubmit={handleSubmit} 
+                onBeforeSubmit={() => ({
+                  'ใบสั่งโยกย้าย (อ้างอิง)': formData.transfer_no || '-',
+                  'สาขาต้นทาง': formData.from_branch || '-',
+                  'คลังต้นทาง': formData.from_warehouse || '-',
+                  'สาขาปลายทาง': formData.to_branch || '-',
+                  'คลังปลายทาง': formData.to_warehouse || '-',
+                  'จำนวนรถที่โยกย้าย': `${transferVehicles?.length || 0} คัน`
+                })}
+                formData={formData} 
+             />
           </div>
         </div>
       </StepFormLayout>
 
       <LookupModal
-         open={modals.chassis}
-         title="ค้นหาเลขตัวถัง"
-         data={vehicles.map(v => ({ ...v, brand: v.brand_name, model_desc: v.model_name, color: v.color_name, warehouse_name: v.warehouse_name || 'W01 - คลังกลาง' }))}
+         open={modals.transfer}
+         title="เลือกใบสั่งโยกย้าย"
+         data={transferOrders.map(t => ({
+            transfer_no: t.transfer_no,
+            from_branch: t.from_branch_name || '-',
+            to_branch: t.to_branch_name || '-',
+            from_warehouse: t.from_warehouse_name || '-',
+            to_warehouse: t.to_warehouse_name || '-',
+            vehicles: (t.vehicles || []).map(v => ({
+               chassis_no: v.chassis_no,
+               brand: v.brand,
+               model_desc: v.model_desc || v.model_name,
+               color: v.color,
+               car_condition: v.condition,
+            })),
+         }))}
          columns={[
-            { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
-            { key: 'brand', label: 'ยี่ห้อ' },
-            { key: 'stock_status', label: 'สถานะ' },
-            { key: 'warehouse_name', label: 'คลัง' }
+            { key: 'transfer_no', label: 'เลขที่ใบโอน' },
+            { key: 'from_branch', label: 'สาขาต้นทาง' },
+            { key: 'to_branch', label: 'สาขาปลายทาง' }
          ]}
          onSelect={(v: any) => {
             setFormData(p => ({
                ...p,
-               chassis_no: v.chassis_no,
-               from_warehouse: v.warehouse_name || 'W01 - คลังกลาง',
-               car_condition: v.condition === 'มือสอง' ? 'มือสอง' : 'ใหม่'
+               transfer_no: v.transfer_no,
+               from_branch: v.from_branch,
+               to_branch: v.to_branch,
+               from_warehouse: v.from_warehouse,
+               to_warehouse: v.to_warehouse
             }));
-            setSelectedVehicle(v);
-            setModal('chassis', false);
+            setTransferVehicles(v.vehicles);
+            setModal('transfer', false);
          }}
-         onClose={() => setModal('chassis', false)}
+         onClose={() => setModal('transfer', false)}
       />
 
       <LookupModal
          open={modals.branch}
          title="เลือกสาขาปลายทาง"
-         data={[{ code: 'B01', name: 'สาขาสำนักงานใหญ่' }, { code: 'B02', name: 'สาขาเชียงใหม่' }]}
+         data={branchLookupData}
          columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }]}
          onSelect={(v: any) => {
             setFormData(p => ({ ...p, to_branch: v.name }));
@@ -295,7 +301,7 @@ const VehicleShiftPage = () => {
       <LookupModal
          open={modals.warehouse}
          title="เลือกคลังปลายทาง"
-         data={[{ code: 'W01', name: 'คลังกลาง' }, { code: 'W02', name: 'คลังหน้าร้าน' }, { code: 'W03', name: 'คลังเชียงใหม่' }]}
+         data={warehouseLookupData}
          columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อคลัง' }]}
          onSelect={(v: any) => {
             setFormData(p => ({ ...p, to_warehouse: `${v.code} - ${v.name}` }));
@@ -303,7 +309,7 @@ const VehicleShiftPage = () => {
          }}
          onClose={() => setModal('warehouse', false)}
       />
-    </>
+    </div>
   );
 };
 

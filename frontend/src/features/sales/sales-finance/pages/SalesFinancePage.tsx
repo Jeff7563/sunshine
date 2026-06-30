@@ -6,7 +6,9 @@ import {
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { Alert } from '@/utils/sweetalert';
-import { StepFormLayout, StickyFormHeader } from '@/components';
+import { StepFormLayout, Button } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
 import { useSalesFinanceForm } from '../hooks/useSalesFinanceForm';
@@ -102,29 +104,35 @@ export const SalesFinancePage = () => {
 			<ScrollToTop />
 			<StepFormLayout
 				header={
-					<StickyFormHeader
+					<SalesStickyFormHeader
 						title="บันทึกจัดไฟแนนซ์"
 						icon={TbReportMoney}
 						onBack={handleGoBack}
-						onSave={handleSubmit}
+						onInquiry={() => navigate('/sales/order/dashboard')}
+						onCancel={handleGoBack}
 						onNew={handleNew}
+						newLabel="เพิ่มรายการใหม่"
+						onSave={handleSubmit}
 						isNew={!editingId}
-						newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
-						newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
 						saveLabel="บันทึกจัดไฟแนนซ์"
 						docNo={formData.saleDocumentNo || '--'}
 					/>
 				}
-				steps={stepItems}
-				tools={null}
 			>
 				<div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-					{(!isTransactionActive && !editingId) && (
-						<div 
-							className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
-							onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มทำรายการ')}
-						/>
-					)}
+					<div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
+						<div className="flex-1 min-w-0">
+							<LineTabs
+								tabs={stepItems.map(s => ({
+									id: s.id,
+									label: s.title,
+								}))}
+								activeTab={activeTab}
+								onChange={(id) => setActiveTab(id as any)}
+								className="!z-10 !static !border-none !px-0 !pt-0"
+							/>
+						</div>
+					</div>
 					<div className="p-6">
 						<SalesFinanceForm
 							formData={formData} setField={setField} setModalOpen={setModalOpen}

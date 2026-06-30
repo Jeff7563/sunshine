@@ -38,7 +38,7 @@ const BookingNoChassisReport = () => {
 
   const summaryRows = useMemo<CarReservationRow[]>(() => {
     return [];
-  }, [bookingSource]);
+  }, []);
 
   const grandDeposit = processedData.reduce((s, r) => s + r.deposit_amount, 0);
 

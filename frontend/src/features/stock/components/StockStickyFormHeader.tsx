@@ -43,6 +43,7 @@ interface StickyFormHeaderProps {
   fullWidth?: boolean;
   onCancel?: () => void;
   activeUsers?: any[];
+  myPresenceId?: string;
 }
 
 const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -70,6 +71,7 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   fullWidth = false,
   onCancel,
   activeUsers,
+  myPresenceId,
 }) => {
   const { account } = useAuth();
   const [scrollY, setScrollY] = useState(0);
@@ -125,11 +127,9 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
       <div className="flex items-center gap-3 shrink-0">
         
         {/* Active Users Presence */}
-        {activeUsers && activeUsers.length > 0 && (
-          <div className="pr-4 mr-2 border-r border-gray-200">
-            <ActiveUserPresence users={activeUsers} myId={String(account?.acc_id || '')} myCode={account?.acc_user || ''} />
-          </div>
-        )}
+        <div className="pr-4 mr-2 border-r border-gray-200">
+          <ActiveUserPresence users={activeUsers || []} myId={String(account?.acc_id || myPresenceId || '')} myCode={account?.acc_user || ''} />
+        </div>
 
         {/* Inquiry button */}
         {onInquiry && (

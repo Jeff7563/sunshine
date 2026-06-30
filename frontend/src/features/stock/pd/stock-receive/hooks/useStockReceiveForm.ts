@@ -1,7 +1,7 @@
 import { exportToExcel } from '@/features/stock/utils/excelUtils';
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useStockReceive } from '@/regionAPI/st/st_vehicle_receive';
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -20,7 +20,7 @@ import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import { useChassisEngineValidation } from './useChassisEngineValidation';
 import { useVehicleFormSync } from './useVehicleFormSync';
 import { useReceiveFilters } from './useReceiveFilters';
-import { emptyReceiveForm, emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
+import { emptyVehicleForm, createReceiveFormWithUser, createVehicleFormWithUser } from './useReceiveFormDefaults';
 
 export interface ModalsState {
   branch: boolean;
@@ -42,7 +42,7 @@ export type ReceiveFormErrors = {
 };
 
 export const useStockReceiveForm = () => {
-  const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStockReceive();
+  const { items, allItems, addItem, updateItem, deleteItem, requestCancel, fetchItems } = useStStockReceive();
   
   const { data: branches = [] } = useOgBranch();
   const { data: warehouses = [] } = useStWarehouses();
@@ -58,7 +58,7 @@ export const useStockReceiveForm = () => {
 
   // === UI State ===
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
+  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list' | 'accessories'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -98,8 +98,7 @@ export const useStockReceiveForm = () => {
   const {
     chassisStatus, setChassisStatus,
     engineStatus, setEngineStatus,
-    handleChassisBlur, handleEngineBlur,
-    getAutoFillDataFromMaster
+    handleChassisBlur, handleEngineBlur
   } = useChassisEngineValidation({
     vehicleForm,
     vehicleList,
@@ -182,7 +181,7 @@ export const useStockReceiveForm = () => {
     if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
       setFormData(prev => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
     }
-  }, [formData.supplier_id, formData.creditor_name]);
+  }, [formData.supplier_id, formData.creditor_name, formData.invoice_issuer_name]);
 
   // === Handlers ===
   const validateForm = () => {
@@ -280,7 +279,7 @@ export const useStockReceiveForm = () => {
     const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
     
     const headerFields: ConfirmHeaderField[] = [
-      { label: 'เลขที่ใบรับ', value: formData.receive_id || '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>' },
+      { label: 'เลขที่รับ', value: formData.receive_id || '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>' },
       { label: 'ผู้บันทึก / วันที่บันทึก', value: `${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span>` },
       { label: 'สาขารับเข้า', value: branchName },
       { label: 'คลังสินค้า', value: warehouseName },
