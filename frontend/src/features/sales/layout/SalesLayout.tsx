@@ -25,6 +25,12 @@ const salesMenuItems: SubNavbarItem[] = [
         label: "ใบเสนอราคา",
         children: [
           { path: "/sales/quotation", label: "ใบเสนอราคา" },
+          { path: "/sales/quotation/dashboard", label: "ประวัติใบเสนอราคา" },
+        ],
+      },
+      {
+        label: "เทิร์นรถ",
+        children: [
           {
             label: "ประเมินราคารถ",
             children: [
