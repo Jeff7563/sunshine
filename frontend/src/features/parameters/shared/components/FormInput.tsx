@@ -72,7 +72,7 @@ const FormInput = ({
           onChange={handleChange}
           disabled={disabled}
           readOnly={readOnly}
-          className={`w-[500px] px-4 py-2.5 rounded-xl border outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20'}`}
+          className={`w-full px-4 py-2.5 rounded-xl border outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20'}`}
           placeholder={placeholder}
         />
       ) : type === 'select' ? (

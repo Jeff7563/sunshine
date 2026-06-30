@@ -20,7 +20,6 @@ const ConditionsSetup = lazy(() => import('@/features/parameters/setup-product/p
 const GradesSetup = lazy(() => import('@/features/parameters/setup-product/product-grades/pages/GradesSetup'));
 const ProductSetupWizard = lazy(() => import('@/features/parameters/setup-product/pages/ProductSetupWizard'));
 const StatusSetup = lazy(() => import('@/features/parameters/setup-all-status/product-status/pages/StatusSetup'));
-const InsuranceSetup = lazy(() => import('@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup'));
 const InsuranceTypesPage = lazy(() => import('@/features/parameters/setup-company').then(m => ({ default: m.InsuranceTypesPage })));
 const FinanceSetup = lazy(() => import('@/features/parameters/setup-company/finance-companies/pages/FinanceSetup'));
 const CreditorProfileSetup = lazy(() => import('@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup'));
@@ -330,7 +329,7 @@ const AppRoutes = () => {
             <Route path="setup-product/conditions" element={<ConditionsSetup />} />
             <Route path="setup-product/grades" element={<GradesSetup />} />
             <Route path="setup-product/status" element={<StatusSetup />} />
-            <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
+            <Route path="setup-company/insurance-companies" element={<Navigate to="/parameters/setup-company/insurance-types" replace />} />
             <Route path="setup-company/insurance-types" element={<InsuranceTypesPage />} />
             <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
             <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />

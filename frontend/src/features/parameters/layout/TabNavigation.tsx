@@ -75,12 +75,8 @@ const parametersMenuItems: SubNavbarItem[] = [
         label: "ข้อมูลบริษัท",
       },
       {
-        path: "/parameters/setup-company/insurance-companies",
-        label: "บริษัทประกันภัย",
-      },
-      {
         path: "/parameters/setup-company/insurance-types",
-        label: "ประเภทประกันภัย",
+        label: "ประกันภัย",
       },
       {
         path: "/parameters/setup-company/finance-companies",
@@ -270,7 +266,7 @@ const parametersMenuItems: SubNavbarItem[] = [
       },
       {
         path: "/parameters/setup-all-status/backorder-premium-status",
-        label: "สถานะของแถมที่ค้างจ่าย",
+        label: "สถาะนะของแถม",
       },
       {
         path: "/parameters/setup-all-status/master-promotion-status",
