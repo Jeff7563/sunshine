@@ -33,7 +33,7 @@ const BranchSetup = lazy(() => import('@/features/parameters/setup-organization/
 const WarehouseSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup'));
 const WarehouseTypeSetup = lazy(() => import('@/features/parameters/setup-organization/warehouse-type/pages/WarehouseTypeSetup'));
 const MenuManagement = lazy(() => import('@/features/menu').then(m => ({ default: m.MenuManagement })));
-const CompanyLicensePage = lazy(() => import('@/features/parameters/setup-organization/company-license'));
+const CompanyLicensePage = lazy(() => import('@/features/rbac/company-license'));
 
 const StockLayout = lazy(() => import('@/features/stock').then(m => ({ default: m.StockLayout })));
 const StockReceivePage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockReceivePage })));
@@ -375,7 +375,7 @@ const AppRoutes = () => {
             <Route path="setup-finance/interest-rates" element={<InterestRatesPage />} />
             <Route path="setup-finance/penalty-rates" element={<PenaltyRatesPage />} />
             <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
-            <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
+            <Route path="rbac/company-license" element={<CompanyLicensePage />} />
             <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
             <Route path="setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />
             <Route path="setup-document/setup-document" element={<Navigate to="/parameters/setup-document/prefix-doc-os" replace />} />

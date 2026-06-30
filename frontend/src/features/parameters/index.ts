@@ -24,7 +24,7 @@ export { default as VendorPage } from './setup-company/vendor-companies/pages/Ve
 // Re-exports setup-organization
 export * from './setup-organization/branch';
 export * from './setup-organization/warehouse';
-export * from './setup-organization/company-license';
+export * from '@/features/rbac/company-license';
 
 
 // Re-exports setup-finance
