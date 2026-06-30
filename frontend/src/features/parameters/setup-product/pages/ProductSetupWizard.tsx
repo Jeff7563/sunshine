@@ -153,7 +153,6 @@ const ProductSetupWizard: React.FC = () => {
     pagination,
     handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
   } = useSetupCrud<ProductSetupItem, ProductFormData>({
     initialData: [],
@@ -449,7 +448,6 @@ const ProductSetupWizard: React.FC = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEditItem(item)}
-          onDelete={() => handleDelete(item.id)}
         />
       ),
     },
