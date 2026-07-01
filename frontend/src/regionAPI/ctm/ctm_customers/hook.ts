@@ -24,8 +24,13 @@ export const useCtmCustomers = () => {
       return result;
     } catch (err) {
       console.error('Error fetching customers:', err);
+      // AbortError is expected when requests time out or get cancelled.
+      // Avoid throwing from mount effects (prevents white screen from unhandled promises).
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return [];
+      }
       setError('ไม่สามารถดึงข้อมูลลูกค้าได้');
-      throw err;
+      return [];
     } finally {
       setLoading(false);
     }
@@ -77,7 +82,9 @@ export const useCtmCustomers = () => {
   };
 
   useEffect(() => {
-    fetchCustomers();
+    fetchCustomers().catch(() => {
+      // Intentionally swallow errors here; hook state is updated via `error`.
+    });
   }, []);
 
   return {
