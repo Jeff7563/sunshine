@@ -6,6 +6,8 @@
 
 const APP_BASE = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
 
+const DISABLE_STATUS_REDIRECT_KEY = 'disable_status_redirect';
+
 const toAppPath = (path: string): string => {
   const base = String(APP_BASE || '/');
   const normBase = base.endsWith('/') ? base.slice(0, -1) : base;
@@ -15,6 +17,25 @@ const toAppPath = (path: string): string => {
 
 const isAlreadyOnStatusPage = (): boolean =>
   typeof window !== 'undefined' && window.location.pathname.includes('/status/');
+
+const isStatusRedirectDisabled = (): boolean => {
+  if (typeof window === 'undefined') return false;
+
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const qp = q.get('no_status_redirect');
+    if (qp === '1' || qp === 'true') return true;
+  } catch {
+    // ignore
+  }
+
+  try {
+    const v = window.localStorage.getItem(DISABLE_STATUS_REDIRECT_KEY);
+    return v === '1' || v === 'true';
+  } catch {
+    return false;
+  }
+};
 
 // status ที่ควรพาไปหน้า runtime เต็มหน้า (กระทบทั้งระบบ)
 // 403/404 จาก API ย่อย — ให้ component จัดการ (route guard จัดการ 403 หน้า)
@@ -32,6 +53,7 @@ export const redirectToStatusPage = (
   requestUrl?: string,
 ): boolean => {
   if (typeof window === 'undefined') return false;
+  if (isStatusRedirectDisabled()) return false;
   if (!shouldShowStatusPage(status)) return false;
   if (isAlreadyOnStatusPage()) return false;
 
@@ -47,6 +69,7 @@ export const redirectToStatusPage = (
  */
 export const redirectToOffline = (requestUrl?: string): boolean => {
   if (typeof window === 'undefined') return false;
+  if (isStatusRedirectDisabled()) return false;
   if (isAlreadyOnStatusPage()) return false;
 
   const from = encodeURIComponent(window.location.pathname + window.location.search);
