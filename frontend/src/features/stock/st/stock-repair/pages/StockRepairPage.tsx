@@ -11,6 +11,7 @@ import {
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
+  RecordCreatorInfo,
 } from '../../../components';
 import type {
   StockRepairItem,
@@ -348,21 +349,10 @@ const StockRepairPage = () => {
         </div>
 
         {/* Recorder Info Card */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex items-center justify-between mt-6">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center text-primary-600 border border-primary-100">
-              <TbUser size={24} />
-            </div>
-            <div>
-              <div className="text-sm text-gray-500 font-medium">ผู้ทำรายการ (พนักงานที่ล็อกอิน)</div>
-              <div className="text-base font-bold text-gray-900">{formData.created_by || userName || '-'}</div>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-sm text-gray-500 font-medium">วัน-เวลาที่บันทึกข้อมูล</div>
-            <div className="text-base font-semibold text-gray-900">{formatMetaDate(formData.created_date) || '-'}</div>
-          </div>
-        </div>
+        <RecordCreatorInfo 
+          creatorName={formData.created_by || userName || '-'} 
+          createdDate={formatMetaDate(formData.created_date) || '-'} 
+        />
       </StepFormLayout>
 
       <LookupModal

@@ -15,7 +15,7 @@ import {
   FormField
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
+import { ContractPreviewModal, AuditLogTimeline, RecordCreatorInfo } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
@@ -443,22 +443,12 @@ const VehicleEditDetailContainer = () => {
                 </FormField>
               </FormSection>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 border border-slate-200">
-                    {userName.charAt(0)}
-                  </div>
-                  <div>
-                    <p className="text-slate-800">บันทึกโดย: <span className="font-bold text-primary-600">{userName}</span></p>
-                    <p>เวลา: {recordDateDisplay}</p>
-                  </div>
-                </div>
-              </div>
-
             </>
           )}
         </div>
       </div>
+      
+      <RecordCreatorInfo creatorName={userName} createdDate={recordDateDisplay} />
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}

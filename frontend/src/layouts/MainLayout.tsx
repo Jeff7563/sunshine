@@ -12,20 +12,20 @@ const MainLayout = () => {
   };
 
   return (
-    <div className="min-h-screen font-sans text-slate-900 bg-white">
+    <div className="flex flex-col min-h-screen font-sans text-slate-900 bg-white">
       {/* Sidebar Component */}
       <div className="print:hidden z-[200]">
         <Sidebar account={account} handleLogout={handleLogout} />
       </div>
 
       {/* Main Content Area */}
-      <div className="w-full min-w-0 transition-all duration-300 ease-in-out pl-0 lg:pl-[72px]">
-        <main className="w-full bg-white pb-16 lg:pb-0">
-          <div className="w-full max-w-[1680px] mx-auto relative z-10 print:h-auto">
+      <div className="flex-1 w-full flex flex-col min-w-0 transition-all duration-300 ease-in-out pl-0 lg:pl-[72px]">
+        <main className="w-full flex-1 flex flex-col bg-white pb-16 lg:pb-0">
+          <div className="w-full max-w-[1680px] mx-auto flex-1 relative z-10 print:h-auto">
             <Outlet />
           </div>
 
-          <div className="print:hidden hidden lg:block w-full shrink-0 relative z-0">
+          <div className="print:hidden hidden lg:block w-full shrink-0 relative z-0 mt-auto">
             <Footer />
           </div>
         </main>

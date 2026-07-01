@@ -10,7 +10,7 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
-import { VoidInformationBanner } from '@/features/stock/components';
+import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { useTransferForm } from '../../lib/transferFormState';
 import { useTransferVehicles } from '../../lib/transferVehicles';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
@@ -328,6 +328,12 @@ const BranchTransferFormContainer = () => {
           </div>
         </div>
       </div>
+
+      <RecordCreatorInfo 
+        creatorName={formData.created_by || userName || '-'} 
+        createdDate={formatMetaDate(formData.created_date) || '-'} 
+      />
+
       <LookupModal open={!!modals.recall} title="สอบถามใบเรียกเก็บ" data={[]} columns={[]} onSelect={() => {}} onClose={() => setModal('recall', false)} />
       <LookupModal open={!!modals.fromBranch} title="เลือกสาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); resetSelection([]); setModal('fromBranch', false); }} onClose={() => setModal('fromBranch', false)} />
       <VehicleSelectionModal

@@ -1,6 +1,7 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout, ColumnVisibilitySelector } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { RecordCreatorInfo } from '@/features/stock/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbArrowsLeftRight } from 'react-icons/tb';
@@ -391,6 +392,11 @@ const TransferReceivingFormContainer = () => {
             </div>
           </div>
         </div>
+        
+        <RecordCreatorInfo 
+          creatorName={formData.created_by || userName || '-'} 
+          createdDate={formatMetaDate(formData.created_date) || '-'} 
+        />
 
         <LookupModal open={!!modals.transferNo} title="เลือกใบโอนที่รอรับเข้า" data={pendingTransferData} columns={[{ key: 'transfer_no', label: 'เลขที่โอน' }, { key: 'from_branch_name', label: 'สาขาต้นทาง' }]} onSelect={(item: StockTransferItem) => { applyTransferSelection(item); setModal('transferNo', false); }} onClose={() => setModal('transferNo', false)} />
         <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />

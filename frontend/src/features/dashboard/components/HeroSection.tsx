@@ -10,7 +10,7 @@ const HeroSection: React.FC = () => {
   const [totalUsers, setTotalUsers] = React.useState<number | null>(null);
   const [activeUsers, setActiveUsers] = React.useState<number | null>(null);
 
-  React.useEffect(() => {
+  React.useEffect(() => { 
     const savedColor = getSafeStorageItem('primaryColor');
     const savedLogo = getSafeStorageItem('logoUrl');
     const savedTitle = getSafeStorageItem('browserTitle');
@@ -257,7 +257,7 @@ const HeroSection: React.FC = () => {
 
           {/* Hero Left: Content */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start">
-            <div className="w-fit">
+            <div className="w-fit scale-100 sm:scale-110 lg:scale-[1.2] lg:ml-6 origin-center lg:origin-left transition-transform duration-500">
               <PageTitle className="flex flex-col items-center lg:items-start text-zinc-900">
                 <span className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-wide text-zinc-800 mb-[-2px] sm:mb-[-4px] lg:mb-[-8px] z-10 w-full lg:w-auto text-left lg:ml-1">
                   ยินดีต้อนรับเข้าสู่ระบบ
@@ -305,7 +305,7 @@ const HeroSection: React.FC = () => {
           {/* Hero Right: Brand/Logo (Borderless & Glow-free clean representation) */}
           <div className="lg:col-span-5 relative flex items-center justify-center min-h-[300px]">
             {/* Floating Logo Area (No cards, no color background circles) */}
-            <div className="relative z-10 flex flex-col items-center justify-center p-6 transition-all duration-500 hover:scale-105 select-none">
+            <div className="relative z-10 flex flex-col items-center justify-center p-6 transition-all duration-500 select-none origin-center scale-100 sm:scale-110 lg:scale-[1.3] hover:scale-105 sm:hover:scale-[1.15] lg:hover:scale-[1.4]">
               {logoUrl ? (
                 <img 
                   src={logoUrl} 
@@ -315,10 +315,7 @@ const HeroSection: React.FC = () => {
               ) : (
                 <div 
                   className="w-48 h-48 rounded-[2rem] flex items-center justify-center font-black text-white text-8xl transition-all duration-500"
-                  style={{ 
-                    backgroundColor: brandColor,
-                    boxShadow: `0 20px 40px -10px ${brandColor}40`
-                  }}
+                  style={{ backgroundColor: brandColor }}
                 >
                   {browserTitle.charAt(0)}
                 </div>

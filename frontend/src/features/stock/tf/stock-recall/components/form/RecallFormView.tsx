@@ -6,7 +6,7 @@ import { LookupModal, ScrollToTop, StepFormLayout } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { getAuditLogs } from '@/features/stock/utils/auditLogger';
-import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '@/features/stock/components';
+import { VoidModal, ActionSpeedDial, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
 import RecallStockTable from './RecallStockTable';
@@ -261,6 +261,10 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
             )}
           </div>
         </div>
+        <RecordCreatorInfo 
+          creatorName={form.created_by || userName || '-'} 
+          createdDate={formatMetaDate(form.recall_date) || '-'} 
+        />
       </StepFormLayout>
 
       <LookupModal

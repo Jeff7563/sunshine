@@ -6,42 +6,22 @@ const toBoolean = (value: unknown): boolean => {
   return normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on';
 };
 
-let devBypassForced = false;
-let customBypassModules: UserModule[] | null = null;
-let customBypassAccount: Account | null = null;
-
-/**
- * เปิด dev bypass จาก import './bypass' ใน main.tsx
- * ไม่ต้องตั้ง VITE_AUTH_BYPASS แยก
- */
-export const enableDevBypass = (options?: {
-  account?: Account;
-  modules?: UserModule[];
-}): void => {
-  devBypassForced = true;
-  customBypassAccount = options?.account ?? null;
-  customBypassModules = options?.modules ?? null;
-};
-
 /**
  * ⚠️  AUTH BYPASS - DEV ONLY
  *
- * เปิดใช้เมื่อ:
- * - import './bypass' ใน main.tsx (enableDevBypass)
- * - หรือ DEV mode + VITE_AUTH_BYPASS=true
+ * เปิดใช้ dev auth bypass เมื่อ DEV mode + VITE_AUTH_BYPASS=true
  *
  * วิธีปิด:
- * 1. comment import './bypass' ใน main.tsx
+ * 1. ลบ VITE_AUTH_BYPASS จาก .env.development
  * 2. หรือ set VITE_AUTH_BYPASS=false
+ * 3. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
  */
 export const isAuthBypassEnabled = (): boolean => {
   const env = (import.meta as { env?: { DEV?: boolean; VITE_AUTH_BYPASS?: string } }).env;
-  if (!env?.DEV) return false;
-  return devBypassForced || toBoolean(env?.VITE_AUTH_BYPASS);
+  return Boolean(env?.DEV) && toBoolean(env?.VITE_AUTH_BYPASS);
 };
 
-export const getBypassAccount = (): Account =>
-  customBypassAccount ?? {
+export const getBypassAccount = (): Account => ({
   acc_id: 1,
   ukh_id: 1,
   dep_id: 1,
@@ -51,7 +31,7 @@ export const getBypassAccount = (): Account =>
   nickname: 'Bypass',
   department: 'Development',
   role_codes: ['SUPER_ADMIN'],
-};
+});
 
 const defaultBypassPermissions = {
   view: true,
@@ -62,8 +42,7 @@ const defaultBypassPermissions = {
   print: true,
 };
 
-export const getBypassModules = (): UserModule[] =>
-  customBypassModules ?? [
+export const getBypassModules = (): UserModule[] => [
   {
     id: 1,
     name: 'Dashboard',

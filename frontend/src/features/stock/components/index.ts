@@ -44,3 +44,4 @@ export { default as StockReadonlyLookup } from './StockReadonlyLookup';
 export { STOCK_INPUT_CLASS, STOCK_INPUT_READONLY_CLASS, STOCK_TEXTAREA_CLASS } from './stockFormStyles';
 export type { StockFormTab } from './StockFormPageShell';
 export * from './FormElements';
+export { RecordCreatorInfo } from './RecordCreatorInfo';

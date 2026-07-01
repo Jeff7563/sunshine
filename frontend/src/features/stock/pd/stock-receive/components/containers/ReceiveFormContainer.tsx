@@ -20,7 +20,7 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
 import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList } from 'react-icons/tb';
-import { VoidInformationBanner } from '@/features/stock/components';
+import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
 import VehicleTabContent from '../form/VehicleTabContent';
@@ -1072,21 +1072,14 @@ export default function ReceiveFormContainer() {
               </div>
             )}
 
-            <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mt-6 shadow-sm">
-              <div className="flex flex-col">
-                <span className="text-xs text-slate-500 font-medium uppercase tracking-widest">ผู้บันทึกรายการ</span>
-                <span className="text-sm font-bold text-slate-700">{formData.created_by || userName || '-'}</span>
-              </div>
-              <div className="w-px h-8 bg-slate-200" />
-              <div className="flex flex-col">
-                <span className="text-xs text-slate-500 font-medium uppercase tracking-widest">วันที่/เวลาบันทึก</span>
-                <span className="text-sm font-bold text-slate-700">{formatMetaDate(formData.created_date) || '-'}</span>
-              </div>
-            </div>
-
           </div>
         </div>
       </div>
+      {/* ผู้บันทึกรายการ */}
+      <RecordCreatorInfo 
+        creatorName={formData.created_by || userName || '-'} 
+        createdDate={formatMetaDate(formData.created_date) || '-'} 
+      />
 
       <ReceiveLookupModals
         branchModalOpen={modals.branch}

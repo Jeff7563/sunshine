@@ -151,8 +151,46 @@ const Dashboard = () => {
 
 
 
+      {/* Features Section */}
+      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-8 pb-24">
+        <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
+          <div className="mb-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-400 mb-3">ความสามารถของระบบ</p>
+              <h3 className="text-3xl sm:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
+                ครอบคลุมทุก<br className="sm:hidden" />กระบวนการธุรกิจ
+              </h3>
+            </div>
+            <p className="text-sm text-zinc-400 max-w-xs sm:text-right">ทุก module เชื่อมต่อกันอัตโนมัติ ไม่ต้องกรอกข้อมูลซ้ำ</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-100 border border-zinc-100 rounded-2xl overflow-hidden">
+            {FEATURES.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div key={feat.group} className="bg-white p-7 flex flex-col gap-5 transition-colors group relative overflow-hidden">
+                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-zinc-200 group-hover:w-full transition-all duration-500 ease-out group-hover:bg-[var(--brand-color)]" />
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-4 h-4 text-zinc-300 group-hover:text-[var(--brand-color)] transition-colors" />
+                    <span className="text-sm font-medium text-zinc-500">{feat.group}</span>
+                  </div>
+                  <ul className="flex flex-col gap-2">
+                    {feat.items.map((item) => (
+                      <li key={item} className="flex items-center gap-2.5 text-[12px] text-zinc-400 font-normal">
+                        <span className="w-[3px] h-[3px] rounded-full bg-zinc-200 flex-shrink-0 group-hover:bg-[var(--brand-color)] transition-colors" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Tech Stack Section */}
-      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-6 overflow-hidden">
+      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-6 border-t border-zinc-100 overflow-hidden">
         <style>{`
           @keyframes marquee {
             0% { transform: translateX(0); }
@@ -204,44 +242,6 @@ const Dashboard = () => {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 py-24 border-t border-zinc-100">
-        <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
-          <div className="mb-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-zinc-400 mb-3">ความสามารถของระบบ</p>
-              <h3 className="text-3xl sm:text-4xl font-black text-zinc-900 tracking-tight leading-tight">
-                ครอบคลุมทุก<br className="sm:hidden" />กระบวนการธุรกิจ
-              </h3>
-            </div>
-            <p className="text-sm text-zinc-400 max-w-xs sm:text-right">ทุก module เชื่อมต่อกันอัตโนมัติ ไม่ต้องกรอกข้อมูลซ้ำ</p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-100 border border-zinc-100 rounded-2xl overflow-hidden">
-            {FEATURES.map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div key={feat.group} className="bg-white p-7 flex flex-col gap-5 transition-colors group relative overflow-hidden">
-                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-zinc-200 group-hover:w-full transition-all duration-500 ease-out group-hover:bg-[var(--brand-color)]" />
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 text-zinc-300 group-hover:text-[var(--brand-color)] transition-colors" />
-                    <span className="text-sm font-medium text-zinc-500">{feat.group}</span>
-                  </div>
-                  <ul className="flex flex-col gap-2">
-                    {feat.items.map((item) => (
-                      <li key={item} className="flex items-center gap-2.5 text-[12px] text-zinc-400 font-normal">
-                        <span className="w-[3px] h-[3px] rounded-full bg-zinc-200 flex-shrink-0 group-hover:bg-[var(--brand-color)] transition-colors" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>

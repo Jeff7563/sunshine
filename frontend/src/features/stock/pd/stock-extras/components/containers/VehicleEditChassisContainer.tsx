@@ -2,6 +2,7 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';
+import { RecordCreatorInfo } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import {
   LookupModal,
@@ -351,23 +352,11 @@ const VehicleEditChassisContainer = () => {
                   </DashboardGridColumn>
                </div>
 
-               <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                     <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 border border-slate-200">
-                        {userName.charAt(0)}
-                     </div>
-                     <div>
-                        <p className="text-slate-800">บันทึกโดย: <span className="font-bold text-primary-600">{userName}</span></p>
-                        <p>เวลา: {recordDateDisplay}</p>
-                     </div>
-                  </div>
-               </div>
-
                </>
                )}
             </div>
          </div>
-
+         <RecordCreatorInfo creatorName={userName} createdDate={recordDateDisplay} />
 
       </StepFormLayout>
 
