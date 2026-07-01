@@ -16,7 +16,6 @@ export * from './setup-company/creditor-profiles';
 export * from './setup-company/customer-grades';
 export * from './setup-company/customer-groups';
 export * from './setup-company/finance-companies';
-export * from './setup-company/insurance-companies';
 export * from './setup-company/name-prefixes';
 export * from './setup-company/setup-company-profile';
 export { default as VendorPage } from './setup-company/vendor-companies/pages/VendorPage';

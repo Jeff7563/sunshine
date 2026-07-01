@@ -74,7 +74,6 @@ const DownPaymentPage = () => {
     pagination,
     handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
     setItems,
   } = useSetupCrud<DownPaymentItem, DownPaymentFormData>({
@@ -329,7 +328,6 @@ const DownPaymentPage = () => {
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.down_payment_id)}
           />
         </div>
       ),

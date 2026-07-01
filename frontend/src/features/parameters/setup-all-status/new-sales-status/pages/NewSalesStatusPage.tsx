@@ -1,5 +1,4 @@
 import { FaReceipt } from "react-icons/fa6";
-import { useEffect } from "react";
 import InputField from "@/components/forms/InputField";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -26,11 +25,9 @@ const NewSalesStatusPage = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
   } = useSetupCrud<SalesStatusItem, SalesStatusFormData>({
     initialData: [],
@@ -61,52 +58,7 @@ const NewSalesStatusPage = () => {
     entityLabel: "สถานะ",
   });
 
-  // Mock data for development
-  useEffect(() => {
-    const mockData: SalesStatusItem[] = [
-      {
-        id: 1,
-        sales_status_id: 1,
-        sales_status_code: "DRAFT",
-        sales_status_name: "ฉบับร่าง",
-        sales_status_remarks: "บันทึกเบื้องต้น ยังไม่ยืนยัน",
-        is_active: true,
-      },
-      {
-        id: 2,
-        sales_status_id: 2,
-        sales_status_code: "CONFIRMED",
-        sales_status_name: "ยืนยันแล้ว",
-        sales_status_remarks: "ยืนยันการขายเรียบร้อย",
-        is_active: true,
-      },
-      {
-        id: 3,
-        sales_status_id: 3,
-        sales_status_code: "PROCESSING",
-        sales_status_name: "ดำเนินการ",
-        sales_status_remarks: "อยู่ระหว่างดำเนินการ",
-        is_active: true,
-      },
-      {
-        id: 4,
-        sales_status_id: 4,
-        sales_status_code: "COMPLETED",
-        sales_status_name: "เสร็จสมบูรณ์",
-        sales_status_remarks: "ดำเนินการเสร็จสิ้น",
-        is_active: true,
-      },
-      {
-        id: 5,
-        sales_status_id: 5,
-        sales_status_code: "CANCELLED",
-        sales_status_name: "ยกเลิก",
-        sales_status_remarks: "ยกเลิกการขาย",
-        is_active: false,
-      },
-    ];
-    setItems(mockData);
-  }, [setItems]);
+  
 
   const columns: ColumnDefinition<SalesStatusItem>[] = [
     {
@@ -146,7 +98,7 @@ const NewSalesStatusPage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.sales_status_id)}
+          
         />
       ),
     },

@@ -170,6 +170,14 @@ export const customerGroupSchema = z.object({
 });
 export type CustomerGroupFormData = z.infer<typeof customerGroupSchema>;
 
+// 6.1 VAT Type Form Schema
+export const vatTypeSchema = z.object({
+  code: z.string().trim().min(1, "กรุณาระบุรหัสประเภท VAT"),
+  name: z.string().trim().min(1, "กรุณาระบุชื่อประเภท VAT"),
+  is_active: z.boolean(),
+});
+export type VatTypeFormData = z.infer<typeof vatTypeSchema>;
+
 // 6. Vendor Company Form Schema
 export const vendorCompanySchema = z.object({
   vendor_name: z.string().min(1, "กรุณาระบุชื่อเจ้าหนี้/บริษัท"),
