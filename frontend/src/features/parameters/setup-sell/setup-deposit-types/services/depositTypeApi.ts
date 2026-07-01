@@ -1,11 +1,11 @@
 ﻿import type { DepositTypeFormData, DepositTypeResult } from '../types';
-import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { API_URL, getHeaders, throwIfNotOk } from '@/regionAPI/pd';
 const DEPOSIT_TYPE_ENDPOINT = `${API_URL}/setup-sell/deposit-types`;
 
 export const depositTypeApi = {
   getAll: async (): Promise<DepositTypeResult[]> => {
     const res = await fetch(DEPOSIT_TYPE_ENDPOINT, { headers: getHeaders() });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch deposit types'));
+    await throwIfNotOk(res, res.url, 'Failed to fetch deposit types');
     return res.json() as Promise<DepositTypeResult[]>;
   },
 
@@ -15,7 +15,7 @@ export const depositTypeApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to create deposit type'));
+    await throwIfNotOk(res, res.url, 'Failed to create deposit type');
     return res.json() as Promise<DepositTypeResult>;
   },
 
@@ -25,7 +25,7 @@ export const depositTypeApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to update deposit type'));
+    await throwIfNotOk(res, res.url, 'Failed to update deposit type');
     return res.json() as Promise<DepositTypeResult>;
   },
 
@@ -34,7 +34,7 @@ export const depositTypeApi = {
       method: 'DELETE',
       headers: getHeaders(),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete deposit type'));
+    await throwIfNotOk(res, res.url, 'Failed to delete deposit type');
   },
 };
 

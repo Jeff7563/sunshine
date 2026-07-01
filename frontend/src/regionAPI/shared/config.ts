@@ -1,3 +1,5 @@
+import { redirectToStatusPage } from './statusRedirect';
+
 type AuthTokenResolver = () => string | null;
 
 let authTokenResolver: AuthTokenResolver | null = null;
@@ -33,6 +35,19 @@ export const getHeaders = (): HeadersInit => {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+};
+
+// เช็ค response ของ fetch ดิบ: ถ้า !ok ให้เด้งหน้า status (403/404/408/429/5xx)
+// แล้วโยน Error พร้อมข้อความจาก body — ใช้แทน `if(!res.ok) throw parseError(...)`
+// เพื่อให้ fetch ดิบทุกจุดเชื่อม middleware เหมือน requestJson
+export const throwIfNotOk = async (
+  res: Response,
+  endpoint: string,
+  fallbackMessage: string,
+): Promise<void> => {
+  if (res.ok) return;
+  redirectToStatusPage(res.status, endpoint);
+  throw new Error(await parseError(res, fallbackMessage));
 };
 
 export const parseError = async (res: Response, fallbackMessage: string): Promise<string> => {
