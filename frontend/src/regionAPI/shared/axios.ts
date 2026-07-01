@@ -50,13 +50,17 @@ http.interceptors.response.use(
     return response;
   },
   (error) => {
-    // แจ้งเตือนเมื่อเชื่อมต่อ Backend ไม่สำเร็จ (ไม่มี response กลับมาเลย)
-    if (!error.response) {
-      // Backend down / network error → show 503 runtime page
+    // ไม่มี response = backend down / network error → /status/503 (กดย้อนกลับได้)
+    const isCancelled =
+      error.code === 'ERR_CANCELED' || error.name === 'CanceledError' || error.message === 'canceled';
+
+    if (!error.response && !isCancelled) {
       if (!isAlreadyOnStatusPage() && typeof window !== 'undefined') {
         const from = encodeURIComponent(window.location.pathname + window.location.search);
         const url = encodeURIComponent(error.config?.url || '');
         window.location.assign(toAppPath(`/status/503?from=${from}&url=${url}`));
+      } else {
+        logger.log(error);
       }
     }
 
@@ -66,11 +70,11 @@ http.interceptors.response.use(
       clearAuthSession();
     }
 
-    // Runtime status page for real user-facing errors
+    // Runtime status page — เฉพาะ server/network ที่กระทบทั้งระบบ
+    // ไม่ redirect 403/404 จาก API: เป็น error ระดับ request (สิทธิ์/ไม่พบข้อมูล)
+    // ให้ route guard จัดการ 403 และ component จัดการ 404 เอง
     const status = error.response?.status;
     const shouldShowStatusPage =
-      status === 403 ||
-      status === 404 ||
       status === 408 ||
       status === 429 ||
       (typeof status === 'number' && status >= 500);
