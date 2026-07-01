@@ -13,21 +13,11 @@ export interface RateFormData {
   is_active: boolean;
 }
 
-export interface RatesPageFormState {
-  interest: RateFormData;
-  penalty: RateFormData;
-}
-
 export const INITIAL_RATE_FORM: RateFormData = {
   rate_value: "",
   effective_start_date: new Date().toISOString().split("T")[0] || "",
   effective_end_date: "",
   is_active: true,
-};
-
-export const INITIAL_PAGE_FORM: RatesPageFormState = {
-  interest: { ...INITIAL_RATE_FORM },
-  penalty: { ...INITIAL_RATE_FORM },
 };
 
 export const RATE_TYPE_LABELS: Record<RateType, string> = {
@@ -46,30 +36,28 @@ export const STATUS_LABEL = "สถานะการใช้งาน";
 export const ACTIVE_STATUS_LABEL = "เปิดใช้งาน";
 export const INACTIVE_STATUS_LABEL = "ปิดใช้งาน";
 
-export const TABLE_TITLE = "รายการอัตราดอกเบี้ยและอัตราเบี้ยปรับ";
-export const TABLE_SUBTITLE = "ข้อมูลดอกเบี้ยและอัตราเบี้ยปรับทั้งหมด";
-export const SEARCH_PLACEHOLDER =
-  "ค้นหาดอกเบี้ย, อัตราเบี้ยปรับ, อัตราดอกเบี้ย, อัตราเบี้ยปรับ...";
-
-export const SEARCH_FIELDS = [
-  "rateTypeLabel",
-  "rateValueLabel",
-  "rate_value",
-] as const;
-
-export interface CombinedRateRecord {
-  id: number;
-  rateType: RateType;
-  rateTypeLabel: string;
-  rateValueLabel: string;
-  rate_value: number;
-  effective_start_date: string;
-  effective_end_date?: string | null;
-  is_active: boolean;
-}
-
-export const getRateValueLabel = (rateType: RateType) =>
-  RATE_VALUE_LABELS[rateType];
+export const TAB_TABLE_CONFIG: Record<
+  RateType,
+  {
+    tableTitle: string;
+    searchPlaceholder: string;
+    formAddTitle: string;
+    formEditTitle: string;
+  }
+> = {
+  interest: {
+    tableTitle: "รายการอัตราดอกเบี้ย",
+    searchPlaceholder: "ค้นหาอัตราดอกเบี้ย...",
+    formAddTitle: "เพิ่มอัตราดอกเบี้ยใหม่",
+    formEditTitle: "แก้ไขอัตราดอกเบี้ย",
+  },
+  penalty: {
+    tableTitle: "รายการอัตราเบี้ยปรับ",
+    searchPlaceholder: "ค้นหาอัตราเบี้ยปรับ...",
+    formAddTitle: "เพิ่มอัตราเบี้ยปรับใหม่",
+    formEditTitle: "แก้ไขอัตราเบี้ยปรับ",
+  },
+};
 
 export const getStatusLabel = (isActive: boolean) =>
   isActive !== false ? ACTIVE_STATUS_LABEL : INACTIVE_STATUS_LABEL;
