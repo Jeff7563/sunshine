@@ -67,6 +67,56 @@ export interface InstallmentPaymentListItem {
   recorded_by: string
 }
 
+/** ตารางอัตราภาษีในสัญญา (Tools > VAT) */
+export interface ContractVatScheduleItem {
+  id: number
+  installment_no: number
+  due_date: string
+  total_amount: number
+  vat_percent: number
+  base_amount: number
+  vat_amount: number
+  paid_amount: number
+}
+
+/** รายละเอียดการค้างชำระตามสัญญา (Tools > ยอดค้าง) */
+export interface ContractOutstandingDetail {
+  contract_no: string
+  contract_date: string
+  selling_price: number
+  down_payment: number
+  outstanding_down: number
+  paid_amount: number
+  remaining_debt: number
+  contract_status: string
+  outstanding_installment_amount: number
+  outstanding_installment_from: string
+  outstanding_installment_to: string
+  outstanding_installment_count: string
+  this_month_installment: number
+  total_due: number
+  outstanding_penalty: number
+  other_outstanding_debt: number
+  license_plate: string
+  last_payment_date: string
+  license_expiry_date: string
+}
+
+/** รายการใบกำกับภาษีต่อรายการชำระ (Tools > ใบกำกับ) */
+export interface PaymentTaxInvoiceLine {
+  id: number
+  line_no: number
+  pay_item_code: string
+  description: string
+  amount: number
+  base_amount: number
+  vat_amount: number
+  total_amount: number
+  invoice_no: string
+  invoice_date: string
+  print_flag: boolean
+}
+
 export interface PaymentFormData {
   payment_ref_no: string
   document_no: string
@@ -96,6 +146,7 @@ export interface PaymentFormData {
   receipt_no: string
   receipt_date: string
   invoice_no: string
+  invoice_date: string
   cashier_code: string
   remark: string
   withholding_tax: number
@@ -132,6 +183,7 @@ export interface PaymentItem {
   receipt_no: string
   receipt_date: string
   invoice_no: string
+  invoice_date: string
   cashier_code: string
   remark: string
   withholding_tax: number
@@ -198,6 +250,7 @@ export const createEmptyPaymentForm = (): PaymentFormData => ({
   receipt_no: '',
   receipt_date: new Date().toISOString().split('T')[0] ?? '',
   invoice_no: '',
+  invoice_date: new Date().toISOString().split('T')[0] ?? '',
   cashier_code: '',
   remark: '',
   withholding_tax: 0,

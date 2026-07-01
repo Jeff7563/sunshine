@@ -52,7 +52,7 @@ export const InstallmentPaymentListModal = ({
     >
       <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={handleClose} />
       <div
-        className={`relative flex flex-col bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 ${
+        className={`relative flex flex-col bg-white shadow-2xl overflow-hidden ${
           expanded
             ? 'h-full w-full rounded-xl'
             : 'w-[min(92vw,1280px)] max-h-[min(680px,82vh)] rounded-2xl'
