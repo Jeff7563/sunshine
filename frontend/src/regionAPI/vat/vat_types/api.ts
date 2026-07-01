@@ -10,12 +10,14 @@ interface BackendVatTypes {
   id?: number;
   name?: string;
   code?: string | null;
+  is_active?: boolean;
 }
 
 const toVatTypesRecord = (item: BackendVatTypes): VatTypesRecord => ({
   id: item.id ?? 0,
   name: item.name ?? '',
   code: item.code ?? null,
+  is_active: item.is_active ?? true,
 });
 
 export const vatTypesAPI = {
