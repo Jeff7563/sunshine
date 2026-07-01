@@ -1,11 +1,11 @@
 ﻿import type { CampaignFormData, CampaignResult } from '../types';
-import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { API_URL, getHeaders, throwIfNotOk } from '@/regionAPI/pd';
 const CAMPAIGN_ENDPOINT = `${API_URL}/setup-sell/campaigns`;
 
 export const campaignApi = {
   getAll: async (): Promise<CampaignResult[]> => {
     const res = await fetch(CAMPAIGN_ENDPOINT, { headers: getHeaders() });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch campaigns'));
+    await throwIfNotOk(res, res.url, 'Failed to fetch campaigns');
     return res.json() as Promise<CampaignResult[]>;
   },
 
@@ -15,7 +15,7 @@ export const campaignApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to create campaign'));
+    await throwIfNotOk(res, res.url, 'Failed to create campaign');
     return res.json() as Promise<CampaignResult>;
   },
 
@@ -25,7 +25,7 @@ export const campaignApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to update campaign'));
+    await throwIfNotOk(res, res.url, 'Failed to update campaign');
     return res.json() as Promise<CampaignResult>;
   },
 
@@ -34,7 +34,7 @@ export const campaignApi = {
       method: 'DELETE',
       headers: getHeaders(),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete campaign'));
+    await throwIfNotOk(res, res.url, 'Failed to delete campaign');
   },
 };
 
