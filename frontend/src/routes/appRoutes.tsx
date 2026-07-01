@@ -110,8 +110,7 @@ const AuditLogsPage = lazy(() => import('@/features/system-monitor').then(m => (
 const BankPage = lazy(() => import('@/features/parameters/setup-finance/finance-bank').then(m => ({ default: m.BankPage })));
 const PassBookPage = lazy(() => import('@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage'));
 const ReturnedCheckReasonPage = lazy(() => import('@/features/parameters/setup-finance/finance-returned-check-reason').then(m => ({ default: m.ReturnedCheckReasonPage })));
-const InterestRatesPage = lazy(() => import('@/features/parameters/setup-finance/interest-rates/pages/InterestRatesPage'));
-const PenaltyRatesPage = lazy(() => import('@/features/parameters/setup-finance/penalty-rates/pages/PenaltyRatesPage'));
+const InterestRatesPage = lazy(() => import('@/features/parameters/setup-finance/interest-rates').then(m => ({ default: m.InterestRatesPage })));
 const CashierRegisterPage = lazy(() => import('@/features/parameters/setup-finance/finance-cashier').then(m => ({ default: m.CashierRegisterPage })));
 const WebSetupPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupPage })));
 const WebSetupListPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupListPage })));
@@ -385,8 +384,8 @@ const AppRoutes = () => {
             <Route path="setup-finance/passbook" element={<PassBookPage />} />
             <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
             <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
+            <Route path="setup-finance/penalty-rates" element={<Navigate to="/parameters/setup-finance/interest-rates" replace />} />
             <Route path="setup-finance/interest-rates" element={<InterestRatesPage />} />
-            <Route path="setup-finance/penalty-rates" element={<PenaltyRatesPage />} />
             <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
             <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
             <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
