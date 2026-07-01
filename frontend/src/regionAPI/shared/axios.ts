@@ -51,7 +51,7 @@ http.interceptors.response.use(
       clearAuthSession();
     }
 
-    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (403/404/408/429/5xx) → เด้ง /status/:code
+    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (408/429/5xx) → เด้ง /status/:code
     redirectToStatusPage(error.response?.status, error.config?.url);
 
     const responseData = error.response?.data;

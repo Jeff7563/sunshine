@@ -16,11 +16,9 @@ const toAppPath = (path: string): string => {
 const isAlreadyOnStatusPage = (): boolean =>
   typeof window !== 'undefined' && window.location.pathname.includes('/status/');
 
-// status ที่ควรพาไปหน้า runtime เต็มหน้า (ผู้ใช้ต้องรับรู้/ทำต่อ)
-//   400/401/422 ฯลฯ ไม่รวม — ปล่อยให้ component จัดการเอง (แสดง inline)
+// status ที่ควรพาไปหน้า runtime เต็มหน้า (กระทบทั้งระบบ)
+// 403/404 จาก API ย่อย — ให้ component จัดการ (route guard จัดการ 403 หน้า)
 export const shouldShowStatusPage = (status: number | undefined): boolean =>
-  status === 403 ||
-  status === 404 ||
   status === 408 ||
   status === 429 ||
   (typeof status === 'number' && status >= 500);

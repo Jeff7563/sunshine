@@ -48,7 +48,7 @@ export const requestJson = async <T>(
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
-    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (403/404/408/429/5xx) → เด้ง /status/:code
+    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (408/429/5xx) → เด้ง /status/:code
     redirectToStatusPage(res.status, endpoint);
     throw new Error(await parseError(res, fallbackMessage));
   }

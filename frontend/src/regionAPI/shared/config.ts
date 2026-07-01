@@ -37,7 +37,7 @@ export const getHeaders = (): HeadersInit => {
   };
 };
 
-// เช็ค response ของ fetch ดิบ: ถ้า !ok ให้เด้งหน้า status (403/404/408/429/5xx)
+// เช็ค response ของ fetch ดิบ: ถ้า !ok ให้เด้งหน้า status (408/429/5xx)
 // แล้วโยน Error พร้อมข้อความจาก body — ใช้แทน `if(!res.ok) throw parseError(...)`
 // เพื่อให้ fetch ดิบทุกจุดเชื่อม middleware เหมือน requestJson
 export const throwIfNotOk = async (
