@@ -4,11 +4,11 @@ import FormInput from "../../../shared/components/FormInput";
 import FormSection from "../../../shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useVatTypes } from "@/regionAPI/vat/vat_types/hook";
-import type {
-  VatTypeRecord,
-  VatTypeUpsertPayload,
-} from "@/regionAPI/vat/vat_types/types";
+import {
+  useVatTypes,
+  type VatTypesRecord,
+  type VatTypesUpsertPayload,
+} from "@/regionAPI/vat/vat_types";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "../../../shared/components/ActionButtons";
@@ -18,21 +18,37 @@ import type { ColumnDefinition } from "@/components";
 import { Alert } from "@/utils/sweetalert";
 import { validateForm, vatTypeSchema } from "@/utils/validation";
 
-const VAT_TYPE_INITIAL_FORM: VatTypeUpsertPayload = {
+type VatTypeFormState = Required<Pick<VatTypesUpsertPayload, "code" | "name">> & {
+  is_active: boolean;
+};
+
+const VAT_TYPE_INITIAL_FORM: VatTypeFormState = {
   code: "",
   name: "",
   is_active: true,
 };
 
+const toUpsertPayload = (form: VatTypeFormState): VatTypesUpsertPayload => ({
+  code: form.code.trim(),
+  name: form.name.trim(),
+  is_active: form.is_active,
+});
+
 const VatTypesPage = () => {
   const [editingId, setEditingId] = React.useState<number | null>(null);
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [formData, setFormData] = React.useState<VatTypeUpsertPayload>(
-    VAT_TYPE_INITIAL_FORM,
-  );
+  const [formData, setFormData] =
+    React.useState<VatTypeFormState>(VAT_TYPE_INITIAL_FORM);
   const [currentPage, setCurrentPage] = React.useState(1);
 
-  const { data, loading, error, createVatType, updateVatType } = useVatTypes();
+  const {
+    data,
+    loading,
+    error,
+    createVatType,
+    updateVatType,
+    deleteVatType,
+  } = useVatTypes();
 
   const pageSize = 10;
 
@@ -56,7 +72,7 @@ const VatTypesPage = () => {
   }, [searchTerm]);
 
   const updateField = (
-    field: keyof VatTypeUpsertPayload,
+    field: keyof VatTypeFormState,
     value: string | boolean,
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -85,11 +101,7 @@ const VatTypesPage = () => {
   const handleSubmit = async () => {
     if (!validateFormData()) return;
 
-    const payload: VatTypeUpsertPayload = {
-      code: formData.code.trim(),
-      name: formData.name.trim(),
-      is_active: formData.is_active ?? true,
-    };
+    const payload = toUpsertPayload(formData);
 
     try {
       if (editingId !== null) {
@@ -108,11 +120,11 @@ const VatTypesPage = () => {
     }
   };
 
-  const handleEdit = (item: VatTypeRecord) => {
+  const handleEdit = (item: VatTypesRecord) => {
     setFormData({
-      code: item.code,
+      code: item.code ?? "",
       name: item.name,
-      is_active: item.is_active,
+      is_active: item.is_active ?? true,
     });
     setEditingId(item.id);
     document
@@ -120,11 +132,28 @@ const VatTypesPage = () => {
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const columns: ColumnDefinition<VatTypeRecord>[] = [
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบประเภท VAT นี้?");
+    if (!result.isConfirmed) return;
+
+    try {
+      await deleteVatType(id);
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+      if (editingId === id) resetForm();
+    } catch (err) {
+      await Alert.error(
+        "ลบไม่สำเร็จ",
+        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
+      );
+    }
+  };
+
+  const columns: ColumnDefinition<VatTypesRecord>[] = [
     {
       header: "รหัส",
       key: "code",
       width: "20%",
+      render: (item) => item.code ?? "-",
     },
     {
       header: "ชื่อ",
@@ -150,7 +179,10 @@ const VatTypesPage = () => {
       width: "120px",
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
-          <ActionButtons onEdit={() => handleEdit(item)} />
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.id)}
+          />
         </div>
       ),
     },
@@ -193,7 +225,7 @@ const VatTypesPage = () => {
 
           <div className="mt-4">
             <IsActive
-              value={formData.is_active ?? true}
+              value={formData.is_active}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
@@ -207,7 +239,7 @@ const VatTypesPage = () => {
         />
       </FormSection>
 
-      <DashboardMainTable<VatTypeRecord>
+      <DashboardMainTable<VatTypesRecord>
         title="รายการข้อมูลที่บันทึกแล้ว"
         subtitle="ประเภท VAT"
         icon={FaTags}
