@@ -1,11 +1,11 @@
 ﻿import type { DocumentAttachmentFormData, DocumentAttachmentResult } from '../types';
-import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { API_URL, getHeaders, throwIfNotOk } from '@/regionAPI/pd';
 const ENDPOINT = `${API_URL}/setup-sell/document-attachments`;
 
 export const documentAttachmentApi = {
   getAll: async (): Promise<DocumentAttachmentResult[]> => {
     const res = await fetch(ENDPOINT, { headers: getHeaders() });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch document attachments'));
+    await throwIfNotOk(res, res.url, 'Failed to fetch document attachments');
     return res.json() as Promise<DocumentAttachmentResult[]>;
   },
 
@@ -15,7 +15,7 @@ export const documentAttachmentApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to create document attachment'));
+    await throwIfNotOk(res, res.url, 'Failed to create document attachment');
     return res.json() as Promise<DocumentAttachmentResult>;
   },
 
@@ -25,7 +25,7 @@ export const documentAttachmentApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to update document attachment'));
+    await throwIfNotOk(res, res.url, 'Failed to update document attachment');
     return res.json() as Promise<DocumentAttachmentResult>;
   },
 
@@ -34,7 +34,7 @@ export const documentAttachmentApi = {
       method: 'DELETE',
       headers: getHeaders(),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete document attachment'));
+    await throwIfNotOk(res, res.url, 'Failed to delete document attachment');
   },
 };
 

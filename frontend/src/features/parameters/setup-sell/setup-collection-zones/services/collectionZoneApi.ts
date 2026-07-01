@@ -1,11 +1,11 @@
 ﻿import type { CollectionZoneFormData, CollectionZoneResult } from '../types';
-import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { API_URL, getHeaders, throwIfNotOk } from '@/regionAPI/pd';
 const COLLECTION_ZONE_ENDPOINT = `${API_URL}/setup-sell/collection-zones`;
 
 export const collectionZoneApi = {
   getAll: async (): Promise<CollectionZoneResult[]> => {
     const res = await fetch(COLLECTION_ZONE_ENDPOINT, { headers: getHeaders() });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch collection zones'));
+    await throwIfNotOk(res, res.url, 'Failed to fetch collection zones');
     return res.json() as Promise<CollectionZoneResult[]>;
   },
 
@@ -15,7 +15,7 @@ export const collectionZoneApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to create collection zone'));
+    await throwIfNotOk(res, res.url, 'Failed to create collection zone');
     return res.json() as Promise<CollectionZoneResult>;
   },
 
@@ -25,7 +25,7 @@ export const collectionZoneApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to update collection zone'));
+    await throwIfNotOk(res, res.url, 'Failed to update collection zone');
     return res.json() as Promise<CollectionZoneResult>;
   },
 
@@ -34,7 +34,7 @@ export const collectionZoneApi = {
       method: 'DELETE',
       headers: getHeaders(),
     });
-    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete collection zone'));
+    await throwIfNotOk(res, res.url, 'Failed to delete collection zone');
   },
 };
 
