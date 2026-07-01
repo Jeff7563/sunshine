@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { MdCreditScore } from 'react-icons/md';
-import { TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
-import { StepFormLayout, Button } from '@/components';
+import { TbCar, TbGift, TbPaperclip, TbUserShield } from 'react-icons/tb';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { TopSection } from './TopSection';
@@ -30,7 +29,7 @@ export const CreditRequestForm = ({
   isHirePurchase = false,
   isFinance = false,
 }: any) => {
-  const { activeTab, setActiveTab, formData, isTransactionActive, editingId, handleNew } = formState;
+  const { activeTab, setActiveTab, formData, editingId, handleNew } = formState;
 
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
 

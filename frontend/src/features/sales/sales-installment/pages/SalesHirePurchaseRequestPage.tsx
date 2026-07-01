@@ -141,6 +141,7 @@ export default function SalesHirePurchaseRequestPage() {
         modals={formMethods.modals}
         setModal={formMethods.setModal}
         set={formMethods.set}
+        formData={formMethods.formData}
         customerLookupData={customerLookupData}
         bookingLookupData={bookingLookupData}
         quotationLookupData={quotationLookupData}
@@ -148,6 +149,9 @@ export default function SalesHirePurchaseRequestPage() {
         salespersonLookupData={salespersonLookupData}
         financeStaffLookupData={financeStaffLookupData}
         activeBranches={activeBranches}
+        addAccessoryFromCatalog={formMethods.addAccessoryFromCatalog}
+        applyFreebieSet={formMethods.applyFreebieSet}
+        accessoryModalContext={formMethods.accessoryModalContext}
       />
     </div>
   );
