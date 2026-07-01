@@ -58,7 +58,6 @@ const BrandSetup = ({
   const [detailItem, setDetailItem] = useState<PdProductBrandViewModel | null>(
     null,
   );
-
   const { data: typeRows, createProductType } = usePdProductType();
 
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
@@ -197,24 +196,7 @@ const BrandSetup = ({
     }
   };
 
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?", "ยืนยันการลบ").then(
-      async (result) => {
-        if (result.isConfirmed) {
-          setLoading(true);
-          try {
-            await pdProductBrandAPI.deleteBrand(id);
-            Alert.success("ลบสำเร็จ", "ยี่ห้อถูกลบเรียบร้อยแล้ว");
-            await loadBrands();
-          } catch (error) {
-            Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบยี่ห้อได้");
-          } finally {
-            setLoading(false);
-          }
-        }
-      },
-    );
-  };
+  
 
   const columns: ColumnDefinition<PdProductBrandViewModel>[] = [
     {
@@ -257,18 +239,20 @@ const BrandSetup = ({
         <div className="flex gap-2 justify-center">
           <button
             onClick={() => setDetailItem(item)}
+            disabled={loading}
             className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
             title="ดูรายละเอียด"
           >
+            {loading ? "กำลังบันทึก..." : "บันทึก"}
             <FaEye />
           </button>
           <ActionButtons
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.id)}
+       
           />
         </div>
       ),
-    },
+    },  
   ];
 
   return (

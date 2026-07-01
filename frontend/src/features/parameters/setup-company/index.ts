@@ -1,5 +1,4 @@
 // Module exports
-export * from './insurance-companies';
 export * from './finance-companies';
 export * from './creditor-profiles';
 export * from './name-prefixes';

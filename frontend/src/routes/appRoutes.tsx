@@ -20,7 +20,6 @@ const ConditionsSetup = lazy(() => import('@/features/parameters/setup-product/p
 const GradesSetup = lazy(() => import('@/features/parameters/setup-product/product-grades/pages/GradesSetup'));
 const ProductSetupWizard = lazy(() => import('@/features/parameters/setup-product/pages/ProductSetupWizard'));
 const StatusSetup = lazy(() => import('@/features/parameters/setup-all-status/product-status/pages/StatusSetup'));
-const InsuranceSetup = lazy(() => import('@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup'));
 const InsuranceTypesPage = lazy(() => import('@/features/parameters/setup-company').then(m => ({ default: m.InsuranceTypesPage })));
 const FinanceSetup = lazy(() => import('@/features/parameters/setup-company/finance-companies/pages/FinanceSetup'));
 const CreditorProfileSetup = lazy(() => import('@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup'));
@@ -111,8 +110,7 @@ const AuditLogsPage = lazy(() => import('@/features/system-monitor').then(m => (
 const BankPage = lazy(() => import('@/features/parameters/setup-finance/finance-bank').then(m => ({ default: m.BankPage })));
 const PassBookPage = lazy(() => import('@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage'));
 const ReturnedCheckReasonPage = lazy(() => import('@/features/parameters/setup-finance/finance-returned-check-reason').then(m => ({ default: m.ReturnedCheckReasonPage })));
-const InterestRatesPage = lazy(() => import('@/features/parameters/setup-finance/interest-rates/pages/InterestRatesPage'));
-const PenaltyRatesPage = lazy(() => import('@/features/parameters/setup-finance/penalty-rates/pages/PenaltyRatesPage'));
+const InterestRatesPage = lazy(() => import('@/features/parameters/setup-finance/interest-rates').then(m => ({ default: m.InterestRatesPage })));
 const CashierRegisterPage = lazy(() => import('@/features/parameters/setup-finance/finance-cashier').then(m => ({ default: m.CashierRegisterPage })));
 const WebSetupPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupPage })));
 const WebSetupListPage = lazy(() => import('@/features/parameters/setup-web').then(m => ({ default: m.WebSetupListPage })));
@@ -246,6 +244,7 @@ const CommissionPage = lazy(() => import('@/features/parameters/setup-sell/setup
 const DownPaymentPage = lazy(() => import('@/features/parameters/setup-sell/setup-down-payment').then(m => ({ default: m.DownPaymentPage })));
 const UnitPage = lazy(() => import('@/features/parameters/setup-system/setup-unit/pages/UnitPage'));
 const VatPage = lazy(() => import('@/features/parameters/setup-system/setup-vat/pages/VatPage'));
+const VatTypesPage = lazy(() => import('@/features/parameters/setup-system/setup-vat/pages/VatTypesPage'));
 const VehicleSourcePage = lazy(() => import('@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage'));
 const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage'));
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
@@ -343,7 +342,7 @@ const AppRoutes = () => {
             <Route path="setup-product/conditions" element={<ConditionsSetup />} />
             <Route path="setup-product/grades" element={<GradesSetup />} />
             <Route path="setup-product/status" element={<StatusSetup />} />
-            <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
+            <Route path="setup-company/insurance-companies" element={<Navigate to="/parameters/setup-company/insurance-types" replace />} />
             <Route path="setup-company/insurance-types" element={<InsuranceTypesPage />} />
             <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
             <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
@@ -385,8 +384,8 @@ const AppRoutes = () => {
             <Route path="setup-finance/passbook" element={<PassBookPage />} />
             <Route path="setup-finance/returned-check-reasons" element={<ReturnedCheckReasonPage />} />
             <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
+            <Route path="setup-finance/penalty-rates" element={<Navigate to="/parameters/setup-finance/interest-rates" replace />} />
             <Route path="setup-finance/interest-rates" element={<InterestRatesPage />} />
-            <Route path="setup-finance/penalty-rates" element={<PenaltyRatesPage />} />
             <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
             <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
             <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
@@ -406,6 +405,7 @@ const AppRoutes = () => {
             <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
             <Route path="setup-system/setup-unit" element={<UnitPage />} />
             <Route path="setup-system/setup-vat" element={<VatPage />} />
+            <Route path="setup-system/setup-vat-types" element={<VatTypesPage />} />
             <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
             <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />

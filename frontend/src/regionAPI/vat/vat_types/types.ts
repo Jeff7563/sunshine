@@ -6,9 +6,11 @@ export interface VatTypesRecord {
   id: number;
   name: string;
   code: string | null;
+  is_active: boolean;
 }
 
 export interface VatTypesUpsertPayload {
   name: string;
   code?: string;
+  is_active?: boolean;
 }
