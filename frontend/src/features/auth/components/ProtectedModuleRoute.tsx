@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { isAuthBypassEnabled } from '../authBypass';
+import { isFullAccessEnabled } from '../authBypass';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
@@ -27,7 +27,7 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
   }
 
   // Dev bypass: อนุญาตเข้าถึงทุกโมดูลเมื่อเปิด bypass mode
-  const hasModuleAccess = isAuthBypassEnabled() || modules.length > 0 || requiresCompanySelection;
+  const hasModuleAccess = isFullAccessEnabled() || modules.length > 0 || requiresCompanySelection;
 
   if (!hasModuleAccess) {
     return (

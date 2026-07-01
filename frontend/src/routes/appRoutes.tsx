@@ -223,6 +223,7 @@ import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/O
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
 import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
+import FinanceRoutePlaceholderPage from '@/features/finance/pages/FinanceRoutePlaceholderPage';
 
 const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
 const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
@@ -567,6 +568,22 @@ const AppRoutes = () => {
           >
             <Route index element={<Navigate to="/finance/payment" replace />} />
             <Route path="payment" element={<FinancePaymentPage />} />
+            <Route path="cashier-opening-balance" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="bill-collector-invoice" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="bill-collector-payment" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="pay-in-close" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="cancel-installment" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="cheque/record" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="cheque/return" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="cheque/inquiry" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="adjust-missing-installment" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="adjust-cleared-cheque" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="reprint-receipt" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="inquiry/outstanding-contract" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="inquiry/payment-status" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="inquiry/email-status" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="reports/payment" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="reports/cashier" element={<FinanceRoutePlaceholderPage />} />
             <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />
           </Route>
 

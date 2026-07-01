@@ -8,18 +8,34 @@ const toBoolean = (value: unknown): boolean => {
 
 /**
  * ⚠️  AUTH BYPASS - DEV ONLY
- * 
+ *
  * เปิดใช้ dev auth bypass เมื่อ DEV mode + VITE_AUTH_BYPASS=true
- * 
+ * เปิดสิทธิ์เข้าทุกหน้า (login จริง) เมื่อ DEV mode + VITE_OPEN_ALL_PERMISSIONS=true
+ *
  * วิธีปิด:
- * 1. ลบ VITE_AUTH_BYPASS จาก .env.development
- * 2. หรือ set VITE_AUTH_BYPASS=false
- * 3. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
+ * 1. ลบหรือ set เป็น false ใน .env.development
+ * 2. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
  */
+const readDevEnv = () =>
+  (import.meta as {
+    env?: {
+      DEV?: boolean;
+      VITE_AUTH_BYPASS?: string;
+      VITE_OPEN_ALL_PERMISSIONS?: string;
+    };
+  }).env;
+
+/** Mock login + mock modules (ไม่ใช้ token จริง) */
 export const isAuthBypassEnabled = (): boolean => {
-  const env = (import.meta as { env?: { DEV?: boolean; VITE_AUTH_BYPASS?: string } }).env;
-  return Boolean(env?.DEV) && toBoolean(env?.VITE_AUTH_BYPASS);
+  return false;
 };
+
+/** เปิดสิทธิ์เข้าทุกหน้าใน dev โดยยังใช้ login/backend จริง */
+export const isOpenAllPermissionsEnabled = (): boolean => {
+  return false;
+};
+
+export const isFullAccessEnabled = (): boolean => false;
 
 export const getBypassAccount = (): Account => ({
   acc_id: 1,
@@ -135,7 +151,30 @@ export const getBypassModules = (): UserModule[] => [
     is_active: true,
     permissions: defaultBypassPermissions,
     children: [
-      { id: 501, name: 'รับชำระเงิน', code: 'FINANCE_PAYMENT', path: '/finance/payment', icon: 'TbLayoutGrid', order_num: 1, parent_id: 5, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+      {
+        id: 501,
+        name: 'บันทึกการรับชำระ',
+        code: 'FINANCE_PAYMENT_RECORD',
+        path: '#',
+        icon: 'TbLayoutGrid',
+        order_num: 1,
+        parent_id: 5,
+        module_level: 2,
+        show_in_navbar: true,
+        is_active: true,
+        permissions: defaultBypassPermissions,
+        children: [
+          { id: 50101, name: 'บันทึกยอดยกมาเครื่อง Cashier', code: 'FINANCE_CASHIER_OPEN', path: '/finance/cashier-opening-balance', icon: 'TbLayoutGrid', order_num: 1, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50102, name: 'บันทึกการรับชำระ', code: 'FINANCE_PAYMENT', path: '/finance/payment', icon: 'TbLayoutGrid', order_num: 2, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50103, name: 'บันทึกใบแจ้งหนี้ค่างวด Bill Collector', code: 'FINANCE_BC_INVOICE', path: '/finance/bill-collector-invoice', icon: 'TbLayoutGrid', order_num: 3, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50104, name: 'บันทึกการรับชำระเงินตาม Bill Collector', code: 'FINANCE_BC_PAYMENT', path: '/finance/bill-collector-payment', icon: 'TbLayoutGrid', order_num: 4, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50105, name: 'บันทึกปิดรอบเงินเพื่อ Pay In', code: 'FINANCE_PAY_IN', path: '/finance/pay-in-close', icon: 'TbLayoutGrid', order_num: 5, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50106, name: 'ยกเลิกการรับค่างวด/ตัดสด', code: 'FINANCE_CANCEL_INST', path: '/finance/cancel-installment', icon: 'TbLayoutGrid', order_num: 6, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50107, name: 'ปรับปรุงงวดที่ขาด', code: 'FINANCE_ADJ_MISS', path: '/finance/adjust-missing-installment', icon: 'TbLayoutGrid', order_num: 8, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50108, name: 'ปรับปรุงเช็คผ่าน กรณีมาจากการโอนข้อมูล', code: 'FINANCE_ADJ_CHEQUE', path: '/finance/adjust-cleared-cheque', icon: 'TbLayoutGrid', order_num: 9, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50109, name: 'พิมพ์ซ้ำเอกสารการรับเงิน', code: 'FINANCE_REPRINT', path: '/finance/reprint-receipt', icon: 'TbLayoutGrid', order_num: 10, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+        ],
+      },
     ],
   },
   {
