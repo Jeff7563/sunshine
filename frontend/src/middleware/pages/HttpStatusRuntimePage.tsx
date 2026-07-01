@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Home, RefreshCcw, LogIn } from 'lucide-react';
 import { getStatusByCode, getStatusDescription } from '../data/httpStatusCodes';
 import { MiddlewarePageShell } from '../components/MiddlewarePageShell';
 import { StatusBadge } from '../components/StatusBadge';
 import { StatusFlagBadge } from '../components/StatusFlagBadge';
-import { HttpResponsePreview } from '../components/HttpResponsePreview';
+import { StatusSummaryCard } from '../components/StatusSummaryCard';
+import { HttpResponseTechnicalBlock } from '../components/HttpResponseTechnicalBlock';
 import { useStatusLocale } from '../hooks/useStatusLocale';
+import { useStatusDiagnosticsAccess } from '../hooks/useStatusDiagnosticsAccess';
+import { useStatusBackNavigation } from '../hooks/useStatusBackNavigation';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 import { mwUI } from '../ui';
 
@@ -17,13 +20,14 @@ function useQuery() {
 
 function RuntimeStatusContent() {
   const { code } = useParams<{ code: string }>();
-  const navigate = useNavigate();
   const location = useLocation();
   const q = useQuery();
   const { locale } = useStatusLocale();
+  const canViewDiagnostics = useStatusDiagnosticsAccess();
 
   const statusCode = Number(code);
   const status = Number.isFinite(statusCode) ? getStatusByCode(statusCode) : undefined;
+  const goBack = useStatusBackNavigation(Number.isFinite(statusCode) ? statusCode : 404);
 
   const from = q.get('from') || '';
   const reqUrl = q.get('url') || '';
@@ -78,8 +82,8 @@ function RuntimeStatusContent() {
   if (!status) {
     return (
       <div className="space-y-6 py-12 text-center">
-        <p className="font-mono text-6xl font-bold text-primary-500">404</p>
-        <h1 className="text-xl font-semibold text-ink">
+        <p className="font-mono text-8xl font-bold leading-none text-primary-500 sm:text-9xl">404</p>
+        <h1 className="text-4xl font-bold text-ink sm:text-5xl">
           {locale === 'th' ? 'ไม่พบหน้าที่ต้องการ' : 'Page not found'}
         </h1>
         <p className="text-sm text-neutralTrue-600">
@@ -90,7 +94,7 @@ function RuntimeStatusContent() {
         <div className="flex flex-wrap justify-center gap-2">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={goBack}
             className={mwUI.button.ghost}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -139,11 +143,11 @@ function RuntimeStatusContent() {
   const actions = userActions(status.code);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={goBack}
           className={mwUI.button.link}
         >
           <ArrowLeft className="h-4 w-4" />
@@ -176,34 +180,43 @@ function RuntimeStatusContent() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
           <span
-            className={`font-mono text-6xl font-bold tracking-tight sm:text-7xl ${
+            className={`font-mono text-8xl font-bold leading-none tracking-tight sm:text-9xl ${
               isTeapot ? 'text-amber-600' : theme.statusLine
             }`}
           >
             {status.code}
           </span>
-          <h1 className="pb-2 text-2xl font-bold text-ink sm:text-3xl">{status.name}</h1>
+          <h1 className="pb-1 text-4xl font-bold text-ink sm:pb-2 sm:text-5xl">{status.name}</h1>
         </div>
 
         <p className="max-w-3xl text-base leading-relaxed text-neutralTrue-700">
           {actionHint || description}
         </p>
 
-        <div className={`${mwUI.card.base} ${mwUI.card.pad5}`}>
-          <h2 className={mwUI.text.microTitle}>
-            {locale === 'th' ? 'สิ่งที่คุณทำได้' : 'What you can do'}
-          </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-neutralTrue-700">
-            {actions.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-stretch">
+          <div className={`${mwUI.card.base} ${mwUI.card.pad4} h-full`}>
+            <h2 className={mwUI.text.cardTitle}>
+              {locale === 'th' ? 'สิ่งที่คุณทำได้' : 'What you can do'}
+            </h2>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-neutralTrue-700">
+              {actions.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </div>
+
+          <StatusSummaryCard
+            status={status}
+            showTechnicalDetails={canViewDiagnostics}
+          />
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {canRetry && (
+        {canViewDiagnostics ? <HttpResponseTechnicalBlock status={status} /> : null}
+
+        {canRetry && (
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => window.location.reload()}
@@ -216,18 +229,10 @@ function RuntimeStatusContent() {
               <RefreshCcw className="h-4 w-4" />
               {locale === 'th' ? 'ลองใหม่' : 'Retry'}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className={mwUI.button.ghost}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {locale === 'th' ? 'กลับหน้าก่อนหน้า' : 'Go back'}
-          </button>
-        </div>
+          </div>
+        )}
 
-        {(from || reqUrl) && (
+        {canViewDiagnostics && (from || reqUrl) && (
           <div className={`${mwUI.card.base} ${mwUI.card.pad4}`}>
             <p className={mwUI.text.microTitle}>
               {locale === 'th' ? 'รายละเอียด (สำหรับตรวจสอบ)' : 'Diagnostics'}
@@ -252,7 +257,14 @@ function RuntimeStatusContent() {
         )}
       </div>
 
-      <HttpResponsePreview status={status} />
+      <button
+        type="button"
+        onClick={goBack}
+        className={mwUI.button.ghost}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        {locale === 'th' ? 'กลับหน้าก่อนหน้า' : 'Go back'}
+      </button>
     </div>
   );
 }

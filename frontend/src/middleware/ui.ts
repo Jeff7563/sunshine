@@ -36,6 +36,7 @@ export const mwUI = {
     body: 'text-base leading-relaxed text-neutralTrue-700',
     sub: 'text-sm text-neutralTrue-600',
     microTitle: 'text-xs font-bold uppercase tracking-widest text-sub',
+    cardTitle: 'text-sm font-semibold text-ink',
   },
 
   input: {
