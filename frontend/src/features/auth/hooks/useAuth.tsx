@@ -4,6 +4,8 @@ import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
 import { getBypassAccount, isAuthBypassEnabled, getBypassModules } from '../authBypass';
+import { hasModulePermission } from '../utils/modulePath';
+import { clearForbiddenPaths } from '../utils/statusRedirect';
 
 type PermissionAction = keyof UserModule["permissions"];
 
@@ -47,6 +49,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem('primaryColor');
     setToken(null);
     clearSessionState();
+    clearForbiddenPaths();
   };
 
   useEffect(() => {
@@ -138,6 +141,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setAccount(account);
       setModules(modules || []);
       setRoleCodes(roleCodes || []);
+      clearForbiddenPaths();
       return { success: true };
     } catch (error: unknown) {
       return {
@@ -176,6 +180,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setModules(session.modules || []);
       setRoleCodes(session.roleCodes || []);
       setRequiresCompanySelection(false);
+      clearForbiddenPaths();
     } catch (error) {
       console.error("Failed to refresh user:", error);
       if (error instanceof Error && /Company ID is required/i.test(error.message)) {
@@ -193,22 +198,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return false;
     }
 
-    // modules เป็น tree (มี children ซ้อน) — ต้องค้นแบบ recursive ทั้งต้นไม้
-    const findByPath = (items: UserModule[]): UserModule | undefined => {
-      for (const item of items) {
-        if (item.path === modulePath) return item;
-        if (item.children?.length) {
-          const found = findByPath(item.children);
-          if (found) return found;
-        }
-      }
-      return undefined;
-    };
-
-    const targetModule = findByPath(modules);
-    if (!targetModule) return false;
-
-    return Boolean(targetModule.permissions[action]);
+    return hasModulePermission(modules, modulePath, action);
   };
 
   const isAdmin = (): boolean => {

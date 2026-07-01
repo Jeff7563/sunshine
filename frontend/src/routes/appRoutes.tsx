@@ -681,10 +681,12 @@ const AppRoutes = () => {
           <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
           <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
           <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+
+          <Route path="*" element={<Navigate to="/status/404" replace />} />
         </Route>
 
-        {/* 404 Route */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Unknown app routes */}
+        <Route path="*" element={<Navigate to="/status/404" replace />} />
       </Routes>
     </Suspense>
   );

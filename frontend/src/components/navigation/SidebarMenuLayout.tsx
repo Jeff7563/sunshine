@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import ForbiddenRedirect from '@/features/auth/components/ForbiddenRedirect';
 import { getIconComponent } from '@/utils/iconMapper';
 import type { UserModule } from '@/regionAPI/auth/types';
 import SubNavbar, { SubNavbarItem, SubNavbarChild } from './SubNavbar';
@@ -47,21 +48,16 @@ const SidebarMenuLayout = ({ title }: SidebarMenuLayoutProps) => {
 
   const canViewCurrent = admin || hasPermission(location.pathname, 'view');
 
+  if (!canViewCurrent) {
+    return <ForbiddenRedirect from={location.pathname} />;
+  }
+
   return (
     <div className="space-y-6 relative">
       <SubNavbar items={menuItems} title={title || root?.name || 'เมนู'} />
 
       <div className="relative z-0 min-w-0">
-        {canViewCurrent ? (
-          <Outlet />
-        ) : (
-          <div className="flex items-center justify-center py-24">
-            <div className="text-center space-y-2">
-              <p className="text-2xl font-bold text-slate-800">ไม่มีสิทธิ์เข้าถึง</p>
-              <p className="text-slate-500">คุณไม่มีสิทธิ์เข้าถึงเมนูนี้ กรุณาติดต่อผู้ดูแลระบบ</p>
-            </div>
-          </div>
-        )}
+        <Outlet />
       </div>
     </div>
   );

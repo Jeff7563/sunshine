@@ -100,14 +100,24 @@ export const useMyMenus = () => {
 const DEFAULT_PERM = { view: true, create: true, update: true, cancel: true, export: true, print: true };
 
 const findMenuByPath = (menus: UserMenu[], pathname: string): UserMenu | undefined => {
-  for (const m of menus) {
-    if (m.path && pathname.startsWith(m.path) && m.path !== '/') return m;
-    if (m.children) {
-      const found = findMenuByPath(m.children, pathname);
-      if (found) return found;
+  let best: UserMenu | undefined;
+  let bestLen = -1;
+
+  const walk = (items: UserMenu[]) => {
+    for (const m of items) {
+      if (m.path && m.path !== '/') {
+        const matches = pathname === m.path || pathname.startsWith(`${m.path}/`);
+        if (matches && m.path.length > bestLen) {
+          best = m;
+          bestLen = m.path.length;
+        }
+      }
+      if (m.children?.length) walk(m.children);
     }
-  }
-  return undefined;
+  };
+
+  walk(menus);
+  return best;
 };
 
 export const usePagePermission = () => {
