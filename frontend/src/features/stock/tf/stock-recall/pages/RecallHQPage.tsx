@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 import { createAuditEntry } from '../../../utils/auditLogger';
-import { useStockRecall } from '../hooks/useStockRecall';
+import { useStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
@@ -17,8 +17,8 @@ import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 
-import RecallDashboardView from '../components/RecallDashboardView';
-import RecallFormView from '../components/RecallFormView';
+import RecallDashboardView from '../components/dashboard/RecallDashboardView';
+import RecallFormView from '../components/form/RecallFormView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 

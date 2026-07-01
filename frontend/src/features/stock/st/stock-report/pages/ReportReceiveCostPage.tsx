@@ -31,7 +31,7 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
-import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
+import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
