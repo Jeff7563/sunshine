@@ -31,7 +31,7 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
-import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
+import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
