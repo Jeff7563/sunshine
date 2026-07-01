@@ -4,6 +4,7 @@
 
 import { API_URL, getHeaders, parseError } from './config';
 import { clearAuthSession } from './authSession';
+import { redirectToStatusPage, redirectToOffline } from './statusRedirect';
 
 // ล้าง session เฉพาะเมื่อคำขอที่ล้มเหลวเป็น auth endpoint เท่านั้น
 // เพื่อไม่ให้ระบบ logout ผู้ใช้เมื่อ API อื่น ๆ ส่ง 401 กลับมาในขณะที่ modal
@@ -36,6 +37,8 @@ export const requestJson = async <T>(
     clearTimeout(timeoutId);
   } catch (error) {
     clearTimeout(timeoutId);
+    // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
+    redirectToOffline(endpoint);
     throw error;
   }
 
@@ -45,6 +48,8 @@ export const requestJson = async <T>(
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
+    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (403/404/408/429/5xx) → เด้ง /status/:code
+    redirectToStatusPage(res.status, endpoint);
     throw new Error(await parseError(res, fallbackMessage));
   }
 
