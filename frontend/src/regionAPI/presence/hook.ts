@@ -29,20 +29,36 @@ function getAvatarColor(id: string): string {
 // Generate a stable session ID per tab
 const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-export function usePresence(_userName: string, pageKey: string = 'global-page', _companyName?: string, _departmentName?: string) {
+export function usePresence(
+  displayName: string,
+  pageKey: string = 'global-page',
+  _companyName?: string,
+  _departmentName?: string,
+  employeeCode?: string,
+) {
     const [users, setUsers] = useState<PresenceUser[]>([]);
     const [myStatus, setMyStatusState] = useState<UserStatus>('viewing');
     
     const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const myId = useRef(`${pageKey}-${SESSION_ID}`);
     const myColor = useRef(getAvatarColor(myId.current));
+    const profileRef = useRef({ displayName, employeeCode });
+    profileRef.current = { displayName, employeeCode };
 
     const broadcast = useCallback(async (status: UserStatus) => {
         try {
+            const { displayName, employeeCode } = profileRef.current;
+            const encodedName = employeeCode && displayName && employeeCode !== displayName
+              ? `[${employeeCode}] ${displayName}`
+              : displayName;
+
             const activeUsers = await presenceAPI.heartbeat({
                 page_key: pageKey,
                 status,
                 avatar_color: myColor.current,
+                employee_code: employeeCode,
+                display_name: displayName,
+                name: encodedName,
             });
             // Map updated_at from snake_case API to camelCase frontend expectations
             setUsers(activeUsers.map(u => ({ ...u, updatedAt: (u as any).updated_at })));
