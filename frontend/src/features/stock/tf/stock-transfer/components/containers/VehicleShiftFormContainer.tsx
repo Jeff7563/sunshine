@@ -10,7 +10,7 @@ import {
   FormSection,
   DashboardMainTable,
 } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';

@@ -3,7 +3,7 @@ import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/compo
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbTools, TbUser } from 'react-icons/tb';
+import { TbTools } from 'react-icons/tb';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import {
@@ -12,7 +12,7 @@ import {
   VoidModal,
   VoidInformationBanner,
   RecordCreatorInfo,
-} from '../../../components';
+} from '@/features/stock/components';
 import type {
   StockRepairItem,
   StockRepairFormData,

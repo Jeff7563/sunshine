@@ -16,11 +16,10 @@ import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogg
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/vehicleConfirmAlert.tsx';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { ScrollToTop, StepFormLayout } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
 import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList } from 'react-icons/tb';
-import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
 import VehicleTabContent from '../form/VehicleTabContent';

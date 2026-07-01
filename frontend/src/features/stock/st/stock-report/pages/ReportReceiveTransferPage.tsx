@@ -2,7 +2,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
-  PageHeader,
   ScrollToTop,
   StepFormLayout,
   Button,
@@ -13,11 +12,10 @@ import {
   SectionTitle,
   FormSection,
 } from '@/components';
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
   TbFilter,
@@ -36,7 +34,7 @@ import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-o
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import type { StockTransferItem } from "../../../tf/stock-transfer/types";
 
 type DataTypeFilter = "vehicle" | "equipment";

@@ -1,7 +1,7 @@
 import React from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbBan, TbSearch, TbCalendarSearch, TbRefresh } from 'react-icons/tb';
-import { DashboardMainTable, StatusBadge } from '@/components';
+import { DashboardMainTable } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { VoidModal } from '@/features/stock/components';

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';

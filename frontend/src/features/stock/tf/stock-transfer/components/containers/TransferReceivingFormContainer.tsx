@@ -1,6 +1,6 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout, ColumnVisibilitySelector } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';

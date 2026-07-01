@@ -11,7 +11,7 @@ import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
-import { TbCurrencyBaht, TbUser } from 'react-icons/tb';
+import { TbCurrencyBaht } from 'react-icons/tb';
 import { ScrollToTop, StepFormLayout, InquiryButton } from '@/components';
 import {
   StockStickyFormHeader,
@@ -62,7 +62,7 @@ export default function CostFormContainer() {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
 
-  const { items, deleteItem, requestCancel } = useStStockCost();
+  const { items, requestCancel } = useStStockCost();
   const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStStockReceive();
   const { data: employees, fetchUsers } = useSystemUsers();
@@ -178,11 +178,6 @@ export default function CostFormContainer() {
     });
     setVehicleList([...item.vehicles]);
     setIsFormOpen(true);
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณต้องการลบรายการต้นทุนนี้หรือไม่?');
-    if (result.isConfirmed) deleteItem(id);
   };
 
   const creditorOptions = Array.from(

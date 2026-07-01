@@ -1,5 +1,5 @@
 import { FormField, DatePicker, FormSection } from '@/components';
-import { LookupInput } from '@/features/stock/components/FormElements';
+import { LookupInput } from '@/features/stock/components';
 import type { TransferReceivingFormData } from '../../types';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 

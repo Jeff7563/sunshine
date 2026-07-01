@@ -21,26 +21,14 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
   transferHistory,
   filteredHistory,
   historyFilterType,
-  setHistoryFilterType,
-  historySearchQuery,
-  setHistorySearchQuery,
   historyDateFrom,
-  setHistoryDateFrom,
   historyDateTo,
-  setHistoryDateTo,
   visibleCols
 }) => {
   let activeCount = 0;
   if (historyFilterType !== 'all') activeCount++;
   if (historyDateFrom) activeCount++;
   if (historyDateTo) activeCount++;
-
-  const _handleResetFilters = () => {
-    setHistorySearchQuery('');
-    setHistoryDateFrom(null);
-    setHistoryDateTo(null);
-    setHistoryFilterType('all');
-  };
 
   const allColumns = [
     {

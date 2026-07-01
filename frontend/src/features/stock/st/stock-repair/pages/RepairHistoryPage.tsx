@@ -6,7 +6,7 @@ import * as XLSX from 'xlsx';
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { VoidModal } from '../../../components';
+import { VoidModal } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';

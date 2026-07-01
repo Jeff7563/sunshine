@@ -10,7 +10,7 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 import { InquiryButton, LookupModal, ScrollToTop, StepFormLayout } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
 import { useTransferForm } from '../../lib/transferFormState';
 import { useTransferVehicles } from '../../lib/transferVehicles';

@@ -11,8 +11,7 @@ import {
 import { LookupModal, Button } from '@/components';
 import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
 import DatePicker from '@/components/forms/DatePicker';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { AuditLogTimeline } from '@/features/stock/components';
+import { StockStickyFormHeader, AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { getAuditLogs } from '@/features/stock/utils/auditLogger';
@@ -38,7 +37,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const [searchValue, setSearchValue] = useState('');
   const [searchBranchId, _setSearchBranchId] = useState<number | ''>('');
   const [searchWarehouseId, _setSearchWarehouseId] = useState<number | ''>('');
-  const [searchModelDesc, setSearchModelDesc] = useState('');
+  const [searchModelDesc, _setSearchModelDesc] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [hasResult, setHasResult] = useState(false);
   const [isLookupOpen, setIsLookupOpen] = useState(false);
@@ -81,19 +80,6 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
       return true;
     }).map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }));
   }, [vehicles, searchType, searchBranchId, searchWarehouseId, searchModelDesc]);
-
-  const _resetSearchState = () => {
-    setHasResult(false);
-    setVehicleInfo(null);
-    setTransferHistory([]);
-    setSearchValue('');
-    setSearchModelDesc('');
-    setHistoryFilterType('all');
-    setHistorySearchQuery('');
-    setHistoryDateFrom(null);
-    setHistoryDateTo(null);
-    setHistoryVisibleCols(allHistoryColumns.map(c => c.key));
-  };
 
   const handleSearch = (value?: string) => {
     if (searchType === 'model') {

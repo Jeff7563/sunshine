@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LookupInput } from '@/features/stock/components/FormElements';
+import { LookupInput } from '@/features/stock/components';
 import { FormField, DatePicker, FormSection } from '@/components';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { TransferBranchFormData } from '@/regionAPI/st/st_stock_transfer/types';

@@ -6,7 +6,7 @@ import { CustomerSummaryCards } from '../components/CustomerSummaryCards';
 import { CustomerTable } from '../components/CustomerTable';
 import { CustomerFormModal } from '../components/CustomerFormModal/CustomerFormModal';
 import { CustomerLookupModals } from '../components/CustomerFormModal/CustomerLookupModals';
-import { usePagination } from '../../../stock/hooks/usePagination';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { formatDate } from '../../../stock/utils/formatDate';
 
 const CustomerPage = () => {

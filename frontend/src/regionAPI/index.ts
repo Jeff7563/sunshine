@@ -16,7 +16,6 @@ export * from './ins';
 export * from './pd';
 export * from './th';
 export * from './ctm';
-export * from './stock';
 export * from './st';
 export * from './doc';
 export * from './rbac';

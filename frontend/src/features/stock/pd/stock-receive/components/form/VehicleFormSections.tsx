@@ -9,11 +9,6 @@ import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
 
-const receiveVehicleConditionOptions = [
-  { value: 'รถใหม่', label: 'รถใหม่' },
-  { value: 'รถมือสอง', label: 'รถมือสอง' },
-];
-
 const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
 
 type Props = {

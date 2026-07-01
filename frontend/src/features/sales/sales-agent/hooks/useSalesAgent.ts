@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import Swal from 'sweetalert2';
-import { usePagination } from '../../../stock/hooks/usePagination';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { useSetupBranch } from '../../../parameters';
 import { useSalesOrder } from '../../sales-order/hooks/useSalesOrder';

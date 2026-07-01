@@ -14,8 +14,7 @@ import {
   FormSection,
   FormField
 } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { ContractPreviewModal, AuditLogTimeline, RecordCreatorInfo } from '@/features/stock/components';
+import { StockStickyFormHeader, ContractPreviewModal, AuditLogTimeline, RecordCreatorInfo } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';

@@ -9,7 +9,7 @@ import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
 
 
-import { usePagination } from '../../../hooks/usePagination';
+import { usePagination } from '@/regionAPI/hooks/usePagination';
 export interface ImportRecord {
   id: number;
   import_code: string;

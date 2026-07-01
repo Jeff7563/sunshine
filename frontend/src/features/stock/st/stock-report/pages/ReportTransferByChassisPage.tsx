@@ -6,7 +6,7 @@ import {
   BodyText,
   SectionTitle,
 } from "@/components";
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
