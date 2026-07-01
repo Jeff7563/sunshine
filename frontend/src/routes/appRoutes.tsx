@@ -262,6 +262,10 @@ const FreebieGroupPage = lazy(() => import('@/features/parameters/setup-gift/fre
 const PartGroup = lazy(() => import('@/features/parameters/setup-gift/part-group').then(m => ({ default: m.PartGroup })));
 
 const AppRoutes = () => {
+  const statusPagesDisabled =
+    String((import.meta as { env?: { VITE_DISABLE_HTTP_STATUS_PAGES?: string } }).env?.VITE_DISABLE_HTTP_STATUS_PAGES || '')
+      .toLowerCase() === 'true';
+
   return (
     <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>Loading...</div>}>
       <Routes>
@@ -278,7 +282,7 @@ const AppRoutes = () => {
         <Route path="/middleware/http-status/:code" element={<HttpStatusDetailPage />} />
 
         {/* Runtime status pages (real app usage) */}
-        <Route path="/status/:code" element={<HttpStatusRuntimePage />} />
+        {!statusPagesDisabled && <Route path="/status/:code" element={<HttpStatusRuntimePage />} />}
 
         <Route
           path="/system-monitor"
@@ -686,7 +690,10 @@ const AppRoutes = () => {
         </Route>
 
         {/* Unknown app routes */}
-        <Route path="*" element={<Navigate to="/status/404" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to={statusPagesDisabled ? "/dashboard" : "/status/404"} replace />}
+        />
       </Routes>
     </Suspense>
   );
