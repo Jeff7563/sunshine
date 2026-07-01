@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { FaFileInvoice, FaXmark, FaCheck } from "react-icons/fa6";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import LookupInput from "@/components/forms/LookupInput";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { Alert } from "@/utils/sweetalert";
-import type { DawnpayContract, DawnpayFormData } from "../types";
+import type { DawnpayContract, DawnpayFormData } from '@/regionAPI/sl/pageHooks/sales-tools/types';
 
 const INITIAL_DAWNPAY_FORM: DawnpayFormData = {
   contract_number: "",

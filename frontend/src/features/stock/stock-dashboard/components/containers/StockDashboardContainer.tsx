@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { TbBuildingWarehouse, TbRefresh } from 'react-icons/tb';
 import { DashboardMainTable } from '@/components/data-display';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { usePagination } from '@/shared';
+import { usePagination } from '@/components/pagination';
 import { useStVehicleStockMovement } from '@/regionAPI/st/st_vehicle_stock_movement/hook';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';

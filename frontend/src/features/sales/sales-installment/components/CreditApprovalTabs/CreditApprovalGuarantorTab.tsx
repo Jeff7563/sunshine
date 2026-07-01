@@ -7,7 +7,7 @@ import {
   INST_INPUT_RO,
   INST_SIDE_BTN,
 } from '../SalesInstallmentContract/installmentFormStyles';
-import type { SalesInstallmentCollateral, SalesInstallmentGuarantor } from '../../type';
+import type { SalesInstallmentCollateral, SalesInstallmentGuarantor } from '@/regionAPI/sl/pageHooks/sales-installment/type';
 
 const thCls =
   'bg-slate-50 px-2 py-2 text-left text-xs font-semibold text-slate-600 border-b border-slate-200 whitespace-nowrap';

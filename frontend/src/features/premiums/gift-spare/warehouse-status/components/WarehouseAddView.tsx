@@ -4,7 +4,7 @@ import {
     TbCheck
 } from 'react-icons/tb';
 import { FormSection, FormField, InputField } from '@/components/forms';
-import { WarehouseStock } from '../types';
+import { WarehouseStock } from '@/regionAPI/pr/pageHooks/gift-spare_warehouse-status/types';
 import { fireWarehouseAlert } from '../alertTheme';
 import { StickyFormHeader, StepFormLayout } from '@/features/premiums/components';
 

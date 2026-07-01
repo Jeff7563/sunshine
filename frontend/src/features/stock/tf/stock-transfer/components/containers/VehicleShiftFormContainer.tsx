@@ -11,11 +11,11 @@ import {
   DashboardMainTable,
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { createAuditEntry } from '@/utils/auditLogger';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 
 const VehicleShiftFormContainer = () => {

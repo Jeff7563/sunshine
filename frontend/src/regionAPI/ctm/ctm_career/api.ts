@@ -1,9 +1,4 @@
-// RegionAPI: API layer
-// File: ctm\ctm_career\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
-import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { createCtmCrudApi } from '../createCtmCrudApi';
 import type { CtmCareerRecord, CtmCareerUpsertPayload } from './types';
 
 interface BackendCtmCareer {
@@ -36,50 +31,14 @@ const toCtmCareerRecord = (item: BackendCtmCareer): CtmCareerRecord => ({
   occupation_group_id: item.occupation_group_id,
 });
 
-export const ctmCareerAPI = {
-  listCareers: async (): Promise<CtmCareerRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmCareer[]> | BackendCtmCareer[]>(
-      '/api/ctm/customer-careers',
-      { method: 'GET' },
-      'Failed to fetch customer careers'
-    );
-    return unwrapRows(res).map(toCtmCareerRecord);
+export const ctmCareerAPI = createCtmCrudApi<BackendCtmCareer, CtmCareerRecord, CtmCareerUpsertPayload>(
+  '/api/ctm/customer-careers',
+  'customer careers',
+  {
+    getAll: 'listCareers',
+    create: 'createCareer',
+    update: 'updateCareer',
+    delete: 'deleteCareer',
   },
-
-  createCareer: async (payload: CtmCareerUpsertPayload): Promise<CtmCareerRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCareer> | BackendCtmCareer>(
-      '/api/ctm/customer-careers',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create customer careers'
-    );
-    const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create item');
-    return toCtmCareerRecord(row);
-  },
-
-  updateCareer: async (id: number, payload: CtmCareerUpsertPayload): Promise<CtmCareerRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCareer> | BackendCtmCareer>(
-      `/api/ctm/customer-careers/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update customer careers'
-    );
-    const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to update item');
-    return toCtmCareerRecord(row);
-  },
-
-  deleteCareer: async (id: number): Promise<void> => {
-    await requestJson<unknown>(
-      `/api/ctm/customer-careers/${id}`,
-      { method: 'DELETE' },
-      'Failed to delete customer careers'
-    );
-  },
-};
-
+  toCtmCareerRecord,
+);

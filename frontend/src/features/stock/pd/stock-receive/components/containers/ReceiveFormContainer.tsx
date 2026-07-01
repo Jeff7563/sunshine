@@ -10,9 +10,9 @@ import type {
 } from '@/regionAPI/st/st_stock_receive/types';
 import { stockReceiveFormSchema } from '@/regionAPI/st/st_stock_receive/types';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
+import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { trackChanges, createAuditEntry } from '@/utils/auditLogger';
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/vehicleConfirmAlert.tsx';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { ScrollToTop, StepFormLayout } from '@/components';

@@ -8,8 +8,8 @@ import {
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { Alert } from '@/utils/sweetalert';
-import type { SalesTransaction, DeliveryStatus, FinancialStatus } from '../types';
-import { useSalesTransactions } from '../hooks/useSalesTransactions';
+import type { SalesTransaction, DeliveryStatus, FinancialStatus } from '@/regionAPI/sl/pageHooks/sales-transaction/types';
+import { useSalesTransactions } from '@/regionAPI/sl/pageHooks/sales-transaction/hooks/useSalesTransactions';
 import { SalesTransactionDetailModal } from '../components/SalesTransactionDetailModal';
 
 const getDeliveryBadgeStatus = (status: DeliveryStatus): 'completed' | 'pending' | 'cancelled' => {

@@ -1,5 +1,5 @@
 // Sales Feature Index
-export * from './types';
+export * from '@/regionAPI/sl/pageHooks/index.ts/types';
 export { default as SalesLayout } from './layout/SalesLayout';
 export { SalesBookingPage, SalesHistoryPage } from './sales-booking';
 export { SalesOrderPage } from './sales-order';

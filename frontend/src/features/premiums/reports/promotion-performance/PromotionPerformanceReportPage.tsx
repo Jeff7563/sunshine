@@ -10,11 +10,12 @@ import {
 import PromotionPerformanceFilters from './components/PromotionPerformanceFilters';
 import PromotionPerformanceOptionsPanel from './components/PromotionPerformanceOptionsPanel';
 import PromotionPerformanceReportTable from './components/PromotionPerformanceReportTable';
+import type { PromotionPerformanceRecord } from './components/PromotionPerformanceReportTable';
 import {
     INITIAL_FILTER,
     BRANCH_LOOKUP,
     type PromotionPerformanceFilter,
-} from './constants';
+} from '@/regionAPI/pr/pageHooks/reports_promotion-performance/constants';
 
 type LookupState = {
     open: boolean;
@@ -24,11 +25,7 @@ type LookupState = {
     onSelect: (row: Record<string, unknown>) => void;
 };
 
-const MOCK_DATA = [
-    { campaignName: 'Summer Sale ลดท้าลมร้อน', startDate: '01/03/2026', endDate: '31/05/2026', salesCount: 45, totalDiscount: 225000, giftCount: 90, status: 'หมดอายุ' },
-    { campaignName: 'โปรดีปีใหม่ 2026', startDate: '25/12/2025', endDate: '15/01/2026', salesCount: 120, totalDiscount: 600000, giftCount: 240, status: 'หมดอายุ' },
-    { campaignName: 'Rainy Season ซื้อปั๊บแถมปุ๊บ', startDate: '01/06/2026', endDate: '31/08/2026', salesCount: 18, totalDiscount: 90000, giftCount: 36, status: 'เปิดใช้งาน' },
-];
+const REPORT_DATA: PromotionPerformanceRecord[] = [];
 
 const PromotionPerformanceReportPage = () => {
     const navigate = useNavigate();
@@ -129,7 +126,7 @@ const PromotionPerformanceReportPage = () => {
                         </div>
 
                         <div className="pt-6">
-                            {showResult ? <PromotionPerformanceReportTable data={MOCK_DATA} /> : null}
+                            {showResult ? <PromotionPerformanceReportTable data={REPORT_DATA} /> : null}
                         </div>
                     </div>
 

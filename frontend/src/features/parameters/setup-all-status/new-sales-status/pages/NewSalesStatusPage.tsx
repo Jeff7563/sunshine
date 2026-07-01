@@ -1,14 +1,14 @@
 import { FaReceipt } from "react-icons/fa6";
 import InputField from "@/components/forms/InputField";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import type { SalesStatusItem, SalesStatusFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { SalesStatusItem, SalesStatusFormData } from '@/regionAPI/sl/sl_new_sales_status/types';
 import type { ColumnDefinition } from '@/components';
 
 const INITIAL_SALES_STATUS_FORM: SalesStatusFormData = {

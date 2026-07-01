@@ -102,12 +102,10 @@ If `VITE_BACKEND_URL` is empty, the frontend falls back to the current browser h
 
 ### Shared Utilities
 
-**`src/shared/constants.ts`** - Centralized utilities to eliminate duplication:
-- `unwrap()` - Extract nested data from API responses
-- `ROLE_COLORS` - Color mapping for role badges (ADMIN=red, DEVOPS=purple, etc.)
-- `ROLE_COLORS_WITH_BORDER` - Same with border styling
-
-Used by: permissionsApi, PermissionUsersPanel, UserRolesSection, AccountManagement, RoutePolicyBuilder, SystemOpsProgram
+- **`src/utils/`** — `auditLogger`, `filterUtils`, `devAccess`
+- **`src/components/setup/`** — shared setup UI (FormInput, SetupPageHeader, ...)
+- **`src/components/pagination/`** — Pagination + `usePagination`
+- **`src/middleware/http/`** — axios instance + interceptors
 
 ### Routes Configuration
 

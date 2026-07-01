@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FaXmark, FaCar } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormInput from "@/components/setup/FormInput";
 import { LookupInput, SectionTitle } from '@/components';
-import type { VehicleItem } from "../types";
-import { INITIAL_VEHICLE_ITEM } from "../types";
+import type { VehicleItem } from '@/regionAPI/sl/pageHooks/sales-tools/types';
+import { INITIAL_VEHICLE_ITEM } from '@/regionAPI/sl/pageHooks/sales-tools/types';
 
 type BrandItem = { brand_id: string; brand_name: string };
 type ModelItem = { model_id: string; model_name: string };

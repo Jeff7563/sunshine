@@ -3,20 +3,20 @@ import { TbBuilding } from 'react-icons/tb';
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 import { useOgCompany, useOgPrefixesCompany } from "@/regionAPI";
 import type {
   OgCompanyUpsertPayload as CompanySetupFormData,
   OgCompanyRecord as CompanyProfileItem,
 } from "@/regionAPI";
 import type { ColumnDefinition } from "@/components";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
 import {
   validateForm,

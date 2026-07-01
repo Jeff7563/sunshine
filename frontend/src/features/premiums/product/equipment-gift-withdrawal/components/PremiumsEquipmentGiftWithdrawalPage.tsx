@@ -19,7 +19,7 @@ import {
     type EquipmentGiftWithdrawalForm as FormType,
     type EquipmentGiftWithdrawalItem,
     type EquipmentGiftWithdrawalRecord,
-} from '../constants';
+} from '@/regionAPI/pr/pageHooks/product_equipment-gift-withdrawal/constants';
 
 const PremiumsEquipmentGiftWithdrawalPage = () => {
     const currentUser =

@@ -15,7 +15,7 @@ import {
     formatAmount,
     type WithdrawalNoInvoiceFilter,
     type WithdrawalNoInvoiceRecord,
-} from './constants';
+} from '@/regionAPI/pr/pageHooks/inquiry_withdrawal-no-invoice/constants';
 
 type LookupState = {
     open: boolean;

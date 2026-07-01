@@ -4,23 +4,23 @@ import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
-import SearchFilter from "../../../shared/components/SearchFilter";
+import SearchFilter from "@/components/setup/SearchFilter";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCampaign } from "../hooks/useCampaign";
-import { campaignApi } from "../services/campaignApi";
-import type { CampaignFormData, CampaignItem } from "../types";
+import { filterItems } from "@/utils/filterUtils";
+import { useCampaign } from '@/regionAPI/sl/sl_campaign';
+import { campaignApi } from '@/regionAPI/sl/sl_campaign';
+import type { CampaignFormData, CampaignItem } from '@/regionAPI/sl/sl_campaign/types';
 import type { ColumnDefinition  } from '@/components';
 // Mock data removed - use API instead
 
 const CAMPAIGN_LOOKUP_DATA: any[] = [];
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import ActionButtons from "@/components/setup/ActionButtons";
+import { auditLogger } from "@/utils/auditLogger";
 
 type CampaignLookupItem = {
   code?: string;

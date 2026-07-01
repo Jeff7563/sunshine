@@ -6,7 +6,7 @@ import React from 'react';
 import {
     TbFileText, TbX, TbPlus
 } from 'react-icons/tb';
-import { TaxInvoiceLineItem } from '../types';
+import { TaxInvoiceLineItem } from '@/regionAPI/pr/pageHooks/product_return_tax-invoice/types';
 
 interface TaxInvoiceAddItemModalProps {
     isOpen: boolean;

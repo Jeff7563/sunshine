@@ -9,9 +9,9 @@ import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profi
 import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
 import { calcVat } from '@/utils/vat';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useCurrentBranch } from '@/regionAPI/auth/hook';
-import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor, usePdProductSize } from '@/regionAPI/pd';
 

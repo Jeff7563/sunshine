@@ -1,4 +1,4 @@
-import type { DocRowProps } from '../types.components';
+import type { DocRowProps } from '@/regionAPI/st/pageHooks/inquiry/types.components';
 
 const DocRow = ({ label, value }: DocRowProps) => (
     <div className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">

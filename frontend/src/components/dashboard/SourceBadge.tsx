@@ -1,4 +1,4 @@
-import type { SalesSource } from '@/features/sales/sales-dashboard/types';
+import type { SalesSource } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 
 const sourceClasses: Record<string, string> = {
   'บันทึกการขาย': 'bg-primary-100 text-primary-700 border-primary-200',

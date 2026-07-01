@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 import {
   computeTransferHistorySummary,
   filterTransferHistoryItems,

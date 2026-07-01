@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo } from "react";
 import { FaTags } from "react-icons/fa6";
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
 import {
   useVatTypes,
   type VatTypesRecord,
   type VatTypesUpsertPayload,
 } from "@/regionAPI/vat/vat_types";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import { filterItems } from "@/utils/filterUtils";
 import type { ColumnDefinition } from "@/components";
 import { Alert } from "@/utils/sweetalert";
 import { validateForm, vatTypeSchema } from "@/utils/validation";

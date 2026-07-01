@@ -1,4 +1,4 @@
-import { MOVEMENT_STATUS_LEGEND } from '../constants';
+import { MOVEMENT_STATUS_LEGEND } from '@/regionAPI/pr/pageHooks/inquiry_product-movement/constants';
 
 const ProductMovementStatusLegend = () => (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-4">

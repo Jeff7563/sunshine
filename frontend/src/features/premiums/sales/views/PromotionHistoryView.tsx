@@ -2,7 +2,7 @@
  * PromotionHistoryView - มุมมองประวัติการใช้งานแคมเปญโปรโมชัน
  */
 import { memo } from 'react';
-import type { PromotionConfig } from '../types';
+import type { PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
 import PromotionUsageHistory from '../components/promotion/PromotionUsageHistory';
 
 interface PromotionHistoryViewProps {

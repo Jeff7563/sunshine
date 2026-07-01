@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "@/utils/sweetalert";
-import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
-import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
+import thaiIdCardApi from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
+import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
 import {
   customerProfileAddressSchema,
   customerProfileCompanySchema,
@@ -25,12 +25,12 @@ import type { CustomerAddress, CustomerAddressOrderKey } from "./useCustomerAddr
 type CustomerRecordInput = Record<string, unknown>;
 import type {
   CompanySearchFields,
-  CustomerEntityTab,
   CustomerProfileForm,
   CustomerProfileItem,
   CustomerProfileTab,
   PersonSearchFields,
 } from "./types";
+import type { CustomerEntityTab } from "./uiTypes";
 
 // ── types ─────────────────────────────────────────────────────────────────────
 

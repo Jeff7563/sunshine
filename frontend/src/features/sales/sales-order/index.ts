@@ -2,5 +2,5 @@
 // คำอธิบาย: ส่งออกหน้าและ hook ที่จำเป็นสำหรับการจัดการคำสั่งขายสด
 
 export { default as SalesOrderPage } from './pages/SalesOrderPage.tsx';
-export { useSalesOrder } from './hooks/useSalesOrder';
-export * from './types';
+export { useSalesOrder } from '@/regionAPI/sl/pageHooks/sales-order/hooks/useSalesOrder';
+export * from '@/regionAPI/sl/pageHooks/sales-order/types';

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 import { useSalesBooking, useSalesBookingForm } from '@/regionAPI/sl/sl_sales_booking';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { SalesBookingForm } from '../components/SalesBooking/SalesBookingForm';
 import { BookingLookupModals } from '../components/SalesBooking/BookingLookupModals';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';

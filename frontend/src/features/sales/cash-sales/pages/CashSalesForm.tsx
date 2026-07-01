@@ -16,7 +16,7 @@ import { AccessoriesTab } from '../components/tabs/AccessoriesTab';
 import { AttachmentsTab } from '../components/tabs/AttachmentsTab';
 import { HirerBuyerDetailModal } from '../components/HirerBuyerDetailModal';
 
-import { useCashSalesForm } from '../hooks/useCashSalesForm';
+import { useCashSalesForm } from '@/regionAPI/sl/pageHooks/cash-sales/hooks/useCashSalesForm';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor } from '@/regionAPI/pd';
 

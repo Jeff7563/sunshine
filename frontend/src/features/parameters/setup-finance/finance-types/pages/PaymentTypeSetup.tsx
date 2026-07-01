@@ -5,17 +5,17 @@ import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 
-import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
+import type { PaymentTypeFormData, PaymentTypeItem } from '@/regionAPI/bk/bk_payment_type_setup/types';
 import type { ColumnDefinition } from "@/components";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
 
 const CHART_OF_ACCOUNTS_DATA: any[] = [];

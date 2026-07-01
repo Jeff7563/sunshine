@@ -1,15 +1,15 @@
 import { useCallback, useMemo, useState } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import type { ColumnDefinition } from "@/components";
 import { Alert } from "@/utils/sweetalert";
-import { usePagination } from "@/shared";
-import { filterItems } from "@/features/parameters/shared/utils/filterUtils";
+import { usePagination } from "@/components/pagination";
+import { filterItems } from "@/utils/filterUtils";
 import { useSlInterestRates } from "@/regionAPI/sl/sl_interest_rates/hook";
 import { useSlPenaltyRates } from "@/regionAPI/sl/sl_penalty_rates/hook";
 import type { SlInterestRateRecord } from "@/regionAPI/sl/sl_interest_rates/types";
@@ -25,13 +25,13 @@ import {
   TAB_TABLE_CONFIG,
   type RateFormData,
   type RateType,
-} from "../constants";
+} from '@/regionAPI/sl/sl_interest_rates/constants';
 import {
   buildSingleRateConfirmPreview,
   getTabEditingTitle,
   recordToRateForm,
   toRatePayload,
-} from "../utils/rateFormUtils";
+} from '@/regionAPI/sl/sl_interest_rates/utils/rateFormUtils';
 
 type RateRecord = SlInterestRateRecord | SlPenaltyRateRecord;
 

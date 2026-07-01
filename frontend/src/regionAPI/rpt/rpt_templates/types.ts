@@ -1,4 +1,4 @@
-import type { ReportWorkspaceSchema } from '@/features/report-builder/types/schema';
+import type { ReportWorkspaceSchema } from '@/regionAPI/report-builder/types/schema';
 
 // ── Folder ────────────────────────────────────────────────────────────────────
 

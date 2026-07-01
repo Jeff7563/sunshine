@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Alert } from '@/utils/sweetalert';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData } from './types';
 import { stStockCostAPI } from './api';
 import { useStStockVehicle } from '../st_stock_vehicle/hook';

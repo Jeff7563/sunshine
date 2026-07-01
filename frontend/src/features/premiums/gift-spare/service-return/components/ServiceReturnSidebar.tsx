@@ -1,7 +1,7 @@
 import React from 'react';
 import { TbBuildingWarehouse, TbReceipt, TbInfoCircle } from 'react-icons/tb';
 import { BodyText } from '@/features/premiums/components';
-import { ServiceReturnFormType } from '../constants';
+import { ServiceReturnFormType } from '@/regionAPI/pr/pageHooks/gift-spare_service-return/constants';
 
 interface ServiceReturnSidebarProps {
     form: ServiceReturnFormType;

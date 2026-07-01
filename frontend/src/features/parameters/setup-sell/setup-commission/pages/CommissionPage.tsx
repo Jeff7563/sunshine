@@ -1,17 +1,17 @@
 import { FaMoneyBillWave } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { LookupInput, DashboardMainTable } from "@/components";
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { useEffect } from "react";
-import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { useSlCommission } from "@/regionAPI/sl/sl_commission";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import type { CommissionItem, CommissionFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import type { CommissionItem, CommissionFormData } from '@/regionAPI/sl/sl_commission/uiTypes';
 import type { ColumnDefinition } from "@/components";
 
 type BrandLookupItem = {

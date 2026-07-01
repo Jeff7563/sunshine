@@ -3,7 +3,7 @@ import { ModalFrame } from '@/components/ui/Modal';
 import { Button } from '@/components';
 import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
-import { importFromExcel } from '@/features/stock/utils/excelUtils';
+import { importFromExcel } from '@/regionAPI/st/pageHooks/shared/utils/excelUtils';
 import { Alert } from '@/utils/sweetalert';
 
 interface ImportExcelModalProps {

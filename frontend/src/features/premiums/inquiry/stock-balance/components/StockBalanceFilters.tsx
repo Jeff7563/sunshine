@@ -1,6 +1,6 @@
 import { TbSearch } from 'react-icons/tb';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
-import type { StockBalanceFilter } from '../constants';
+import type { StockBalanceFilter } from '@/regionAPI/pr/pageHooks/inquiry_stock-balance/constants';
 
 type StockBalanceFiltersProps = {
     filters: StockBalanceFilter;

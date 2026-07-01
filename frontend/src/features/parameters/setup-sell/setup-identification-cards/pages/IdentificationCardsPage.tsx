@@ -3,20 +3,20 @@ import { TbX, TbId } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 import { useCtmCardCitizenType } from "@/regionAPI/ctm/ctm_card_citizen_type/hook";
 import type {
   CtmCardCitizenTypeRecord as IdentificationCardItem,
   CtmCardCitizenTypeUpsertPayload as IdentificationCardFormData,
 } from "@/regionAPI/ctm/ctm_card_citizen_type/types";
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import ActionButtons from "@/components/setup/ActionButtons";
+import { auditLogger } from "@/utils/auditLogger";
 
 const defaultFormData: IdentificationCardFormData = {
   citizen_type_code: "",

@@ -7,7 +7,7 @@ import { CustomerTable } from '../components/CustomerTable';
 import { CustomerFormModal } from '../components/CustomerFormModal/CustomerFormModal';
 import { CustomerLookupModals } from '../components/CustomerFormModal/CustomerLookupModals';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { formatDate } from '../../../stock/utils/formatDate';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
 
 const CustomerPage = () => {
   const {

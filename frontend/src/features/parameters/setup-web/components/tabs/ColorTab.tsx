@@ -2,7 +2,7 @@ import { TbInfoCircle } from 'react-icons/tb';
 import { FormField } from '@/components';
 import { generateThemeShades } from '@/utils/theme';
 import { BodyText } from '@/components/data-display/Typography';
-import { WebSetupFormData } from '../../types';
+import { WebSetupFormData } from '@/regionAPI/wbst/web_setting/uiTypes';
 
 const inputCls =
   'w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all bg-white';

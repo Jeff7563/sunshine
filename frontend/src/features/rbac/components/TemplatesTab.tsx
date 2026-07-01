@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, Fragment } from 'react';
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger } from "@/utils/auditLogger";
 import { Plus, Edit2, Trash2, X, Save, Search, ChevronDown, ChevronRight, Shield } from 'lucide-react';
 import { Alert } from '@/utils/sweetalert';
 import { rbacAPI } from '@/regionAPI/rbac/api';

@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
 import { FaRuler } from 'react-icons/fa6';
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
-import IsActive from '../../../shared/components/IsActive';
+import FormInput from '@/components/setup/FormInput';
+import FormSection from '@/components/setup/FormSection';
+import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from '../../../shared/components/ActionButtons';
-import SearchFilter from '../../../shared/components/SearchFilter';
+import ActionButtons from '@/components/setup/ActionButtons';
+import SearchFilter from '@/components/setup/SearchFilter';
 import { usePdProductUnitItem } from '@/regionAPI/pd/pd_product_unit_item';
-import type { UnitFormData } from '../types';
+import type { UnitFormData } from '@/regionAPI/pd/pd_product_unit_item/uiTypes';
 
 // ต้องมี id เพื่อให้ DashboardMainTable รับได้
 interface UnitItem {

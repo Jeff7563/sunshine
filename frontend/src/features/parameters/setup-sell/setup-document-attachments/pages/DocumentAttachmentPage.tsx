@@ -4,19 +4,19 @@ import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useDocumentAttachment } from "../hooks/useDocumentAttachment";
-import { documentAttachmentApi } from "../services/documentAttachmentApi";
+import { filterItems } from "@/utils/filterUtils";
+import { useDocumentAttachment } from '@/regionAPI/sl/sl_document_attachment';
+import { documentAttachmentApi } from '@/regionAPI/sl/sl_document_attachment';
 import type {
   DocumentAttachmentFormData,
   DocumentAttachmentItem,
-} from "../types";
+} from '@/regionAPI/sl/sl_document_attachment/types';
 // Mock data removed - use API instead
 
 const DOCUMENT_LOOKUP_DATA: any[] = [];
@@ -26,7 +26,7 @@ type DocumentLookupItem = {
   document_name?: string;
   is_active?: boolean;
 };
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 import { SmartImageUploader } from "@/components/forms";
 

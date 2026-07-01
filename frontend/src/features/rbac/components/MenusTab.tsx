@@ -1,12 +1,12 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { Alert } from '@/utils/sweetalert';
 import { toast } from 'sonner';
 import * as LucideIcons from 'lucide-react';
 import { Search, Save, X, Edit, Trash2, Box, Shield, ToggleLeft, ToggleRight, Users } from 'lucide-react';
 import type { RbacModule } from '@/regionAPI/rbac/types';
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger } from "@/utils/auditLogger";
 
 export default function MenusTab() {
   const { refreshUser } = useAuth();

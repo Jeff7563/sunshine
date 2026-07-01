@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbDiscount, TbX, TbPlus, TbCheck } from 'react-icons/tb';
-import { PromotionConfig } from '../../types';
+import { PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
 // Mock data removed - use API instead
 const MOCK_BRANCHES: any[] = [];
 const MOCK_CUSTOMER_GROUPS: any[] = [];

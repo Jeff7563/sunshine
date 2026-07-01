@@ -2,16 +2,16 @@ import { useState, useMemo, useRef } from "react";
 import { FaMoneyBillWave } from "react-icons/fa6";
 import { TbUpload, TbDownload } from "react-icons/tb";
 import * as XLSX from "xlsx";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import StatusBadge from "@/components/data-display/StatusBadge";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import { InlineCreateSelect } from "@/components/forms";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { usePdProductPrice } from "@/regionAPI/pd/pd_product_price";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel";
@@ -41,7 +41,7 @@ import {
   ImportPreviewModal,
   ImportExcelDropOverlay,
 } from "../components";
-import { downloadExcelTemplate } from "../utils/excelTemplates";
+import { downloadExcelTemplate } from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
 
 const INITIAL_PRICE_FORM: PdProductPriceRecord = {
   price_id: 0,

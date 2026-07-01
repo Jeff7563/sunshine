@@ -2,7 +2,7 @@ import type { IconType } from "react-icons";
 import { FaExclamationTriangle } from "react-icons/fa";
 import { FaPercent } from "react-icons/fa6";
 import { BodyText } from "@/components";
-import { RATE_TYPE_LABELS, type RateType } from "../constants";
+import { RATE_TYPE_LABELS, type RateType } from '@/regionAPI/sl/sl_interest_rates/constants';
 
 export interface RateTabItem {
   id: RateType;

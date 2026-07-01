@@ -1,16 +1,16 @@
 import { FaGift } from 'react-icons/fa6';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import FormSection from '@/features/parameters/shared/components/FormSection';
-import IsActive from '../../../shared/components/IsActive';
+import FormInput from '@/components/setup/FormInput';
+import FormSection from '@/components/setup/FormSection';
+import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition } from '@/components';
-import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/forms/SearchBar';
 import SegmentedControl from '@/components/forms/SegmentedControl';
-import type { GiftStockFormData, GiftStockItem,  } from '@/features/parameters/setup-gift/gift-stock/types';
+import type { GiftStockFormData, GiftStockItem,  } from '@/regionAPI/pr/pr_gift_stock/types';
 
 
 const GIFT_STOCK_INITIAL_FORM: GiftStockFormData = {

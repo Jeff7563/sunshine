@@ -1,6 +1,6 @@
 import { FormField, FormSection, InputField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { PRODUCT_CODE_HINT, type MovementReportFilter } from '../constants';
+import { PRODUCT_CODE_HINT, type MovementReportFilter } from '@/regionAPI/pr/pageHooks/reports_movement/constants';
 
 type MovementReportFiltersProps = {
     filters: MovementReportFilter;

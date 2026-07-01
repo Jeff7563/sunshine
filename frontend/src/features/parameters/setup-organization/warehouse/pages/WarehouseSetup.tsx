@@ -2,23 +2,23 @@ import { useState, useEffect } from "react";
 import { TbBuildingWarehouse } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable, LookupInput } from '@/components';
 import type { ColumnDefinition } from '@/components';
 
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 import type { StWarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import { useStWarehouses } from "@/regionAPI/st/st_warehouses/hook";
 import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
 import { useOgBranch } from "@/regionAPI";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 
 interface WarehouseFormState {
   og_branch_id: number | null;

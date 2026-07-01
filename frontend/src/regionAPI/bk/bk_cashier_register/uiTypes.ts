@@ -1,0 +1,11 @@
+export type {
+  BkCashierRegisterItem as CashierRegisterItem,
+  BkCashierRegisterFormData as CashierRegisterFormData,
+} from '@/regionAPI/bk/bk_cashier_register/api';
+
+export interface BranchLookup {
+  branch_id: string;
+  branch_code: string;
+  branch_name: string;
+  branch_location?: string;
+}

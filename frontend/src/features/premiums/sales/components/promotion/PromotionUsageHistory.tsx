@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
-import { SaleRecord as PromotionSaleRecord, PromotionConfig } from '../../types';
+import { SaleRecord as PromotionSaleRecord, PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
 import { PageTitle, BodyText } from '@/features/premiums/components';
 
 

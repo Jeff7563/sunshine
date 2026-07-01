@@ -15,8 +15,8 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { getAuditLogs } from '@/features/stock/utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { getAuditLogs } from '@/utils/auditLogger';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 

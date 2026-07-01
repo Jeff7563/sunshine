@@ -2,7 +2,7 @@ import React from 'react';
 import { TbPackage, TbPlus } from 'react-icons/tb';
 import { PageHeader, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
-import { Product } from '../types';
+import { Product } from '@/regionAPI/pr/pageHooks/product-management/types';
 import ProductTable from './ProductTable';
 
 interface ProductManagementListProps {

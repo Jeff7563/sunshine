@@ -11,7 +11,7 @@ import { StepFormLayout } from '@/components';
 import TrackingSearch from './TrackingSearch';
 import TrackingResult from './TrackingResult';
 import TrackingInTransit from './TrackingInTransit';
-import { ORDERS_UI_ONLY, IN_TRANSIT_UI_ONLY } from './constants';
+import { ORDERS_UI_ONLY, IN_TRANSIT_UI_ONLY } from '@/regionAPI/pr/pageHooks/gift-spare_tracking/constants';
 
 const EMPTY_SEARCH = {
     orderId: '',

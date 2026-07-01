@@ -5,17 +5,17 @@ import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
+import FormInput from '@/components/setup/FormInput';
+import IsActive from '@/components/setup/IsActive';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import FormSection from '@/components/setup/FormSection';
 import { DashboardMainTable } from '@/components';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useOtherWork } from '../hooks/useOtherWork';
-import { otherWorkApi } from '../services/otherWorkApi';
-import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
+import { filterItems } from "@/utils/filterUtils";
+import { useOtherWork } from '@/regionAPI/sl/sl_other_work';
+import { otherWorkApi } from '@/regionAPI/sl/sl_other_work';
+import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '@/regionAPI/sl/sl_other_work/uiTypes';
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import ActionButtons from '@/components/setup/ActionButtons';
 // Mock data removed - use API instead
 
 const BRANCH_LOOKUP_DATA: any[] = [];

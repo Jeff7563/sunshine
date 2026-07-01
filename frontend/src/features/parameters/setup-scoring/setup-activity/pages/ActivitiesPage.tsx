@@ -3,19 +3,19 @@ import { TbX, TbCalendarEvent } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 import { useSlActivity } from "@/regionAPI/sl/sl_activity";
 import type { SlActivityRecord, SlActivityUpsertPayload } from "@/regionAPI/sl/sl_activity/types";
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import { auditLogger, trackChanges } from "@/features/parameters/shared/utils/auditLogger";
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import { auditLogger, trackChanges } from "@/utils/auditLogger";
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface ActivityFormData {
   code: string;

@@ -1,5 +1,5 @@
 import { TbSearch } from "react-icons/tb";
-import FormInput from "../../../../shared/components/FormInput";
+import FormInput from "@/components/setup/FormInput";
 import CustomerMapPicker from "./CustomerMapPicker";
 
 type FlyToFn = (lat: number, lng: number, zoom?: number) => void;

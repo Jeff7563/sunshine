@@ -4,10 +4,10 @@ import { TbFileText, TbSettings, TbPlus, TbPencil, TbTrash, TbX } from 'react-ic
 import Swal from 'sweetalert2';
 import PageHeader from '../../../../components/layout/PageHeader';
 import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
-import { buildRunningPreview } from '../setup-number/utils/numberFormat';
-import { normalizeDocumentCode } from '../setup-number/utils/validation';
-import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '../setup-number/constants/numberSetup.constants';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { buildRunningPreview } from '@/regionAPI/doc/doc_number_setup/utils/numberFormat';
+import { normalizeDocumentCode } from '@/regionAPI/doc/doc_number_setup/utils/validation';
+import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '@/regionAPI/doc/doc_number_setup/constants';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useDocSetDocumentPrefixes } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useDocPurposes } from '@/regionAPI/doc/doc_purposes';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from '@/regionAPI/doc/doc_set_document_prefixes';

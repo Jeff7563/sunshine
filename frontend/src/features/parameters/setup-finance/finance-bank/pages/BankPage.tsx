@@ -1,15 +1,15 @@
 import { useState, useMemo } from "react";
 import { TbBuildingBank } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
-import type { BankItem, BankFormData } from "../types";
+import type { BankItem, BankFormData } from '@/regionAPI/bk/bk_bank_company/types';
 import { useBkBankCompany } from "@/regionAPI/bk";
 
 const BankPage = () => {

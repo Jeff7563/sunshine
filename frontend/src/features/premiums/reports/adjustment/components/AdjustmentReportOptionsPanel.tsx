@@ -4,7 +4,7 @@ import {
     PRINTER_OPTIONS,
     SORT_BY_OPTIONS,
     type AdjustmentReportFilter,
-} from '../constants';
+} from '@/regionAPI/pr/pageHooks/reports_adjustment/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type AdjustmentReportOptionsPanelProps = {

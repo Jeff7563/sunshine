@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { TbX, TbFileInvoice } from 'react-icons/tb';
-import { formatDate } from '@/utils/format';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
 import type { InvoiceVehicle } from './RetroactiveVehicleTable';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 

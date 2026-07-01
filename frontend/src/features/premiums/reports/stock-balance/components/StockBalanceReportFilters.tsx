@@ -1,5 +1,5 @@
 import { FormField, FormSection, InputField, LookupField } from '@/components';
-import { REPORT_SCOPE_OPTIONS, THAI_MONTHS, type StockBalanceReportFilter } from '../constants';
+import { REPORT_SCOPE_OPTIONS, THAI_MONTHS, type StockBalanceReportFilter } from '@/regionAPI/pr/pageHooks/reports_stock-balance/constants';
 import { SelectionCardGroup } from './SelectionCardGroup';
 
 type StockBalanceReportFiltersProps = {

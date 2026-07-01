@@ -3,7 +3,7 @@ import { TbArrowLeft, TbRefresh } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
-import type { SalesTransaction } from '../types';
+import type { SalesTransaction } from '@/regionAPI/sl/pageHooks/sales-transaction/types';
 import {
   TransactionDataSection,
   VehicleDataSection,

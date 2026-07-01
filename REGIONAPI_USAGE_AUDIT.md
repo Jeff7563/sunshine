@@ -4,7 +4,22 @@
 
 **วิธีวัด:** นับไฟล์ `.ts`/`.tsx` ที่มี import จาก `@/regionAPI` หรือ `regionAPI/` ในแต่ละ feature domain (`rg -l "regionAPI" frontend/src/features/`)
 
-**อัปเดตล่าสุด:** กรกฎาคม 2026
+**อัปเดตล่าสุด:** กรกฎาคม 2026 (หลัง refactor — ลบ `features/*/services/` แล้ว)
+
+---
+
+## สถานะหลัง Migration (ก.ค. 2026)
+
+| การเปลี่ยนแปลง | รายละเอียด |
+|---|---|
+| **ลบ `features/*/services/`** | API ทั้งหมดย้ายไป `regionAPI/{prefix}/{entity}/` |
+| **HTTP layer** | `middleware/http` (แทน `services/api.ts`, `regionAPI/http.ts`) |
+| **Shared UI** | `components/setup/`, `components/pagination/` (แทน `shared/`, `parameters/shared/`) |
+| **setup-sell APIs** | `regionAPI/sl/sl_campaign`, `sl_deposit_type`, `sl_expense_entry`, ... |
+| **inquiry APIs** | `regionAPI/st/st_inquiry_*` (6 modules) |
+| **menu / motorcycles** | `regionAPI/rbac/menu_management`, `regionAPI/pd/pd_motorcycles` |
+| **finance params** | `regionAPI/bk/bk_returned_check_reason`, `bk_cashier_register` |
+| **premiums backlog** | `regionAPI/pr/gift_backlog` (`usePremiumsBacklog` เรียกตรง) |
 
 ---
 
@@ -45,11 +60,11 @@ flowchart LR
 | **rbac** | 13 | ~87% | ใช้ regionAPI โดยตรงทุก tab |
 | **auth** | 5 | ~50% | ใช้ regionAPI (http, rbac) |
 | **system-monitor** | 2 | ~50% | ใช้ regionAPI (audit, health) |
-| **inquiry** | 2 | ~4% | ส่วนใหญ่ยัง mock |
+| **inquiry** | 16 | ~30% | APIs ย้ายไป `regionAPI/st/st_inquiry_*` แล้ว (mock data ยังอยู่ใน feature types) |
 | **report-builder** | 1 | ~2% | เกือบทั้งหมด client-side |
 | **dashboard** | 1 | ~25% | แค่ `HeroSection` ใช้ rbacAPI |
-| **menu** | 1 | ~25% | ผ่าน wrapper `menuManagementApi` → `regionAPI/http` |
-| **motorcycles** | 1 | ~20% | ผ่าน wrapper `motorcyclesApi` → `regionAPI/shared` |
+| **menu** | 2 | ~50% | ใช้ `regionAPI/rbac/menu_management` |
+| **motorcycles** | 2 | ~40% | ใช้ `regionAPI/pd/pd_motorcycles` |
 | **ceo** | 0 | 0% | **ไม่ใช้ regionAPI** |
 | **example** | 0 | 0% | **ไม่ใช้ regionAPI** |
 | **finance** | 0 | 0% | **ไม่ใช้ regionAPI** |
@@ -90,9 +105,9 @@ flowchart LR
 
 ### menu / motorcycles
 
-- มี local `*Api.ts` แต่เป็น **wrapper** บน regionAPI ไม่ใช่ API แยก:
-  - [`menuManagementApi.ts`](frontend/src/features/menu/services/menuManagementApi.ts) → `@/regionAPI/http`
-  - [`motorcyclesApi.ts`](frontend/src/features/motorcycles/services/motorcyclesApi.ts) → `@/regionAPI/shared`
+- API ย้ายไป regionAPI แล้ว — ไม่มี local `services/`:
+  - [`regionAPI/rbac/menu_management`](frontend/src/regionAPI/rbac/menu_management/)
+  - [`regionAPI/pd/pd_motorcycles`](frontend/src/regionAPI/pd/pd_motorcycles/)
 
 ---
 
@@ -118,15 +133,15 @@ flowchart LR
 
 ### parameters — sub-folder ที่ **0** หรือเกือบไม่ใช้ regionAPI
 
-| Sub-feature | regionAPI files | สิ่งที่ใช้แทน |
-|---|---:|---|
-| `setup-rejection-reasons/` | **0** | [`rejectionReasonApi.ts`](frontend/src/features/parameters/setup-rejection-reasons/services/rejectionReasonApi.ts) → **localStorage** |
-| `setup-gift/` (ส่วนใหญ่) | 1 จาก ~28 ไฟล์ | hooks ใช้ **mock** ผ่าน `useSetupCrud` (เช่น [`freebie-group/hooks.ts`](frontend/src/features/parameters/setup-gift/freebie-group/hooks.ts)) |
-| `setup-sell/booking-refund-parameters/` | 0 (ใน service) | [`bookingRefundParametersApi.ts`](frontend/src/features/parameters/setup-sell/booking-refund-parameters/services/bookingRefundParametersApi.ts) → **localStorage** |
-| `setup-finance/finance-cashier/` | 0 (ใน service) | [`cashierRegisterApi.ts`](frontend/src/features/parameters/setup-finance/finance-cashier/services/cashierRegisterApi.ts) → **mock + setTimeout** |
-| `setup-company/creditor-profiles/` | 0 | [`creditorProfileApi.ts`](frontend/src/features/parameters/setup-company/creditor-profiles/services/creditorProfileApi.ts) → **legacy `@/services/api`** |
+| Sub-feature | regionAPI | สิ่งที่ใช้ |
+|---|---|---|
+| `setup-rejection-reasons/` | `sl/sl_rejection_reason` | localStorage mock ผ่าน regionAPI |
+| `setup-sell/booking-refund-parameters/` | `sl/sl_booking_refund_parameters` | localStorage mock ผ่าน regionAPI |
+| `setup-finance/finance-cashier/` | `bk/bk_cashier_register` | in-memory mock ผ่าน regionAPI |
+| `setup-company/creditor-profiles/` | `og/og_creditor_profile` | backend API |
+| `setup-sell/*` (campaign, deposit, expense, ...) | `sl/sl_*` | legacy `/setup-sell/*` ผ่าน `pdRequest` |
 
-**setup-gift** ที่ยังไม่ใช้ regionAPI: `freebie-group`, `freebie-type`, `part-group`, `accessory-type`, `gift-stock`, `return-type`, `branch-product-master`, `product-master-list` (ทั้งหมดใช้ mock/local hooks)
+**setup-gift** ที่ยังไม่ใช้ regionAPI entity จริง: `freebie-group`, `freebie-type`, `part-group`, `accessory-type`, `gift-stock`, `return-type`, `branch-product-master`, `product-master-list` (ใช้ mock ผ่าน `useSetupCrud`)
 
 **interest-rates:** ใช้ regionAPI ผ่าน [`RateTabPanel.tsx`](frontend/src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx) และ [`rateFormUtils.ts`](frontend/src/features/parameters/setup-finance/interest-rates/utils/rateFormUtils.ts) — หน้า [`InterestRatesPage.tsx`](frontend/src/features/parameters/setup-finance/interest-rates/pages/InterestRatesPage.tsx) เป็นแค่ shell
 
@@ -143,20 +158,20 @@ flowchart LR
 | `quotation/` | quotation UI |
 | `layout/` | shell |
 
-**premiums/product/backlog/** ใช้ [`backlogApi.ts`](frontend/src/features/premiums/product/backlog/services/backlogApi.ts) → **legacy `@/services/api`** (ไม่ใช่ regionAPI)
+**premiums/product/backlog/** ใช้ [`regionAPI/pr/gift_backlog`](frontend/src/regionAPI/pr/gift_backlog/) โดยตรง
 
 ---
 
-### inquiry — 4 จาก 6 API services ไม่ใช้ regionAPI
+### inquiry — APIs อยู่ที่ regionAPI แล้ว
 
-| Sub-feature | Backend |
-|---|---|
-| `inquiry-by-conditions/` | **regionAPI** (`pd`, `og`, `st`) |
-| `inquiry-vehicle-stock/` | **regionAPI** (`stStockVehicleAPI`) |
-| `inquiry-sellable-stock/` | **mock** (`setTimeout` + UI data) |
-| `inquiry-in-transit/` | **mock** |
-| `inquiry-by-receiving-date/` | **mock** |
-| `stock-on-date/` | **mock** |
+| Sub-feature | regionAPI module | Backend |
+|---|---|---|
+| `inquiry-by-conditions/` | `st/st_inquiry_by_conditions` | **regionAPI** (`pd`, `og`, `st`) |
+| `inquiry-vehicle-stock/` | `st/st_inquiry_vehicle_stock` | **regionAPI** (`stStockVehicleAPI`) |
+| `inquiry-sellable-stock/` | `st/st_inquiry_sellable_stock` | **mock** (UI data ใน feature types) |
+| `inquiry-in-transit/` | `st/st_inquiry_in_transit` | **mock** |
+| `inquiry-by-receiving-date/` | `st/st_inquiry_by_receiving_date` | **mock** |
+| `stock-on-date/` | `st/st_inquiry_stock_on_date` | **mock** |
 
 ---
 

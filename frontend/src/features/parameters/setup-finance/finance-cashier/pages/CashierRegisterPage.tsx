@@ -1,17 +1,17 @@
 import { TbCash, TbList } from 'react-icons/tb';
 import { FaCashRegister } from 'react-icons/fa6';
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
+import FormInput from '@/components/setup/FormInput';
+import IsActive from '@/components/setup/IsActive';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import FormSection from '@/components/setup/FormSection';
+import SearchFilter from '@/components/setup/SearchFilter';
 import { DashboardMainTable } from '@/components';
 import { LookupInput } from '@/components';
 import type { ColumnDefinition  } from '@/components';
-import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from '../../../shared/components/ActionButtons';
-import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
+import ActionButtons from '@/components/setup/ActionButtons';
+import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '@/regionAPI/bk/bk_cashier_register/uiTypes';
 const UI_CASHIERS: CashierRegisterItem[] = [];
 const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
   branch_id: '',

@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { TbArrowBackUp, TbFileText, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
-import type { ReturnRecord } from '../constants';
+import type { ReturnRecord } from '@/regionAPI/pr/pageHooks/product_return/constants';
 
 interface ReturnHistoryProps {
     mode?: 'entry' | 'approve';

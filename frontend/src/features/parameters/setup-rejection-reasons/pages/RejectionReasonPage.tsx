@@ -1,20 +1,20 @@
 import { useState, useEffect } from "react";
 import { TbFileSad, TbList } from "react-icons/tb";
-import FormInput from "../../shared/components/FormInput";
-import FormSection from "../../shared/components/FormSection";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import IsActive from "../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
-import { useSetupCrud } from "../../setup-product/shared/hooks/useSetupCrud";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../shared/components/ActionButtons";
-import type { RejectionReasonItem, RejectionReasonFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { RejectionReasonItem, RejectionReasonFormData } from '@/regionAPI/sl/sl_rejection_reason/api';
 const INITIAL_REJECTION_REASON_FORM = { reason_code: '', name: '', description: '', is_active: true };
-import { useRejectionReason } from "../hooks/useRejectionReason";
-import { rejectionReasonApi } from "../services/rejectionReasonApi";
+import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason';
+import { rejectionReasonApi } from '@/regionAPI/sl/sl_rejection_reason';
 import { Alert } from "@/utils/sweetalert";
-import SearchFilter from "../../shared/components/SearchFilter";
+import SearchFilter from "@/components/setup/SearchFilter";
 const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();
 

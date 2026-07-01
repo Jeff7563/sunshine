@@ -8,7 +8,7 @@ import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 
 interface RecallDashboardViewProps {
   recallHistory: RecallHistoryItem[];

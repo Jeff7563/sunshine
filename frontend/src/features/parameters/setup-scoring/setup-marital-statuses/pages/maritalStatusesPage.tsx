@@ -1,24 +1,24 @@
 import React, { useState } from "react";
 import { FiSave, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
 import { useCtmMaritalStatus } from "@/regionAPI/ctm/ctm_marital_status/hook";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import type {
   CtmMaritalStatusRecord,
   CtmMaritalStatusUpsertPayload,
 } from "@/regionAPI/ctm/ctm_marital_status/types";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import FormSection from "@/components/setup/FormSection";
 import {
   auditLogger,
   trackChanges,
-} from "@/features/parameters/shared/utils/auditLogger";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+} from "@/utils/auditLogger";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 
 const MaritalStatusPage: React.FC = () => {
   const { account } = useAuth();

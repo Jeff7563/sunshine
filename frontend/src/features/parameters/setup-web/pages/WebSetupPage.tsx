@@ -14,11 +14,10 @@ import {
   TbArrowLeft,
 } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import { Alert } from '@/utils/sweetalert';
-import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { applyFonts, applyTheme, applyFavicon, applyBrowserTitle, applyTextColor, padImageToSquare } from '@/utils/theme';
-import { getWebSettings, createSetting, updateSetting } from '@/regionAPI/wbst/web_setting';
+import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { useCompanySetup } from '@/regionAPI';
 
 // ── Sub-components (extracted for maintainability) ──────────────────────
@@ -30,7 +29,7 @@ import DashboardPreview from '../components/preview/DashboardPreview';
 import LoginPreview from '../components/preview/LoginPreview';
 
 // ── Shared types & constants ──────────────────────────────────────────────
-import { WebSetupFormData, DEFAULT_SETTINGS } from '../types';
+import { WebSetupFormData, DEFAULT_SETTINGS } from '@/regionAPI/wbst/web_setting/uiTypes';
 
 const WebSetupPage = () => {
   const navigate = useNavigate();

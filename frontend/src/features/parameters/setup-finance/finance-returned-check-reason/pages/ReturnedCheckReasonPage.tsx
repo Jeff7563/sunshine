@@ -4,19 +4,19 @@ import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
 
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 import type {
   ReturnedCheckReasonFormData,
   ReturnedCheckReason,
-} from "../types";
+} from '@/regionAPI/bk/bk_returned_check_reason/api';
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];

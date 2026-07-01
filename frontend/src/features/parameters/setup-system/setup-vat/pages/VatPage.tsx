@@ -1,18 +1,18 @@
 import React from "react";
 import { FaPercent } from "react-icons/fa6";
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useVatConfig } from "@/regionAPI/vat/vat_config/hook";
 import type {
   VatConfigRecord,
   VatConfigUpsertPayload,
 } from "@/regionAPI/vat/vat_config/types";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 
 const VAT_INITIAL_FORM: VatConfigUpsertPayload = {
   rate: 0,

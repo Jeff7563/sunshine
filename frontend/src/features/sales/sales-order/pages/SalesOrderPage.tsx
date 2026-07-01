@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useSalesOrder } from '../hooks/useSalesOrder';
-import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
+import { useSalesOrder } from '@/regionAPI/sl/pageHooks/sales-order/hooks/useSalesOrder';
+import { useSalesOrderForm } from '@/regionAPI/sl/pageHooks/sales-order/hooks/useSalesOrderForm';
 import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 const emptyAccessory = {
@@ -14,7 +14,7 @@ const emptyAccessory = {
   discount: 0,
   source: 'internal' as const,
 };
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';

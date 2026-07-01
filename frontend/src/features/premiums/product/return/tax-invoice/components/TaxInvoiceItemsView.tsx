@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { TbPlus, TbEdit, TbX, TbFileText } from 'react-icons/tb';
-import { TaxInvoiceLineItem } from '../types';
+import { TaxInvoiceLineItem } from '@/regionAPI/pr/pageHooks/product_return_tax-invoice/types';
 import { DashboardMainTable } from '@/features/premiums/components';
 
 interface TaxInvoiceItemsViewProps {

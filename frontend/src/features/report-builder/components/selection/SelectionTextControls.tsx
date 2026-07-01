@@ -7,7 +7,7 @@ import {
   LuListOrdered as ListOrdered,
   LuPilcrow as Pilcrow,
 } from 'react-icons/lu';
-import type { ReportElement, ReportTextElement, ReportTextListType } from '../../types/schema';
+import type { ReportElement, ReportTextElement, ReportTextListType } from '@/regionAPI/report-builder/types/schema';
 import { activeButtonStyle, iconButtonStyle, inputStyle } from '../../pages/builderStyles';
 import { TEXT_FONT_OPTIONS } from '../../pages/builderOptions';
 import TextStyleCheckboxes from '../table/TextStyleCheckboxes';

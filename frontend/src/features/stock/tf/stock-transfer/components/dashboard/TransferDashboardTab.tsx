@@ -1,8 +1,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import { DataGrid } from '@/components';
 import { TbDashboard, TbBuildingWarehouse, TbCar, TbSearch } from 'react-icons/tb';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/useSetupWarehouse';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';

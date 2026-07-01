@@ -15,7 +15,7 @@ import {
   TbDownload,
   TbFileExport,
 } from "react-icons/tb";
-import type { SiteVisitTask } from "../../types";
+import type { SiteVisitTask } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 import {
   PageTitle,
   SectionTitle,
@@ -31,7 +31,7 @@ import {
 } from "../../constants/statusConfigs";
 import { StatusBadge, RiskBadge } from "../../components";
 import { TaskCard } from "../components";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 

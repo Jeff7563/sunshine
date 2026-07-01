@@ -1,15 +1,15 @@
 import { FaMoneyBillTransfer } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { useEffect, useMemo, useState } from "react";
-import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { useSlDownPayment } from "@/regionAPI/sl/sl_down_payment";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
@@ -20,7 +20,7 @@ import type {
   DownPaymentItem,
   DownPaymentFormData,
   DownPaymentSetupCategory,
-} from "../types";
+} from '@/regionAPI/sl/sl_down_payment/uiTypes';
 import type { ColumnDefinition } from "@/components";
 
 const CONDITION_OPTIONS = [

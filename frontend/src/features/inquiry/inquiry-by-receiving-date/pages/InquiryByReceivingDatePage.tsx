@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { TbCalendarEvent, TbDownload } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
-import { useInquiryByReceivingDate } from '../hooks/useInquiryByReceivingDate';
-import { inquiryByReceivingDateApi } from '../services/inquiryByReceivingDateApi';
-import type { InquiryByReceivingDateResultItem } from '../types';
+import { useInquiryByReceivingDate } from '@/regionAPI/st/pageHooks/inquiry/useInquiryByReceivingDate';
+import { inquiryByReceivingDateApi } from '@/regionAPI/st/st_inquiry_by_receiving_date';
+import type { InquiryByReceivingDateResultItem } from '@/regionAPI/st/st_inquiry_by_receiving_date/types';
 import type { LookupColumn } from '@/components';
 import { LookupInput, Button } from '@/components';
 import InquiryPageShell from '../../layout/InquiryPageShell';
@@ -12,7 +12,7 @@ import InquiryEmptyState from '../../components/InquiryEmptyState';
 import InquiryResultsCard from '../../components/InquiryResultsCard';
 import InquiryResultRow, { InquiryResultField } from '../../components/InquiryResultRow';
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
-import { Pagination } from '../../components/Pagination';
+import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '../../../../utils/format';
 

@@ -14,3 +14,21 @@ export interface OgPrefixesCompanyUpsertPayload {
   prefix_name: string;
   is_active?: boolean;
 }
+
+/** UI view-model for Company Prefix setup page */
+export interface CompanyPrefixItem {
+  id: number;
+  prefix_id: number;
+  prefix_code: string;
+  prefix_name: string;
+  prefix_remark?: string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
+
+export interface CompanyPrefixFormData {
+  prefix_code: string;
+  prefix_name: string;
+  prefix_remark: string;
+  is_active: boolean;
+}

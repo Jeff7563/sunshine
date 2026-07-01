@@ -5,7 +5,7 @@ import {
     SORT_BY_OPTIONS,
     STOCK_SCOPE_OPTIONS,
     type NonMovingReportFilter,
-} from '../constants';
+} from '@/regionAPI/pr/pageHooks/reports_non-moving/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type NonMovingReportOptionsPanelProps = {

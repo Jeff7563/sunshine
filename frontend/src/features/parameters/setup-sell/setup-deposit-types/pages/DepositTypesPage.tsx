@@ -3,17 +3,17 @@ import { TbX, TbCoins } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useDepositType } from "../hooks/useDepositType";
-import { depositTypeApi } from "../services/depositTypeApi";
-import type { DepositTypeFormData, DepositTypeItem } from "../types";
+import { filterItems } from "@/utils/filterUtils";
+import { useDepositType } from '@/regionAPI/sl/sl_deposit_type';
+import { depositTypeApi } from '@/regionAPI/sl/sl_deposit_type';
+import type { DepositTypeFormData, DepositTypeItem } from '@/regionAPI/sl/sl_deposit_type/types';
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 const defaultFormData: DepositTypeFormData = {
   code: "",

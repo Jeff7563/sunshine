@@ -1,6 +1,6 @@
 import { FormField, FormSection, InputField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { type GiveawaySalesReportFilter } from '../constants';
+import { type GiveawaySalesReportFilter } from '@/regionAPI/pr/pageHooks/reports_giveaway-sales/constants';
 
 type GiveawaySalesReportFiltersProps = {
     filters: GiveawaySalesReportFilter;

@@ -4,7 +4,7 @@ import {
     PRINTER_OPTIONS,
     REPORT_OPTION_CHOICES,
     type MovementReportFilter,
-} from '../constants';
+} from '@/regionAPI/pr/pageHooks/reports_movement/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type MovementReportOptionsPanelProps = {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { Alert } from "@/utils/sweetalert";
 

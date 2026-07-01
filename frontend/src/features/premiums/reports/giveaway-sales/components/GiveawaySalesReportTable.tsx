@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import { TbChevronDown, TbTable } from 'react-icons/tb';
-import type { GiveawaySalesReportRecord } from '../constants';
+import type { GiveawaySalesReportRecord } from '@/regionAPI/pr/pageHooks/reports_giveaway-sales/constants';
 
 type GiveawaySalesReportTableProps = {
     data: GiveawaySalesReportRecord[];

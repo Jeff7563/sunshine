@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TbDiscount, TbPlus, TbHistory } from 'react-icons/tb';
-import { PromotionConfig } from '../../types';
+import { PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
 import { DashboardMainTable, PageHeader, BodyText } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 

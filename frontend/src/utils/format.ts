@@ -112,3 +112,44 @@ export const toSlug = (text: string): string => {
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
 };
+
+/** วันที่ปัจจุบันตาม timezone Asia/Bangkok (ปี พ.ศ.) */
+export const getThaiNowParts = (): { buddhistYear: number; month: string; day: string } => {
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+  return {
+    buddhistYear: now.getFullYear() + 543,
+    month: String(now.getMonth() + 1).padStart(2, '0'),
+    day: String(now.getDate()).padStart(2, '0'),
+  };
+};
+
+/**
+ * แปลง date string จาก YYYY-MM-DD → DD/MM/YYYY (พ.ศ.)
+ */
+export const formatDateBuddhist = (dateStr: unknown): string => {
+  if (!dateStr) return '';
+
+  let str = '';
+  if (dateStr instanceof Date) {
+    str = dateStr.toISOString().split('T')[0] || '';
+  } else if (typeof dateStr === 'string') {
+    str = dateStr;
+  } else {
+    str = String(dateStr);
+  }
+
+  const parts = str.split('-');
+  if (parts.length !== 3) return str;
+  const [year, month, day] = parts;
+  const buddhistYear = Number(year) + 543;
+  return `${day}/${month}/${buddhistYear}`;
+};
+
+/** แปลง YYYY-MM-DD → DD/MM/YYYY (ค.ศ.) */
+export const formatDateISOToCE = (dateStr: string): string => {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return dateStr;
+  const [year, month, day] = parts;
+  return `${day}/${month}/${year}`;
+};

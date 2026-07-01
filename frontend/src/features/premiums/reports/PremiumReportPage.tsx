@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 
 // Import ui Data & Components
-import type { AuditRecord } from './types';
+import type { AuditRecord } from '@/regionAPI/pr/pageHooks/reports/types';
 const REPORT_DATA_UI_ONLY: AuditRecord[] = [];
 import ReportHeader from './components/ReportHeader';
 import ReportFilters from './components/ReportFilters';

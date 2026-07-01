@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { FaBuilding, FaPlus, FaTrash } from 'react-icons/fa6';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import FormSection from '@/features/parameters/shared/components/FormSection';
+import FormInput from '@/components/setup/FormInput';
+import FormSection from '@/components/setup/FormSection';
 import { LookupInput, SectionTitle } from '@/components';
-import IsActive from '@/features/parameters/shared/components/IsActive';
+import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
-import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import ActionButtons from '@/components/setup/ActionButtons';
 import SearchBar from '@/components/forms/SearchBar';
-import type { BranchProductItem, BranchProductFormData } from '../types';
+import type { BranchProductItem, BranchProductFormData } from '@/regionAPI/pr/pr_branch_product_master/types';
 import type { ColumnDefinition } from '@/components';
 
 const BRANCH_PRODUCT_INITIAL_FORM: BranchProductFormData = {

@@ -1,18 +1,17 @@
 import { FaArrowRightArrowLeft } from "react-icons/fa6";
-import { useEffect } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { TransferStatusItem, TransferStatusFormData, TransferItemType } from "../types";
+import type { TransferStatusItem, TransferStatusFormData, TransferItemType } from '@/regionAPI/st/st_transfer_status_setup/types';
 import type { ColumnDefinition } from '@/components';
-import { ITEM_TYPE_OPTIONS, ITEM_TYPE_LABELS, ITEM_TYPE_STYLES } from "../types";
+import { ITEM_TYPE_OPTIONS, ITEM_TYPE_LABELS, ITEM_TYPE_STYLES } from '@/regionAPI/st/st_transfer_status_setup/types';
 
 const INITIAL_TRANSFER_STATUS_FORM: TransferStatusFormData = {
   transfer_status_code: "",
@@ -65,42 +64,6 @@ const TransferStatusPage = () => {
     deleteConfirmText: "คุณต้องการลบข้อมูลสถานะโอนย้ายนี้หรือไม่?",
     entityLabel: "สถานะโอนย้าย",
   });
-
- 
-
-  // Mock data for development
-  useEffect(() => {
-    const mockData: TransferStatusItem[] = [
-      {
-        id: 1,
-        transfer_status_id: 1,
-        transfer_status_code: "PENDING",
-        transfer_status_name: "รอโอนย้าย",
-        transfer_status_remarks: "รอการโอนย้ายไปยังคลังปลายทาง",
-        item_type: "vehicle",
-        is_active: true,
-      },
-      {
-        id: 2,
-        transfer_status_id: 2,
-        transfer_status_code: "IN_TRANSIT",
-        transfer_status_name: "อยู่ระหว่างการโอนย้าย",
-        transfer_status_remarks: "กำลังดำเนินการโอนย้าย",
-        item_type: "vehicle",
-        is_active: true,
-      },
-      {
-        id: 3,
-        transfer_status_id: 3,
-        transfer_status_code: "COMPLETED",
-        transfer_status_name: "โอนย้ายเรียบร้อย",
-        transfer_status_remarks: "การโอนย้ายเสร็จสมบูรณ์",
-        item_type: "spare_part",
-        is_active: true,
-      },
-    ];
-    setItems(mockData);
-  }, [setItems]);
 
   const columns: ColumnDefinition<TransferStatusItem>[] = [
     {

@@ -9,7 +9,7 @@ import React, { useState, useEffect } from 'react';
 import type { IconType } from 'react-icons';
 import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from '@/components/layout/PageHeader';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 import { usePresence } from '@/regionAPI/presence/hook';

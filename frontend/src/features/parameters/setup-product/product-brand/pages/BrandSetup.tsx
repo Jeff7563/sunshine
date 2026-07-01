@@ -1,13 +1,13 @@
 import { FaPencil, FaEye } from "react-icons/fa6";
 import { useEffect, useState, useMemo } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import ActionButtons from "@/components/setup/ActionButtons";
 import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
@@ -17,7 +17,7 @@ import type {
   PdProductBrandViewModel,
 } from "@/regionAPI/pd/pd_product_brand/types";
 import { Alert } from "../../../../../utils/sweetalert";
-import { usePagination } from "../../../../../shared";
+import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 

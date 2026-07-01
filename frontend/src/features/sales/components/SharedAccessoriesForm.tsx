@@ -4,7 +4,7 @@ import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbTool, TbGift, TbBox } from 'react-icons/tb';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { Alert } from '@/utils/sweetalert';
-import { findFreebieByCode } from '@/features/sales/utils/accessoryHelpers';
+import { findFreebieByCode } from '@/regionAPI/sl/pageHooks/shared/utils/accessoryHelpers';
 
 interface SharedAccessoriesFormProps {
   accessories: any[];

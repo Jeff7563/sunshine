@@ -1,19 +1,19 @@
 import { FaPencil } from 'react-icons/fa6';
 import { useState } from 'react';
-import FormSection from '../../../../parameters/shared/components/FormSection';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import IsActive from '@/features/parameters/shared/components/IsActive';
+import FormSection from '@/components/setup/FormSection';
+import FormInput from '@/components/setup/FormInput';
+import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
-import SearchFilter from '@/features/parameters/shared/components/SearchFilter';
+import ActionButtons from '@/components/setup/ActionButtons';
+import SearchFilter from '@/components/setup/SearchFilter';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
 import type { PdProductTypeUpsertPayload, PdProductTypeRecord } from '@/regionAPI/pd/pd_product_type/types';
 import type { ColumnDefinition } from '@/components';
 import { Alert } from '@/utils/sweetalert';
-import { usePagination } from '@/shared';
-import { filterItems } from '../../../shared/utils/filterUtils';
+import { usePagination } from '@/components/pagination';
+import { filterItems } from "@/utils/filterUtils";
 
 // Local UI type derived from PdProductType
 interface ProductTypeItem extends PdProductTypeRecord {

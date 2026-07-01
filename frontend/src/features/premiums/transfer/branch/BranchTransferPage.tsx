@@ -29,7 +29,7 @@ import {
     BranchSelectionModal, StaffSelectionModal 
 } from '../warehouse/components/SelectionModals';
 import InquiryModal from '../warehouse/components/InquiryModal';
-import { usePremiumsTransferUser } from '../utils/transferUser';
+import { usePremiumsTransferUser } from '@/regionAPI/pr/pageHooks/transfer/utils/transferUser';
 
 interface BranchTransferItem {
     id: number;

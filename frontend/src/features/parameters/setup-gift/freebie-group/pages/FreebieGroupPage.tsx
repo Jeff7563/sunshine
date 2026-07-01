@@ -1,15 +1,15 @@
 import { FaBoxesStacked, FaEye } from "react-icons/fa6";
 import { useState } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { useFreebieGroupCrud } from "../hooks";
-import type { FreebieGroupItem } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import { useFreebieGroupCrud } from '@/regionAPI/pr/pr_gift_freebie_group/hook';
+import type { FreebieGroupItem } from '@/regionAPI/pr/pr_gift_freebie_group/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 

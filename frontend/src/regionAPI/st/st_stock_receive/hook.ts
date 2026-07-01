@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from './types';
 import { stStockReceiveAPI } from './api';
 import { useStStockVehicle } from '../st_stock_vehicle/hook';
 import { Alert } from '@/utils/sweetalert';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
+import { createAuditEntry } from '@/utils/auditLogger';
 import type { StockStatus } from '../st_stock_shared/types';
 
 export const useStStockReceive = () => {
@@ -63,7 +63,6 @@ export const useStStockReceive = () => {
   const addItem = useCallback(async (data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
       const now = new Date().toISOString();
       const vehicles: ReceiveVehicleItem[] = vehicleList.map((v, idx) => ({
         ...v,

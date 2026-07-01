@@ -1,4 +1,4 @@
-import type { ReportPresetPageFormat } from '../types/schema';
+import type { ReportPresetPageFormat } from '@/regionAPI/report-builder/types/schema';
 
 export const TEXT_FONT_OPTIONS = [
   'Tahoma',

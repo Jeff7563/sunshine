@@ -2,7 +2,7 @@
  * PromotionListView - มุมมองรายชื่อแคมเปญโปรโมชัน
  */
 import { memo } from 'react';
-import type { PromotionConfig } from '../types';
+import type { PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
 import PromotionHistory from '../components/promotion/PromotionHistory';
 
 interface PromotionListViewProps {

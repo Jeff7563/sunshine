@@ -5,18 +5,18 @@ import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCollectionZone } from "../hooks/useCollectionZone";
-import { collectionZoneApi } from "../services/collectionZoneApi";
-import type { CollectionZoneFormData, CollectionZoneItem } from "../types";
+import { filterItems } from "@/utils/filterUtils";
+import { useCollectionZone } from '@/regionAPI/sl/sl_collection_zone';
+import { collectionZoneApi } from '@/regionAPI/sl/sl_collection_zone';
+import type { CollectionZoneFormData, CollectionZoneItem } from '@/regionAPI/sl/sl_collection_zone/types';
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 // Mock data removed - use API instead
 
 const TAMBON_LOOKUP_DATA: any[] = [];

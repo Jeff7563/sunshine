@@ -5,8 +5,8 @@ import { CreditApprovalConditionsTab } from './CreditApprovalConditionsTab';
 import { CreditApprovalGuarantorTab } from './CreditApprovalGuarantorTab';
 import { CreditApprovalListTab } from './CreditApprovalListTab';
 import { ApprovalHistoryTab } from './ApprovalHistoryTab';
-import type { CreditRequestRow, TabKey } from './types';
-import type { SalesInstallmentCreditRequestFormData } from '../../type';
+import type { CreditRequestRow, TabKey } from '@/regionAPI/sl/pageHooks/sales-installment/types';
+import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/pageHooks/sales-installment/type';
 
 interface CreditApprovalDetailsProps {
   activeTab: TabKey;

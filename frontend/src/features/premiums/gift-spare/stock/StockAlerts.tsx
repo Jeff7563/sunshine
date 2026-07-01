@@ -5,7 +5,7 @@ import { SectionTitle } from '@/components';
  */
 import React, { useMemo, useState } from 'react';
 import { TbBox, TbChevronDown, TbChevronUp, TbTrendingDown } from 'react-icons/tb';
-import { GiftStockItem } from './constants';
+import { GiftStockItem } from '@/regionAPI/pr/pageHooks/gift-spare_stock/constants';
 import StockAlertsModal from './StockAlertsModal';
 
 const PREVIEW_LIMIT = 2;

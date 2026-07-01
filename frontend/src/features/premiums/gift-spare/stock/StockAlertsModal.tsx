@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { TbAlertTriangle, TbHourglassLow } from 'react-icons/tb';
 import { ModalFrame } from '@/components/ui/Modal';
-import { GiftStockItem } from './constants';
+import { GiftStockItem } from '@/regionAPI/pr/pageHooks/gift-spare_stock/constants';
 
 type AlertTab = 'critical' | 'inactive';
 

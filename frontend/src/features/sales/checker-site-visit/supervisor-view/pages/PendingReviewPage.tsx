@@ -18,7 +18,7 @@ import {
   TbEye,
   TbDownload,
 } from "react-icons/tb";
-import type { ProductSalesRequest } from "../../types";
+import type { ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 import {
   PageTitle,
   SectionTitle,
@@ -33,8 +33,8 @@ import {
   STATUS_CONFIG,
   type FilterStatus,
 } from "../../constants/statusConfigs";
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 

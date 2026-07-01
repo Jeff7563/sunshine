@@ -1,3 +1,3 @@
 export { default as PartGroup } from './pages/PartGroup';
-export * from './types';
-export * from './hooks';
+export { usePartGroupCrud } from '@/regionAPI/pr/pr_gift_part_group';
+export * from '@/regionAPI/pr/pr_gift_part_group/types';

@@ -1,6 +1,6 @@
 import { TbFilter, TbUser } from 'react-icons/tb';
 import { SectionTitle } from '@/components';
-import { SORT_BY_OPTIONS, PRINTER_OPTIONS, type PromotionPerformanceFilter } from '../constants';
+import { SORT_BY_OPTIONS, PRINTER_OPTIONS, type PromotionPerformanceFilter } from '@/regionAPI/pr/pageHooks/reports_promotion-performance/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type PromotionPerformanceOptionsPanelProps = {

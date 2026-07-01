@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
-import type { ReportGuides, ReportWorkspacePage } from "../../types/schema";
-import type { DataRow, DataStatus } from "../../hooks/useReportViewData";
+import type { ReportGuides, ReportWorkspacePage } from '@/regionAPI/report-builder/types/schema';
+import type { DataRow, DataStatus } from '@/regionAPI/report-builder/pageHooks/useReportViewData';
 import { ZOOM_LEVELS } from "../../pages/builderOptions";
 import {
   activeButtonStyle,

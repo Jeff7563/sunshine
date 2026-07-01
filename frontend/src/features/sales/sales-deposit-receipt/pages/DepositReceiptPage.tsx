@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { TbReceipt } from 'react-icons/tb';
 import { DepositReceiptForm } from '../components/DepositReceiptForm';
-import { useDepositReceiptForm } from '../hooks/useDepositReceiptForm';
+import { useDepositReceiptForm } from '@/regionAPI/sl/pageHooks/sales-deposit-receipt/hooks/useDepositReceiptForm';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StepFormLayout } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';

@@ -1,6 +1,6 @@
 import { FormField, DatePicker, FormSection } from '@/components';
 import { LookupInput } from '@/features/stock/components/FormElements';
-import type { TransferReceivingFormData } from '../../types';
+import type { TransferReceivingFormData } from '@/regionAPI/st/pageHooks/tf_stock-transfer/types';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 
 interface ReceivingHeaderFormProps {

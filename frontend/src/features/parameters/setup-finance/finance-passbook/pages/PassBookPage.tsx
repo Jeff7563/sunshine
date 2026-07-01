@@ -5,14 +5,14 @@ import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 import { useBkPassbook, useBkBankCompany } from "@/regionAPI/bk";
 import type {
   BkPassbookUpsertPayload,
@@ -22,7 +22,7 @@ import type {
 
 const CHART_OF_ACCOUNTS_DATA: any[] = [];
 import type { ColumnDefinition } from "@/components";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 const defaultFormData: BkPassbookUpsertPayload = {
   account_number: "",

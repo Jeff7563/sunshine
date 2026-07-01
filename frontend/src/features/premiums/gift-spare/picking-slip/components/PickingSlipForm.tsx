@@ -3,7 +3,7 @@ import { TbInfoCircle } from 'react-icons/tb';
 import { BodyText } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { PickingSlipFormType } from '../constants';
+import { PickingSlipFormType } from '@/regionAPI/pr/pageHooks/gift-spare_picking-slip/constants';
 
 interface PickingSlipFormProps {
     form: PickingSlipFormType;

@@ -1,7 +1,7 @@
 import { TbBuildingStore, TbCalendar } from "react-icons/tb";
 import { SectionTitle, BodyText } from "@/components/data-display/Typography";
 import { formatDate } from "@/utils/format";
-import type { SiteVisitTask } from "../../types";
+import type { SiteVisitTask } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 
 interface CaseSummaryCardProps {
   task: SiteVisitTask;

@@ -1,5 +1,5 @@
 import { TbShieldCheck, TbShieldExclamation } from 'react-icons/tb';
-import type { RiskLevel } from '../types';
+import type { RiskLevel } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 
 interface RiskBadgeProps {
   riskLevel?: RiskLevel;

@@ -7,17 +7,17 @@ import Swal from 'sweetalert2';
 const UI_CREDITORS: any[] = [];
 const INITIAL_CREDITOR_FORM = {};
 
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
+import FormInput from '@/components/setup/FormInput';
+import FormSection from '@/components/setup/FormSection';
 import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CreditorProfile, CreditorProfileFormData } from '../types';
+import SearchFilter from '@/components/setup/SearchFilter';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import { filterItems } from "@/utils/filterUtils";
+import type { CreditorProfile, CreditorProfileFormData } from '@/regionAPI/og/og_creditor_profile/types';
 import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import NotifySave from '@/components/notifysave/NotifySave';
-import ActionButtons from '../../../shared/components/ActionButtons';
+import ActionButtons from '@/components/setup/ActionButtons';
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const CreditorProfileSetup = () => {

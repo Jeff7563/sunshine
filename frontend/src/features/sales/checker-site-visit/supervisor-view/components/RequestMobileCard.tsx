@@ -1,7 +1,7 @@
 import { TbPhone, TbArrowRight, TbEye, TbDownload } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
-import { formatDate } from '@/utils/format';
-import type { ProductSalesRequest } from '../../types';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
+import type { ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 
 interface RequestMobileCardProps {
   item: ProductSalesRequest;

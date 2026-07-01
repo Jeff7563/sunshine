@@ -16,3 +16,5 @@ export interface BkBankCompanyUpsertPayload {
   description?: string;
   is_active?: boolean;
 }
+export type BankItem = BkBankCompanyRecord;
+export type BankFormData = BkBankCompanyUpsertPayload;

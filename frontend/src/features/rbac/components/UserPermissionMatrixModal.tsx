@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Save, X, Search, ChevronDown, ChevronRight, Shield, User, Building2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { rbacAPI } from '@/regionAPI/rbac/api';
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger } from "@/utils/auditLogger";
 
 export interface UserPermissionMatrixModalProps {
   user: any;

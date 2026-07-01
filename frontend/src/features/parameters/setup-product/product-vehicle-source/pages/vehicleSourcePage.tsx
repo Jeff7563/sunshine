@@ -1,16 +1,16 @@
 import { useEffect } from "react";
 import { FaCar } from "react-icons/fa6";
 import { usePdVehicleSource } from "@/regionAPI";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import type { VehicleSourceItem, VehicleSourceFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import IsActive from "@/components/setup/IsActive";
+import type { VehicleSourceItem, VehicleSourceFormData } from '@/regionAPI/pd/pd_product_vehicle_source/uiTypes';
 import type { ColumnDefinition } from "@/components";
 
 const VEHICLE_SOURCE_INITIAL_FORM: VehicleSourceFormData = {

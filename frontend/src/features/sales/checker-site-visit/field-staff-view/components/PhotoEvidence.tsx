@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { TbCamera, TbPhoto, TbTrash } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
-import type { UploadedPhoto } from '../../types';
+import type { UploadedPhoto } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 
 interface PhotoEvidenceProps {
   photos: UploadedPhoto[];

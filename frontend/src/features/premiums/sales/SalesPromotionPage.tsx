@@ -10,7 +10,7 @@ import { useSalesPromotionPage } from '@/regionAPI/pr/pr_promotion/pageHooks/use
 import type { PrPromotionUpsertPayload } from '@/regionAPI/pr/pr_promotion/types';
 
 // Import types & Views
-import type { PromotionConfig } from './types';
+import type { PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
 import PromotionListView from './views/PromotionListView';
 import PromotionEntryView from './views/PromotionEntryView';
 import PromotionHistoryView from './views/PromotionHistoryView';

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { TbShoppingCart } from 'react-icons/tb';
-import { useInquirySellableStock } from '../hooks/useInquirySellableStock';
-import { inquirySellableStockApi } from '../services/inquirySellableStockApi';
-import type { SellableStockResult } from '../types';
+import { useInquirySellableStock } from '@/regionAPI/st/pageHooks/inquiry/useInquirySellableStock';
+import { inquirySellableStockApi } from '@/regionAPI/st/st_inquiry_sellable_stock';
+import type { SellableStockResult } from '@/regionAPI/st/st_inquiry_sellable_stock/types';
 import type { LookupColumn } from '@/components';
 import { LookupInput } from '@/components';
 import InquiryPageShell from '../../layout/InquiryPageShell';
@@ -11,7 +11,7 @@ import InquiryEmptyState from '../../components/InquiryEmptyState';
 import InquiryResultsCard from '../../components/InquiryResultsCard';
 import InquiryResultRow, { InquiryResultField } from '../../components/InquiryResultRow';
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
-import { Pagination } from '../../components/Pagination';
+import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '../../../../utils/format';
 

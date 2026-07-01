@@ -6,7 +6,7 @@ import {
   TbCash, TbCalendarSearch, TbUserCircle, TbReceiptRefund, TbFileInvoice, TbBuildingBank, TbCreditCard, TbQrcode, } from 'react-icons/tb';
 import { MdOutlinePayment } from 'react-icons/md';
 import Swal from 'sweetalert2';
-import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '../type';
+import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '@/regionAPI/bk/bk_payment';
 import { LookupField, SectionTitle } from '@/components';
 
 // ─── ui hook ─────────────────────────────────────────────────────────────────

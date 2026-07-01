@@ -2,10 +2,10 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbSearch, TbFileText, TbClipboardCheck, TbRefresh, TbBuildingWarehouse, TbFileDescription, TbBan, TbEye, TbX } from 'react-icons/tb';
 import { DashboardMainTable, StatusBadge } from '@/components';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { formatDate } from '@/utils/format';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/sweetalert';
 import {

@@ -1,5 +1,5 @@
 import { TbEraser, TbPlus } from "react-icons/tb";
-import type { CustomerAddress } from "../../types";
+import type { CustomerAddress } from '@/regionAPI/ctm/ctm_customers/uiTypes';
 
 type CustomerAddressListPanelProps = {
   addresses: CustomerAddress[];

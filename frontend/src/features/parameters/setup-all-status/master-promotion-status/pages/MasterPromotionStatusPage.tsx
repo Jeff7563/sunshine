@@ -1,15 +1,14 @@
 import { FaBullhorn } from "react-icons/fa6";
-import { useEffect } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import type { MasterPromotionStatusItem, MasterPromotionStatusFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { MasterPromotionStatusItem, MasterPromotionStatusFormData } from '@/regionAPI/pr/pr_master_promotion_status/types';
 import type { ColumnDefinition } from '@/components';
 
 const INITIAL_MASTER_PROMOTION_STATUS_FORM: MasterPromotionStatusFormData = {
@@ -60,45 +59,6 @@ const MasterPromotionStatusPage = () => {
     deleteConfirmText: "คุณต้องการลบข้อมูลสถานะโปรโมชันนี้หรือไม่?",
     entityLabel: "สถานะโปรโมชันกลาง",
   });
-
-  // Mock data for development
-  useEffect(() => {
-    const mockData: MasterPromotionStatusItem[] = [
-      {
-        id: 1,
-        master_promotion_status_id: 1,
-        master_promotion_status_code: "ACTIVE",
-        master_promotion_status_name: "ใช้งานได้",
-        master_promotion_status_remarks: "โปรโมชั่นที่สามารถใช้งานได้ทันที",
-        is_active: true,
-      },
-      {
-        id: 2,
-        master_promotion_status_id: 2,
-        master_promotion_status_code: "INACTIVE",
-        master_promotion_status_name: "ไม่ใช้งาน",
-        master_promotion_status_remarks: "โปรโมชั่นที่ไม่ได้ใช้งานแล้ว",
-        is_active: false,
-      },
-      {
-        id: 3,
-        master_promotion_status_id: 3,
-        master_promotion_status_code: "PENDING",
-        master_promotion_status_name: "รอเริ่ม",
-        master_promotion_status_remarks: "โปรโมชั่นที่ยังไม่เริ่มใช้งาน",
-        is_active: true,
-      },
-      {
-        id: 4,
-        master_promotion_status_id: 4,
-        master_promotion_status_code: "EXPIRED",
-        master_promotion_status_name: "หมดอายุ",
-        master_promotion_status_remarks: "โปรโมชั่นที่หมดอายุแล้ว",
-        is_active: false,
-      },
-    ];
-    setItems(mockData);
-  }, [setItems]);
 
   const columns: ColumnDefinition<MasterPromotionStatusItem>[] = [
     {

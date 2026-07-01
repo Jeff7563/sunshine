@@ -2,16 +2,16 @@ import { useState } from "react";
 import { TbCategory } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition } from '@/components';
 
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 import type { StWarehouseTypeRecord } from "@/regionAPI/st/st_warehouse_types/types";
 import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";

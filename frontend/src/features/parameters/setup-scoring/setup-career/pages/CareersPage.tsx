@@ -3,15 +3,15 @@ import { TbX, TbBriefcase } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { filterItems } from "@/utils/filterUtils";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 import { useCtmCareer } from "@/regionAPI/ctm/ctm_career";
 import { useCtmOccupationGroup } from "@/regionAPI/ctm/ctm_occupation_group";
 import type {
@@ -20,11 +20,11 @@ import type {
 } from "@/regionAPI/ctm/ctm_career/types";
 import type { CtmOccupationGroupUpsertPayload } from "@/regionAPI/ctm/ctm_occupation_group/types";
 import type { ColumnDefinition } from "@/components";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import {
   trackChanges,
   createAuditEntry,
-} from "@/features/parameters/shared/utils/auditLogger";
+} from "@/utils/auditLogger";
 
 const defaultFormData: CtmCareerUpsertPayload = {
   code: "",

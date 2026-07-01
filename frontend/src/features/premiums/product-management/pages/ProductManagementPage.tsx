@@ -7,7 +7,7 @@ import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { TbPackage } from 'react-icons/tb';
 
-import { Product } from '../types';
+import { Product } from '@/regionAPI/pr/pageHooks/product-management/types';
 import { StepFormLayout, ScrollToTop } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
 

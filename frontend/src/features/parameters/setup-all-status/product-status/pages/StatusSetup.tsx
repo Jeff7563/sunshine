@@ -1,20 +1,20 @@
 import { FaFlag } from "react-icons/fa6";
 import { useEffect, useState } from "react";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import IsActive from "../../../shared/components/IsActive";
+import SearchFilter from "@/components/setup/SearchFilter";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import type { StatusItem, StatusFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { StatusItem, StatusFormData } from '@/regionAPI/pd/pd_product_status/uiTypes';
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
-import FormSection from "../../../shared/components/FormSection";
-import FormInput from "../../../shared/components/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import FormInput from "@/components/setup/FormInput";
 import { usePdProductStatus } from "@/regionAPI/pd";
 import { Alert } from "../../../../../utils/sweetalert";
-import { toApiPayload, toStatusItem } from "../types";
+import { toApiPayload, toStatusItem } from '@/regionAPI/pd/pd_product_status/mapper';
 import SegmentedControl from "@/components/forms/SegmentedControl";
 
 const INITIAL_STATUS_FORM: StatusFormData = {

@@ -6,7 +6,7 @@ import { ScrollToTop } from '@/features/premiums/components';
 import GiveawayTradeReportFilters from './components/GiveawayTradeReportFilters';
 import GiveawayTradeReportOptionsPanel from './components/GiveawayTradeReportOptionsPanel';
 import ReportTable from '../components/ReportTable';
-import { INITIAL_FILTER, type GiveawayTradeReportFilter } from './constants';
+import { INITIAL_FILTER, type GiveawayTradeReportFilter } from '@/regionAPI/pr/pageHooks/reports_giveaway-trade/constants';
 
 const GiveawayTradeReportPage = () => {
     const navigate = useNavigate();

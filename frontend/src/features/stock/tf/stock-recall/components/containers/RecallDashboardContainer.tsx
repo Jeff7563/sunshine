@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 import RecallDashboardView from '../dashboard/RecallDashboardView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';

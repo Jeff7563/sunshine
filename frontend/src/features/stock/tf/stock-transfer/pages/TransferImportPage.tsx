@@ -4,12 +4,12 @@ import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
 
 
-import { usePagination } from '../../../hooks/usePagination';
+import { usePagination } from '@/regionAPI/st/pageHooks/tf_stock-transfer/usePagination';
 export interface ImportRecord {
   id: number;
   import_code: string;

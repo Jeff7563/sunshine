@@ -1,7 +1,7 @@
 import { SectionTitle } from '@/components/data-display/Typography';
 import { TbFileText, TbCalendar, TbUsers, TbCash } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
-import type { SalesTransaction } from '../types';
+import type { SalesTransaction } from '@/regionAPI/sl/pageHooks/sales-transaction/types';
 
 interface DetailSectionProps {
   title: string;

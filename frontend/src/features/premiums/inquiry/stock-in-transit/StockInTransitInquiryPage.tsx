@@ -15,7 +15,7 @@ import {
     STOCK_IN_TRANSIT_RECORDS,
     type StockInTransitFilter,
     type StockInTransitRecord,
-} from './constants';
+} from '@/regionAPI/pr/pageHooks/inquiry_stock-in-transit/constants';
 
 type LookupState = {
     open: boolean;

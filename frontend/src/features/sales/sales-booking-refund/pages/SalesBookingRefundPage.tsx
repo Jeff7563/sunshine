@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { TbReceiptRefund } from 'react-icons/tb';
 import { BookingRefundForm } from '../components/BookingRefundForm';
-import { useBookingRefundForm } from '../hooks/useBookingRefundForm';
+import { useBookingRefundForm } from '@/regionAPI/sl/pageHooks/sales-booking-refund/hooks/useBookingRefundForm';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StepFormLayout } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';

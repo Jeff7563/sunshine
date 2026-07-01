@@ -2,7 +2,7 @@ import { TbFileText, TbCheck, TbX, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { usePagination } from '@/shared';
+import { usePagination } from '@/components/pagination';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { useSalesDashboardStore } from '../../sales-dashboard/store';
 import { useSalesDashboard } from '../../sales-dashboard/hooks/useSalesDashboard';

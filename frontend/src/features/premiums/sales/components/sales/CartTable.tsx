@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbFileText, TbTrash } from 'react-icons/tb';
-import { SaleItem } from '../../types';
+import { SaleItem } from '@/regionAPI/pr/pageHooks/sales/types';
 import { DashboardMainTable } from '@/features/premiums/components';
 
 interface CartTableProps {

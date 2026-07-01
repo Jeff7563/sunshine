@@ -8,4 +8,4 @@ export { default as TransferReportAccountPage } from './pages/TransferReportAcco
 export { default as TransferApprovalPage } from './pages/TransferApprovalPage';
 export { default as TransferInquiryPage } from './pages/TransferInquiryPage';
 export { useStStockTransfer, useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-export * from './types';
+export * from '@/regionAPI/st/pageHooks/tf_stock-transfer/types';

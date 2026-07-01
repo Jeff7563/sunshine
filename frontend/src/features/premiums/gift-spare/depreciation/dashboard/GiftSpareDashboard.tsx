@@ -10,7 +10,7 @@ import { TbBox, TbRefresh } from 'react-icons/tb';
 import GiftSpareSummaryCards from './GiftSpareSummaryCards';
 import StockAlerts from '../../stock/StockAlerts';
 import StockTable from '../../stock/StockTable';
-import { GiftStockItem } from '../../stock/constants';
+import { GiftStockItem } from '@/regionAPI/pr/pageHooks/gift-spare_stock/constants';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface GiftSpareDashboardProps {

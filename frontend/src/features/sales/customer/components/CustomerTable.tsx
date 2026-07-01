@@ -3,7 +3,7 @@ import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbUser, TbUsers } from 'react-icons/tb';
 import { InquiryButton, SearchBar, Pagination } from '../../../stock/components';
 import { StatusBadge } from '@/components/data-display';
-import { formatDate } from '../../../stock/utils/formatDate';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
 
 interface CustomerTableProps {
   inquiryRows: any[];

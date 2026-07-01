@@ -1,18 +1,18 @@
 import { FaSitemap } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { InlineCreateSelect } from "@/components";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useEffect, useMemo, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
-import { usePagination } from "../../../../../shared";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { usePagination } from "@/components/pagination";
+import { filterItems } from "@/utils/filterUtils";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
@@ -23,7 +23,7 @@ import type {
   PdProductModelUpsertPayload,
 } from "@/regionAPI/pd/pd_product_model/types";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import type { ModelFormData } from "../types";
+import type { ModelFormData } from '@/regionAPI/pd/pd_product_model/uiTypes';
 
 const MODEL_INITIAL_FORM: ModelFormData = {
   product_type_id: null,

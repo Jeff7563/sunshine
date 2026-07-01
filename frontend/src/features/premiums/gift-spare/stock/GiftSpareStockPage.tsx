@@ -22,7 +22,7 @@ import OrderTrackingPage from '../pages/OrderTrackingPage';
 import WarehouseStatusPage from '../warehouse-status/WarehouseStatusPage';
 
 // Constants & Types
-import { INITIAL_ITEMS, GiftStockItem } from './constants';
+import { INITIAL_ITEMS, GiftStockItem } from '@/regionAPI/pr/pageHooks/gift-spare_stock/constants';
 import { parseGiftSpareHubView, syncGiftSpareHubToUrl, type GiftSpareHubView } from '../giftSpareHubView';
 
 const GiftSpareStockPage = () => {

@@ -18,7 +18,7 @@ import {
     TbHistory,
     TbEdit
 } from 'react-icons/tb';
-import { WarehouseStock, getWarehouseStatusLabel } from '../types';
+import { WarehouseStock, getWarehouseStatusLabel } from '@/regionAPI/pr/pageHooks/gift-spare_warehouse-status/types';
 import {
     warehouseIconButtonClass,
     warehousePageTitleClass,

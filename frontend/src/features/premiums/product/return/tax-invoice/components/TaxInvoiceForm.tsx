@@ -2,7 +2,7 @@ import React from 'react';
 import { TbFileInvoice } from 'react-icons/tb';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { TaxInvoiceForm as TaxInvoiceFormType } from '../types';
+import { TaxInvoiceForm as TaxInvoiceFormType } from '@/regionAPI/pr/pageHooks/product_return_tax-invoice/types';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface TaxInvoiceFormProps {

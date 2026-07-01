@@ -1,21 +1,21 @@
 import { FaPencil, FaEye } from "react-icons/fa6";
 import { TbShieldCheck } from "react-icons/tb";
 import { useCallback, useMemo, useState } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from "@/components";
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import NotifySave from "@/components/notifysave/NotifySave";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import ActionButtons from "@/components/setup/ActionButtons";
 import { Alert } from "@/utils/sweetalert";
-import { usePagination } from "@/shared";
+import { usePagination } from "@/components/pagination";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import { formatDateDMY } from "@/utils/format";
 import { validateForm, insuranceCompanySchema } from "@/utils/validation";
-import { filterItems } from "@/features/parameters/shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 import {
   useOgPrefixesCompany,
   usePdProductBrand,
@@ -38,7 +38,7 @@ import {
   INITIAL_FORM,
   ORG_TYPE_OPTIONS,
   SEARCH_FIELDS,
-} from "../constants";
+} from '@/regionAPI/parameters/constants/setup-company/insurance-types/constants';
 import FormSectionBlock from "../components/FormSectionBlock";
 import InsuranceDetailModal from "../components/InsuranceDetailModal";
 import {
@@ -51,14 +51,14 @@ import {
   applyExpiryDateChange,
   formatInsuranceDuration,
   getFormDurationDisplay,
-} from "../utils/insuranceDuration";
+} from '@/regionAPI/ins/ins_insurance_types/utils/insuranceDuration';
 import {
   checkDuplicateCompanyCode,
   enrichCompanyRows,
   prepareCompanyPayload,
   recordToFormData,
   toCompanyValidation,
-} from "../utils/insuranceFormUtils";
+} from '@/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils';
 
 const InsuranceTypesPage = () => {
   const { data: prefixes } = useOgPrefixesCompany();

@@ -1,15 +1,14 @@
 import { FaRotateLeft } from "react-icons/fa6";
-import { useEffect } from "react";
 import InputField from "@/components/forms/InputField";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import type { ReturnTypeItem, ReturnTypeFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { ReturnTypeItem, ReturnTypeFormData } from '@/regionAPI/pr/pr_return_type/types';
 import type { ColumnDefinition } from '@/components';
 
 const INITIAL_RETURN_TYPE_FORM: ReturnTypeFormData = {
@@ -60,15 +59,6 @@ const ReturnTypePage = () => {
     deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
     entityLabel: "ประเภทการคืน",
   });
-
-  // TODO: Replace with actual API hook when available
-  // const { data: returnTypes } = useReturnType();
-
-  useEffect(() => {
-    // Mock data - replace with actual API data when available
-    const mockData: ReturnTypeItem[] = [];
-    setItems(mockData);
-  }, [setItems]);
 
   const columns: ColumnDefinition<ReturnTypeItem>[] = [
     {

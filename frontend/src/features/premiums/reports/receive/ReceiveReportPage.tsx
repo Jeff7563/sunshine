@@ -17,7 +17,7 @@ import {
     PRODUCT_LOOKUP,
     PRODUCT_GROUP_LOOKUP,
     type ReceiveReportFilter,
-} from './constants';
+} from '@/regionAPI/pr/pageHooks/reports_receive/constants';
 
 type LookupState = {
     open: boolean;

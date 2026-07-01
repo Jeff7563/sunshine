@@ -1,17 +1,17 @@
 import { FaMoneyCheckDollar } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { useEffect } from "react";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { useSlTypesSell } from "@/regionAPI/sl/sl_types_sell";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import type { SalesTypeItem, SalesTypeFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import type { SalesTypeItem, SalesTypeFormData } from '@/regionAPI/sl/sl_types_sell/uiTypes';
 import type { ColumnDefinition } from "@/components";
 
 const SALES_TYPE_INITIAL_FORM: SalesTypeFormData = {

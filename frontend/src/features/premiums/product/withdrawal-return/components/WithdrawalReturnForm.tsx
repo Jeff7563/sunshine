@@ -3,7 +3,7 @@ import { TbLayoutGrid, TbPlus, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import type { WithdrawalReturnForm as FormType, WithdrawalReturnItem } from '../constants';
+import type { WithdrawalReturnForm as FormType, WithdrawalReturnItem } from '@/regionAPI/pr/pageHooks/product_withdrawal-return/constants';
 
 interface WithdrawalReturnFormProps {
     form: FormType;

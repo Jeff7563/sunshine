@@ -11,12 +11,12 @@ import { CompaniesTab } from './components/CompaniesTab';
 import CompanyLicensePage from './company-license';
 import { TemplatesTab } from './components/TemplatesTab';
 import { useAuth } from '@/features/auth';
-import api from '@/regionAPI/http';
 import { rbacAPI } from '@/regionAPI/rbac/api';
+import { rbacLookupAPI } from '@/regionAPI/rbac/lookupApi';
 import { toast } from 'sonner';
 import { Alert } from '@/utils/sweetalert';
 import { Clock, LogOut, MoreHorizontal, Search } from 'lucide-react';
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger } from "@/utils/auditLogger";
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';
@@ -60,36 +60,15 @@ const Page = () => {
   };
 
   const fetchBranchLookup = async (): Promise<Record<number, string>> => {
-    const parseLookup = (list: any[]): Record<number, string> => {
-      const lookup: Record<number, string> = {};
-      list.forEach((item) => {
-        const rawId = item?.branch_id ?? item?.id ?? item?.OgBranchId ?? item?.og_branch_id;
-        const id = Number(rawId);
-        const name = String(item?.branch_name ?? item?.name ?? item?.OgBranchName ?? item?.og_branch_name ?? '').trim();
-        if (Number.isFinite(id) && name) {
-          lookup[id] = name;
-        }
-      });
-      return lookup;
-    };
-
     try {
-      const res = await api.get('/api/stock/branches');
-      const lookup = parseLookup(unwrapData<any[]>(res, []));
+      const lookup = await rbacLookupAPI.fetchBranchLookup();
       setBranchNameById(lookup);
       return lookup;
-    } catch (error: any) {
-      try {
-        const res = await api.get('/api/og-branch');
-        const lookup = parseLookup(unwrapData<any[]>(res, []));
-        setBranchNameById(lookup);
-        return lookup;
-      } catch (fallbackError: any) {
-        console.error("fetchBranchLookup error:", fallbackError);
-        Alert.error('ดึงข้อมูลสาขาไม่สำเร็จ', getErrorMessage(fallbackError, 'ไม่สามารถดึงข้อมูลสาขาได้'));
-        setBranchNameById({});
-        return {};
-      }
+    } catch (error: unknown) {
+      console.error('fetchBranchLookup error:', error);
+      Alert.error('ดึงข้อมูลสาขาไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลสาขาได้'));
+      setBranchNameById({});
+      return {};
     }
   };
 
@@ -134,8 +113,7 @@ const Page = () => {
 
   const fetchCompanies = async () => {
     try {
-      const res = await api.get('/api/og-company');
-      setCompanies(unwrapData<any[]>(res, []));
+      setCompanies(await rbacLookupAPI.fetchCompanies() as any[]);
     } catch (error: any) {
       console.error("fetchCompanies error:", error);
       Alert.error('ดึงข้อมูลบริษัทไม่สำเร็จ', getErrorMessage(error, 'ไม่สามารถดึงข้อมูลบริษัทได้'));
@@ -145,8 +123,7 @@ const Page = () => {
 
   const fetchDepartments = async () => {
     try {
-      const res = await api.get('/api/accintra/departments');
-      setDepartments(unwrapData<any[]>(res, []));
+      setDepartments(await rbacLookupAPI.fetchDepartments() as any[]);
     } catch (error: any) {
       console.error("fetchDepartments error:", error);
       setDepartments([]);

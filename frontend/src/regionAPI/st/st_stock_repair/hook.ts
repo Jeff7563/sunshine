@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { stStockRepairAPI } from './api';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, RepairStatus, AuthAccount } from './types';
 
 export const useStStockRepair = () => {
@@ -25,8 +25,6 @@ export const useStStockRepair = () => {
     setError(null);
     setLastStatus(status);
     try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-
       let allData = await stStockRepairAPI.getAll();
       setAllItems(allData);
 

@@ -1,7 +1,7 @@
 import { TbSearch } from 'react-icons/tb';
 import { FormSection, FormField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { EDIT_STATUS_HINT, type WithdrawalNoInvoiceFilter } from '../constants';
+import { EDIT_STATUS_HINT, type WithdrawalNoInvoiceFilter } from '@/regionAPI/pr/pageHooks/inquiry_withdrawal-no-invoice/constants';
 
 type WithdrawalNoInvoiceFiltersProps = {
     filters: WithdrawalNoInvoiceFilter;

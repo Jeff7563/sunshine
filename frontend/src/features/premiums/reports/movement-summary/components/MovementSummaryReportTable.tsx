@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbTable } from 'react-icons/tb';
 
-interface MovementSummaryRecord {
+export interface MovementSummaryRecord {
     productCode: string;
     productName: string;
     beginQty: number;

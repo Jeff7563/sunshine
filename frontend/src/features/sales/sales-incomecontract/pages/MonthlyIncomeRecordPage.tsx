@@ -1,4 +1,4 @@
-import { useIncomeContract } from '../hooks/useIncomeContract';
+import { useIncomeContract } from '@/regionAPI/sl/pageHooks/sales-incomecontract/hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
 import { TbReceipt, TbPlus, TbX } from 'react-icons/tb';
 import { StepFormLayout, PageTitle, Button } from '@/components';

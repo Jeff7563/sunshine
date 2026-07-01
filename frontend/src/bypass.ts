@@ -1,5 +1,5 @@
 import type { InternalAxiosRequestConfig, AxiosResponse } from 'axios';
-import http from '@/regionAPI/shared/axios';
+import http from '@/middleware/http';
 import { enableDevBypass } from '@/features/auth/authBypass';
 import type { Account, UserModule } from '@/regionAPI/auth/types';
 import { isInterceptableRequest, resolveMockResponse } from '@/local/resolveMockResponse';

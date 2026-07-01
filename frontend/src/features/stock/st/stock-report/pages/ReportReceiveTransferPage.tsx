@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
@@ -16,7 +16,7 @@ import {
 import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/pageHooks/shared/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
@@ -32,11 +32,11 @@ import {
   TbBuildingWarehouse,
 } from 'react-icons/tb';
 import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
+import { usePagination } from '@/regionAPI/st/pageHooks/st_stock-report/usePagination';
 import type { StockTransferItem } from "../../../tf/stock-transfer/types";
 
 type DataTypeFilter = "vehicle" | "equipment";

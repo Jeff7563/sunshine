@@ -9,11 +9,11 @@ import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { VoidModal } from '../../../components';
 import { Alert } from '@/utils/sweetalert';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { formatDate } from '../../../utils/formatDate';
-import type { StockRepairItem, RepairLineItem } from '../types';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { StockRepairItem, RepairLineItem } from '@/regionAPI/st/pageHooks/st_stock-repair/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RepairTotals {

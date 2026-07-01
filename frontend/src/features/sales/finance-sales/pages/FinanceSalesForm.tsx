@@ -13,7 +13,7 @@ import { AttachmentsTab } from '../components/tabs/AttachmentsTab';
 import { TopSection } from '../components/TopSection';
 import { LookupModal } from '@/components/forms';
 
-import { useFinanceSalesForm } from '../hooks/useFinanceSalesForm';
+import { useFinanceSalesForm } from '@/regionAPI/sl/pageHooks/finance-sales/hooks/useFinanceSalesForm';
 
 export default function FinanceSalesForm() {
   const navigate = useNavigate();

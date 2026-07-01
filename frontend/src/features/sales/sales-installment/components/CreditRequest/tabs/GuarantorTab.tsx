@@ -1,4 +1,4 @@
-import { thaiIdCardApi } from '@/features/sales/customer/services/thaiIdCardApi';
+import { thaiIdCardApi } from '@/regionAPI/th/thai_id_reader/thaiIdCardApi';
 
 import { InputField, LookupField } from '@/components/forms';
 import { FormCard, FormSection, FormField as Field } from '@/components/forms/FormLayout';

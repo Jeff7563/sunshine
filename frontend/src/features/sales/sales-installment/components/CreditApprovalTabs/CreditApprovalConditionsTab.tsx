@@ -1,7 +1,7 @@
 import { FormField as Field } from '@/components';
 import { INST_GRID, INST_INPUT_RO } from '../SalesInstallmentContract/installmentFormStyles';
-import { fmtMoney } from './creditApprovalUtils';
-import type { SalesInstallmentCreditRequestFormData } from '../../type';
+import { fmtMoney } from '@/regionAPI/sl/pageHooks/sales-installment/utils/creditApprovalUtils';
+import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/pageHooks/sales-installment/type';
 
 const Ro = ({ value }: { value: string | number }) => (
   <input type="text" readOnly value={String(value ?? '')} className={INST_INPUT_RO} />

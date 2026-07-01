@@ -1,17 +1,17 @@
 import { FaCar } from "react-icons/fa6";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import FormInput from "@/features/parameters/shared/components/FormInput";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
 import { useState, useMemo, useEffect } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { filterItems } from "@/utils/filterUtils";
 
 // ─── Types ─────────────────────────────────────────────────────────────
 

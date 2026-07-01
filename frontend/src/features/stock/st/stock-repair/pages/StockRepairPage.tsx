@@ -2,10 +2,10 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbTools, TbUser } from 'react-icons/tb';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import {
   StockStickyFormHeader,
   ActionSpeedDial,
@@ -18,7 +18,7 @@ import type {
   RepairLineFormData,
   AuthAccount,
   RepairStatus,
-} from '../types';
+} from '@/regionAPI/st/pageHooks/st_stock-repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';

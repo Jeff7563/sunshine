@@ -3,22 +3,22 @@ import { TbX, TbReportMoney } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useExpenseEntry } from "../hooks/useExpenseEntry";
-import { expenseEntryApi } from "../services/expenseEntryApi";
+import { filterItems } from "@/utils/filterUtils";
+import { useExpenseEntry } from '@/regionAPI/sl/sl_expense_entry';
+import { expenseEntryApi } from '@/regionAPI/sl/sl_expense_entry';
 import type {
   ExpenseEntryItem,
   ExpenseEntryFormData,
   ExpenseEntryFormState,
-} from "../types";
+} from '@/regionAPI/sl/sl_expense_entry/uiTypes';
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 const defaultFormData: ExpenseEntryFormState = {
   expense_code: "",

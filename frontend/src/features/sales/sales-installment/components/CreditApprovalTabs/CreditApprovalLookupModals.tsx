@@ -1,5 +1,5 @@
 import { LookupModal } from '@/features/stock/components';
-import type { CreditRequestRow } from './types';
+import type { CreditRequestRow } from '@/regionAPI/sl/pageHooks/sales-installment/types';
 
 interface CreditApprovalLookupModalsProps {
   modals: { branch: boolean; customer: boolean; creditRequest: boolean };

@@ -1,17 +1,17 @@
 import React, { useEffect } from 'react';
 import { FaBox } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { LookupInput, SectionTitle } from '@/components';
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import SearchBar from "@/components/forms/SearchBar";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { ProductMasterItem, ProductMasterFormData } from "../types";
+import type { ProductMasterItem, ProductMasterFormData } from '@/regionAPI/pr/pr_product_master_list/types';
 import type { ColumnDefinition } from "@/components";
 
 

@@ -20,7 +20,7 @@ import {
     type WithdrawalReturnForm as FormType,
     type WithdrawalReturnItem,
     type WithdrawalReturnRecord,
-} from '../constants';
+} from '@/regionAPI/pr/pageHooks/product_withdrawal-return/constants';
 
 const PremiumsWithdrawalReturnPage = () => {
     const currentUser =

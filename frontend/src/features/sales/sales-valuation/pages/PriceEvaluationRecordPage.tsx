@@ -5,7 +5,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import ValuationRecordForm, { ValuationRecordFormRef } from '../components/ValuationRecordForm';
 import { TbBan, TbClipboardCheck } from 'react-icons/tb';
-import { useValuationRecordForm } from '../hooks/useValuationRecordForm';
+import { useValuationRecordForm } from '@/regionAPI/sl/pageHooks/sales-valuation/hooks/useValuationRecordForm';
 import { Alert } from '@/utils/sweetalert';
 import { saveValuationRecord } from '../utils/valuationStorage';
 

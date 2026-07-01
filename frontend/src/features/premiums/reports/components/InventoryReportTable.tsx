@@ -5,7 +5,7 @@ import { SectionTitle } from '@/components';
  */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
-import { InventoryBalanceItem } from '../types';
+import { InventoryBalanceItem } from '@/regionAPI/pr/pageHooks/reports/types';
 
 interface InventoryReportTableProps {
     data: InventoryBalanceItem[];

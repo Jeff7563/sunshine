@@ -12,7 +12,7 @@ import { useVatConfig } from '@/regionAPI/vat';
 import ServiceReturnList from '../components/ServiceReturnList';
 import ServiceReturnForm from '../components/ServiceReturnForm';
 import ServiceReturnItems from '../components/ServiceReturnItems';
-import { INITIAL_FORM, ServiceReturnItem, ServiceReturnFormType } from '../constants';
+import { INITIAL_FORM, ServiceReturnItem, ServiceReturnFormType } from '@/regionAPI/pr/pageHooks/gift-spare_service-return/constants';
 
 const ServiceReturnPage: React.FC = () => {
     const currentUser = localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน';

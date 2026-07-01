@@ -1,7 +1,7 @@
 import { useState } from "react";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import RatesTabSwitch from "../components/RatesTabSwitch";
-import { PAGE_ICON, type RateType } from "../constants";
+import { PAGE_ICON, type RateType } from '@/regionAPI/sl/sl_interest_rates/constants';
 import {
   InterestRateTabPanel,
   PenaltyRateTabPanel,

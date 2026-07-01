@@ -1,14 +1,14 @@
 import { FaMoneyBillTrendUp } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { InlineCreateSelect } from "@/components/forms";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable, SectionTitle } from '@/components';
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
 import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
@@ -17,7 +17,7 @@ import { Alert } from "@/utils/sweetalert";
 import type {
   StandardPriceChangeItem,
   StandardPriceChangeFormData,
-} from "../types";
+} from '@/regionAPI/pd/pd_product_price/uiTypes';
 
 import type { ColumnDefinition } from "@/components";
 import { DatePicker } from "@/components/forms";

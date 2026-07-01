@@ -29,7 +29,7 @@ import {
     RETURN_RECORDS_UI_ONLY,
     type ReturnRecord,
     type ReturnFormType,
-} from '../constants';
+} from '@/regionAPI/pr/pageHooks/product_return/constants';
 // Mock data removed - use API instead
 
 const MOCK_BRANCHES: any[] = [];

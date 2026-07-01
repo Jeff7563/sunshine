@@ -42,9 +42,9 @@ export interface QuotationItem {
   grand_total: number;
   status: 'draft' | 'issued' | 'approved' | 'rejected' | 'cancelled';
 }
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useCurrentBranch } from '@/regionAPI/auth/hook';
-import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 
 import { 

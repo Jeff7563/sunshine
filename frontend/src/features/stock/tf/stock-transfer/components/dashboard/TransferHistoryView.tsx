@@ -9,10 +9,10 @@ import {
 import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { formatDate } from '@/features/stock/utils/formatDate';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
-import type { StockTransferItem } from '../../types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
+import type { StockTransferItem } from '@/regionAPI/st/pageHooks/tf_stock-transfer/types';
 
 export interface TransferHistoryViewProps {
   items: StockTransferItem[];

@@ -7,7 +7,7 @@ import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem,
 import { Alert } from '@/utils/sweetalert';
 import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/hook';
 import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
-import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes/generateDocNo';
+import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 

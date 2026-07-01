@@ -16,7 +16,7 @@ import {
   TbTrash,
 } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components';
-import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import type { WebSettingRecord } from '@/regionAPI/wbst/web_setting/types';
 import { Alert } from '@/utils/sweetalert';
@@ -73,26 +73,16 @@ const WebSetupListPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  // สคริปต์เคลียร์ ID 969 และ 145 จาก Local Storage อัตโนมัติเมื่อเปิดหน้านี้ขึ้นมา
+  // สคริปต์เคลียร์แคชรายละเอียดและรูป Login ที่ไม่ใช้แล้ว
   useEffect(() => {
     try {
-      const listRaw = localStorage.getItem('mock_web_settings_list');
-      if (listRaw) {
-        const list = JSON.parse(listRaw);
-        // กรองเอา ID 969 และ 145 ออกตามคำสั่ง
-        const filtered = list.filter((item: any) => item.id !== 969 && item.id !== 145);
-        localStorage.setItem('mock_web_settings_list', JSON.stringify(filtered));
-      }
-      // เคลียร์แคชรายละเอียดและรูป Login
       localStorage.removeItem('web_setting_local_cache_969');
       localStorage.removeItem('web_setting_local_cache_145');
       localStorage.removeItem('login_image_969');
       localStorage.removeItem('login_image_145');
-      
-      // สั่งให้ hook โหลดข้อมูลใหม่หลังจากเคลียร์แล้ว
       refetch();
     } catch (e) {
-      console.error('Failed to auto-clean mock IDs:', e);
+      console.error('Failed to clean legacy cache:', e);
     }
   }, [refetch]);
 

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
-import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
+import { AuthenticatedLayout, ProtectedModuleRoute } from '@/routes/guards';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
@@ -293,7 +293,7 @@ const AppRoutes = () => {
           element={<ModuleHealthPage />}
         />
 
-        <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+        <Route path="/" element={<AuthenticatedLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
 
           {/* System Monitor & Audit Logs */}

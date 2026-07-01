@@ -1,5 +1,5 @@
 import { TbArrowLeft, TbDownload, TbPrinter } from 'react-icons/tb';
-import { formatDate } from '@/utils/format';
+import { formatDateBuddhist as formatDate } from '@/utils/format';
 import type { StockCostItem } from '@/regionAPI/st/st_stock_cost/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
@@ -29,7 +29,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
 
   const handleExportExcel = async () => {
     try {
-      const { exportRawToExcel } = await import('@/features/stock/utils/excelUtils');
+      const { exportRawToExcel } = await import('@/regionAPI/st/pageHooks/shared/utils/excelUtils');
       const exportData = data.map((item, idx) => ({
         'ลำดับ': idx + 1,
         'วันที่ใบกำกับภาษี': formatDate(item.tax_invoice_date),
