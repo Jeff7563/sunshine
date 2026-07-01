@@ -1,5 +1,6 @@
-import DatePicker from '@/components/forms/DatePicker';
-import { FormField as Field } from '@/components';
+import DatePicker from "@/components/forms/DatePicker";
+import { FormField as Field, SectionTitle } from '@/components';
+import { inputCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
 import { TbUser, TbCar } from 'react-icons/tb';
 

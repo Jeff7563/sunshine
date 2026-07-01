@@ -1,29 +1,8 @@
-import DataGrid, { type DataGridColumn } from '@/components/data-display/DataGrid';
-import { fmtDate, fmtMoney } from './creditApprovalUtils';
+import { SectionTitle } from '@/components';
+import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 
-const thCls = 'bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-600 border-b border-slate-200 whitespace-nowrap';
-
-interface ContractHistoryRow {
-  id: number;
-  customerCode: string;
-  contractNo: string;
-  branch: string;
-  salesDate: string;
-  salesPrice: number;
-  paidAmount: number;
-  remainingDebtor: number;
-}
-
-interface ApprovalHistoryTabProps {
-  hasSelection?: boolean;
-}
-
-export const ApprovalHistoryTab = ({ hasSelection }: ApprovalHistoryTabProps) => {
-  if (!hasSelection) {
-    return (
-      <p className="text-sm text-slate-400 py-8 text-center">เลือกรายการใบคำขอสินเชื่อจากแท็บรายการก่อน</p>
-    );
-  }
+export const ApprovalHistoryTab = () => {
+  const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
 
   const columns: DataGridColumn<any>[] = [
     { key: 'createdAt', header: 'วันที่ขอสินเชื่อ', width: '150px', headerClassName: thCls },
@@ -43,13 +22,15 @@ export const ApprovalHistoryTab = ({ hasSelection }: ApprovalHistoryTabProps) =>
   const data: any[] = [];
 
   return (
-    <div className="rounded-lg border border-slate-200 overflow-hidden">
-      <div className="overflow-x-auto">
+    <div className="space-y-5 animate-in slide-in-from-bottom-4 duration-500 hover:shadow-md transition-shadow">
+      <div className="flex items-center justify-between border-b border-slate-200/50 pb-3 mb-2">
+        <SectionTitle as="h3" className="text-lg font-bold text-slate-800">ประวัติการทำสัญญา</SectionTitle>
+      </div>
+      <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
         <DataGrid
           columns={columns}
-          data={[]}
-          emptyMessage="ไม่พบประวัติการทำสัญญา"
-          containerClassName="min-w-[700px]"
+          data={data}
+          emptyMessage={<span className="italic text-gray-400">ไม่พบประวัติการทำสัญญา</span>}
         />
       </div>
     </div>

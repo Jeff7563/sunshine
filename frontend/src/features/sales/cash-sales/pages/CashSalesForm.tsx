@@ -1,27 +1,59 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck } from 'react-icons/tb';
+import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbUser } from 'react-icons/tb';
 import { StepFormLayout } from '@/components';
-import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
+import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import { LookupModal } from '@/components/forms';
+import { ModalFrame } from '@/components/ui/Modal';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
+import { Alert } from '@/utils/sweetalert';
 
 import { FinancialTab } from '../components/tabs/FinancialTab';
-import { FeesAndInsuranceTab } from '../components/tabs/FeesAndInsuranceTab';
 import { ProductDetailsTab } from '../components/tabs/ProductDetailsTab';
 import { AccessoriesTab } from '../components/tabs/AccessoriesTab';
 import { AttachmentsTab } from '../components/tabs/AttachmentsTab';
-import { TopSection } from '../components/TopSection';
-import { LookupModal } from '@/components/forms';
+import { HirerBuyerDetailModal } from '../components/HirerBuyerDetailModal';
 
 import { useCashSalesForm } from '../hooks/useCashSalesForm';
+import { useCtmCustomers } from '@/regionAPI/ctm';
+import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor } from '@/regionAPI/pd';
 
-export default function CashSalesForm(_: { setViewMode?: (mode: string) => void }) {
+export default function CashSalesForm({}: { setViewMode?: (mode: string) => void }) {
   const navigate = useNavigate();
   const formStateFull = useCashSalesForm();
-  const { 
-    isTransactionActive, editingId, formData, handleNew, handleSave, 
-    activeTab, setActiveTab, setField, modalOpen, setModalOpen, handleSetModalOpen 
+  const {
+    isTransactionActive,
+    editingId,
+    formData,
+    handleNew,
+    handleSave,
+    activeTab,
+    setActiveTab,
+    setField,
+    modalOpen,
+    setModalOpen,
+    handleSetModalOpen,
+    setIsTransactionActive,
   } = formStateFull;
+
+  const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
+
+  const { data: customers } = useCtmCustomers();
+  const { data: brands, loadData: loadBrands } = usePdProductBrand();
+  const { data: models, loadData: loadModels } = usePdProductModel();
+  const { data: styles, loadData: loadStyles } = usePdProductDesignStyle();
+  const { data: colors, loadData: loadColors } = usePdProductColor();
+
+  useEffect(() => {
+    loadBrands();
+    loadModels();
+    loadStyles();
+    loadColors();
+  }, [loadBrands, loadModels, loadStyles, loadColors]);
+  const [customerDetailOpen, setCustomerDetailOpen] = useState(false);
+  const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive || Boolean(editingId),
@@ -29,33 +61,31 @@ export default function CashSalesForm(_: { setViewMode?: (mode: string) => void 
       formStateFull.setIsTransactionActive(false);
       formStateFull.resetForm();
     },
-    backUrl: '/sales/cash/dashboard'
+    backUrl: '/sales/cash/dashboard',
   });
 
   const formState = { formData, setField };
 
   const tabs = [
-    { id: 'financial', label: 'ข้อมูลการเงินและการชำระเงิน', icon: TbFileInvoice },
-    { id: 'fees', label: 'ค่าใช้จ่ายและประกันภัย', icon: TbShieldCheck },
+    { id: 'financial', label: 'รายละเอียดผู้เช่าซื้อ', icon: TbUser },
     { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
     { id: 'accessories', label: 'ของแถม', icon: TbGift },
     { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
   ];
 
-  const stepItems = tabs.map(t => ({
-    id: t.id,
-    title: t.label,
-    subtitle: '',
-    isActive: activeTab === t.id,
-    onClick: () => setActiveTab(t.id as any)
-  }));
-
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'financial':
-        return <FinancialTab formState={formState} setModalOpen={handleSetModalOpen} readOnly={false} />;
-      case 'fees':
-        return <FeesAndInsuranceTab formState={formState} readOnly={false} />;
+        return (
+          <FinancialTab
+            formState={formState}
+            readOnly={false}
+            setModalOpen={handleSetModalOpen}
+            onCustomerLookup={() => setCustomerLookupOpen(true)}
+            onCustomerDetail={() => setCustomerDetailOpen(true)}
+            onNewCustomer={() => setNewCustomerOpen(true)}
+          />
+        );
       case 'product':
         return <ProductDetailsTab formState={formState} setModalOpen={handleSetModalOpen} readOnly={false} />;
       case 'accessories':
@@ -78,16 +108,10 @@ export default function CashSalesForm(_: { setViewMode?: (mode: string) => void 
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          notifySave={{
-            triggerId: 'btn-cash-sales-save',
-            editingId,
-            onCancel: handleGoBack,
-            onSubmit: handleSave,
-            formData,
-          }}
+          onSave={handleSave}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
-          docNo={formData.reservationNo || '--'}
+          docNo={formData.cashRequestNo || formData.reservationNo || '--'}
           docLabel="เลขที่คำขอ"
           recorderName={formData.customerName || '-'}
           recordDate={'-'}
@@ -99,10 +123,7 @@ export default function CashSalesForm(_: { setViewMode?: (mode: string) => void 
         <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
           <div className="flex-1 min-w-0">
             <LineTabs
-              tabs={stepItems.map(s => ({
-                id: s.id,
-                label: s.title,
-              }))}
+              tabs={tabs}
               activeTab={activeTab}
               onChange={(id) => setActiveTab(id as any)}
               className="!z-10 !static !border-none !px-0 !pt-0"
@@ -116,22 +137,94 @@ export default function CashSalesForm(_: { setViewMode?: (mode: string) => void 
         </div>
 
         <div className="p-6">
-          <div className="flex flex-col space-y-6">
-            <TopSection formState={formState} readOnly={false} />
-
-            <div className="space-y-4">
-              {renderActiveTab()}
-            </div>
-          </div>
+          {renderActiveTab()}
         </div>
       </div>
-      
+
+      <LookupModal
+        open={customerLookupOpen}
+        title="ค้นหาลูกค้า"
+        columns={[
+          { key: 'customer_code', label: 'รหัสลูกค้า', width: '25%' },
+          { key: 'full_name', label: 'ชื่อ-นามสกุล', width: '50%' },
+          { key: 'phone_number_1', label: 'เบอร์โทร', width: '25%' },
+        ]}
+        data={customers?.map(c => ({
+          ...c,
+          full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`,
+        })) || []}
+        onSelect={(row: any) => {
+          setField('customerCode', row.customer_code);
+          setField('customerId', row.customer_code);
+          setField('customerName', row.full_name);
+          setField('prefix', row.prefix_name || '');
+          setField('firstName', row.first_name || '');
+          setField('lastName', row.last_name || '');
+          setField('idCard', row.citizen_card_no || row.cardNumber || '');
+          setField('address', row.current_address || '');
+          setField('contactAddress', row.current_address || '');
+          setField('phone', row.phone_number_1 || '');
+          setIsTransactionActive(true);
+          setCustomerLookupOpen(false);
+          Alert.success(
+            'เลือกสำเร็จ',
+            `นำข้อมูลคุณ ${row.full_name} เข้าฟอร์มแล้ว`,
+          );
+        }}
+        onClose={() => setCustomerLookupOpen(false)}
+      />
+
+      <HirerBuyerDetailModal
+        isOpen={customerDetailOpen}
+        onClose={() => setCustomerDetailOpen(false)}
+        formData={formData}
+      />
+
+      {newCustomerOpen && (
+        <ModalFrame title="บันทึกลูกค้าใหม่" onClose={() => setNewCustomerOpen(false)} maxWidth="full">
+          <CustomerProfilePage isModal />
+        </ModalFrame>
+      )}
+
       <LookupModal
         open={modalOpen.open}
-        title={`ค้นหา ${modalOpen.field}`}
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={[]}
-        onSelect={(row: any) => setField(modalOpen.field, row.name || row.code)}
+        title={`ค้นหา ${modalOpen.field === 'brand' ? 'ยี่ห้อ' : modalOpen.field === 'model' ? 'รุ่น' : modalOpen.field === 'variant' ? 'แบบ' : modalOpen.field === 'color' ? 'สี' : modalOpen.field}`}
+        columns={
+          modalOpen.field === 'brand'
+            ? [{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ชื่อยี่ห้อ' }]
+            : modalOpen.field === 'model'
+            ? [{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]
+            : modalOpen.field === 'variant'
+            ? [{ key: 'style_code', label: 'รหัส' }, { key: 'style_name', label: 'ชื่อแบบ' }]
+            : modalOpen.field === 'color'
+            ? [{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]
+            : [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]
+        }
+        data={
+          modalOpen.field === 'brand'
+            ? brands || []
+            : modalOpen.field === 'model'
+            ? models || []
+            : modalOpen.field === 'variant'
+            ? styles || []
+            : modalOpen.field === 'color'
+            ? colors || []
+            : []
+        }
+        onSelect={(row: any) => {
+          const selectedVal =
+            modalOpen.field === 'brand'
+              ? row.brand_name
+              : modalOpen.field === 'model'
+              ? row.model_name
+              : modalOpen.field === 'variant'
+              ? row.style_name
+              : modalOpen.field === 'color'
+              ? row.color_name
+              : row.name || row.code;
+          setField(modalOpen.field, selectedVal);
+          setModalOpen({ field: '', open: false });
+        }}
         onClose={() => setModalOpen({ field: '', open: false })}
         lazy={false}
       />

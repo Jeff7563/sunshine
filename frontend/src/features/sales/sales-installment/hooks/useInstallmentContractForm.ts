@@ -36,7 +36,6 @@ export const emptyForm: SalesInstallmentContractFormData = {
   finance_staff_code: '',
   finance_company: '',
   lease_term_months: 36,
-  installment_interval_months: 1,
   monthly_installment: 0,
   down_payment: 0,
   interest_rate: 0,
@@ -52,14 +51,11 @@ export const emptyForm: SalesInstallmentContractFormData = {
   vehicle_status: '',
   vehicle_price: 0,
   vehicle_discount: 0,
-  installment_price_with_accessories: 0,
-  storefront_price_with_vat: 0,
-  net_cash_price: 0,
   delivery_date: '',
   actual_delivery_date: '',
   accessories: [],
   remark: '',
-  vatType: 'inclusive',
+  vatType: 'exclusive',
   printAddress: '',
   license_plate: '',
   payment_method: '',
@@ -76,19 +72,11 @@ export const emptyForm: SalesInstallmentContractFormData = {
   delivery_order_no: '',
   delivery_order_date: '',
   salesperson_name: '',
-  collection_zone_code: '',
-  collection_zone_name: '',
-  collector_code: '',
-  collector_name: '',
-  inspector_code: '',
-  inspector_name: '',
   sales_district: '',
   sales_region: '',
-  late_payment_grace_period: 7,
+  late_payment_grace_period: 0,
   late_payment_penalty_rate: 0,
   effective_interest_rate: 0,
-  effective_interest_rate_monthly: 0,
-  hire_purchase_interest_rate_monthly: 0,
   sales_commission: 0,
   sales_activity_code: '',
   sales_activity_name: '',
@@ -107,7 +95,6 @@ export const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
   code: '',
   name: '',
   is_gift: 'N',
-  gift_type: 'I',
   quantity: 1,
   unit_price: 0,
   discount: 0,
@@ -132,7 +119,6 @@ export function useInstallmentContractForm(
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [selectedG, setSelectedG] = useState<number | null>(null);
   const [selectedC, setSelectedC] = useState<number | null>(null);
-  const [selectedAccessoryId, setSelectedAccessoryId] = useState<number | null>(null);
   const [guarantors, setGuarantors] = useState<SalesInstallmentGuarantor[]>([]);
   const [collaterals, setCollaterals] = useState<SalesInstallmentCollateral[]>([]);
   const [isTransactionActive, setIsTransactionActive] = useState<boolean>(false);
@@ -284,7 +270,6 @@ export function useInstallmentContractForm(
     setNewAcc({ ...emptyAccessory });
     setGuarantors([]);
     setCollaterals([]);
-    setSelectedAccessoryId(null);
     setEditingId(null);
     applyDefaultPrintAddress();
   };
@@ -319,18 +304,8 @@ export function useInstallmentContractForm(
     setSelectedG(r.id);
   };
 
-  const removeAccessory = (id: number) => {
+  const removeAccessory = (id: number) =>
     setFormData((p) => ({ ...p, accessories: p.accessories.filter((a) => a.id !== id) }));
-    setSelectedAccessoryId((prev) => (prev === id ? null : prev));
-  };
-
-  const removeSelectedAccessory = () => {
-    if (selectedAccessoryId === null) {
-      fireOnTop('ไม่ได้เลือกรายการ', 'กรุณาเลือกรายการที่ต้องการลบ', 'warning');
-      return;
-    }
-    removeAccessory(selectedAccessoryId);
-  };
 
   // ── Open New / Edit ───────────────────────────────────────────────────────────
   const openNew = () => {
@@ -422,14 +397,11 @@ export function useInstallmentContractForm(
   };
 
   const addAccessory = (source: 'internal' | 'external') => {
-    const row: SalesAccessoryItem = {
-      ...emptyAccessory,
-      id: Date.now(),
-      source,
-      gift_type: source === 'internal' ? 'I' : 'E',
-    };
-    setFormData((p) => ({ ...p, accessories: [...p.accessories, row] }));
-    setSelectedAccessoryId(row.id);
+    if (!newAcc.code || !newAcc.name) {
+      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning'); return;
+    }
+    setFormData((p) => ({ ...p, accessories: [...p.accessories, { ...newAcc, id: Date.now(), source }] }));
+    setNewAcc({ ...emptyAccessory });
   };
 
   return {

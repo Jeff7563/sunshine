@@ -1,7 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
-import { LineTabs } from '@/components/navigation/LineTabs';
 import { OccupationTab } from './tabs/OccupationTab';
 import { AddressTab } from './tabs/AddressTab';
 import { ContactTab } from './tabs/ContactTab';

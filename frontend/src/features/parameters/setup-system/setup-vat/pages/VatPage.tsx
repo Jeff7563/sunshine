@@ -26,7 +26,7 @@ const VatPage = () => {
     React.useState<VatConfigUpsertPayload>(VAT_INITIAL_FORM);
   const [currentPage, setCurrentPage] = React.useState(1);
 
-  const { data, createVatConfig, updateVatConfig, deleteVatConfig } =
+  const { data, createVatConfig, updateVatConfig } =
     useVatConfig();
 
   const pageSize = 10;
@@ -70,16 +70,6 @@ const VatPage = () => {
     setEditingId(item.id);
   };
 
-  const handleDelete = async (id: number) => {
-    if (window.confirm("คุณแน่ใจหรือไม่ที่จะลบอัตราภาษีมูลค่าเพิ่มนี้?")) {
-      try {
-        await deleteVatConfig(id);
-      } catch (err) {
-        console.error("Error deleting VAT config:", err);
-      }
-    }
-  };
-
   const columns = [
     {
       header: "VAT ID",
@@ -111,10 +101,7 @@ const VatPage = () => {
       width: "120px",
       render: (item: VatConfigRecord) => (
         <div className="flex items-center justify-center gap-2">
-          <ActionButtons
-            onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.id)}
-          />
+          <ActionButtons onEdit={() => handleEdit(item)} />
         </div>
       ),
     },
@@ -129,32 +116,33 @@ const VatPage = () => {
       />
 
       <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="อัตราภาษีมูลค่าเพิ่ม (%)"
-              placeholder="เช่น 7"
-              value={String(formData.rate ?? "")}
-              onChange={(v) => updateField("rate", Number(v))}
-              type="number"
-              required
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormInput
+            label="อัตราภาษีมูลค่าเพิ่ม (%)"
+            placeholder="เช่น 7"
+            value={String(formData.rate ?? "")}
+            onChange={(v) => updateField("rate", Number(v))}
+            type="number"
+            required
+          />
+
+          <div className="mt-8">
+            <IsActive
+              value={formData.is_active ?? true}
+              onChange={(v) => updateField("is_active", v)}
             />
-
-            <div className="mt-8">
-              <IsActive
-                value={formData.is_active ?? true}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
           </div>
+        </div>
 
-          <NotifySave
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-           formData={formData}/>
+        <NotifySave
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+          formData={formData}
+        />
       </FormSection>
 
       <DashboardMainTable<any>
@@ -171,7 +159,7 @@ const VatPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา vat_id, อัตราภาษี..."
             />
-            </>
+          </>
         }
         pagination={{
           currentPage: currentPage,

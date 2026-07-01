@@ -140,6 +140,10 @@ const LookupField = (props: LookupFieldProps) => {
       : 'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer'
     }`;
 
+  const inputClass = compact
+    ? 'w-full h-[38px] px-3 py-2 text-sm font-normal outline-none truncate transition-all'
+    : 'w-full px-4 py-2.5 text-xs font-normal outline-none truncate transition-all';
+
   return (
     <div className={hideLabel ? '' : 'flex flex-col gap-1'}>
       {labelNode}
@@ -154,8 +158,7 @@ const LookupField = (props: LookupFieldProps) => {
           onChange={onChange}
           disabled={disabled}
           className={`
-            w-full px-3 py-2 text-sm font-normal outline-none truncate transition-all
-            ${compact ? 'h-[38px]' : 'px-4 py-2.5 text-xs'}
+            ${inputClass}
             ${disabled
               ? 'bg-transparent cursor-not-allowed text-gray-400'
               : 'bg-transparent text-gray-800'

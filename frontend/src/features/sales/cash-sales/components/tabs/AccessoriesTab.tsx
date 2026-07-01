@@ -1,104 +1,426 @@
-import { Button, SectionTitle } from '@/components';
+import { useEffect, useMemo, useState } from 'react';
+import { TbGift, TbSearch } from 'react-icons/tb';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
-import { InputField } from '@/components/forms';
+import { Button, SectionTitle } from '@/components';
+import { FormField as Field, InputField, LookupModal } from '@/components/forms';
 import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
+import { usePdMasterAccessory } from '@/regionAPI/pd';
+
+const selectCls =
+  'w-full h-10 rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 bg-white';
+
+export interface CashAccessoryRow {
+  id: number;
+  code: string;
+  name: string;
+  qty: number | string;
+  priceLevel1: number | string;
+  total: number | string;
+}
+
+const getMaxPieces = (vehicleType: string, familyLimit: string) => {
+  if (vehicleType === 'auto_bigbike') return 5;
+  if (vehicleType === 'family') return Number(familyLimit) || 0;
+  return 0;
+};
+
+const createEmptyRow = (): CashAccessoryRow => ({
+  id: Date.now(),
+  code: '',
+  name: '',
+  qty: 1,
+  priceLevel1: 0,
+  total: 0,
+});
 
 export const AccessoriesTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
-  
-  const accessories = formData.accessories || [];
+  const [productLookupOpen, setProductLookupOpen] = useState(false);
+  const [lookupTargetId, setLookupTargetId] = useState<number | null>(null);
 
-  const addAccessory = () => {
-    setField('accessories', [...accessories, { id: Date.now(), code: '', name: '', qty: 1, priceLevel1: 0, total: 0 }]);
+  const { data: accessoriesData, loadData: loadAccessories } = usePdMasterAccessory();
+
+  useEffect(() => {
+    loadAccessories();
+  }, [loadAccessories]);
+
+  const accessories: CashAccessoryRow[] = formData.accessories || [];
+  const vehicleType = String(formData.giftVehicleType || '');
+  const familyLimit = String(formData.giftFamilyLimit || '');
+  const maxPieces = getMaxPieces(vehicleType, familyLimit);
+  const canAddMore = maxPieces === 0 || accessories.length < maxPieces;
+  const categoryReady =
+    vehicleType === 'auto_bigbike' || (vehicleType === 'family' && familyLimit !== '');
+
+  const updateAccessories = (next: CashAccessoryRow[]) => {
+    setField('accessories', next);
+  };
+
+  const addEmptyRow = () => {
+    if (!canAddMore) return;
+    updateAccessories([...accessories, createEmptyRow()]);
   };
 
   const removeAccessory = (id: number) => {
-    setField('accessories', accessories.filter((a: any) => a.id !== id));
+    updateAccessories(accessories.filter((a) => a.id !== id));
   };
 
-  const updateAccessory = (id: number, field: string, value: any) => {
-    setField('accessories', accessories.map((a: any) => {
-      if (a.id === id) {
-        const newAcc = { ...a, [field]: value };
+  const updateAccessory = (id: number, field: keyof CashAccessoryRow, value: unknown) => {
+    updateAccessories(
+      accessories.map((a) => {
+        if (a.id !== id) return a;
+        const next = { ...a, [field]: value } as CashAccessoryRow;
         if (field === 'qty' || field === 'priceLevel1') {
-          newAcc.total = (Number(newAcc.qty) || 0) * (Number(newAcc.priceLevel1) || 0);
+          next.total = (Number(next.qty) || 0) * (Number(next.priceLevel1) || 0);
         }
-        return newAcc;
-      }
-      return a;
-    }));
+        return next;
+      }),
+    );
   };
 
-  const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
+  const applyProduct = (row: any) => {
+    if (lookupTargetId != null) {
+      updateAccessories(
+        accessories.map((a) => {
+          if (a.id !== lookupTargetId) return a;
+          const qty = Number(a.qty) || 1;
+          const price = row.priceLevel1;
+          return {
+            ...a,
+            code: row.code,
+            name: row.name,
+            priceLevel1: price,
+            total: qty * price,
+          };
+        }),
+      );
+    } else {
+      if (!canAddMore) return;
+      updateAccessories([
+        ...accessories,
+        {
+          id: Date.now(),
+          code: row.code,
+          name: row.name,
+          qty: 1,
+          priceLevel1: row.priceLevel1,
+          total: row.priceLevel1,
+        },
+      ]);
+    }
+    setProductLookupOpen(false);
+    setLookupTargetId(null);
+  };
 
-  const columns: DataGridColumn<any>[] = [
-    { 
-      key: 'seq', header: 'ลำดับ', width: '60px', align: 'center', headerClassName: thCls,
-      render: (_, index) => <span className="font-medium text-gray-500">{index + 1}</span> 
+  const openProductLookup = (rowId?: number) => {
+    setLookupTargetId(rowId ?? null);
+    setProductLookupOpen(true);
+  };
+
+  const totalGiftValue = useMemo(
+    () => accessories.reduce((sum, a) => sum + (Number(a.total) || 0), 0),
+    [accessories],
+  );
+
+  const thCls = 'bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200';
+
+  const columns: DataGridColumn<CashAccessoryRow>[] = [
+    {
+      key: 'seq',
+      header: 'ลำดับ',
+      width: '60px',
+      align: 'center',
+      headerClassName: thCls,
+      render: (_, index) => <span className="font-medium text-gray-500">{index + 1}</span>,
     },
-    { 
-      key: 'code', header: 'รหัสสินค้า', width: '150px', headerClassName: thCls,
+    {
+      key: 'code',
+      header: 'รหัสสินค้า',
+      width: '160px',
+      headerClassName: thCls,
       render: (acc) => (
-        <InputField hideLabel value={acc.code} onChange={(e) => updateAccessory(acc.id, 'code', e.target.value)} placeholder="รหัส" className="!h-[36px]" />
-      )
+        <div className="flex gap-1">
+          <InputField
+            hideLabel
+            value={acc.code}
+            onChange={(e) => updateAccessory(acc.id, 'code', e.target.value)}
+            placeholder="รหัส"
+            className="!h-[36px]"
+          />
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={() => openProductLookup(acc.id)}
+              className="shrink-0 w-9 h-9 rounded-lg border border-primary-200 bg-primary-50 text-primary-600 hover:bg-primary-100 flex items-center justify-center"
+            >
+              <TbSearch size={16} />
+            </button>
+          )}
+        </div>
+      ),
     },
-    { 
-      key: 'name', header: 'ชื่อของแถม', headerClassName: thCls,
+    {
+      key: 'name',
+      header: 'ชื่อ',
+      headerClassName: thCls,
       render: (acc) => (
-        <InputField hideLabel value={acc.name} onChange={(e) => updateAccessory(acc.id, 'name', e.target.value)} placeholder="รายละเอียดของแถม" className="!h-[36px]" />
-      )
+        <InputField
+          hideLabel
+          value={acc.name}
+          onChange={(e) => updateAccessory(acc.id, 'name', e.target.value)}
+          placeholder="ชื่อของแถม"
+          className="!h-[36px]"
+        />
+      ),
     },
-    { 
-      key: 'qty', header: 'จำนวน', width: '120px', headerClassName: thCls,
+    {
+      key: 'qty',
+      header: 'จำนวน',
+      width: '110px',
+      headerClassName: thCls,
       render: (acc) => (
-        <InputField hideLabel type="text" value={acc.qty} onChange={(e) => updateAccessory(acc.id, 'qty', e.target.value)} className="!h-[36px]" />
-      )
+        <InputField
+          hideLabel
+          type="text"
+          value={acc.qty}
+          onChange={(e) => updateAccessory(acc.id, 'qty', e.target.value)}
+          className="!h-[36px]"
+        />
+      ),
     },
-    { 
-      key: 'priceLevel1', header: 'ราคาขายระดับ 1', width: '150px', headerClassName: thCls,
+    {
+      key: 'priceLevel1',
+      header: 'ราคาขายระดับ1',
+      width: '150px',
+      headerClassName: thCls,
       render: (acc) => (
-        <InputField hideLabel type="text" value={acc.priceLevel1} onChange={(e) => updateAccessory(acc.id, 'priceLevel1', e.target.value)} className="!h-[36px]" />
-      )
+        <InputField
+          hideLabel
+          type="text"
+          value={acc.priceLevel1}
+          onChange={(e) => updateAccessory(acc.id, 'priceLevel1', e.target.value)}
+          className="!h-[36px]"
+        />
+      ),
     },
-    { 
-      key: 'total', header: 'ราคารวม', width: '150px', headerClassName: thCls,
+    {
+      key: 'total',
+      header: 'ราคารวม',
+      width: '130px',
+      headerClassName: thCls,
       render: (acc) => (
-        <InputField hideLabel type="text" className="!bg-gray-50 font-normal text-gray-600 !h-[36px]" value={acc.total} readOnly />
-      )
+        <InputField
+          hideLabel
+          type="text"
+          className="!bg-gray-50 font-normal text-gray-600 !h-[36px]"
+          value={acc.total}
+          readOnly
+        />
+      ),
     },
-    ...(readOnly ? [] : [{ 
-      key: 'actions', header: '', width: '60px', align: 'center', headerClassName: thCls,
-      render: (acc: any) => (
-        <button onClick={() => removeAccessory(acc.id)} className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-          <FaTrash />
-        </button>
-      )
-    }]) as DataGridColumn<any>[]
+    ...(readOnly
+      ? []
+      : ([
+          {
+            key: 'actions',
+            header: '',
+            width: '60px',
+            align: 'center',
+            headerClassName: thCls,
+            render: (acc: CashAccessoryRow) => (
+              <button
+                type="button"
+                onClick={() => removeAccessory(acc.id)}
+                className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+              >
+                <FaTrash />
+              </button>
+            ),
+          },
+        ] as DataGridColumn<CashAccessoryRow>[])),
   ];
 
   return (
-    <fieldset disabled={readOnly} className={`space-y-4 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
-      
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <SectionTitle as="h3" className="text-base font-bold text-gray-800">รายการของแถม</SectionTitle>
-          <span className="text-xs font-bold text-primary-600 bg-primary-50 border border-primary-100 px-2.5 py-1 rounded-lg shadow-sm">{accessories.length} รายการ</span>
+    <fieldset
+      disabled={readOnly}
+      className={`space-y-6 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}
+    >
+      <SectionTitle as="h3" className="text-base font-bold text-gray-800 flex items-center gap-2">
+        <TbGift className="text-primary-500" size={20} />
+        ของแถม
+      </SectionTitle>
+
+      {/* หมวดของแถมตามประเภทรถ — เลือกของเองได้ */}
+      <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+        <div>
+          <p className="text-sm font-bold text-slate-700">หมวดของแถมตามประเภทรถ</p>
+          <p className="text-xs text-slate-500 mt-1">
+            เลือกประเภทรถและจำนวนชิ้นที่แถมได้ จากนั้นเลือกรายการของแถมเองในตารางด้านล่าง
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Field label="ประเภทรถ">
+            <select
+              className={selectCls}
+              value={vehicleType}
+              onChange={(e) => {
+                setField('giftVehicleType', e.target.value);
+                if (e.target.value !== 'family') {
+                  setField('giftFamilyLimit', '');
+                }
+              }}
+            >
+              <option value="">เลือกประเภทรถ...</option>
+              <option value="family">รถครอบครัว</option>
+              <option value="auto_bigbike">รถออโต้ / บิ๊กไบค์</option>
+            </select>
+          </Field>
+
+          {vehicleType === 'family' && (
+            <Field label="จำนวนชิ้นที่แถมได้">
+              <select
+                className={selectCls}
+                value={familyLimit}
+                onChange={(e) => setField('giftFamilyLimit', e.target.value)}
+              >
+                <option value="">เลือก...</option>
+                <option value="7">7 ชิ้น</option>
+                <option value="2">2 ชิ้น</option>
+              </select>
+            </Field>
+          )}
+
+          {vehicleType === 'auto_bigbike' && (
+            <Field label="จำนวนชิ้นที่แถมได้">
+              <div className="h-10 px-3 flex items-center rounded-lg border border-gray-200 bg-white text-sm font-semibold text-slate-700">
+                5 ชิ้น (กำหนด)
+              </div>
+            </Field>
+          )}
+
+          {maxPieces > 0 && (
+            <Field label="สถานะรายการ">
+              <div className="h-10 px-3 flex items-center rounded-lg border border-primary-200 bg-primary-50 text-sm font-semibold text-primary-700">
+                {accessories.length} / {maxPieces} ชิ้น
+              </div>
+            </Field>
+          )}
+        </div>
+      </div>
+
+      {/* ค่าพามา — เงินที่จ่ายให้คนพามาซื้อ */}
+      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+        <div>
+          <p className="text-sm font-bold text-slate-700">ค่าพามา</p>
+          <p className="text-xs text-slate-500 mt-1">จำนวนเงินที่จ่ายให้คนที่พามาซื้อ (ถ้าไม่มีไม่ต้องกรอก)</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="มีค่าพามาหรือไม่">
+            <select
+              className={selectCls}
+              value={formData.bringAlongFeeHas || 'no'}
+              onChange={(e) => {
+                setField('bringAlongFeeHas', e.target.value);
+                if (e.target.value !== 'yes') {
+                  setField('bringAlongFeeAmount', '');
+                }
+              }}
+            >
+              <option value="no">ไม่มี</option>
+              <option value="yes">มี</option>
+            </select>
+          </Field>
+          {formData.bringAlongFeeHas === 'yes' && (
+            <Field label="จำนวนเงินที่จ่าย (บาท)" required>
+              <InputField
+                hideLabel
+                type="text"
+                value={String(formData.bringAlongFeeAmount ?? '')}
+                onChange={(e) => setField('bringAlongFeeAmount', e.target.value)}
+                placeholder="0.00"
+              />
+            </Field>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-semibold text-slate-700">รายการของแถม</span>
+          <span className="text-xs font-bold text-primary-600 bg-primary-50 border border-primary-100 px-2.5 py-1 rounded-lg">
+            {accessories.length} รายการ
+          </span>
+          <span className="text-xs text-slate-500">
+            รวม {totalGiftValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท
+          </span>
         </div>
         {!readOnly && (
-          <Button variant="primary" size="sm" icon={FaPlus} onClick={addAccessory}>
-            เพิ่มของแถม
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              icon={FaPlus}
+              onClick={addEmptyRow}
+              disabled={!categoryReady || !canAddMore}
+            >
+              เพิ่มรายการว่าง
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              icon={TbSearch}
+              onClick={() => openProductLookup()}
+              disabled={!categoryReady || !canAddMore}
+            >
+              เพิ่มด้วยรหัสสินค้า
+            </Button>
+          </div>
         )}
       </div>
+
+      {!categoryReady && (
+        <p className="text-xs text-slate-500">กรุณาเลือกประเภทรถและจำนวนชิ้นที่แถมได้ก่อนเพิ่มรายการ</p>
+      )}
+
+      {maxPieces > 0 && accessories.length >= maxPieces && (
+        <p className="text-xs text-amber-600 font-medium">
+          ครบจำนวนชิ้นที่กำหนดแล้ว ({maxPieces} ชิ้น)
+        </p>
+      )}
 
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <DataGrid
           columns={columns}
           data={accessories}
-          emptyMessage={<span className="italic text-gray-400">ไม่มีข้อมูลรายการของแถม</span>}
+          emptyMessage={
+            <span className="italic text-gray-400">
+              ยังไม่มีรายการ — เลือกประเภทรถแล้วเพิ่มของแถมเองในตาราง
+            </span>
+          }
         />
       </div>
 
+      <LookupModal
+        open={productLookupOpen}
+        title="ค้นหารหัสสินค้าของแถม"
+        columns={[
+          { key: 'code', label: 'รหัสสินค้า', width: '30%' },
+          { key: 'name', label: 'ชื่อ', width: '50%' },
+          { key: 'priceLevel1Display', label: 'ราคาขายระดับ1', width: '20%' },
+        ]}
+        data={accessoriesData?.map((p) => ({
+          code: p.product_code,
+          name: p.product_code,
+          priceLevel1: 0,
+          priceLevel1Display: '0.00',
+        })) || []}
+        onSelect={(row) => applyProduct(row)}
+        onClose={() => {
+          setProductLookupOpen(false);
+          setLookupTargetId(null);
+        }}
+        lazy={false}
+      />
     </fieldset>
   );
 };
