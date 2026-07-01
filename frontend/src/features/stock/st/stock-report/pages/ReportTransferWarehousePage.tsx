@@ -31,13 +31,17 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
+<<<<<<< HEAD
 import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+=======
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+>>>>>>> Topper
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
-import type { StockTransferItem } from "../../../tf/stock-transfer/types";
+import { usePagination } from '@/regionAPI/hooks/usePagination';
+import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 
 type SortOrder = "by_branch" | "by_date" | "by_brand_product" | "by_type";
 type PrintType = "horizontal" | "vertical";
@@ -75,7 +79,7 @@ const ReportTransferWarehousePage = () => {
   >([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStockTransfer();
+  const { items } = useStStockTransfer();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 

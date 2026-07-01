@@ -3,7 +3,13 @@ import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/typ
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
-import { getBypassAccount, isAuthBypassEnabled, getBypassModules } from '../authBypass';
+import {
+  getBypassAccount,
+  getBypassModules,
+  isAuthBypassEnabled,
+  isFullAccessEnabled,
+  isOpenAllPermissionsEnabled,
+} from '../authBypass';
 
 type PermissionAction = keyof UserModule["permissions"];
 
@@ -26,8 +32,25 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+const injectSalesBypass = (modules: UserModule[]): UserModule[] => {
+  const allBypass = getBypassModules();
+  const salesBypass = allBypass.find(m => m.code === 'SALES');
+  if (salesBypass) {
+    const existingSalesIndex = modules.findIndex(m => m.code === 'SALES');
+    const newModules = [...modules];
+    if (existingSalesIndex >= 0) {
+      newModules[existingSalesIndex] = salesBypass;
+    } else {
+      newModules.push(salesBypass);
+    }
+    return newModules;
+  }
+  return modules;
+};
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const bypassAuth = isAuthBypassEnabled();
+  const fullAccess = isFullAccessEnabled();
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
@@ -73,6 +96,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadAccount = async () => {
       if (bypassAuth) {
+        localStorage.removeItem('auth_token');
         const bypassAccount = getBypassAccount();
         setToken(null);
         setAccount(bypassAccount);
@@ -96,7 +120,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (account) {
           setAccount(account);
-          setModules(session.modules || []);
+          setModules(
+            injectSalesBypass(isOpenAllPermissionsEnabled() ? getBypassModules() : (session.modules || [])),
+          );
           setRoleCodes(session.roleCodes || []);
           setRequiresCompanySelection(false);
         } else {
@@ -136,7 +162,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       setAccount(account);
-      setModules(modules || []);
+      setModules(
+        injectSalesBypass(isOpenAllPermissionsEnabled() ? getBypassModules() : (modules || [])),
+      );
       setRoleCodes(roleCodes || []);
       return { success: true };
     } catch (error: unknown) {
@@ -149,7 +177,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     if (bypassAuth) {
-      clearAuthState();
+      const bypassAccount = getBypassAccount();
+      setAccount(bypassAccount);
+      setModules(getBypassModules());
+      setRoleCodes(bypassAccount.role_codes || []);
       return;
     }
 
@@ -173,7 +204,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         authRegionAPI.getAccessibleSession(),
       ]);
       setAccount(account);
-      setModules(session.modules || []);
+      setModules(
+        injectSalesBypass(isOpenAllPermissionsEnabled() ? getBypassModules() : (session.modules || [])),
+      );
       setRoleCodes(session.roleCodes || []);
       setRequiresCompanySelection(false);
     } catch (error) {
@@ -185,7 +218,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
-    if (bypassAuth) {
+    if (fullAccess) {
       return true;
     }
 
@@ -212,7 +245,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const isAdmin = (): boolean => {
-    if (bypassAuth) {
+    if (fullAccess) {
       return true;
     }
 

@@ -31,15 +31,19 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
+<<<<<<< HEAD
 import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
+=======
+import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
+>>>>>>> Topper
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { DashboardMainTable } from '@/components/data-display';
 
-import { usePagination } from "../../../hooks/usePagination";
-import { formatDate } from "../../../utils/formatDate";
-import { StockReceiveItem } from "../../../pd/stock-receive/types";
+import { usePagination } from '@/regionAPI/hooks/usePagination';
+import { formatDate } from '@/features/stock/utils/formatDate';
+import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 
 type SortOrder =
   "by_receive_chassis" | "by_date" | "by_chassis" | "by_brand_model";
@@ -78,7 +82,7 @@ const ReportReceiveCostPage = () => {
   const [processedData, setProcessedData] = useState<ReceiveCostVehicle[]>([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStockReceive();
+  const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { models, colors } = useMotorcycleCategories();
