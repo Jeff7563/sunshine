@@ -1,7 +1,7 @@
 import { useIncomeContract } from '../hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
-import { TbReceipt, TbPlus, TbX } from 'react-icons/tb';
-import { StepFormLayout, PageTitle, Button } from '@/components';
+import { TbReceipt } from 'react-icons/tb';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -52,10 +52,6 @@ const MonthlyIncomeRecordPage = () => {
             onClick: () => {}
         }
     ];
-
-    const tools = (
-        <></>
-    );
 
     return (
         <StepFormLayout

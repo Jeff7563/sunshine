@@ -20,7 +20,7 @@ import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { Alert } from '@/utils/sweetalert';
-import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbPlus, TbX } from 'react-icons/tb';
+import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
 import { createPortal } from 'react-dom';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -208,35 +208,6 @@ const SalesOrderPage = () => {
     isActive: activeTab === t.id,
     onClick: () => setActiveTab(t.id as any)
   }));
-
-  const CurrentIcon = tabs.find(t => t.id === activeTab)?.icon || TbReceipt2;
-
-  const tools = (
-    <div className="flex items-center">
-      <InquiryButton
-        title="สอบถามใบสั่งขาย"
-        columns={[
-          { key: 'saleDocumentNo', label: 'เลขที่เอกสาร', width: '180px' },
-          { key: 'contract_date_display', label: 'วันทำสัญญา', width: '140px' },
-          { key: 'full_name', label: 'ชื่อลูกค้า' },
-          { key: 'productCode', label: 'รหัสสินค้า' },
-        ]}
-        data={[]}
-        selectedRowId={editingId}
-        selectOnRowClick
-        onSelect={(_row) => {}}
-        customTrigger={(onClick) => (
-          <button
-            type="button"
-            onClick={onClick}
-            className="flex items-center gap-2 h-10 px-4 rounded-xl border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 transition-all text-xs font-semibold text-zinc-700 cursor-pointer"
-          >
-            สอบถามใบสั่งขาย
-          </button>
-        )}
-      />
-    </div>
-  );
 
   return (
     <StepFormLayout

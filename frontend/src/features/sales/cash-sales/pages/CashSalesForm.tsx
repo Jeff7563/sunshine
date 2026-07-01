@@ -20,7 +20,7 @@ import { useCashSalesForm } from '../hooks/useCashSalesForm';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor } from '@/regionAPI/pd';
 
-export default function CashSalesForm({}: { setViewMode?: (mode: string) => void }) {
+export default function CashSalesForm() {
   const navigate = useNavigate();
   const formStateFull = useCashSalesForm();
   const {
@@ -41,10 +41,10 @@ export default function CashSalesForm({}: { setViewMode?: (mode: string) => void
   const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
 
   const { data: customers } = useCtmCustomers();
-  const { data: brands, loadData: loadBrands } = usePdProductBrand();
-  const { data: models, loadData: loadModels } = usePdProductModel();
-  const { data: styles, loadData: loadStyles } = usePdProductDesignStyle();
-  const { data: colors, loadData: loadColors } = usePdProductColor();
+  const { data: brands, refetch: loadBrands } = usePdProductBrand();
+  const { data: models, refetch: loadModels } = usePdProductModel();
+  const { data: styles, refetch: loadStyles } = usePdProductDesignStyle();
+  const { data: colors, refetch: loadColors } = usePdProductColor();
 
   useEffect(() => {
     loadBrands();

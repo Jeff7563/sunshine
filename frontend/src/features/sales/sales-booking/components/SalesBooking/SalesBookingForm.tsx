@@ -1,8 +1,7 @@
-import { StepFormLayout, PageTitle, Button } from '@/components';
+import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool, TbPlus, TbX } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { TbReceipt, TbPrinter, TbTool } from 'react-icons/tb';
 
 import { BookerDetailsTab } from './tabs/BookerDetailsTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
@@ -13,7 +12,7 @@ export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
   activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew,
-  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift, isTransactionActive
+  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
 }: any) => {
   
   const stepItems = [
@@ -44,44 +43,6 @@ export const SalesBookingForm = ({
     formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
     modals, setModal, emptyAccessory, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
   };
-
-  const tools = (
-    <div className="flex flex-col gap-3">
-      <button 
-        type="button"
-        onClick={() => {
-          window.print();
-        }}
-        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
-            <TbPrinter size={18} />
-          </div>
-          <div>
-            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700 leading-none">พิมพ์ใบจอง</p>
-            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">พิมพ์เอกสารใบรับจอง</p>
-          </div>
-        </div>
-      </button>
-
-      <button 
-        type="button"
-        onClick={() => setModal('external_work', true)}
-        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-amber-500 hover:bg-amber-50 transition-all group"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
-            <TbTool size={18} />
-          </div>
-          <div>
-            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-amber-700 leading-none">งานนอก (External)</p>
-            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">เพิ่มงานอุปกรณ์ของแถมนอก</p>
-          </div>
-        </div>
-      </button>
-    </div>
-  );
 
   return (
     <StepFormLayout

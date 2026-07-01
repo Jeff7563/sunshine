@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  TbDoorExit, TbFileInvoice, TbPlus, TbX, TbAlertTriangle
+  TbDoorExit, TbFileInvoice, TbAlertTriangle
 } from 'react-icons/tb';
-import { StepFormLayout, Button } from '@/components';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';

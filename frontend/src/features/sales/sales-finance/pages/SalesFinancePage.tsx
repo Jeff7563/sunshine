@@ -2,11 +2,10 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import {
-	TbReportMoney, TbPlus, TbX
+	TbReportMoney
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { Alert } from '@/utils/sweetalert';
-import { StepFormLayout, Button } from '@/components';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import ScrollToTop from '@/components/layout/ScrollToTop';

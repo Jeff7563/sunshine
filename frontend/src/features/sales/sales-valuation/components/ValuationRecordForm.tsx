@@ -7,7 +7,6 @@ import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
 import { TbDeviceFloppy, TbBan, TbCamera, TbVideo } from 'react-icons/tb';
 import { PriceEvaluationRecord } from '../hooks/useValuationRecordForm';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { loadValuationRequests } from '../utils/valuationStorage';
 import { ValuationCol, ValuationFormShell, ValuationGrid, ValuationSection } from './ValuationFormLayout';
@@ -37,13 +36,7 @@ const conditionOptions = [
 
 const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(
   ({ open, onClose, onSave, onReject, inline, readOnly, formData, setFormData }, ref) => {
-    const { items: branchItems } = useSetupBranch();
     const { data: systemUsers, fetchUsers } = useSystemUsers();
-
-    const branches = useMemo(
-      () => branchItems.map((b) => ({ id: String(b.id), name: b.branch_name })),
-      [branchItems],
-    );
 
     const evaluators = useMemo(
       () =>
