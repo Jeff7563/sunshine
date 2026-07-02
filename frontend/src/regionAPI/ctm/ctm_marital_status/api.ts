@@ -1,4 +1,5 @@
-import { createCtmCrudApi } from '../createCtmCrudApi';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from './types';
 
 interface BackendCtmMaritalStatus {
@@ -37,14 +38,45 @@ const toCtmMaritalStatusRecord = (item: BackendCtmMaritalStatus): CtmMaritalStat
   updated_by: item.updated_by,
 });
 
-export const ctmMaritalStatusAPI = createCtmCrudApi<BackendCtmMaritalStatus, CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload>(
-  '/api/ctm/customer-marital-statuses',
-  'customer marital statuses',
-  {
-    getAll: 'listMaritalStatuses',
-    create: 'createMaritalStatus',
-    update: 'updateMaritalStatus',
-    delete: 'deleteMaritalStatus',
+const ENDPOINT = '/api/ctm/customer-marital-statuses';
+
+export const ctmMaritalStatusAPI = {
+  listMaritalStatuses: async (): Promise<CtmMaritalStatusRecord[]> => {
+    const res = await requestJson<ApiResponse<BackendCtmMaritalStatus[]> | BackendCtmMaritalStatus[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch customer marital statuses',
+    );
+    return unwrapRows(res).map(toCtmMaritalStatusRecord);
   },
-  toCtmMaritalStatusRecord,
-);
+
+  createMaritalStatus: async (payload: CtmMaritalStatusUpsertPayload): Promise<CtmMaritalStatusRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmMaritalStatus> | BackendCtmMaritalStatus>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer marital statuses',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to create customer marital statuses');
+    return toCtmMaritalStatusRecord(row);
+  },
+
+  updateMaritalStatus: async (id: number, payload: CtmMaritalStatusUpsertPayload): Promise<CtmMaritalStatusRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmMaritalStatus> | BackendCtmMaritalStatus>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer marital statuses',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to update customer marital statuses');
+    return toCtmMaritalStatusRecord(row);
+  },
+
+  deleteMaritalStatus: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete customer marital statuses',
+    );
+  },
+};

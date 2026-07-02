@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { bkCashierRegisterAPI } from './api';
-import type { BkCashierRegisterFormData, BkCashierRegisterItem } from './api';
+import type { BkCashierRegisterFormData, BkCashierRegisterItem } from './types';
 
 export const useBkCashierRegister = () => {
   const [data, setData] = useState<BkCashierRegisterItem[]>([]);

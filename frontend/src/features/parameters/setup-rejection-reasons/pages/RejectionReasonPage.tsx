@@ -9,7 +9,7 @@ import type { ColumnDefinition } from "@/components";
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import type { RejectionReasonItem, RejectionReasonFormData } from '@/regionAPI/sl/sl_rejection_reason/api';
+import type { RejectionReasonItem, RejectionReasonFormData } from '@/regionAPI/sl/sl_rejection_reason/types';
 const INITIAL_REJECTION_REASON_FORM = { reason_code: '', name: '', description: '', is_active: true };
 import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason';
 import { rejectionReasonApi } from '@/regionAPI/sl/sl_rejection_reason';

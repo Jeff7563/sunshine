@@ -1,26 +1,6 @@
-import api from '@/middleware/http';
-
-export interface BkReturnedCheckReason {
-  returned_check_reason_id: number;
-  id: number;
-  returned_check_code: string;
-  description: string;
-  remarks?: string;
-  is_active: boolean;
-}
-
-export interface BkReturnedCheckReasonFormData {
-  returned_check_code: string;
-  description: string;
-  remarks?: string;
-  is_active: boolean;
-}
-
-interface ApiResponse<T> {
-  status?: string;
-  data?: T;
-  message?: string | null;
-}
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import type { BkReturnedCheckReason, BkReturnedCheckReasonFormData } from './types';
 
 interface BackendReturnedCheckReason {
   ReturnedCheckReasonId?: number;
@@ -47,35 +27,46 @@ const mapToBackendPayload = (data: BkReturnedCheckReasonFormData) => ({
   is_active: data.is_active,
 });
 
+const ENDPOINT = '/parameters/returned-check-reasons';
+
 export const bkReturnedCheckReasonAPI = {
   getAll: async (): Promise<BkReturnedCheckReason[]> => {
-    const res = await api.get<ApiResponse<BackendReturnedCheckReason[]>>('/parameters/returned-check-reasons');
-    const rows = Array.isArray(res.data?.data) ? res.data.data : [];
-    return rows.map(mapToReturnedCheckReason);
+    const res = await requestJson<ApiResponse<BackendReturnedCheckReason[]> | BackendReturnedCheckReason[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch returned check reasons',
+    );
+    return unwrapRows(res).map(mapToReturnedCheckReason);
   },
 
   create: async (data: BkReturnedCheckReasonFormData): Promise<BkReturnedCheckReason> => {
-    const res = await api.post<ApiResponse<BackendReturnedCheckReason>>(
-      '/parameters/returned-check-reasons',
-      mapToBackendPayload(data),
+    const res = await requestJson<ApiResponse<BackendReturnedCheckReason> | BackendReturnedCheckReason>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(mapToBackendPayload(data)) },
+      'Failed to create returned check reason',
     );
-    const row = res.data?.data;
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to create returned check reason');
     return mapToReturnedCheckReason(row);
   },
 
   update: async (id: number, data: BkReturnedCheckReasonFormData): Promise<BkReturnedCheckReason> => {
-    const res = await api.put<ApiResponse<BackendReturnedCheckReason>>(
-      `/parameters/returned-check-reasons/${id}`,
-      mapToBackendPayload(data),
+    const res = await requestJson<ApiResponse<BackendReturnedCheckReason> | BackendReturnedCheckReason>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(mapToBackendPayload(data)) },
+      'Failed to update returned check reason',
     );
-    const row = res.data?.data;
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to update returned check reason');
     return mapToReturnedCheckReason(row);
   },
 
   delete: async (id: number): Promise<void> => {
-    await api.delete(`/parameters/returned-check-reasons/${id}`);
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete returned check reason',
+    );
   },
 };
 

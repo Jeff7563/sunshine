@@ -1,16 +1,11 @@
-import http from '@/middleware/http';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
   BacklogRecord,
   InquiryRecord,
   BacklogItem,
   BacklogFormData,
 } from './types';
-
-interface ApiResponse<T> {
-  status?: string;
-  data?: T;
-  message?: string | null;
-}
 
 interface BackendBacklogRecord {
   OgGiftBacklogId?: number;
@@ -49,32 +44,52 @@ const mapToBackendPayload = (data: BacklogFormData, items: BacklogItem[]) => ({
   })),
 });
 
+const BACKLOG_ENDPOINT = '/premiums/gift-spare/backlog';
+
 export const prGiftBacklogAPI = {
   getAll: async (): Promise<BacklogRecord[]> => {
-    const res = await http.get<ApiResponse<BackendBacklogRecord[]>>('/premiums/gift-spare/backlog');
-    const rows = Array.isArray(res.data?.data) ? res.data.data : [];
-    return rows.map(mapToBacklogRecord);
+    const res = await requestJson<ApiResponse<BackendBacklogRecord[]> | BackendBacklogRecord[]>(
+      BACKLOG_ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch gift backlog records',
+    );
+    return unwrapRows(res).map(mapToBacklogRecord);
   },
 
   getInquiryRecords: async (): Promise<InquiryRecord[]> => {
-    const res = await http.get<ApiResponse<InquiryRecord[]>>('/premiums/gift-spare/backlog/inquiry');
-    return Array.isArray(res.data?.data) ? res.data.data : [];
+    const res = await requestJson<ApiResponse<InquiryRecord[]> | InquiryRecord[]>(
+      `${BACKLOG_ENDPOINT}/inquiry`,
+      { method: 'GET' },
+      'Failed to fetch gift backlog inquiry records',
+    );
+    return unwrapRows(res);
   },
 
   getEmployees: async (): Promise<string[]> => {
-    const res = await http.get<ApiResponse<string[]>>('/master/employees');
-    return Array.isArray(res.data?.data) ? res.data.data : [];
+    const res = await requestJson<ApiResponse<string[]> | string[]>(
+      '/master/employees',
+      { method: 'GET' },
+      'Failed to fetch employees',
+    );
+    return unwrapRows(res);
   },
 
   getBacklogItems: async (): Promise<BacklogItem[]> => {
-    const res = await http.get<ApiResponse<BacklogItem[]>>('/premiums/gift-spare/backlog/items');
-    return Array.isArray(res.data?.data) ? res.data.data : [];
+    const res = await requestJson<ApiResponse<BacklogItem[]> | BacklogItem[]>(
+      `${BACKLOG_ENDPOINT}/items`,
+      { method: 'GET' },
+      'Failed to fetch gift backlog items',
+    );
+    return unwrapRows(res);
   },
 
   create: async (data: BacklogFormData, items: BacklogItem[]): Promise<BacklogRecord> => {
-    const payload = mapToBackendPayload(data, items);
-    const res = await http.post<ApiResponse<BackendBacklogRecord>>('/premiums/gift-spare/backlog', payload);
-    const row = res.data?.data;
+    const res = await requestJson<ApiResponse<BackendBacklogRecord> | BackendBacklogRecord>(
+      BACKLOG_ENDPOINT,
+      { method: 'POST', body: JSON.stringify(mapToBackendPayload(data, items)) },
+      'Failed to create backlog record',
+    );
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to create backlog record');
     return mapToBacklogRecord(row);
   },

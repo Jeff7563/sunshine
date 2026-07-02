@@ -1,13 +1,46 @@
-import { createPdLookupCrudApi } from '../createPdLookupCrudApi';
+import { requestJson } from '../../shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
 
-export const pdProductColorAPI = createPdLookupCrudApi<PdProductColorRecord, PdProductColorUpsertPayload>(
-  '/api/pd/pd_product_setup_color/colors',
-  'color',
-  {
-    list: 'listColors',
-    create: 'createColor',
-    update: 'updateColor',
-    delete: 'deleteColor',
+const ENDPOINT = '/api/pd/pd_product_setup_color/colors';
+
+export const pdProductColorAPI = {
+  listColors: async (): Promise<PdProductColorRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdProductColorRecord[]> | PdProductColorRecord[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch color',
+    );
+    return unwrapPdRows(res);
   },
-);
+
+  createColor: async (payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductColorRecord> | PdProductColorRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create color',
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to create color');
+    return row;
+  },
+
+  updateColor: async (id: number, payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductColorRecord> | PdProductColorRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update color',
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to update color');
+    return row;
+  },
+
+  deleteColor: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete color',
+    );
+  },
+};

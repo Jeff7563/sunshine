@@ -1,4 +1,5 @@
-import { createCtmCrudApi } from '../createCtmCrudApi';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmComplimentaryItemRecord, CtmComplimentaryItemUpsertPayload } from './types';
 
 interface BackendCtmComplimentaryItem {
@@ -27,14 +28,45 @@ const toCtmComplimentaryItemRecord = (item: BackendCtmComplimentaryItem): CtmCom
   max_income: item.max_income,
 });
 
-export const ctmComplimentaryItemAPI = createCtmCrudApi<BackendCtmComplimentaryItem, CtmComplimentaryItemRecord, CtmComplimentaryItemUpsertPayload>(
-  '/api/ctm/customer-complimentary-items',
-  'customer complimentary items',
-  {
-    getAll: 'listComplimentaryItems',
-    create: 'createComplimentaryItem',
-    update: 'updateComplimentaryItem',
-    delete: 'deleteComplimentaryItem',
+const ENDPOINT = '/api/ctm/customer-complimentary-items';
+
+export const ctmComplimentaryItemAPI = {
+  listComplimentaryItems: async (): Promise<CtmComplimentaryItemRecord[]> => {
+    const res = await requestJson<ApiResponse<BackendCtmComplimentaryItem[]> | BackendCtmComplimentaryItem[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch customer complimentary items',
+    );
+    return unwrapRows(res).map(toCtmComplimentaryItemRecord);
   },
-  toCtmComplimentaryItemRecord,
-);
+
+  createComplimentaryItem: async (payload: CtmComplimentaryItemUpsertPayload): Promise<CtmComplimentaryItemRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmComplimentaryItem> | BackendCtmComplimentaryItem>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer complimentary items',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to create customer complimentary items');
+    return toCtmComplimentaryItemRecord(row);
+  },
+
+  updateComplimentaryItem: async (id: number, payload: CtmComplimentaryItemUpsertPayload): Promise<CtmComplimentaryItemRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmComplimentaryItem> | BackendCtmComplimentaryItem>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer complimentary items',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to update customer complimentary items');
+    return toCtmComplimentaryItemRecord(row);
+  },
+
+  deleteComplimentaryItem: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete customer complimentary items',
+    );
+  },
+};

@@ -1,4 +1,5 @@
-import { createCtmCrudApi } from '../createCtmCrudApi';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmCareerRecord, CtmCareerUpsertPayload } from './types';
 
 interface BackendCtmCareer {
@@ -31,14 +32,45 @@ const toCtmCareerRecord = (item: BackendCtmCareer): CtmCareerRecord => ({
   occupation_group_id: item.occupation_group_id,
 });
 
-export const ctmCareerAPI = createCtmCrudApi<BackendCtmCareer, CtmCareerRecord, CtmCareerUpsertPayload>(
-  '/api/ctm/customer-careers',
-  'customer careers',
-  {
-    getAll: 'listCareers',
-    create: 'createCareer',
-    update: 'updateCareer',
-    delete: 'deleteCareer',
+const ENDPOINT = '/api/ctm/customer-careers';
+
+export const ctmCareerAPI = {
+  listCareers: async (): Promise<CtmCareerRecord[]> => {
+    const res = await requestJson<ApiResponse<BackendCtmCareer[]> | BackendCtmCareer[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch customer careers',
+    );
+    return unwrapRows(res).map(toCtmCareerRecord);
   },
-  toCtmCareerRecord,
-);
+
+  createCareer: async (payload: CtmCareerUpsertPayload): Promise<CtmCareerRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmCareer> | BackendCtmCareer>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer careers',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to create customer careers');
+    return toCtmCareerRecord(row);
+  },
+
+  updateCareer: async (id: number, payload: CtmCareerUpsertPayload): Promise<CtmCareerRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmCareer> | BackendCtmCareer>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer careers',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to update customer careers');
+    return toCtmCareerRecord(row);
+  },
+
+  deleteCareer: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete customer careers',
+    );
+  },
+};

@@ -1,51 +1,35 @@
-import api from '@/middleware/http';
+import { requestJson } from '../../shared';
+import { unwrapRow, type ApiResponse } from '../../og/shared';
+import type { SlBookingRefundParametersStore } from './types';
 
-export type RefundApprovalStatusCode = 'pending' | 'approved' | 'rejected' | 'adjusted';
+const ENDPOINT = '/parameters/booking-refund-parameters';
 
-export interface SlBookingRefundApprovalStatusItem {
-  id: number;
-  status_code: RefundApprovalStatusCode;
-  status_name: string;
-  is_active: boolean;
-}
+const emptyStore = (): SlBookingRefundParametersStore => ({ statuses: [], remarks: [] });
 
-export interface SlBookingRefundApprovalRemarkItem {
-  id: number;
-  remark_code: string;
-  remark_name: string;
-  is_active: boolean;
-}
-
-export interface SlBookingRefundParametersStore {
-  statuses: SlBookingRefundApprovalStatusItem[];
-  remarks: SlBookingRefundApprovalRemarkItem[];
-}
-
-interface ApiResponse<T> {
-  status?: string;
-  data?: T;
-  message?: string | null;
-}
+const normalizeStore = (data: SlBookingRefundParametersStore | undefined): SlBookingRefundParametersStore => {
+  if (!data || !Array.isArray(data.statuses) || !Array.isArray(data.remarks)) {
+    return emptyStore();
+  }
+  return data;
+};
 
 export const slBookingRefundParametersAPI = {
   getAll: async (): Promise<SlBookingRefundParametersStore> => {
-    const res = await api.get<ApiResponse<SlBookingRefundParametersStore>>(
-      '/parameters/booking-refund-parameters',
+    const res = await requestJson<ApiResponse<SlBookingRefundParametersStore> | SlBookingRefundParametersStore>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch booking refund parameters',
     );
-    const data = res.data?.data;
-    if (!data || !Array.isArray(data.statuses) || !Array.isArray(data.remarks)) {
-      return { statuses: [], remarks: [] };
-    }
-    return data;
+    return normalizeStore(unwrapRow(res));
   },
 
   resetDefaults: async (): Promise<SlBookingRefundParametersStore> => {
-    const res = await api.post<ApiResponse<SlBookingRefundParametersStore>>(
-      '/parameters/booking-refund-parameters/reset-defaults',
+    const res = await requestJson<ApiResponse<SlBookingRefundParametersStore> | SlBookingRefundParametersStore>(
+      `${ENDPOINT}/reset-defaults`,
+      { method: 'POST' },
+      'Failed to reset booking refund parameters',
     );
-    const data = res.data?.data;
-    if (!data) return { statuses: [], remarks: [] };
-    return data;
+    return normalizeStore(unwrapRow(res));
   },
 };
 

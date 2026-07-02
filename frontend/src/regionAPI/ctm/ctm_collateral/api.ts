@@ -1,4 +1,5 @@
-import { createCtmCrudApi } from '../createCtmCrudApi';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from './types';
 
 interface BackendCtmCollateral {
@@ -37,14 +38,45 @@ const toCtmCollateralRecord = (item: BackendCtmCollateral): CtmCollateralRecord 
   updated_by: item.updated_by,
 });
 
-export const ctmCollateralAPI = createCtmCrudApi<BackendCtmCollateral, CtmCollateralRecord, CtmCollateralUpsertPayload>(
-  '/api/ctm/customer-collaterals',
-  'customer collaterals',
-  {
-    getAll: 'listCollaterals',
-    create: 'createCollateral',
-    update: 'updateCollateral',
-    delete: 'deleteCollateral',
+const ENDPOINT = '/api/ctm/customer-collaterals';
+
+export const ctmCollateralAPI = {
+  listCollaterals: async (): Promise<CtmCollateralRecord[]> => {
+    const res = await requestJson<ApiResponse<BackendCtmCollateral[]> | BackendCtmCollateral[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch customer collaterals',
+    );
+    return unwrapRows(res).map(toCtmCollateralRecord);
   },
-  toCtmCollateralRecord,
-);
+
+  createCollateral: async (payload: CtmCollateralUpsertPayload): Promise<CtmCollateralRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmCollateral> | BackendCtmCollateral>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer collaterals',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to create customer collaterals');
+    return toCtmCollateralRecord(row);
+  },
+
+  updateCollateral: async (id: number, payload: CtmCollateralUpsertPayload): Promise<CtmCollateralRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmCollateral> | BackendCtmCollateral>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer collaterals',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to update customer collaterals');
+    return toCtmCollateralRecord(row);
+  },
+
+  deleteCollateral: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete customer collaterals',
+    );
+  },
+};

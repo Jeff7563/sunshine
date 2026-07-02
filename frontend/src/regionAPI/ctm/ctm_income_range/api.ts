@@ -1,4 +1,5 @@
-import { createCtmCrudApi } from '../createCtmCrudApi';
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from './types';
 
 interface BackendCtmIncomeRange {
@@ -37,14 +38,45 @@ const toCtmIncomeRangeRecord = (item: BackendCtmIncomeRange): CtmIncomeRangeReco
   updated_by: item.updated_by,
 });
 
-export const ctmIncomeRangeAPI = createCtmCrudApi<BackendCtmIncomeRange, CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload>(
-  '/api/ctm/customer-income-ranges',
-  'customer income ranges',
-  {
-    getAll: 'listIncomeRanges',
-    create: 'createIncomeRange',
-    update: 'updateIncomeRange',
-    delete: 'deleteIncomeRange',
+const ENDPOINT = '/api/ctm/customer-income-ranges';
+
+export const ctmIncomeRangeAPI = {
+  listIncomeRanges: async (): Promise<CtmIncomeRangeRecord[]> => {
+    const res = await requestJson<ApiResponse<BackendCtmIncomeRange[]> | BackendCtmIncomeRange[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch customer income ranges',
+    );
+    return unwrapRows(res).map(toCtmIncomeRangeRecord);
   },
-  toCtmIncomeRangeRecord,
-);
+
+  createIncomeRange: async (payload: CtmIncomeRangeUpsertPayload): Promise<CtmIncomeRangeRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmIncomeRange> | BackendCtmIncomeRange>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer income ranges',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to create customer income ranges');
+    return toCtmIncomeRangeRecord(row);
+  },
+
+  updateIncomeRange: async (id: number, payload: CtmIncomeRangeUpsertPayload): Promise<CtmIncomeRangeRecord> => {
+    const res = await requestJson<ApiResponse<BackendCtmIncomeRange> | BackendCtmIncomeRange>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer income ranges',
+    );
+    const row = unwrapRow(res);
+    if (!row) throw new Error('Failed to update customer income ranges');
+    return toCtmIncomeRangeRecord(row);
+  },
+
+  deleteIncomeRange: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete customer income ranges',
+    );
+  },
+};

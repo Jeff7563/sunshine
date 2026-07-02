@@ -3,7 +3,7 @@ import { slBookingRefundParametersAPI } from './api';
 import type {
   SlBookingRefundApprovalRemarkItem,
   SlBookingRefundApprovalStatusItem,
-} from './api';
+} from './types';
 
 export const useSlBookingRefundParameters = () => {
   const [statusOptions, setStatusOptions] = useState<SlBookingRefundApprovalStatusItem[]>([]);

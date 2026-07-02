@@ -1,30 +1,6 @@
-import api from '@/middleware/http';
-
-export interface BkCashierRegisterItem {
-  cashier_register_id: number;
-  id: number;
-  branch_id: string;
-  branch_name: string;
-  register_id: string;
-  register_name: string;
-  details?: string;
-  is_active: boolean;
-}
-
-export interface BkCashierRegisterFormData {
-  branch_id: string;
-  branch_name: string;
-  register_id: string;
-  register_name: string;
-  details: string;
-  is_active: boolean;
-}
-
-interface ApiResponse<T> {
-  status?: string;
-  data?: T;
-  message?: string | null;
-}
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import type { BkCashierRegisterFormData, BkCashierRegisterItem } from './types';
 
 interface BackendCashierRegister {
   cashier_register_id?: number;
@@ -57,19 +33,25 @@ const mapPayload = (data: BkCashierRegisterFormData) => ({
   is_active: data.is_active,
 });
 
+const ENDPOINT = '/parameters/cashier-registers';
+
 export const bkCashierRegisterAPI = {
   getCashierRegisters: async (): Promise<BkCashierRegisterItem[]> => {
-    const res = await api.get<ApiResponse<BackendCashierRegister[]>>('/parameters/cashier-registers');
-    const rows = Array.isArray(res.data?.data) ? res.data.data : [];
-    return rows.map(mapRecord);
+    const res = await requestJson<ApiResponse<BackendCashierRegister[]> | BackendCashierRegister[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch cashier registers',
+    );
+    return unwrapRows(res).map(mapRecord);
   },
 
   createCashierRegister: async (data: BkCashierRegisterFormData): Promise<BkCashierRegisterItem> => {
-    const res = await api.post<ApiResponse<BackendCashierRegister>>(
-      '/parameters/cashier-registers',
-      mapPayload(data),
+    const res = await requestJson<ApiResponse<BackendCashierRegister> | BackendCashierRegister>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(mapPayload(data)) },
+      'Failed to create cashier register',
     );
-    const row = res.data?.data;
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to create cashier register');
     return mapRecord(row);
   },
@@ -78,17 +60,22 @@ export const bkCashierRegisterAPI = {
     id: number,
     data: BkCashierRegisterFormData,
   ): Promise<BkCashierRegisterItem> => {
-    const res = await api.put<ApiResponse<BackendCashierRegister>>(
-      `/parameters/cashier-registers/${id}`,
-      mapPayload(data),
+    const res = await requestJson<ApiResponse<BackendCashierRegister> | BackendCashierRegister>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(mapPayload(data)) },
+      'Failed to update cashier register',
     );
-    const row = res.data?.data;
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to update cashier register');
     return mapRecord(row);
   },
 
   deleteCashierRegister: async (id: number): Promise<void> => {
-    await api.delete(`/parameters/cashier-registers/${id}`);
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete cashier register',
+    );
   },
 };
 

@@ -11,9 +11,11 @@
 | Layer | เป้าหมาย |
 |-------|----------|
 | `regionAPI/shared/` | infra: `apiResponse`, fetch, auth |
-| `regionAPI/hooks/` | factories: `createCrudEntityHook`, `useSetupCrud` |
-| `{domain}/shared` | `pr/shared`, `ctm/shared`, `pd/createPdLookupCrudApi` |
+| `regionAPI/hooks/` | global utilities เท่านั้น: `useSetupCrud`, `usePagination`, `useModule` |
+| `{domain}/shared` | `pr/shared`, `og/shared`, `pd/pd_shared`, `sl/sl_shared` |
 | `src/utils/` | `auditLogger`, `formatDateBuddhist`, `validation` |
+
+**ทิศทาง Hook (บังคับ):** ใช้ **Manual Hook ต่อ entity** ตาม Hook Layer Development Guideline — ห้ามใช้ `createCrudEntityHook` / `adaptCrudApi` สำหรับ entity CRUD
 
 ### C. BK / DOC — โครงสร้าง entity มาตรฐาน
 - ไม่ใช้ `pageHooks` สำหรับ CRUD ธรรมดา
@@ -42,7 +44,7 @@ Route match → Auth check → Page render → RegionAPI hooks → api.ts → mi
 ### Migration & cleanup
 - ย้าย types/hooks/utils จาก `features` → `regionAPI` (bulk scripts)
 - ESLint guard ห้าม types/hooks/utils ใน `features`
-- Restore `regionAPI/parameters/` (types + pageHooks shims + services/utils)
+- Restore `regionAPI/parameters/` (types + pageHooks shims + services/utils) — **ย้ายออกแล้ว** entity อยู่ใน `regionAPI/{domain}/` โดยตรง
 - ลบ duplicate Shared UI ใน inquiry/stock (Pagination, LookupModal, VoidModal → `components/`)
 - ย้าย Shared API ที่เหลือ → regionAPI (sales-dashboard, rbac lookup, health probe, report-builder export)
 
@@ -51,12 +53,14 @@ Route match → Auth check → Page render → RegionAPI hooks → api.ts → mi
 |-----|--------|
 | `shared/apiResponse.ts` + re-export ใน `og/shared`, `pd/pd_shared` | ทำแล้ว |
 | ลบ 9 duplicate `parameters/pageHooks` ที่ mirror entity hooks | ทำแล้ว |
-| Migrate CTM+PD hooks → `createCrudEntityHook` (~32 ไฟล์) | ทำแล้ว |
-| `createPdLookupCrudApi` (10 APIs) + `createCtmCrudApi` (10 APIs) | ทำแล้ว |
+| Migrate CTM+PD+SL hooks → manual template | ทำแล้ว |
+| Entity `api.ts` → explicit `requestJson` (CTM 10, PD 10+, SL 6, BK/OG/PR หลายตัว) | ทำแล้ว |
+| ลบ API factory (`createCtmCrudApi`, `createPdLookupCrudApi`, `setup_sell_crud`) | ทำแล้ว |
 | รวม `auditLogger` + `formatDateBuddhist` ใน `src/utils` | ทำแล้ว |
 | `pr/shared/reportConstants.ts` (10 report constants) | ทำแล้ว |
-| `parameters/types` re-export จาก entity (10 ไฟล์) | ทำแล้ว |
-| Helpers: `adaptCrudApi`, `createCrudEntityHookWithAliases` | ทำแล้ว |
+| Helpers: `adaptCrudApi`, `createCrudEntityHookWithAliases`, `createCrudEntityHook` | **ลบแล้ว** — ใช้ manual hook แทน |
+| Migrate SL/BK/OG factory hooks → manual | ทำแล้ว |
+| ย้าย types จาก `api.ts` → `types.ts` (rejection-reason, returned-check-reason, cashier-register, booking-refund-parameters) | ทำแล้ว |
 
 ### BK refactor
 - ลบ `regionAPI/bk/pageHooks/` ทั้งหมด
@@ -78,36 +82,33 @@ Route match → Auth check → Page render → RegionAPI hooks → api.ts → mi
 | รายการ | สถานะ |
 |--------|--------|
 | Architecture Pipeline refactor (Phase 0–4) | **ทำแล้ว** |
-| Migrate manual hooks ใน OG/DOC/VAT/ST (~50 ไฟล์) | ยังค้าง |
-| Unify axios → `requestJson` ทั้ง entity | ยังค้าง |
+| Entity hooks ตาม manual template (OG/DOC/VAT/ST) | ส่วนใหญ่ทำแล้ว — ตรวจ entity ใหม่ให้ครบ template |
+| Unify axios → `requestJson` ทั้ง entity | **ยังค้าง** — เหลือ ST stock/inquiry (~12 ไฟล์), rbac menus, thai_id_reader |
 
 ### จาก Shared Plan — Phase ยังไม่ครบ
 | งาน | รายละเอียด |
 |-----|------------|
-| **Hook migration ที่เหลือ** | ~50+ entity hooks ใน OG, DOC, VAT, ST ยัง manual (ทำแค่ CTM+PD) |
-| **PD API factory** | migrate เพิ่ม: brand, type, model, segment ฯลฯ (~8+ ไฟล์) |
-| **CTM API factory** | `ctm_grade`, `ctm_prefix`, `ctm_group` ฯลฯ ยังไม่ใช้ factory |
-| **`parameters/types` re-export** | ทำ 10/47 ไฟล์ — เหลือ ~37 |
+| **ST API migration** | `st_stock_*`, `st_inquiry_*` ยังใช้ axios ผ่าน `st_stock_shared` |
+| **RBAC / TH API** | `rbac/my_menus`, `rbac/menu_management`, `th/thai_id_reader` ยังใช้ axios |
+| **`pd_motorcycles`** | ใช้ custom `fetch` — ควรย้ายเป็น `requestJson` |
 | **Dashboard columns** | `formatVehicleType` ซ้ำ SL/ST — ยังไม่รวม |
 | **`usePresence` rename** | PR vs Redis collision — ยังไม่แก้ |
-| **HTTP client มาตรฐาน** | ~80 ใช้ `requestJson`, ~12 ใช้ axios — ยังไม่ unify |
-| **`useSetupCrud` gift pages** | 6 wrappers ใน parameters — ยังไม่ consolidate |
+| **`useSetupCrud` gift pages** | PR gift hooks (4 ตัว) + ~22 หน้า parameters ยังใช้ `useSetupCrud` |
 
 ### BK / Finance เฉพาะ
 | งาน | รายละเอียด |
 |-----|------------|
 | **Backend จริง** | `bk_account_receivable`, `bk_payment` ยังเป็น mock API |
 | **`FinancepaymentPage`** | ยังมี `useFinancePayment` inline ในหน้า — ควรย้ายมาใช้ `useBkPayment` |
-| **`useNumberSetup` / `useDocumentGenerator`** | อยู่ `parameters/pageHooks` — ควรย้ายไป `doc/doc_set_document_prefixes` หรือ entity doc ที่เหมาะสม |
+| **`useNumberSetup` / `useDocumentGenerator`** | อยู่ `doc/doc_number_setup/` แล้ว (ไม่ใช่ `parameters/pageHooks`) |
 
 ### pageHooks ที่ยังมี (ถูกต้องบางส่วน)
 ยังมีและ **สมเหตุสมผล** สำหรับ flow ซับซ้อน:
-- `sl/pageHooks/` (~sales order, installment, customer profile)
-- `pr/pageHooks/` (~premiums flows)
-- `parameters/pageHooks/` (setup orchestration)
+- `report-builder/pageHooks/` (report orchestration)
 - `ctm_customers/useCustomerProfilePage.ts` (orchestration หลาย API)
+- `pr/pr_inquiry/`, `pr/pr_service/` (page-level hooks)
 
-**ไม่ต้องลบทั้งหมด** — ลบเฉพาะที่ซ้ำ entity หรือเป็น barrel เปล่า (เช่น `doc/pageHooks`)
+**ไม่ต้องลบทั้งหมด** — ลบเฉพาะที่ซ้ำ entity หรือเป็น barrel เปล่า
 
 ---
 
@@ -117,17 +118,20 @@ Route match → Auth check → Page render → RegionAPI hooks → api.ts → mi
 features/          → UI เท่านั้น
 regionAPI/
   shared/          → infra (fetch, apiResponse)
-  hooks/           → React factories
+  hooks/           → global utilities (useSetupCrud, usePagination) — ไม่ใช่ entity CRUD factory
   {domain}/
-    bk_*/          → api + hook + types  (resource เดียว)
-    pageHooks/     → เฉพาะ flow ซับซ้อน (PR, SL) — ไม่ใช่ทุก module
+    {entity}/      → api.ts + hook.ts (manual) + types.ts  (resource เดียว)
+    pageHooks/     → เฉพาะ flow ซับซ้อน (PR, SL, parameters orchestration)
 src/utils/         → validation, auditLogger, format
 ```
 
 ---
 
 ## 5. ลำดับแนะนำถัดไป
-ดำเนินการแก้ไขตามสั่ง 
+1. Migrate ST stock/inquiry APIs: axios → `requestJson`
+2. BK Finance: ต่อ backend จริง + ย้าย `useFinancePayment` ออกจากหน้า
+3. PR gift hooks: manual hook + api จริง (เลิก mock + `useSetupCrud`)
+4. Consolidate `formatVehicleType`, `usePresence` rename
 
 
  
@@ -242,67 +246,139 @@ hooks.ts (Business Logic & State Management): ทำหน้าที่เป�
 
 
 
-## 1. แก้ทันที (หลุด Pipeline / ซ้ำซ้อน)
-รายการ	สถานะ
-features/sales/sales-dashboard/service.ts
-ยังอยู่ และมี requestJson — hook ใช้ regionAPI/.../api.ts แล้ว แต่ไฟล์เก่ายังไม่ลบ
-Utils ซ้ำใน features/parameters/
-ยังมี copy คู่กับ regionAPI/parameters/ เช่น insurance-types/utils/, setup-number/utils/, product-price/utils/excelTemplates.ts — ควรลบใน features แล้ว import จาก regionAPI
-features/parameters/shared/utils/auditLogger.ts
-ยังเป็น re-export เก่า — ควรใช้ @/utils/auditLogger โดยตรง
-2. Pipeline UI — ยังไม่ครบตามแผน Phase 2
-รายการ	สถานะ
-StickyFormHeader
-ยังมี 4 variants ใน features: sales, stock, premiums, inquiry — ยังไม่รวมเป็น thin wrapper บน components/layout/StickyFormHeader
-Pagination 2 แบบ
-ยังใช้คู่กัน: components/navigation/Pagination (inquiry, premiums) vs components/pagination + usePagination (setup pages) — แผนต้องการรวมมาตรฐานเดียว
-InquiryStickyFormHeader
-ยังอยู่ใน features/inquiry/layout/
-สิ่งที่ทำแล้ว: inquiry Pagination/LookupModal/VoidModal, stock VoidModal → components/
 
-3. regionAPI/parameters/ — โครงสร้างชั่วคราว
-มีแล้ว ~111 ไฟล์ (types + pageHooks + services) แต่ยังเป็น shim layer ไม่ใช่เป้าหมายสุดท้าย:
 
-pageHooks/*/services/*.ts ยังเป็น legacy fetch แยกจาก entity จริง (sl_*, og_*, bk_*)
-ควรย้ายทีละตัวไป regionAPI/{domain}/{entity}/api.ts + createCrudEntityHook
-useNumberSetup / useDocumentGenerator ยังอยู่ parameters/pageHooks — แผนระยะถัดไปคือย้ายไป doc/doc_set_document_prefixes
-4. Type-check / Build (ยังไม่ผ่าน)
-รัน npm run type-check ยังมี error จำนวนมาก (~1,000+) จากหลายโมดูล เช่น:
 
-regionAPI/sl/pageHooks/sales-order/
-regionAPI/st/st_inquiry_* (PD API signature ไม่ตรง)
-regionAPI/parameters/pageHooks บางจุด (types/services)
-Pipeline refactor ไม่ได้ทำให้ type-check ผ่านทั้งโปรเจกต์ — ต้องไล่แก้เป็นกลุ่ม
+# Hook Layer Development Guideline
 
-5. งานระยะยาว (out of scope รอบก่อน แต่ยังค้างใน WORK_FOR_AI.md)
-ลำดับ	งาน
-1
-Migrate manual hooks ใน OG, DOC, VAT, ST (~50 ไฟล์) → createCrudEntityHook
-2
-Unify HTTP: axios → requestJson (~12 entity ยังใช้ axios)
-3
-parameters/types re-export เหลือ ~37/47 ไฟล์
-4
-PD/CTM API factory เพิ่ม (brand, model, ctm_grade ฯลฯ)
-5
-BK/Finance: mock API → backend จริง, FinancepaymentPage → useBkPayment
-6
-แยก appRoutes.tsx (~694 บรรทัด) เป็น route modules
-7
-รวม formatVehicleType ซ้ำ SL/ST, แก้ usePresence collision
-สรุปสั้นๆ
-Pipeline หลักทำงานได้แล้ว (routes → auth → features UI → regionAPI → middleware) แต่ยังไม่ “ปิดงาน” 100% เพราะ:
+โปรเจกต์นี้ใช้สถาปัตยกรรม **Feature-Based (1 Page = 1 Hook = 1 API)**  
+ปรัชญา: **"ยอมให้โค้ดซ้ำ (Duplicate) ดีกว่ายอมให้โค้ดซับซ้อน (Complex)"**
 
-มีไฟล์หลุด pipeline (sales-dashboard/service.ts, utils ซ้ำใน features/parameters)
-Shared UI ยังไม่รวมครบ (StickyFormHeader, Pagination 2 stack)
-regionAPI/parameters/ ยังเป็น shim ไม่ใช่ entity จริง
-Type-check ยังพังหลายจุด
-ถ้าจะทำต่อ แนะนำลำดับ: ลบไฟล์หลุด pipeline → ลบ utils ซ้ำใน features/parameters → ไล่ type-check errors ใน parameters/sl/st → ค่อย migrate entity จริงทีละ domain
+### เป้าหมายหลัก
+- **Traceability** — ตามบั๊กได้ตรงไฟล์ ไม่มี abstraction กลางบัง
+- **Isolation** — แก้ logic ฟีเจอร์หนึ่งไม่กระทบฟีเจอร์อื่น
 
-ต้องการให้เริ่มจากข้อไหนก่อน บอกได้เลย
+---
 
-รัน npm run type-check แล้ว — จบด้วย exit code 2 (มี type error) และพบประมาณ 1,056 จุดที่ TypeScript รายงาน
+## โครงสร้างโฟลเดอร์สำหรับ 1 entity
 
-นั่นยืนยันว่าแม้ Pipeline refactor จะเสร็จหลักๆ แล้ว โปรเจกต์ยัง build/type-check ไม่ผ่าน โดย error กระจายหลายโมดูล (เช่น sl/pageHooks, st/inquiry, regionAPI/parameters) ไม่ใช่แค่จุดเดียว
+```text
+regionAPI/{domain}/{entity_name}/
+├── api.ts       # HTTP เท่านั้น (requestJson) — ไม่มี UI state
+├── hook.ts      # React state + business logic (เขียน manual)
+├── types.ts     # interface/type ล้วน
+└── index.ts     # barrel export (ถ้ามี)
 
-ถ้าจะไล่แก้ต่อ แนะนำเริ่มจากกลุ่มที่กระทบ pipeline โดยตรงก่อน: ลบ features/sales/sales-dashboard/service.ts ที่หลุด pipeline แล้วไล่ error ใน regionAPI/parameters/
+features/{domain}/
+├── pages/       # import hook จาก regionAPI
+└── components/  # UI เท่านั้น
+```
+
+---
+
+## พิมพ์เขียวมาตรฐาน (Manual Hook)
+
+เขียน hook **สด (manual)** ตาม `try-catch-finally` และ state `data / loading / error`:
+
+```typescript
+// File: regionAPI/{domain}/{entity}/hook.ts
+import { useEffect, useState } from 'react';
+import { yourEntityAPI } from './api';
+import type { YourRecordType, YourUpsertPayload } from './types';
+
+export const useYourEntity = () => {
+  const [data, setData] = useState<YourRecordType[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchItems = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await yourEntityAPI.listItems();
+      setData(result);
+      return result;
+    } catch (err) {
+      console.error('Error fetching data:', err);
+      setError('ไม่สามารถดึงข้อมูลได้ ระบบขัดข้อง');
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createItem = async (payload: YourUpsertPayload) => {
+    setError(null);
+    try {
+      const result = await yourEntityAPI.createItem(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
+  };
+
+  const updateItem = async (id: number, payload: YourUpsertPayload) => {
+    setError(null);
+    try {
+      await yourEntityAPI.updateItem(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
+  };
+
+  const deleteItem = async (id: number) => {
+    setError(null);
+    try {
+      await yourEntityAPI.deleteItem(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
+  };
+
+  useEffect(() => {
+    void fetchItems();
+  }, []);
+
+  return { data, loading, error, refetch: fetchItems, createItem, updateItem, deleteItem };
+};
+```
+
+ตัวอย่างจริง: `regionAPI/og/og_province/hook.ts`, `regionAPI/ctm/ctm_grade/hook.ts`
+
+---
+
+## ข้อห้ามเด็ดขาด
+
+1. **ห้ามสร้าง Generic/Adapter Hook กลาง** (`createCrudEntityHook`, `adaptCrudApi`, map string → method)
+2. **ห้ามแชร์ hook ข้ามฟีเจอร์** ยกเว้น global hooks (`useAuth`, `useTheme`)
+3. **ห้ามย้าย CRUD ธรรมดาเข้า `pageHooks/`** — ใช้ `pageHooks/` เฉพาะ orchestration ซับซ้อน (SL sales order, PR premiums, parameters setup)
+
+---
+
+## กรณีพิเศษที่ยอมรับ
+
+| กรณี | ตัวอย่าง |
+|------|----------|
+| `pageHooks/` | `report-builder/pageHooks/`, `ctm_customers/useCustomerProfilePage.ts` |
+| Global hooks | `useAuth`, `useSetupCrud` (UI orchestration ใน parameters) |
+| Read-only / partial CRUD | `useOgProvince` มีแค่ `refetch` |
+| Mock API ชั่วคราว | `bk_account_receivable`, `bk_payment` — แทนที่เมื่อ backend พร้อม |
+
+---
+
+## Checklist สร้าง entity ใหม่
+
+1. `types.ts` — interface ล้วน
+2. `api.ts` — `requestJson` + `unwrapRow`/`unwrapRows` (ดู template ด้านบน)
+3. `hook.ts` — copy manual template, เปลี่ยนชื่อ type/API
+4. Page ใน `features/` — import จาก `@/regionAPI/{domain}/{entity}`
+5. ไม่ใช้ factory hook/API กลาง — เขียน `requestJson` explicit ใน `api.ts`

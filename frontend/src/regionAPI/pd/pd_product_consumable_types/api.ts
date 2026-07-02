@@ -1,13 +1,46 @@
-import { createPdLookupCrudApi } from '../createPdLookupCrudApi';
+import { requestJson } from '../../shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
 
-export const pdProductConsumableTypesAPI = createPdLookupCrudApi<PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload>(
-  '/api/pd-product-consumable-types',
-  'consumable',
-  {
-    list: 'listConsumables',
-    create: 'createConsumable',
-    update: 'updateConsumable',
-    delete: 'deleteConsumable',
+const ENDPOINT = '/api/pd-product-consumable-types';
+
+export const pdProductConsumableTypesAPI = {
+  listConsumables: async (): Promise<PdProductConsumableTypesRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdProductConsumableTypesRecord[]> | PdProductConsumableTypesRecord[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch consumable type',
+    );
+    return unwrapPdRows(res);
   },
-);
+
+  createConsumable: async (payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductConsumableTypesRecord> | PdProductConsumableTypesRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create consumable type',
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to create consumable type');
+    return row;
+  },
+
+  updateConsumable: async (id: number, payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductConsumableTypesRecord> | PdProductConsumableTypesRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update consumable type',
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to update consumable type');
+    return row;
+  },
+
+  deleteConsumable: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete consumable type',
+    );
+  },
+};

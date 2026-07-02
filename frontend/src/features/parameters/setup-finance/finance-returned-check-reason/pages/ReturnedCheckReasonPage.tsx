@@ -14,7 +14,7 @@ import { filterItems } from '@/utils/core/filterUtils';
 import type {
   ReturnedCheckReasonFormData,
   ReturnedCheckReason,
-} from '@/regionAPI/bk/bk_returned_check_reason/api';
+} from '@/regionAPI/bk/bk_returned_check_reason/types';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";

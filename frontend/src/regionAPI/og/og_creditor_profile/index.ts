@@ -1,2 +1,3 @@
-export { ogCreditorProfileAPI, default, type CreditorProfile, type CreditorProfileFormData } from './api';
+export { ogCreditorProfileAPI, default } from './api';
 export * from './hook';
+export * from './types';

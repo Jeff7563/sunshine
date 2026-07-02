@@ -1,21 +1,6 @@
-import api from '@/middleware/http';
-
-export interface SlRejectionReasonFormData {
-  reason_code: string;
-  name: string;
-  description: string;
-  is_active?: boolean;
-}
-
-export interface SlRejectionReasonRecord extends SlRejectionReasonFormData {
-  id: number;
-}
-
-interface ApiResponse<T> {
-  status?: string;
-  data?: T;
-  message?: string | null;
-}
+import { requestJson } from '../../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import type { SlRejectionReasonFormData, SlRejectionReasonRecord } from './types';
 
 interface BackendRejectionReason {
   id?: number;
@@ -40,40 +25,47 @@ const mapPayload = (data: SlRejectionReasonFormData) => ({
   is_active: data.is_active ?? true,
 });
 
+const ENDPOINT = '/parameters/rejection-reasons';
+
 export const slRejectionReasonAPI = {
   getAll: async (): Promise<SlRejectionReasonRecord[]> => {
-    const res = await api.get<ApiResponse<BackendRejectionReason[]>>('/parameters/rejection-reasons');
-    const rows = Array.isArray(res.data?.data) ? res.data.data : [];
-    return rows.map(mapRecord);
+    const res = await requestJson<ApiResponse<BackendRejectionReason[]> | BackendRejectionReason[]>(
+      ENDPOINT,
+      { method: 'GET' },
+      'Failed to fetch rejection reasons',
+    );
+    return unwrapRows(res).map(mapRecord);
   },
 
   create: async (data: SlRejectionReasonFormData): Promise<SlRejectionReasonRecord> => {
-    const res = await api.post<ApiResponse<BackendRejectionReason>>(
-      '/parameters/rejection-reasons',
-      mapPayload(data),
+    const res = await requestJson<ApiResponse<BackendRejectionReason> | BackendRejectionReason>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(mapPayload(data)) },
+      'Failed to create rejection reason',
     );
-    const row = res.data?.data;
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to create rejection reason');
     return mapRecord(row);
   },
 
   update: async (id: number, data: SlRejectionReasonFormData): Promise<SlRejectionReasonRecord> => {
-    const res = await api.put<ApiResponse<BackendRejectionReason>>(
-      `/parameters/rejection-reasons/${id}`,
-      mapPayload(data),
+    const res = await requestJson<ApiResponse<BackendRejectionReason> | BackendRejectionReason>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(mapPayload(data)) },
+      'Failed to update rejection reason',
     );
-    const row = res.data?.data;
+    const row = unwrapRow(res);
     if (!row) throw new Error('Failed to update rejection reason');
     return mapRecord(row);
   },
 
   delete: async (id: number): Promise<void> => {
-    await api.delete(`/parameters/rejection-reasons/${id}`);
+    await requestJson<unknown>(
+      `${ENDPOINT}/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete rejection reason',
+    );
   },
 };
 
 export { slRejectionReasonAPI as rejectionReasonApi };
-
-export type RejectionReasonFormData = SlRejectionReasonFormData;
-export type RejectionReasonItem = SlRejectionReasonRecord;
-export type RejectionReasonResult = SlRejectionReasonRecord;
