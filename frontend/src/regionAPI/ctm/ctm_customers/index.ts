@@ -7,8 +7,4 @@ export * from './api';
 export * from './hook';
 export * from './mapper';
 export * from './utils';
-export * from './useCustomerAddressForm';
-export * from './useCustomerGeocoding';
-export * from './useCustomerTab';
-export * from './useCustomerProfilePage';
 export * from './uiTypes';

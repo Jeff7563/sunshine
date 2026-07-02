@@ -4,7 +4,7 @@ import { TbHistory, TbReceipt } from 'react-icons/tb';
 import { useSalesBooking } from '@/regionAPI/sl/sl_sales_booking';
 import { PageHeader, Pagination, SearchBar } from '../../../stock/components';
 import { formatDateBuddhist as formatDate } from '@/utils/format';
-import { usePagination } from '../../../stock/hooks/usePagination';
+import { usePagination } from '@/components/pagination';
 
 const SalesHistoryPage = () => {
   const navigate = useNavigate();

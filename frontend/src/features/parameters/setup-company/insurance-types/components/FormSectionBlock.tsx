@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SectionTitle } from "@/components";
-import { FORM_GRID } from '@/regionAPI/parameters/constants/setup-company/insurance-types/constants';
+import { FORM_GRID } from '@/regionAPI/og/og_set_insurverse_company/constants';
 
 interface FormSectionBlockProps {
   title: string;

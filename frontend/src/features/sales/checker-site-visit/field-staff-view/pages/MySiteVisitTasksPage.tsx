@@ -24,11 +24,11 @@ import {
 import { MetricCard } from "@/components/dashboard/DashboardMetrics";
 import DashboardMainTable from "@/components/data-display/DashboardMainTable";
 import { formatDate } from "@/utils/format";
-import { useSiteVisitTasks } from "../../hooks";
+import { useSiteVisitTasks } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
 import {
   STATUS_CONFIG,
   type FilterStatus,
-} from "../../constants/statusConfigs";
+} from '@/regionAPI/sl/pageHooks/checker-site-visit/constants/statusConfigs';
 import { StatusBadge, RiskBadge } from "../../components";
 import { TaskCard } from "../components";
 import { useAuth } from "@/regionAPI/auth/useAuth";

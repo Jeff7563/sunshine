@@ -13,7 +13,7 @@ import {
   loadValuationRecords,
   deleteValuationItem,
   getRequestPrice,
-} from '../utils/valuationStorage';
+} from '@/regionAPI/sl/pageHooks/sales-valuation/utils/valuationStorage';
 
 interface UnifiedValuation {
   id: number;

@@ -13,7 +13,7 @@ import {
 import { DashboardMainTable } from '@/components/data-display';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { usePagination } from '@/components/pagination';
-import { useSalesDashboardStore } from '../../../sales-dashboard/store';
+import { useSalesDashboardStore } from '@/regionAPI/sl/pageHooks/sales-dashboard/store';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 

@@ -13,7 +13,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useCreditApprovalForm } from '@/regionAPI/sl/pageHooks/sales-installment/hooks/useCreditApprovalForm';
 import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
 import { CREDIT_APPROVAL_TABS } from '@/regionAPI/sl/pageHooks/sales-installment/constants/creditApprovalTabs';
-import { useStaffAssignment } from '@/features/sales/checker-site-visit/hooks';
+import { useStaffAssignment } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
 
 import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
 import { checkerStore } from '@/regionAPI/sl/pageHooks/checker-site-visit/store';

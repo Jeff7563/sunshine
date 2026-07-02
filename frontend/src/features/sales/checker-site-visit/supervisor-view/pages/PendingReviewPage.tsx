@@ -27,12 +27,12 @@ import {
 import { MetricCard } from "@/components/dashboard/DashboardMetrics";
 import DashboardMainTable from "@/components/data-display/DashboardMainTable";
 import { formatDate } from "@/utils/format";
-import { useProductRequests } from "../../hooks";
+import { useProductRequests } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
 import { RequestMobileCard, FilterDropdown } from "../components";
 import {
   STATUS_CONFIG,
   type FilterStatus,
-} from "../../constants/statusConfigs";
+} from '@/regionAPI/sl/pageHooks/checker-site-visit/constants/statusConfigs';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";

@@ -17,10 +17,15 @@ import {
   useCtmCardCitizenType,
   useCtmCustomers,
 } from "@/regionAPI/ctm";
-import { useCustomerTab } from "./useCustomerTab";
-import { mapRecordToProfileItem } from "./mapper";
-import { calculateAgeFromBirthday } from "./utils";
-import type { CustomerAddress, CustomerAddressOrderKey } from "./useCustomerAddressForm";
+import { useCustomerTab } from './useCustomerTab';
+import { mapRecordToProfileItem } from '../mapper';
+import { calculateAgeFromBirthday } from '../utils';
+import type { CustomerAddress, CustomerAddressOrderKey } from '../uiTypes';
+import type { CtmNationalityRecord } from '@/regionAPI/ctm/ctm_nationality/types';
+import type { CtmCountryRecord } from '@/regionAPI/ctm/ctm_country_customer/types';
+import type { CtmGradeRecord } from '@/regionAPI/ctm/ctm_grade/types';
+import type { CtmGroupRecord } from '@/regionAPI/ctm/ctm_group/types';
+import type { CtmPrefixRecord } from '@/regionAPI/ctm/ctm_prefix/types';
 
 type CustomerRecordInput = Record<string, unknown>;
 import type {
@@ -29,8 +34,8 @@ import type {
   CustomerProfileItem,
   CustomerProfileTab,
   PersonSearchFields,
-} from "./types";
-import type { CustomerEntityTab } from "./uiTypes";
+} from '../types';
+import type { CustomerEntityTab } from '../uiTypes';
 
 // ── types ─────────────────────────────────────────────────────────────────────
 
@@ -76,6 +81,9 @@ const toOption = (code: unknown, name: unknown): SelectOption | null => {
 };
 const toActiveOptions = (items: { is_active?: unknown; code?: unknown; name?: unknown }[]): SelectOption[] =>
   uniqueOptions(items.filter(isOptionActive).map((i) => toOption(i.code, i.name)).filter((o): o is SelectOption => o !== null));
+
+const listNationalities = (): Promise<CtmNationalityRecord[]> =>
+  (ctmNationalityAPI.listNationalities as () => Promise<CtmNationalityRecord[]>)();
 
 const toDataUrl = (photoBase64?: string): string => {
   const p = String(photoBase64 ?? "").trim();
@@ -189,16 +197,16 @@ export const useCustomerProfilePage = () => {
       ctmPrefixAPI.listPrefixes(),
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
-      ctmNationalityAPI.listNationalities(),
+      listNationalities(),
       ctmCountryAPI.listCountries(),
     ]).then((results) => {
       if (!alive) return;
       const rows      = results[0].status === 'fulfilled' ? results[0].value : [];
-      const prefixes  = results[1].status === 'fulfilled' ? results[1].value : [];
-      const groups    = results[2].status === 'fulfilled' ? results[2].value : [];
-      const grades    = results[3].status === 'fulfilled' ? results[3].value : [];
-      const nats      = results[4].status === 'fulfilled' ? results[4].value : [];
-      const countries = results[5].status === 'fulfilled' ? results[5].value : [];
+      const prefixes  = results[1].status === 'fulfilled' ? results[1].value : [] as CtmPrefixRecord[];
+      const groups    = results[2].status === 'fulfilled' ? results[2].value : [] as CtmGroupRecord[];
+      const grades    = results[3].status === 'fulfilled' ? results[3].value : [] as CtmGradeRecord[];
+      const nats      = results[4].status === 'fulfilled' ? results[4].value : [] as CtmNationalityRecord[];
+      const countries = results[5].status === 'fulfilled' ? results[5].value : [] as CtmCountryRecord[];
 
       setCustomerLookupData(rows.map(toLookupItem));
 

@@ -1,4 +1,4 @@
-import type { SalesAccessoryItem, SalesOrderFormData } from './types';
+import type { SalesAccessoryItem, SalesOrderFormData } from '../shared/types';
 
 export type SalesFinanceAccessoryItem = SalesAccessoryItem;
 

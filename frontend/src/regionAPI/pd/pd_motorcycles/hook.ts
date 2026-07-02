@@ -1,10 +1,14 @@
-// Motorcycles Feature Hook
-import { useState, useEffect } from 'react';
-import { motorcyclesAPI } from '@/regionAPI/pd/pd_motorcycles';
+import { useEffect, useState } from 'react';
+import { motorcyclesAPI } from './api';
 import type {
   Motorcycle,
+  MotorcycleBrand,
+  MotorcycleColer,
+  MotorcycleModel,
   MotorcycleSearchParams,
+  MotorcycleType,
 } from './types';
+
 export const useMotorcycles = (_searchParams?: MotorcycleSearchParams) => {
   const [motorcycles, setMotorcycles] = useState<Motorcycle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,8 +21,8 @@ export const useMotorcycles = (_searchParams?: MotorcycleSearchParams) => {
     try {
       const data = await motorcyclesAPI.getAll();
       setMotorcycles(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch motorcycles');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch motorcycles');
     } finally {
       setLoading(false);
     }
@@ -48,8 +52,8 @@ export const useMotorcycle = (id: number) => {
     try {
       const data = await motorcyclesAPI.getById(id);
       setMotorcycle(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch motorcycle');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch motorcycle');
     } finally {
       setLoading(false);
     }
@@ -70,10 +74,10 @@ export const useMotorcycle = (id: number) => {
 };
 
 export const useMotorcycleCategories = () => {
-  const [brands, setBrands] = useState<any[]>([]);
-  const [types, setTypes] = useState<any[]>([]);
-  const [models, setModels] = useState<any[]>([]);
-  const [colors, setColors] = useState<any[]>([]);
+  const [brands, setBrands] = useState<MotorcycleBrand[]>([]);
+  const [types, setTypes] = useState<MotorcycleType[]>([]);
+  const [models, setModels] = useState<MotorcycleModel[]>([]);
+  const [colors, setColors] = useState<MotorcycleColer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,8 +97,8 @@ export const useMotorcycleCategories = () => {
       setTypes(typesData);
       setModels(modelsData);
       setColors(colorsData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch categories');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch categories');
     } finally {
       setLoading(false);
     }

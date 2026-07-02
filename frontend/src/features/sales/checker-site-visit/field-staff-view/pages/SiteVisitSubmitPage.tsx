@@ -16,10 +16,10 @@ import {
 } from "react-icons/tb";
 
 import type { SiteVisitTask, VisitOutcome } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
-import { checkerStore, upsertCheckerTask, appendCheckerResult } from "../../store";
+import { checkerStore, upsertCheckerTask, appendCheckerResult } from '@/regionAPI/sl/pageHooks/checker-site-visit/store';
 import { SectionTitle, BodyText } from "@/components/data-display/Typography";
 import { Alert } from "@/utils/sweetalert";
-import { useGeolocation, usePhotoUpload } from "../../hooks";
+import { useGeolocation, usePhotoUpload } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
 import { CaseSummaryCard, GPSCheckin, PhotoEvidence, OutcomeSelection } from "../components";
 import { RiskBadge } from "../../components";
 import { useAuth } from "@/regionAPI/auth/useAuth";

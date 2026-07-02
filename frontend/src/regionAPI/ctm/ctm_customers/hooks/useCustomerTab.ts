@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Alert } from "@/utils/sweetalert";
-import type { CustomerProfileForm, CustomerProfileItem } from "./types";
-import { mapProfileItemToForm, mapRecordToProfileItem } from "./mapper";
+import type { CustomerProfileForm, CustomerProfileItem } from '../types';
+import { mapProfileItemToForm, mapRecordToProfileItem } from '../mapper';
 
 export type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
 

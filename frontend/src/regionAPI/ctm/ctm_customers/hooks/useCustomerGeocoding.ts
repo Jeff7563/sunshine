@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CustomerAddress, ThaiTambon } from './useCustomerAddressForm';
-import { normalizeAreaName } from './useCustomerAddressForm';
+import type { CustomerAddress, ThaiTambon } from '../uiTypes';
+import { normalizeAreaName } from '../utils/addressUtils';
 
 const GOOGLE_MAPS_API_KEY = String(
   (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ?? '',

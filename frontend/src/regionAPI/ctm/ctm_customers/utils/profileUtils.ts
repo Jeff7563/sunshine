@@ -1,6 +1,4 @@
-// RegionAPI: Utility helpers
-// File: ctm\ctm_customers\utils.ts
-// Purpose: Pure functions for transforming customer data (no React, no API calls).
+// Pure functions for transforming customer profile data (no React, no API calls).
 
 export const splitFullName = (fullName: string) => {
   const trimmed = fullName.trim();

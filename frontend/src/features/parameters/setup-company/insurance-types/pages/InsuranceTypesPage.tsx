@@ -38,7 +38,7 @@ import {
   INITIAL_FORM,
   ORG_TYPE_OPTIONS,
   SEARCH_FIELDS,
-} from '@/regionAPI/parameters/constants/setup-company/insurance-types/constants';
+} from '@/regionAPI/og/og_set_insurverse_company/constants';
 import FormSectionBlock from "../components/FormSectionBlock";
 import InsuranceDetailModal from "../components/InsuranceDetailModal";
 import {

@@ -1,8 +1,8 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import Swal from 'sweetalert2';
-import { usePagination } from '../../../stock/hooks/usePagination';
+import { usePagination } from '@/components/pagination';
 import { formatDateBuddhist as formatDate } from '@/utils/format';
-import { useSetupBranch } from '../../../parameters';
+import { useSetupBranch } from '@/regionAPI/og/og_branch';
 import { useSalesOrder } from '../../sales-order/hooks/useSalesOrder';
 
 type SalesAgentTab = 'customer' | 'accessories' | 'pricing' | 'activities' | 'payment' | 'notes';

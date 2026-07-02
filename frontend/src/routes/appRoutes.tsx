@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { MainLayout } from '@/layouts';
 import { AuthenticatedLayout, ProtectedModuleRoute } from '@/routes/guards';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));

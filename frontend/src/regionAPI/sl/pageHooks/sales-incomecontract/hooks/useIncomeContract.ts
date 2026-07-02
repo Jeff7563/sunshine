@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { contracts, defaultForm, MonthlyIncomeForm } from '../components/IncomeContract/IncomeContractConstants';
+import { contracts, defaultForm, MonthlyIncomeForm } from '../constants';
 import { Alert } from '@/utils/sweetalert';
 
 export const useIncomeContract = () => {

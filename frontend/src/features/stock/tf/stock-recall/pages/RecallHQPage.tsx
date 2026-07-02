@@ -14,7 +14,7 @@ import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import type { Account } from '@/regionAPI/auth/types';
-import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '@/regionAPI/st/pageHooks/tf_stock-recall/types';
+import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
 
 import RecallDashboardView from '../components/dashboard/RecallDashboardView';

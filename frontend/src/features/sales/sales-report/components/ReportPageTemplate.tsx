@@ -5,7 +5,7 @@ import { LookupModal, ScrollToTop, SectionTitle } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { SalesReportLayout } from './SalesReportLayout';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useMotorcycleCategories } from '@/regionAPI/pd/pageHooks/useMotorcycles';
+import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import type { Account } from '@/regionAPI/auth/types';
