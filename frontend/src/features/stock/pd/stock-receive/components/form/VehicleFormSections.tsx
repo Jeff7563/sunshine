@@ -32,6 +32,7 @@ type Props = {
   chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
   onEngineBlur?: () => void;
   engineStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  showAddButton?: boolean;
 };
 
 const VehicleFormSections = ({
@@ -39,7 +40,7 @@ const VehicleFormSections = ({
   brands, models, colors, storages, productTypeOptions = [],
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
-  onEngineBlur, engineStatus,
+  onEngineBlur, engineStatus, showAddButton = true,
 }: Props) => {
   const { data: sizes = [] } = usePdProductSize();
   const ccOptions = sizes.map((s: any) => ({ value: s.size_code || s.name, label: s.size_name || s.name || s.size_code }));
@@ -272,6 +273,7 @@ const VehicleFormSections = ({
 
       <div className="space-y-4">
         <hr className="border-gray-100" />
+        {showAddButton && (
         <div className="flex items-center justify-end gap-3 shrink-0 w-full">
         {editingVehicleId && (
           <Button variant="outline" size="lg" onClick={onCancelEditVehicle} className="min-w-[140px]">
@@ -289,6 +291,7 @@ const VehicleFormSections = ({
           {editingVehicleId ? 'บันทึกการแก้ไข' : 'เพิ่มรถลงรายการ'}
         </Button>
         </div>
+        )}
       </div>
       </div>
     </div>

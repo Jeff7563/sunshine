@@ -150,6 +150,23 @@ export function useVehicleFormSync({
   }, [formData.source_from, editingVehicleId, setVehicleForm]);
 
   useEffect(() => {
+    if (!editingVehicleId) {
+      setVehicleForm((prev) => ({
+        ...prev,
+        vehicle_source: formData.vehicle_source || prev.vehicle_source,
+        incoming_condition: formData.incoming_condition || prev.incoming_condition,
+        outgoing_grade: formData.outgoing_grade || prev.outgoing_grade,
+      }));
+    }
+  }, [
+    formData.vehicle_source,
+    formData.incoming_condition,
+    formData.outgoing_grade,
+    editingVehicleId,
+    setVehicleForm,
+  ]);
+
+  useEffect(() => {
     if (formData.source_from === 'พร้อมขาย') {
       if (vehicleForm.stock_status !== 'พร้อมขาย') {
         setVehicleForm((prev) => ({ ...prev, stock_status: 'พร้อมขาย' }));

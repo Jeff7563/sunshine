@@ -12,6 +12,8 @@ type CreditorOption = { supplier_id: string; creditor_name: string; };
 type SelectOption = { value: string | number; label: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; remark?: string; };
 
+const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
+
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
 export type ImportedFileInfo = {
   fileName: string;
@@ -25,7 +27,11 @@ type Props = {
   activeWarehouses: WarehouseOption[];
   creditorOptions: CreditorOption[];
   productGroupOptions: SelectOption[];
+  vehicleSourceOptions?: SelectOption[];
   isBranchLocked?: boolean;
+  canEditReceiveDate?: boolean;
+  isWarehouseLocked?: boolean;
+  userBranchLabel?: string;
   onOpenBranchModal: () => void;
   onOpenWarehouseModal: () => void;
   errors: ReceiveFormErrors;
@@ -77,8 +83,10 @@ const InvoiceStatusBadge = ({
 
 const ReceiveTabContent = ({
   formData, setFormData, activeBranches, activeWarehouses, creditorOptions,
-  productGroupOptions, isBranchLocked = false,
-  onOpenBranchModal, onOpenWarehouseModal, errors,
+  productGroupOptions, vehicleSourceOptions = [],
+  canEditReceiveDate = true,
+  userBranchLabel = '',
+  errors,
   onOpenCreditorModal, onOpenInvoiceIssuerModal, onClearError,
   existingItems = [], editingItemId,
   isReadOnly = false,
@@ -136,10 +144,13 @@ const ReceiveTabContent = ({
   );
 
   const currentBranch = activeBranches.find((b) => b.id === formData.branch_id);
-  const branchValue = currentBranch ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}` : '';
+  const branchValue =
+    currentBranch
+      ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
+      : userBranchLabel;
 
   const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
-  const warehouseValue = currentWarehouse ? `[${currentWarehouse.warehouse_code}] ${currentWarehouse.warehouse_name}` : '';
+  const warehouseValue = currentWarehouse?.warehouse_name || '';
 
   const invoiceDisabled = isReadOnly || !formData.is_separate_invoice;
 
@@ -149,31 +160,14 @@ const ReceiveTabContent = ({
 
         {/* แถว 1–2: สาขา → คลัง → ประเภท → กลุ่มสินค้า (ซ้ายไปขวา) */}
         <FormSection title="ข้อมูลทั่วไป" cols={4} showDivider={false}>
-          <FormField label="สาขาที่รับ" required error={errors.branch_id}>
-            {isBranchLocked ? (
-              // Lock สาขา = สาขาของผู้ใช้จาก token (เลือกเองไม่ได้)
-              <input
-                type="text"
-                readOnly
-                value={branchValue}
-                placeholder="สาขาของผู้ใช้"
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-              />
-            ) : (
-              <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-                <input
-                  type="text"
-                  readOnly
-                  value={branchValue}
-                  placeholder="เลือกสาขา..."
-                  onClick={onOpenBranchModal}
-                  className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white min-w-0"
-                />
-                <button type="button" onClick={onOpenBranchModal} className="w-10 bg-primary-500 text-primary-text flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors">
-                  <TbFolder size={16} />
-                </button>
-              </div>
-            )}
+          <FormField label="สาขาที่รับรถ" required error={errors.branch_id}>
+            <input
+              type="text"
+              readOnly
+              value={branchValue}
+              placeholder="สาขาตามผู้ใช้ที่ login"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm font-normal cursor-default select-none"
+            />
           </FormField>
 
           <FormField label="วันที่รับรถ" required error={errors.receive_date}>
@@ -183,11 +177,11 @@ const ReceiveTabContent = ({
                 setFormData((p) => ({ ...p, receive_date: val }));
                 onClearError('receive_date');
               }}
-              disabled={isReadOnly}
+              disabled={isReadOnly || !canEditReceiveDate}
             />
           </FormField>
 
-          <FormField label="เลขที่รับ">
+          <FormField label="เลขที่ใบรับรถ">
             <input
               type="text"
               className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
@@ -198,25 +192,14 @@ const ReceiveTabContent = ({
           </FormField>
 
           <FormField label="คลังหลักที่รับรถ">
-            <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
-              <input
-                type="text"
-                readOnly
-                disabled={formData.branch_id === 0}
-                value={warehouseValue}
-                placeholder="เลือกคลัง..."
-                onClick={formData.branch_id === 0 ? undefined : onOpenWarehouseModal}
-                className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white min-w-0 ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-              />
-              <button
-                type="button"
-                disabled={formData.branch_id === 0}
-                onClick={onOpenWarehouseModal}
-                className={`w-10 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                <TbFolder size={16} />
-              </button>
-            </div>
+            <input
+              type="text"
+              readOnly
+              value={warehouseValue}
+              placeholder="คลังตามสาขาผู้ใช้"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm font-normal cursor-default select-none truncate"
+              title={warehouseValue}
+            />
           </FormField>
 
           <FormField label="สภาพรถ">
@@ -269,6 +252,43 @@ const ReceiveTabContent = ({
               triggerClassName="!truncate"
               disabled={formData.condition === 'รถใหม่'}
             />
+          </FormField>
+        </FormSection>
+
+        <FormSection title="" cols={3} showDivider={false}>
+          <FormField label="แหล่งที่มา">
+            <InlineCreateSelect
+              options={vehicleSourceOptions}
+              value={formData.vehicle_source || ''}
+              onChange={(val: string | number) => setFormData({ ...formData, vehicle_source: String(val) })}
+              placeholder="-- เลือกแหล่งที่มา --"
+              noCreate
+              triggerClassName="!truncate"
+            />
+          </FormField>
+
+          <FormField label="สภาพขาเข้า">
+            <select
+              value={formData.incoming_condition || ''}
+              onChange={(e) => setFormData((p) => ({ ...p, incoming_condition: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-primary-500 focus:ring-0 outline-none bg-white font-normal cursor-pointer appearance-none"
+            >
+              {GRADE_OPTIONS.map((g) => (
+                <option key={g || 'in-empty'} value={g}>{g || '-'}</option>
+              ))}
+            </select>
+          </FormField>
+
+          <FormField label="เกรดขาออก">
+            <select
+              value={formData.outgoing_grade || ''}
+              onChange={(e) => setFormData((p) => ({ ...p, outgoing_grade: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-primary-500 focus:ring-0 outline-none bg-white font-normal cursor-pointer appearance-none"
+            >
+              {GRADE_OPTIONS.map((g) => (
+                <option key={g || 'out-empty'} value={g}>{g || '-'}</option>
+              ))}
+            </select>
           </FormField>
         </FormSection>
 
