@@ -1,5 +1,4 @@
 ﻿// Motorcycles Feature API Service
-import { redirectToStatusPage } from '@/regionAPI/shared/statusRedirect';
 import type {
   Motorcycle,
   MotorcycleModel,
@@ -44,8 +43,6 @@ const apiRequest = async <T = any>(
     }
 
     if (!response.ok) {
-      // เด้งหน้า status (403/404/408/429/5xx) ให้เชื่อม middleware
-      redirectToStatusPage(response.status, endpoint);
       const errorPayload = await response.json().catch(() => null as any);
       const message =
         errorPayload?.message ||

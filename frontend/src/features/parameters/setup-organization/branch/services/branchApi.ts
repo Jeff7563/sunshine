@@ -1,4 +1,4 @@
-import { throwIfNotOk } from '@/regionAPI/shared';
+import api from '@/regionAPI/http';
 import type { BranchItem, BranchFormData } from '../types';
 const USE_UI_DATA = false; // Temporary hardcode for dev, or use env
 const uiDelay = () => new Promise(resolve => setTimeout(resolve, 300));
@@ -20,22 +20,22 @@ export const branchApi = {
       return [];
     }
     const res = await fetch(`${API_URL}/stock/branches`, { headers: getHeaders() });
-    await throwIfNotOk(res, res.url, 'Failed to fetch branches');
+    if (!res.ok) throw new Error('Failed to fetch branches');
     return res.json();
   },
   create: async (data: BranchFormData) => {
     const res = await fetch(`${API_URL}/stock/branches`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
-    await throwIfNotOk(res, res.url, 'Failed to create branch');
+    if (!res.ok) throw new Error('Failed to create branch');
     return res.json();
   },
   update: async (id: number, data: BranchFormData) => {
     const res = await fetch(`${API_URL}/stock/branches/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(data) });
-    await throwIfNotOk(res, res.url, 'Failed to update branch');
+    if (!res.ok) throw new Error('Failed to update branch');
     return res.json();
   },
   delete: async (id: number) => {
     const res = await fetch(`${API_URL}/stock/branches/${id}`, { method: 'DELETE', headers: getHeaders() });
-    await throwIfNotOk(res, res.url, 'Failed to delete branch');
+    if (!res.ok) throw new Error('Failed to delete branch');
     return res.json();
   },
 };

@@ -1,11 +1,11 @@
 ﻿import type { NationalityFormData, NationalityResult } from '../types';
-import { API_URL, getHeaders, throwIfNotOk } from '@/regionAPI/pd';
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const NATIONALITY_ENDPOINT = `${API_URL}/setup-sell/nationalities`;
 
 export const nationalityApi = {
   getAll: async (): Promise<NationalityResult[]> => {
     const res = await fetch(NATIONALITY_ENDPOINT, { headers: getHeaders() });
-    await throwIfNotOk(res, res.url, 'Failed to fetch nationalities');
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to fetch nationalities'));
     return res.json() as Promise<NationalityResult[]>;
   },
 
@@ -15,7 +15,7 @@ export const nationalityApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    await throwIfNotOk(res, res.url, 'Failed to create nationality');
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to create nationality'));
     return res.json() as Promise<NationalityResult>;
   },
 
@@ -25,7 +25,7 @@ export const nationalityApi = {
       headers: getHeaders(),
       body: JSON.stringify(data),
     });
-    await throwIfNotOk(res, res.url, 'Failed to update nationality');
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to update nationality'));
     return res.json() as Promise<NationalityResult>;
   },
 
@@ -34,7 +34,7 @@ export const nationalityApi = {
       method: 'DELETE',
       headers: getHeaders(),
     });
-    await throwIfNotOk(res, res.url, 'Failed to delete nationality');
+    if (!res.ok) throw new Error(await parseError(res, 'Failed to delete nationality'));
   },
 };
 

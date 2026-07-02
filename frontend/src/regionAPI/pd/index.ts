@@ -2,9 +2,9 @@
 // File: pd\index.ts
 // Purpose: Re-export API, hooks, and types for convenient imports.
 
-import { API_URL, getHeaders, parseError, throwIfNotOk, requestJson } from '../shared';
+import { API_URL, getHeaders, parseError, requestJson } from '../shared';
 
-export { API_URL, getHeaders, parseError, throwIfNotOk, requestJson as pdRequest };
+export { API_URL, getHeaders, parseError, requestJson as pdRequest };
 export * from './pd_shared';
 export * from './pd_product_brand';
 export * from './pd_product_type';
