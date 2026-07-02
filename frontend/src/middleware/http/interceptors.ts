@@ -1,5 +1,5 @@
 import type { AxiosInstance } from 'axios';
-import { logger } from '@/utils/logger';
+import { logger } from '@/utils/audit/logger';
 import { clearAuthSession } from '@/regionAPI/shared/authSession';
 import { getHeaders } from '@/regionAPI/shared/config';
 import { redirectToOffline, redirectToStatusPage } from '@/regionAPI/shared/statusRedirect';

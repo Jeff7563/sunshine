@@ -14,9 +14,9 @@ import { useAuth } from '@/features/auth';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { rbacLookupAPI } from '@/regionAPI/rbac/lookupApi';
 import { toast } from 'sonner';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { Clock, LogOut, MoreHorizontal, Search } from 'lucide-react';
-import { auditLogger } from "@/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (error?.response?.status === 403) return 'ไม่มีสิทธิ์เข้าถึง (403 Forbidden)';

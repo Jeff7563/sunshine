@@ -4,7 +4,7 @@ import { PREFIX_OPTIONS, PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, FINANCE_C
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { useCtmCustomers, useCtmPrefix } from '@/regionAPI/ctm';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
-import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/regionAPI/sl/pageHooks/shared/utils/accessoryHelpers';
+import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
 
 export const InstallmentLookupModals = ({
   modals, setModal, set, formData,

@@ -1,4 +1,6 @@
-import type { InquiryResultItem } from '@/regionAPI/st/pageHooks/inquiry/types';
+import type { InquiryResultItem } from '@/regionAPI/st/st_inquiry_ui/types';
+
+export type { InquiryResultItem };
 
 // -------------------------------------------------------------------------
 // Search type

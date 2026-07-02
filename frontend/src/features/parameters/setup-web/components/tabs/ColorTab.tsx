@@ -1,6 +1,6 @@
 import { TbInfoCircle } from 'react-icons/tb';
 import { FormField } from '@/components';
-import { generateThemeShades } from '@/utils/theme';
+import { generateThemeShades } from '@/utils/ui/theme';
 import { BodyText } from '@/components/data-display/Typography';
 import { WebSetupFormData } from '@/regionAPI/wbst/web_setting/uiTypes';
 

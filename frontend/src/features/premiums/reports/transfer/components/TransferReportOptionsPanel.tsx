@@ -5,7 +5,7 @@ import {
     REPORT_FORMAT_OPTIONS,
     SORT_BY_OPTIONS,
     type TransferReportFilter,
-} from '@/regionAPI/pr/pageHooks/reports_transfer/constants';
+} from '@/regionAPI/pr/pr_reports_transfer/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type TransferReportOptionsPanelProps = {

@@ -10,7 +10,7 @@ import {
 import NonMovingReportFilters from './components/NonMovingReportFilters';
 import NonMovingReportOptionsPanel from './components/NonMovingReportOptionsPanel';
 import ReportTable from '../components/ReportTable';
-import { INITIAL_FILTER, PRODUCT_GROUP_LOOKUP, type NonMovingReportFilter } from '@/regionAPI/pr/pageHooks/reports_non-moving/constants';
+import { INITIAL_FILTER, PRODUCT_GROUP_LOOKUP, type NonMovingReportFilter } from '@/regionAPI/pr/pr_reports_non_moving/constants';
 
 type LookupState = {
     open: boolean;

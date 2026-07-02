@@ -7,13 +7,13 @@ import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { VoidModal } from '../../../components';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { formatDate } from '../../../utils/formatDate';
-import type { StockRepairItem, RepairLineItem } from '@/regionAPI/st/pageHooks/st_stock-repair/types';
-import type { SalesDashboardFilters } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
+import { formatDate } from '@/utils/core/format';
+import type { StockRepairItem, RepairLineItem } from '@/regionAPI/st/st_stock_repair/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RepairTotals {

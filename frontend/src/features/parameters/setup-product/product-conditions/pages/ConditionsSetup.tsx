@@ -11,7 +11,7 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
 import type { PdProductConditionUpsertPayload } from "@/regionAPI/pd/pd_product_condition/types";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 

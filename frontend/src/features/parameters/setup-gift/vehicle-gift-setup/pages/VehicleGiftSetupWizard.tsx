@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { FaGift, FaXmark, FaChevronDown } from "react-icons/fa6";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
@@ -15,7 +15,7 @@ import type { VehicleGiftFormData, VehicleGiftSetupItem } from '@/regionAPI/pr/p
 
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
-import { usePrFreebiePage } from '@/regionAPI/pr/pr_freebie/pageHooks/usePrFreebiePage';
+import { usePrFreebiePage } from '@/regionAPI/pr/pr_freebie/hooks/usePrFreebiePage';
 type ModalType = "brand" | "model" | "gift" | null;
 
 const INITIAL_FORM: VehicleGiftFormData = {

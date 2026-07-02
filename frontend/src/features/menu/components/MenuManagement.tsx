@@ -2,7 +2,7 @@ import { PageTitle, SectionTitle } from '@/components';
 ﻿import { useState, useEffect } from 'react';
 import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX } from 'react-icons/tb';
 import { menuManagementApi } from '@/regionAPI/rbac/menu_management';
-import { getIconComponent } from '../../../utils/iconMapper';
+import { getIconComponent } from '@/utils/ui/iconMapper';
 import type { Menu } from '@/regionAPI/rbac/menu_management/types';
 import type { MenuModule } from '@/regionAPI/rbac/menu_management';
 

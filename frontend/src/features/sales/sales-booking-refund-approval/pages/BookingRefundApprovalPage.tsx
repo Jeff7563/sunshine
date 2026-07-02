@@ -1,7 +1,7 @@
 
 
 import Swal from 'sweetalert2';
-import { useBookingRefundApproval } from '@/regionAPI/sl/pageHooks/sales-booking-refund-approval/hooks/useBookingRefundApproval';
+import { useBookingRefundApproval } from '@/regionAPI/sl/sl_sales_booking_refund_approval/hooks/useBookingRefundApproval';
 import { BookingRefundApprovalList } from '../components/BookingRefundApprovalList';
 
 export const BookingRefundApprovalPage = () => {

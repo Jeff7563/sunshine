@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductBrandUpsertPayload, PdProductBrandRecord>(
   delete: 'deleteBrand',
 });
 
-export const usePdProductBrand = createCrudEntityHookWithAliases<PdProductBrandUpsertPayload, PdProductBrandRecord>(
+export const usePdProductBrand = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลยี่ห้อสินค้าได้',
   {
     create: 'createBrand',
     update: 'updateBrand',
     delete: 'deleteBrand',
-  },
+  } as const,
 );

@@ -17,17 +17,17 @@ import {
   TbShieldCheck,
   TbShieldExclamation,
 } from "react-icons/tb";
-import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
-import { checkerStore } from '@/regionAPI/sl/pageHooks/checker-site-visit/store';
+import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
 
 import {
   PageTitle,
   SectionTitle,
   BodyText,
 } from "@/components/data-display/Typography";
-import { Alert } from "@/utils/sweetalert";
-import { formatDate } from "@/utils/format";
-import { useStaffAssignment } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDate } from '@/utils/core/format';
+import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import { InfoRow } from "../components";
 
 export default function RiskAssignmentPage() {

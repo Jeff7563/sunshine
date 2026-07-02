@@ -15,7 +15,7 @@ import {
     INITIAL_FILTER,
     BRANCH_LOOKUP,
     type PromotionPerformanceFilter,
-} from '@/regionAPI/pr/pageHooks/reports_promotion-performance/constants';
+} from '@/regionAPI/pr/pr_reports_promotion_performance/constants';
 
 type LookupState = {
     open: boolean;

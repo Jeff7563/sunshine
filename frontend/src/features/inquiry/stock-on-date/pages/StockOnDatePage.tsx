@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TbBoxMultiple } from 'react-icons/tb';
-import { useStockOnDate } from '@/regionAPI/st/pageHooks/inquiry/useStockOnDate';
+import { useStockOnDate } from '@/regionAPI/st/st_inquiry_ui/useStockOnDate';
 import { stockOnDateApi } from '@/regionAPI/st/st_inquiry_stock_on_date';
 import type { StockOnDateResultItem } from '@/regionAPI/st/st_inquiry_stock_on_date/types';
 import type { LookupColumn } from '@/components';
@@ -13,7 +13,7 @@ import InquiryResultRow, { InquiryResultField } from '../../components/InquiryRe
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
-import { formatDateDMY } from '../../../../utils/format';
+import { formatDateDMY } from '@/utils/core/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();

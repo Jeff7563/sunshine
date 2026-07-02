@@ -5,13 +5,13 @@ import {
 	TbReportMoney, TbPlus, TbX
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
-import { useSalesFinanceForm } from '@/regionAPI/sl/pageHooks/sales-finance/hooks/useSalesFinanceForm';
+import { useSalesFinanceForm } from '@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm';
 import { SalesFinanceForm } from '../components/SalesFinance/SalesFinanceForm';
 import { FinanceLookupModals } from '../components/SalesFinance/FinanceLookupModals';
 

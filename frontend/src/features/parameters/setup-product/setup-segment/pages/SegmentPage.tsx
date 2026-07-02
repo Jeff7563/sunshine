@@ -10,8 +10,8 @@ import FormInput from "@/components/setup/FormInput";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
 import { useState, useMemo, useEffect } from "react";
-import { Alert } from "../../../../../utils/sweetalert";
-import { filterItems } from "@/utils/filterUtils";
+import { Alert } from '@/utils/alerts/sweetalert';
+import { filterItems } from '@/utils/core/filterUtils';
 
 // ─── Types ─────────────────────────────────────────────────────────────
 

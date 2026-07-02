@@ -1,4 +1,4 @@
-import { useSalesAgent } from '@/regionAPI/sl/pageHooks/sales-agent/hooks/useSalesAgent';
+import { useSalesAgent } from '@/regionAPI/sl/sl_sales_agent/hooks/useSalesAgent';
 import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
 import { useNavigate } from 'react-router-dom';
 import { StepFormLayout, Button } from '@/components';
@@ -6,7 +6,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbUser, TbReportMoney, TbFileText, TbReceipt2, TbX, TbPlus } from 'react-icons/tb';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 const SalesAgentPage = () => {
   const navigate = useNavigate();

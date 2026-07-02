@@ -6,16 +6,16 @@ import {
 } from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/regionAPI/st/pageHooks/shared/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 import type { Account } from '@/regionAPI/auth/types';
-import { StockReceiveItem, ReceiveVehicleItem } from '../../../pd/stock-receive/types';
+import { StockReceiveItem, ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 
 interface ReceiveExcelItem extends ReceiveVehicleItem {
   receive_date: string;

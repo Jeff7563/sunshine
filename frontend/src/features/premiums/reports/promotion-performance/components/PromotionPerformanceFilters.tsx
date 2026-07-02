@@ -1,6 +1,6 @@
 import { FormField, FormSection, InputField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { type PromotionPerformanceFilter } from '@/regionAPI/pr/pageHooks/reports_promotion-performance/constants';
+import { type PromotionPerformanceFilter } from '@/regionAPI/pr/pr_reports_promotion_performance/constants';
 
 type PromotionPerformanceFiltersProps = {
     filters: PromotionPerformanceFilter;

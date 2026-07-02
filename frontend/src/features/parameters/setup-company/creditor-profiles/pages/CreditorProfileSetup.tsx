@@ -9,10 +9,10 @@ const INITIAL_CREDITOR_FORM = {};
 
 import FormInput from '@/components/setup/FormInput';
 import FormSection from '@/components/setup/FormSection';
-import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
+import OrganizationTypeRadio from '@/features/parameters/setup-company/shared/components/OrganizationTypeRadio';
 import SearchFilter from '@/components/setup/SearchFilter';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import type { CreditorProfile, CreditorProfileFormData } from '@/regionAPI/og/og_creditor_profile/types';
 import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';

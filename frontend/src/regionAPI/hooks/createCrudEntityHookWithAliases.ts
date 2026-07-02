@@ -6,26 +6,45 @@ export interface CrudMethodAliases {
   delete: string;
 }
 
-export function createCrudEntityHookWithAliases<TForm, TRecord>(
+/** Return มาตรฐานของ entity hook: data, loading, error, refetch + CRUD ตามชื่อ alias */
+export type StandardCrudHookReturn<
+  TForm,
+  TRecord,
+  TAliases extends CrudMethodAliases,
+> = {
+  data: TRecord[];
+  loading: boolean;
+  error: string | null;
+  refetch: () => Promise<TRecord[]>;
+} & {
+  [K in TAliases['create']]-?: (form: TForm) => Promise<TRecord>;
+} & {
+  [K in TAliases['update']]-?: (id: number, form: TForm) => Promise<TRecord>;
+} & {
+  [K in TAliases['delete']]-?: (id: number) => Promise<void>;
+};
+
+export function createCrudEntityHookWithAliases<
+  TForm,
+  TRecord,
+  const TAliases extends CrudMethodAliases,
+>(
   api: CrudApi<TForm, TRecord>,
   errorMessage: string,
-  aliases: CrudMethodAliases,
+  aliases: TAliases,
 ) {
   const useCrudInternal = createCrudEntityHook(api, errorMessage);
 
-  return function useEntityCrud() {
+  return function useEntityCrud(): StandardCrudHookReturn<TForm, TRecord, TAliases> {
     const crud = useCrudInternal();
     return {
       data: crud.data,
       loading: crud.loading,
       error: crud.error,
       refetch: crud.refetch,
-      create: crud.create,
-      update: crud.update,
-      delete: crud.delete,
       [aliases.create]: crud.create,
       [aliases.update]: crud.update,
       [aliases.delete]: crud.delete,
-    };
+    } as StandardCrudHookReturn<TForm, TRecord, TAliases>;
   };
-}
+};

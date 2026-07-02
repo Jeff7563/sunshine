@@ -4,7 +4,7 @@ import FormInput from "@/components/setup/FormInput";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import SectionHeader from "../layout/SectionHeader";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbFileText } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useDocContractStatusType } from '@/regionAPI/doc/doc_contract_status_types/hook';
 import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import type { ColumnDefinition } from '@/components';

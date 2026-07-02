@@ -6,7 +6,7 @@ export {
   type ApiResponse as PdApiResponse,
   unwrapRow as unwrapPdRow,
   unwrapRows as unwrapPdRows,
-} from '../shared/apiResponse';
+} from '@/regionAPI/shared/apiResponse';
 
 // โครงสร้าง lookup มาตรฐานของ backend pd_product
 export interface PdLookupItem {

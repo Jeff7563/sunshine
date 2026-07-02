@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Button from '@/components/forms/Button';
 import VoidModal from '../modals/VoidModal';
-import type { SalesDashboardCase } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
+import type { SalesDashboardCase } from '@/regionAPI/sl/sl_sales_dashboard/types';
 
 interface CaseRowActionsProps {
   item: SalesDashboardCase;

@@ -5,7 +5,7 @@ import { SectionTitle } from '@/components';
  */
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
-import { Product } from '@/regionAPI/pr/pageHooks/sales/types';
+import { Product } from '@/regionAPI/pr/pr_sales/types';
 
 import { BodyText } from '@/features/premiums/components';
 

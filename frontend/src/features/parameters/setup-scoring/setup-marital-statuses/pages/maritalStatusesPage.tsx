@@ -17,7 +17,7 @@ import FormSection from "@/components/setup/FormSection";
 import {
   auditLogger,
   trackChanges,
-} from "@/utils/auditLogger";
+} from '@/utils/audit/auditLogger';
 import { useAuth } from "@/regionAPI/auth/useAuth";
 
 const MaritalStatusPage: React.FC = () => {

@@ -3,15 +3,15 @@ import { TbFileText, TbCheck, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { formatDateBuddhist as formatDate } from '@/utils/format';
+import { formatDateBuddhist as formatDate } from '@/utils/core/format';
 import { usePagination } from '@/components/pagination';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
-import { useSalesDashboardStore } from '@/regionAPI/sl/pageHooks/sales-dashboard/store';
-import { useSalesDashboard } from '@/regionAPI/sl/pageHooks/sales-dashboard/hooks/useSalesDashboard';
+import { useSalesDashboardStore } from '@/regionAPI/sl/sl_sales_dashboard/store';
+import { useSalesDashboard } from '@/regionAPI/sl/sl_sales_dashboard/hooks/useSalesDashboard';
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import type { SalesDashboardCase } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
+import type { SalesDashboardCase } from '@/regionAPI/sl/sl_sales_dashboard/types';
 
 const OrderDashboardPage = () => {
   const navigate = useNavigate();

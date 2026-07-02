@@ -5,7 +5,7 @@ import { FormCard, FormSection, FormField as Field } from '@/components/forms/Fo
 import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;

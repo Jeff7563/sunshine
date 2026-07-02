@@ -5,8 +5,8 @@ import FormInput from "@/components/setup/FormInput";
 import DashboardMainTable, {
   type ColumnDefinition,
 } from "@/components/data-display/DashboardMainTable";
-import type { VehicleItem, InvoiceFormData } from '@/regionAPI/sl/pageHooks/sales-tools/types';
-import { INITIAL_INVOICE_FORM } from '@/regionAPI/sl/pageHooks/sales-tools/types';
+import type { VehicleItem, InvoiceFormData } from '@/regionAPI/sl/sl_sales_tools/types';
+import { INITIAL_INVOICE_FORM } from '@/regionAPI/sl/sl_sales_tools/types';
 import VehiclePropertyModal from "./VehiclePropertyModal";
 
 interface VehicleInvoiceTabProps {

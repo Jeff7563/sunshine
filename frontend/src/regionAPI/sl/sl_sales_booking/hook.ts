@@ -4,7 +4,7 @@
 
 import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem, CustomerDetailInfo } from './types';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/hook';
 import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes';

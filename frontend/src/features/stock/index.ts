@@ -24,4 +24,4 @@ export {
 export { RecallHQPage } from './tf/stock-recall';
 
 // Shared types re-exported for cross-module use
-export type { BranchItem, BranchFormData, WarehouseItem, WarehouseFormData } from '@/regionAPI/st/pageHooks/index.ts/types';
+export type { BranchItem, BranchFormData, WarehouseItem, WarehouseFormData } from '@/regionAPI/st/st_stock_shared/types';

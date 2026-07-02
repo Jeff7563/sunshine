@@ -13,7 +13,7 @@ import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
 import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import type {
   StandardPriceChangeItem,
   StandardPriceChangeFormData,

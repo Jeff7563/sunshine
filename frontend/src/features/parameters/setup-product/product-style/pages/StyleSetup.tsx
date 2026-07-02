@@ -11,7 +11,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style/hook";
 import type { PdProductDesignStyleUpsertPayload } from "@/regionAPI/pd/pd_product_design_style/types";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 
 interface StyleItem {

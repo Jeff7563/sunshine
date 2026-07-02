@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert } from '@/utils/sweetalert';
-import { requiredPhoneNumber } from '@/utils/validation';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { requiredPhoneNumber } from '@/utils/schemas';
 import { thGeographyAPI } from '@/regionAPI/th';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type';

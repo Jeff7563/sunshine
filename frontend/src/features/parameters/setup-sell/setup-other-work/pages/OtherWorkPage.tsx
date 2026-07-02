@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbBox } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 
@@ -10,7 +10,7 @@ import IsActive from '@/components/setup/IsActive';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import FormSection from '@/components/setup/FormSection';
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useOtherWork } from '@/regionAPI/sl/sl_other_work';
 import { otherWorkApi } from '@/regionAPI/sl/sl_other_work';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '@/regionAPI/sl/sl_other_work/uiTypes';

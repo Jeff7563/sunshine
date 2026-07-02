@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { docSetDocumentPrefixAPI, generateDocNo } from './api';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from './types';
 

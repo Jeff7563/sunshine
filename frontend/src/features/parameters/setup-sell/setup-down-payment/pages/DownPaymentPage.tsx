@@ -15,7 +15,7 @@ import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import type {
   DownPaymentItem,
   DownPaymentFormData,

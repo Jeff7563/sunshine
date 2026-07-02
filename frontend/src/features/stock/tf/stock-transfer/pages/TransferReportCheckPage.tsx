@@ -15,7 +15,7 @@ import {
 import StockStickyFormHeader from '../../../components/StockStickyFormHeader';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { exportRawToExcel } from "@/regionAPI/st/pageHooks/shared/utils/excelUtils";
+import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
 import {
   TbArrowsTransferDown,
   TbFilter,
@@ -33,7 +33,7 @@ import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
-import type { StockTransferItem } from '@/regionAPI/st/pageHooks/tf_stock-transfer/types';
+import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 
 type DataTypeFilter = "vehicle" | "equipment";
 type PrintType = "horizontal" | "vertical";

@@ -1,7 +1,7 @@
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { Button } from '@/components';
-import { STATUS_LEGEND } from '@/regionAPI/sl/pageHooks/sales-installment/constants/creditApprovalTabs';
+import { STATUS_LEGEND } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
 
 export const TopSection = ({
   formState,

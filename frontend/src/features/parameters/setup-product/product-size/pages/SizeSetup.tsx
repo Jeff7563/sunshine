@@ -11,7 +11,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
 import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from "@/regionAPI/pd/pd_product_size/types";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 
 // Local UI types

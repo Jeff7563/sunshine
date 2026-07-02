@@ -9,7 +9,7 @@ import {
     PremiumsPageHeader 
 } from '@/features/premiums/components';
 import { StatusBadge } from '@/components/data-display';
-import { WarehouseStock } from '@/regionAPI/pr/pageHooks/gift-spare_warehouse-status/types';
+import { WarehouseStock } from '@/regionAPI/pr/pr_gift_spare_warehouse_status/types';
 
 interface WarehouseListViewProps {
     warehouses: WarehouseStock[];

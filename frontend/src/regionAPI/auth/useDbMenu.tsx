@@ -3,7 +3,7 @@
 // แทนการ hardcode menu ในแต่ละ layout
 import { useMemo } from 'react';
 import type { SubNavbarItem, SubNavbarChild } from '@/components/navigation/SubNavbar';
-import { getIconComponent } from '@/utils/iconMapper';
+import { getIconComponent } from '@/utils/ui/iconMapper';
 import type { UserModule } from '@/regionAPI/auth/types';
 import { useAuth } from './useAuth';
 

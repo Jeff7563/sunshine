@@ -13,7 +13,7 @@ import type { RejectionReasonItem, RejectionReasonFormData } from '@/regionAPI/s
 const INITIAL_REJECTION_REASON_FORM = { reason_code: '', name: '', description: '', is_active: true };
 import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason';
 import { rejectionReasonApi } from '@/regionAPI/sl/sl_rejection_reason';
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import SearchFilter from "@/components/setup/SearchFilter";
 const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();

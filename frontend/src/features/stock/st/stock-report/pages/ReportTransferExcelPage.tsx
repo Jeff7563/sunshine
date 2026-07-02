@@ -6,7 +6,7 @@ import {
 } from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/regionAPI/st/pageHooks/shared/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
@@ -15,7 +15,7 @@ import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_wareho
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 import type { Account } from '@/regionAPI/auth/types';
-import { StockTransferItem } from '../../../tf/stock-transfer/types';
+import { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 
 const ReportTransferExcelPage = () => {
 

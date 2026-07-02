@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import thaiIdCardApi from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
 import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
 import {
@@ -7,7 +7,7 @@ import {
   customerProfileCompanySchema,
   customerProfilePersonSchema,
   validateForm,
-} from "@/utils/validation";
+} from '@/utils/schemas';
 import {
   ctmCountryAPI,
   ctmGradeAPI,

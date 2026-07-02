@@ -20,7 +20,8 @@ export const usePdProductPrice = () => {
       setData(result);
     } catch (err) {
       console.error('Error fetching prices:', err);
-      setError('ไม่สามารถดึงข้อมูลราคาสินค้าได้');
+      const message = err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลราคาสินค้าได้';
+      setError(message);
     } finally {
       setLoading(false);
     }

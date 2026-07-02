@@ -10,7 +10,7 @@ import {
   TbBuildingStore,
   TbUsers,
 } from 'react-icons/tb';
-import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
+import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
 
 type ApprovalResultTabProps = {
   formState: any;

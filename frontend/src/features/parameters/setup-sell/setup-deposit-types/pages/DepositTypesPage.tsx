@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbCoins } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useDepositType } from '@/regionAPI/sl/sl_deposit_type';
 import { depositTypeApi } from '@/regionAPI/sl/sl_deposit_type';
 import type { DepositTypeFormData, DepositTypeItem } from '@/regionAPI/sl/sl_deposit_type/types';

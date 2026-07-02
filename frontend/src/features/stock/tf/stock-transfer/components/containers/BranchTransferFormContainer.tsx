@@ -3,7 +3,7 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import VehicleSelectionModal from '@/components/forms/VehicleSelectionModal';
 import { TbArrowsTransferDown, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { usePresence } from '@/regionAPI/presence/hook';

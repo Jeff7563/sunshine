@@ -12,7 +12,7 @@ import {
     TbBox, TbSearch, TbDownload, TbPrinter 
 } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
-import { GiftStockItem, STATUS_CONFIG } from '@/regionAPI/pr/pageHooks/gift-spare_stock/constants';
+import { GiftStockItem, STATUS_CONFIG } from '@/regionAPI/pr/pr_gift_spare_stock/constants';
 
 interface StockTableProps {
     data: GiftStockItem[];

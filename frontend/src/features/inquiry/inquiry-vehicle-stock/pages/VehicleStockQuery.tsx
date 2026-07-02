@@ -4,8 +4,8 @@ import type { VehicleInquiryResultItem, VehicleStockData, VehicleStockSearchType
 
 import SearchBar from '../components/SearchBar';
 import ContentTabs from '../components/ContentTabs';
-import { mapToVehicleStockData } from '@/regionAPI/st/pageHooks/inquiry/inquiry-vehicle-stock/utils/vehicleDataMapper';
-import { useVehicleStockInquiry } from '@/regionAPI/st/pageHooks/inquiry/useVehicleStockInquiry';
+import { mapToVehicleStockData } from '@/regionAPI/st/st_inquiry_ui/inquiry-vehicle-stock/utils/vehicleDataMapper';
+import { useVehicleStockInquiry } from '@/regionAPI/st/st_inquiry_ui/useVehicleStockInquiry';
 import InquiryPageShell from '../../layout/InquiryPageShell';
 import InquiryFilterCard from '../../components/InquiryFilterCard';
 import InquiryEmptyState from '../../components/InquiryEmptyState';

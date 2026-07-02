@@ -3,13 +3,13 @@
 // Generic CRUD Hook สำหรับหน้า setup ทั้งหมดใน parameters โดยรวม logic ที่ซ้ำกันทุกหน้าไว้ในที่เดียว (ถ้ามีการเชื่อม API จริงๆ หน้านี้ก็ไม่จำเป็นต้องใช้)
 
 import { useState, useMemo, useEffect } from 'react';
-import { Alert } from '@/utils/sweetalert';
-import { filterItems } from '@/utils/filterUtils';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { filterItems } from '@/utils/core/filterUtils';
 import { usePagination } from '@/components/pagination';
 
 // ─── ประเภทข้อมูล ─────────────────────────────────────────────────────────────
 
-interface UseSetupCrudOptions<T extends object, F extends object> {
+export interface UseSetupCrudOptions<T extends object, F extends object> {
   /** ข้อมูลเริ่มต้น (ui หรือข้อมูลจาก API) */
   initialData: T[];
   /** ค่าเริ่มต้นของฟอร์ม ใช้ตอนเพิ่มใหม่และหลัง reset */

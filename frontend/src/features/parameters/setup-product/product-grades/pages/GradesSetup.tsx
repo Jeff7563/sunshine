@@ -12,7 +12,7 @@ import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
 import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from "@/regionAPI/pd/pd_product_grade/types";
 
 import type { ColumnDefinition  } from '@/components';
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 

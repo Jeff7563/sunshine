@@ -4,11 +4,11 @@ import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { usePagination } from '@/components/pagination';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { useSalesDashboardStore } from '@/regionAPI/sl/pageHooks/sales-dashboard/store';
-import { useSalesDashboard } from '@/regionAPI/sl/pageHooks/sales-dashboard/hooks/useSalesDashboard';
+import { useSalesDashboardStore } from '@/regionAPI/sl/sl_sales_dashboard/store';
+import { useSalesDashboard } from '@/regionAPI/sl/sl_sales_dashboard/hooks/useSalesDashboard';
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
-import type { SalesDashboardCase } from '@/regionAPI/sl/pageHooks/sales-dashboard/types';
-import { getSalesDashboardColumns } from '@/regionAPI/sl/pageHooks/sales-dashboard/utils/columns';
+import type { SalesDashboardCase } from '@/regionAPI/sl/sl_sales_dashboard/types';
+import { getSalesDashboardColumns } from '@/regionAPI/sl/sl_sales_dashboard/utils/columns';
 
 const QuotationDashboardPage = () => {
   const navigate = useNavigate();

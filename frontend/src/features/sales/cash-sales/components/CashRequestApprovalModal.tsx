@@ -14,7 +14,7 @@ import { SectionTitle, Button } from '@/components';
 import {
   type CashRequestApproval,
   type ApprovalItemStatus,
-} from '../types/cashRequestApproval';
+} from '@/regionAPI/sl/sl_cash_sales/types/cashRequestApproval';
 
 interface CashRequestApprovalModalProps {
   open: boolean;

@@ -1,4 +1,4 @@
-import type { InquiryResultItem } from '@/regionAPI/st/pageHooks/inquiry/types';
+import type { InquiryResultItem } from '@/regionAPI/st/st_inquiry_ui/types';
 import { stStockVehicleAPI } from '@/regionAPI/st/st_stock_vehicle/api';
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
 import type { VehicleStockSearchType } from '@/regionAPI/st/st_inquiry_vehicle_stock/types';

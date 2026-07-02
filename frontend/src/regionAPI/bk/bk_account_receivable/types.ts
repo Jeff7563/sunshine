@@ -1,4 +1,4 @@
-import type { ARSetupFormData } from '@/utils/validation';
+import type { ARSetupFormData } from '@/utils/schemas';
 
 /** รายการตั้งลูกหนี้ที่บันทึกแล้ว (list / table row) */
 export interface BkAccountReceivableRecord {

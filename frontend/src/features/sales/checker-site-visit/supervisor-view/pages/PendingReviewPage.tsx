@@ -18,7 +18,7 @@ import {
   TbEye,
   TbDownload,
 } from "react-icons/tb";
-import type { ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
+import type { ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
 import {
   PageTitle,
   SectionTitle,
@@ -26,13 +26,13 @@ import {
 } from "@/components/data-display/Typography";
 import { MetricCard } from "@/components/dashboard/DashboardMetrics";
 import DashboardMainTable from "@/components/data-display/DashboardMainTable";
-import { formatDate } from "@/utils/format";
-import { useProductRequests } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
+import { formatDate } from '@/utils/core/format';
+import { useProductRequests } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import { RequestMobileCard, FilterDropdown } from "../components";
 import {
   STATUS_CONFIG,
   type FilterStatus,
-} from '@/regionAPI/sl/pageHooks/checker-site-visit/constants/statusConfigs';
+} from '@/regionAPI/sl/sl_checker_site_visit/constants/statusConfigs';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";

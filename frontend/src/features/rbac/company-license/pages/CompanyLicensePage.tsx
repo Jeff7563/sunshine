@@ -1,13 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbShieldCheck } from "react-icons/tb";
 import { FaCertificate } from "react-icons/fa6";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
 import type {
   OgMainCompanyRecord,

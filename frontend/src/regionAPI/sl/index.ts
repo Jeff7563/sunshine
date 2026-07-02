@@ -1,3 +1,4 @@
+// CRUD / lookup entities — import workflow modules directly from sl_* folders.
 export * from './sl_activity';
 export * from './sl_booking_refund_parameters';
 export * from './sl_campaign';

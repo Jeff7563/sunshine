@@ -5,9 +5,9 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import ValuationRequestForm from '../components/ValuationRequestForm';
 import { TbReceipt } from 'react-icons/tb';
-import { useValuationRequestForm } from '@/regionAPI/sl/pageHooks/sales-valuation/hooks/useValuationRequestForm';
-import { Alert } from '@/utils/sweetalert';
-import { saveValuationRequest } from '@/regionAPI/sl/pageHooks/sales-valuation/utils/valuationStorage';
+import { useValuationRequestForm } from '@/regionAPI/sl/sl_sales_valuation/hooks/useValuationRequestForm';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { saveValuationRequest } from '@/regionAPI/sl/sl_sales_valuation/utils/valuationStorage';
 
 export default function PriceEvaluationRequestPage() {
   const navigate = useNavigate();

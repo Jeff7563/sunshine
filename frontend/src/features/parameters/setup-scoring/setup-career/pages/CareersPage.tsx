@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBriefcase } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -10,7 +10,7 @@ import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { useCtmCareer } from "@/regionAPI/ctm/ctm_career";
 import { useCtmOccupationGroup } from "@/regionAPI/ctm/ctm_occupation_group";
@@ -24,7 +24,7 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import {
   trackChanges,
   createAuditEntry,
-} from "@/utils/auditLogger";
+} from '@/utils/audit/auditLogger';
 
 const defaultFormData: CtmCareerUpsertPayload = {
   code: "",

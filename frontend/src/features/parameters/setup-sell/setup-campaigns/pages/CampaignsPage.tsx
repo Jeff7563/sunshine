@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbSpeakerphone } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 import SearchFilter from "@/components/setup/SearchFilter";
@@ -11,7 +11,7 @@ import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useCampaign } from '@/regionAPI/sl/sl_campaign';
 import { campaignApi } from '@/regionAPI/sl/sl_campaign';
 import type { CampaignFormData, CampaignItem } from '@/regionAPI/sl/sl_campaign/types';
@@ -20,7 +20,7 @@ import type { ColumnDefinition  } from '@/components';
 
 const CAMPAIGN_LOOKUP_DATA: any[] = [];
 import ActionButtons from "@/components/setup/ActionButtons";
-import { auditLogger } from "@/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 
 type CampaignLookupItem = {
   code?: string;

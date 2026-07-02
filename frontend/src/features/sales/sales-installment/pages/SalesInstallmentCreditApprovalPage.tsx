@@ -9,14 +9,14 @@ import {
   TbPlus, 
   TbX
 } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
-import { useCreditApprovalForm } from '@/regionAPI/sl/pageHooks/sales-installment/hooks/useCreditApprovalForm';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
 import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
-import { CREDIT_APPROVAL_TABS } from '@/regionAPI/sl/pageHooks/sales-installment/constants/creditApprovalTabs';
-import { useStaffAssignment } from '@/regionAPI/sl/pageHooks/checker-site-visit/hooks';
+import { CREDIT_APPROVAL_TABS } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
+import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 
-import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/pageHooks/checker-site-visit/types';
-import { checkerStore } from '@/regionAPI/sl/pageHooks/checker-site-visit/store';
+import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 

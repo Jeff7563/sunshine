@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductTypeUpsertPayload, PdProductTypeRecord>(pd
   delete: 'deleteProductType',
 });
 
-export const usePdProductType = createCrudEntityHookWithAliases<PdProductTypeUpsertPayload, PdProductTypeRecord>(
+export const usePdProductType = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลประเภทสินค้าได้',
   {
     create: 'createProductType',
     update: 'updateProductType',
     delete: 'deleteProductType',
-  },
+  } as const,
 );

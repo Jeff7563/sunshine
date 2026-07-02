@@ -15,7 +15,7 @@ import {
     INITIAL_FILTER,
     BRANCH_LOOKUP,
     type ReturnExchangeFilter,
-} from '@/regionAPI/pr/pageHooks/reports_return-exchange/constants';
+} from '@/regionAPI/pr/pr_reports_return_exchange/constants';
 
 type LookupState = {
     open: boolean;

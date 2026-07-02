@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
-import { DepositReceipt } from '@/regionAPI/sl/pageHooks/sales-deposit-receipt/hooks/useDepositReceiptForm';
+import { DepositReceipt } from '@/regionAPI/sl/sl_sales_deposit_receipt/hooks/useDepositReceiptForm';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { useOgBranch } from '@/regionAPI/og';
 import { DepositPartsTable } from './DepositPartsTable';

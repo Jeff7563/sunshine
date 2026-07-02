@@ -12,11 +12,11 @@ import ValuationRecordForm, { ValuationRecordFormRef } from '../components/Valua
 
 import { TbBan, TbClipboardCheck } from 'react-icons/tb';
 
-import { useValuationRecordForm } from '@/regionAPI/sl/pageHooks/sales-valuation/hooks/useValuationRecordForm';
+import { useValuationRecordForm } from '@/regionAPI/sl/sl_sales_valuation/hooks/useValuationRecordForm';
 
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
-import { saveValuationRecord } from '@/regionAPI/sl/pageHooks/sales-valuation/utils/valuationStorage';
+import { saveValuationRecord } from '@/regionAPI/sl/sl_sales_valuation/utils/valuationStorage';
 
 
 

@@ -1,3 +1,3 @@
 export { default as StockRepairPage } from './pages/StockRepairPage';
 export { default as RepairHistoryPage } from './pages/RepairHistoryPage';
-export * from '@/regionAPI/st/pageHooks/st_stock-repair/types';
+export * from '@/regionAPI/st/st_stock_repair/types';

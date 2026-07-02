@@ -2,9 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { RbacAction } from '@/regionAPI/rbac/types';
-import { auditLogger } from "@/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 import { TbPlus, TbPencil, TbTrash, TbX, TbSearch, TbBolt, TbEye, TbEdit, TbShieldCheck, TbDownload, TbUpload, TbSettings } from 'react-icons/tb';
 
 const ACTION_COLORS: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {

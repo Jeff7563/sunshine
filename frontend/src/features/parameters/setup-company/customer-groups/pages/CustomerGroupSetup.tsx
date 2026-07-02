@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbUsers } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from '@/components/setup/FormInput';
 import IsActive from '@/components/setup/IsActive';
@@ -9,13 +9,13 @@ import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import FormSection from '@/components/setup/FormSection';
 import SearchFilter from '@/components/setup/SearchFilter';
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import ActionButtons from '@/components/setup/ActionButtons';
 import NotifySave from '@/components/notifysave/NotifySave';
 import type { CustomerGroupItem, CustomerGroupFormState } from '@/regionAPI/ctm/ctm_group/uiTypes';
 import type { ColumnDefinition  } from '@/components';
 import { useCtmGroup } from '@/regionAPI';
-import { validateForm, customerGroupSchema } from "../../../../../utils/validation";
+import { validateForm, customerGroupSchema } from '@/utils/schemas';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

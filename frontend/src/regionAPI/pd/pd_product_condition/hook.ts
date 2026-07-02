@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductConditionUpsertPayload, PdProductCondition
   delete: 'deleteCondition',
 });
 
-export const usePdProductCondition = createCrudEntityHookWithAliases<PdProductConditionUpsertPayload, PdProductConditionRecord>(
+export const usePdProductCondition = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลสภาพได้',
   {
     create: 'createCondition',
     update: 'updateCondition',
     delete: 'deleteCondition',
-  },
+  } as const,
 );

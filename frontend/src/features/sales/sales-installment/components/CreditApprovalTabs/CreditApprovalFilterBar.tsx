@@ -2,7 +2,7 @@ import { TbSearch } from 'react-icons/tb';
 import { FormField as Field } from '@/components';
 import { LookupField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
-import type { CreditApprovalFilters } from '@/regionAPI/sl/pageHooks/sales-installment/types';
+import type { CreditApprovalFilters } from '@/regionAPI/sl/sl_sales_installment/types';
 
 interface CreditApprovalFilterBarProps {
   filters: CreditApprovalFilters;

@@ -1,6 +1,6 @@
 import { FormField, FormSection, InputField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { REPORT_SCOPE_OPTIONS, type ReceiveReportFilter } from '@/regionAPI/pr/pageHooks/reports_receive/constants';
+import { REPORT_SCOPE_OPTIONS, type ReceiveReportFilter } from '@/regionAPI/pr/pr_reports_receive/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type ReceiveReportFiltersProps = {

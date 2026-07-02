@@ -9,7 +9,7 @@ import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import type { Account } from '@/regionAPI/auth/types';
-import { exportRawToExcel } from "@/regionAPI/st/pageHooks/shared/utils/excelUtils";
+import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
 
 export interface ReportPageTemplateProps {
   title: string;

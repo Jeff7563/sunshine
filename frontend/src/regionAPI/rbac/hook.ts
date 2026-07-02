@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { rbacAPI } from './api';
 import { myMenusAPI, type UserMenu } from './my_menus';
-import { getEffectiveRoleCodes } from '@/utils/devAccess';
+import { getEffectiveRoleCodes } from '@/utils/core/devAccess';
 import type { RbacModule, RbacRole } from './types';
 
 // ─── useRbacBasics ──────────────────────────────────────────────────────────

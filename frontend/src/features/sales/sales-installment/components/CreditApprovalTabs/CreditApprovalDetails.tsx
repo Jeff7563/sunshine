@@ -5,8 +5,8 @@ import { CreditApprovalConditionsTab } from './CreditApprovalConditionsTab';
 import { CreditApprovalGuarantorTab } from './CreditApprovalGuarantorTab';
 import { CreditApprovalListTab } from './CreditApprovalListTab';
 import { ApprovalHistoryTab } from './ApprovalHistoryTab';
-import type { CreditRequestRow, TabKey } from '@/regionAPI/sl/pageHooks/sales-installment/types';
-import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/pageHooks/sales-installment/type';
+import type { CreditRequestRow, TabKey } from '@/regionAPI/sl/sl_sales_installment/types';
+import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/sl_sales_installment/type';
 
 interface CreditApprovalDetailsProps {
   activeTab: TabKey;

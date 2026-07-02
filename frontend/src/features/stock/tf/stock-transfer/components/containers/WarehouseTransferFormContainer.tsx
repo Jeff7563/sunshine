@@ -4,7 +4,7 @@ import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
@@ -14,7 +14,7 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { useTransferForm } from '../../lib/transferFormState';
 import { useTransferVehicles } from '../../lib/transferVehicles';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '@/regionAPI/st/pageHooks/tf_stock-transfer/types';
+import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
 import TransferDashboardTab from '../dashboard/TransferDashboardTab';
 import TransferVehicleSelection from '@/components/forms/TransferVehicleSelection';

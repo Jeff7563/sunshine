@@ -3,7 +3,7 @@ import { SectionTitle, BodyText } from '@/components';
 import { useEffect, useMemo, useState } from "react";
 import { TbBuildingBank, TbFolder } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import DashboardMainTable from "@/components/data-display/DashboardMainTable";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
@@ -13,10 +13,10 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import LookupModal from "@/components/forms/LookupModal";
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
-import { financeCompanySchema, validateForm } from "@/utils/validation";
+import { financeCompanySchema, validateForm } from '@/utils/schemas';
 import {
   useFinanceCompanySetup,
   useCompanySetup,

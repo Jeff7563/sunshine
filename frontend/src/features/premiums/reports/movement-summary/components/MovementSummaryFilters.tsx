@@ -1,6 +1,6 @@
 import { FormField, FormSection, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { type MovementSummaryFilter } from '@/regionAPI/pr/pageHooks/reports_movement-summary/constants';
+import { type MovementSummaryFilter } from '@/regionAPI/pr/pr_reports_movement_summary/constants';
 
 type MovementSummaryFiltersProps = {
     filters: MovementSummaryFilter;

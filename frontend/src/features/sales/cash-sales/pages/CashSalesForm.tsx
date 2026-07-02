@@ -8,7 +8,7 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { LookupModal } from '@/components/forms';
 import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import { FinancialTab } from '../components/tabs/FinancialTab';
 import { ProductDetailsTab } from '../components/tabs/ProductDetailsTab';
@@ -16,7 +16,7 @@ import { AccessoriesTab } from '../components/tabs/AccessoriesTab';
 import { AttachmentsTab } from '../components/tabs/AttachmentsTab';
 import { HirerBuyerDetailModal } from '../components/HirerBuyerDetailModal';
 
-import { useCashSalesForm } from '@/regionAPI/sl/pageHooks/cash-sales/hooks/useCashSalesForm';
+import { useCashSalesForm } from '@/regionAPI/sl/sl_cash_sales/hooks/useCashSalesForm';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor } from '@/regionAPI/pd';
 
@@ -41,10 +41,10 @@ export default function CashSalesForm({}: { setViewMode?: (mode: string) => void
   const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
 
   const { data: customers } = useCtmCustomers();
-  const { data: brands, loadData: loadBrands } = usePdProductBrand();
-  const { data: models, loadData: loadModels } = usePdProductModel();
-  const { data: styles, loadData: loadStyles } = usePdProductDesignStyle();
-  const { data: colors, loadData: loadColors } = usePdProductColor();
+  const { data: brands, refetch: loadBrands } = usePdProductBrand();
+  const { data: models, refetch: loadModels } = usePdProductModel();
+  const { data: styles, refetch: loadStyles } = usePdProductDesignStyle();
+  const { data: colors, refetch: loadColors } = usePdProductColor();
 
   useEffect(() => {
     loadBrands();

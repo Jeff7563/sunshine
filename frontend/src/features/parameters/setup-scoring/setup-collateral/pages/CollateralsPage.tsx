@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -9,13 +9,13 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useCtmCollateral } from "@/regionAPI/ctm/ctm_collateral";
 import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from "@/regionAPI/ctm/ctm_collateral/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { trackChanges, createAuditEntry } from '@/utils/auditLogger';
+import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 
 const defaultFormData: CtmCollateralUpsertPayload = {
   code: "",

@@ -18,7 +18,7 @@ import { useOgBranch } from "@/regionAPI/og/og_branch/hook";
 import { useThailandGeography } from "@/regionAPI/th/hook";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import type { ThProvince } from "@/regionAPI/th/types";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 const DEFAULT_FORM_DATA = {
   og_branch_code: "",

@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbBox, TbAlertTriangle, TbActivity, TbSum } from 'react-icons/tb';
-import { GiftStockItem } from '@/regionAPI/pr/pageHooks/gift-spare_stock/constants';
+import { GiftStockItem } from '@/regionAPI/pr/pr_gift_spare_stock/constants';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface GiftSpareSummaryCardsProps {

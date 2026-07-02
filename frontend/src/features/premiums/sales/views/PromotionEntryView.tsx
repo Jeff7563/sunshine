@@ -3,7 +3,7 @@
  */
 import { memo } from 'react';
 import { TbDiscount } from 'react-icons/tb';
-import type { PromotionConfig } from '@/regionAPI/pr/pageHooks/sales/types';
+import type { PromotionConfig } from '@/regionAPI/pr/pr_sales/types';
 import PromotionForm from '../components/promotion/PromotionForm';
 import { StickyFormHeader, StepFormLayout, ScrollToTop } from '@/features/premiums/components';
 

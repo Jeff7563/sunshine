@@ -1,6 +1,6 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import { getThaiNowParts } from '@/utils/format';
+import { getThaiNowParts } from '@/utils/core/format';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from './types';
 
 export const generateDocNo = (existingCodes: string[], branchCode: string, docCode: string): string => {

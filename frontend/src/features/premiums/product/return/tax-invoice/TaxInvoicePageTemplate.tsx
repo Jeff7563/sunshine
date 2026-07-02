@@ -29,8 +29,8 @@ import {
     TaxInvoiceDocument,
     TaxInvoiceView,
     TaxInvoiceTab,
-} from '@/regionAPI/pr/pageHooks/product_return_tax-invoice/types';
-import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from '@/regionAPI/pr/pageHooks/product_return_tax-invoice/constants';
+} from '@/regionAPI/pr/pr_product_return_tax_invoice/types';
+import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from '@/regionAPI/pr/pr_product_return_tax_invoice/constants';
 
 const MOCK_WAREHOUSES: Array<{ id: number; name: string; code: string }> = [];
 

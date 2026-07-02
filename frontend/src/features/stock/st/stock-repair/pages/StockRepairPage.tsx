@@ -18,15 +18,15 @@ import type {
   RepairLineFormData,
   AuthAccount,
   RepairStatus,
-} from '@/regionAPI/st/pageHooks/st_stock-repair/types';
+} from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/form/RepairInfoForm';
 import RepairPartsTable from '../components/form/RepairPartsTable';
 import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
+import { showRepairConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
 
 const emptyForm: StockRepairFormData = {
   record_no: '',

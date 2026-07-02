@@ -26,7 +26,7 @@ import {
     BranchSelectionModal, StaffSelectionModal 
 } from '../warehouse/components/SelectionModals';
 import InquiryModal from '../warehouse/components/InquiryModal';
-import { usePremiumsTransferUser } from '@/regionAPI/pr/pageHooks/transfer/utils/transferUser';
+import { usePremiumsTransferUser } from '@/regionAPI/pr/pr_transfer/utils/transferUser';
 
 interface BranchReceiveItem {
     id: number;

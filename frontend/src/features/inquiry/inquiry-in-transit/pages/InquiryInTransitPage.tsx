@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TbTruckDelivery } from 'react-icons/tb';
-import { useInquiryInTransit, type InquiryInTransitResult } from '@/regionAPI/st/pageHooks/inquiry/useInquiryInTransit';
+import { useInquiryInTransit, type InquiryInTransitResult } from '@/regionAPI/st/st_inquiry_ui/useInquiryInTransit';
 import { inquiryInTransitApi } from '@/regionAPI/st/st_inquiry_in_transit';
 import type { LookupColumn } from '@/components';
 import { LookupInput } from '@/components';
@@ -12,7 +12,7 @@ import InquiryResultRow, { InquiryResultField } from '../../components/InquiryRe
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
-import { formatDateDMY } from '../../../../utils/format';
+import { formatDateDMY } from '@/utils/core/format';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();

@@ -16,7 +16,7 @@ import type {
   PdProductBrandRecord,
   PdProductBrandViewModel,
 } from "@/regionAPI/pd/pd_product_brand/types";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";

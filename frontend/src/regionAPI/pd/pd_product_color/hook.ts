@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductColorUpsertPayload, PdProductColorRecord>(
   delete: 'deleteColor',
 });
 
-export const usePdProductColor = createCrudEntityHookWithAliases<PdProductColorUpsertPayload, PdProductColorRecord>(
+export const usePdProductColor = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลสีได้',
   {
     create: 'createColor',
     update: 'updateColor',
     delete: 'deleteColor',
-  },
+  } as const,
 );

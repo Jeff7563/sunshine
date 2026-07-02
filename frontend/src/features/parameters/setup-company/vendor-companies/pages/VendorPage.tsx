@@ -5,9 +5,9 @@ import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types"
 import { useOgVendorTypes } from "@/regionAPI/og/og_vendor_types";
 import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import SearchFilter from "@/components/setup/SearchFilter";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import type { ColumnDefinition } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { LookupInput, SectionTitle, DashboardMainTable } from "@/components";
@@ -32,7 +32,7 @@ import type {
 } from "@/regionAPI";
 import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
-import { vendorCompanySchema } from "../../../../../utils/validation";
+import { vendorCompanySchema } from '@/utils/schemas';
 
 
 // Lookup columns

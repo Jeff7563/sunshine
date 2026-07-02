@@ -3,7 +3,7 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style/hook";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 interface DesignStyleModalProps {
   isOpen: boolean;

@@ -1,7 +1,7 @@
 import { TbFolder } from 'react-icons/tb';
 import { LookupModal } from '@/components';
 import type { InquiryResultItem } from '@/regionAPI/st/st_inquiry_vehicle_stock/types';
-import { VEHICLE_LOOKUP_COLUMNS } from '@/regionAPI/st/pageHooks/inquiry/inquiry-vehicle-stock/constants';
+import { VEHICLE_LOOKUP_COLUMNS } from '@/regionAPI/st/st_inquiry_ui/inquiry-vehicle-stock/constants';
 import type { VehicleStockSearchType } from '@/regionAPI/st/st_inquiry_vehicle_stock/types';
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
 

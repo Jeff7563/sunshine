@@ -9,7 +9,7 @@
  * 5. ฟังก์ชันกรองข้อมูลตามประเภทสินค้าและระดับความสำคัญของสต็อก
  */
 import React, { useState } from 'react';
-import { WarehouseStock } from '@/regionAPI/pr/pageHooks/gift-spare_warehouse-status/types';
+import { WarehouseStock } from '@/regionAPI/pr/pr_gift_spare_warehouse_status/types';
 import { fireWarehouseAlert } from './alertTheme';
 import {
     WarehouseListView,

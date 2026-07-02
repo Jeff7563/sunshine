@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbPrinter } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
-import type { SalesTransaction } from '@/regionAPI/sl/pageHooks/sales-transaction/types';
+import type { SalesTransaction } from '@/regionAPI/sl/sl_sales_transaction/types';
 import {
   TransactionDataSection,
   VehicleDataSection,

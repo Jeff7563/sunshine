@@ -11,7 +11,7 @@ import { TbArrowBackUp, TbPrinter, TbEdit, TbPlus, TbSearch, TbFileExcel, TbFile
 import ReturnExchangeList from './ReturnExchangeList';
 import ReturnExchangeForm from './ReturnExchangeForm';
 import { ItemModal } from './ReturnExchangeModals';
-import { INITIAL_FORM } from '@/regionAPI/pr/pageHooks/product_return_return-exchange/constants';
+import { INITIAL_FORM } from '@/regionAPI/pr/pr_product_return_return_exchange/constants';
 import { useVatConfig } from '@/regionAPI/vat';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { LookupModal } from '@/features/premiums/components';

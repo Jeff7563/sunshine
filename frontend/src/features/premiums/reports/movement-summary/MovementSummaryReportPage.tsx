@@ -15,7 +15,7 @@ import {
     INITIAL_FILTER,
     BRANCH_LOOKUP,
     type MovementSummaryFilter,
-} from '@/regionAPI/pr/pageHooks/reports_movement-summary/constants';
+} from '@/regionAPI/pr/pr_reports_movement_summary/constants';
 
 type LookupState = {
     open: boolean;

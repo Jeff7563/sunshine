@@ -3,8 +3,8 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from './types';
 import { stStockReceiveAPI } from './api';
 import { useStStockVehicle } from '../st_stock_vehicle/hook';
-import { Alert } from '@/utils/sweetalert';
-import { createAuditEntry } from '@/utils/auditLogger';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
 import type { StockStatus } from '../st_stock_shared/types';
 
 export const useStStockReceive = () => {

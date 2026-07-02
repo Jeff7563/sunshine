@@ -10,12 +10,12 @@ import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import NotifySave from "@/components/notifysave/NotifySave";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
-import { formatDateDMY } from "@/utils/format";
-import { validateForm, insuranceCompanySchema } from "@/utils/validation";
-import { filterItems } from "@/utils/filterUtils";
+import { formatDateDMY } from '@/utils/core/format';
+import { validateForm, insuranceCompanySchema } from '@/utils/schemas';
+import { filterItems } from '@/utils/core/filterUtils';
 import {
   useOgPrefixesCompany,
   usePdProductBrand,

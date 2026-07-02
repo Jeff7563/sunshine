@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ARSetupFormData } from '@/utils/validation';
+import type { ARSetupFormData } from '@/utils/schemas';
 import { bkAccountReceivableAPI } from './api';
 import type { BkAccountReceivableRecord } from './types';
 

@@ -1,6 +1,6 @@
 import { PageTitle } from '@/components';
 import React from 'react';
-import { getSafeStorageItem } from '@/utils/theme';
+import { getSafeStorageItem } from '@/utils/ui/theme';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 
 const HeroSection: React.FC = () => {

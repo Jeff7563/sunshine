@@ -9,6 +9,7 @@ import { HttpResponsePreview } from '../components/HttpResponsePreview';
 import { useStatusLocale } from '../hooks/useStatusLocale';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 import { mwUI } from '../ui';
+import { getLastApiError } from '@/regionAPI/shared/apiErrorCapture';
 
 function useQuery() {
   const { search } = useLocation();
@@ -27,6 +28,7 @@ function RuntimeStatusContent() {
 
   const from = q.get('from') || '';
   const reqUrl = q.get('url') || '';
+  const lastApiError = getLastApiError();
 
   const userActions = (statusCode: number): string[] => {
     // Thai-first: actionable next steps for end users
@@ -247,6 +249,19 @@ function RuntimeStatusContent() {
                 <span className="text-sub">path:</span>{' '}
                 <span className="font-mono">{location.pathname}</span>
               </p>
+              {lastApiError && (
+                <>
+                  <p className="pt-2">
+                    <span className="text-sub">message:</span>{' '}
+                    <span className="font-mono text-red-700">{lastApiError.message}</span>
+                  </p>
+                  {lastApiError.body && lastApiError.body !== lastApiError.message && (
+                    <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-neutralTrue-100 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
+                      {lastApiError.body}
+                    </pre>
+                  )}
+                </>
+              )}
             </div>
           </div>
         )}

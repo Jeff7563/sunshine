@@ -13,10 +13,10 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import type { ColumnDefinition } from "@/components";
-import { Alert } from "@/utils/sweetalert";
-import { validateForm, vatTypeSchema } from "@/utils/validation";
+import { Alert } from '@/utils/alerts/sweetalert';
+import { validateForm, vatTypeSchema } from '@/utils/schemas';
 
 type VatTypeFormState = Required<Pick<VatTypesUpsertPayload, "code" | "name">> & {
   is_active: boolean;

@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductGradeUpsertPayload, PdProductGradeRecord>(
   delete: 'deleteGrade',
 });
 
-export const usePdProductGrade = createCrudEntityHookWithAliases<PdProductGradeUpsertPayload, PdProductGradeRecord>(
+export const usePdProductGrade = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลเกรดได้',
   {
     create: 'createGrade',
     update: 'updateGrade',
     delete: 'deleteGrade',
-  },
+  } as const,
 );

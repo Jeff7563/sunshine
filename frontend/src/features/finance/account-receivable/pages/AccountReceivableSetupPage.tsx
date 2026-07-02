@@ -17,10 +17,10 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import RHFFormInput from "@/components/setup/RHFFormInput";
-import { Alert } from "../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { DashboardMainTable } from "@/components";
 import { LookupInput } from "@/components/forms";
-import { arSetupSchema, type ARSetupFormData } from '@/utils/validation';
+import { arSetupSchema, type ARSetupFormData } from '@/utils/schemas';
 import { defaultARFormData, useAccountReceivableSetup } from '@/regionAPI/bk/bk_account_receivable';
 
 const EmptyLookup = (props: any) => (

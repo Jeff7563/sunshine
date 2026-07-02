@@ -2,7 +2,7 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useMemo } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import {
   LookupModal,
   LookupField,
@@ -11,7 +11,7 @@ import {
   DashboardMainTable,
 } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { createAuditEntry } from '@/utils/auditLogger';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';

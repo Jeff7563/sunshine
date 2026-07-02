@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TbX, TbPaperclip, TbPhoto } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 import FormInput from "@/components/setup/FormInput";
@@ -10,7 +10,7 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useDocumentAttachment } from '@/regionAPI/sl/sl_document_attachment';
 import { documentAttachmentApi } from '@/regionAPI/sl/sl_document_attachment';
 import type {

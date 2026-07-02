@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbId } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useCtmCardCitizenType } from "@/regionAPI/ctm/ctm_card_citizen_type/hook";
 import type {
   CtmCardCitizenTypeRecord as IdentificationCardItem,
@@ -16,7 +16,7 @@ import type {
 } from "@/regionAPI/ctm/ctm_card_citizen_type/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { auditLogger } from "@/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 
 const defaultFormData: IdentificationCardFormData = {
   citizen_type_code: "",

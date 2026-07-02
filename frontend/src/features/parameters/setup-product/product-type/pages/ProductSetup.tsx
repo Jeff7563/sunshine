@@ -11,9 +11,9 @@ import SearchFilter from '@/components/setup/SearchFilter';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
 import type { PdProductTypeUpsertPayload, PdProductTypeRecord } from '@/regionAPI/pd/pd_product_type/types';
 import type { ColumnDefinition } from '@/components';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from '@/components/pagination';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 
 // Local UI type derived from PdProductType
 interface ProductTypeItem extends PdProductTypeRecord {

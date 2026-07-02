@@ -15,7 +15,7 @@ import {
     BRANCH_LOOKUP,
     PRODUCT_GROUP_LOOKUP,
     type AdjustmentReportFilter,
-} from '@/regionAPI/pr/pageHooks/reports_adjustment/constants';
+} from '@/regionAPI/pr/pr_reports_adjustment/constants';
 
 type LookupState = {
     open: boolean;

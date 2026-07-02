@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import type { CustomerProfileForm, CustomerProfileItem } from '../types';
 import { mapProfileItemToForm, mapRecordToProfileItem } from '../mapper';
 

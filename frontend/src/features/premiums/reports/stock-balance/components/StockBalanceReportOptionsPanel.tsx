@@ -5,7 +5,7 @@ import {
     PRINTER_OPTIONS,
     SORT_BY_OPTIONS,
     type StockBalanceReportFilter,
-} from '@/regionAPI/pr/pageHooks/reports_stock-balance/constants';
+} from '@/regionAPI/pr/pr_reports_stock_balance/constants';
 import { CheckboxCardGroup, SelectionCardGroup } from './SelectionCardGroup';
 
 type StockBalanceReportOptionsPanelProps = {

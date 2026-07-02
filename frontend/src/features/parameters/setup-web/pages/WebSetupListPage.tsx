@@ -19,7 +19,7 @@ import { SectionTitle, BodyText } from '@/components';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import type { WebSettingRecord } from '@/regionAPI/wbst/web_setting/types';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 interface CompanyTheme {
   id: number;

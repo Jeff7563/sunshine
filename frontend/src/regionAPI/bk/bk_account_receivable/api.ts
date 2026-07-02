@@ -1,4 +1,4 @@
-import type { ARSetupFormData } from '@/utils/validation';
+import type { ARSetupFormData } from '@/utils/schemas';
 import type { BkAccountReceivableRecord } from './types';
 
 /** Mock API — แทนที่ด้วย backend endpoints เมื่อพร้อม */

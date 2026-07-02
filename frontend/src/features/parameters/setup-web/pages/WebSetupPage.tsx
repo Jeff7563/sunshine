@@ -15,8 +15,8 @@ import {
 } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
-import { Alert } from '@/utils/sweetalert';
-import { applyFonts, applyTheme, applyFavicon, applyBrowserTitle, applyTextColor, padImageToSquare } from '@/utils/theme';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { applyFonts, applyTheme, applyFavicon, applyBrowserTitle, applyTextColor, padImageToSquare } from '@/utils/ui/theme';
 import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
 import { useCompanySetup } from '@/regionAPI';
 

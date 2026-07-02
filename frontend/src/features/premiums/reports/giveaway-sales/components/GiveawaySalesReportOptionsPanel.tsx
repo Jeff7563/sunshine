@@ -4,7 +4,7 @@ import {
     PRINTER_OPTIONS,
     SALES_SCOPE_OPTIONS,
     type GiveawaySalesReportFilter,
-} from '@/regionAPI/pr/pageHooks/reports_giveaway-sales/constants';
+} from '@/regionAPI/pr/pr_reports_giveaway_sales/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type GiveawaySalesReportOptionsPanelProps = {

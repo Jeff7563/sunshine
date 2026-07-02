@@ -29,7 +29,7 @@ import type {
   PdProductPriceTableRow,
   PdProductPriceApprovalStatus,
 } from "@/regionAPI/pd/pd_product_price";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import {
   ProductTypeModal,
   BrandModal,

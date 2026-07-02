@@ -18,7 +18,7 @@ import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import type { PdProductModelUpsertPayload } from "@/regionAPI/pd/pd_product_model/types";
 import { useMemo, useEffect, useState } from "react";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 import type { PdProductSubmodelRecord, PdProductSubmodelFormData } from "@/regionAPI/pd/pd_product_submodel/types";

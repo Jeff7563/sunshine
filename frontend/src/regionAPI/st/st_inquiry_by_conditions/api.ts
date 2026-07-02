@@ -1,7 +1,7 @@
 import type {
   InquirySearchParams,
   InquiryResultItem,
-} from '@/regionAPI/st/pageHooks/inquiry/types';
+} from '@/regionAPI/st/st_inquiry_ui/types';
 import { pdProductBrandAPI } from '@/regionAPI/pd/pd_product_brand/api';
 import { pdProductModelAPI } from '@/regionAPI/pd/pd_product_model/api';
 import { pdProductStyleAPI } from '@/regionAPI/pd/pd_product_style/api';

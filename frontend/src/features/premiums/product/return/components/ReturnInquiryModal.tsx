@@ -1,7 +1,7 @@
 import React from 'react';
 import { TbArrowBackUp } from 'react-icons/tb';
 import { PremiumsInquiryModal } from '@/features/premiums/components';
-import type { ReturnRecord } from '@/regionAPI/pr/pageHooks/product_return/constants';
+import type { ReturnRecord } from '@/regionAPI/pr/pr_product_return/constants';
 
 interface ReturnInquiryModalProps {
     isOpen: boolean;

@@ -1,7 +1,7 @@
 import { TbTrash } from 'react-icons/tb';
 import { SectionTitle } from '@/components';
-import { findFreebieByCode } from '@/regionAPI/sl/pageHooks/shared/utils/accessoryHelpers';
-import { Alert } from '@/utils/sweetalert';
+import { findFreebieByCode } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 export const PendingAccessoriesSection = ({
   accessories,

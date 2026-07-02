@@ -1,20 +1,32 @@
 import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '@/regionAPI/shared/apiResponse';
 import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from './types';
 
+const BASE = '/api/v1/ins-insurance-types';
+
 export const getInsInsuranceTypes = async (): Promise<InsInsuranceTypeRecord[]> => {
-  const response = await requestJson<ApiResponse<InsInsuranceTypeRecord[]>>('/api/v1/ins-insurance-types');
+  const response = await requestJson<ApiResponse<InsInsuranceTypeRecord[]>>(
+    BASE,
+    { method: 'GET' },
+    'Failed to fetch insurance types',
+  );
   return unwrapRows(response);
 };
 
 export const createInsInsuranceType = async (
   payload: InsInsuranceTypeUpsertPayload,
 ): Promise<InsInsuranceTypeRecord> => {
-  const response = await requestJson<ApiResponse<InsInsuranceTypeRecord>>('/api/v1/ins-insurance-types', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return unwrapRow(response);
+  const response = await requestJson<ApiResponse<InsInsuranceTypeRecord>>(
+    BASE,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+    'Failed to create insurance type',
+  );
+  const row = unwrapRow(response);
+  if (!row) throw new Error('Failed to create insurance type');
+  return row;
 };
 
 export const updateInsInsuranceType = async (
@@ -22,17 +34,22 @@ export const updateInsInsuranceType = async (
   payload: InsInsuranceTypeUpsertPayload,
 ): Promise<InsInsuranceTypeRecord> => {
   const response = await requestJson<ApiResponse<InsInsuranceTypeRecord>>(
-    `/api/v1/ins-insurance-types/${id}`,
+    `${BASE}/${id}`,
     {
       method: 'PUT',
       body: JSON.stringify(payload),
     },
+    'Failed to update insurance type',
   );
-  return unwrapRow(response);
+  const row = unwrapRow(response);
+  if (!row) throw new Error('Failed to update insurance type');
+  return row;
 };
 
 export const deleteInsInsuranceType = async (id: number): Promise<void> => {
-  await requestJson<ApiResponse<void>>(`/api/v1/ins-insurance-types/${id}`, {
-    method: 'DELETE',
-  });
+  await requestJson<ApiResponse<void>>(
+    `${BASE}/${id}`,
+    { method: 'DELETE' },
+    'Failed to delete insurance type',
+  );
 };

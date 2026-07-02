@@ -18,7 +18,7 @@ import {
     formatAmount,
     type StockBalanceFilter,
     type StockBalanceRecord,
-} from '@/regionAPI/pr/pageHooks/inquiry_stock-balance/constants';
+} from '@/regionAPI/pr/pr_inquiry_stock_balance/constants';
 
 type LookupState = {
     open: boolean;

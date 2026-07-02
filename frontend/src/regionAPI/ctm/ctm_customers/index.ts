@@ -7,4 +7,5 @@ export * from './api';
 export * from './hook';
 export * from './mapper';
 export * from './utils';
+export * from './hooks';
 export * from './uiTypes';

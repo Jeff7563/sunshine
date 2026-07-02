@@ -6,4 +6,4 @@ export {
   type ApiResponse,
   unwrapRow,
   unwrapRows,
-} from '../shared/apiResponse';
+} from '@/regionAPI/shared/apiResponse';

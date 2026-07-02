@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductDesignStyleUpsertPayload, PdProductDesignS
   delete: 'deleteDesignStyle',
 });
 
-export const usePdProductDesignStyle = createCrudEntityHookWithAliases<PdProductDesignStyleUpsertPayload, PdProductDesignStyleRecord>(
+export const usePdProductDesignStyle = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลดีไซน์สไตล์ได้',
   {
     create: 'createDesignStyle',
     update: 'updateDesignStyle',
     delete: 'deleteDesignStyle',
-  },
+  } as const,
 );

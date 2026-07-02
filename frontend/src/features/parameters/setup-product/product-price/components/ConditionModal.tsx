@@ -3,7 +3,7 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 interface ConditionModalProps {
   isOpen: boolean;

@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbReceipt } from "react-icons/tb";
 import { FaPiggyBank } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
@@ -10,7 +10,7 @@ import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 
 import type { PaymentTypeFormData, PaymentTypeItem } from '@/regionAPI/bk/bk_payment_type_setup/types';
 import type { ColumnDefinition } from "@/components";

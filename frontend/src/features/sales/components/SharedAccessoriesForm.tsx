@@ -3,8 +3,8 @@ import { Button, SectionTitle } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbTool, TbGift, TbBox } from 'react-icons/tb';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { Alert } from '@/utils/sweetalert';
-import { findFreebieByCode } from '@/regionAPI/sl/pageHooks/shared/utils/accessoryHelpers';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { findFreebieByCode } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
 
 interface SharedAccessoriesFormProps {
   accessories: any[];

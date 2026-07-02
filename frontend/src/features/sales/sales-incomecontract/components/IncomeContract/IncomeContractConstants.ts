@@ -1,1 +1,1 @@
-export * from '@/regionAPI/sl/pageHooks/sales-incomecontract/constants';
+export * from '@/regionAPI/sl/sl_sales_income_contract/constants';

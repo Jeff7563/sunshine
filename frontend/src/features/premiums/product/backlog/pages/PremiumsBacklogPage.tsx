@@ -6,8 +6,8 @@ import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 
 // นำเข้า Hooks และ Types
-import { usePremiumsBacklog } from '@/regionAPI/pr/pageHooks/product_backlog/usePremiumsBacklog';
-import type { BacklogFormData, BacklogRecord } from '@/regionAPI/pr/pageHooks/product_backlog/types';
+import { usePremiumsBacklog } from '@/regionAPI/pr/pr_product_backlog/usePremiumsBacklog';
+import type { BacklogFormData, BacklogRecord } from '@/regionAPI/pr/pr_product_backlog/types';
 
 // นำเข้าคอมโพเนนต์ย่อย
 import { BacklogSummary } from '../components/BacklogSummary';

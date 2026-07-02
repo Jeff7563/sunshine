@@ -4,7 +4,7 @@ import { thaiIdCardApi } from '@/regionAPI/th/thai_id_reader/thaiIdCardApi';
 import { FormField as Field, InputField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbIdBadge, TbScan } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 
 export const TopSection = ({ formState, readOnly }: any) => {

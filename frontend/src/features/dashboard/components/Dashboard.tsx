@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getSafeStorageItem } from '@/utils/theme';import HeroSection from './HeroSection';
+import { getSafeStorageItem } from '@/utils/ui/theme';import HeroSection from './HeroSection';
 import { ShoppingCart, Package, BarChart2, Settings, CreditCard, Search, Shield, GitBranch } from 'lucide-react';
 
 const FEATURES = [

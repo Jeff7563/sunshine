@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbFlag } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -9,12 +9,12 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useCtmNationality } from "@/regionAPI/ctm/ctm_nationality";
 import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from "@/regionAPI/ctm/ctm_nationality/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { auditLogger } from "@/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 
 const defaultFormData: CtmNationalityUpsertPayload = {
   code: "",

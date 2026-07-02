@@ -1,4 +1,4 @@
-import { STATUS_CONFIG, type FilterStatus } from '@/regionAPI/sl/pageHooks/checker-site-visit/constants/statusConfigs';
+import { STATUS_CONFIG, type FilterStatus } from '@/regionAPI/sl/sl_checker_site_visit/constants/statusConfigs';
 
 interface StatusBadgeProps {
   status: string;

@@ -8,7 +8,7 @@ import { SectionTitle, BodyText, FormRow } from '@/features/premiums/components'
 import DatePicker from '@/components/forms/DatePicker';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
-import { type ReturnFormType } from '@/regionAPI/pr/pageHooks/product_return/constants';
+import { type ReturnFormType } from '@/regionAPI/pr/pr_product_return/constants';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface ReturnFormProps {

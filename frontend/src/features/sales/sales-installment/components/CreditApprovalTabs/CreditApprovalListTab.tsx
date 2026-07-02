@@ -1,6 +1,6 @@
 import DataGrid, { type DataGridColumn } from '@/components/data-display/DataGrid';
-import type { CreditRequestRow } from '@/regionAPI/sl/pageHooks/sales-installment/types';
-import { STATUS_LABEL, STATUS_ROW_TEXT, fmtDate, fmtMoney } from '@/regionAPI/sl/pageHooks/sales-installment/utils/creditApprovalUtils';
+import type { CreditRequestRow } from '@/regionAPI/sl/sl_sales_installment/types';
+import { STATUS_LABEL, STATUS_ROW_TEXT, fmtDate, fmtMoney } from '@/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils';
 
 const thCls = 'bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-600 border-b border-slate-200 whitespace-nowrap';
 

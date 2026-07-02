@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TbShoppingCart } from 'react-icons/tb';
-import { useInquirySellableStock } from '@/regionAPI/st/pageHooks/inquiry/useInquirySellableStock';
+import { useInquirySellableStock } from '@/regionAPI/st/st_inquiry_ui/useInquirySellableStock';
 import { inquirySellableStockApi } from '@/regionAPI/st/st_inquiry_sellable_stock';
 import type { SellableStockResult } from '@/regionAPI/st/st_inquiry_sellable_stock/types';
 import type { LookupColumn } from '@/components';
@@ -13,7 +13,7 @@ import InquiryResultRow, { InquiryResultField } from '../../components/InquiryRe
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
-import { formatDateDMY } from '../../../../utils/format';
+import { formatDateDMY } from '@/utils/core/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();

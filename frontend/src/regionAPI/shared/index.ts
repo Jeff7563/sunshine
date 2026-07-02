@@ -7,4 +7,5 @@ export * from './fetch';
 export * from './authSession';
 export * from './statusRedirect';
 export * from './apiResponse';
+export * from './apiErrorCapture';
 export { default as http } from '@/middleware/http';

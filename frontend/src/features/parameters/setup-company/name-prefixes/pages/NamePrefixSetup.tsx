@@ -1,13 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbUser } from "react-icons/tb";
 import { FaUser } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import type { NamePrefix, NamePrefixFormData } from '@/regionAPI/ctm/ctm_prefix/uiTypes';
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';

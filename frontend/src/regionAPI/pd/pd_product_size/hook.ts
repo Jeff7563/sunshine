@@ -9,12 +9,12 @@ const crudApi = adaptCrudApi<PdProductSizeUpsertPayload, PdProductSizeRecord>(pd
   delete: 'deleteSize',
 });
 
-export const usePdProductSize = createCrudEntityHookWithAliases<PdProductSizeUpsertPayload, PdProductSizeRecord>(
+export const usePdProductSize = createCrudEntityHookWithAliases(
   crudApi,
   'ไม่สามารถดึงข้อมูลขนาดได้',
   {
     create: 'createSize',
     update: 'updateSize',
     delete: 'deleteSize',
-  },
+  } as const,
 );

@@ -2,7 +2,7 @@
 import React from 'react';
 import { TbBuildingWarehouse, TbReceipt, TbInfoCircle } from 'react-icons/tb';
 import { BodyText } from '@/features/premiums/components';
-import { PickingSlipFormType } from '@/regionAPI/pr/pageHooks/gift-spare_picking-slip/constants';
+import { PickingSlipFormType } from '@/regionAPI/pr/pr_gift_spare_picking_slip/constants';
 
 interface PickingSlipSidebarProps {
     form: PickingSlipFormType;

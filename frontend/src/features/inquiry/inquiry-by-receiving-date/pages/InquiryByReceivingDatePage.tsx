@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { TbCalendarEvent, TbDownload } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
-import { useInquiryByReceivingDate } from '@/regionAPI/st/pageHooks/inquiry/useInquiryByReceivingDate';
+import { useInquiryByReceivingDate } from '@/regionAPI/st/st_inquiry_ui/useInquiryByReceivingDate';
 import { inquiryByReceivingDateApi } from '@/regionAPI/st/st_inquiry_by_receiving_date';
 import type { InquiryByReceivingDateResultItem } from '@/regionAPI/st/st_inquiry_by_receiving_date/types';
 import type { LookupColumn } from '@/components';
@@ -14,7 +14,7 @@ import InquiryResultRow, { InquiryResultField } from '../../components/InquiryRe
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
-import { formatDateDMY } from '../../../../utils/format';
+import { formatDateDMY } from '@/utils/core/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();

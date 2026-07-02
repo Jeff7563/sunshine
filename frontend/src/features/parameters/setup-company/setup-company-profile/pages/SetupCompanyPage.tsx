@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbBuilding } from 'react-icons/tb';
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
@@ -9,7 +9,7 @@ import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from "@/utils/filterUtils";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useOgCompany, useOgPrefixesCompany } from "@/regionAPI";
 import type {
   OgCompanyUpsertPayload as CompanySetupFormData,
@@ -21,7 +21,7 @@ import NotifySave from '@/components/notifysave/NotifySave';
 import {
   validateForm,
   companyProfileSchema,
-} from "../../../../../utils/validation";
+} from '@/utils/schemas';
 
 const defaultFormData: CompanySetupFormData = {
   prefix_id: undefined,

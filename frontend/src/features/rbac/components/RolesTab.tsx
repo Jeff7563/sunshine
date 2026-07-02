@@ -6,7 +6,7 @@ import { Plus, Trash2, Shield, Settings2, X, Pencil } from 'lucide-react';
 import { TbSearch } from 'react-icons/tb';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';
-import { auditLogger } from '@/utils/auditLogger';
+import { auditLogger } from '@/utils/audit/auditLogger';
 
 interface RolesTabProps {
   roles: any[];

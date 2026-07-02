@@ -14,7 +14,7 @@ import type {
   WholesaleCostAdjustmentFormData,
   ContractInquiryRecord,
   VehicleItem,
-} from '@/regionAPI/sl/pageHooks/sales-tools/types';
+} from '@/regionAPI/sl/sl_sales_tools/types';
 
 const INITIAL_FORM_DATA: WholesaleCostAdjustmentFormData = {
   branch_id: 0,

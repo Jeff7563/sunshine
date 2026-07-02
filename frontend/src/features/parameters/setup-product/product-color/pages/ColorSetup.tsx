@@ -11,7 +11,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 import { usePdProductColor } from "@/regionAPI/pd/pd_product_color/hook";
 import type { PdProductColorUpsertPayload } from "@/regionAPI/pd/pd_product_color/types";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 

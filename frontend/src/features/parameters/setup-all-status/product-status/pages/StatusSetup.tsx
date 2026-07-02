@@ -13,7 +13,7 @@ import type { ColumnDefinition } from "@/components/data-display/DashboardMainTa
 import FormSection from "@/components/setup/FormSection";
 import FormInput from "@/components/setup/FormInput";
 import { usePdProductStatus } from "@/regionAPI/pd";
-import { Alert } from "../../../../../utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { toApiPayload, toStatusItem } from '@/regionAPI/pd/pd_product_status/mapper';
 import SegmentedControl from "@/components/forms/SegmentedControl";
 

@@ -1,1 +1,0 @@
-export { useInquiry } from './useInquiry';

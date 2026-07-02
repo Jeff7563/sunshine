@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Save, Settings2, Search, User as UserIcon, Shield, Building2, Copy, X, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Drawer } from 'vaul';
-import { auditLogger } from "@/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 import UserPermissionMatrixModal from './UserPermissionMatrixModal';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import { toast } from 'sonner';

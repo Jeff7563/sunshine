@@ -3,7 +3,7 @@ import { stStockReportAPI } from '@/regionAPI/st/st_stock_report/api';
 import type {
   InquiryInTransitFilters,
   InquiryInTransitResult,
-} from '@/regionAPI/st/pageHooks/inquiry/useInquiryInTransit';
+} from '@/regionAPI/st/st_inquiry_ui/useInquiryInTransit';
 
 export const inquiryInTransitApi = {
   getBranches: async () => {

@@ -6,11 +6,11 @@ import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
 import { TbDeviceFloppy, TbX, TbCamera, TbVideo } from 'react-icons/tb';
-import { PriceEvaluationRequest } from '@/regionAPI/sl/pageHooks/sales-valuation/hooks/useValuationRequestForm';
+import { PriceEvaluationRequest } from '@/regionAPI/sl/sl_sales_valuation/hooks/useValuationRequestForm';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/hook';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { ValuationCol, ValuationFormShell, ValuationGrid, ValuationSection } from './ValuationFormLayout';
 
 interface Props {
