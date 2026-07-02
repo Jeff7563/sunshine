@@ -12,7 +12,10 @@ import StatusBadge from "@/components/data-display/StatusBadge";
 import ActionButtons from "@/components/setup/ActionButtons";
 import { InlineCreateSelect } from "@/components/forms";
 import SearchFilter from "@/components/setup/SearchFilter";
-import { usePdProductPrice } from "@/regionAPI/pd/pd_product_price";
+import {
+  mapRecordToUpsertPayload,
+  useProductPricePage,
+} from '@/regionAPI/pd/pd_product_price/useProductPricePage';
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel";
 import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
@@ -22,12 +25,11 @@ import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
 import type { ColumnDefinition } from "@/components";
 import type {
-  PdProductPriceRecord,
-  PdProductPriceUpsertPayload,
   PdProductPriceImportPreviewRow,
   PdProductPriceImportPreviewSheet,
   PdProductPriceTableRow,
   PdProductPriceApprovalStatus,
+  PdProductPriceUpsertPayload,
 } from "@/regionAPI/pd/pd_product_price";
 import { Alert } from '@/utils/alerts/sweetalert';
 import {
@@ -43,23 +45,6 @@ import {
 } from "../components";
 import { downloadExcelTemplate } from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
 
-const INITIAL_PRICE_FORM: PdProductPriceRecord = {
-  price_id: 0,
-  brand_id: null,
-  model_id: null,
-  design_style_id: null,
-  color_id: [],
-  size_id: null,
-  cost_price_ex_vat: null,
-  retail_price_inc_vat: null,
-  remark: "",
-  is_active: true,
-  product_type_id: null,
-  condition_id: null,
-  grade_id: null,
-  approval_status: "draft",
-};
-
 const parsePriceField = (value: string | number | ""): number | null => {
   if (value === "" || value == null) return null;
   const num = Number(value);
@@ -68,7 +53,6 @@ const parsePriceField = (value: string | number | ""): number | null => {
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat("th-TH").format(price);
-const VAT_RATE = 0.07;
 const formatPriceWithDecimal = (price: number | null | undefined) =>
   Number.isFinite(price)
     ? Number(price).toLocaleString("th-TH", {
@@ -77,25 +61,6 @@ const formatPriceWithDecimal = (price: number | null | undefined) =>
       })
     : "";
 
-const mapRecordToUpsertPayload = (
-  record: PdProductPriceRecord,
-  approvalStatus: PdProductPriceApprovalStatus,
-): PdProductPriceUpsertPayload => ({
-  product_type_id: record.product_type_id ?? 1,
-  condition_id: record.condition_id,
-  brand_id: record.brand_id,
-  model_id: record.model_id,
-  design_style_id: record.design_style_id,
-  color_id: record.color_id,
-  size_id: record.size_id,
-  grade_id: record.grade_id,
-  cost_price_ex_vat: record.cost_price_ex_vat ?? 0,
-  retail_price_inc_vat: record.retail_price_inc_vat ?? 0,
-  remark: record.remark,
-  is_active: record.is_active ?? true,
-  approval_status: approvalStatus,
-});
-
 interface PriceSetupProps {
   hideTable?: boolean;
   hideForm?: boolean;
@@ -103,12 +68,28 @@ interface PriceSetupProps {
 }
 
 const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
-  // Main data hook
   const {
-    data: apiData,
+    apiData,
+    editingId,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
+    currentPage,
+    setCurrentPage,
+    submitError,
+    isSaving,
+    costIncludeVat,
+    saleExcludeVat,
+    pagedItems,
+    totalItems,
+    pageSize,
+    resetForm,
+    handleEdit,
+    handleSaveDraft,
+    handleSubmitForApproval,
     createPrice,
-    updatePrice,
-  } = usePdProductPrice();
+  } = useProductPricePage();
 
   // Lookup data hooks
   const { data: brandData = [] } = usePdProductBrand();
@@ -169,13 +150,6 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   );
 
   // UI State
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] =
-    useState<PdProductPriceRecord>(INITIAL_PRICE_FORM);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [importSheets, setImportSheets] = useState<
     PdProductPriceImportPreviewSheet[]
   >([]);
@@ -183,19 +157,6 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const [showTemplatePreview, setShowTemplatePreview] = useState(false);
   const [showImportPreview, setShowImportPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const costIncludeVat = useMemo(() => {
-    if (formData.cost_price_ex_vat == null || formData.cost_price_ex_vat <= 0)
-      return null;
-    return formData.cost_price_ex_vat * (1 + VAT_RATE);
-  }, [formData.cost_price_ex_vat]);
-  const saleExcludeVat = useMemo(() => {
-    if (
-      formData.retail_price_inc_vat == null ||
-      formData.retail_price_inc_vat <= 0
-    )
-      return null;
-    return formData.retail_price_inc_vat / (1 + VAT_RATE);
-  }, [formData.retail_price_inc_vat]);
 
   // Modals state
   const [productTypeModal, setProductTypeModal] = useState({
@@ -223,128 +184,6 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     initialName: "",
   });
 
-  const filteredItems = useMemo(() => {
-    return apiData.filter((item) => {
-      if (!searchTerm) return true;
-      const searchLower = searchTerm.toLowerCase();
-      return (
-        String(item.price_id).includes(searchLower) ||
-        String(item.remark || "")
-          .toLowerCase()
-          .includes(searchLower)
-      );
-    });
-  }, [apiData, searchTerm]);
-
-  const tableItems = useMemo<PdProductPriceTableRow[]>(
-    () => filteredItems.map((item) => ({ ...item, id: item.price_id })),
-    [filteredItems],
-  );
-
-  // Pagination
-  const pageSize = 10;
-  const totalItems = filteredItems.length;
-  const startIndex = (currentPage - 1) * pageSize;
-  const pagedItems = tableItems.slice(startIndex, startIndex + pageSize);
-
-  // Reset form
-  const resetForm = () => {
-    setFormData(INITIAL_PRICE_FORM);
-    setEditingId(null);
-    setSubmitError(null);
-  };
-
-  // Handle edit
-  const handleEdit = (item: PdProductPriceRecord) => {
-    if (item.approval_status === "pending") {
-      Alert.info(
-        "ไม่สามารถแก้ไขได้",
-        "รายการนี้อยู่ระหว่างรออนุมัติจาก CEO กรุณารอผลอนุมัติก่อน",
-      );
-      return;
-    }
-    if (item.approval_status === "approved") {
-      Alert.info("ไม่สามารถแก้ไขได้", "รายการนี้ได้รับการอนุมัติแล้ว");
-      return;
-    }
-    setFormData({
-      ...item,
-      approval_status: item.approval_status ?? "draft",
-    });
-    setEditingId(item.price_id);
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const validateForApproval = () => {
-    const isInvalidId = (val: number | null) => val == null || val === 0;
-    if (
-      isInvalidId(formData.brand_id) ||
-      isInvalidId(formData.model_id) ||
-      formData.color_id.length === 0 ||
-      formData.cost_price_ex_vat == null ||
-      formData.cost_price_ex_vat <= 0 ||
-      formData.retail_price_inc_vat == null ||
-      formData.retail_price_inc_vat <= 0
-    ) {
-      return "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)";
-    }
-    return null;
-  };
-
-  const handleSave = async (mode: PdProductPriceApprovalStatus) => {
-    const isDraft = mode === "draft";
-
-    if (!isDraft) {
-      const errorMsg = validateForApproval();
-      if (errorMsg) {
-        setSubmitError(errorMsg);
-        Alert.warning("ข้อมูลไม่ครบถ้วน", errorMsg);
-        return;
-      }
-    }
-
-    setIsSaving(true);
-    try {
-      const payload = mapRecordToUpsertPayload(
-        editingId !== null
-          ? { ...formData, color_id: formData.color_id.slice(0, 1) }
-          : formData,
-        mode,
-      );
-
-      if (editingId !== null) {
-        await updatePrice(editingId, payload);
-        await Alert.success(
-          isDraft ? "บันทึกฉบับร่างสำเร็จ" : "ส่งขออนุมัติสำเร็จ",
-          isDraft
-            ? "ข้อมูลถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้"
-            : "ข้อมูลถูกส่งไปรออนุมัติจาก CEO แล้ว",
-        );
-      } else {
-        await createPrice(payload);
-        await Alert.success(
-          isDraft ? "บันทึกฉบับร่างสำเร็จ" : "บันทึกและส่งขออนุมัติสำเร็จ",
-          isDraft
-            ? "ข้อมูลถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้"
-            : "ข้อมูลถูกส่งไปรออนุมัติจาก CEO แล้ว",
-        );
-      }
-      resetForm();
-      setCurrentPage(1);
-    } catch (err) {
-      console.error("Error saving price:", err);
-      setSubmitError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleSaveDraft = () => handleSave("draft");
-  const handleSubmitForApproval = () => handleSave("pending");
-
   const getApprovalStatusLabel = (status?: PdProductPriceApprovalStatus) => {
     if (!status) return "ใช้งานอยู่";
     switch (status) {
@@ -357,15 +196,6 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       default:
         return status;
     }
-  };
-
-  // Update form field
-  const updateField = <K extends keyof PdProductPriceRecord>(
-    field: K,
-    value: PdProductPriceRecord[K],
-  ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (submitError) setSubmitError(null);
   };
 
   const parseNumber = (value: any) => {

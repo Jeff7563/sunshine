@@ -3,15 +3,13 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import { LookupInput, DashboardMainTable } from "@/components";
 import IsActive from "@/components/setup/IsActive";
-import { useEffect } from "react";
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { useSlCommission } from "@/regionAPI/sl/sl_commission";
+import { useCommissionPage } from '@/regionAPI/sl/sl_commission/useCommissionPage';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import type { CommissionItem, CommissionFormData } from '@/regionAPI/sl/sl_commission/uiTypes';
+import type { CommissionItem } from '@/regionAPI/sl/sl_commission/uiTypes';
 import type { ColumnDefinition } from "@/components";
 
 type BrandLookupItem = {
@@ -54,92 +52,8 @@ const CommissionPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-    setItems,
-  } = useSetupCrud<CommissionItem, CommissionFormData>({
-    initialData: [],
-    initialForm: {
-      brand_id: 0,
-      model_id: 0,
-      commission_amount: '',
-      remark: "",
-      is_active: true,
-    },
-    idField: "commission_id",
-    searchFields: [
-      "commission_id",
-      "brand_id",
-      "model_id",
-      "commission_amount",
-      "remark",
-    ],
-    toFormData: (item) => ({
-      brand_id: item.brand_id,
-      model_id: item.model_id,
-      commission_amount: item.commission_amount,
-      remark: item.remark ?? "",
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form, id) => ({
-      id,
-      commission_id: id,
-      brand_id: form.brand_id,
-      brand_name: brandLookupData.find((b) => b.brand_id === form.brand_id)
-        ?.brand_name,
-      model_id: form.model_id,
-      model_name: modelLookupData.find((m) => m.model_id === form.model_id)
-        ?.model_name,
-      commission_amount: form.commission_amount === '' ? 0 : form.commission_amount,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.brand_id || !form.model_id || !form.commission_amount)
-        return "กรุณากรอกยี่ห้อรถ, รุ่นรถ และค่าคอมมิชชัน";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบค่าคอมมิชชันนี้?",
-    entityLabel: "ค่าคอมมิชชัน",
-    onSave: async (form, id) => {
-      const payload = {
-        brand_id: form.brand_id,
-        model_id: form.model_id,
-        commission_amount: Number(form.commission_amount),
-        remark: form.remark,
-        is_active: form.is_active,
-      };
-      if (id !== null) {
-        await updateData(id, payload);
-      } else {
-        await createData(payload);
-      }
-    },
-    onDelete: async (id) => {
-      await deleteData(id);
-    },
-  });
-
-  const { data, loading, createData, updateData, deleteData } = useSlCommission();
-
-  // Sync data from API into useSetupCrud
-  useEffect(() => {
-    if (data) {
-      setItems(
-        data.map((d) => ({
-          id: d.id,
-          commission_id: d.id,
-          brand_id: d.brand_id,
-          brand_name: brandLookupData.find((b) => b.brand_id === d.brand_id)?.brand_name,
-          model_id: d.model_id,
-          model_name: modelLookupData.find((m) => m.model_id === d.model_id)?.model_name,
-          commission_amount: d.commission_amount,
-          remark: d.remark,
-          is_active: d.is_active,
-          isActive: d.is_active,
-        }))
-      );
-    }
-  }, [data, setItems]);
+    loading,
+  } = useCommissionPage();
 
   const columns: ColumnDefinition<CommissionItem>[] = [
     {

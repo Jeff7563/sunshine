@@ -1,74 +1,27 @@
-import React from "react";
 import { FaPercent } from "react-icons/fa6";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useVatConfig } from "@/regionAPI/vat/vat_config/hook";
-import type {
-  VatConfigRecord,
-  VatConfigUpsertPayload,
-} from "@/regionAPI/vat/vat_config/types";
+import type { VatConfigRecord } from "@/regionAPI/vat/vat_config/types";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-
-const VAT_INITIAL_FORM: VatConfigUpsertPayload = {
-  rate: 0,
-  is_active: true,
-};
+import { useVatConfigPage } from '@/regionAPI/vat/vat_config/useVatConfigPage';
 
 const VatPage = () => {
-  const [editingId, setEditingId] = React.useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [formData, setFormData] =
-    React.useState<VatConfigUpsertPayload>(VAT_INITIAL_FORM);
-  const [currentPage, setCurrentPage] = React.useState(1);
-
-  const { data, createVatConfig, updateVatConfig } =
-    useVatConfig();
-
-  const pageSize = 10;
-  const filteredData = data.filter(
-    (item) =>
-      String(item.id).includes(searchTerm) ||
-      String(item.rate).includes(searchTerm),
-  );
-  const paginatedData = filteredData.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
-
-  const updateField = (field: keyof VatConfigUpsertPayload, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const resetForm = () => {
-    setFormData(VAT_INITIAL_FORM);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    try {
-      if (editingId !== null) {
-        await updateVatConfig(editingId, formData);
-      } else {
-        await createVatConfig(formData);
-      }
-      resetForm();
-    } catch (err) {
-      console.error("Error submitting VAT config:", err);
-    }
-  };
-
-  const handleEdit = (item: VatConfigRecord) => {
-    setFormData({
-      rate: item.rate,
-      is_active: item.is_active,
-    });
-    setEditingId(item.id);
-  };
+  const {
+    editingId,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    resetForm,
+    searchTerm,
+    setSearchTerm,
+  } = useVatConfigPage();
 
   const columns = [
     {
@@ -150,22 +103,20 @@ const VatPage = () => {
         subtitle="อัตราภาษีมูลค่าเพิ่ม"
         icon={FaPercent}
         columns={columns}
-        data={paginatedData}
+        data={pagination.pagedItems}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา vat_id, อัตราภาษี..."
-            />
-          </>
+          <SearchFilter
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="ค้นหา vat_id, อัตราภาษี..."
+          />
         }
         pagination={{
-          currentPage: currentPage,
-          totalItems: filteredData.length,
-          pageSize: 10,
-          onPageChange: (page) => setCurrentPage(page),
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}

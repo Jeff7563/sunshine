@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { TbBuildingWarehouse } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
@@ -15,38 +15,47 @@ import ActionButtons from "@/components/setup/ActionButtons";
 
 import type { StWarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
-import { useStWarehouses } from "@/regionAPI/st/st_warehouses/hook";
 import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
 import { useOgBranch } from "@/regionAPI";
 import { useAuth } from "@/regionAPI/auth/useAuth";
-
-interface WarehouseFormState {
-  og_branch_id: number | null;
-  branch_code: string;
-  branch_name: string;
-  warehouse_code: string;
-  warehouse_name: string;
-  location_text: string;
-  warehouse_type: string;
-  is_active: boolean;
-}
-
-const EMPTY_FORM: WarehouseFormState = {
-  og_branch_id: null,
-  branch_code: "",
-  branch_name: "",
-  warehouse_code: "",
-  warehouse_name: "",
-  location_text: "",
-  warehouse_type: "",
-  is_active: true,
-};
+import {
+  useWarehousePage,
+  EMPTY_WAREHOUSE_FORM,
+} from "@/regionAPI/st/st_warehouses/useWarehousePage";
 
 const WarehouseSetup = () => {
   const { account } = useAuth();
-  const { data: warehouses, createData, updateData, deleteData } = useStWarehouses();
-  const { data: warehouseTypes } = useStWarehouseTypes();
   const { data: branches } = useOgBranch();
+  const { data: warehouseTypes } = useStWarehouseTypes();
+
+  const branchFromToken = (): Pick<
+    typeof EMPTY_WAREHOUSE_FORM,
+    "og_branch_id" | "branch_code" | "branch_name"
+  > => ({
+    og_branch_id: account?.branch_id ?? null,
+    branch_code: account?.branch_code ?? "",
+    branch_name: account?.branch_name ?? "",
+  });
+
+  const {
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetToBranchForm,
+    loading,
+  } = useWarehousePage({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken() });
+
+  useEffect(() => {
+    if (!editingId && account?.branch_id) {
+      resetToBranchForm({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken() });
+    }
+  }, [account?.branch_id, editingId, resetToBranchForm]);
 
   const warehouseTypeOptions = warehouseTypes
     .filter(t => t.is_active)
@@ -54,87 +63,6 @@ const WarehouseSetup = () => {
 
   const warehouseTypeLabel = (value: string) =>
     warehouseTypes.find(t => t.type_code === value)?.type_name ?? value;
-
-  const branchFromToken = (): Pick<WarehouseFormState, "og_branch_id" | "branch_code" | "branch_name"> => ({
-    og_branch_id: account?.branch_id ?? null,
-    branch_code: account?.branch_code ?? "",
-    branch_name: account?.branch_name ?? "",
-  });
-
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<WarehouseFormState>({ ...EMPTY_FORM, ...branchFromToken() });
-
-  useEffect(() => {
-    if (!editingId && account?.branch_id) {
-      setFormData(prev => ({ ...prev, ...branchFromToken() }));
-    }
-  }, [account?.branch_id]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-
-  const updateField = <K extends keyof WarehouseFormState>(key: K, value: WarehouseFormState[K]) => {
-    setFormData(prev => ({ ...prev, [key]: value }));
-  };
-
-  const handleEdit = (item: StWarehouseRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      og_branch_id: item.og_branch_id,
-      branch_code: item.branch_code,
-      branch_name: item.branch_name,
-      warehouse_code: item.warehouse_code,
-      warehouse_name: item.warehouse_name,
-      location_text: item.location_text || "",
-      warehouse_type: item.warehouse_type || "",
-      is_active: item.is_active ?? true,
-    });
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?")) return;
-    await deleteData(id);
-  };
-
-  const resetForm = () => {
-    setEditingId(null);
-    setFormData({ ...EMPTY_FORM, ...branchFromToken() });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.warehouse_code.trim() || !formData.warehouse_name.trim()) {
-      alert("กรุณาระบุรหัสคลังและชื่อคลังสินค้า");
-      return;
-    }
-    const payload = {
-      warehouse_code: formData.warehouse_code.trim(),
-      warehouse_name: formData.warehouse_name.trim(),
-      main_warehouse_id: 0,
-      og_branch_id: formData.og_branch_id,
-      branch_code: formData.branch_code,
-      branch_name: formData.branch_name,
-      location_text: formData.location_text.trim(),
-      warehouse_type: formData.warehouse_type,
-      is_active: formData.is_active,
-    };
-    if (editingId !== null) {
-      await updateData(editingId, payload);
-    } else {
-      await createData(payload);
-    }
-    resetForm();
-  };
-
-  const filtered = warehouses.filter(w =>
-    !searchTerm ||
-    w.warehouse_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    w.warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    w.branch_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const totalItems = filtered.length;
-  const pagedItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const columns: ColumnDefinition<StWarehouseRecord>[] = [
     { header: "รหัสคลัง", key: "warehouse_code", width: "15%" },
@@ -184,6 +112,10 @@ const WarehouseSetup = () => {
         : formData.branch_name;
     }
     return "";
+  };
+
+  const resetForm = () => {
+    resetToBranchForm({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken() });
   };
 
   return (
@@ -267,7 +199,8 @@ const WarehouseSetup = () => {
         subtitle="ข้อมูลคลังสินค้าทั้งหมด"
         icon={FaWarehouse}
         columns={columns}
-        data={pagedItems}
+        data={pagination.pagedItems}
+        loading={loading}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
@@ -279,10 +212,10 @@ const WarehouseSetup = () => {
             </>
         }
         pagination={{
-          currentPage,
-          totalItems,
-          pageSize: PAGE_SIZE,
-          onPageChange: setCurrentPage,
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}

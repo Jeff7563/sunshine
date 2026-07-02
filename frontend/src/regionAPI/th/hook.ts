@@ -1,4 +1,4 @@
-﻿// RegionAPI: Hook layer
+// RegionAPI: Hook layer
 // File: th\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 

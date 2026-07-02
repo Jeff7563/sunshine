@@ -1,4 +1,4 @@
-﻿// RegionAPI: Types
+// RegionAPI: Types
 // File: sl\sl_interest_rates\types.ts
 
 export interface SlInterestRateRecord {

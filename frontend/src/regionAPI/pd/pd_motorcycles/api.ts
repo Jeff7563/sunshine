@@ -1,4 +1,4 @@
-﻿// Motorcycles Feature API Service
+// Motorcycles Feature API Service
 import { redirectToStatusPage } from '@/regionAPI/shared/statusRedirect';
 import type {
   Motorcycle,

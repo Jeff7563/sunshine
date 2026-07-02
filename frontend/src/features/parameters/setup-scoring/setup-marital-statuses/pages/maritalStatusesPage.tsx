@@ -1,158 +1,37 @@
-import React, { useState } from "react";
+import React from "react";
 import { FiSave, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
-import { useCtmMaritalStatus } from "@/regionAPI/ctm/ctm_marital_status/hook";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
-import type {
-  CtmMaritalStatusRecord,
-  CtmMaritalStatusUpsertPayload,
-} from "@/regionAPI/ctm/ctm_marital_status/types";
+import type { CtmMaritalStatusRecord } from "@/regionAPI/ctm/ctm_marital_status/types";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import FormSection from "@/components/setup/FormSection";
-import {
-  auditLogger,
-  trackChanges,
-} from '@/utils/audit/auditLogger';
-import { useAuth } from "@/regionAPI/auth/useAuth";
+import { useMaritalStatusPage } from "@/regionAPI/ctm/ctm_marital_status/useMaritalStatusPage";
 
 const MaritalStatusPage: React.FC = () => {
-  const { account } = useAuth();
-  const { data: dataList, createItem, updateItem } = useCtmMaritalStatus();
-  const [formData, setFormData] = useState<CtmMaritalStatusUpsertPayload>({
-    code: "",
-    name: "",
-    score: 0,
-    is_active: true,
-  });
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const {
+    editingId,
+    formData,
+    searchTerm,
+    setSearchTerm,
+    filteredItems,
+    handleSubmit,
+    handleEdit,
+    resetForm,
+    loading,
+    updateFieldWithNameSync,
+  } = useMaritalStatusPage();
+
   const isEditing = editingId !== null;
 
-  const handleInputChange = (
-    field: keyof CtmMaritalStatusUpsertPayload,
-    value: any,
-  ) => {
-    setFormData((prev) => {
-      const next = { ...prev, [field]: value };
-      if (field === "name") next.code = value;
-      return next;
-    });
-  };
-
-  const handleSave = async () => {
-    if (!formData.name) return;
-
-    const payloadWithCompany = {
-      ...formData,
-      company_os_id: account?.company_os_id ?? null,
-    };
-
-    try {
-      if (isEditing) {
-        await updateItem(editingId, payloadWithCompany);
-        const oldData = dataList?.find((i) => i.id === editingId);
-        if (oldData) {
-          const changes = [];
-          if (oldData.code !== formData.code)
-            changes.push({
-              field_name: "code",
-              field_label: "รหัสสถานภาพ",
-              old_value: oldData.code,
-              new_value: formData.code,
-            });
-          if (oldData.name !== formData.name)
-            changes.push({
-              field_name: "name",
-              field_label: "คำอธิบายสถานะ",
-              old_value: oldData.name,
-              new_value: formData.name,
-            });
-          if (oldData.score !== formData.score)
-            changes.push({
-              field_name: "score",
-              field_label: "คะแนน",
-              old_value: String(oldData.score),
-              new_value: String(formData.score),
-            });
-          if (oldData.is_active !== formData.is_active)
-            changes.push({
-              field_name: "is_active",
-              field_label: "สถานะ",
-              old_value: String(oldData.is_active),
-              new_value: String(formData.is_active),
-            });
-          await auditLogger.logAction(
-            "UPDATE",
-            "SETUP_MARITAL_STATUS",
-            formData.code || String(editingId),
-            "แก้ไขสถานภาพสมรส",
-            changes,
-            account?.acc_fname
-              ? `${account.acc_fname} ${account.acc_lname || ""}`.trim()
-              : account?.acc_user || "System User",
-          );
-        }
-      } else {
-        await createItem(payloadWithCompany);
-        await auditLogger.logAction(
-          "CREATE",
-          "SETUP_MARITAL_STATUS",
-          formData.code || formData.name,
-          "สร้างสถานภาพสมรสใหม่",
-          trackChanges({}, formData, [
-            "code",
-            "name",
-            "score",
-            "remark",
-            "is_active",
-          ]),
-          account?.acc_fname
-            ? `${account.acc_fname} ${account.acc_lname || ""}`.trim()
-            : account?.acc_user || "System User",
-        );
-      }
-      resetForm();
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({ code: "", name: "", score: 0, is_active: true });
-    setEditingId(null);
-  };
-
-  const handleCancel = () => {
-    resetForm();
-  };
-
-  const onEditClick = (item: CtmMaritalStatusRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      score: item.score ?? 0,
-      is_active: item.is_active ?? true,
-      remark: item.remark,
-      min_age: item.min_age,
-      max_age: item.max_age,
-      min_income: item.min_income,
-      max_income: item.max_income,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
   const onSaveClick = async () => {
-    await handleSave();
+    await handleSubmit();
   };
 
-  const [searchTerm, setSearchTerm] = useState("");
   const headerActions = (
     <>
       <SearchFilter
@@ -165,7 +44,6 @@ const MaritalStatusPage: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6 bg-gray-50 min-h-screen font-sans">
-      {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <SetupPageHeader
           title="Setup สถานภาพสมรส และคะแนน"
@@ -174,7 +52,6 @@ const MaritalStatusPage: React.FC = () => {
         />
       </div>
 
-      {/* Input Form Section - Always visible */}
       <FormSection
         id="form-section"
         title={isEditing ? "แก้ไขข้อมูลสถานภาพ" : "เพิ่มข้อมูลสถานภาพใหม่"}
@@ -185,14 +62,14 @@ const MaritalStatusPage: React.FC = () => {
             placeholder="เช่น A, B, C"
             required
             value={formData.code}
-            onChange={(val) => handleInputChange("code", val as string)}
+            onChange={(val) => updateFieldWithNameSync("code", val as string)}
           />
           <FormInput
             label="คำอธิบายสถานะ"
             placeholder="เช่น โสด, สมรส"
             required
             value={formData.name}
-            onChange={(val) => handleInputChange("name", val as string)}
+            onChange={(val) => updateFieldWithNameSync("name", val as string)}
           />
           <FormInput
             label="คะแนน"
@@ -201,7 +78,7 @@ const MaritalStatusPage: React.FC = () => {
             required
             value={formData.score === 0 ? "" : formData.score}
             onChange={(val) =>
-              handleInputChange("score", val === "" ? 0 : Number(val))
+              updateFieldWithNameSync("score", val === "" ? 0 : Number(val))
             }
           />
         </div>
@@ -209,7 +86,7 @@ const MaritalStatusPage: React.FC = () => {
         <div className="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-t pt-6">
           <IsActive
             value={Boolean(formData.is_active ?? true)}
-            onChange={(val) => handleInputChange("is_active", val)}
+            onChange={(val) => updateFieldWithNameSync("is_active", val)}
           />
 
           <div className="flex items-center gap-3">
@@ -221,7 +98,7 @@ const MaritalStatusPage: React.FC = () => {
               {isEditing ? "อัปเดตข้อมูล" : "บันทึกข้อมูล"}
             </button>
             <button
-              onClick={handleCancel}
+              onClick={resetForm}
               className="flex items-center gap-2  hover:bg-gray-200 text-gray-600 px-6 py-2.5 rounded-xl font-bold transition-all"
             >
               <TbX />
@@ -231,12 +108,11 @@ const MaritalStatusPage: React.FC = () => {
         </div>
       </FormSection>
 
-      {/* Data Grid Section */}
       <DashboardMainTable<CtmMaritalStatusRecord>
         title="รายการข้อมูลสถานภาพ"
         icon={FiList}
-        data={dataList}
-        loading={false}
+        data={filteredItems}
+        loading={loading}
         columns={
           [
             {
@@ -309,7 +185,7 @@ const MaritalStatusPage: React.FC = () => {
               width: "120px",
               render: (item) => (
                 <div className="flex items-center justify-center gap-1">
-                  <ActionButtons onEdit={() => onEditClick(item)} />
+                  <ActionButtons onEdit={() => handleEdit(item)} />
                 </div>
               ),
             },

@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useProductGroupCrud } from '@/regionAPI/pd/pd_product_type_vehicle/useProductGroupCrud';
+import { useProductTypeVehiclePage } from '@/regionAPI/pd/pd_product_type_vehicle/useProductTypeVehiclePage';
 import type { ProductGroupItem } from '@/regionAPI/pd/pd_product_type_vehicle/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
@@ -30,7 +30,7 @@ const ProductGroupPage = ({ hideTable = false, hideForm = false }: ProductGroupP
     handleEdit,
     handleDelete,
     resetForm,
-  } = useProductGroupCrud();
+  } = useProductTypeVehiclePage();
   
   const [detailItem, setDetailItem] = useState<ProductGroupItem | null>(null);
 

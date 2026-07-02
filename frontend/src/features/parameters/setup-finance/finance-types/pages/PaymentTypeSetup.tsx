@@ -1,7 +1,6 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useRef } from "react";
 import { TbReceipt } from "react-icons/tb";
 import { FaPiggyBank } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
@@ -10,9 +9,9 @@ import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from '@/utils/core/filterUtils';
 
-import type { PaymentTypeFormData, PaymentTypeItem } from '@/regionAPI/bk/bk_payment_type_setup/types';
+import type { PaymentTypeItem } from '@/regionAPI/bk/bk_payment_type_setup/types';
+import { usePaymentTypePage } from '@/regionAPI/bk/bk_payment_type_setup/usePaymentTypePage';
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
@@ -46,30 +45,22 @@ const getPaymentAccountDisplay = (code: string): string => {
   return `${selected.account_code} - ${selected.account_name}`;
 };
 
-const emptyFormData: PaymentTypeFormData = {
-  payment_code: "",
-  payment_name: "",
-  receiving_account_code: "",
-  receiving_account_name: "",
-  payment_account_code: "",
-  payment_account_name: "",
-  description: "",
-  issue_receipt_immediately: false,
-  send_to_payin: false,
-  is_active: true,
-};
-
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const PaymentTypeSetup = () => {
-  const [items, setItems] = useState<PaymentTypeItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<PaymentTypeFormData>({
-    ...emptyFormData,
-  });
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+  } = usePaymentTypePage();
+
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const paymentCodeLookupColumns: LookupColumn[] = [
@@ -92,27 +83,10 @@ const PaymentTypeSetup = () => {
     { key: "account_group", label: "กลุ่มบัญชี" },
   ];
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["payment_code", "payment_name"],
-      }),
-    [items, searchTerm],
-  );
-
-  // Reset to page 1 when search term changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  // Calculate paginated data
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
+  const handleEditWithScroll = (item: PaymentTypeItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<PaymentTypeItem>[] = [
     {
@@ -215,87 +189,12 @@ const PaymentTypeSetup = () => {
       width: "10%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (!formData.payment_code.trim() || !formData.payment_name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อวิธีชำระเงิน");
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData({ ...emptyFormData });
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    try {
-      if (editingId !== null) {
-        setItems((prev) =>
-          prev.map((item) =>
-            item.id === editingId ? { ...formData, id: editingId } : item,
-          ),
-        );
-      } else {
-        const newId =
-          items.length > 0 ? Math.max(...items.map((i) => i.id)) + 1 : 1;
-        setItems((prev) => [...prev, { ...formData, id: newId }]);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving payment type:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: PaymentTypeItem) => {
-    setEditingId(item.id);
-    setFormData({
-      payment_code: item.payment_code,
-      payment_name: item.payment_name,
-      receiving_account_code: item.receiving_account_code,
-      receiving_account_name: item.receiving_account_name,
-      payment_account_code: item.payment_account_code,
-      payment_account_name: item.payment_account_name,
-      description: item.description,
-      issue_receipt_immediately: item.issue_receipt_immediately,
-      send_to_payin: item.send_to_payin,
-      is_active: item.is_active,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-  };
 
   const headerActions = (
     <>
@@ -486,21 +385,18 @@ const PaymentTypeSetup = () => {
 
       <DashboardMainTable
         title="รายการประเภทการชำระเงิน"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={TbReceipt}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={false}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

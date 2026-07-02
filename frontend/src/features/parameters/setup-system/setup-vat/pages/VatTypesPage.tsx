@@ -1,151 +1,38 @@
-import React, { useEffect, useMemo } from "react";
+import { useRef } from "react";
 import { FaTags } from "react-icons/fa6";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import {
-  useVatTypes,
-  type VatTypesRecord,
-  type VatTypesUpsertPayload,
-} from "@/regionAPI/vat/vat_types";
+import type { VatTypesRecord } from "@/regionAPI/vat/vat_types";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import { filterItems } from '@/utils/core/filterUtils';
 import type { ColumnDefinition } from "@/components";
-import { Alert } from '@/utils/alerts/sweetalert';
-import { validateForm, vatTypeSchema } from '@/utils/schemas';
-
-type VatTypeFormState = Required<Pick<VatTypesUpsertPayload, "code" | "name">> & {
-  is_active: boolean;
-};
-
-const VAT_TYPE_INITIAL_FORM: VatTypeFormState = {
-  code: "",
-  name: "",
-  is_active: true,
-};
-
-const toUpsertPayload = (form: VatTypeFormState): VatTypesUpsertPayload => ({
-  code: form.code.trim(),
-  name: form.name.trim(),
-  is_active: form.is_active,
-});
+import { useVatTypesPage } from '@/regionAPI/vat/vat_types/useVatTypesPage';
 
 const VatTypesPage = () => {
-  const [editingId, setEditingId] = React.useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [formData, setFormData] =
-    React.useState<VatTypeFormState>(VAT_TYPE_INITIAL_FORM);
-  const [currentPage, setCurrentPage] = React.useState(1);
+  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const {
-    data,
+    editingId,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
     loading,
     error,
-    createVatType,
-    updateVatType,
-    deleteVatType,
-  } = useVatTypes();
+    searchTerm,
+    setSearchTerm,
+  } = useVatTypesPage();
 
-  const pageSize = 10;
-
-  const filteredData = useMemo(
-    () =>
-      filterItems({
-        items: data,
-        searchTerm,
-        searchFields: ["id", "code", "name"],
-      }),
-    [data, searchTerm],
-  );
-
-  const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPage]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const updateField = (
-    field: keyof VatTypeFormState,
-    value: string | boolean,
-  ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const resetForm = () => {
-    setFormData(VAT_TYPE_INITIAL_FORM);
-    setEditingId(null);
-  };
-
-  const validateFormData = (): boolean => {
-    const errors = validateForm(vatTypeSchema, formData);
-    if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors).find(
-        (err) => typeof err === "string",
-      );
-      void Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const handleSubmit = async () => {
-    if (!validateFormData()) return;
-
-    const payload = toUpsertPayload(formData);
-
-    try {
-      if (editingId !== null) {
-        await updateVatType(editingId, payload);
-        await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createVatType(payload);
-        await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
-      );
-    }
-  };
-
-  const handleEdit = (item: VatTypesRecord) => {
-    setFormData({
-      code: item.code ?? "",
-      name: item.name,
-      is_active: item.is_active ?? true,
-    });
-    setEditingId(item.id);
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบประเภท VAT นี้?");
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteVatType(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-      if (editingId === id) resetForm();
-    } catch (err) {
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
-      );
-    }
+  const handleEditWithScroll = (item: VatTypesRecord) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const columns: ColumnDefinition<VatTypesRecord>[] = [
@@ -180,7 +67,7 @@ const VatTypesPage = () => {
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
-            onEdit={() => handleEdit(item)}
+            onEdit={() => handleEditWithScroll(item)}
             onDelete={() => handleDelete(item.id)}
           />
         </div>
@@ -197,6 +84,7 @@ const VatTypesPage = () => {
       />
 
       <FormSection
+        ref={formSectionRef}
         id="form-section"
         title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
       >
@@ -244,7 +132,7 @@ const VatTypesPage = () => {
         subtitle="ประเภท VAT"
         icon={FaTags}
         columns={columns}
-        data={paginatedData}
+        data={pagination.pagedItems}
         loading={loading}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
@@ -255,10 +143,10 @@ const VatTypesPage = () => {
           />
         }
         pagination={{
-          currentPage,
-          totalItems: filteredData.length,
-          pageSize,
-          onPageChange: setCurrentPage,
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}

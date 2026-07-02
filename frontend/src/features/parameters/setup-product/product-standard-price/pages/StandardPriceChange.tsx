@@ -4,7 +4,6 @@ import FormSection from "@/components/setup/FormSection";
 import { InlineCreateSelect } from "@/components/forms";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable, SectionTitle } from '@/components';
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
@@ -16,28 +15,13 @@ import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style"
 import { Alert } from '@/utils/alerts/sweetalert';
 import type {
   StandardPriceChangeItem,
-  StandardPriceChangeFormData,
 } from '@/regionAPI/pd/pd_product_price/uiTypes';
 
 import type { ColumnDefinition } from "@/components";
 import { DatePicker } from "@/components/forms";
 import { useMemo, useState } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-
-const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
-  brand_id: "",
-  model_id: "",
-  design_id: "",
-  color_id: "",
-  old_price: "",
-  new_price: "",
-  change_date:
-    new Date().toISOString().split("T")[0] ??
-    new Date().toISOString().split("T")[0] ??
-    "",
-  remark: "",
-  is_active: true,
-};
+import { useStandardPriceChangePage } from '@/regionAPI/pd/pd_product_price/useStandardPriceChangePage';
 
 interface StandardPriceChangeProps {
   hideTable?: boolean;
@@ -134,62 +118,7 @@ const StandardPriceChange = ({
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<StandardPriceChangeItem, StandardPriceChangeFormData>({
-    initialData: [],
-    initialForm: STANDARD_PRICE_CHANGE_INITIAL_FORM,
-    idField: "id",
-    searchFields: [
-      "id",
-      "brand_id",
-      "model_id",
-      "design_id",
-      "color_id",
-      "old_price",
-      "new_price",
-      "remark",
-    ],
-    toFormData: (item) => ({
-      brand_id: item.brand_id,
-      model_id: item.model_id,
-      design_id: item.design_id,
-      color_id: item.color_id,
-      old_price: item.old_price || "",
-      new_price: item.new_price || "",
-      change_date:
-        item.change_date ?? new Date().toISOString().split("T")[0] ?? "",
-      remark: item.remark ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      brand_id: Number(form.brand_id) || 0,
-      model_id: Number(form.model_id) || 0,
-      design_id: Number(form.design_id) || 0,
-      color_id: Number(form.color_id) || 0,
-      old_price: (form.old_price === "" ? 0 : form.old_price) as number,
-      new_price: (form.new_price === "" ? 0 : form.new_price) as number,
-      change_date: form.change_date,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (
-        form.brand_id === "" ||
-        form.model_id === "" ||
-        form.design_id === "" ||
-        form.color_id === ""
-      ) {
-        return "กรุณาเลือกยี่ห้อ, รุ่น, แบบ และสี";
-      }
-      if (form.new_price === "" || form.new_price <= 0) {
-        return "กรุณาระบุราคาใหม่";
-      }
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบการเปลี่ยนราคามาตรฐานนี้?",
-    entityLabel: "การเปลี่ยนราคามาตรฐาน",
-  });
+  } = useStandardPriceChangePage();
 
   const columns: ColumnDefinition<StandardPriceChangeItem>[] = [
     {

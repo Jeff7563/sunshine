@@ -1,43 +1,15 @@
-import { useEffect } from 'react';
 import { FaRuler } from 'react-icons/fa6';
 import FormInput from '@/components/setup/FormInput';
 import FormSection from '@/components/setup/FormSection';
 import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/setup/SearchFilter';
-import { usePdProductUnitItem } from '@/regionAPI/pd/pd_product_unit_item';
-import type { UnitFormData } from '@/regionAPI/pd/pd_product_unit_item/uiTypes';
-
-// ต้องมี id เพื่อให้ DashboardMainTable รับได้
-interface UnitItem {
-  id: number;
-  unit_id: number;
-  unit_name: string;
-  unit_code: string;
-  is_active?: boolean;
-}
-
-const UNIT_INITIAL_FORM: UnitFormData = {
-  unit_name: '',
-  is_active: true,
-};
+import { useProductUnitPage, type UnitItem } from '@/regionAPI/pd/pd_product_unit_item/useProductUnitPage';
 
 const UnitPage = () => {
-  const {
-    data: apiData,
-    loading,
-    error,
-    refetch,
-    createUnitItem,
-    updateUnitItem,
-    deleteUnitItem,
-  } = usePdProductUnitItem();
-
-
   const {
     editingId,
     searchTerm,
@@ -49,60 +21,9 @@ const UnitPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-    setItems,
-  } = useSetupCrud<UnitItem, UnitFormData>({
-    initialData: [],
-    initialForm: UNIT_INITIAL_FORM,
-    idField: 'unit_id',
-    searchFields: ['unit_id', 'unit_name', 'unit_code'],
-    toFormData: (item: UnitItem) => ({
-      unit_name: item.unit_name,
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form: UnitFormData, id: number) => ({
-      id,
-      unit_id: id,
-      unit_name: form.unit_name,
-      unit_code: form.unit_name.toUpperCase().replace(/\s+/g, '_'),
-      is_active: form.is_active,
-    }),
-    validate: (form: UnitFormData) => {
-      if (!form.unit_name) return 'กรุณากรอกชื่อหน่วยนับ';
-      return null;
-    },
-    deleteConfirmText: 'คุณต้องการลบหน่วยนับนี้ใช่ไหม?',
-    entityLabel: 'หน่วยนับ',
-    onSave: async (form: UnitFormData, id: number | null) => {
-      const payload = {
-        pd_product_unit_item_code: form.unit_name.toUpperCase().replace(/\s+/g, '_'),
-        pd_product_unit_item_name: form.unit_name,
-      };
-      if (id !== null) {
-        await updateUnitItem(id, payload);
-      } else {
-        await createUnitItem(payload);
-      }
-      await refetch();
-    },
-    onDelete: async (id: number) => {
-      await deleteUnitItem(id);
-      await refetch();
-    },
-  });
-
-  // Sync ข้อมูลจาก API เข้า items ของ useSetupCrud
-  useEffect(() => {
-    if (!loading) {
-      const mapped: UnitItem[] = apiData.map((item) => ({
-        id: item.pd_product_unit_item_id,
-        unit_id: item.pd_product_unit_item_id,
-        unit_name: item.pd_product_unit_item_name,
-        unit_code: item.pd_product_unit_item_code,
-        is_active: true,
-      }));
-      setItems(mapped);
-    }
-  }, [apiData, loading]);
+    loading,
+    error,
+  } = useProductUnitPage();
 
   const columns = [
     {

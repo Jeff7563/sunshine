@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useAccessoryTypeCrud } from '@/regionAPI/pr/pr_gift_accessory_type/hook';
+import { useAccessoryTypePage } from '@/regionAPI/pr/pr_gift_accessory_type/useAccessoryTypePage';
 import type { AccessoryTypeItem } from '@/regionAPI/pr/pr_gift_accessory_type/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
@@ -30,7 +30,7 @@ const AccessoryTypePage = ({ hideTable = false, hideForm = false }: AccessoryTyp
     handleEdit,
     handleDelete,
     resetForm,
-  } = useAccessoryTypeCrud();
+  } = useAccessoryTypePage();
   
   const [detailItem, setDetailItem] = useState<AccessoryTypeItem | null>(null);
 

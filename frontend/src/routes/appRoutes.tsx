@@ -102,6 +102,7 @@ const ExpenseEntryPage = lazy(() => import('@/features/parameters/setup-sell/set
 const DocumentAttachmentPage = lazy(() => import('@/features/parameters/setup-sell/setup-document-attachments').then(m => ({ default: m.DocumentAttachmentPage })));
 const RejectionReasonPage = lazy(() => import('@/features/parameters/setup-rejection-reasons').then(m => ({ default: m.RejectionReasonPage })));
 const DepositTypesPage = lazy(() => import('@/features/parameters/setup-sell/setup-deposit-types').then(m => ({ default: m.DepositTypesPage })));
+const BookingRefundParametersPage = lazy(() => import('@/features/parameters/setup-sell/booking-refund-parameters').then(m => ({ default: m.BookingRefundParametersPage })));
 const PaymentTypeSetup = lazy(() => import('@/features/parameters/setup-finance/finance-types'));
 const PaymentItemSetup = lazy(() => import('@/features/parameters/setup-finance/finance-payment').then(m => ({ default: m.PaymentItemSetup })));
 const ModuleHealthPage = lazy(() => import('@/features/system-monitor').then(m => ({ default: m.ModuleHealthPage })));
@@ -376,6 +377,7 @@ const AppRoutes = () => {
             <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage />} />
             <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
             <Route path="setup-sell/deposit-types" element={<DepositTypesPage />} />
+            <Route path="setup-sell/booking-refund-parameters" element={<BookingRefundParametersPage />} />
             <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
             <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
             <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />

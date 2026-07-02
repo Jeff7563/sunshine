@@ -1,7 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
 import { TbX, TbCurrencyBaht } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -9,44 +7,32 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from '@/utils/core/filterUtils';
-import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useCtmIncomeRange } from "@/regionAPI/ctm/ctm_income_range";
-import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from "@/regionAPI/ctm/ctm_income_range/types";
+import type { CtmIncomeRangeRecord } from "@/regionAPI/ctm/ctm_income_range/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
+import { useIncomeRangePage } from "@/regionAPI/ctm/ctm_income_range/useIncomeRangePage";
 
-const defaultFormData: CtmIncomeRangeUpsertPayload = {
-  code: "",
-  name: "",
-  min_income: 0,
-  max_income: 0,
-  score: 0,
-  is_active: true,
-};
+const formatNumber = (value: number) =>
+  value.toLocaleString("th-TH", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
 
 const IncomeRangesPage = () => {
-  const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmIncomeRange();
-  const [items, setItems] = useState<CtmIncomeRangeRecord[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CtmIncomeRangeUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "name"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    filteredItems,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    error,
+  } = useIncomeRangePage();
 
   const columns: ColumnDefinition<CtmIncomeRangeRecord>[] = [
     {
@@ -133,166 +119,6 @@ const IncomeRangesPage = () => {
       ),
     },
   ];
-
-  const checkOverlap = (
-    from: number,
-    to: number,
-    excludeId?: number,
-  ): boolean => {
-    return items.some((item) => {
-      if (excludeId !== undefined && item.id === excludeId) return false;
-      // Two ranges overlap when: from <= item.max_income AND to >= item.min_income
-      return from <= (item.max_income ?? 0) && to >= (item.min_income ?? 0);
-    });
-  };
-
-
-  const validateForm = (): boolean => {
-    const from = Number(formData.min_income);
-    const to = Number(formData.max_income);
-    const score = Number(formData.score);
-
-    if (!formData.code.toString().trim() || !formData.name.toString().trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและคำอธิบายกลุ่มรายได้");
-      return false;
-    }
-
-    if (
-      formData.min_income === undefined ||
-      formData.max_income === undefined ||
-      formData.score === undefined
-    ) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกข้อมูลให้ครบถ้วน");
-      return false;
-    }
-
-    if (from < 0 || to < 0) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "รายได้ต้องไม่ติดลบ");
-      return false;
-    }
-
-    if (from >= to) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "รายได้ตั้งแต่ต้องน้อยกว่าถึงรายได้");
-      return false;
-    }
-
-    if (score < 0) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "คะแนนต้องไม่ติดลบ");
-      return false;
-    }
-
-    if (checkOverlap(from, to, editingId ?? undefined)) {
-      Alert.warning(
-        "ช่วงรายได้ซ้อนทับ",
-        "ช่วงรายได้ที่ระบุซ้อนทับกับช่วงที่มีอยู่เดิม กรุณาตรวจสอบรายได้ตั้งแต่และถึงรายได้อีกครั้ง",
-      );
-      return false;
-    }
-
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-    
-    const payload = {
-      ...formData,
-      company_os_id: account?.company_os_id ?? null,
-    };
-
-    try {
-      if (editingId !== null) {
-        await updateItem(editingId, payload);
-        const originalItem = items.find((i) => i.id === editingId);
-        if (originalItem) {
-          const changes = trackChanges(originalItem, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_income', 'max_income']);
-          if (changes.length > 0) {
-            createAuditEntry({
-              action_type: 'UPDATE',
-              module_name: 'SETUP_INCOME_RANGE',
-              ref_no: payload.code,
-              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-              changes,
-            });
-          }
-        }
-      } else {
-        await createItem(payload);
-        createAuditEntry({
-          action_type: 'CREATE',
-          module_name: 'SETUP_INCOME_RANGE',
-          ref_no: payload.code,
-          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-          changes: trackChanges({}, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_income', 'max_income']),
-        });
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลช่วงรายได้ถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลช่วงรายได้ถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving income range:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลช่วงรายได้ได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: CtmIncomeRangeRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      min_income: item.min_income ?? 0,
-      max_income: item.max_income ?? 0,
-      score: item.score ?? 0,
-      is_active: item.is_active ?? true,
-      remark: item.remark,
-      min_age: item.min_age,
-      max_age: item.max_age,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteItem(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลช่วงรายได้ถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting income range:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลช่วงรายได้ได้",
-      );
-    }
-  };
-
-  const formatNumber = (value: number) =>
-    value.toLocaleString("th-TH", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    });
 
   return (
     <div className="space-y-6">

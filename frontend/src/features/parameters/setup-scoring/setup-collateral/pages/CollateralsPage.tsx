@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useRef } from "react";
 import { TbX, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -9,44 +8,29 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from '@/utils/core/filterUtils';
-import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useCtmCollateral } from "@/regionAPI/ctm/ctm_collateral";
-import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from "@/regionAPI/ctm/ctm_collateral/types";
+import type { CtmCollateralRecord } from "@/regionAPI/ctm/ctm_collateral/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
-
-const defaultFormData: CtmCollateralUpsertPayload = {
-  code: "",
-  name: "",
-  score: 0,
-  is_active: true,
-};
+import { useCollateralPage } from "@/regionAPI/ctm/ctm_collateral/useCollateralPage";
 
 const CollateralsPage = () => {
-  const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmCollateral();
-  const [items, setItems] = useState<CtmCollateralRecord[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CtmCollateralUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "name"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    filteredItems,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    error,
+    isSaving,
+  } = useCollateralPage();
 
   const columns: ColumnDefinition<CtmCollateralRecord>[] = [
     {
@@ -104,122 +88,6 @@ const CollateralsPage = () => {
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (!formData.code.toString().trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสหลักทรัพย์");
-      return false;
-    }
-    if (!formData.name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคำอธิบายหลักทรัพย์");
-      return false;
-    }
-    if (formData.score === null || formData.score === undefined) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคะแนนหลักทรัพย์");
-      return false;
-    }
-    
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    
-    const payloadWithCompany = {
-      ...formData,
-      company_os_id: account?.company_os_id ?? null,
-    };
-
-    try {
-      if (editingId !== null) {
-        await updateItem(editingId, payloadWithCompany);
-        const originalItem = items.find((i) => i.id === editingId);
-        if (originalItem) {
-          const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
-          if (changes.length > 0) {
-            createAuditEntry({
-              action_type: 'UPDATE',
-              module_name: 'SETUP_COLLATERAL',
-              ref_no: formData.code,
-              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-              changes,
-            });
-          }
-        }
-      } else {
-        await createItem(payloadWithCompany);
-        createAuditEntry({
-          action_type: 'CREATE',
-          module_name: 'SETUP_COLLATERAL',
-          ref_no: formData.code,
-          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-          changes: trackChanges({}, formData, ['code', 'name', 'score', 'is_active', 'remark']),
-        });
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving collateral:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลหลักทรัพย์ได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: CtmCollateralRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      score: item.score ?? 0,
-      is_active: item.is_active ?? true,
-      remark: item.remark,
-      min_age: item.min_age,
-      max_age: item.max_age,
-      min_income: item.min_income,
-      max_income: item.max_income,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteItem(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting collateral:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลหลักทรัพย์ได้",
-      );
-    }
-  };
 
   const headerActions = (
     <>

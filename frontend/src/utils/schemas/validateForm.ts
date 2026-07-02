@@ -21,3 +21,12 @@ export const validateForm = (
 
   return {};
 };
+
+/** คืนข้อความ error แรกจาก Zod schema — ใช้กับ useSetupCrud.validate */
+export const getFirstValidationError = (
+  schema: z.ZodSchema,
+  data: unknown,
+): string | null => {
+  const errors = validateForm(schema, data);
+  return Object.values(errors)[0] ?? null;
+};

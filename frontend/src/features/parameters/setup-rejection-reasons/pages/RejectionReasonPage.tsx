@@ -1,144 +1,67 @@
-import { useState, useEffect } from "react";
-import { TbFileSad, TbList } from "react-icons/tb";
-import FormInput from "@/components/setup/FormInput";
-import FormSection from "@/components/setup/FormSection";
-import SetupPageHeader from "@/components/setup/SetupPageHeader";
-import IsActive from "@/components/setup/IsActive";
-import { DashboardMainTable } from "@/components";
-import type { ColumnDefinition } from "@/components";
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/components/setup/ActionButtons";
-import type { RejectionReasonItem, RejectionReasonFormData } from '@/regionAPI/sl/sl_rejection_reason/types';
-const INITIAL_REJECTION_REASON_FORM = { reason_code: '', name: '', description: '', is_active: true };
-import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason';
-import { rejectionReasonApi } from '@/regionAPI/sl/sl_rejection_reason';
-import { Alert } from '@/utils/alerts/sweetalert';
-import SearchFilter from "@/components/setup/SearchFilter";
-const RejectionReasonPage = () => {
-  const { data: apiData, refetch } = useRejectionReason();
+import { TbFileSad, TbList } from 'react-icons/tb';
+import FormInput from '@/components/setup/FormInput';
+import FormSection from '@/components/setup/FormSection';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import IsActive from '@/components/setup/IsActive';
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition } from '@/components';
+import NotifySave from '@/components/notifysave/NotifySave';
+import ActionButtons from '@/components/setup/ActionButtons';
+import SearchFilter from '@/components/setup/SearchFilter';
+import { useRejectionReasonPage } from '@/regionAPI/sl/sl_rejection_reason/useRejectionReasonPage';
+import type { RejectionReasonItem } from '@/regionAPI/sl/sl_rejection_reason/types';
 
+const RejectionReasonPage = () => {
   const {
-    setItems,
     editingId,
     formData,
     updateField,
+    searchTerm,
+    setSearchTerm,
     pagination,
-    resetForm,
+    handleSubmit,
     handleEdit,
-  } = useSetupCrud<RejectionReasonItem, RejectionReasonFormData>({
-    initialData: apiData as any,
-    initialForm: INITIAL_REJECTION_REASON_FORM as any,
-    idField: "id",
-    searchFields: ["reason_code", "name", "description"],
-    toFormData: (item: RejectionReasonItem) => ({
-      reason_code: item.reason_code ?? "",
-      name: item.name,
-      description: item.description ?? "",
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form: RejectionReasonFormData, id: number) => ({
-      id,
-      ...form,
-    }),
-    validate: (form: RejectionReasonFormData) =>
-      !form.name ? "กรุณากรอกชื่อเหตุผล" : null,
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบเหตุผลการปฏิเสธนี้?",
-    entityLabel: "เหตุผลการปฏิเสธ",
-  });
-
-  // Sync items when API data changes
-  useEffect(() => {
-    if (apiData.length > 0) {
-      setItems(apiData as any);
-    }
-  }, [apiData, setItems]);
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const onSave = async () => {
-    if (!formData.name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อเหตุผล");
-      return;
-    }
-
-    try {
-      if (editingId !== null) {
-        await rejectionReasonApi.update(editingId, formData);
-        Alert.success(
-          "อัพเดตสำเร็จ",
-          "ข้อมูลเหตุผลอาสาสมัครถูกอัพเดตเรียบร้อยแล้ว",
-        );
-      } else {
-        await rejectionReasonApi.create(formData);
-        Alert.success(
-          "บันทึกสำเร็จ",
-          "ข้อมูลเหตุผลอาสาสมัครถูกบันทึกเรียบร้อยแล้ว",
-        );
-      }
-      resetForm();
-      refetch();
-    } catch (e) {
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
-    }
-  };
-
-  const onDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบเหตุผลการปฏิเสธนี้?",
-      "ยืนยันการลบ",
-    );
-    if (result.isConfirmed) {
-      try {
-        await rejectionReasonApi.delete(id);
-        Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-        refetch();
-      } catch (e) {
-        Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลได้");
-      }
-    }
-  };
+    handleDelete,
+    resetForm,
+    loading,
+  } = useRejectionReasonPage();
 
   const columns: ColumnDefinition<RejectionReasonItem>[] = [
     {
-      header: "รหัสเหตุผล",
-      key: "reason_code",
-      width: "15%",
-      render: (item) => item.reason_code || "-",
+      header: 'รหัสเหตุผล',
+      key: 'reason_code',
+      width: '15%',
+      render: (item) => item.reason_code || '-',
     },
     {
-      header: "ชื่อเหตุผล",
-      key: "name",
-      width: "30%",
+      header: 'ชื่อเหตุผล',
+      key: 'name',
+      width: '30%',
     },
     {
-      header: "คำอธิบาย",
-      key: "description",
-      width: "35%",
-      render: (item) => item.description || "-",
+      header: 'คำอธิบาย',
+      key: 'description',
+      width: '35%',
+      render: (item) => item.description || '-',
     },
     {
-      header: "สถานะ",
-      align: "center",
-      width: "10%",
+      header: 'สถานะ',
+      align: 'center',
+      width: '10%',
       render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active !== false ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
     {
-      header: "จัดการ",
-      align: "center",
-      width: "120px",
+      header: 'จัดการ',
+      align: 'center',
+      width: '120px',
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => onDelete(item.id)}
+          onDelete={() => handleDelete(item.id)}
         />
       ),
     },
@@ -154,11 +77,7 @@ const RejectionReasonPage = () => {
 
       <FormSection
         id="form-section"
-        title={
-          editingId !== null
-            ? "แก้ไขเหตุผลการปฏิเสธ"
-            : "เพิ่มเหตุผลการปฏิเสธใหม่"
-        }
+        title={editingId !== null ? 'แก้ไขเหตุผลการปฏิเสธ' : 'เพิ่มเหตุผลการปฏิเสธใหม่'}
         icon={TbFileSad}
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -166,35 +85,36 @@ const RejectionReasonPage = () => {
             label="รหัสเหตุผล"
             placeholder="เช่น R001"
             value={formData.reason_code}
-            onChange={(v) => updateField("reason_code", v as string)}
+            onChange={(v) => updateField('reason_code', v as string)}
           />
           <FormInput
             label="ชื่อเหตุผล"
             placeholder="ระบุชื่อเหตุผลที่แสดงในระบบ"
             required
             value={formData.name}
-            onChange={(v) => updateField("name", v as string)}
+            onChange={(v) => updateField('name', v as string)}
           />
           <div>
             <FormInput
               label="คำอธิบาย / รายละเอียด"
               placeholder="ระบุรายละเอียดเพิ่มเติมของเหตุผลนี้"
               value={formData.description}
-              onChange={(v) => updateField("description", v as string)}
+              onChange={(v) => updateField('description', v as string)}
             />
           </div>
         </div>
         <div className="mt-4">
           <IsActive
             value={!!formData.is_active}
-            onChange={(v) => updateField("is_active", v)}
+            onChange={(v) => updateField('is_active', v)}
           />
         </div>
         <NotifySave
           editingId={editingId}
           onCancel={resetForm}
-          onSubmit={onSave}
-         formData={formData}/>
+          onSubmit={handleSubmit}
+          formData={formData}
+        />
       </FormSection>
 
       <DashboardMainTable<RejectionReasonItem>
@@ -203,14 +123,13 @@ const RejectionReasonPage = () => {
         icon={TbList}
         columns={columns}
         data={pagination.pagedItems}
+        loading={loading}
         headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา รหัสเหตุผล, ชื่อเหตุผล, คำอธิบาย..."
-            />
-            </>
+          <SearchFilter
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="ค้นหา รหัสเหตุผล, ชื่อเหตุผล, คำอธิบาย..."
+          />
         }
         pagination={{
           currentPage: pagination.currentPage,

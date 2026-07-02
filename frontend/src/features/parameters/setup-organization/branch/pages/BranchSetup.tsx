@@ -1,6 +1,6 @@
 import { TbBuilding } from "react-icons/tb";
 import { FaBuilding } from "react-icons/fa6";
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
@@ -14,50 +14,39 @@ import type { ColumnDefinition } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 
-import { useOgBranch } from "@/regionAPI/og/og_branch/hook";
 import { useThailandGeography } from "@/regionAPI/th/hook";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import type { ThProvince } from "@/regionAPI/th/types";
-import { Alert } from '@/utils/alerts/sweetalert';
-
-const DEFAULT_FORM_DATA = {
-  og_branch_code: "",
-  og_branch_name: "",
-  og_branch_status: true,
-  og_branch_province_id: 0,
-};
-
-type BranchFormData = typeof DEFAULT_FORM_DATA;
+import { useBranchPage } from "@/regionAPI/og/og_branch/useBranchPage";
 
 const BranchSetup = () => {
   const {
-    data: apiBranches = [],
-    createBranch,
-    updateBranch,
-    deleteBranch,
-  } = useOgBranch();
-  const { provinces = [], loadProvinces } = useThailandGeography();
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    branches,
+  } = useBranchPage();
 
+  const { provinces = [], loadProvinces } = useThailandGeography();
 
   useEffect(() => {
     loadProvinces();
   }, [loadProvinces]);
 
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<BranchFormData>(DEFAULT_FORM_DATA);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
- 
   const getProvinceName = (provinceId: number | string) => {
     if (!provinceId || Number(provinceId) === 0) return "";
     const provList = provinces ?? [];
 
-    // ลองค้นหาจาก ID ปกติก่อน
     let found = provList.find((p) => p && String(p.id) === String(provinceId));
 
-    //ถ้าเจอเป็น 0 ให้ +1
     if (!found || found.id === 0) {
       found = provList.find(
         (p, index) => p && String(index + 1) === String(provinceId),
@@ -67,94 +56,29 @@ const BranchSetup = () => {
     return found ? found.name_th : "-";
   };
 
-  const updateField = (key: keyof BranchFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const handleEdit = (item: OgBranchRecord) => {
-    if (!item) return;
-    setEditingId(item.og_branch_id);
-    setFormData({
-      og_branch_code: item.og_branch_code ?? "",
-      og_branch_name: item.og_branch_name ?? "",
-      og_branch_status: item.og_branch_status ?? true,
-      og_branch_province_id: item.og_branch_province_id
-        ? Number(item.og_branch_province_id)
-        : 0,
-    });
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    if (confirm("คุณแน่ใจหรือไม่ที่จะลบสาขานี้?")) {
-      try {
-        await deleteBranch(id);
-        Alert.success("สำเร็จ", "ลบข้อมูลสาขาเรียบร้อยแล้ว");
-        resetForm();
-      } catch (error) {
-        console.error(error);
-        Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลสาขาได้");
-      }
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.og_branch_code || !formData.og_branch_name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อสาขา");
-      return;
-    }
-
-    if (
-      !formData.og_branch_province_id ||
-      Number(formData.og_branch_province_id) === 0
-    ) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกจังหวัด");
-      return;
-    }
-
-    try {
-      if (editingId) {
-        await updateBranch(editingId, formData);
-        Alert.success("สำเร็จ", "แก้ไขข้อมูลสาขาเรียบร้อยแล้ว");
-      } else {
-        await createBranch(formData);
-        Alert.success("สำเร็จ", "เพิ่มสาขาใหม่เรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (error) {
-      console.error(error);
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลสาขาได้");
-    }
-  };
-
-  const resetForm = () => {
-    setFormData(DEFAULT_FORM_DATA);
-    setEditingId(null);
-  };
-
   const filteredItems = useMemo(() => {
-    const list = apiBranches ?? [];
+    const list = branches ?? [];
+    if (!searchTerm) return list;
+    const term = searchTerm.toLowerCase();
     return list.filter(
       (item) =>
         item &&
         (String(item.og_branch_code ?? "")
           .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
+          .includes(term) ||
           String(item.og_branch_name ?? "")
             .toLowerCase()
-            .includes(searchTerm.toLowerCase()) ||
+            .includes(term) ||
           getProvinceName(item.og_branch_province_id)
             .toLowerCase()
-            .includes(searchTerm.toLowerCase())),
+            .includes(term)),
     );
-  }, [apiBranches, searchTerm, provinces]);
+  }, [branches, searchTerm, provinces]);
 
   const pagedItems = useMemo(() => {
-    return filteredItems.slice(
-      (currentPage - 1) * pageSize,
-      currentPage * pageSize,
-    );
-  }, [filteredItems, currentPage, pageSize]);
+    const start = (pagination.currentPage - 1) * (pagination.pageSize ?? 10);
+    return filteredItems.slice(start, start + (pagination.pageSize ?? 10));
+  }, [filteredItems, pagination.currentPage, pagination.pageSize]);
 
   const columns: ColumnDefinition<OgBranchRecord>[] = [
     {
@@ -299,6 +223,7 @@ const BranchSetup = () => {
           ...item,
           id: item ? item.og_branch_id : Math.random(),
         }))}
+        loading={loading}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
@@ -310,11 +235,11 @@ const BranchSetup = () => {
             </>
         }
         pagination={{
-          currentPage: currentPage,
+          currentPage: pagination.currentPage,
           totalItems: filteredItems.length,
-          pageSize: pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: setPageSize,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}
       />

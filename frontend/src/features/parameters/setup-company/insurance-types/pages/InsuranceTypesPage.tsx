@@ -11,33 +11,27 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import ActionButtons from "@/components/setup/ActionButtons";
 import { Alert } from '@/utils/alerts/sweetalert';
-import { usePagination } from "@/components/pagination";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import { formatDateDMY } from '@/utils/core/format';
-import { validateForm, insuranceCompanySchema } from '@/utils/schemas';
-import { filterItems } from '@/utils/core/filterUtils';
 import {
   useOgPrefixesCompany,
   usePdProductBrand,
   usePdProductModel,
   usePdProductSubmodel,
   useInsInsuranceTypes,
-  useInsurverseCompany,
   type OgSetInsurverseCompanyRecord,
-  type OgSetInsurverseCompanyFormData,
   type InsInsuranceTypeUpsertPayload,
   type PdProductBrandUpsertPayload,
   type PdProductSubmodelUpsertPayload,
 } from "@/regionAPI";
+import { useInsurverseCompanyPage } from '@/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage';
 import { pdProductSubmodelAPI } from "@/regionAPI/pd/pd_product_submodel/api";
 import {
   DEFAULT_BRAND_FORM,
   DEFAULT_INSURANCE_TYPE_FORM,
   DEFAULT_SUBMODEL_FORM,
   FORM_GRID,
-  INITIAL_FORM,
   ORG_TYPE_OPTIONS,
-  SEARCH_FIELDS,
 } from '@/regionAPI/og/og_set_insurverse_company/constants';
 import FormSectionBlock from "../components/FormSectionBlock";
 import InsuranceDetailModal from "../components/InsuranceDetailModal";
@@ -52,33 +46,30 @@ import {
   formatInsuranceDuration,
   getFormDurationDisplay,
 } from '@/regionAPI/ins/ins_insurance_types/utils/insuranceDuration';
-import {
-  checkDuplicateCompanyCode,
-  enrichCompanyRows,
-  prepareCompanyPayload,
-  recordToFormData,
-  toCompanyValidation,
-} from '@/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils';
 
 const InsuranceTypesPage = () => {
   const { data: prefixes } = useOgPrefixesCompany();
-  const { data: brandData = [], createBrand } = usePdProductBrand();
-  const { data: allSubmodels = [], refetch: refetchSubmodels } =
-    usePdProductSubmodel();
-  const { data: insuranceTypeList = [], createItem: createInsuranceType } =
-    useInsInsuranceTypes();
-  const {
-    data: items = [],
-    loading,
-    createInsurverseCompany,
-    updateInsurverseCompany,
-  } = useInsurverseCompany();
+  const { createItem: createInsuranceType } = useInsInsuranceTypes();
+  const { refetch: refetchSubmodels } = usePdProductSubmodel();
+  const { createBrand } = usePdProductBrand();
 
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] =
-    useState<OgSetInsurverseCompanyFormData>(INITIAL_FORM);
-  const [isSaving, setIsSaving] = useState(false);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    updateField,
+    pagination,
+    handleEdit,
+    handleSubmit,
+    resetForm,
+    loading,
+    insuranceTypeList,
+    brandData,
+    allSubmodels,
+    searchTerm,
+    setSearchTerm,
+  } = useInsurverseCompanyPage();
+
   const [detailItem, setDetailItem] =
     useState<OgSetInsurverseCompanyRecord | null>(null);
   const [isInsuranceTypeModalOpen, setIsInsuranceTypeModalOpen] =
@@ -143,119 +134,9 @@ const InsuranceTypesPage = () => {
     [brandModels],
   );
 
-  const enrichedItems = useMemo(
-    () => enrichCompanyRows(items, insuranceTypeList, brandData, allSubmodels),
-    [items, insuranceTypeList, brandData, allSubmodels],
-  );
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items: enrichedItems,
-        searchTerm,
-        searchFields: SEARCH_FIELDS,
-      }),
-    [enrichedItems, searchTerm],
-  );
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const resetForm = useCallback(() => {
-    setFormData(INITIAL_FORM);
-    setEditingId(null);
-  }, []);
-
-  const updateField = useCallback(
-    <K extends keyof OgSetInsurverseCompanyFormData>(
-      key: K,
-      value: OgSetInsurverseCompanyFormData[K],
-    ) => {
-      setFormData((prev) => ({ ...prev, [key]: value }));
-    },
-    [],
-  );
-
-  const handleEdit = useCallback(
-    (item: OgSetInsurverseCompanyRecord) => {
-      setEditingId(item.id);
-      setFormData(recordToFormData(item, insuranceTypeList));
-      document
-        .getElementById("form-section")
-        ?.scrollIntoView({ behavior: "smooth" });
-    },
-    [insuranceTypeList],
-  );
-
-  const handleSubmit = async () => {
-    if (!formData.insurance_type_id) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกประเภทประกัน");
-      return;
-    }
-
-    const payload = prepareCompanyPayload(formData);
-    const errors = validateForm(
-      insuranceCompanySchema,
-      toCompanyValidation(payload),
-    );
-    if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors).find(
-        (err) => typeof err === "string",
-      );
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        (firstError as string) || "กรุณาตรวจสอบข้อมูลบริษัทประกัน",
-      );
-      return;
-    }
-
-    if (
-      payload.insurance_activation_date &&
-      payload.insurance_expiry_date &&
-      payload.insurance_activation_date > payload.insurance_expiry_date
-    ) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "วันเปิดใช้ต้องไม่เกินวันหมดอายุ");
-      return;
-    }
-
-    if (
-      checkDuplicateCompanyCode(
-        items,
-        payload.insurverse_company_code,
-        editingId,
-      )
-    ) {
-      await Alert.warning(
-        "ข้อมูลซ้ำ",
-        `รหัสบริษัท "${payload.insurverse_company_code}" มีอยู่ในระบบแล้ว`,
-      );
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        await updateInsurverseCompany(editingId, payload);
-        Alert.success("อัพเดตสำเร็จ", "ข้อมูลประกันภัยถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createInsurverseCompany(payload);
-        Alert.success("บันทึกสำเร็จ", "ข้อมูลประกันภัยถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch {
-      Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId !== null
-          ? "ไม่สามารถอัพเดตข้อมูลประกันภัยได้"
-          : "ไม่สามารถบันทึกข้อมูลประกันภัยได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const resetFormAndModals = useCallback(() => {
+    resetForm();
+  }, [resetForm]);
 
   const handleInsuranceTypeSubmit = async () => {
     const code = insuranceTypeForm.insurance_type_code.trim();
@@ -705,7 +586,7 @@ const InsuranceTypesPage = () => {
 
         <NotifySave
           editingId={editingId}
-          onCancel={resetForm}
+          onCancel={resetFormAndModals}
           onSubmit={handleSubmit}
           formData={formData}
         />
@@ -717,7 +598,7 @@ const InsuranceTypesPage = () => {
         icon={FaPencil}
         columns={columns}
         data={pagination.pagedItems as OgSetInsurverseCompanyRecord[]}
-        loading={loading || isSaving}
+        loading={loading}
         headerActions={
           <SearchFilter
             value={searchTerm}

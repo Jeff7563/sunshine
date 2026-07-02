@@ -3,20 +3,13 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import type { MasterPromotionStatusItem, MasterPromotionStatusFormData } from '@/regionAPI/pr/pr_master_promotion_status/types';
+import type { MasterPromotionStatusItem } from '@/regionAPI/pr/pr_master_promotion_status/types';
+import { useMasterPromotionStatusPage } from '@/regionAPI/pr/pr_master_promotion_status/useMasterPromotionStatusPage';
 import type { ColumnDefinition } from '@/components';
-
-const INITIAL_MASTER_PROMOTION_STATUS_FORM: MasterPromotionStatusFormData = {
-  master_promotion_status_code: "",
-  master_promotion_status_name: "",
-  master_promotion_status_remarks: "",
-  is_active: true,
-};
 
 const MasterPromotionStatusPage = () => {
   const {
@@ -25,40 +18,12 @@ const MasterPromotionStatusPage = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<MasterPromotionStatusItem, MasterPromotionStatusFormData>({
-    initialData: [],
-    initialForm: INITIAL_MASTER_PROMOTION_STATUS_FORM,
-    searchFields: ["master_promotion_status_code", "master_promotion_status_name", "master_promotion_status_remarks"],
-    idField: "master_promotion_status_id",
-    toFormData: (item) => ({
-      master_promotion_status_code: item.master_promotion_status_code,
-      master_promotion_status_name: item.master_promotion_status_name,
-      master_promotion_status_remarks: item.master_promotion_status_remarks ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      master_promotion_status_id: id,
-      master_promotion_status_code: form.master_promotion_status_code,
-      master_promotion_status_name: form.master_promotion_status_name,
-      master_promotion_status_remarks: form.master_promotion_status_remarks,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.master_promotion_status_code) return "กรุณาระบุรหัสสถานะโปรโมชัน";
-      if (!form.master_promotion_status_name) return "กรุณาระบุชื่อสถานะโปรโมชัน";
-      return null;
-    },
-    deleteConfirmText: "คุณต้องการลบข้อมูลสถานะโปรโมชันนี้หรือไม่?",
-    entityLabel: "สถานะโปรโมชันกลาง",
-  });
+  } = useMasterPromotionStatusPage();
 
   const columns: ColumnDefinition<MasterPromotionStatusItem>[] = [
     {

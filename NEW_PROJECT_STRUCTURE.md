@@ -2,7 +2,7 @@
 
 เอกสารภาพรวมโครงสร้างโปรเจกต์ **Sunshine** — ระบบ ERP จัดการมอเตอร์ไซค์ แยกเป็น Backend API (Go) และ Frontend Web App (React/Vite) โดยใน repo นี้มี source code หลักอยู่ที่ `frontend/` ส่วน backend เป็น binary ที่ deploy แยก
 
-> เอกสารนี้สะท้อนสถาปัตยกรรมหลัง refactor RegionAPI — ดูรายละเอียดงาน migration ที่ [`WORK_FOR_AI.md`](WORK_FOR_AI.md)
+> เอกสารนี้สะท้อนสถาปัตยกรรมหลัง refactor RegionAPI — 
 
 ---
 
@@ -49,7 +49,9 @@ flowchart TB
 | [`frontend/`](frontend/) | **Source code หลัก** — React + Vite + TypeScript |
 | [`dockerfrontend/`](dockerfrontend/) | Docker + Jenkins CI/CD สำหรับ deploy frontend |
 | [`backend/`](backend/) | Binary `sunshine.exe` (local) — **ไม่มี Go source ใน git** |
-| [`scripts/`](scripts/) | สคริปต์ migration (factory API → `requestJson`, manual hooks) |
+| [`scripts/`](scripts/) | สคริปต์ migration + `check-utf8.mjs` (ตรวจ encoding ภาษาไทย) |
+| [`.editorconfig`](.editorconfig) | บังคับ `charset=utf-8`, LF, final newline ทั้ง repo |
+| [`.gitattributes`](.gitattributes) | กำหนด text files เป็น UTF-8 + LF ตอน commit |
 | [`README.md`](README.md) | ภาพรวม stack และ ports |
 | [`SYSTEM-OVERVIEW.md`](SYSTEM-OVERVIEW.md) | เอกสารสถาปัตยกรรมฉบับเต็ม (~1,100 บรรทัด) |
 | [`WORK_FOR_AI.md`](WORK_FOR_AI.md) | สรุปงาน RegionAPI migration และกฎชั้นต่อชั้น |
@@ -107,7 +109,7 @@ Backend API (/api)
 ```
 frontend/
 ├── index.html              # HTML shell
-├── package.json            # npm scripts: dev, build, lint, type-check
+├── package.json            # npm scripts: dev, build, lint, type-check, check:utf8
 ├── vite.config.js          # alias @ → src/, proxy /api → backend
 ├── tailwind.config.js
 ├── tsconfig.json           # paths: @/* → src/*
@@ -363,36 +365,7 @@ Routing ใช้ `React.lazy()` + `Suspense` สำหรับ code splitting
 4. สร้าง `regionAPI/<prefix>/<entity>/index.ts` — barrel export
 5. หน้า UI เรียก hook จาก regionAPI — **ไม่เรียก api โดยตรงจาก features**
 
-### 3. ตัวอย่างรูปแบบ api.ts
 
-```typescript
-import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { MyEntityRecord, MyEntityCreatePayload } from './types';
-
-const ENDPOINT = '/api/sl/my-entity';
-
-export const myEntityAPI = {
-  list: async (): Promise<MyEntityRecord[]> => {
-    const res = await requestJson<ApiResponse<MyEntityRecord[]> | MyEntityRecord[]>(
-      ENDPOINT,
-      { method: 'GET' },
-      'Failed to fetch records'
-    );
-    return unwrapRows(res);
-  },
-
-  create: async (payload: MyEntityCreatePayload): Promise<MyEntityRecord> => {
-    const res = await requestJson<ApiResponse<MyEntityRecord> | MyEntityRecord>(
-      ENDPOINT,
-      { method: 'POST', body: JSON.stringify(payload) },
-      'Failed to create record'
-    );
-    const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create record');
-    return row;
-  },
-};
 ```
 
 ---
@@ -403,9 +376,50 @@ export const myEntityAPI = {
 2. **Dev bypass:** `src/bypass.ts` + auth bypass stack — **ห้ามแตะ** ตอน migration
 3. **งานค้าง migration:** ST stock/inquiry บางไฟล์ยังใช้ axios, RBAC menus, thai_id_reader — ดู [`WORK_FOR_AI.md`](WORK_FOR_AI.md)
 
-4**เอกสารออกแบบ:** [`frontend/md/design/DESIGN.md`](frontend/md/design/DESIGN.md) (ภาษาไทย)
+4. **เอกสารออกแบบ:** [`frontend/md/design/DESIGN.md`](frontend/md/design/DESIGN.md) (ภาษาไทย)
 
 ---
+
+## การเข้ารหัส UTF-8 (ภาษาไทย)
+
+โปรเจกต์ใช้ **UTF-8 without BOM** สำหรับ source code ทั้งหมด ข้อความภาษาไทยใน UI (label, validation, alert) ต้องเก็บเป็น UTF-8 ตรงๆ — ห้ามให้ editor บันทึกเป็น encoding อื่นแล้วแปลงซ้ำ (มักทำให้ข้อความกลายเป็น `เธฅเธณเธ"เธฑเธ` แทน `ลำดับ`)
+
+### ไฟล์ป้องกัน
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| [`.editorconfig`](.editorconfig) | ให้ editor ใช้ `charset = utf-8`, `end_of_line = lf` อัตโนมัติ |
+| [`.gitattributes`](.gitattributes) | ให้ Git จัดการ line ending และ text encoding สม่ำเสมอ |
+| [`scripts/check-utf8.mjs`](scripts/check-utf8.mjs) | สคริปต์ตรวจ BOM, mojibake, invalid UTF-8 ใน `frontend/src` |
+
+### รันการตรวจ UTF-8
+
+จากโฟลเดอร์ `frontend/`:
+
+```bash
+npm run check:utf8
+```
+
+ผลลัพธ์ที่ผ่าน:
+
+```text
+UTF-8 check passed (1937 files under frontend/src).
+```
+
+ถ้าพบปัญหา สคริปต์จะ exit code `1` และแสดงรายการไฟล์/บรรทัดที่น่าสงสัย เช่น BOM หรือข้อความไทยที่ encode พัง
+
+### แก้ UTF-8 BOM อัตโนมัติ
+
+BOM (`EF BB BF`) ไม่จำเป็นใน `.ts`/`.tsx` และอาจทำให้บางเครื่องมือทำงานผิดปกติ — ลบได้ด้วย:
+
+```bash
+# จาก root ของ repo
+node scripts/check-utf8.mjs --fix-bom
+
+# แล้วรันตรวจอีกครั้ง
+cd frontend && npm run check:utf8
+```
+
 
 ## เอกสารที่เกี่ยวข้อง
 
@@ -418,3 +432,4 @@ export const myEntityAPI = {
 | [frontend/md/general/doc.md](frontend/md/general/doc.md) | Docker, Jenkins, environment variables |
 | [frontend/src/components/README.md](frontend/src/components/README.md) | Shared components catalog |
 | [REGIONAPI_USAGE_AUDIT.md](REGIONAPI_USAGE_AUDIT.md) | รายงาน feature ที่ยังไม่ใช้ regionAPI |
+| ส่วน **การเข้ารหัส UTF-8** ในเอกสารนี้ | วิธีรัน `npm run check:utf8` และป้องกันข้อความไทยพัง |

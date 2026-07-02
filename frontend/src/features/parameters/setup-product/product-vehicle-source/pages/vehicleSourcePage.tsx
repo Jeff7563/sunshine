@@ -1,23 +1,15 @@
-import { useEffect } from "react";
 import { FaCar } from "react-icons/fa6";
-import { usePdVehicleSource } from "@/regionAPI";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import { useVehicleSourcePage } from '@/regionAPI/pd/pd_product_vehicle_source/useVehicleSourcePage';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import IsActive from "@/components/setup/IsActive";
-import type { VehicleSourceItem, VehicleSourceFormData } from '@/regionAPI/pd/pd_product_vehicle_source/uiTypes';
+import type { VehicleSourceItem } from '@/regionAPI/pd/pd_product_vehicle_source/uiTypes';
 import type { ColumnDefinition } from "@/components";
-
-const VEHICLE_SOURCE_INITIAL_FORM: VehicleSourceFormData = {
-  source_code: "",
-  source_name: "",
-  is_active: true,
-};
 
 interface VehicleSourcePageProps {
   hideTable?: boolean;
@@ -25,74 +17,19 @@ interface VehicleSourcePageProps {
 }
 
 const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourcePageProps) => {
-  // เชื่อม backend จริง: pd_product_vehicle_source (แหล่งที่มาของรถ)
-  const { data, create, update, remove } = usePdVehicleSource();
-
   const {
     editingId,
     searchTerm,
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<VehicleSourceItem, VehicleSourceFormData>({
-    initialData: [],
-    initialForm: VEHICLE_SOURCE_INITIAL_FORM,
-    idField: "source_id",
-    searchFields: ["source_id", "source_code", "source_name"],
-    toFormData: (item) => ({
-      source_code: item.source_code,
-      source_name: item.source_name,
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      source_id: id,
-      source_code: form.source_code,
-      source_name: form.source_name,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.source_code || !form.source_name)
-        return "กรุณากรอกรหัสและชื่อที่มาของรถ";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบประเภทที่มาของรถนี้?",
-    entityLabel: "ประเภทที่มาของรถ",
-    onSave: async (form, id) => {
-      const payload = {
-        code: form.source_code,
-        name: form.source_name,
-        is_active: form.is_active,
-      };
-      if (id) {
-        await update(id, payload);
-      } else {
-        await create(payload);
-      }
-    },
-    onDelete: async (id) => {
-      await remove(id);
-    },
-  });
-
-  // sync ข้อมูลจาก API → table ของ useSetupCrud
-  useEffect(() => {
-    setItems(
-      data.map((row) => ({
-        source_id: row.id,
-        source_code: row.code,
-        source_name: row.name,
-        is_active: row.is_active,
-        isActive: row.is_active,
-      }))
-    );
-  }, [data, setItems]);
+    loading,
+  } = useVehicleSourcePage();
 
   const columns: ColumnDefinition<VehicleSourceItem>[] = [
     {
@@ -191,6 +128,7 @@ const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourc
           icon={FaCar}
           columns={columns}
           data={pagination.pagedItems}
+          loading={loading}
           emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
           headerActions={
             <>

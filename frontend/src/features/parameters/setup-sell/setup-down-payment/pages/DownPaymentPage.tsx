@@ -3,9 +3,14 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
 import IsActive from "@/components/setup/IsActive";
-import { useEffect, useMemo, useState } from "react";
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { useSlDownPayment } from "@/regionAPI/sl/sl_down_payment";
+import { useState } from "react";
+import {
+  useDownPaymentPage,
+  getConditionDisplay,
+  getSetupCategoryDisplay,
+  CONDITION_OPTIONS,
+  SETUP_CATEGORY_OPTIONS,
+} from '@/regionAPI/sl/sl_down_payment/useDownPaymentPage';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
@@ -18,36 +23,13 @@ import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
 import { Alert } from '@/utils/alerts/sweetalert';
 import type {
   DownPaymentItem,
-  DownPaymentFormData,
   DownPaymentSetupCategory,
 } from '@/regionAPI/sl/sl_down_payment/uiTypes';
 import type { ColumnDefinition } from "@/components";
 
-const CONDITION_OPTIONS = [
-  { label: "รถมือหนึ่ง", value: "brand_new" as const },
-  { label: "รถมือสอง", value: "used" as const },
-];
-
-const SETUP_CATEGORY_OPTIONS = [
-  { label: "ประเภทจัดงาน", value: "event" as const },
-  { label: "โปรโมชัน", value: "promotion" as const },
-];
-
-const getConditionDisplay = (conditionType: string) => {
-  const option = CONDITION_OPTIONS.find((opt) => opt.value === conditionType);
-  return option?.label || "-";
-};
-
-const getSetupCategoryDisplay = (setupCategory: string) => {
-  const option = SETUP_CATEGORY_OPTIONS.find(
-    (opt) => opt.value === setupCategory,
-  );
-  return option?.label || "-";
-};
-
 const DownPaymentPage = () => {
-  const { data: brandData = [], createBrand } = usePdProductBrand();
-  const { data: allModels = [], createModel } = usePdProductModel();
+  const { createBrand } = usePdProductBrand();
+  const { createModel } = usePdProductModel();
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [isModelModalOpen, setIsModelModalOpen] = useState(false);
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
@@ -63,7 +45,6 @@ const DownPaymentPage = () => {
     is_active: true,
   });
 
-
   const {
     editingId,
     searchTerm,
@@ -75,123 +56,12 @@ const DownPaymentPage = () => {
     handleSubmit,
     handleEdit,
     resetForm,
-    setItems,
-  } = useSetupCrud<DownPaymentItem, DownPaymentFormData>({
-    initialData: [],
-    initialForm: {
-      brand_id: 0,
-      model_id: 0,
-      min_down_payment: "",
-      setup_category: "event",
-      condition_type: "brand_new",
-      remark: "",
-      is_active: true,
-    },
-    idField: "down_payment_id",
-    searchFields: [
-      "down_payment_id",
-      "brand_id",
-      "model_name",
-      "min_down_payment",
-      "setup_category",
-      "condition_type",
-      "remark",
-    ],
-    toFormData: (item) => ({
-      brand_id: item.brand_id,
-      model_id: item.model_id,
-      min_down_payment: item.min_down_payment,
-      setup_category: item.setup_category || "event",
-      condition_type: item.condition_type || "brand_new",
-      remark: item.remark ?? "",
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form, id) => ({
-      id,
-      down_payment_id: id,
-      brand_id: form.brand_id,
-      brand_name: brandData.find((b) => b.id === form.brand_id)?.name,
-      model_id: form.model_id,
-      model_name: allModels.find((m) => m.id === form.model_id)?.name,
-      min_down_payment:
-        form.min_down_payment === "" ? 0 : form.min_down_payment,
-      setup_category: form.setup_category,
-      setup_category_th: getSetupCategoryDisplay(form.setup_category),
-      condition_type: form.condition_type,
-      condition_type_th: getConditionDisplay(form.condition_type),
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.brand_id || !form.model_id || !form.min_down_payment) {
-        return "กรุณากรอกยี่ห้อรถ, รุ่นรถ และราคาเริ่มต้นของการดาวน์";
-      }
-      const amount = Number(form.min_down_payment);
-      if (Number.isNaN(amount) || amount <= 0) {
-        return "ราคาเริ่มต้นของการดาวน์ต้องมากกว่า 0";
-      }
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบการตั้งค่าเงินดาวน์นี้?",
-    entityLabel: "การตั้งค่าเงินดาวน์",
-    onSave: async (form, id) => {
-      const payload = {
-        brand_id: form.brand_id,
-        model_id: form.model_id,
-        min_down_payment: Number(form.min_down_payment),
-        setup_category: form.setup_category,
-        condition_type: form.condition_type,
-        remark: form.remark,
-        is_active: form.is_active,
-      };
-      if (id !== null) {
-        await updateData(id, payload);
-      } else {
-        await createData(payload);
-      }
-    },
-    onDelete: async (id) => {
-      await deleteData(id);
-    },
-  });
-
-  const { data: brandModels = [] } = usePdProductModel(
-    formData.brand_id || undefined,
-  );
-
-  const { data, loading, createData, updateData, deleteData } =
-    useSlDownPayment();
-
-  const brandOptions = useMemo(
-    () =>
-      brandData
-        .filter((b) => b.is_active !== false)
-        .map((b) => ({ value: b.id, label: b.name })),
-    [brandData],
-  );
-
-  const modelOptions = useMemo(
-    () =>
-      brandModels
-        .filter((m) => m.is_active !== false)
-        .map((m) => ({ value: m.id, label: m.name })),
-    [brandModels],
-  );
-
-  const getBrandDisplay = (brandId: number) => {
-    if (!brandId) return "";
-    const selected = brandData.find((item) => item.id === brandId);
-    if (!selected) return String(brandId);
-    return selected.name;
-  };
-
-  const getModelDisplay = (modelId: number) => {
-    if (!modelId) return "";
-    const selected = allModels.find((item) => item.id === modelId);
-    if (!selected) return String(modelId);
-    return selected.name;
-  };
+    loading,
+    brandOptions,
+    modelOptions,
+    getBrandDisplay,
+    getModelDisplay,
+  } = useDownPaymentPage();
 
   const handleBrandSubmit = async () => {
     if (!brandForm.name.trim()) {
@@ -241,29 +111,6 @@ const DownPaymentPage = () => {
       setIsSubmittingModal(false);
     }
   };
-
-  useEffect(() => {
-    if (data) {
-      setItems(
-        data.map((d) => ({
-          id: d.id,
-          down_payment_id: d.id,
-          brand_id: d.brand_id,
-          brand_name: brandData.find((b) => b.id === d.brand_id)?.name,
-          model_id: d.model_id,
-          model_name: allModels.find((m) => m.id === d.model_id)?.name,
-          min_down_payment: d.min_down_payment,
-          setup_category: (d.setup_category as DownPaymentSetupCategory) || "event",
-          setup_category_th: getSetupCategoryDisplay(d.setup_category || "event"),
-          condition_type: d.condition_type as DownPaymentFormData["condition_type"],
-          condition_type_th: getConditionDisplay(d.condition_type),
-          remark: d.remark,
-          is_active: d.is_active,
-          isActive: d.is_active,
-        })),
-      );
-    }
-  }, [data, setItems, brandData, allModels]);
 
   const columns: ColumnDefinition<DownPaymentItem>[] = [
     {

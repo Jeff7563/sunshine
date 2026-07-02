@@ -1,2 +1,3 @@
 export * from './types';
-export { usePartGroupCrud } from './hook';
+export * from './hook';
+export * from './usePartGroupPage';

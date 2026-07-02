@@ -3,40 +3,45 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import { useState } from "react";
+import { Alert } from '@/utils/alerts/sweetalert';
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
+import { useProductSubmodelPage } from "@/regionAPI/pd/pd_product_submodel/useProductSubmodelPage";
+import type { PdProductSubmodelRecord } from "@/regionAPI/pd/pd_product_submodel/types";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
+import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
+import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
+import type { PdProductModelUpsertPayload } from "@/regionAPI/pd/pd_product_model/types";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import { InlineCreateSelect } from "@/components";
 import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
-import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
-import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
-import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel/hook";
-import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
-import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
-import type { PdProductModelUpsertPayload } from "@/regionAPI/pd/pd_product_model/types";
-import { useMemo, useEffect, useState } from "react";
-import { Alert } from '@/utils/alerts/sweetalert';
-import ModalFrame from "@/components/ui/Modal/ModalFrame";
-
-import type { PdProductSubmodelRecord, PdProductSubmodelFormData } from "@/regionAPI/pd/pd_product_submodel/types";
-
-const INITIAL_SUB_MODEL_FORM: PdProductSubmodelFormData = {
-  product_type_id: null,
-  brand_id: null,
-  submodel_name: "",
-  model_id: 0,
-  remark: "",
-  is_active: true,
-};
 
 const SubModelSetup = () => {
-  const { data: typeRows = [], createProductType } = usePdProductType();
-  const { data: brandRows = [], createBrand } = usePdProductBrand();
-  const { data: modelRows = [], createModel } = usePdProductModel();
-  const { data: submodelData = [], createSubmodel, updateSubmodel, deleteSubmodel, refetch } = usePdProductSubmodel();
+  const { createProductType } = usePdProductType();
+  const { createBrand } = usePdProductBrand();
+  const { createModel } = usePdProductModel();
+
+  const {
+    editingId,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    productTypeOptions,
+    brandOptions,
+    modelOptions,
+    getModelDisplay,
+  } = useProductSubmodelPage();
 
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
 
@@ -61,76 +66,6 @@ const SubModelSetup = () => {
     brand_id: 0,
     remark: "",
     is_active: true,
-  });
-
-  const getModelDisplay = (modelId: number) => {
-    if (!modelId) return "";
-    const selected = modelRows.find((item) => item.id === modelId || item.id === modelId);
-    if (!selected) return String(modelId);
-    return `${selected.id || selected.id} - ${selected.name || selected.name}`;
-  };
-
-  const {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<PdProductSubmodelRecord, PdProductSubmodelFormData>({
-    initialData: submodelData,
-    initialForm: INITIAL_SUB_MODEL_FORM,
-    idField: "id",
-    searchFields: ["id", "name", "model_id", "remark"],
-    toFormData: (item) => {
-      const parentModel = modelRows.find(m => m.id === item.model_id || m.id === item.model_id);
-      const brandId = parentModel?.id ?? null;
-      const productTypeId = brandRows.find(b => b.id === brandId)?.product_type_id ?? null;
-      
-      return {
-        product_type_id: productTypeId,
-        brand_id: brandId,
-        submodel_name: item.name,
-        model_id: item.model_id,
-        remark: item.remark ?? "",
-        is_active: item.is_active ?? true,
-      };
-    },
-    toItem: (form, id) => ({
-      id,
-      name: form.submodel_name,
-      model_id: form.model_id,
-      model_name: modelRows.find((m) => m.id === form.model_id || m.id === form.model_id)
-        ?.name,
-      remark: form.remark,
-      is_active: form.is_active,
-    }),
-    validate: (form) =>
-      !form.submodel_name || !form.model_id
-        ? "กรุณากรอกชื่อรุ่นย่อย และเลือกรุ่นหลัก"
-        : null,
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้าย่อยนี้?",
-    entityLabel: "รุ่นสินค้าย่อย",
-    onSave: async (form, id) => {
-      const payload = {
-        model_id: form.model_id,
-        submodel_name: form.submodel_name,
-        remark: form.remark,
-        is_active: form.is_active,
-      };
-      if (id) {
-        await updateSubmodel(id, payload);
-      } else {
-        await createSubmodel(payload);
-      }
-    },
-    onDelete: async (id) => {
-      await deleteSubmodel(id);
-    },
   });
 
   const handleProductTypeSubmit = async () => {
@@ -189,36 +124,6 @@ const SubModelSetup = () => {
       setIsSubmittingModal(false);
     }
   };
-
-  const productTypeOptions = useMemo(() => 
-    typeRows.filter(t => t.is_active !== false).map((t) => ({ value: t.category_id, label: t.category_name })),
-  [typeRows]);
-
-  const brandOptions = useMemo(() => {
-    let filteredBrands = brandRows.filter(b => b.is_active !== false);
-    if (formData.product_type_id) {
-      filteredBrands = filteredBrands.filter(b => b.product_type_id === formData.product_type_id);
-    }
-    return filteredBrands.map((b) => ({ value: b.id, label: b.name }));
-  }, [brandRows, formData.product_type_id]);
-
-  const modelOptions = useMemo(() => {
-    let filteredModels = modelRows.filter(m => m.is_active !== false);
-    if (formData.brand_id) {
-      filteredModels = filteredModels.filter(m => m.id === formData.brand_id);
-    } else if (formData.product_type_id) {
-      const validBrandIds = brandRows.filter(b => b.product_type_id === formData.product_type_id).map(b => b.id);
-      filteredModels = filteredModels.filter(m => validBrandIds.includes(m.id));
-    }
-    return filteredModels.map(m => ({
-      value: m.id || m.id,
-      label: m.name || m.name
-    }));
-  }, [modelRows, formData.brand_id, formData.product_type_id, brandRows]);
-
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
 
   const columns: ColumnDefinition<PdProductSubmodelRecord>[] = [
     { header: "รหัสรุ่นสินค้ารอง", key: "id", width: "14%" },

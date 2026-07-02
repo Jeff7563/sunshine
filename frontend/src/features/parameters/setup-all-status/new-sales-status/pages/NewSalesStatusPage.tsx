@@ -3,20 +3,13 @@ import InputField from "@/components/forms/InputField";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import type { SalesStatusItem, SalesStatusFormData } from '@/regionAPI/sl/sl_new_sales_status/types';
+import type { SalesStatusItem } from '@/regionAPI/sl/sl_new_sales_status/types';
+import { useNewSalesStatusPage } from '@/regionAPI/sl/sl_new_sales_status/useNewSalesStatusPage';
 import type { ColumnDefinition } from '@/components';
-
-const INITIAL_SALES_STATUS_FORM: SalesStatusFormData = {
-  sales_status_code: "",
-  sales_status_name: "",
-  sales_status_remarks: "",
-  is_active: true,
-};
 
 const NewSalesStatusPage = () => {
   const {
@@ -29,34 +22,7 @@ const NewSalesStatusPage = () => {
     handleSubmit,
     handleEdit,
     resetForm,
-  } = useSetupCrud<SalesStatusItem, SalesStatusFormData>({
-    initialData: [],
-    initialForm: INITIAL_SALES_STATUS_FORM,
-    searchFields: ["sales_status_code", "sales_status_name", "sales_status_remarks"],
-    idField: "sales_status_id",
-    toFormData: (item) => ({
-      sales_status_code: item.sales_status_code,
-      sales_status_name: item.sales_status_name,
-      sales_status_remarks: item.sales_status_remarks ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      sales_status_id: id,
-      sales_status_code: form.sales_status_code,
-      sales_status_name: form.sales_status_name,
-      sales_status_remarks: form.sales_status_remarks,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.sales_status_code) return "กรุณาระบุรหัสสถานะ";
-      if (!form.sales_status_name) return "กรุณาระบุชื่อสถานะ";
-      return null;
-    },
-    deleteConfirmText: "คุณต้องการลบข้อมูลสถานะนี้หรือไม่?",
-    entityLabel: "สถานะ",
-  });
+  } = useNewSalesStatusPage();
 
   
 

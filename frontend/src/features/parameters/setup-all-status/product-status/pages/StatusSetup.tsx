@@ -1,118 +1,38 @@
 import { FaFlag } from "react-icons/fa6";
-import { useEffect, useState } from "react";
 import SearchFilter from "@/components/setup/SearchFilter";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
-
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import type { StatusItem, StatusFormData } from '@/regionAPI/pd/pd_product_status/uiTypes';
+import type { StatusItem } from '@/regionAPI/pd/pd_product_status/uiTypes';
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import FormSection from "@/components/setup/FormSection";
 import FormInput from "@/components/setup/FormInput";
-import { usePdProductStatus } from "@/regionAPI/pd";
-import { Alert } from '@/utils/alerts/sweetalert';
-import { toApiPayload, toStatusItem } from '@/regionAPI/pd/pd_product_status/mapper';
 import SegmentedControl from "@/components/forms/SegmentedControl";
+import { useProductStatusPage } from '@/regionAPI/pd/pd_product_status/useProductStatusPage';
 
-const INITIAL_STATUS_FORM: StatusFormData = {
-  status_name: "",
-  is_active: true,
-};
+const CATEGORY_OPTIONS = [
+  { label: "รถ", value: "รถ" },
+  { label: "อะไหล่", value: "อะไหล่" },
+  { label: "ของแถม", value: "ของแถม" },
+];
 
 const StatusSetup = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("รถ");
-
-  const CATEGORY_OPTIONS = [
-    { label: "รถ", value: "รถ" },
-    { label: "อะไหล่", value: "อะไหล่" },
-    { label: "ของแถม", value: "ของแถม" },
-  ];
-
   const {
     editingId,
     searchTerm,
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
+    handleSubmit,
     handleEdit,
+    handleDelete,
     resetForm,
-  } = useSetupCrud<StatusItem, StatusFormData>({
-    initialData: [],
-    initialForm: INITIAL_STATUS_FORM,
-    idField: "status_id",
-    searchFields: ["status_id", "status_name"],
-    toFormData: (item) => ({
-      status_name: item.status_name,
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      status_id: id,
-      status_name: form.status_name,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.status_name ? "กรุณากรอกชื่อสถานะ" : null),
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสถานะนี้?",
-    entityLabel: "สถานะสินค้า",
-  });
-
-  const {
-    data: statusRows,
-    createStatus,
-    updateStatus,
-    deleteStatus,
-  } = usePdProductStatus();
-
-  useEffect(() => {
-    setItems(statusRows.map(toStatusItem));
-  }, [statusRows, setItems]);
-
-  const handleSubmit = async () => {
-    if (!formData.status_name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสถานะ");
-      return;
-    }
-
-    try {
-      if (editingId !== null) {
-        await updateStatus(editingId, toApiPayload(formData));
-        Alert.success("อัพเดตสำเร็จ", "สถานะสินค้าถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createStatus(toApiPayload(formData));
-        Alert.success("บันทึกสำเร็จ", "สถานะสินค้าถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (error) {
-      Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId !== null
-          ? "ไม่สามารถอัพเดตสถานะสินค้าได้"
-          : "ไม่สามารถบันทึกสถานะสินค้าได้",
-      );
-    }
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบสถานะสินค้านี้?",
-      "ยืนยันการลบ",
-    ).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteStatus(id);
-          Alert.success("ลบสำเร็จ", "สถานะสินค้าถูกลบเรียบร้อยแล้ว");
-        } catch (error) {
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสถานะสินค้าได้");
-        }
-      }
-    });
-  };
+    selectedCategory,
+    setSelectedCategory,
+  } = useProductStatusPage();
 
   const columns: ColumnDefinition<StatusItem>[] = [
     {

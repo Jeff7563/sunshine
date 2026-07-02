@@ -1,5 +1,5 @@
 import { FaShieldHalved, FaEye } from "react-icons/fa6";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -9,57 +9,11 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
-import type { PdProductConditionUpsertPayload } from "@/regionAPI/pd/pd_product_condition/types";
-import { Alert } from '@/utils/alerts/sweetalert';
-import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-
-// Local UI types (mapped from regionAPI)
-interface ConditionItem {
-  id: number;
-  cond_id: number;
-  cond_name: string;
-  remark?: string;
-  isActive?: boolean;
-  is_active?: boolean;
-}
-
-interface ConditionFormData {
-  cond_name: string;
-  remark: string;
-  is_active: boolean;
-}
-
-const INITIAL_CONDITION_FORM: ConditionFormData = {
-  cond_name: "",
-  remark: "",
-  is_active: true,
-};
-
-// Map backend response -> UI format
-const mapToConditionItem = (item: {
-  id: number;
-  name: string;
-  remark?: string;
-  is_active?: boolean;
-}): ConditionItem => ({
-  id: item.id,
-  cond_id: item.id,
-  cond_name: item.name,
-  remark: item.remark,
-  is_active: item.is_active,
-  isActive: item.is_active,
-});
-
-// Map UI form -> backend payload
-const mapToApiPayload = (
-  form: ConditionFormData,
-): PdProductConditionUpsertPayload => ({
-  name: form.cond_name,
-  remark: form.remark || undefined,
-  is_active: form.is_active,
-});
+import {
+  useProductConditionPage,
+  type ConditionItem,
+} from "@/regionAPI/pd/pd_product_condition/useProductConditionPage";
 
 interface ConditionsSetupProps {
   hideTable?: boolean;
@@ -68,104 +22,20 @@ interface ConditionsSetupProps {
 
 const ConditionsSetup = ({ hideTable = false, hideForm = false }: ConditionsSetupProps) => {
   const {
-    data: apiData,
-    createCondition,
-    updateCondition,
-    deleteCondition,
-  } = usePdProductCondition();
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<ConditionFormData>(
-    INITIAL_CONDITION_FORM,
-  );
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+  } = useProductConditionPage();
+
   const [detailItem, setDetailItem] = useState<ConditionItem | null>(null);
-
-  const items = useMemo(() => apiData.map(mapToConditionItem), [apiData]);
-
-  const searchFields: (keyof ConditionItem)[] = ["cond_id", "cond_name", "remark"];
-
-  const filteredItems = useMemo(() => {
-    if (!searchTerm) return items;
-    const term = searchTerm.toLowerCase();
-    return items.filter((item: ConditionItem) =>
-      searchFields.some((field) => {
-        const value = item[field];
-        return typeof value === "string" && value.toLowerCase().includes(term);
-      }),
-    );
-  }, [items, searchTerm, searchFields]);
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const updateField = <K extends keyof ConditionFormData>(
-    key: K,
-    value: ConditionFormData[K],
-  ) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_CONDITION_FORM);
-    setEditingId(null);
-  };
-
-  const handleEdit = (item: ConditionItem) => {
-    setEditingId(item.id);
-    setFormData({
-      cond_name: item.cond_name,
-      remark: item.remark ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.cond_name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสภาพรถ");
-      return;
-    }
-
-    try {
-      const payload = mapToApiPayload(formData);
-      if (editingId !== null) {
-        await updateCondition(editingId, payload);
-        Alert.success("อัพเดตสำเร็จ", "สภาพถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createCondition(payload);
-        Alert.success("บันทึกสำเร็จ", "สภาพถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId !== null
-          ? "ไม่สามารถอัพเดตสภาพได้"
-          : "ไม่สามารถบันทึกสภาพได้",
-      );
-    }
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบสภาพรถนี้?",
-      "ยืนยันการลบ",
-    ).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteCondition(id);
-          Alert.success("ลบสำเร็จ", "สภาพถูกลบเรียบร้อยแล้ว");
-        } catch (error) {
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสภาพได้");
-        }
-      }
-    });
-  };
 
   const columns: ColumnDefinition<ConditionItem>[] = [
     {
@@ -271,6 +141,7 @@ const ConditionsSetup = ({ hideTable = false, hideForm = false }: ConditionsSetu
           icon={FaShieldHalved}
           columns={columns}
           data={pagination.pagedItems}
+          loading={loading}
           emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
           headerActions={
             <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>

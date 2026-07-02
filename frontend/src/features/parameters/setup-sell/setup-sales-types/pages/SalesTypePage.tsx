@@ -2,24 +2,15 @@ import { FaMoneyCheckDollar } from "react-icons/fa6";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
-import { useEffect } from "react";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { useSlTypesSell } from "@/regionAPI/sl/sl_types_sell";
+import { useSalesTypePage } from '@/regionAPI/sl/sl_types_sell/useSalesTypePage';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import type { SalesTypeItem, SalesTypeFormData } from '@/regionAPI/sl/sl_types_sell/uiTypes';
+import type { SalesTypeItem } from '@/regionAPI/sl/sl_types_sell/uiTypes';
 import type { ColumnDefinition } from "@/components";
-
-const SALES_TYPE_INITIAL_FORM: SalesTypeFormData = {
-  sales_type_code: "",
-  sales_type_name: "",
-  remark: "",
-  is_active: true,
-};
 
 const SalesTypePage = () => {
 
@@ -34,74 +25,8 @@ const SalesTypePage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-    setItems,
-  } = useSetupCrud<SalesTypeItem, SalesTypeFormData>({
-    initialData: [],
-    initialForm: SALES_TYPE_INITIAL_FORM,
-    idField: "sales_type_id",
-    searchFields: [
-      "sales_type_id",
-      "sales_type_code",
-      "sales_type_name",
-      "remark",
-    ],
-    toFormData: (item) => ({
-      sales_type_code: item.sales_type_code,
-      sales_type_name: item.sales_type_name,
-      remark: item.remark ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      sales_type_id: id,
-      sales_type_code: form.sales_type_code,
-      sales_type_name: form.sales_type_name,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.sales_type_code || !form.sales_type_name) {
-        return "กรุณากรอกรหัสประเภทการขายและชื่อประเภทการขาย";
-      }
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบประเภทการขายนี้?",
-    entityLabel: "ประเภทการขาย",
-    onSave: async (form, id) => {
-      const payload = {
-        name: form.sales_type_name,
-        code: form.sales_type_code,
-        remark: form.remark,
-        is_active: form.is_active,
-      };
-      if (id !== null) {
-        await updateData(id, payload);
-      } else {
-        await createData(payload);
-      }
-    },
-    onDelete: async (id) => {
-      await deleteData(id);
-    },
-  });
-
-  const { data, loading, createData, updateData, deleteData } = useSlTypesSell();
-
-  // Sync data from API into useSetupCrud
-  useEffect(() => {
-    if (data) {
-      setItems(
-        data.map((d) => ({
-          sales_type_id: d.id,
-          sales_type_code: d.code || "",
-          sales_type_name: d.name,
-          remark: d.remark,
-          is_active: d.is_active,
-          isActive: d.is_active,
-        }))
-      );
-    }
-  }, [data, setItems]);
+    loading,
+  } = useSalesTypePage();
 
   const columns: ColumnDefinition<SalesTypeItem>[] = [
     {

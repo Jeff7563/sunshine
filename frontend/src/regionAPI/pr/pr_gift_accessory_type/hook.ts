@@ -1,86 +1,63 @@
-import { useEffect, useState } from "react";
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
-import type { AccessoryTypeItem, AccessoryTypeFormData } from "./types";
+import { useCallback, useEffect, useState } from 'react';
+import type { AccessoryTypeFormData, AccessoryTypeItem } from './types';
 
-const INITIAL_TYPE_FORM: AccessoryTypeFormData = {
-  type_code: "",
-  type_name: "",
-  type_remark: "",
-  is_active: true,
-};
+let nextId = 1;
 
-// Mock data for development - replace with actual API call when backend is ready
-const MOCK_ACCESSORY_TYPES: AccessoryTypeItem[] = [];
+const toItem = (form: AccessoryTypeFormData, id: number): AccessoryTypeItem => ({
+  id,
+  type_id: id,
+  type_code: form.type_code,
+  type_name: form.type_name,
+  type_remark: form.type_remark,
+  is_active: form.is_active,
+  isActive: form.is_active,
+});
 
-export const useAccessoryTypeCrud = () => {
-  const [isLoading, setIsLoading] = useState(false);
+export const usePrGiftAccessoryType = () => {
+  const [data, setData] = useState<AccessoryTypeItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    setItems,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<AccessoryTypeItem, AccessoryTypeFormData>({
-    initialData: MOCK_ACCESSORY_TYPES,
-    initialForm: INITIAL_TYPE_FORM,
-    searchFields: ["type_code", "type_name", "type_remark"],
-    idField: "type_id",
-    toFormData: (item) => ({
-      type_code: item.type_code,
-      type_name: item.type_name,
-      type_remark: item.type_remark ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      type_id: id,
-      type_code: form.type_code,
-      type_name: form.type_name,
-      type_remark: form.type_remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.type_name ? "กรุณาระบุชื่อประเภท" : null),
-    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
-    entityLabel: "ประเภทอุปกรณ์",
-  });
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // Replace with actual API call when backend is ready
+      setData([]);
+    } catch (err) {
+      console.error('Failed to load accessory types:', err);
+      setError('ไม่สามารถดึงข้อมูลประเภทอุปกรณ์ได้');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // Load data on mount
+  const createItem = async (payload: AccessoryTypeFormData) => {
+    const id = nextId++;
+    setData((prev) => [...prev, toItem(payload, id)]);
+  };
+
+  const updateItem = async (id: number, payload: AccessoryTypeFormData) => {
+    setData((prev) => prev.map((item) => (item.type_id === id ? toItem(payload, id) : item)));
+  };
+
+  const deleteItem = async (id: number) => {
+    setData((prev) => prev.filter((item) => item.type_id !== id));
+  };
+
   useEffect(() => {
-    const loadData = async () => {
-      setIsLoading(true);
-      try {
-        // Replace with actual API call when backend is ready
-        // const data = await fetchAccessoryTypes();
-        setItems(MOCK_ACCESSORY_TYPES);
-      } catch (error) {
-        console.error('Failed to load accessory types:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadData();
-  }, [setItems]);
+    void fetchItems();
+  }, [fetchItems]);
 
   return {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-    isLoading,
+    data,
+    loading,
+    error,
+    refetch: fetchItems,
+    createItem,
+    updateItem,
+    deleteItem,
   };
 };
+
+export { usePrGiftAccessoryType as useAccessoryType };

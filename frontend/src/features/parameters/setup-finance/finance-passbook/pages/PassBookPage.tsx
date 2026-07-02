@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useRef } from "react";
 import { TbBook2 } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
@@ -12,43 +11,25 @@ import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from '@/utils/core/filterUtils';
-import { useBkPassbook, useBkBankCompany } from "@/regionAPI/bk";
-import type {
-  BkPassbookUpsertPayload,
-  BkPassbookRecord,
-  BkBankCompanyRecord,
-} from "@/regionAPI/bk";
-
-const CHART_OF_ACCOUNTS_DATA: any[] = [];
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
+import { useBkBankCompany } from "@/regionAPI/bk";
+import type { BkPassbookRecord, BkBankCompanyRecord } from "@/regionAPI/bk";
+import { usePassbookPage } from '@/regionAPI/bk/bk_passbook/usePassbookPage';
 
-const defaultFormData: BkPassbookUpsertPayload = {
-  account_number: "",
-  bank_code: "",
-  bank_name: "",
-  description: "",
-  account_code: "",
-  account_name: "",
-  notes: "",
-  is_active: true,
-};
+const CHART_OF_ACCOUNTS_DATA: Record<string, unknown>[] = [];
 
-// Bank lookup columns for LookupModal
 const bankLookupColumns: LookupColumn[] = [
   { key: "bank_company_code", label: "รหัสธนาคาร" },
   { key: "bank_company_name", label: "ชื่อธนาคาร" },
 ];
 
-// Chart of Accounts lookup columns
 const chartOfAccountsLookupColumns: LookupColumn[] = [
   { key: "account_code", label: "รหัสบัญชี" },
   { key: "account_name", label: "ชื่อบัญชี" },
   { key: "account_group", label: "กลุ่มบัญชี" },
 ];
 
-// PassBook lookup columns for existing accounts
 const passbookLookupColumns: LookupColumn[] = [
   { key: "account_number", label: "เลขที่บัญชี" },
   { key: "bank_name", label: "ธนาคาร" },
@@ -58,64 +39,28 @@ const passbookLookupColumns: LookupColumn[] = [
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const PassBookPage = () => {
-  const {
-    data: items,
-    loading,
-    fetchAll,
-    createItem,
-    updateItem,
-    deleteItem,
-  } = useBkPassbook();
-  const { data: bankCompanyItems } = useBkBankCompany();
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<BkPassbookUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
+  const { data: bankCompanyItems } = useBkBankCompany();
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: [
-          "account_number",
-          "bank_name",
-          "description",
-          "account_code",
-        ],
-      }),
-    [items, searchTerm],
-  );
+  const {
+    editingId,
+    formData,
+    setFormData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    items,
+  } = usePassbookPage();
 
-  // Reset to page 1 when search term changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  // Calculate paginated data
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
-
-  useEffect(() => {
-    fetchItems();
-  }, [fetchAll]);
-
-  const fetchItems = async () => {
-    try {
-      await fetchAll();
-    } catch (err) {
-      console.error("Error fetching deposit accounts:", err);
-      await Alert.error(
-        "ไม่สามารถโหลดข้อมูลได้",
-        err instanceof Error ? err.message : "ไม่สามารถดึงข้อมูลบัญชีนำฝากได้",
-      );
-    }
+  const handleEditWithScroll = (item: BkPassbookRecord) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const columns: ColumnDefinition<BkPassbookRecord>[] = [
@@ -179,108 +124,12 @@ const PassBookPage = () => {
       width: "15%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (
-      !formData.account_number.trim() ||
-      !formData.bank_code.trim() ||
-      !formData.description.trim()
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกเลขที่บัญชี ธนาคาร และชื่อบัญชี",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    try {
-      if (editingId !== null) {
-        await updateItem(editingId, formData);
-      } else {
-        await createItem(formData);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving deposit account:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลบัญชีนำฝากได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: BkPassbookRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      account_number: item.account_number,
-      bank_code: item.bank_code,
-      bank_name: item.bank_name,
-      description: item.description,
-      account_code: item.account_code,
-      account_name: item.account_name,
-      notes: item.notes ?? "",
-      is_active: item.is_active ?? true,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteItem(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting deposit account:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลบัญชีนำฝากได้",
-      );
-    }
-  };
-
-  const headerActions = (
-    <>
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหาเลขที่บัญชี, ธนาคาร, ชื่อบัญชี..."
-        />
-      </div>
-      </>
-  );
 
   return (
     <div className="space-y-6">
@@ -296,15 +145,12 @@ const PassBookPage = () => {
         icon={TbBook2}
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Account Number with Lookup */}
           <LookupInput
             label="เลขที่บัญชี"
             placeholder="เช่น 123-4-56789-0"
             value={formData.account_number}
             displayValue={formData.account_number}
-            onChange={(value) =>
-              setFormData({ ...formData, account_number: value })
-            }
+            onChange={(value) => updateField("account_number", value)}
             onSelect={(item) => {
               const selectedItem = item as unknown as BkPassbookRecord;
               setFormData({
@@ -323,74 +169,60 @@ const PassBookPage = () => {
             required
           />
 
-          {/* Bank with Lookup */}
           <LookupInput
             label="ธนาคาร"
             placeholder="เลือกธนาคาร..."
             value={formData.bank_code}
             displayValue=""
-            onChange={(value) => setFormData({ ...formData, bank_code: value })}
+            onChange={(value) => updateField("bank_code", value)}
             onSelect={(item) => {
               setFormData({
                 ...formData,
                 bank_code: String(
-                  (item as unknown as BkBankCompanyRecord).bank_company_code ??
-                    "",
+                  (item as unknown as BkBankCompanyRecord).bank_company_code ?? "",
                 ),
                 bank_name: String(
-                  (item as unknown as BkBankCompanyRecord).bank_company_name ??
-                    "",
+                  (item as unknown as BkBankCompanyRecord).bank_company_name ?? "",
                 ),
               });
             }}
             lookupColumns={bankLookupColumns}
             lookupData={(
               bankCompanyItems as unknown as Record<string, unknown>[]
-            ).filter((b: any) => b.is_active !== false)}
+            ).filter((b) => (b as unknown as BkBankCompanyRecord).is_active !== false)}
             lookupTitle="ค้นหาธนาคาร"
             required
           />
-          {/* Account Code with Lookup - Chart of Accounts */}
+
           <LookupInput
             label="รหัสบัญชี"
             placeholder="เลือกรหัสบัญชี..."
             value={formData.account_code || ""}
             displayValue=""
-            onChange={(value) =>
-              setFormData({ ...formData, account_code: value })
-            }
+            onChange={(value) => updateField("account_code", value)}
             onSelect={(item) => {
+              const account = item as { account_code?: string; account_name?: string };
               setFormData({
                 ...formData,
-                account_code: String(
-                  (item as unknown as (typeof CHART_OF_ACCOUNTS_DATA)[0])
-                    .account_code ?? "",
-                ),
-                account_name: String(
-                  (item as unknown as (typeof CHART_OF_ACCOUNTS_DATA)[0])
-                    .account_name ?? "",
-                ),
+                account_code: String(account.account_code ?? ""),
+                account_name: String(account.account_name ?? ""),
               });
             }}
             lookupColumns={chartOfAccountsLookupColumns}
-            lookupData={(
-              CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]
-            ).filter((c: any) => c.is_active !== false)}
+            lookupData={CHART_OF_ACCOUNTS_DATA.filter(
+              (c) => (c as { is_active?: boolean }).is_active !== false,
+            )}
             lookupTitle="ค้นหารหัสบัญชี "
           />
 
-          {/* Description/Account Name */}
           <FormInput
             label="ชื่อบัญชี"
             placeholder="เช่น บัญชีออมทรัพย์ - สาขาเซ็นทรัลพลาซา"
             value={formData.description}
-            onChange={(value) =>
-              setFormData({ ...formData, description: String(value) })
-            }
+            onChange={(value) => updateField("description", String(value))}
             required
           />
 
-          {/* Notes - Text Area */}
           <div className="md:col-span-2">
             <FormInput
               label="หมายเหตุ"
@@ -398,17 +230,14 @@ const PassBookPage = () => {
               type="textarea"
               rows={1}
               value={formData.notes || ""}
-              onChange={(value) =>
-                setFormData({ ...formData, notes: String(value) })
-              }
+              onChange={(value) => updateField("notes", String(value))}
             />
           </div>
 
-          {/* Active Status */}
           <div className="flex items-center">
             <IsActive
               value={Boolean(formData.is_active ?? true)}
-              onChange={(v) => setFormData({ ...formData, is_active: v })}
+              onChange={(v) => updateField("is_active", v)}
             />
           </div>
         </div>
@@ -423,21 +252,26 @@ const PassBookPage = () => {
 
       <DashboardMainTable
         title="รายการบัญชีนำฝาก"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaBuildingColumns}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={loading}
-        headerActions={headerActions}
+        headerActions={
+          <div className="w-80">
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหาเลขที่บัญชี, ธนาคาร, ชื่อบัญชี..."
+            />
+          </div>
+        }
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

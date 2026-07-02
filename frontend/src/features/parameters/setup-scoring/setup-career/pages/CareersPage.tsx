@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { TbX, TbBriefcase } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -10,29 +10,13 @@ import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import { filterItems } from '@/utils/core/filterUtils';
 import { useAuth } from "@/regionAPI/auth/useAuth";
-import { useCtmCareer } from "@/regionAPI/ctm/ctm_career";
 import { useCtmOccupationGroup } from "@/regionAPI/ctm/ctm_occupation_group";
-import type {
-  CtmCareerRecord,
-  CtmCareerUpsertPayload,
-} from "@/regionAPI/ctm/ctm_career/types";
+import type { CtmCareerRecord } from "@/regionAPI/ctm/ctm_career/types";
 import type { CtmOccupationGroupUpsertPayload } from "@/regionAPI/ctm/ctm_occupation_group/types";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
-import {
-  trackChanges,
-  createAuditEntry,
-} from '@/utils/audit/auditLogger';
-
-const defaultFormData: CtmCareerUpsertPayload = {
-  code: "",
-  name: "",
-  score: 0,
-  is_active: true,
-  occupation_group_id: null,
-};
+import { useCareerPage } from "@/regionAPI/ctm/ctm_career/useCareerPage";
 
 const defaultOccupationGroupForm: CtmOccupationGroupUpsertPayload = {
   code: "",
@@ -42,16 +26,25 @@ const defaultOccupationGroupForm: CtmOccupationGroupUpsertPayload = {
 
 const CareersPage = () => {
   const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem } = useCtmCareer();
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    filteredItems,
+    handleSubmit,
+    handleEdit,
+    resetForm,
+    loading,
+    error,
+  } = useCareerPage();
+
   const {
     data: occupationGroups,
     createItem: createOccupationGroup,
   } = useCtmOccupationGroup();
-  const [items, setItems] = useState<CtmCareerRecord[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<CtmCareerUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
+
   const [isOccupationGroupModalOpen, setIsOccupationGroupModalOpen] =
     useState(false);
   const [occupationGroupForm, setOccupationGroupForm] =
@@ -74,130 +67,6 @@ const CareersPage = () => {
     () => new Map(occupationGroups.map((g) => [g.id, g])),
     [occupationGroups],
   );
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["name", "code"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
-
-  const validateForm = () => {
-    if (
-      !formData.occupation_group_id ||
-      !formData.code.trim() ||
-      !formData.name.trim() ||
-      isNaN(Number(formData.score))
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    const payloadWithCompany = {
-      ...formData,
-      company_os_id: account?.company_os_id ?? null,
-    };
-
-    try {
-      if (editingId !== null) {
-        await updateItem(editingId, payloadWithCompany);
-        const originalItem = items.find((i) => i.id === editingId);
-        if (originalItem) {
-          const changes = trackChanges(originalItem, formData, [
-            "code",
-            "name",
-            "score",
-            "is_active",
-            "remark",
-            "occupation_group_id",
-          ]);
-          if (changes.length > 0) {
-            createAuditEntry({
-              action_type: "UPDATE",
-              module_name: "SETUP_CAREER",
-              ref_no: formData.code,
-              performed_by: account?.acc_fname
-                ? `${account.acc_fname} ${account.acc_lname || ""}`.trim()
-                : account?.acc_user || "System User",
-              changes,
-            });
-          }
-        }
-      } else {
-        await createItem(payloadWithCompany);
-        createAuditEntry({
-          action_type: "CREATE",
-          module_name: "SETUP_CAREER",
-          ref_no: formData.code,
-          performed_by: account?.acc_fname
-            ? `${account.acc_fname} ${account.acc_lname || ""}`.trim()
-            : account?.acc_user || "System User",
-          changes: trackChanges({}, formData, [
-            "code",
-            "name",
-            "score",
-            "is_active",
-            "remark",
-            "occupation_group_id",
-          ]),
-        });
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving career:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลอาชีพได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: CtmCareerRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      score: item.score ?? 0,
-      is_active: item.is_active ?? true,
-      remark: item.remark,
-      min_age: item.min_age,
-      max_age: item.max_age,
-      min_income: item.min_income,
-      max_income: item.max_income,
-      occupation_group_id: item.occupation_group_id ?? null,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
 
   const handleOccupationGroupSubmit = async () => {
     if (!occupationGroupForm.code.trim() || !occupationGroupForm.name.trim()) {
@@ -287,7 +156,7 @@ const CareersPage = () => {
         render: (item) => <ActionButtons onEdit={() => handleEdit(item)} />,
       },
     ],
-    [occupationGroupMap],
+    [occupationGroupMap, handleEdit],
   );
 
   return (

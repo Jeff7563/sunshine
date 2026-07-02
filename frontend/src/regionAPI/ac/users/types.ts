@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions for System Users
+// RegionAPI: Type definitions for System Users
 // File: ac/users/types.ts
 
 export interface SystemUser {

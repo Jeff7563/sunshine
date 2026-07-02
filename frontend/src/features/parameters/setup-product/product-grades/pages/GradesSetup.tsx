@@ -1,5 +1,5 @@
 import { FaLayerGroup, FaEye } from "react-icons/fa6";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -8,49 +8,12 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
-import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from "@/regionAPI/pd/pd_product_grade/types";
-
 import type { ColumnDefinition  } from '@/components';
-import { Alert } from '@/utils/alerts/sweetalert';
-import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-
-interface GradeFormData {
-  grade_name: string; 
-  grade_description: string;
-  is_active: boolean;
-}
-
-interface GradeItem {
-  id: number;
-  grade_id: number;
-  grade_name: string;
-  grade_description?: string;
-  is_active?: boolean;
-}
-
-const INITIAL_GRADE_FORM: GradeFormData = {
-  grade_name: "", 
-  grade_description: "",
-  is_active: true,
-};
-
-// map backend response -> UI format
-const mapToGradeItem = (item: PdProductGradeRecord): GradeItem => ({
-  id: item.id,
-  grade_id: item.id,
-  grade_name: item.name,
-  grade_description: item.remark,
-  is_active: item.is_active,
-});
-
-// map UI form -> backend payload
-const mapToApiPayload = (form: GradeFormData): PdProductGradeUpsertPayload => ({
-  name: form.grade_name,
-  remark: form.grade_description || undefined,
-  is_active: form.is_active,
-});
+import {
+  useProductGradePage,
+  type GradeItem,
+} from "@/regionAPI/pd/pd_product_grade/useProductGradePage";
 
 interface GradesSetupProps {
   hideTable?: boolean;
@@ -59,102 +22,21 @@ interface GradesSetupProps {
 
 const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) => {
   const {
-    data: apiData,
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
     loading,
     error,
-    createGrade,
-    updateGrade,
-    deleteGrade,
-  } = usePdProductGrade();
+  } = useProductGradePage();
 
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<GradeFormData>(INITIAL_GRADE_FORM);
   const [detailItem, setDetailItem] = useState<GradeItem | null>(null);
-
-  const items = useMemo(() => apiData.map(mapToGradeItem), [apiData]);
-
-  const searchFields: (keyof GradeItem)[] = ["grade_id", "grade_name", "grade_description"];
-
-  const filteredItems = useMemo(() => {
-    if (!searchTerm) return items;
-    const term = searchTerm.toLowerCase();
-    return items.filter((item: GradeItem) =>
-      searchFields.some((field) => {
-        const value = item[field];
-        return typeof value === "string" && value.toLowerCase().includes(term);
-      }),
-    );
-  }, [items, searchTerm, searchFields]);
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const updateField = <K extends keyof GradeFormData>(
-    key: K,
-    value: GradeFormData[K],
-  ) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_GRADE_FORM);
-    setEditingId(null);
-  };
-
-  const handleEdit = (item: GradeItem) => {
-    setEditingId(item.id);
-    setFormData({
-      grade_name: item.grade_name,
-      grade_description: item.grade_description ?? "",
-      is_active: item.is_active !== false,
-    });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.grade_name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุชื่อเกรด");
-      return;
-    }
-
-    try {
-      const payload = mapToApiPayload(formData);
-      if (editingId !== null) {
-        await updateGrade(editingId, payload);
-        Alert.success("อัพเดตสำเร็จ", "เกรดสินค้าถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createGrade(payload);
-        Alert.success("บันทึกสำเร็จ", "เกรดสินค้าถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId !== null
-          ? "ไม่สามารถอัพเดตเกรดสินค้าได้"
-          : "ไม่สามารถบันทึกเกรดสินค้าได้",
-      );
-    }
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete(
-      "คุณต้องการลบข้อมูลนี้หรือไม่?",
-      "ยืนยันการลบ",
-    ).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteGrade(id);
-          Alert.success("ลบสำเร็จ", "เกรดสินค้าถูกลบเรียบร้อยแล้ว");
-        } catch (error) {
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบเกรดสินค้าได้");
-        }
-      }
-    });
-  };
 
   const columns: ColumnDefinition<GradeItem>[] = [
     {
@@ -162,7 +44,6 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
       key: "grade_id",
       width: "25%",
     },
-
     {
       header: "ชื่อเกรด",
       key: "grade_name",

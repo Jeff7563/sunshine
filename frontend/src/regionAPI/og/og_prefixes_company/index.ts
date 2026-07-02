@@ -5,4 +5,4 @@
 export * from './types';
 export * from './api';
 export * from './hook';
-export { useCompanyPrefixCrud } from './useCompanyPrefixCrud';
+export * from './useCompanyPrefixPage';

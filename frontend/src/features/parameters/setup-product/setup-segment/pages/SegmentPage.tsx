@@ -8,26 +8,8 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import FormInput from "@/components/setup/FormInput";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductSegment } from "@/regionAPI/pd/pd_product_setup_segment/hook";
-import { useState, useMemo, useEffect } from "react";
-import { Alert } from '@/utils/alerts/sweetalert';
-import { filterItems } from '@/utils/core/filterUtils';
-
-// ─── Types ─────────────────────────────────────────────────────────────
-
-interface SegmentFormData {
-  code: string;
-  name: string;
-  is_active: boolean;
-}
-
-const INITIAL_FORM: SegmentFormData = {
-  code: "",
-  name: "",
-  is_active: true,
-};
-
-// ─── Component ──────────────────────────────────────────────────────────
+import { useProductSegmentPage } from "@/regionAPI/pd/pd_product_setup_segment/useProductSegmentPage";
+import type { PdProductSegmentRecord } from "@/regionAPI/pd/pd_product_setup_segment/types";
 
 interface SegmentPageProps {
   hideTable?: boolean;
@@ -38,109 +20,22 @@ const SegmentPage = ({
   hideTable = false,
   hideForm = false,
 }: SegmentPageProps) => {
-  // 1. First, initialize the CRUD hook
   const {
-    data: items,
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
     loading,
     error,
-    createSegment,
-    updateSegment,
-    deleteSegment,
-  } = usePdProductSegment();
+  } = useProductSegmentPage();
 
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<SegmentFormData>(INITIAL_FORM);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "name"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const pagedItems = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredItems.slice(start, start + PAGE_SIZE);
-  }, [filteredItems, currentPage]);
-
-  const resetForm = () => {
-    setFormData(INITIAL_FORM);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.code.trim() || !formData.name.trim()) {
-      await Alert.error(
-        "กรุณากรอกข้อมูล",
-        "รหัสและชื่อระบบเกียร์จำเป็นต้องกรอก",
-      );
-      return;
-    }
-    try {
-      if (editingId !== null) {
-        await updateSegment(editingId, {
-          code: formData.code.trim(),
-          name: formData.name.trim(),
-          is_active: formData.is_active,
-        });
-        await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createSegment({
-          code: formData.code.trim(),
-          name: formData.name.trim(),
-          is_active: formData.is_active,
-        });
-        await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
-      );
-    } finally {
-    }
-  };
-
-  const handleEdit = (item: any) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      is_active: item.is_active ?? true,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-    );
-    if (!result.isConfirmed) return;
-    try {
-      await deleteSegment(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
-      );
-    }
-  };
-
-  const columns: ColumnDefinition<any>[] = [
+  const columns: ColumnDefinition<PdProductSegmentRecord>[] = [
     {
       header: "รหัสระบบเกียร์",
       key: "code",
@@ -219,7 +114,7 @@ const SegmentPage = ({
             />
             <div className="mt-4">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => setFormData({ ...formData, is_active: v })}
               />
             </div>
@@ -237,10 +132,10 @@ const SegmentPage = ({
       {!hideTable && (
         <DashboardMainTable
           title="รายการผลิตภัณฑ์โครงสร้าง (ระบบเกียร์)"
-          subtitle={`${filteredItems.length} รายการ`}
+          subtitle={`${pagination.totalItems} รายการ`}
           icon={FaCar}
           columns={columns}
-          data={pagedItems}
+          data={pagination.pagedItems}
           loading={loading}
           emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
           headerActions={
@@ -253,10 +148,10 @@ const SegmentPage = ({
               </>
           }
           pagination={{
-            currentPage,
-            totalItems: filteredItems.length,
-            pageSize: PAGE_SIZE,
-            onPageChange: setCurrentPage,
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
             onPageSizeChange: () => {},
             pageSizeOptions: [10, 20, 50],
           }}

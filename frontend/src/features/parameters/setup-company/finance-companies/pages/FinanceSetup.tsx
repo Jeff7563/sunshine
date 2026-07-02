@@ -1,6 +1,6 @@
 import { SectionTitle, BodyText } from '@/components';
 // cspell:disable
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { TbBuildingBank, TbFolder } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -13,52 +13,48 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
-import { filterItems } from '@/utils/core/filterUtils';
 import LookupModal from "@/components/forms/LookupModal";
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
-import { financeCompanySchema, validateForm } from '@/utils/schemas';
 import {
-  useFinanceCompanySetup,
   useCompanySetup,
-  useVendorCompany,
   useOgPrefixesCompany,
-  type OgSetupFinanceCompanyRecord,
-  type OgSetupFinanceCompanyUpsertPayload,
-  type OgMainCompanyUpsertPayload,
-  type OgVendorCompanyRecord,
+} from "@/regionAPI";
+import {
+  useFinanceCompanyPage,
+} from '@/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage';
+import { useVendorCompany } from "@/regionAPI/og/og_vendor_company/hook";
+import type {
+  OgSetupFinanceCompanyRecord,
+  OgMainCompanyUpsertPayload,
 } from "@/regionAPI";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
-const defaultFormData: OgSetupFinanceCompanyUpsertPayload = {
-  company_code: "",
-  prefix_id: undefined,
-  company_name: "",
-  address_line1: "",
-  address_line2: "",
-  phone: "",
-  email: "",
-  commition_rate: "",
-  debtor_account_code: "",
-  tax_id: "",
-  type_company: "HQ",
-  branch_no: "",
-  fix_term_years_actual: undefined,
-  fix_term_years: undefined,
-};
-
 const FinanceSetup = () => {
   const {
-    data: items,
+    editingId,
+    formData,
+    setFormData,
+    pagination,
+    handleSubmit,
+    handleDelete,
+    resetForm,
     loading,
     error,
-    createFinanceCompanySetup,
-    updateFinanceCompanySetup,
-    deleteFinanceCompanySetup,
-  } = useFinanceCompanySetup();
+    searchTerm,
+    setSearchTerm,
+    debtorDisplayValue,
+    handleEdit,
+    handleDebtorAccountSelect,
+    applyCompanySelection,
+    applyCreatedCompany,
+  } = useFinanceCompanyPage();
 
+  const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: prefixes } = useOgPrefixesCompany();
+  const { data: vendorList } = useVendorCompany();
+
   const prefixOptions = useMemo(
     () =>
       (prefixes || [])
@@ -67,17 +63,7 @@ const FinanceSetup = () => {
     [prefixes]
   );
 
-  const { data: companyList, createCompanySetup } = useCompanySetup();
-  const { data: vendorList } = useVendorCompany();
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<OgSetupFinanceCompanyUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const [showDebtorLookup, setShowDebtorLookup] = useState(false);
-  const [debtorDisplayValue, setDebtorDisplayValue] = useState("");
-
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
   const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertPayload>({
     License_Key: "",
@@ -95,17 +81,13 @@ const FinanceSetup = () => {
     }
     try {
       await createCompanySetup(companyForm);
-      Alert.success(
-        "สำเร็จ",
-        `เพิ่มบริษัท "${companyForm.company_name}" เรียบร้อยแล้ว`,
+      applyCreatedCompany(
+        companyForm.License_Key || "",
+        companyForm.company_name,
+        formData,
       );
-      setFormData((prev) => ({
-        ...prev,
-        company_code: companyForm.License_Key || "",
-        company_name: companyForm.company_name,
-      }));
       setIsCompanyModalOpen(false);
-    } catch (error) {
+    } catch {
       Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลบริษัทได้");
     }
   };
@@ -115,32 +97,6 @@ const FinanceSetup = () => {
     { key: "vendor_name", label: "ชื่อบัญชี", width: "50%" },
     { key: "vendor_type", label: "ประเภท", width: "20%" },
   ];
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: [
-          "company_code",
-          "company_name",
-          "phone",
-          "email",
-          "tax_id",
-        ],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<OgSetupFinanceCompanyRecord>[] = [
     { header: "รหัสบริษัท", key: "company_code", width: "14%" },
@@ -175,7 +131,7 @@ const FinanceSetup = () => {
       width: "10%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEdit(item, vendorList)}
           {...(item.id !== undefined
             ? { onDelete: () => handleDelete(item.id!) }
             : {})}
@@ -183,130 +139,6 @@ const FinanceSetup = () => {
       ),
     },
   ];
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-    setDebtorDisplayValue("");
-  };
-
-  const handleSubmit = async () => {
-    const validationErrors = validateForm(financeCompanySchema, {
-      financeCode: formData.company_code,
-      financeName: formData.company_name,
-      address1: formData.address_line1,
-      address2: formData.address_line2,
-      phone: formData.phone,
-      email: formData.email,
-      financeCommission:
-        formData.commition_rate && !Number.isNaN(Number(formData.commition_rate))
-          ? Number(formData.commition_rate)
-          : undefined,
-      compulsoryInsuranceCommission: undefined,
-      salesStaffCommission: undefined,
-      compulsoryInsuranceSalesStaffCommission: undefined,
-      debtorAccountCode: formData.debtor_account_code,
-      taxId: formData.tax_id,
-      organizationType: formData.type_company === "BRANCH" ? "branch" : "head-office",
-      branch: formData.branch_no,
-      commissionCalculationMethod:
-        formData.fix_term_years_actual !== undefined ? "installment-years" : "fix-years",
-      fixYears: formData.fix_term_years,
-      isActive: true,
-    });
-
-    if (Object.keys(validationErrors).length > 0) {
-      const firstError = Object.values(validationErrors)[0];
-      await Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        firstError || "กรุณาตรวจสอบข้อมูลที่กรอก",
-      );
-      return;
-    }
-    try {
-      if (editingId !== null) {
-        await updateFinanceCompanySetup(editingId, formData);
-      } else {
-        await createFinanceCompanySetup(formData);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัปเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัปเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-      resetForm();
-    } catch (err) {
-      console.error("Error saving finance company setup:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลบริษัทไฟแนนซ์ได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: OgSetupFinanceCompanyRecord) => {
-    setEditingId(item.id ?? null);
-
-    const debtorAccount = vendorList.find(
-      (v) => v.account_code === item.debtor_account_code,
-    );
-    setDebtorDisplayValue(
-      debtorAccount
-        ? `${debtorAccount.account_code} - ${debtorAccount.vendor_name}`
-        : item.debtor_account_code || "",
-    );
-
-    setFormData({
-      company_code: item.company_code,
-      prefix_id: item.prefix_id,
-      company_name: item.company_name ?? "",
-      address_line1: item.address_line1,
-      address_line2: item.address_line2,
-      phone: item.phone,
-      email: item.email,
-      commition_rate: item.commition_rate,
-      debtor_account_code: item.debtor_account_code,
-      tax_id: item.tax_id,
-      type_company: item.type_company,
-      branch_no: item.branch_no,
-      fix_term_years_actual: item.fix_term_years_actual,
-      fix_term_years: item.fix_term_years,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDebtorAccountSelect = (item: OgVendorCompanyRecord) => {
-    setFormData({ ...formData, debtor_account_code: item.account_code });
-    setDebtorDisplayValue(`${item.account_code} - ${item.vendor_name}`);
-    setShowDebtorLookup(false);
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ข้อมูลจะถูกซ่อนจากรายการ",
-    );
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteFinanceCompanySetup(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting finance company setup:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถลบข้อมูลบริษัทไฟแนนซ์ได้",
-      );
-    }
-  };
 
   const headerActions = (
     <>
@@ -354,11 +186,11 @@ const FinanceSetup = () => {
                 onChange={(value) => {
                   const code = String(value || "");
                   const selectedItem = companyList?.find((i) => i.License_Key === code);
-                  setFormData({
-                    ...formData,
-                    company_code: code,
-                    company_name: selectedItem ? selectedItem.company_name : formData.company_name,
-                  });
+                  applyCompanySelection(
+                    code,
+                    selectedItem ? selectedItem.company_name : formData.company_name,
+                    formData,
+                  );
                 }}
                 onTriggerCreate={(searchTerm) => {
                   setCompanyForm({
@@ -549,23 +381,20 @@ const FinanceSetup = () => {
 
       <DashboardMainTable
         title="รายการบริษัทไฟแนนซ์"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaBuildingColumns}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={loading}
         error={error}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />
@@ -575,7 +404,10 @@ const FinanceSetup = () => {
         title="ค้นหาบัญชีลูกหนี้"
         columns={debtorLookupColumns}
         data={vendorList}
-        onSelect={handleDebtorAccountSelect}
+        onSelect={(item) => {
+          handleDebtorAccountSelect(item, formData);
+          setShowDebtorLookup(false);
+        }}
         onClose={() => setShowDebtorLookup(false)}
         lazy={false}
         selectOnRowClick={true}

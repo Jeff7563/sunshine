@@ -1,62 +1,33 @@
-import { useState, useMemo, useRef, useEffect } from "react";
-import { TbX, TbUser } from "react-icons/tb";
+import { TbUser } from "react-icons/tb";
 import { FaUser } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
-import { filterItems } from '@/utils/core/filterUtils';
-import type { NamePrefix, NamePrefixFormData } from '@/regionAPI/ctm/ctm_prefix/uiTypes';
+import type { NamePrefix } from '@/regionAPI/ctm/ctm_prefix/uiTypes';
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
-import { useCtmPrefix } from "@/regionAPI";
-const INITIAL_NAME_PREFIX_FORM = { code: "", name: "", remark: "", is_active: true };
+import { useNamePrefixPage } from "@/regionAPI/ctm/ctm_prefix/useNamePrefixPage";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const NamePrefixSetup = () => {
   const {
-    data: items,
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
     loading,
-    createPrefix,
-    updatePrefix,
-    deletePrefix,
-  } = useCtmPrefix();
-
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(
-    INITIAL_NAME_PREFIX_FORM as any,
-  );
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "name"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex).map((item) => ({
-      ...item,
-      remark: item.remark ?? null,
-    })) as NamePrefix[];
-  }, [filteredItems, currentPage, pageSize]);
+  } = useNamePrefixPage();
 
   const columns: ColumnDefinition<NamePrefix>[] = [
     {
@@ -100,64 +71,6 @@ const NamePrefixSetup = () => {
       ),
     },
   ];
-
-  const handleSubmit = async () => {
-    if (!formData.code || !formData.name) {
-      await Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด",
-      );
-      return;
-    }
-
-    try {
-      if (editingId) {
-        await updatePrefix(editingId, formData as any);
-        await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createPrefix(formData as any);
-        await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (error) {
-      await Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId ? "ไม่สามารถอัพเดตข้อมูลได้" : "ไม่สามารถบันทึกข้อมูลได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: NamePrefix) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      remark: item.remark ?? "",
-      is_active: item.is_active,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-    if (!result.isConfirmed) return;
-    try {
-      await deletePrefix(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (error) {
-      await Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลได้");
-    }
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_NAME_PREFIX_FORM as any);
-    setEditingId(null);
-  };
 
   const headerActions = (
     <>
@@ -223,21 +136,18 @@ const NamePrefixSetup = () => {
 
       <DashboardMainTable<NamePrefix>
         title="รายการคำนำหน้าชื่อ"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaUser}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={loading}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

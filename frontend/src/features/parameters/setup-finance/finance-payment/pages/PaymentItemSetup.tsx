@@ -1,7 +1,6 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useRef } from "react";
 import { TbReceipt2 } from "react-icons/tb";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput, SectionTitle } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
@@ -10,9 +9,9 @@ import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from '@/utils/core/filterUtils';
 
-import type { PaymentItemFormData, PaymentItemItem } from '@/regionAPI/bk/bk_payment_item_setup/types';
+import type { PaymentItemItem } from '@/regionAPI/bk/bk_payment_item_setup/types';
+import { usePaymentItemPage } from '@/regionAPI/bk/bk_payment_item_setup/usePaymentItemPage';
 const PAYMENT_ITEM_CODE_LOOKUP_DATA: any[] = [];
 const CHART_OF_ACCOUNTS_DATA: any[] = [];
 import type { ColumnDefinition } from "@/components";
@@ -56,36 +55,22 @@ const getOtherReceivableAccountDisplay = (code: string): string => {
   return `${selected.account_code} - ${selected.account_name}`;
 };
 
-const emptyFormData: PaymentItemFormData = {
-  payment_item_code: "",
-  payment_item_name: "",
-  receiving_account_code: "",
-  receiving_account_name: "",
-  payment_account_code: "",
-  payment_account_name: "",
-  other_receivable_account_code: "",
-  other_receivable_account_name: "",
-  wht_percentage: "",
-  description: "",
-  includes_vat: false,
-  is_expense_side: false,
-  show_paid_on_behalf_of_finance: false,
-  is_registration_fee: false,
-  is_active: true,
-};
-
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const PaymentItemSetup = () => {
-  const [items, setItems] = useState<PaymentItemItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<PaymentItemFormData>({
-    ...emptyFormData,
-  });
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+  } = usePaymentItemPage();
+
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const paymentItemCodeLookupColumns: LookupColumn[] = [
@@ -115,25 +100,10 @@ const PaymentItemSetup = () => {
     { key: "account_group", label: "กลุ่มบัญชี" },
   ];
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["payment_item_code", "payment_item_name"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
+  const handleEditWithScroll = (item: PaymentItemItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<PaymentItemItem>[] = [
     {
@@ -249,98 +219,12 @@ const PaymentItemSetup = () => {
       width: "10%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (
-      !formData.payment_item_code.trim() ||
-      !formData.payment_item_name.trim()
-    ) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อรายการชำระเงิน");
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData({ ...emptyFormData });
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        setItems((prev) =>
-          prev.map((item) =>
-            item.id === editingId ? { ...formData, id: editingId } : item,
-          ),
-        );
-      } else {
-        const newId =
-          items.length > 0 ? Math.max(...items.map((i) => i.id)) + 1 : 1;
-        setItems((prev) => [...prev, { ...formData, id: newId }]);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving payment item:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: PaymentItemItem) => {
-    setEditingId(item.id);
-    setFormData({
-      payment_item_code: item.payment_item_code,
-      payment_item_name: item.payment_item_name,
-      receiving_account_code: item.receiving_account_code,
-      receiving_account_name: item.receiving_account_name,
-      payment_account_code: item.payment_account_code,
-      payment_account_name: item.payment_account_name,
-      other_receivable_account_code: item.other_receivable_account_code,
-      other_receivable_account_name: item.other_receivable_account_name,
-      wht_percentage: item.wht_percentage,
-      description: item.description,
-      includes_vat: item.includes_vat,
-      is_expense_side: item.is_expense_side,
-      show_paid_on_behalf_of_finance: item.show_paid_on_behalf_of_finance,
-      is_registration_fee: item.is_registration_fee,
-      is_active: item.is_active,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-  };
 
   const headerActions = (
     <>
@@ -621,21 +505,18 @@ const PaymentItemSetup = () => {
 
       <DashboardMainTable
         title="รายการชำระค่า"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={TbReceipt2}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={false}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

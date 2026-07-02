@@ -1,7 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
 import { TbX, TbCalendarUser } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -9,44 +7,26 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from '@/utils/core/filterUtils';
-import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useCtmAgeRange } from "@/regionAPI/ctm/ctm_age_range";
-import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from "@/regionAPI/ctm/ctm_age_range/types";
+import type { CtmAgeRangeRecord } from "@/regionAPI/ctm/ctm_age_range/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
-
-const defaultFormData: CtmAgeRangeUpsertPayload = {
-  code: "",
-  name: "",
-  min_age: 0,
-  max_age: 0,
-  score: 0,
-  is_active: true,
-};
+import { useAgeRangePage } from "@/regionAPI/ctm/ctm_age_range/useAgeRangePage";
 
 const AgeRanges = () => {
-  const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmAgeRange();
-  const [items, setItems] = useState<CtmAgeRangeRecord[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CtmAgeRangeUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "name"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    filteredItems,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    error,
+  } = useAgeRangePage();
 
   const columns: ColumnDefinition<CtmAgeRangeRecord>[] = [
     {
@@ -131,157 +111,6 @@ const AgeRanges = () => {
       ),
     },
   ];
-
-  const checkOverlap = (
-    from: number,
-    to: number,
-    excludeId?: number,
-  ): boolean => {
-    return items.some((item) => {
-      if (excludeId !== undefined && item.id === excludeId) return false;
-      return from <= (item.max_age ?? 0) && to >= (item.min_age ?? 0);
-    });
-  };
-
-
-  const validateForm = (): boolean => {
-    const from = Number(formData.min_age);
-    const to = Number(formData.max_age);
-    const score = Number(formData.score);
-
-    if (!formData.code.toString().trim() || !formData.name.toString().trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและคำอธิบายกลุ่มอายุ");
-      return false;
-    }
-
-    if (
-      formData.min_age === undefined ||
-      formData.max_age === undefined ||
-      formData.score === undefined
-    ) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกข้อมูลให้ครบถ้วน");
-      return false;
-    }
-
-    if (from < 0 || to < 0) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "อายุต้องไม่ติดลบ");
-      return false;
-    }
-
-    if (from >= to) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "อายุตั้งแต่ต้องน้อยกว่าถึงอายุ");
-      return false;
-    }
-
-    if (score < 0) {
-      Alert.warning("ข้อมูลไม่ถูกต้อง", "คะแนนต้องไม่ติดลบ");
-      return false;
-    }
-
-    if (checkOverlap(from, to, editingId ?? undefined)) {
-      Alert.warning(
-        "ช่วงอายุซ้อนทับ",
-        "ช่วงอายุที่ระบุซ้อนทับกับช่วงที่มีอยู่เดิม กรุณาตรวจสอบอายุตั้งแต่และถึงอายุอีกครั้ง",
-      );
-      return false;
-    }
-
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-    
-    const payload = {
-      ...formData,
-      company_os_id: account?.company_os_id ?? null,
-    };
-
-    try {
-      if (editingId !== null) {
-        await updateItem(editingId, payload);
-        const originalItem = items.find((i) => i.id === editingId);
-        if (originalItem) {
-          const changes = trackChanges(originalItem, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_age', 'max_age']);
-          if (changes.length > 0) {
-            createAuditEntry({
-              action_type: 'UPDATE',
-              module_name: 'SETUP_AGE_RANGE',
-              ref_no: payload.code,
-              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-              changes,
-            });
-          }
-        }
-      } else {
-        await createItem(payload);
-        createAuditEntry({
-          action_type: 'CREATE',
-          module_name: 'SETUP_AGE_RANGE',
-          ref_no: payload.code,
-          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-          changes: trackChanges({}, payload, ['code', 'name', 'score', 'is_active', 'remark', 'min_age', 'max_age']),
-        });
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลช่วงอายุถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลช่วงอายุถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving age range:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลช่วงอายุได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: CtmAgeRangeRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      min_age: item.min_age ?? 0,
-      max_age: item.max_age ?? 0,
-      score: item.score ?? 0,
-      is_active: item.is_active ?? true,
-      remark: item.remark,
-      min_income: item.min_income,
-      max_income: item.max_income,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteItem(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลช่วงอายุถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting age range:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลช่วงอายุได้",
-      );
-    }
-  };
 
   const headerActions = (
     <>

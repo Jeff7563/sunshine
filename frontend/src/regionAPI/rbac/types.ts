@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions
+// RegionAPI: Type definitions
 // File: rbac\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 

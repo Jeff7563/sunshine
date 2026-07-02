@@ -3,23 +3,15 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { DocumentStatusItem, DocumentStatusFormData, DocumentItemType } from '@/regionAPI/doc/doc_document_status_setup/types';
+import type { DocumentStatusItem, DocumentItemType } from '@/regionAPI/doc/doc_document_status_setup/types';
+import { useDocumentStatusPage } from '@/regionAPI/doc/doc_document_status_setup/useDocumentStatusPage';
 import type { ColumnDefinition } from '@/components';
 import { ITEM_TYPE_OPTIONS, ITEM_TYPE_LABELS, ITEM_TYPE_STYLES } from '@/regionAPI/doc/doc_document_status_setup/types';
-
-const INITIAL_DOCUMENT_STATUS_FORM: DocumentStatusFormData = {
-  document_status_code: "",
-  document_status_name: "",
-  document_status_remarks: "",
-  item_type: "vehicle",
-  is_active: true,
-};
 
 const DocumentStatusPage = () => {
   const {
@@ -28,42 +20,12 @@ const DocumentStatusPage = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<DocumentStatusItem, DocumentStatusFormData>({
-    initialData: [],
-    initialForm: INITIAL_DOCUMENT_STATUS_FORM,
-    searchFields: ["document_status_code", "document_status_name", "document_status_remarks", "item_type"],
-    idField: "document_status_id",
-    toFormData: (item) => ({
-      document_status_code: item.document_status_code,
-      document_status_name: item.document_status_name,
-      document_status_remarks: item.document_status_remarks ?? "",
-      item_type: item.item_type ?? "vehicle",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      document_status_id: id,
-      document_status_code: form.document_status_code,
-      document_status_name: form.document_status_name,
-      document_status_remarks: form.document_status_remarks,
-      item_type: form.item_type,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.document_status_code) return "กรุณาระบุรหัสสถานะเอกสาร";
-      if (!form.document_status_name) return "กรุณาระบุชื่อสถานะเอกสาร";
-      return null;
-    },
-    deleteConfirmText: "คุณต้องการลบข้อมูลสถานะเอกสารนี้หรือไม่?",
-    entityLabel: "สถานะเอกสาร",
-  });
+  } = useDocumentStatusPage();
 
   const columns: ColumnDefinition<DocumentStatusItem>[] = [
     {

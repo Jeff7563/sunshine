@@ -3,23 +3,14 @@ import FormInput from '@/components/setup/FormInput';
 import FormSection from '@/components/setup/FormSection';
 import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition } from '@/components';
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/forms/SearchBar';
 import SegmentedControl from '@/components/forms/SegmentedControl';
-import type { GiftStockFormData, GiftStockItem,  } from '@/regionAPI/pr/pr_gift_stock/types';
-
-
-const GIFT_STOCK_INITIAL_FORM: GiftStockFormData = {
-  freebie_code: '',
-  freebie_name: '',
-  quantity: '',
-  payment_type: 'down',
-  is_active: true,
-};
+import type { ColumnDefinition } from '@/components';
+import { useGiftStockPage } from '@/regionAPI/pr/pr_gift_stock/useGiftStockPage';
+import type { GiftStockItem } from '@/regionAPI/pr/pr_gift_stock/types';
 
 const PAYMENT_TYPE_OPTIONS = [
   { label: 'ดาวน์', value: 'down' as const },
@@ -38,34 +29,7 @@ const GiftStockPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<GiftStockItem, GiftStockFormData>({
-    initialData: [],
-    initialForm: GIFT_STOCK_INITIAL_FORM,
-    idField: 'freebie_id',
-    searchFields: ['freebie_id', 'freebie_code', 'freebie_name', 'payment_type'],
-    toFormData: (item) => ({
-      freebie_code: item.freebie_code,
-      freebie_name: item.freebie_name,
-      quantity: item.quantity ?? 0,
-      payment_type: item.payment_type ?? 'down',
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      freebie_id: id,
-      freebie_code: form.freebie_code,
-      freebie_name: form.freebie_name,
-      quantity: form.quantity === '' ? 0 : form.quantity,
-      payment_type: form.payment_type,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.freebie_code || !form.freebie_name) return 'กรุณากรอกรหัสของแถมและชื่อของแถม';
-      return null;
-    },
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบของแถมนี้?',
-    entityLabel: 'ของแถม',
-  });
+  } = useGiftStockPage();
 
   const columns: ColumnDefinition<GiftStockItem>[] = [
     {

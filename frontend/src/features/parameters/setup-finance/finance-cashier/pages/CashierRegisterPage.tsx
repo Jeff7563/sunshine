@@ -7,20 +7,12 @@ import FormSection from '@/components/setup/FormSection';
 import SearchFilter from '@/components/setup/SearchFilter';
 import { DashboardMainTable } from '@/components';
 import { LookupInput } from '@/components';
-import type { ColumnDefinition  } from '@/components';
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import type { ColumnDefinition } from '@/components';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
-import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '@/regionAPI/bk/bk_cashier_register/uiTypes';
-const UI_CASHIERS: CashierRegisterItem[] = [];
-const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
-  branch_id: '',
-  branch_name: '',
-  register_id: '',
-  register_name: '',
-  details: '',
-  is_active: true,
-};
+import type { CashierRegisterItem, BranchLookup } from '@/regionAPI/bk/bk_cashier_register/uiTypes';
+import { useCashierRegisterPage } from '@/regionAPI/bk/bk_cashier_register/useCashierRegisterPage';
+
 const UI_BRANCHES: BranchLookup[] = [];
 
 const CashierRegisterPage = () => {
@@ -35,29 +27,8 @@ const CashierRegisterPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<CashierRegisterItem, CashierRegisterFormData>({
-    initialData: UI_CASHIERS as any,
-    initialForm: INITIAL_CASHIER_FORM as any,
-    idField: "cashier_register_id",
-    searchFields: ["register_id", "register_name", "branch_name"],
-    toFormData: (item: CashierRegisterItem) => ({
-      branch_id: String(item.branch_id),
-      branch_name: item.branch_name,
-      register_id: item.register_id,
-      register_name: item.register_name,
-      details: item.details ?? "",
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form: CashierRegisterFormData, id: number) => ({
-      id,
-      cashier_register_id: id,
-      ...form,
-      branch_id: String(form.branch_id),
-    }),
-    validate: (form: CashierRegisterFormData) => (!form.register_id || !form.register_name || !form.branch_id ? 'กรุณากรอกข้อมูลที่จำเป็น' : null),
-    deleteConfirmText: 'คุณต้องการลบข้อมูลนี้ใช่หรือไม่',
-    entityLabel: 'แคชเชียร์',
-  });
+    loading,
+  } = useCashierRegisterPage();
 
   const columns: ColumnDefinition<CashierRegisterItem>[] = [
     {
@@ -129,7 +100,7 @@ const CashierRegisterPage = () => {
             value={String(formData.branch_id)}
             displayValue={getBranchDisplay(formData.branch_id)}
             onSelect={(item) =>
-              updateField("branch_id", String((item as any).branch_id))
+              updateField("branch_id", String((item as unknown as BranchLookup).branch_id))
             }
             onChange={() => {}}
             lookupTitle="ค้นหาสาขา"
@@ -137,7 +108,9 @@ const CashierRegisterPage = () => {
               { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
               { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
             ]}
-            lookupData={(UI_BRANCHES as any)?.filter((b: any) => b.is_active !== false)}
+            lookupData={(UI_BRANCHES as unknown as Record<string, unknown>[]).filter(
+              (b) => (b as unknown as BranchLookup & { is_active?: boolean }).is_active !== false,
+            )}
           />
           <FormInput
             label="รหัสแคชเชียร์"
@@ -163,7 +136,8 @@ const CashierRegisterPage = () => {
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-           formData={formData}/>
+            formData={formData}
+          />
         </div>
       </FormSection>
 
@@ -173,15 +147,14 @@ const CashierRegisterPage = () => {
         icon={TbList}
         columns={columns}
         data={pagination.pagedItems}
+        loading={loading}
         emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่มีข้อมูล'}
         headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
-            />
-            </>
+          <SearchFilter
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
+          />
         }
         pagination={{
           currentPage: pagination.currentPage,

@@ -1,5 +1,4 @@
 import { FaRulerCombined } from "react-icons/fa6";
-import { useState, useMemo } from "react";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -9,47 +8,10 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
-import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from "@/regionAPI/pd/pd_product_size/types";
-import { Alert } from '@/utils/alerts/sweetalert';
-import { usePagination } from "@/components/pagination";
-
-// Local UI types
-export interface SizeFormData {
-  size_cc: string;
-  remark: string;
-  is_active: boolean;
-}
-
-export interface SizeItem {
-  id: number;
-  size_id: number;
-  size_cc: string;
-  remark?: string;
-  is_active?: boolean;
-}
-
-const INITIAL_SIZE_FORM: SizeFormData = {
-  size_cc: "",
-  remark: "",
-  is_active: true,
-};
-
-// map backend response -> UI format
-const mapToSizeItem = (item: PdProductSizeRecord): SizeItem => ({
-  id: item.id,
-  size_id: item.id,
-  size_cc: item.name,
-  remark: item.remark,
-  is_active: item.is_active,
-});
-
-// map UI form -> backend payload
-const mapToApiPayload = (form: SizeFormData): PdProductSizeUpsertPayload => ({
-  name: form.size_cc,
-  remark: form.remark || undefined,
-  is_active: form.is_active,
-});
+import {
+  useProductSizePage,
+  type SizeItem,
+} from "@/regionAPI/pd/pd_product_size/useProductSizePage";
 
 interface SizeSetupProps {
   hideTable?: boolean;
@@ -58,102 +20,18 @@ interface SizeSetupProps {
 
 const SizeSetup = ({ hideTable = false, hideForm = false }: SizeSetupProps) => {
   const {
-    data: apiData,
-    createSize,
-    updateSize,
-    deleteSize,
-  } = usePdProductSize();
-
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<SizeFormData>(INITIAL_SIZE_FORM);
-
-  const items = useMemo(() => apiData.map(mapToSizeItem), [apiData]);
-
-  const searchFields: (keyof SizeItem)[] = ["size_id", "size_cc", "remark"];
-
-  const filteredItems = useMemo(() => {
-    if (!searchTerm) return items;
-    const term = searchTerm.toLowerCase();
-    return items.filter((item: SizeItem) =>
-      searchFields.some((field) => {
-        const value = item[field];
-        return typeof value === "string" && value.toLowerCase().includes(term);
-      }),
-    );
-  }, [items, searchTerm, searchFields]);
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const updateField = <K extends keyof SizeFormData>(
-    key: K,
-    value: SizeFormData[K],
-  ) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_SIZE_FORM);
-    setEditingId(null);
-  };
-
-  const handleEdit = (item: SizeItem) => {
-    setEditingId(item.id);
-    setFormData({
-      size_cc: item.size_cc,
-      remark: item.remark ?? "",
-      is_active: item.is_active !== false,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.size_cc) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกขนาดกระบอกสูบ (ซีซี)");
-      return;
-    }
-
-    try {
-      const payload = mapToApiPayload(formData);
-      if (editingId !== null) {
-        await updateSize(editingId, payload);
-        Alert.success("อัพเดตสำเร็จ", "ขนาดกระบอกสูบถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createSize(payload);
-        Alert.success("บันทึกสำเร็จ", "ขนาดกระบอกสูบถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId !== null
-          ? "ไม่สามารถอัพเดตขนาดกระบอกสูบได้"
-          : "ไม่สามารถบันทึกขนาดกระบอกสูบได้",
-      );
-    }
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบขนาดกระบอกสูบนี้?",
-      "ยืนยันการลบ",
-    ).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteSize(id);
-          Alert.success("ลบสำเร็จ", "ขนาดกระบอกสูบถูกลบเรียบร้อยแล้ว");
-        } catch (error) {
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบขนาดกระบอกสูบได้");
-        }
-      }
-    });
-  };
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+  } = useProductSizePage();
 
   const columns: ColumnDefinition<SizeItem>[] = [
     {
@@ -253,6 +131,7 @@ const SizeSetup = ({ hideTable = false, hideForm = false }: SizeSetupProps) => {
           icon={FaRulerCombined}
           columns={columns}
           data={pagination.pagedItems}
+          loading={loading}
           emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
           headerActions={
             <>

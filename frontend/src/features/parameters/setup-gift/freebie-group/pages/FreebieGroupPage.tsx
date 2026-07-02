@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useFreebieGroupCrud } from '@/regionAPI/pr/pr_gift_freebie_group/hook';
+import { useFreebieGroupPage } from '@/regionAPI/pr/pr_gift_freebie_group/useFreebieGroupPage';
 import type { FreebieGroupItem } from '@/regionAPI/pr/pr_gift_freebie_group/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
@@ -30,7 +30,7 @@ const FreebieGroupPage = ({ hideTable = false, hideForm = false }: FreebieGroupP
     handleEdit,
     handleDelete,
     resetForm,
-  } = useFreebieGroupCrud();
+  } = useFreebieGroupPage();
   
   const [detailItem, setDetailItem] = useState<FreebieGroupItem | null>(null);
 

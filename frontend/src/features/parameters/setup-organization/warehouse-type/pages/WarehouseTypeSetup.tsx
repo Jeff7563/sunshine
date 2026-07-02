@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { TbCategory } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
@@ -14,79 +13,22 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 
 import type { StWarehouseTypeRecord } from "@/regionAPI/st/st_warehouse_types/types";
-import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
-
-interface WarehouseTypeFormState {
-  type_code: string;
-  type_name: string;
-  is_active: boolean;
-}
-
-const EMPTY_FORM: WarehouseTypeFormState = {
-  type_code: "",
-  type_name: "",
-  is_active: true,
-};
+import { useWarehouseTypePage } from "@/regionAPI/st/st_warehouse_types/useWarehouseTypePage";
 
 const WarehouseTypeSetup = () => {
-  const { data: types, createData, updateData, deleteData } = useStWarehouseTypes();
-
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<WarehouseTypeFormState>({ ...EMPTY_FORM });
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const PAGE_SIZE = 10;
-
-  const updateField = <K extends keyof WarehouseTypeFormState>(key: K, value: WarehouseTypeFormState[K]) => {
-    setFormData(prev => ({ ...prev, [key]: value }));
-  };
-
-  const handleEdit = (item: StWarehouseTypeRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      type_code: item.type_code,
-      type_name: item.type_name,
-      is_active: item.is_active,
-    });
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!window.confirm("คุณแน่ใจหรือไม่ที่จะลบประเภทคลังนี้?")) return;
-    await deleteData(id);
-  };
-
-  const resetForm = () => {
-    setEditingId(null);
-    setFormData({ ...EMPTY_FORM });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.type_code.trim() || !formData.type_name.trim()) {
-      alert("กรุณาระบุรหัสและชื่อประเภทคลัง");
-      return;
-    }
-    const payload = {
-      type_code: formData.type_code.trim(),
-      type_name: formData.type_name.trim(),
-      is_active: formData.is_active,
-    };
-    if (editingId !== null) {
-      await updateData(editingId, payload);
-    } else {
-      await createData(payload);
-    }
-    resetForm();
-  };
-
-  const filtered = types.filter(t =>
-    !searchTerm ||
-    t.type_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    t.type_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const totalItems = filtered.length;
-  const pagedItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const {
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+  } = useWarehouseTypePage();
 
   const columns: ColumnDefinition<StWarehouseTypeRecord>[] = [
     { header: "รหัสประเภท", key: "type_code", width: "20%" },
@@ -162,7 +104,8 @@ const WarehouseTypeSetup = () => {
         subtitle="ข้อมูลประเภทคลังทั้งหมด"
         icon={FaWarehouse}
         columns={columns}
-        data={pagedItems}
+        data={pagination.pagedItems}
+        loading={loading}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
@@ -174,10 +117,10 @@ const WarehouseTypeSetup = () => {
             </>
         }
         pagination={{
-          currentPage,
-          totalItems,
-          pageSize: PAGE_SIZE,
-          onPageChange: setCurrentPage,
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}

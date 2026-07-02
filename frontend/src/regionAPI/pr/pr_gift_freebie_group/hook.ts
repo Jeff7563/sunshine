@@ -1,85 +1,62 @@
-import { useEffect, useState } from "react";
-import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
-import type { FreebieGroupItem, FreebieGroupFormData } from "./types";
+import { useCallback, useEffect, useState } from 'react';
+import type { FreebieGroupFormData, FreebieGroupItem } from './types';
 
-const INITIAL_GROUP_FORM: FreebieGroupFormData = {
-  group_code: "",
-  group_name: "",
-  group_remark: "",
-  is_active: true,
-};
+let nextId = 1;
 
-// Mock data for development - replace with actual API call when backend is ready
-const MOCK_FREEBIE_GROUPS: FreebieGroupItem[] = [];
+const toItem = (form: FreebieGroupFormData, id: number): FreebieGroupItem => ({
+  id,
+  group_id: id,
+  group_code: form.group_code,
+  group_name: form.group_name,
+  group_remark: form.group_remark,
+  is_active: form.is_active,
+  isActive: form.is_active,
+});
 
-export const useFreebieGroupCrud = () => {
-  const [isLoading, setIsLoading] = useState(false);
+export const usePrGiftFreebieGroup = () => {
+  const [data, setData] = useState<FreebieGroupItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    setItems,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<FreebieGroupItem, FreebieGroupFormData>({
-    initialData: MOCK_FREEBIE_GROUPS,
-    initialForm: INITIAL_GROUP_FORM,
-    searchFields: ["group_code", "group_name", "group_remark"],
-    idField: "group_id",
-    toFormData: (item) => ({
-      group_code: item.group_code,
-      group_name: item.group_name,
-      group_remark: item.group_remark ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      group_id: id,
-      group_code: form.group_code,
-      group_name: form.group_name,
-      group_remark: form.group_remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.group_name ? "กรุณาระบุชื่อกลุ่มของแถม" : null),
-    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
-    entityLabel: "กลุ่มของแถม",
-  });
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData([]);
+    } catch (err) {
+      console.error('Failed to load freebie groups:', err);
+      setError('ไม่สามารถดึงข้อมูลกลุ่มของแถมได้');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // Load data on mount
+  const createItem = async (payload: FreebieGroupFormData) => {
+    const id = nextId++;
+    setData((prev) => [...prev, toItem(payload, id)]);
+  };
+
+  const updateItem = async (id: number, payload: FreebieGroupFormData) => {
+    setData((prev) => prev.map((item) => (item.group_id === id ? toItem(payload, id) : item)));
+  };
+
+  const deleteItem = async (id: number) => {
+    setData((prev) => prev.filter((item) => item.group_id !== id));
+  };
+
   useEffect(() => {
-    const loadData = async () => {
-      setIsLoading(true);
-      try {
-        // Replace with actual API call when backend is ready
-        setItems(MOCK_FREEBIE_GROUPS);
-      } catch (error) {
-        console.error('Failed to load freebie groups:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadData();
-  }, [setItems]);
+    void fetchItems();
+  }, [fetchItems]);
 
   return {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-    isLoading,
+    data,
+    loading,
+    error,
+    refetch: fetchItems,
+    createItem,
+    updateItem,
+    deleteItem,
   };
 };
+
+export { usePrGiftFreebieGroup as useFreebieGroup };

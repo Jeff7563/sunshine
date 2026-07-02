@@ -1,2 +1,3 @@
 export * from './types';
-export { useAccessoryTypeCrud } from './hook';
+export * from './hook';
+export * from './useAccessoryTypePage';

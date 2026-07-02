@@ -5,24 +5,13 @@ import FormSection from '@/components/setup/FormSection';
 import { LookupInput, SectionTitle } from '@/components';
 import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
+import { useBranchProductMasterPage } from '@/regionAPI/pr/pr_branch_product_master/useBranchProductMasterPage';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
 import SearchBar from '@/components/forms/SearchBar';
-import type { BranchProductItem, BranchProductFormData } from '@/regionAPI/pr/pr_branch_product_master/types';
+import type { BranchProductItem } from '@/regionAPI/pr/pr_branch_product_master/types';
 import type { ColumnDefinition } from '@/components';
-
-const BRANCH_PRODUCT_INITIAL_FORM: BranchProductFormData = {
-  category_id: 0,
-  branch_id: 0,
-  product_id: 0,
-  product_name_th: '',
-  product_group: '',
-  warehouse_name: '',
-  storages: ['', '', ''],
-  is_active: true,
-};
 
 type BranchLookupItem = {
   branch_id: number;
@@ -79,42 +68,7 @@ const BranchProductPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<BranchProductItem, BranchProductFormData>({
-    initialData: [],
-    initialForm: BRANCH_PRODUCT_INITIAL_FORM,
-    idField: 'id',
-    searchFields: ['branch_id', 'product_id', 'product_name_th', 'product_group', 'warehouse_name'],
-    toFormData: (item) => ({
-      category_id: item.category_id,
-      branch_id: item.branch_id,
-      product_id: item.product_id,
-      product_name_th: item.product_name_th,
-      product_group: item.product_group ?? '',
-      warehouse_name: item.warehouse_name ?? '',
-      storages: item.storages ?? ['', '', ''],
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form, id) => ({
-      id,
-      branch_id: form.branch_id,
-      product_id: form.product_id,
-      category_id: form.category_id,
-      product_name_th: form.product_name_th,
-      product_name_en: productLookupData.find((p) => p.product_id === form.product_id)?.product_name_en,
-      product_group: form.product_group,
-      warehouse_name: form.warehouse_name,
-      storages: form.storages,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.branch_id || !form.product_id || !form.category_id || !form.product_name_th) {
-        return 'กรุณากรอกข้อมูลที่จำเป็น (รหัสสาขา, รหัสสินค้า, ประเภทสินค้า, ชื่อสินค้า)';
-      }
-      return null;
-    },
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลแฟ้มสินค้าเฉพาะสาขานี้?',
-    entityLabel: 'แฟ้มสินค้าเฉพาะสาขาที่ระบุ',
-  });
+  } = useBranchProductMasterPage();
 
   const columns: ColumnDefinition<BranchProductItem>[] = [
     {

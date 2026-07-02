@@ -1,2 +1,3 @@
 export * from './types';
-export { useFreebieGroupCrud } from './hook';
+export * from './hook';
+export * from './useFreebieGroupPage';

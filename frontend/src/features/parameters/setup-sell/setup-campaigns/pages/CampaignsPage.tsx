@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useRef } from "react";
 import { TbX, TbSpeakerphone } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 import SearchFilter from "@/components/setup/SearchFilter";
@@ -11,16 +10,12 @@ import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from '@/utils/core/filterUtils';
-import { useCampaign } from '@/regionAPI/sl/sl_campaign';
-import { campaignApi } from '@/regionAPI/sl/sl_campaign';
-import type { CampaignFormData, CampaignItem } from '@/regionAPI/sl/sl_campaign/types';
-import type { ColumnDefinition  } from '@/components';
-// Mock data removed - use API instead
-
-const CAMPAIGN_LOOKUP_DATA: any[] = [];
+import type { CampaignItem } from '@/regionAPI/sl/sl_campaign/types';
+import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { auditLogger } from '@/utils/audit/auditLogger';
+import { useCampaignPage } from '@/regionAPI/sl/sl_campaign/useCampaignPage';
+
+const CAMPAIGN_LOOKUP_DATA: Record<string, unknown>[] = [];
 
 type CampaignLookupItem = {
   code?: string;
@@ -28,6 +23,7 @@ type CampaignLookupItem = {
   description?: string;
   start_time?: string;
   end_time?: string;
+  is_active?: boolean;
 };
 
 const getCampaignDisplay = (
@@ -40,23 +36,24 @@ const getCampaignDisplay = (
   return `${selected.code} - ${selected.campaign_name}`;
 };
 
-const defaultFormData: CampaignFormData = {
-  code: "",
-  campaign_name: "",
-  description: "",
-  start_time: "",
-  end_time: "",
-  is_active: true,
-};
-
 const CampaignsPage = () => {
-  const { data, loading } = useCampaign();
-  const [items, setItems] = useState<CampaignItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CampaignFormData>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
+
+  const {
+    editingId,
+    formData,
+    setFormData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    items,
+  } = useCampaignPage();
 
   const campaignLookupColumns: LookupColumn[] = [
     { key: "code", label: "รหัสแคมเปญ" },
@@ -64,19 +61,10 @@ const CampaignsPage = () => {
     { key: "description", label: "คำอธิบาย" },
   ];
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "campaign_name", "description"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const handleEditWithScroll = (item: CampaignItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<CampaignItem>[] = [
     {
@@ -104,7 +92,7 @@ const CampaignsPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -118,135 +106,18 @@ const CampaignsPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "15%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (
-      !formData.code.trim() ||
-      !formData.campaign_name.trim() ||
-      !formData.start_time ||
-      !formData.end_time
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกรหัสแคมเปญ ชื่อแคมเปญ และช่วงเวลา",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        const updated = await campaignApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
-        const oldData = items.find(i => i.id === editingId);
-        if (oldData) {
-          const changes = [];
-          if (oldData.code !== formData.code) changes.push({ field_name: 'code', field_label: 'รหัสแคมเปญ', old_value: oldData.code, new_value: formData.code });
-          if (oldData.campaign_name !== formData.campaign_name) changes.push({ field_name: 'campaign_name', field_label: 'ชื่อแคมเปญ', old_value: oldData.campaign_name, new_value: formData.campaign_name });
-          if (oldData.description !== formData.description) changes.push({ field_name: 'description', field_label: 'คำอธิบาย', old_value: oldData.description || '', new_value: formData.description || '' });
-          if (oldData.start_time !== formData.start_time) changes.push({ field_name: 'start_time', field_label: 'เวลาที่เริ่ม', old_value: oldData.start_time, new_value: formData.start_time });
-          if (oldData.end_time !== formData.end_time) changes.push({ field_name: 'end_time', field_label: 'เวลาที่สิ้นสุด', old_value: oldData.end_time, new_value: formData.end_time });
-          if (oldData.is_active !== formData.is_active) changes.push({ field_name: 'is_active', field_label: 'สถานะ', old_value: String(oldData.is_active), new_value: String(formData.is_active) });
-          await auditLogger.logAction('UPDATE', 'SETUP_CAMPAIGN', formData.code || String(editingId), 'แก้ไขแคมเปญ', changes);
-        }
-      } else {
-        const created = await campaignApi.create(formData);
-        setItems((prev) => [...prev, created]);
-        await auditLogger.logAction('CREATE', 'SETUP_CAMPAIGN', formData.code || formData.campaign_name, 'สร้างแคมเปญใหม่', []);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving campaign:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลแคมเปญได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: CampaignItem) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      campaign_name: item.campaign_name,
-      description: item.description,
-      start_time: item.start_time,
-      end_time: item.end_time,
-      is_active: item.is_active ?? true,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      const itemToDelete = items.find(i => i.id === id);
-      await campaignApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      if (itemToDelete) {
-        await auditLogger.logAction('DELETE', 'SETUP_CAMPAIGN', itemToDelete.code || String(id), 'ลบแคมเปญ', []);
-      }
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting campaign:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลแคมเปญได้",
-      );
-    }
-  };
-
-  const headerActions = (
-    <>
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหารหัส, ชื่อแคมเปญ..."
-        />
-      </div>
-      </>
-  );
 
   return (
     <div className="space-y-6">
@@ -269,7 +140,7 @@ const CampaignsPage = () => {
               label="รหัสแคมเปญ"
               placeholder="เลือกรหัสแคมเปญ..."
               value={formData.code}
-              onChange={(value) => setFormData({ ...formData, code: value })}
+              onChange={(value) => updateField("code", value)}
               onSelect={(item) => {
                 setFormData({
                   ...formData,
@@ -281,7 +152,9 @@ const CampaignsPage = () => {
                 });
               }}
               lookupColumns={campaignLookupColumns}
-              lookupData={(CAMPAIGN_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={CAMPAIGN_LOOKUP_DATA.filter(
+                (item) => (item as CampaignLookupItem).is_active !== false,
+              )}
               lookupTitle="เลือกรหัสแคมเปญ"
               displayValue={getCampaignDisplay(formData.code, items)}
               required
@@ -291,41 +164,33 @@ const CampaignsPage = () => {
             label="ชื่อแคมเปญ"
             placeholder="ระบุชื่อแคมเปญ"
             value={formData.campaign_name}
-            onChange={(value) =>
-              setFormData({ ...formData, campaign_name: String(value) })
-            }
+            onChange={(value) => updateField("campaign_name", String(value))}
             required
           />
           <FormInput
             label="เวลาที่เริ่ม"
             type="time"
             value={formData.start_time}
-            onChange={(value) =>
-              setFormData({ ...formData, start_time: String(value) })
-            }
+            onChange={(value) => updateField("start_time", String(value))}
             required
           />
           <FormInput
             label="เวลาที่สิ้นสุด"
             type="time"
             value={formData.end_time}
-            onChange={(value) =>
-              setFormData({ ...formData, end_time: String(value) })
-            }
+            onChange={(value) => updateField("end_time", String(value))}
             required
           />
           <FormInput
             label="คำอธิบาย"
             placeholder="ระบุคำอธิบาย"
             value={formData.description}
-            onChange={(value) =>
-              setFormData({ ...formData, description: String(value) })
-            }
+            onChange={(value) => updateField("description", String(value))}
           />
           <div className="flex items-center">
             <IsActive
               value={Boolean(formData.is_active ?? true)}
-              onChange={(v) => setFormData({ ...formData, is_active: v })}
+              onChange={(v) => updateField("is_active", v)}
             />
           </div>
         </div>
@@ -333,19 +198,13 @@ const CampaignsPage = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            disabled={isSaving}
-            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
-            {isSaving
-              ? "กำลังบันทึก..."
-              : editingId !== null
-                ? "บันทึกการแก้ไข"
-                : "บันทึกข้อมูล"}
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>
           <button
             onClick={resetForm}
-            disabled={isSaving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
           >
             <TbX className="w-4 h-4" />
             ยกเลิก
@@ -355,12 +214,28 @@ const CampaignsPage = () => {
 
       <DashboardMainTable
         title="รายการแคมเปญ"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={pagination.pagedItems}
         loading={loading}
-        headerActions={headerActions}
+        headerActions={
+          <div className="w-80">
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหารหัส, ชื่อแคมเปญ..."
+            />
+          </div>
+        }
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

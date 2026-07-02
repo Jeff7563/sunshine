@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -7,18 +7,12 @@ import { DashboardMainTable } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import type { ColumnDefinition } from "@/components";
-import { Alert } from '@/utils/alerts/sweetalert';
-import { usePagination } from "@/components/pagination";
-import { filterItems } from '@/utils/core/filterUtils';
-import { useSlInterestRates } from "@/regionAPI/sl/sl_interest_rates/hook";
-import { useSlPenaltyRates } from "@/regionAPI/sl/sl_penalty_rates/hook";
 import type { SlInterestRateRecord } from "@/regionAPI/sl/sl_interest_rates/types";
 import type { SlPenaltyRateRecord } from "@/regionAPI/sl/sl_penalty_rates/types";
 import {
   DATE_END_LABEL,
   DATE_START_LABEL,
   getStatusLabel,
-  INITIAL_RATE_FORM,
   RATE_VALUE_LABELS,
   STATUS_LABEL,
   TABLE_ICON,
@@ -27,143 +21,55 @@ import {
   type RateType,
 } from '@/regionAPI/sl/sl_interest_rates/constants';
 import {
-  buildSingleRateConfirmPreview,
-  getTabEditingTitle,
-  recordToRateForm,
-  toRatePayload,
-} from '@/regionAPI/sl/sl_interest_rates/utils/rateFormUtils';
+  useInterestRatePage,
+  usePenaltyRatePage,
+} from '@/regionAPI/sl/sl_interest_rates/useInterestRatePage';
+import type { usePagination } from "@/components/pagination";
 
 type RateRecord = SlInterestRateRecord | SlPenaltyRateRecord;
 
-interface RateTabPanelProps {
+type RateTabPanelContentProps = {
   rateType: RateType;
-  items: RateRecord[];
+  formSectionId: string;
+  editingId: number | null;
+  searchTerm: string;
+  setSearchTerm: (value: string) => void;
+  formData: RateFormData;
+  updateField: (field: keyof RateFormData, value: string | number | boolean) => void;
+  pagination: ReturnType<typeof usePagination<RateRecord>>;
+  filteredItems: RateRecord[];
   loading: boolean;
   error: string | null;
-  createRate: (payload: ReturnType<typeof toRatePayload>) => Promise<void>;
-  updateRate: (
-    id: number,
-    payload: ReturnType<typeof toRatePayload>,
-  ) => Promise<void>;
-  deleteRate: (id: number) => Promise<void>;
   isSaving: boolean;
-  onSavingChange: (saving: boolean) => void;
-}
+  handleSubmit: () => Promise<void>;
+  handleBeforeSubmit: () => Promise<false | Record<string, string | number>>;
+  handleEdit: (item: RateRecord) => void;
+  handleDelete: (id: number) => Promise<void>;
+  resetForm: () => void;
+  getTabEditingTitle: () => string;
+};
 
-const RateTabPanel = ({
+const RateTabPanelContent = ({
   rateType,
-  items,
+  formSectionId,
+  editingId,
+  searchTerm,
+  setSearchTerm,
+  formData,
+  updateField,
+  pagination,
+  filteredItems,
   loading,
   error,
-  createRate,
-  updateRate,
-  deleteRate,
   isSaving,
-  onSavingChange,
-}: RateTabPanelProps) => {
+  handleSubmit,
+  handleBeforeSubmit,
+  handleEdit,
+  handleDelete,
+  resetForm,
+  getTabEditingTitle,
+}: RateTabPanelContentProps) => {
   const tabConfig = TAB_TABLE_CONFIG[rateType];
-  const formSectionId = `form-section-${rateType}`;
-
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<RateFormData>(INITIAL_RATE_FORM);
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["rate_value"],
-      }),
-    [items, searchTerm],
-  );
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const resetForm = useCallback(() => {
-    setFormData(INITIAL_RATE_FORM);
-    setEditingId(null);
-  }, []);
-
-  const updateField = useCallback(
-    (field: keyof RateFormData, value: string | number | boolean) => {
-      setFormData((prev) => ({ ...prev, [field]: value }));
-    },
-    [],
-  );
-
-  const validateForm = async (): Promise<boolean> => {
-    if (formData.rate_value === "") {
-      await Alert.error(
-        "กรุณากรอกข้อมูล",
-        `ค่า${RATE_VALUE_LABELS[rateType]}จำเป็นต้องกรอก`,
-      );
-      return false;
-    }
-    if (!formData.effective_start_date) {
-      await Alert.error("กรุณากรอกข้อมูล", `${DATE_START_LABEL}จำเป็นต้องกรอก`);
-      return false;
-    }
-    return true;
-  };
-
-  const handleBeforeSubmit = async () => {
-    if (!(await validateForm())) return false;
-    return buildSingleRateConfirmPreview(rateType, formData);
-  };
-
-  const handleSubmit = async () => {
-    onSavingChange(true);
-    try {
-      const payload = toRatePayload(formData);
-      if (editingId !== null) {
-        await updateRate(editingId, payload);
-        await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createRate(payload);
-        await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
-      );
-    } finally {
-      onSavingChange(false);
-    }
-  };
-
-  const handleEdit = useCallback(
-    (item: RateRecord) => {
-      setEditingId(item.id);
-      setFormData(recordToRateForm(item));
-      document
-        .getElementById(formSectionId)
-        ?.scrollIntoView({ behavior: "smooth" });
-    },
-    [formSectionId],
-  );
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?");
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteRate(id);
-      if (editingId === id) resetForm();
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "เกิดข้อผิดพลาด",
-      );
-    }
-  };
 
   const columns: ColumnDefinition<RateRecord>[] = useMemo(
     () => [
@@ -216,15 +122,12 @@ const RateTabPanel = ({
         ),
       },
     ],
-    [handleEdit, rateType],
+    [handleDelete, handleEdit, rateType],
   );
 
   return (
     <div className="space-y-6">
-      <FormSection
-        id={formSectionId}
-        title={getTabEditingTitle(rateType, editingId)}
-      >
+      <FormSection id={formSectionId} title={getTabEditingTitle()}>
         {error && (
           <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded mb-4">
             {error}
@@ -301,48 +204,19 @@ const RateTabPanel = ({
   );
 };
 
-export const InterestRateTabPanel = ({
-  isSaving,
-  onSavingChange,
-}: Pick<RateTabPanelProps, "isSaving" | "onSavingChange">) => {
-  const { data, loading, error, createRate, updateRate, deleteRate } =
-    useSlInterestRates();
+interface RateTabPanelProps {
+  isSaving: boolean;
+  onSavingChange: (saving: boolean) => void;
+}
 
-  return (
-    <RateTabPanel
-      rateType="interest"
-      items={data}
-      loading={loading}
-      error={error}
-      createRate={createRate}
-      updateRate={updateRate}
-      deleteRate={deleteRate}
-      isSaving={isSaving}
-      onSavingChange={onSavingChange}
-    />
-  );
+export const InterestRateTabPanel = ({ isSaving, onSavingChange }: RateTabPanelProps) => {
+  const pageState = useInterestRatePage(isSaving, onSavingChange);
+  return <RateTabPanelContent {...pageState} />;
 };
 
-export const PenaltyRateTabPanel = ({
-  isSaving,
-  onSavingChange,
-}: Pick<RateTabPanelProps, "isSaving" | "onSavingChange">) => {
-  const { data, loading, error, createRate, updateRate, deleteRate } =
-    useSlPenaltyRates();
-
-  return (
-    <RateTabPanel
-      rateType="penalty"
-      items={data}
-      loading={loading}
-      error={error}
-      createRate={createRate}
-      updateRate={updateRate}
-      deleteRate={deleteRate}
-      isSaving={isSaving}
-      onSavingChange={onSavingChange}
-    />
-  );
+export const PenaltyRateTabPanel = ({ isSaving, onSavingChange }: RateTabPanelProps) => {
+  const pageState = usePenaltyRatePage(isSaving, onSavingChange);
+  return <RateTabPanelContent {...pageState} />;
 };
 
-export default RateTabPanel;
+export default RateTabPanelContent;
