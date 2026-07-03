@@ -412,7 +412,8 @@ const AppRoutes = () => {
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
             <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
             <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
-            <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+            <Route path="setup-product/pd_product_type_vehicle" element={<ProductGroupPage />} />
+            <Route path="setup-product/product-group" element={<Navigate to="/parameters/setup-product/pd_product_type_vehicle" replace />} />
             <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
             <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
             <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
