@@ -18,7 +18,7 @@ import {
     PRODUCT_GROUP_LOOKUP,
     BRAND_LOOKUP,
     type GiveawaySalesReportFilter,
-} from './constants';
+} from '@/regionAPI/pr/pr_reports_giveaway_sales/constants';
 
 type LookupState = {
     open: boolean;

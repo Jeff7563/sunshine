@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_card_citizen_type\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmCardCitizenTypeAPI } from './api';
 import type { CtmCardCitizenTypeRecord, CtmCardCitizenTypeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmCardCitizenType = () => {
     try {
       const result = await ctmCardCitizenTypeAPI.listCardCitizenTypes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer citizen card types:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmCardCitizenTypeUpsertPayload) => {
+  const createItem = async (payload: CtmCardCitizenTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmCardCitizenTypeAPI.createCardCitizenType(formData);
+      const result = await ctmCardCitizenTypeAPI.createCardCitizenType(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer citizen card type:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmCardCitizenTypeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmCardCitizenTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmCardCitizenTypeAPI.updateCardCitizenType(id, formData);
+      await ctmCardCitizenTypeAPI.updateCardCitizenType(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer citizen card type:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmCardCitizenType = () => {
       await ctmCardCitizenTypeAPI.deleteCardCitizenType(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer citizen card type:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

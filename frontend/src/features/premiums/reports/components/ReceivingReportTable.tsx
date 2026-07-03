@@ -5,7 +5,7 @@ import { SectionTitle } from '@/components';
  */
 import React from 'react';
 import { TbTable, TbChevronDown } from 'react-icons/tb';
-import { ReceivingRecord } from '../types';
+import { ReceivingRecord } from '@/regionAPI/pr/pr_reports/types';
 
 interface ReceivingReportTableProps {
     data: ReceivingRecord[];

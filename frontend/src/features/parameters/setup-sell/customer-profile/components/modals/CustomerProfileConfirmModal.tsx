@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { TbBuildingSkyscraper, TbCar, TbCheck, TbMap2, TbUser, TbX } from "react-icons/tb";
-import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from "../../types";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from '@/regionAPI/ctm/ctm_customers/uiTypes';
+import { useAuth } from "@/regionAPI/auth/useAuth";
 
 type PreviewAddresses = Record<string, CustomerAddress | null | undefined>;
 

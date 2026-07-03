@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TabId, TabItem } from '../types';
+import type { TabId, TabItem } from '@/regionAPI/doc/doc_number_setup/types';
 import { BodyText } from '@/components';
 
 interface TabsBarProps {

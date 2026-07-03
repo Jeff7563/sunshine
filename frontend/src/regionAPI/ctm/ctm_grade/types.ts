@@ -18,3 +18,5 @@ export interface CtmGradeUpsertPayload {
   remark?: string;
   is_active?: boolean;
 }
+export type CustomerGrade = CtmGradeRecord;
+export type CustomerGradeFormData = CtmGradeUpsertPayload;

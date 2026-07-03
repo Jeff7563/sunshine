@@ -1,12 +1,12 @@
 import { SectionTitle } from '@/components';
 import { useState, useMemo, useEffect } from "react";
 import { FaEye, FaMotorcycle } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormInput from "@/components/setup/FormInput";
 import DashboardMainTable, {
   type ColumnDefinition,
 } from "@/components/data-display/DashboardMainTable";
-import type { VehicleItem, InvoiceFormData } from "../types";
-import { INITIAL_INVOICE_FORM } from "../types";
+import type { VehicleItem, InvoiceFormData } from '@/regionAPI/sl/sl_sales_tools/types';
+import { INITIAL_INVOICE_FORM } from '@/regionAPI/sl/sl_sales_tools/types';
 import VehiclePropertyModal from "./VehiclePropertyModal";
 
 interface VehicleInvoiceTabProps {

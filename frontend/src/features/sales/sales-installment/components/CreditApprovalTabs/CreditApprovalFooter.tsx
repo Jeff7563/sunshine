@@ -1,5 +1,5 @@
 import { TbCheck, TbLockOpen, TbX } from 'react-icons/tb';
-import { STATUS_LEGEND } from './constants';
+import { STATUS_LEGEND } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
 
 interface CreditApprovalFooterProps {
   onSave: () => void;

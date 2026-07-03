@@ -5,7 +5,7 @@ import {
   TbCheck,
 } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { WebSetupFormData } from '../../types';
+import { WebSetupFormData } from '@/regionAPI/wbst/web_setting/uiTypes';
 
 interface DashboardPreviewProps {
   formData: WebSetupFormData;

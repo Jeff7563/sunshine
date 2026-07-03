@@ -3,7 +3,7 @@ import { TbLayoutGrid, TbTrash, TbGift } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import type { EquipmentGiftWithdrawalForm, EquipmentGiftWithdrawalItem } from '../constants';
+import type { EquipmentGiftWithdrawalForm, EquipmentGiftWithdrawalItem } from '@/regionAPI/pr/pr_product_equipment_gift_withdrawal/constants';
 
 interface EquipmentGiftWithdrawalFormProps {
     form: EquipmentGiftWithdrawalForm;

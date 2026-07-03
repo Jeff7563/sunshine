@@ -1,22 +1,15 @@
 import { FaGift } from "react-icons/fa6";
 import InputField from "@/components/forms/InputField";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import type { PendingFreebieStatusItem, PendingFreebieStatusFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { PendingFreebieStatusItem } from '@/regionAPI/pr/pr_backorder_premium_status/types';
+import { useBackorderPremiumStatusPage } from '@/regionAPI/pr/pr_backorder_premium_status/useBackorderPremiumStatusPage';
 import type { ColumnDefinition } from '@/components';
-
-const INITIAL_PENDING_FREEBIE_STATUS_FORM: PendingFreebieStatusFormData = {
-  pending_freebie_status_code: "",
-  pending_freebie_status_name: "",
-  pending_freebie_status_remarks: "",
-  is_active: true,
-};
 
 const BackorderPremiumStatusPage = () => {
   const {
@@ -29,34 +22,7 @@ const BackorderPremiumStatusPage = () => {
     handleSubmit,
     handleEdit,
     resetForm,
-  } = useSetupCrud<PendingFreebieStatusItem, PendingFreebieStatusFormData>({
-    initialData: [],
-    initialForm: INITIAL_PENDING_FREEBIE_STATUS_FORM,
-    searchFields: ["pending_freebie_status_code", "pending_freebie_status_name", "pending_freebie_status_remarks"],
-    idField: "pending_freebie_status_id",
-    toFormData: (item) => ({
-      pending_freebie_status_code: item.pending_freebie_status_code,
-      pending_freebie_status_name: item.pending_freebie_status_name,
-      pending_freebie_status_remarks: item.pending_freebie_status_remarks ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      pending_freebie_status_id: id,
-      pending_freebie_status_code: form.pending_freebie_status_code,
-      pending_freebie_status_name: form.pending_freebie_status_name,
-      pending_freebie_status_remarks: form.pending_freebie_status_remarks,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.pending_freebie_status_code) return "กรุณาระบุรหัสสถานะ";
-      if (!form.pending_freebie_status_name) return "กรุณาระบุชื่อสถานะ";
-      return null;
-    },
-    deleteConfirmText: "คุณต้องการลบข้อมูลสถานะนี้หรือไม่?",
-    entityLabel: "สถานะของแถม",
-  });
+  } = useBackorderPremiumStatusPage();
 
   const columns: ColumnDefinition<PendingFreebieStatusItem>[] = [
     {

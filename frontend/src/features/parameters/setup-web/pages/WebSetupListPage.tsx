@@ -1,5 +1,3 @@
-import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   TbPalette,
   TbPlus,
@@ -8,143 +6,32 @@ import {
   TbEdit,
   TbWorld,
   TbChevronRight,
-  TbBuildingSkyscraper,
   TbLayoutGrid,
   TbList,
-  TbSettings,
-  TbInfoCircle,
   TbTrash,
+  TbInfoCircle,
 } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components';
-import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
-import { useWebSetting } from '@/regionAPI/wbst/web_setting/hook';
-import type { WebSettingRecord } from '@/regionAPI/wbst/web_setting/types';
-import { Alert } from '@/utils/sweetalert';
-
-interface CompanyTheme {
-  id: number;
-  company_name: string;
-  browser_title: string;
-  primary_color: string;
-  font_family: string;
-  logo_url: string;
-  is_active: boolean;
-}
-
-// Helper to resolve company settings using database fields with a local cache fallback
-const resolveCompanySettings = (s: WebSettingRecord): CompanyTheme => {
-  /*
-   * =========================================================================
-   * NOTE สำหรับขึ้น Production:
-   * เมื่อ Backend เพิ่มคอลัมน์ใหม่แล้ว:
-   * 1. ให้นำ logic การดึงค่าจาก localStorage (cacheKey) ออกทั้งหมด
-   * 2. ดึงค่าจาก Object `s` (WebSettingRecord) ได้โดยตรง เช่น:
-   *    const font_family = s.web_setting_font_family || 'Prompt';
-   * =========================================================================
-   */
-  // Read local cache fallback for fields not yet stored in backend
-  const cacheKey = `web_setting_local_cache_${s.id}`;
-  let cached: any = {};
-  try {
-    const raw = localStorage.getItem(cacheKey);
-    if (raw) cached = JSON.parse(raw);
-  } catch (e) {
-    console.error('Failed to parse local cache:', e);
-  }
-
-  // Priority: 1. Direct Backend Column (when implemented) 2. Local Cache 3. Default
-  const browser_title = s.web_setting_code || cached.browser_title || 'Sunshine ERP';
-  const font_family = (s as any).web_setting_font_family || cached.font_family || 'Kanit';
-
-  return {
-    id: s.id,
-    company_name: s.web_setting_name,
-    browser_title,
-    primary_color: s.web_setting_color || '#f97316',
-    font_family,
-    logo_url: s.web_setting_logo || '',
-    is_active: true,
-  };
-};
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import { useWebSetupListPage } from '@/regionAPI/wbst/web_setting/useWebSetupListPage';
 
 const WebSetupListPage = () => {
-  const navigate = useNavigate();
-  const { data: webSettings, loading, error, deleteSetting, refetch } = useWebSetting();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-
-  // สคริปต์เคลียร์ ID 969 และ 145 จาก Local Storage อัตโนมัติเมื่อเปิดหน้านี้ขึ้นมา
-  useEffect(() => {
-    try {
-      const listRaw = localStorage.getItem('mock_web_settings_list');
-      if (listRaw) {
-        const list = JSON.parse(listRaw);
-        // กรองเอา ID 969 และ 145 ออกตามคำสั่ง
-        const filtered = list.filter((item: any) => item.id !== 969 && item.id !== 145);
-        localStorage.setItem('mock_web_settings_list', JSON.stringify(filtered));
-      }
-      // เคลียร์แคชรายละเอียดและรูป Login
-      localStorage.removeItem('web_setting_local_cache_969');
-      localStorage.removeItem('web_setting_local_cache_145');
-      localStorage.removeItem('login_image_969');
-      localStorage.removeItem('login_image_145');
-      
-      // สั่งให้ hook โหลดข้อมูลใหม่หลังจากเคลียร์แล้ว
-      refetch();
-    } catch (e) {
-      console.error('Failed to auto-clean mock IDs:', e);
-    }
-  }, [refetch]);
-
-  // Map backend records to CompanyTheme
-  const companies = useMemo(() => {
-    if (!webSettings) return [];
-    return webSettings.map(resolveCompanySettings);
-  }, [webSettings]);
-
-  // Filter based on search term
-  const filtered = useMemo(() => {
-    return companies.filter(
-      (c) =>
-        c.company_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.browser_title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [companies, searchTerm]);
-
-  const handleEdit = (id: number) => {
-    navigate(`/parameters/setup-web/theme?id=${id}`);
-  };
-
-  const handleDelete = async (id: number, e: React.MouseEvent) => {
-    e.stopPropagation(); // ป้องกันการคลิกการ์ดแล้วพาไปหน้าแก้ไข
-    
-    const confirmed = await Alert.confirm(
-      'ยืนยันการลบ',
-      'คุณแน่ใจหรือไม่ที่จะลบการตั้งค่าแบรนดิ้งของบริษัทนี้? ข้อมูลจำลองในเครื่องจะถูกลบออกด้วย'
-    );
-    
-    if (confirmed) {
-      try {
-        const success = await deleteSetting(id);
-        if (success) {
-          Alert.success('ลบสำเร็จ', 'ระบบได้ทำการลบการตั้งค่าแบรนดิ้งเรียบร้อยแล้ว');
-        } else {
-          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้ในขณะนี้');
-        }
-      } catch (err) {
-        console.error(err);
-        Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้');
-      }
-    }
-  };
-
-  const handleAdd = () => {
-    navigate('/parameters/setup-web/theme');
-  };
+  const {
+    companies,
+    filtered,
+    loading,
+    error,
+    searchTerm,
+    setSearchTerm,
+    viewMode,
+    setViewMode,
+    handleEdit,
+    handleDelete,
+    handleAdd,
+  } = useWebSetupListPage();
 
   return (
     <div className="space-y-6">
-      {/* Page header */}
       <div className="max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 py-4">
         <SetupPageHeader
           title="จัดการเว็บและแบรนดิ้ง"
@@ -154,10 +41,7 @@ const WebSetupListPage = () => {
       </div>
 
       <div className="max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 pb-10 space-y-5">
-        
-        {/* Toolbar: search + view toggle + add button */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
-          {/* Search */}
           <div className="relative flex-1 sm:max-w-xs">
             <TbSearch
               size={16}
@@ -173,7 +57,6 @@ const WebSetupListPage = () => {
           </div>
 
           <div className="flex items-center gap-3 self-end sm:self-auto">
-            {/* View Mode Toggle */}
             <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/50">
               <button
                 type="button"
@@ -201,7 +84,6 @@ const WebSetupListPage = () => {
               </button>
             </div>
 
-            {/* Add button */}
             <button
               type="button"
               onClick={handleAdd}
@@ -213,7 +95,6 @@ const WebSetupListPage = () => {
           </div>
         </div>
 
-        {/* Loading / Error / Content */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400 gap-3">
             <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
@@ -230,7 +111,6 @@ const WebSetupListPage = () => {
             <BodyText as="p" className="text-xs">ไม่พบข้อมูลที่ค้นหา</BodyText>
           </div>
         ) : viewMode === 'grid' ? (
-          /* Sleek and Compact Grid Layout */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filtered.map((company) => (
               <div
@@ -239,10 +119,8 @@ const WebSetupListPage = () => {
                 className="group bg-white rounded-xl border border-slate-200/80 shadow-sm hover:border-slate-300 hover:shadow-[0_8px_30px_var(--theme-glow)] transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 <div className="p-4 space-y-3">
-                  {/* Top line: Logo/Avatar + Status */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      {/* Compact Avatar/Logo */}
                       <div
                         className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-black shrink-0 border border-slate-100/50 shadow-sm bg-white"
                         style={{
@@ -263,7 +141,7 @@ const WebSetupListPage = () => {
                           company.company_name.charAt(0)
                         )}
                       </div>
-                      
+
                       <div className="min-w-0">
                         <SectionTitle
                           as="h4"
@@ -282,7 +160,6 @@ const WebSetupListPage = () => {
                     </div>
                   </div>
 
-                  {/* Colors & Fonts Quick Info */}
                   <div className="bg-slate-50 rounded-lg p-2.5 space-y-2 border border-slate-100">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] text-slate-400 font-medium">สีหลักแบรนด์:</span>
@@ -303,13 +180,15 @@ const WebSetupListPage = () => {
                   </div>
                 </div>
 
-                {/* Footer action button */}
                 <div className="border-t border-slate-100/80 px-4 py-2.5 flex items-center justify-between bg-slate-50/50">
                   <span className="text-[9px] text-slate-400 font-mono">ID: {String(company.id).padStart(3, '0')}</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={(e) => handleDelete(company.id, e)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleDelete(company.id);
+                      }}
                       className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors"
                       title="ลบการตั้งค่า"
                     >
@@ -329,7 +208,6 @@ const WebSetupListPage = () => {
               </div>
             ))}
 
-            {/* Compact Ghost Card */}
             <button
               type="button"
               onClick={handleAdd}
@@ -342,7 +220,6 @@ const WebSetupListPage = () => {
             </button>
           </div>
         ) : (
-          /* Premium List / Table View */
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -364,7 +241,6 @@ const WebSetupListPage = () => {
                       </td>
                       <td className="px-6 py-3 text-left">
                         <div className="flex items-center gap-2.5">
-                          {/* Logo avatar */}
                           <div
                             className="w-7 h-7 rounded-md flex items-center justify-center text-xs font-black shrink-0 border border-slate-100 shadow-sm bg-white"
                             style={{
@@ -407,7 +283,10 @@ const WebSetupListPage = () => {
                         <div className="flex items-center justify-center gap-1.5">
                           <button
                             type="button"
-                            onClick={(e) => handleDelete(company.id, e)}
+                            onClick={(e) => {
+                        e.stopPropagation();
+                        void handleDelete(company.id);
+                      }}
                             className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-all"
                             title="ลบการตั้งค่า"
                           >

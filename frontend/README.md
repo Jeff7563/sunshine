@@ -35,59 +35,9 @@ docker run -p 3009:3000 sunshine-frontend
 
 ##  Project Structure
 
-```
-src/
- components/        # Common UI components (Button, Modal, Loading)
- hooks/            # Custom hooks (useLocalStorage, useDebounce)
- services/         # Main API configuration (Axios instance, base URL)
- types/            # Global types (User, CommonResponse, etc.)
- utils/            # Helper functions (formatDate, validation)
+ดูภาพรวมโครงสร้างโปรเจกต์ทั้งระบบได้ที่ [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) (root)
 
- features/         # Feature-based modules
-    auth/        # Authentication module
-       components/  # Login, ProtectedRoute
-       hooks/      # useAuth
-       services/   # authApi
-       types.ts    # Auth types
-   
-    motorcycles/ # Motorcycles management
-       components/  # MotorcycleList
-       hooks/      # useMotorcycles
-       services/   # motorcyclesApi
-       types.ts    # Motorcycle types
-   
-    dashboard/   # Dashboard module
-       components/
-   
-    layout/      # Layout module
-       components/  # Main layout
-   
-    administration/  # NEW: Administration features
-       Administration.tsx       # Hub page with 5 nav cards
-       RoutePolicyBuilder.tsx   # CRUD for route policies
-       SystemOpsProgram.tsx     # System operations config
-       index.ts
-   
-    permissions/  # NEW: RBAC management
-       components/
-          PermissionManagement.tsx      # Main page
-          PermissionUsersPanel.tsx      # User search
-          UserRolesSection.tsx          # Role assignment
-          EffectivePermissionsTable.tsx # Read-only permissions
-       services/permissionsApi.ts       # API calls
-       hooks/usePermissionManagement.ts # State management
-       types.ts
-       index.ts
-   
-    accounts/    # NEW: User accounts view
-       AccountManagement.tsx    # Read-only user list
-       index.ts
-   
-    [other features]...
-
- App.tsx          # Main routing
- main.tsx         # Entry point
-```
+สำหรับ design guidelines และมาตรฐานการพัฒนา ดูที่ [md/design/DESIGN.md](md/design/DESIGN.md)
 
 ##  Technologies
 
@@ -152,12 +102,10 @@ If `VITE_BACKEND_URL` is empty, the frontend falls back to the current browser h
 
 ### Shared Utilities
 
-**`src/shared/constants.ts`** - Centralized utilities to eliminate duplication:
-- `unwrap()` - Extract nested data from API responses
-- `ROLE_COLORS` - Color mapping for role badges (ADMIN=red, DEVOPS=purple, etc.)
-- `ROLE_COLORS_WITH_BORDER` - Same with border styling
-
-Used by: permissionsApi, PermissionUsersPanel, UserRolesSection, AccountManagement, RoutePolicyBuilder, SystemOpsProgram
+- **`src/utils/`** — `auditLogger`, `filterUtils`, `devAccess`
+- **`src/components/setup/`** — shared setup UI (FormInput, SetupPageHeader, ...)
+- **`src/components/pagination/`** — Pagination + `usePagination`
+- **`src/middleware/http/`** — axios instance + interceptors
 
 ### Routes Configuration
 

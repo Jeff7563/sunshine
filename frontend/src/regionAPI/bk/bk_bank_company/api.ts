@@ -1,4 +1,4 @@
-﻿// RegionAPI: API layer
+// RegionAPI: API layer
 // File: bk\bk_bank_company\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 

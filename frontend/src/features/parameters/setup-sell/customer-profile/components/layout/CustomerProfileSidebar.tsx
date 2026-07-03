@@ -2,7 +2,7 @@ import { TbCamera, TbUserScan } from "react-icons/tb";
 import { useRef, useState, useEffect } from "react";
 import SectionHeader from "./SectionHeader";
 import { ThaiIDCard } from "@/components/data-display/ThaiIDCard";
-import type { ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
+import type { ThaiReaderServiceStatus } from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
 
 type CustomerProfileSidebarProps = {
   idCardData?: {

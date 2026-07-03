@@ -29,8 +29,8 @@ import {
     TaxInvoiceDocument,
     TaxInvoiceView,
     TaxInvoiceTab,
-} from './types';
-import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from './constants';
+} from '@/regionAPI/pr/pr_product_return_tax_invoice/types';
+import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from '@/regionAPI/pr/pr_product_return_tax_invoice/constants';
 
 const MOCK_WAREHOUSES: Array<{ id: number; name: string; code: string }> = [];
 
@@ -243,7 +243,7 @@ export default function TaxInvoicePageTemplate() {
     };
 
     const handleImportExcel = () => {
-        Swal.fire('สำเร็จ', 'นำเข้าข้อมูลจาก Excel เรียบร้อยแล้ว (Mock)', 'success');
+        Swal.fire('แจ้งเตือน', 'การนำเข้าข้อมูลจาก Excel ยังไม่พร้อมใช้งาน', 'info');
     };
 
     const stepItems = [
@@ -271,7 +271,7 @@ export default function TaxInvoicePageTemplate() {
             </button>
             <button
                 type="button"
-                onClick={() => Swal.fire('พิมพ์กำกับ', 'กำลังเตรียมไฟล์พิมพ์... (Mock)', 'info')}
+                onClick={() => Swal.fire('พิมพ์กำกับ', 'กำลังเตรียมไฟล์พิมพ์...', 'info')}
                 className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all group"
             >
                 <div className="flex items-center gap-3">
@@ -308,8 +308,8 @@ export default function TaxInvoicePageTemplate() {
                             onBack={() => setView('list')}
                             onSave={handleSaveDocument}
                             onNew={handleCreateNew}
-                            onInquiry={() => Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
-                            onPrintTaxInvoice={() => Swal.fire('พิมพ์ใบกำกับ', 'กำลังเตรียมไฟล์พิมพ์... (Mock)', 'info')}
+                            onInquiry={() => Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูลยังไม่พร้อมใช้งาน', 'info')}
+                            onPrintTaxInvoice={() => Swal.fire('พิมพ์ใบกำกับ', 'กำลังเตรียมไฟล์พิมพ์...', 'info')}
                             recorderName="User"
                             recordDate={editingId ? (documents.find(d => d.id === editingId)?.createdDate || '') : new Date().toLocaleString('th-TH')}
                             docNo={form.invoiceNo || 'Auto Generated'}

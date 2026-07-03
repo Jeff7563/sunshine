@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import type { CSSProperties } from 'react';
-import type { ReportGuides } from '../../types/schema';
+import type { ReportGuides } from '@/regionAPI/report-builder/types/schema';
 
 interface FloatingGuidesPanelProps {
   gridEnabled: boolean;

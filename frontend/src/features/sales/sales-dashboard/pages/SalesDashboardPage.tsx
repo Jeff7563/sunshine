@@ -2,13 +2,13 @@ import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { TbDashboard, TbRefresh } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { DashboardMainTable } from '@/components/data-display';
-import { usePagination } from '@/shared';
+import { usePagination } from '@/components/pagination';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { DashboardMetrics } from '@/components/dashboard/DashboardMetrics';
-import { useSalesDashboardStore } from '../store';
-import { useSalesDashboard } from '../hooks/useSalesDashboard';
-import type { SalesDashboardCase } from '../types';
-import { getSalesDashboardColumns } from '../utils/columns';
+import { useSalesDashboardStore } from '@/regionAPI/sl/sl_sales_dashboard/store';
+import { useSalesDashboard } from '@/regionAPI/sl/sl_sales_dashboard/hooks/useSalesDashboard';
+import type { SalesDashboardCase } from '@/regionAPI/sl/sl_sales_dashboard/types';
+import { getSalesDashboardColumns } from '@/regionAPI/sl/sl_sales_dashboard/utils/columns';
 
 const SalesDashboardPage = () => {
   const navigate = useNavigate();

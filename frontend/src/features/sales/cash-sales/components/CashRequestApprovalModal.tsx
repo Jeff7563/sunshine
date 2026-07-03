@@ -12,15 +12,14 @@ import {
 } from 'react-icons/tb';
 import { SectionTitle, Button } from '@/components';
 import {
-  MOCK_CASH_REQUEST_APPROVALS,
-  type MockCashRequestApproval,
+  type CashRequestApproval,
   type ApprovalItemStatus,
-} from '../mock/mockCashRequestApproval';
+} from '@/regionAPI/sl/sl_cash_sales/types/cashRequestApproval';
 
 interface CashRequestApprovalModalProps {
   open: boolean;
   onClose: () => void;
-  onApproved: (record: MockCashRequestApproval, approvalNo: string) => void;
+  onApproved: (record: CashRequestApproval, approvalNo: string) => void;
 }
 
 const statusBadge = (status: ApprovalItemStatus) => {
@@ -52,7 +51,7 @@ const InfoRow = ({ label, value }: { label: string; value: string }) => (
 export const CashRequestApprovalModal = ({ open, onClose, onApproved }: CashRequestApprovalModalProps) => {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [records, setRecords] = useState(MOCK_CASH_REQUEST_APPROVALS);
+  const [records, setRecords] = useState<CashRequestApproval[]>([]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -68,7 +67,7 @@ export const CashRequestApprovalModal = ({ open, onClose, onApproved }: CashRequ
 
   const selected = records.find((r) => r.id === selectedId) ?? filtered[0] ?? null;
 
-  const updateRecord = (id: string, patch: Partial<MockCashRequestApproval>) => {
+  const updateRecord = (id: string, patch: Partial<CashRequestApproval>) => {
     setRecords((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 

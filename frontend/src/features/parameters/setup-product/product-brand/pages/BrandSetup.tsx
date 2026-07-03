@@ -1,44 +1,20 @@
 import { FaPencil, FaEye } from "react-icons/fa6";
-import { useEffect, useState, useMemo } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import { useState } from "react";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import ActionButtons from "@/components/setup/ActionButtons";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
-import type {
-  PdProductBrandUpsertPayload,
-  PdProductBrandRecord,
-  PdProductBrandViewModel,
-} from "@/regionAPI/pd/pd_product_brand/types";
-import { Alert } from "../../../../../utils/sweetalert";
-import { usePagination } from "../../../../../shared";
+import type { PdProductBrandViewModel } from "@/regionAPI/pd/pd_product_brand/types";
+import { Alert } from '@/utils/alerts/sweetalert';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
-
-const BRAND_INITIAL_FORM: PdProductBrandUpsertPayload = {
-  name: "",
-  product_type_id: null,
-  remark: "",
-  is_active: true,
-};
-
-const toPdProductBrandViewModel = (
-  item: PdProductBrandRecord,
-): PdProductBrandViewModel => ({
-  id: item.id,
-  brand_id: item.id,
-  brand_name: item.name,
-  product_type_id: item.product_type_id,
-  product_type_name: item.product_type_name,
-  remark: item.remark,
-  is_active: item.is_active ?? true,
-});
+import { useProductBrandPage } from "@/regionAPI/pd/pd_product_brand/useProductBrandPage";
 
 interface BrandSetupProps {
   hideTable?: boolean;
@@ -49,17 +25,25 @@ const BrandSetup = ({
   hideTable = false,
   hideForm = false,
 }: BrandSetupProps) => {
-  const [items, setItems] = useState<PdProductBrandViewModel[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] =
-    useState<PdProductBrandUpsertPayload>(BRAND_INITIAL_FORM);
-  const [loading, setLoading] = useState(false);
+  const {
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+  } = useProductBrandPage();
+
+  const { data: typeRows, createProductType } = usePdProductType();
+
   const [detailItem, setDetailItem] = useState<PdProductBrandViewModel | null>(
     null,
   );
-  const { data: typeRows, createProductType } = usePdProductType();
-
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
   const [productTypeForm, setProductTypeForm] =
     useState<PdProductTypeUpsertPayload>({
@@ -67,13 +51,14 @@ const BrandSetup = ({
       remark: "",
       is_active: true,
     });
+  const [isCreatingProductType, setIsCreatingProductType] = useState(false);
 
   const handleProductTypeSubmit = async () => {
     if (!productTypeForm.name) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทสินค้า");
       return;
     }
-    setLoading(true);
+    setIsCreatingProductType(true);
     try {
       const res = await createProductType(productTypeForm);
 
@@ -86,16 +71,9 @@ const BrandSetup = ({
     } catch (error) {
       Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลประเภทสินค้าได้");
     } finally {
-      setLoading(false);
+      setIsCreatingProductType(false);
     }
   };
-
-  const searchFields: (keyof PdProductBrandViewModel)[] = [
-    "brand_id",
-    "brand_name",
-    "product_type_name",
-    "remark",
-  ];
 
   const productTypeOptions = typeRows
     .filter((row) => row.is_active !== false)
@@ -103,100 +81,6 @@ const BrandSetup = ({
       value: row.category_id,
       label: row.category_name,
     }));
-
-  const filteredItems = useMemo(() => {
-    if (!searchTerm) return items;
-    const term = searchTerm.toLowerCase();
-    return items.filter((item) =>
-      searchFields.some((field) => {
-        const value = item[field];
-        return typeof value === "string" && value.toLowerCase().includes(term);
-      }),
-    );
-  }, [items, searchTerm, searchFields]);
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const loadBrands = async () => {
-    setLoading(true);
-    try {
-      const data = await pdProductBrandAPI.listBrands();
-      setItems(data.map(toPdProductBrandViewModel));
-    } catch (error) {
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถโหลดข้อมูลยี่ห้อได้");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadBrands();
-  }, []);
-
-  const updateField = <K extends keyof PdProductBrandUpsertPayload>(
-    key: K,
-    value: PdProductBrandUpsertPayload[K],
-  ) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const resetForm = () => {
-    setFormData(BRAND_INITIAL_FORM);
-    setEditingId(null);
-  };
-
-  const handleEdit = (item: PdProductBrandViewModel) => {
-    setEditingId(item.id);
-    setFormData({
-      name: item.brand_name,
-      product_type_id: item.product_type_id ?? null,
-      remark: item.remark ?? "",
-      is_active: item.is_active,
-    });
-  };
-
-  const handleSubmit = async () => {
-    if (!formData.name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อ");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      if (editingId !== null) {
-        await pdProductBrandAPI.updateBrand(editingId, formData);
-        Alert.success("อัพเดตสำเร็จ", "ยี่ห้อถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        const created = await pdProductBrandAPI.createBrand(formData);
-        setItems((prev) => [
-          ...prev,
-          toPdProductBrandViewModel({
-            ...created,
-            remark: formData.remark,
-            is_active: formData.is_active,
-          }),
-        ]);
-        Alert.success("บันทึกสำเร็จ", "ยี่ห้อถูกบันทึกเรียบร้อยแล้ว");
-      }
-      await loadBrands();
-      resetForm();
-    } catch (error) {
-      Alert.error(
-        "เกิดข้อผิดพลาด",
-        editingId !== null
-          ? "ไม่สามารถอัพเดตยี่ห้อได้"
-          : "ไม่สามารถบันทึกยี่ห้อได้",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  
 
   const columns: ColumnDefinition<PdProductBrandViewModel>[] = [
     {
@@ -248,7 +132,7 @@ const BrandSetup = ({
           </button>
           <ActionButtons
             onEdit={() => handleEdit(item)}
-       
+            onDelete={() => handleDelete(item.id)}
           />
         </div>
       ),
@@ -324,7 +208,8 @@ const BrandSetup = ({
           subtitle="ยี่ห้อทั้งหมด"
           icon={FaPencil}
           columns={columns}
-          data={pagination.pagedItems as PdProductBrandViewModel[]}
+          data={pagination.pagedItems}
+          loading={loading}
           headerActions={
             <>
               <SearchFilter
@@ -432,7 +317,8 @@ const BrandSetup = ({
 
               <button
                 onClick={handleProductTypeSubmit}
-                className="min-w-[100px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700"
+                disabled={isCreatingProductType}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
               >
                 บันทึก
               </button>

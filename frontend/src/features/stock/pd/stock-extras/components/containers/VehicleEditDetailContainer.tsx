@@ -2,7 +2,7 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import {
   LookupModal,
   InputField,
@@ -18,8 +18,8 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
-import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import type {
   VehicleEditDetailFormData,
@@ -28,7 +28,7 @@ import type {
   ColorItem
 } from '@/regionAPI/st/st_stock_extras/types';
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
-import { useSetupProduct } from '@/features/parameters/setup-product/shared/hooks/useSetupProduct';
+import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
 

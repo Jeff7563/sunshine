@@ -8,4 +8,4 @@ export type {
   CustomerProfile,
   PersonSearchFields,
   CompanySearchFields,
-} from './types';
+} from '@/regionAPI/ctm/ctm_customers/uiTypes';

@@ -10,11 +10,12 @@ import {
 import ReturnExchangeFilters from './components/ReturnExchangeFilters';
 import ReturnExchangeOptionsPanel from './components/ReturnExchangeOptionsPanel';
 import ReturnExchangeReportTable from './components/ReturnExchangeReportTable';
+import type { ReturnExchangeRecord } from './components/ReturnExchangeReportTable';
 import {
     INITIAL_FILTER,
     BRANCH_LOOKUP,
     type ReturnExchangeFilter,
-} from './constants';
+} from '@/regionAPI/pr/pr_reports_return_exchange/constants';
 
 type LookupState = {
     open: boolean;
@@ -24,10 +25,7 @@ type LookupState = {
     onSelect: (row: Record<string, unknown>) => void;
 };
 
-const MOCK_DATA = [
-    { returnDate: '27/06/2026', returnNo: 'RET-2606001', deliveryNo: 'DLV-2605112', customerId: 'C-0099', customerName: 'คุณ สมชาย ใจดี', productCode: 'P-001', productName: 'หมวกกันน็อคครึ่งใบ Index', qty: 1, amount: 450, staffName: 'สมยศ ขายดี' },
-    { returnDate: '27/06/2026', returnNo: 'RET-2606002', deliveryNo: 'DLV-2605156', customerId: 'C-0105', customerName: 'คุณ สมศรี สีสวย', productCode: 'P-002', productName: 'เสื้อแจ็คเก็ต Yamaha', qty: 1, amount: 800, staffName: 'สมศรี รักงาน' },
-];
+const REPORT_DATA: ReturnExchangeRecord[] = [];
 
 const ReturnExchangeReportPage = () => {
     const navigate = useNavigate();
@@ -128,7 +126,7 @@ const ReturnExchangeReportPage = () => {
                         </div>
 
                         <div className="pt-6">
-                            {showResult ? <ReturnExchangeReportTable data={MOCK_DATA} /> : null}
+                            {showResult ? <ReturnExchangeReportTable data={REPORT_DATA} /> : null}
                         </div>
                     </div>
 

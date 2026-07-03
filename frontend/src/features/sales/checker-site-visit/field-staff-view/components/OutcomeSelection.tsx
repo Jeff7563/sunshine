@@ -1,6 +1,6 @@
 import { TbCircleCheck, TbCircleX } from 'react-icons/tb';
 import { SectionTitle } from '@/components/data-display/Typography';
-import type { VisitOutcome } from '../../types';
+import type { VisitOutcome } from '@/regionAPI/sl/sl_checker_site_visit/types';
 
 interface OutcomeSelectionProps {
   outcome: VisitOutcome | null;

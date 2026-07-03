@@ -1,6 +1,6 @@
 import { FormField, FormSection, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import type { AdjustmentReportFilter } from '../constants';
+import type { AdjustmentReportFilter } from '@/regionAPI/pr/pr_reports_adjustment/constants';
 
 type AdjustmentReportFiltersProps = {
     filters: AdjustmentReportFilter;

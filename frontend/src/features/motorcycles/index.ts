@@ -1,5 +1,5 @@
 // Motorcycles Feature Index
-export { useMotorcycles, useMotorcycle, useMotorcycleCategories } from './hooks/useMotorcycles';
+export { useMotorcycles, useMotorcycle, useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 export { default as MotorcycleList } from './components/MotorcycleList';
-export * from './services/motorcyclesApi';
-export * from './types';
+export * from '@/regionAPI/pd/pd_motorcycles';
+export * from '@/regionAPI/pd/pd_motorcycles/types';

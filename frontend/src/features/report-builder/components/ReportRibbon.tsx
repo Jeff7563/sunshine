@@ -25,8 +25,8 @@ import {
   LuType as Type,
   LuUndo2 as Undo2,
 } from 'react-icons/lu';
-import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '../types/schema';
-import { tableCellDataToTsv } from '../utils/tableUtils';
+import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '@/regionAPI/report-builder/types/schema';
+import { tableCellDataToTsv } from '@/regionAPI/report-builder/utils/tableUtils';
 import {
   buttonStyle,
   iconButtonStyle,

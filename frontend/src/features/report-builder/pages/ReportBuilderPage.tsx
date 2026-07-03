@@ -4,14 +4,14 @@ import ReportRibbon from '../components/ribbon/ReportRibbon';
 import ReportWorkspacePanel from '../components/canvas/ReportWorkspacePanel';
 import ToastNotification from '../components/feedback/ToastNotification';
 import { useAuth } from '@/features/auth';
-import { useAutoTimeTick } from '../hooks/useAutoTimeTick';
-import { useDocImageLibrary } from '../hooks/useDocImageLibrary';
-import { useReportBuilderPageState } from '../hooks/useReportBuilderPageState';
-import { useReportElementActions } from '../hooks/useReportElementActions';
-import { useReportOutput } from '../hooks/useReportOutput';
-import { useReportViewData } from '../hooks/useReportViewData';
-import { useReportZoom } from '../hooks/useReportZoom';
-import { useReportBuilderStore } from '../store/useReportBuilderStore';
+import { useAutoTimeTick } from '@/regionAPI/report-builder/pageHooks/useAutoTimeTick';
+import { useDocImageLibrary } from '@/regionAPI/report-builder/pageHooks/useDocImageLibrary';
+import { useReportBuilderPageState } from '@/regionAPI/report-builder/pageHooks/useReportBuilderPageState';
+import { useReportElementActions } from '@/regionAPI/report-builder/pageHooks/useReportElementActions';
+import { useReportOutput } from '@/regionAPI/report-builder/pageHooks/useReportOutput';
+import { useReportViewData } from '@/regionAPI/report-builder/pageHooks/useReportViewData';
+import { useReportZoom } from '@/regionAPI/report-builder/pageHooks/useReportZoom';
+import { useReportBuilderStore } from '@/regionAPI/report-builder/pageHooks/store/useReportBuilderStore';
 
 
 const ReportBuilderPage = () => {

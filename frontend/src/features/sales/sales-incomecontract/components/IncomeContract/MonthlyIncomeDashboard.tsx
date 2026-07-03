@@ -12,8 +12,8 @@ import {
 } from 'react-icons/tb';
 import { DashboardMainTable } from '@/components/data-display';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { usePagination } from '@/shared';
-import { useSalesDashboardStore } from '../../../sales-dashboard/store';
+import { usePagination } from '@/components/pagination';
+import { useSalesDashboardStore } from '@/regionAPI/sl/sl_sales_dashboard/store';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 

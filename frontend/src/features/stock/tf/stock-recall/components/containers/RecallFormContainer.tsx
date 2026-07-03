@@ -1,19 +1,19 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Alert } from '@/utils/sweetalert';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import type { RecallFormData, RecallHistoryItem, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
-import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
+import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
-import type { Account } from '@/features/auth/types';
+import type { Account } from '@/regionAPI/auth/types';
 import RecallFormView from '../form/RecallFormView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';

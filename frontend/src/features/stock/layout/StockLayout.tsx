@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { SubNavbar } from '@/components';
-import { useDbMenu } from '@/features/auth/hooks/useDbMenu';
+import { useDbMenu } from '@/regionAPI/auth/useDbMenu';
 
 const StockLayout = () => {
   const location = useLocation();

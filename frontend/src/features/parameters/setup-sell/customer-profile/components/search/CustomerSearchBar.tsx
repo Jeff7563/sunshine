@@ -1,5 +1,5 @@
 import { TbSearch, TbRefresh } from "react-icons/tb";
-import type { CompanySearchFields, PersonSearchFields } from "../../types";
+import type { CompanySearchFields, PersonSearchFields } from '@/regionAPI/ctm/ctm_customers/uiTypes';
 import { INPUT_CLS } from "../../constants";
 
 // ─── Person Search ───────────────────────────────────────────────────────────

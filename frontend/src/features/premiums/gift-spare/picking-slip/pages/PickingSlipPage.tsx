@@ -16,7 +16,7 @@ import PickingSlipForm from '../components/PickingSlipForm';
 import PickingSlipItems from '../components/PickingSlipItems';
 
 // Constants & Types
-import { INITIAL_FORM, PickingSlipItem, PickingSlipFormType } from '../constants';
+import { INITIAL_FORM, PickingSlipItem, PickingSlipFormType } from '@/regionAPI/pr/pr_gift_spare_picking_slip/constants';
 
 const PickingSlipPage: React.FC = () => {
     const currentUser = localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน';

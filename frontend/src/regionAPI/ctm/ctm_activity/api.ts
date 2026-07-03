@@ -1,7 +1,3 @@
-// RegionAPI: API layer
-// File: ctm\ctm_activity\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmActivityRecord, CtmActivityUpsertPayload } from './types';
@@ -42,50 +38,45 @@ const toCtmActivityRecord = (item: BackendCtmActivity): CtmActivityRecord => ({
   updated_by: item.updated_by,
 });
 
+const ENDPOINT = '/api/ctm/customer-activities';
+
 export const ctmActivityAPI = {
   listActivities: async (): Promise<CtmActivityRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmActivity[]> | BackendCtmActivity[]>(
-      '/api/ctm/customer-activities',
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch customer activities'
+      'Failed to fetch customer activities',
     );
     return unwrapRows(res).map(toCtmActivityRecord);
   },
 
   createActivity: async (payload: CtmActivityUpsertPayload): Promise<CtmActivityRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmActivity> | BackendCtmActivity>(
-      '/api/ctm/customer-activities',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create customer activities'
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer activities',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create item');
+    if (!row) throw new Error('Failed to create customer activities');
     return toCtmActivityRecord(row);
   },
 
   updateActivity: async (id: number, payload: CtmActivityUpsertPayload): Promise<CtmActivityRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmActivity> | BackendCtmActivity>(
-      `/api/ctm/customer-activities/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update customer activities'
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer activities',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to update item');
+    if (!row) throw new Error('Failed to update customer activities');
     return toCtmActivityRecord(row);
   },
 
   deleteActivity: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/ctm/customer-activities/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete customer activities'
+      'Failed to delete customer activities',
     );
   },
 };
-

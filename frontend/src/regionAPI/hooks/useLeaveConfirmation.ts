@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 interface UseLeaveConfirmationProps {
   shouldConfirm: boolean;

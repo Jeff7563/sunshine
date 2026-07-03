@@ -3,8 +3,8 @@
 // ใช้ได้ทุก route โดยไม่ต้องสร้าง layout แยกต่อ feature
 import { useMemo } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { getIconComponent } from '@/utils/iconMapper';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { getIconComponent } from '@/utils/ui/iconMapper';
 import type { UserModule } from '@/regionAPI/auth/types';
 import SubNavbar, { SubNavbarItem, SubNavbarChild } from './SubNavbar';
 

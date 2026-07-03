@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { TbHistory, TbReceipt } from 'react-icons/tb';
 import { useSalesBooking } from '@/regionAPI/sl/sl_sales_booking';
 import { PageHeader, Pagination, SearchBar } from '../../../stock/components';
-import { formatDate } from '../../../stock/utils/formatDate';
-import { usePagination } from '../../../stock/hooks/usePagination';
+import { formatDateBuddhist as formatDate } from '@/utils/core/format';
+import { usePagination } from '@/components/pagination';
 
 const SalesHistoryPage = () => {
   const navigate = useNavigate();

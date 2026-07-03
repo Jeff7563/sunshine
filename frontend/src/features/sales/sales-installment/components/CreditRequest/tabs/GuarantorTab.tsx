@@ -1,11 +1,11 @@
-import { thaiIdCardApi } from '@/features/sales/customer/services/thaiIdCardApi';
+import { thaiIdCardApi } from '@/regionAPI/th/thai_id_reader/thaiIdCardApi';
 
 import { InputField, LookupField } from '@/components/forms';
 import { FormCard, FormSection, FormField as Field } from '@/components/forms/FormLayout';
 import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;

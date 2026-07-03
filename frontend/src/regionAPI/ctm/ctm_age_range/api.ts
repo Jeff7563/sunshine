@@ -1,7 +1,3 @@
-// RegionAPI: API layer
-// File: ctm\ctm_age_range\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from './types';
@@ -42,50 +38,45 @@ const toCtmAgeRangeRecord = (item: BackendCtmAgeRange): CtmAgeRangeRecord => ({
   updated_by: item.updated_by,
 });
 
+const ENDPOINT = '/api/ctm/customer-age-ranges';
+
 export const ctmAgeRangeAPI = {
   listAgeRanges: async (): Promise<CtmAgeRangeRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmAgeRange[]> | BackendCtmAgeRange[]>(
-      '/api/ctm/customer-age-ranges',
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch customer age ranges'
+      'Failed to fetch customer age ranges',
     );
     return unwrapRows(res).map(toCtmAgeRangeRecord);
   },
 
   createAgeRange: async (payload: CtmAgeRangeUpsertPayload): Promise<CtmAgeRangeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmAgeRange> | BackendCtmAgeRange>(
-      '/api/ctm/customer-age-ranges',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create customer age ranges'
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer age ranges',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create item');
+    if (!row) throw new Error('Failed to create customer age ranges');
     return toCtmAgeRangeRecord(row);
   },
 
   updateAgeRange: async (id: number, payload: CtmAgeRangeUpsertPayload): Promise<CtmAgeRangeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmAgeRange> | BackendCtmAgeRange>(
-      `/api/ctm/customer-age-ranges/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update customer age ranges'
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer age ranges',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to update item');
+    if (!row) throw new Error('Failed to update customer age ranges');
     return toCtmAgeRangeRecord(row);
   },
 
   deleteAgeRange: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/ctm/customer-age-ranges/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete customer age ranges'
+      'Failed to delete customer age ranges',
     );
   },
 };
-

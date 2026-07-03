@@ -1,5 +1,5 @@
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
-import type { VehicleStockData } from '../types';
+import type { VehicleStockData } from '@/regionAPI/st/st_inquiry_vehicle_stock/types';
 
 interface RepairRecord {
   id: string;

@@ -1,6 +1,6 @@
 import React from 'react';
 import BaseStickyFormHeader from '@/components/layout/StickyFormHeader';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 
 const StickyFormHeader: React.FC<any> = (props) => {

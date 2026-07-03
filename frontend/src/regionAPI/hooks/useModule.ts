@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 /**
  * สะพาน Navbar ↔ Auth — ส่งต่อ `modules` / `roleCodes` จาก `useAuth`

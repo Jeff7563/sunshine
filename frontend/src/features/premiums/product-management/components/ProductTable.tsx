@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbBox, TbEdit, TbPackage, TbDownload, TbX } from 'react-icons/tb';
-import { Product } from '../types';
+import { Product } from '@/regionAPI/pr/pr_product_management/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { DashboardMainTable } from '@/features/premiums/components';
 

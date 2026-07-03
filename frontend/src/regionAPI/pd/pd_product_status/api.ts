@@ -1,29 +1,24 @@
-// RegionAPI: API layer
-// File: pd\pd_product_status\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductStatusRecord, PdProductStatusUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd/pd_product_setup_status/statuses';
 
 export const pdProductStatusAPI = {
   listStatuses: async (): Promise<PdProductStatusRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd/pd_product_setup_status/statuses',
+    const res = await requestJson<PdApiResponse<PdProductStatusRecord[]> | PdProductStatusRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch statuses'
+      'Failed to fetch status',
     );
     return unwrapPdRows(res);
   },
 
   createStatus: async (payload: PdProductStatusUpsertPayload): Promise<PdProductStatusRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd/pd_product_setup_status/statuses',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create status'
+    const res = await requestJson<PdApiResponse<PdProductStatusRecord> | PdProductStatusRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create status',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create status');
@@ -31,13 +26,10 @@ export const pdProductStatusAPI = {
   },
 
   updateStatus: async (id: number, payload: PdProductStatusUpsertPayload): Promise<PdProductStatusRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd/pd_product_setup_status/statuses/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update status'
+    const res = await requestJson<PdApiResponse<PdProductStatusRecord> | PdProductStatusRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update status',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update status');
@@ -46,9 +38,9 @@ export const pdProductStatusAPI = {
 
   deleteStatus: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_status/statuses/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete status'
+      'Failed to delete status',
     );
   },
 };

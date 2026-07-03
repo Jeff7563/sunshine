@@ -16,7 +16,7 @@ import {
     PRODUCT_LOOKUP,
     PRODUCT_GROUP_LOOKUP,
     type MovementReportFilter,
-} from './constants';
+} from '@/regionAPI/pr/pr_reports_movement/constants';
 
 type LookupState = {
     open: boolean;

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { TbBoxMultiple } from 'react-icons/tb';
-import { useStockOnDate } from '../hooks/useStockOnDate';
-import { stockOnDateApi } from '../services/stockOnDateApi';
-import type { StockOnDateResultItem } from '../types';
+import { useStockOnDate } from '@/regionAPI/st/st_inquiry_ui/useStockOnDate';
+import { stockOnDateApi } from '@/regionAPI/st/st_inquiry_stock_on_date';
+import type { StockOnDateResultItem } from '@/regionAPI/st/st_inquiry_stock_on_date/types';
 import type { LookupColumn } from '@/components';
 import { LookupInput } from '@/components';
 import InquiryPageShell from '../../layout/InquiryPageShell';
@@ -11,9 +11,9 @@ import InquiryEmptyState from '../../components/InquiryEmptyState';
 import InquiryResultsCard from '../../components/InquiryResultsCard';
 import InquiryResultRow, { InquiryResultField } from '../../components/InquiryResultRow';
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
-import { Pagination } from '../../components/Pagination';
+import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
-import { formatDateDMY } from '../../../../utils/format';
+import { formatDateDMY } from '@/utils/core/format';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();

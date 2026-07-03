@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useCreditRequestForm } from '../hooks/useCreditRequestForm';
+import { useCreditRequestForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditRequestForm';
 import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
 import { useNavigate } from 'react-router-dom';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';

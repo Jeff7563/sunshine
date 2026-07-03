@@ -5,4 +5,4 @@ export type {
 	ModelFormData,
 	SubModelItem,
 	SubModelFormData,
-} from './types';
+} from '@/regionAPI/pd/pd_product_model/uiTypes';

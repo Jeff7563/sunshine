@@ -1,5 +1,5 @@
 import { LookupModal } from '../../../../stock/components';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/hook';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';

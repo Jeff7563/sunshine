@@ -1,2 +1,2 @@
 export { default as CommissionPage } from './pages/CommissionPage';
-export * from './types';
+export * from '@/regionAPI/sl/sl_commission/uiTypes';

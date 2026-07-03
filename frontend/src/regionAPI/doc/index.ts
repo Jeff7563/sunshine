@@ -7,3 +7,6 @@ export * from './doc_credit_request';
 export * from './doc_img';
 export * from './doc_quotation';
 export * from './doc_purchase_request';
+export * from './doc_purposes';
+export * from './doc_set_document_prefixes';
+export * from './doc_number_setup';

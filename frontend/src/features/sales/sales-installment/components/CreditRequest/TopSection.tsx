@@ -1,7 +1,7 @@
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { Button } from '@/components';
-import { STATUS_LEGEND } from '../CreditApprovalTabs/constants';
+import { STATUS_LEGEND } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
 
 export const TopSection = ({
   formState,
@@ -93,12 +93,8 @@ export const TopSection = ({
 
           <div className="grid grid-cols-12 gap-4">
             <Field
-              label={
-                <div className="flex items-center gap-1.5">
-                  <span>เลขที่ใบคำขอสินเชื่อ เดิม</span>
-                  <span className="text-red-500 font-bold text-xs">* ***R: Reject</span>
-                </div>
-              }
+              label="เลขที่ใบคำขอสินเชื่อ เดิม"
+              labelRight={<span className="text-red-500 font-bold text-xs">* ***R: Reject</span>}
               className="col-span-12 md:col-span-6"
             >
               <LookupField

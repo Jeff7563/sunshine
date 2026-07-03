@@ -1,20 +1,20 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
 import type Konva from "konva";
-import { useReportBuilderStore } from "../../store/useReportBuilderStore";
-import type { ReportDocumentSchema, ReportElement, ReportTableElement } from "../../types/schema";
-import { applyAutoFitToContents } from "../../utils/tableAutoFit";
-import { clamp, snapPosition } from "../../utils/canvasSnap";
+import { useReportBuilderStore } from '@/regionAPI/report-builder/pageHooks/store/useReportBuilderStore';
+import type { ReportDocumentSchema, ReportElement, ReportTableElement } from '@/regionAPI/report-builder/types/schema';
+import { applyAutoFitToContents } from '@/regionAPI/report-builder/utils/tableAutoFit';
+import { clamp, snapPosition } from '@/regionAPI/report-builder/utils/canvasSnap';
 import {
   getTrackOffsets,
   normalizeTableCellData,
   normalizeTableLayout,
   sortTableDataByColumn,
-} from "../../utils/tableUtils";
+} from '@/regionAPI/report-builder/utils/tableUtils';
 import {
   unmergeWouldLoseData,
   getTableValidationMessage,
-} from "../../utils/tableValidation";
+} from '@/regionAPI/report-builder/utils/tableValidation';
 import CanvasElement from "./CanvasElement";
 import TablePreviewOverlay from "./TablePreviewOverlay";
 

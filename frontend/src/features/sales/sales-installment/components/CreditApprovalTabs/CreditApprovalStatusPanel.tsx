@@ -1,5 +1,5 @@
-import { STATUS_FILTER_OPTIONS } from './constants';
-import type { CreditStatus } from './types';
+import { STATUS_FILTER_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
+import type { CreditStatus } from '@/regionAPI/sl/sl_sales_installment/types';
 
 interface CreditApprovalStatusPanelProps {
   value: CreditStatus | '';

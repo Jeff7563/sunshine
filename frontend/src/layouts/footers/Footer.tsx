@@ -1,7 +1,7 @@
 import { BodyText, SectionTitle } from '@/components';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getSafeStorageItem } from '@/utils/theme';
+import { getSafeStorageItem } from '@/utils/ui/theme';
 import { TbWorld, TbShieldCheck, TbPhoneCall, TbHelp, TbSettings, TbLayoutGrid } from 'react-icons/tb';
 
 const Footer: React.FC = () => {

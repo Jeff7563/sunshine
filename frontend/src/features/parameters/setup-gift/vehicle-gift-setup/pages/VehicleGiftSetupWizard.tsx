@@ -1,215 +1,51 @@
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React from "react";
 import { createPortal } from "react-dom";
 import { FaGift, FaXmark, FaChevronDown } from "react-icons/fa6";
-import { Alert } from "@/utils/sweetalert";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import type { VehicleGiftFormData, VehicleGiftSetupItem } from "../types";
-
-import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
-import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
-import { usePrFreebiePage } from '@/regionAPI/pr/pr_freebie/pageHooks/usePrFreebiePage';
-type ModalType = "brand" | "model" | "gift" | null;
-
-const INITIAL_FORM: VehicleGiftFormData = {
-  brand_id: 0,
-  brand_name: "",
-  model_id: 0,
-  model_name: "",
-  freebie_ids: [],
-};
-
-interface QuickAddForm {
-  name: string;
-  code: string;
-  remark: string;
-  amount: string;
-  is_active: boolean;
-}
-
-const INITIAL_QUICK_ADD: QuickAddForm = {
-  name: "",
-  code: "",
-  remark: "",
-  amount: "",
-  is_active: true,
-};
+import type { VehicleGiftSetupItem } from '@/regionAPI/pr/pr_vehicle_gift_setup/types';
+import { useVehicleGiftSetupPage } from '@/regionAPI/pr/pr_vehicle_gift_setup/useVehicleGiftSetupPage';
 
 const VehicleGiftSetupWizard: React.FC = () => {
-  const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const [quickAddForm, setQuickAddForm] = useState<QuickAddForm>(INITIAL_QUICK_ADD);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isOpenGiftDropdown, setIsOpenGiftDropdown] = useState(false);
-  const [giftSearchTerm, setGiftSearchTerm] = useState("");
-
-  const giftDropdownRef = useRef<HTMLDivElement>(null);
-
-  const { data: brands, createBrand } = usePdProductBrand();
-  const { data: freebies, createPrFreebie } = usePrFreebiePage();
-
   const {
     editingId,
     searchTerm,
     setSearchTerm,
     formData,
     setFormData,
-    updateField,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<VehicleGiftSetupItem, VehicleGiftFormData>({
-    initialData: [],
-    initialForm: INITIAL_FORM,
-    searchFields: ["brand_name", "model_name", "freebie_names"],
-    toFormData: (item) => {
-      const { id: _id, freebie_names: _names, ...form } = item;
-      return form;
-    },
-    toItem: (form, id) => ({
-      id,
-      ...form,
-      freebie_names: form.freebie_ids
-        .map((freebieId) => freebies.find((f) => f.freebie_id === freebieId)?.freebie_name || "")
-        .filter(Boolean)
-        .join(", "),
-    }),
-    validate: (form) => {
-      if (!form.brand_id) return "กรุณาเลือกแบรนด์";
-      if (!form.model_id) return "กรุณาเลือกรุ่นหลัก";
-      if (form.freebie_ids.length === 0) return "กรุณาเลือกของแถมอย่างน้อย 1 รายการ";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบรายการรถ+ของแถมนี้?",
-    entityLabel: "รถ+ของแถม",
-  });
-
-  const { data: models, createModel } = usePdProductModel(formData.brand_id || undefined);
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (giftDropdownRef.current && !giftDropdownRef.current.contains(event.target as Node)) {
-        setIsOpenGiftDropdown(false);
-        setGiftSearchTerm("");
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const updateQuickAdd = (key: keyof QuickAddForm, value: QuickAddForm[keyof QuickAddForm]) => {
-    setQuickAddForm((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const openQuickAdd = (type: ModalType) => {
-    setQuickAddForm(INITIAL_QUICK_ADD);
-    setActiveModal(type);
-  };
-
-  const handleQuickAddSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!quickAddForm.name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อที่ต้องการเพิ่ม");
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      switch (activeModal) {
-        case "brand":
-          await createBrand({
-            name: quickAddForm.name,
-            code: quickAddForm.code || undefined,
-            remark: quickAddForm.remark || undefined,
-            is_active: quickAddForm.is_active,
-          });
-          break;
-        case "model":
-          if (!formData.brand_id) throw new Error("Please select brand first");
-          await createModel({
-            brand_id: formData.brand_id,
-            model_name: quickAddForm.name,
-            model_code: quickAddForm.code || undefined,
-            remark: quickAddForm.remark || undefined,
-            is_active: quickAddForm.is_active,
-          });
-          break;
-        case "gift":
-          await createPrFreebie({
-            freebie_code: quickAddForm.code || quickAddForm.name.slice(0, 20),
-            freebie_name: quickAddForm.name,
-            description: quickAddForm.remark || undefined,
-            amount: quickAddForm.amount ? Number(quickAddForm.amount) : undefined,
-            is_active: quickAddForm.is_active,
-          });
-          break;
-      }
-
-      Alert.success("เพิ่มข้อมูลสำเร็จ", `เพิ่มข้อมูล "${quickAddForm.name}" เรียบร้อยแล้ว`);
-      setActiveModal(null);
-    } catch (err) {
-      console.error(err);
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถเพิ่มข้อมูลได้");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const filteredBrands = brands.filter((b) => b.is_active !== false);
-  const filteredModels = models.filter((m) => m.is_active !== false);
-  const filteredFreebies = freebies.filter((f) => f.is_active !== false);
-  const searchedFreebies = useMemo(() => {
-    const term = giftSearchTerm.trim().toLowerCase();
-    if (!term) return filteredFreebies;
-    return filteredFreebies.filter(
-      (f) =>
-        f.freebie_name.toLowerCase().includes(term) ||
-        (f.freebie_code?.toLowerCase().includes(term) ?? false),
-    );
-  }, [filteredFreebies, giftSearchTerm]);
-
-  const toggleGiftDropdown = () => {
-    setIsOpenGiftDropdown((prev) => {
-      if (prev) setGiftSearchTerm("");
-      return !prev;
-    });
-  };
-
-  const toggleGiftSelection = (freebieId: number) => {
-    const isSelected = formData.freebie_ids.includes(freebieId);
-    const newIds = isSelected
-      ? formData.freebie_ids.filter((id) => id !== freebieId)
-      : [...formData.freebie_ids, freebieId];
-    updateField("freebie_ids", newIds);
-  };
-
-  const getSelectedGiftsLabel = () => {
-    if (formData.freebie_ids.length === 0) return "-- เลือกของแถม (ติ้กได้หลายชิ้น) --";
-    if (formData.freebie_ids.length === 1) {
-      return freebies.find((f) => f.freebie_id === formData.freebie_ids[0])?.freebie_name || "เลือกแล้ว 1 ชิ้น";
-    }
-    return `เลือกแล้ว ${formData.freebie_ids.length} ชิ้น`;
-  };
-
-  const getModalTitle = () => {
-    switch (activeModal) {
-      case "brand":
-        return "เพิ่มแบรนด์ใหม่ (Brand)";
-      case "model":
-        return "เพิ่มรุ่นหลักใหม่ (Model)";
-      case "gift":
-        return "เพิ่มของแถมใหม่ (Freebie)";
-      default:
-        return "";
-    }
-  };
+    activeModal,
+    setActiveModal,
+    quickAddForm,
+    isSubmitting,
+    isOpenGiftDropdown,
+    giftSearchTerm,
+    setGiftSearchTerm,
+    giftDropdownRef,
+    brands,
+    models,
+    freebies,
+    filteredBrands,
+    filteredModels,
+    searchedFreebies,
+    updateQuickAdd,
+    openQuickAdd,
+    handleQuickAddSubmit,
+    toggleGiftDropdown,
+    toggleGiftSelection,
+    getSelectedGiftsLabel,
+    getModalTitle,
+  } = useVehicleGiftSetupPage();
 
   const columns: ColumnDefinition<VehicleGiftSetupItem>[] = [
     { header: "แบรนด์", key: "brand_name" },

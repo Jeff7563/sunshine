@@ -1,6 +1,6 @@
 import { TbFilter, TbUser } from 'react-icons/tb';
 import { SectionTitle } from '@/components';
-import { PRINTER_OPTIONS, type MovementSummaryFilter } from '../constants';
+import { PRINTER_OPTIONS, type MovementSummaryFilter } from '@/regionAPI/pr/pr_reports_movement_summary/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type MovementSummaryOptionsPanelProps = {

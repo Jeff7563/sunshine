@@ -2,16 +2,16 @@ import { useState, type MutableRefObject } from 'react';
 import { Circle, Group, Image as KonvaImage, Line, Path, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
 import useImage from 'use-image';
-import type { ReportElement } from '../../types/schema';
-import { formatTextContent, getTextFontStyle } from '../../utils/textFormatting';
+import type { ReportElement } from '@/regionAPI/report-builder/types/schema';
+import { formatTextContent, getTextFontStyle } from '@/regionAPI/report-builder/utils/textFormatting';
 import {
   getTableRowType,
-} from '../../utils/tableBorderPresets';
+} from '@/regionAPI/report-builder/utils/tableBorderPresets';
 import {
   createReportTableViewModel,
   getCoveringMergedCell,
   getTableStyleKey,
-} from '../../utils/tableElementViewModel';
+} from '@/regionAPI/report-builder/utils/tableElementViewModel';
 
 interface CanvasElementProps {
   element: ReportElement;

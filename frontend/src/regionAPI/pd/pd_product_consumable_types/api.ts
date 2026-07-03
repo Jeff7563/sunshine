@@ -1,29 +1,24 @@
-// RegionAPI: API layer
-// File: pd\pd_product_consumable_types\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd-product-consumable-types';
 
 export const pdProductConsumableTypesAPI = {
   listConsumables: async (): Promise<PdProductConsumableTypesRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product-consumable-types',
+    const res = await requestJson<PdApiResponse<PdProductConsumableTypesRecord[]> | PdProductConsumableTypesRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch consumable types'
+      'Failed to fetch consumable type',
     );
     return unwrapPdRows(res);
   },
 
   createConsumable: async (payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product-consumable-types',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create consumable type'
+    const res = await requestJson<PdApiResponse<PdProductConsumableTypesRecord> | PdProductConsumableTypesRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create consumable type',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create consumable type');
@@ -31,13 +26,10 @@ export const pdProductConsumableTypesAPI = {
   },
 
   updateConsumable: async (id: number, payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product-consumable-types/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update consumable type'
+    const res = await requestJson<PdApiResponse<PdProductConsumableTypesRecord> | PdProductConsumableTypesRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update consumable type',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update consumable type');
@@ -46,9 +38,9 @@ export const pdProductConsumableTypesAPI = {
 
   deleteConsumable: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product-consumable-types/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete consumable type'
+      'Failed to delete consumable type',
     );
   },
 };

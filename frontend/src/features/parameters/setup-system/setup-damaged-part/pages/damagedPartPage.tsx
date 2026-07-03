@@ -1,60 +1,18 @@
 import { FaBoxOpen } from "react-icons/fa6";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import InputField from "@/components/forms/InputField";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
+import { DashboardMainTable } from '@/components';
+import { useDamagedPartPage } from '@/regionAPI/st/st_damaged_part_setup/useDamagedPartPage';
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 import type {
   DamagedPartItem,
-  DamagedPartFormData,
   ItemCategoryType,
-} from "../types";
-
-// ─── Initial Form Data ─────────────────────────────────────────────────────
-
-const DAMAGED_PART_INITIAL_FORM: DamagedPartFormData = {
-  item_category: "vehicle",
-  code: "",
-  name: "",
-  remarks: "",
-  is_active: true,
-};
-
-// ─── Mock Data (Replace with API) ───────────────────────────────────────────
-
-const initialData: DamagedPartItem[] = [
-  {
-    damaged_part_id: 1,
-    item_category: "vehicle",
-    code: "V-DAM-001",
-    name: "รอยขนข้างถัง",
-    remarks: "รอยขนขนาดเล็ก",
-    is_active: true,
-  },
-  {
-    damaged_part_id: 2,
-    item_category: "spare_part",
-    code: "SP-DAM-001",
-    name: "กระจกหักซ้าย",
-    remarks: "กระจกมองข้างหัก",
-    is_active: true,
-  },
-  {
-    damaged_part_id: 3,
-    item_category: "freebie",
-    code: "FB-DAM-001",
-    name: "แพ็คเกจหายไป",
-    remarks: "อุปกรณ์แถมไม่ครบ",
-    is_active: false,
-  },
-];
-
-// ─── Helper Functions ───────────────────────────────────────────────────────
+} from '@/regionAPI/st/st_damaged_part_setup/types';
 
 const getItemCategoryDisplay = (category: ItemCategoryType) => {
   switch (category) {
@@ -75,8 +33,6 @@ const getItemCategoryOptions = () => [
   { label: "ของแถม", value: "freebie" as ItemCategoryType },
 ];
 
-// ─── Component ───────────────────────────────────────────────────────────────
-
 const damagedPartPage = () => {
   const {
     editingId,
@@ -89,36 +45,7 @@ const damagedPartPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<DamagedPartItem, DamagedPartFormData>({
-    initialData,
-    initialForm: DAMAGED_PART_INITIAL_FORM,
-    idField: "damaged_part_id",
-    searchFields: ["code", "name", "remarks", "item_category"],
-    toFormData: (item) => ({
-      item_category: item.item_category,
-      code: item.code,
-      name: item.name,
-      remarks: item.remarks ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      damaged_part_id: id,
-      item_category: form.item_category,
-      code: form.code,
-      name: form.name,
-      remarks: form.remarks,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.code?.trim()) return "กรุณากรอกรหัส";
-      if (!form.name?.trim()) return "กรุณากรอกชื่อ";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบข้อมูลสภาพสินค้านี้?",
-    entityLabel: "ข้อมูลสภาพสินค้า",
-  });
+  } = useDamagedPartPage();
 
   const columns = [
     {
