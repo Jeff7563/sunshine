@@ -1,5 +1,5 @@
-import { TbBan, TbInfoCircle } from 'react-icons/tb';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { TbBan } from 'react-icons/tb';
+import { BodyText } from '@/components/data-display/Typography';
 
 interface VoidInformationBannerProps {
   reason?: string;
@@ -7,39 +7,56 @@ interface VoidInformationBannerProps {
   recordDate?: string;
 }
 
+const formatCancelDate = (dateStr?: string) => {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
 export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
   reason,
   cancelledBy,
-  recordDate: _recordDate
-}) => {
-
-  return (
-    <div className="mb-8 flex items-center gap-6 bg-slate-950 text-white rounded-[2rem] px-8 py-6 shadow-sm border-l-[12px] border-l-red-600 animate-in slide-in-from-top duration-500 overflow-hidden relative group">
-      {/* Background Glow Orb */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none" />
-
-      {/* Icon */}
-      <div className="p-4 bg-red-600/20 text-red-500 rounded-2xl border border-red-500/30 shrink-0 shadow-lg shadow-red-500/10">
-        <TbBan size={32} />
+  recordDate,
+}) => (
+  <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3.5">
+    <div className="flex items-start gap-3 flex-1 min-w-0">
+      <div className="shrink-0 w-10 h-10 rounded-xl bg-white border border-rose-200 flex items-center justify-center text-rose-500 shadow-sm">
+        <TbBan size={20} />
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3 mb-1">
-          <SectionTitle as="h3" className="text-xl font-bold tracking-tight text-white uppercase">เอกสารฉบับนี้ถูกยกเลิกแล้ว</SectionTitle>
-          <BodyText as="span" className="px-3 py-0.5 bg-red-600 text-white text-[10px] font-medium uppercase tracking-widest rounded-full">Read-Only Mode</BodyText>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2 mb-0.5">
+          <BodyText as="span" className="text-sm font-bold text-rose-900">
+            เอกสารฉบับนี้ถูกยกเลิกแล้ว
+          </BodyText>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold text-rose-600 bg-white border border-rose-200">
+            ยกเลิก
+          </span>
         </div>
-        <BodyText as="p" className="text-slate-400 text-sm font-medium flex items-center gap-2">
-          <TbInfoCircle className="text-red-500 shrink-0" />
-          เหตุผล: <BodyText as="span" className="text-white italic">{reason || 'ไม่ได้ระบุเหตุผลการยกเลิก'}</BodyText>
+        <BodyText as="p" className="text-xs text-rose-700/90 leading-relaxed">
+          เหตุผล:{' '}
+          <BodyText as="span" className="font-medium text-rose-900">
+            {reason || 'ไม่ได้ระบุเหตุผลการยกเลิก'}
+          </BodyText>
         </BodyText>
       </div>
-
-      {/* Cancelled By */}
-      <div className="text-right pl-6 hidden md:block min-w-[120px] shrink-0">
-        <BodyText as="p" className="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-1">ยกเลิกโดย</BodyText>
-        <BodyText as="p" className="text-base font-medium text-white leading-tight">{cancelledBy || 'ไม่ระบุชื่อ'}</BodyText>
-      </div>
     </div>
-  );
-};
+
+    {(cancelledBy || recordDate) && (
+      <div className="shrink-0 sm:text-right sm:pl-4 sm:border-l sm:border-rose-200/80 flex sm:flex-col gap-1 sm:gap-0.5 text-xs">
+        {cancelledBy && (
+          <BodyText as="p" className="text-rose-600/80">
+            ยกเลิกโดย{' '}
+            <BodyText as="span" className="font-semibold text-rose-900">{cancelledBy}</BodyText>
+          </BodyText>
+        )}
+        {recordDate && (
+          <BodyText as="p" className="text-rose-600/70 tabular-nums">
+            {formatCancelDate(recordDate)}
+          </BodyText>
+        )}
+      </div>
+    )}
+  </div>
+);

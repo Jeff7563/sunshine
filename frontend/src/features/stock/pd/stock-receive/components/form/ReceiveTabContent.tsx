@@ -158,7 +158,7 @@ const ReceiveTabContent = ({
     <div className="bg-transparent flex flex-col gap-4">
       <div className={`relative z-10 pt-2 ${isReadOnly ? 'pointer-events-none' : ''}`}>
 
-        {/* แถว 1–2: สาขา → คลัง → ประเภท → กลุ่มสินค้า (ซ้ายไปขวา) */}
+        {/* แถว 1–2: grid 4 คอลัมน์ — กลุ่มประเภท=วันที่รับ, แหล่งที่มา=เลขที่ใบรับ */}
         <FormSection title="ข้อมูลทั่วไป" cols={4} showDivider={false}>
           <FormField label="สาขาที่รับรถ" required error={errors.branch_id}>
             <input
@@ -203,8 +203,8 @@ const ReceiveTabContent = ({
           </FormField>
 
           <FormField label="สภาพรถ">
-            <div className="flex items-center gap-6 mt-1.5 h-[38px]">
-              <label className="flex items-center gap-2 cursor-pointer group">
+            <div className="flex items-center gap-4 mt-1.5 h-[38px]">
+              <label className="flex items-center gap-2 cursor-pointer group whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={formData.condition === 'รถใหม่'}
@@ -220,7 +220,7 @@ const ReceiveTabContent = ({
                 />
                 <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">รถใหม่</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer group">
+              <label className="flex items-center gap-2 cursor-pointer group whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={formData.condition === 'รถมือสอง'}
@@ -253,9 +253,7 @@ const ReceiveTabContent = ({
               disabled={formData.condition === 'รถใหม่'}
             />
           </FormField>
-        </FormSection>
 
-        <FormSection title="" cols={3} showDivider={false}>
           <FormField label="แหล่งที่มา">
             <InlineCreateSelect
               options={vehicleSourceOptions}
@@ -267,29 +265,31 @@ const ReceiveTabContent = ({
             />
           </FormField>
 
-          <FormField label="สภาพขาเข้า">
-            <select
-              value={formData.incoming_condition || ''}
-              onChange={(e) => setFormData((p) => ({ ...p, incoming_condition: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-primary-500 focus:ring-0 outline-none bg-white font-normal cursor-pointer appearance-none"
-            >
-              {GRADE_OPTIONS.map((g) => (
-                <option key={g || 'in-empty'} value={g}>{g || '-'}</option>
-              ))}
-            </select>
-          </FormField>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 w-full min-w-0">
+            <FormField label="สภาพขาเข้า" className="min-w-0">
+              <select
+                value={formData.incoming_condition || ''}
+                onChange={(e) => setFormData((p) => ({ ...p, incoming_condition: e.target.value }))}
+                className="w-full max-w-[72px] px-1.5 py-2 rounded-lg border border-slate-200 text-sm text-center focus:border-primary-500 focus:ring-0 outline-none bg-white font-normal cursor-pointer appearance-none"
+              >
+                {GRADE_OPTIONS.map((g) => (
+                  <option key={g || 'in-empty'} value={g}>{g || '-'}</option>
+                ))}
+              </select>
+            </FormField>
 
-          <FormField label="เกรดขาออก">
-            <select
-              value={formData.outgoing_grade || ''}
-              onChange={(e) => setFormData((p) => ({ ...p, outgoing_grade: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:border-primary-500 focus:ring-0 outline-none bg-white font-normal cursor-pointer appearance-none"
-            >
-              {GRADE_OPTIONS.map((g) => (
-                <option key={g || 'out-empty'} value={g}>{g || '-'}</option>
-              ))}
-            </select>
-          </FormField>
+            <FormField label="เกรดขาออก" className="min-w-0">
+              <select
+                value={formData.outgoing_grade || ''}
+                onChange={(e) => setFormData((p) => ({ ...p, outgoing_grade: e.target.value }))}
+                className="w-full max-w-[72px] px-1.5 py-2 rounded-lg border border-slate-200 text-sm text-center focus:border-primary-500 focus:ring-0 outline-none bg-white font-normal cursor-pointer appearance-none"
+              >
+                {GRADE_OPTIONS.map((g) => (
+                  <option key={g || 'out-empty'} value={g}>{g || '-'}</option>
+                ))}
+              </select>
+            </FormField>
+          </div>
         </FormSection>
 
         {/* แถว 3: เจ้าหนี้ → ใบส่ง → วันที่ส่ง → แยกใบ (ซ้ายไปขวา) */}

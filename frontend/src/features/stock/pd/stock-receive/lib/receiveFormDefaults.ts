@@ -1,4 +1,4 @@
-import type { StockReceiveFormData, ReceiveVehicleFormData } from '@/regionAPI/st/st_stock_receive/types';
+import type { StockReceiveFormData, ReceiveVehicleFormData, StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 
 const currentYear = new Date().getFullYear();
 
@@ -80,3 +80,32 @@ export const createVehicleFormWithUser = (userName: string): ReceiveVehicleFormD
   ...emptyVehicleForm,
   created_by: userName
 });
+
+export function mapStockReceiveItemToFormData(item: StockReceiveItem): StockReceiveFormData {
+  return {
+    receive_id: item.receive_id,
+    receive_date: item.receive_date,
+    branch_id: item.branch_id || 0,
+    supplier_id: item.supplier_id || '',
+    creditor_name: item.creditor_name || '',
+    delivery_no: item.delivery_no || '',
+    delivery_date: item.delivery_date || '',
+    warehouse_id: item.warehouse_id || 0,
+    invoice_no: item.invoice_no ?? '',
+    invoice_date: item.invoice_date ?? '',
+    invoice_issuer_name: item.invoice_issuer_name ?? '',
+    is_separate_invoice: item.is_separate_invoice,
+    condition: item.condition,
+    source_from: item.source_from || 'พร้อมขาย',
+    vehicle_source: item.vehicle_source || '',
+    incoming_condition: item.incoming_condition || '',
+    outgoing_grade: item.outgoing_grade || '',
+    status: item.status,
+    remark: item.remark ?? '',
+    cancel_reason: item.cancel_reason,
+    cancelled_by: item.cancelled_by,
+    cancelled_date: item.cancelled_date,
+    created_by: item.created_by ?? 'ไม่ระบุ',
+    created_date: item.created_date ?? item.receive_date,
+  };
+}

@@ -3,14 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import { StatusBadge } from '@/components';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
-import type { DateFilterValue } from '@/components/data-display';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import { Alert } from '@/utils/sweetalert';
 import { useGlobalPresence } from '@/regionAPI/presence/hook';
-import { filterReceiveItems } from '../../lib/receiveFilters';
+import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
+import { filterReceiveHistoryRows } from '../../lib/receiveFilters';
+import {
+  flattenReceiveToRows,
+  buildReceiveFilterOptions,
+  computeReceiveStats,
+  sortReceiveHistoryRows,
+  defaultReceiveHistoryFilters,
+  type ReceiveHistoryFilters,
+} from '../../lib/receiveHistoryUtils';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import ReceiveHistoryView from '../dashboard/ReceiveHistoryView';
+import ReceiveViewModal from '../modals/ReceiveViewModal';
+import { USE_RECEIVE_HISTORY_MOCK, receiveHistoryMockItems } from '../../lib/receiveHistoryMockData';
 
 const getBadgeStatus = (status: string) => {
   if (status === 'received') return 'completed';
@@ -22,32 +34,75 @@ export default function ReceiveHistoryContainer() {
   const navigate = useNavigate();
   const { items, deleteItem, requestCancel, fetchItems } = useStStockReceive();
   const { account } = useAuth();
+  const { filterByBranch } = useStockBranchScope();
+  const { data: brands = [] } = usePdProductBrand();
+  const { data: vehicleSources = [] } = usePdVehicleSource();
+  const { data: productTypes = [] } = usePdProductTypeVehicle();
 
   const userName = account
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'received' | 'pending' | 'cancelled'>('all');
-  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'range', from: '', to: '' });
+  const [filters, setFilters] = useState<ReceiveHistoryFilters>(defaultReceiveHistoryFilters());
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [itemToVoid, setItemToVoid] = useState<StockReceiveItem | null>(null);
+  const [viewItem, setViewItem] = useState<StockReceiveItem | null>(null);
 
   const globalActive = useGlobalPresence();
 
-  const filteredItems = useMemo(
-    () => filterReceiveItems(items, searchTerm, statusFilter, dateFilterVal),
-    [items, searchTerm, statusFilter, dateFilterVal],
+  const scopedItems = useMemo(() => {
+    const source = USE_RECEIVE_HISTORY_MOCK && items.length === 0 ? receiveHistoryMockItems : items;
+    return filterByBranch(source);
+  }, [items, filterByBranch]);
+
+  const allRows = useMemo(() => flattenReceiveToRows(scopedItems), [scopedItems]);
+
+  const filterOptions = useMemo(
+    () => buildReceiveFilterOptions(scopedItems, { brands, vehicleSources, productTypes }),
+    [scopedItems, brands, vehicleSources, productTypes],
   );
 
-  useEffect(() => {
-    fetchItems(statusFilter);
-  }, [fetchItems, statusFilter]);
+  const filteredRows = useMemo(
+    () => filterReceiveHistoryRows(allRows, filters),
+    [allRows, filters],
+  );
 
-  const totalVehicles = items.reduce((sum, item) => sum + (item.vehicles?.length || 0), 0);
-  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const stats = useMemo(
+    () => computeReceiveStats(scopedItems, filteredRows),
+    [scopedItems, filteredRows],
+  );
+
+  const sortedRows = useMemo(() => {
+    if (!sortKey) return filteredRows;
+    return sortReceiveHistoryRows(filteredRows, sortKey, sortDirection);
+  }, [filteredRows, sortKey, sortDirection]);
+
+  useEffect(() => {
+    fetchItems('all');
+  }, [fetchItems]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters, sortKey, sortDirection]);
+
+  const paginatedRows = sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const handleSortChange = (key: string) => {
+    if (sortKey === key) {
+      if (sortDirection === 'asc') setSortDirection('desc');
+      else {
+        setSortKey(null);
+        setSortDirection('asc');
+      }
+      return;
+    }
+    setSortKey(key);
+    setSortDirection('asc');
+  };
 
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete('คุณต้องการลบใบรับรถนี้หรือไม่?');
@@ -55,7 +110,7 @@ export default function ReceiveHistoryContainer() {
   };
 
   const handleCancelRequest = (id: number, reason: string) => {
-    const item = items.find((i) => i.id === id);
+    const item = scopedItems.find((i) => i.id === id);
     if (!item) return;
 
     const hasSoldVehicle = item.vehicles.some((v) => !!v.contract_no);
@@ -98,8 +153,13 @@ export default function ReceiveHistoryContainer() {
     return <StatusBadge status={getBadgeStatus(item.status)} label={label} />;
   };
 
-  const handleEdit = (row: StockReceiveItem) => {
-    navigate('/stock/receive', { state: { editItem: row } });
+  const handleEdit = (item: StockReceiveItem) => {
+    navigate('/stock/receive', { state: { editItem: item } });
+  };
+
+  const handleView = (item: StockReceiveItem) => {
+    const fullItem = scopedItems.find((i) => i.id === item.id) || item;
+    setViewItem(fullItem);
   };
 
   const handleCancelClick = (e: React.MouseEvent, item: StockReceiveItem) => {
@@ -125,62 +185,40 @@ export default function ReceiveHistoryContainer() {
     setVoidModalOpen(true);
   };
 
-  const filters: SalesDashboardFilters = {
-    searchTerm,
-    dateFrom: dateFilterVal.from || '',
-    dateTo: dateFilterVal.to || '',
-    branch: 'all',
-    documentType: 'all',
-    vehicleType: 'all',
-    vehicleCondition: 'all',
-    source: 'all',
-    status: statusFilter as any,
-    openForSale: 'all',
-  };
-
-  const handleFilterChange = (changes: Partial<SalesDashboardFilters>) => {
-    if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
-    if (changes.status !== undefined) setStatusFilter(changes.status as any);
-    if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
-      setDateFilterVal({
-        ...dateFilterVal,
-        from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
-        to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
-        mode: 'range',
-      });
-    }
+  const updateFilters = (changes: Partial<ReceiveHistoryFilters>) => {
+    setFilters((prev) => ({ ...prev, ...changes }));
   };
 
   const handleResetFilters = () => {
-    setSearchTerm('');
-    setStatusFilter('all');
-    setDateFilterVal({ from: undefined, to: undefined, mode: 'all' });
+    setFilters(defaultReceiveHistoryFilters());
+    setSortKey(null);
+    setSortDirection('asc');
   };
 
   return (
-    <ReceiveHistoryView
-      items={items}
-      filteredItems={filteredItems}
-      paginatedItems={paginatedItems}
-      totalVehicles={totalVehicles}
-      searchTerm={searchTerm}
-      statusFilter={statusFilter}
-      dateFilterVal={dateFilterVal}
+    <>
+      <ReceiveHistoryView
+      stats={stats}
+      filteredRows={sortedRows}
+      paginatedRows={paginatedRows}
       filters={filters}
+      filterOptions={filterOptions}
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSortChange={handleSortChange}
       currentPage={currentPage}
       pageSize={pageSize}
       voidModalOpen={voidModalOpen}
       itemToVoid={itemToVoid}
       userName={userName}
       statusBadge={statusBadge}
-      onRefresh={() => fetchItems(statusFilter)}
-      onStatusFilterChange={setStatusFilter}
-      onFilterChange={handleFilterChange}
+      onRefresh={() => fetchItems('all')}
+      onFilterChange={updateFilters}
       onResetFilters={handleResetFilters}
       onPageChange={setCurrentPage}
       onPageSizeChange={setPageSize}
-      onRowClick={handleEdit}
-      onEdit={handleEdit}
+      onRowClick={(row) => handleView(row.receiveItem)}
+      onView={handleView}
       onCancelClick={handleCancelClick}
       onVoidClose={() => setVoidModalOpen(false)}
       onVoidConfirm={(reason) => {
@@ -190,5 +228,13 @@ export default function ReceiveHistoryContainer() {
         }
       }}
     />
+
+      <ReceiveViewModal
+        open={!!viewItem}
+        item={viewItem}
+        onClose={() => setViewItem(null)}
+        onEdit={handleEdit}
+      />
+    </>
   );
 }

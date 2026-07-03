@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BodyText } from '@/components/data-display/Typography';
-import { TbChevronUp, TbChevronDown } from 'react-icons/tb';
+import { TbChevronUp, TbChevronDown, TbGripVertical } from 'react-icons/tb';
 
 export interface DataGridColumn<T> {
   key?: keyof T | string;
@@ -28,6 +28,15 @@ export interface DataGridProps<T> {
   summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
   pagination?: boolean;
   pageSize?: number;
+  /** Allow drag-and-drop column header reordering */
+  enableColumnReorder?: boolean;
+  onColumnOrderChange?: (orderedKeys: string[]) => void;
+  /** External sort control — DataGrid shows arrows but does not sort data (parent sorts) */
+  controlledSort?: {
+    sortKey: string | null;
+    sortDirection: 'asc' | 'desc' | null;
+    onSortChange: (key: string) => void;
+  };
 }
 
 export default function DataGrid<T extends { id?: number | string }>({
@@ -44,22 +53,60 @@ export default function DataGrid<T extends { id?: number | string }>({
   summaryRow,
   pagination = false,
   pageSize = 10,
+  enableColumnReorder = false,
+  onColumnOrderChange,
+  controlledSort,
 }: Readonly<DataGridProps<T>>) {
-  const [sortKey, setSortKey] = useState<string | null>(defaultSortKey || null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(defaultSortKey ? defaultSortDirection : null);
+  const [internalSortKey, setInternalSortKey] = useState<string | null>(defaultSortKey || null);
+  const [internalSortDirection, setInternalSortDirection] = useState<'asc' | 'desc' | null>(
+    defaultSortKey ? defaultSortDirection : null,
+  );
+  const sortKey = controlledSort ? controlledSort.sortKey : internalSortKey;
+  const sortDirection = controlledSort ? controlledSort.sortDirection : internalSortDirection;
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [orderedColumns, setOrderedColumns] = useState(columns);
+
+  const columnKeySignature = columns.map((c) => String(c.key)).join('|');
+
+  useEffect(() => {
+    setOrderedColumns((prev) => {
+      const prevKeys = prev.map((c) => String(c.key)).join('|');
+      if (prevKeys === columnKeySignature) return prev;
+      return columns;
+    });
+  }, [columns, columnKeySignature]);
+
+  const displayColumns = enableColumnReorder ? orderedColumns : columns;
+
+  const reorderColumns = (fromKey: string, toKey: string) => {
+    if (fromKey === toKey) return;
+    const fromIdx = orderedColumns.findIndex((c) => String(c.key) === fromKey);
+    const toIdx = orderedColumns.findIndex((c) => String(c.key) === toKey);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const next = [...orderedColumns];
+    const [moved] = next.splice(fromIdx, 1);
+    if (!moved) return;
+    next.splice(toIdx, 0, moved);
+    setOrderedColumns(next);
+    onColumnOrderChange?.(next.map((c) => String(c.key)));
+  };
 
   const handleSort = (key?: string) => {
     if (!key) return;
+    if (controlledSort) {
+      controlledSort.onSortChange(key);
+      return;
+    }
     if (sortKey === key) {
-      if (sortDirection === 'asc') setSortDirection('desc');
+      if (sortDirection === 'asc') setInternalSortDirection('desc');
       else {
-        setSortKey(null);
-        setSortDirection(null);
+        setInternalSortKey(null);
+        setInternalSortDirection(null);
       }
     } else {
-      setSortKey(key);
-      setSortDirection('asc');
+      setInternalSortKey(key);
+      setInternalSortDirection('asc');
     }
   };
 
@@ -69,7 +116,7 @@ export default function DataGrid<T extends { id?: number | string }>({
       result = result.filter(filterFn);
     }
 
-    if (sortKey && sortDirection) {
+    if (!controlledSort && sortKey && sortDirection) {
       result = [...result].sort((a: any, b: any) => {
         const aVal = a[sortKey];
         const bVal = b[sortKey];
@@ -88,7 +135,7 @@ export default function DataGrid<T extends { id?: number | string }>({
     }
 
     return result;
-  }, [data, sortKey, sortDirection, filterFn]);
+  }, [data, sortKey, sortDirection, filterFn, controlledSort]);
 
   const totalPages = Math.ceil(processedData.length / pageSize);
   const currentData = React.useMemo(
@@ -103,22 +150,33 @@ export default function DataGrid<T extends { id?: number | string }>({
       <table className="w-full text-left border-collapse border-b border-gray-200 whitespace-nowrap">
         <thead>
           <tr>
-            {columns.map((col, idx) => {
-              const isSortable = col.key && col.sortable !== false;
+            {displayColumns.map((col, idx) => {
+              const colKey = col.key ? String(col.key) : '';
+              const isSortable = !!col.key && col.sortable !== false && colKey !== 'tools';
               const isCurrentSort = sortKey === col.key;
-              
-              // Default to White-Gray Theme
+              const isDragging = dragKey === colKey;
+              const canDrag = enableColumnReorder && !!colKey && colKey !== 'tools';
+
               const defaultHeaderCls = 'bg-gray-50 text-gray-600 border-gray-200 font-bold text-sm border-b border-r';
               const cls = col.headerClassName ?? defaultHeaderCls;
 
               return (
                 <th
                   key={col.key ? String(col.key) : 'col-head-' + idx}
-                  onClick={() => isSortable && handleSort(col.key as string)}
+                  onDragOver={(e) => {
+                    if (!dragKey) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragKey && colKey) reorderColumns(dragKey, colKey);
+                    setDragKey(null);
+                  }}
                   className={`
                     px-4 py-3 align-middle tracking-wide
                     last:border-r-0 group
-                    ${isSortable ? 'cursor-pointer select-none transition-colors hover:brightness-95' : ''}
+                    ${isDragging ? 'opacity-50 bg-primary-50/60' : ''}
                     ${cls}
                     ${col.align === 'center' ? 'text-center' : ''}
                     ${col.align === 'right' ? 'text-right' : ''}
@@ -126,13 +184,46 @@ export default function DataGrid<T extends { id?: number | string }>({
                   style={{ width: col.width }}
                 >
                   <div className={`flex items-center gap-1 ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
-                    <BodyText as="span" className="text-sm font-medium">{col.header}</BodyText>
-                    {isSortable && (
-                      <div className="flex flex-col opacity-30 group-hover:opacity-100 transition-opacity ml-1">
-                        <TbChevronUp size={10} className={isCurrentSort && sortDirection === 'asc' ? 'opacity-100 text-primary-500' : ''} />
-                        <TbChevronDown size={10} className={`-mt-1 ${isCurrentSort && sortDirection === 'desc' ? 'opacity-100 text-primary-500' : ''}`} />
-                      </div>
+                    {canDrag && (
+                      <span
+                        draggable
+                        onDragStart={(e) => {
+                          setDragKey(colKey);
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.stopPropagation();
+                        }}
+                        onDragEnd={() => setDragKey(null)}
+                        className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-500 shrink-0 touch-none"
+                        title="ลากเพื่อย้ายคอลัมน์"
+                      >
+                        <TbGripVertical size={14} />
+                      </span>
                     )}
+                    <button
+                      type="button"
+                      disabled={!isSortable}
+                      onClick={() => isSortable && handleSort(col.key as string)}
+                      className={`inline-flex items-center gap-1 max-w-full group/sort ${isSortable ? 'cursor-pointer hover:text-primary-600' : 'cursor-default'}`}
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-wide truncate">{col.header}</span>
+                      {isSortable && (
+                        <span
+                          className="inline-flex flex-col shrink-0 leading-none -space-y-1 text-slate-400 group-hover/sort:text-primary-600"
+                          aria-hidden
+                        >
+                          <TbChevronUp
+                            size={10}
+                            strokeWidth={2}
+                            className={isCurrentSort && sortDirection === 'asc' ? '!text-primary-600' : ''}
+                          />
+                          <TbChevronDown
+                            size={10}
+                            strokeWidth={2}
+                            className={isCurrentSort && sortDirection === 'desc' ? '!text-primary-600' : ''}
+                          />
+                        </span>
+                      )}
+                    </button>
                   </div>
                 </th>
               );
@@ -143,7 +234,7 @@ export default function DataGrid<T extends { id?: number | string }>({
           {currentData.length === 0 ? (
             <tr>
               <td
-                colSpan={columns.length}
+                colSpan={displayColumns.length}
                 className="px-6 py-12 text-center text-sm text-gray-400 bg-gray-50/50"
               >
                 {emptyMessage}
@@ -161,7 +252,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                   ${rowClassName ? rowClassName(row) : 'hover:bg-primary-50/40'}
                 `}
               >
-                {columns.map((col, cIndex) => {
+                {displayColumns.map((col, cIndex) => {
                   const val = col.key ? (row as any)[col.key] : null;
                   
                   // Compute dynamic class if it's a function
@@ -189,7 +280,7 @@ export default function DataGrid<T extends { id?: number | string }>({
         {summaryRow && (
           <tfoot className="bg-gray-50/80 font-semibold border-t-2 border-gray-200">
             <tr>
-              {columns.map((col, cIndex) => {
+              {displayColumns.map((col, cIndex) => {
                 const summaryContent = col.key ? summaryRow[col.key as keyof typeof summaryRow] : null;
                 const customAlign = col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : 'text-left';
                 return (

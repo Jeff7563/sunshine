@@ -127,6 +127,14 @@ export interface DashboardMainTableProps<T> {
    * }}
    */
   summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
+  /** Allow drag-and-drop column header reordering */
+  enableColumnReorder?: boolean;
+  onColumnOrderChange?: (orderedKeys: string[]) => void;
+  controlledSort?: {
+    sortKey: string | null;
+    sortDirection: 'asc' | 'desc' | null;
+    onSortChange: (key: string) => void;
+  };
 }
 
 // ─── Helper for Custom DD/MM/YYYY Date Input ──────────────────────────────────
@@ -288,6 +296,9 @@ function DashboardMainTable<T extends { id?: number | string }>({
   getRowStyle,
   containerClassName,
   summaryRow,
+  enableColumnReorder,
+  onColumnOrderChange,
+  controlledSort,
 }: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -469,6 +480,9 @@ function DashboardMainTable<T extends { id?: number | string }>({
                   return `transition-colors ${onRowClick || onRowDoubleClick ? 'hover:bg-primary-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
                 }}
                 summaryRow={summaryRow}
+                enableColumnReorder={enableColumnReorder}
+                onColumnOrderChange={onColumnOrderChange}
+                controlledSort={controlledSort}
               />
             )}
           </div>

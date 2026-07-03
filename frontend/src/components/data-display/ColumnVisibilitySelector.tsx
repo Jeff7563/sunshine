@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { TbColumns, TbCheck } from 'react-icons/tb';
+import { TbColumns } from 'react-icons/tb';
 import { BodyText } from './Typography';
 
 interface ColumnVisibilitySelectorProps {
@@ -8,9 +8,18 @@ interface ColumnVisibilitySelectorProps {
   onChange: (keys: string[]) => void;
   hideIcon?: boolean;
   buttonClassName?: string;
+  /** 'triple' spreads checkboxes in 3 columns without scroll when many columns */
+  layout?: 'list' | 'triple';
 }
 
-export function ColumnVisibilitySelector({ columns, visibleKeys, onChange, hideIcon, buttonClassName }: ColumnVisibilitySelectorProps) {
+export function ColumnVisibilitySelector({
+  columns,
+  visibleKeys,
+  onChange,
+  hideIcon,
+  buttonClassName,
+  layout = 'list',
+}: ColumnVisibilitySelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -50,28 +59,34 @@ export function ColumnVisibilitySelector({ columns, visibleKeys, onChange, hideI
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-56 origin-top-right rounded-xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none animate-in fade-in zoom-in-95 duration-200">
-          <div className="p-2 space-y-1">
-            <div className="px-3 py-2 border-b border-slate-100 mb-2">
+        <div
+          className={`absolute right-0 z-50 mt-2 origin-top-right rounded-xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none animate-in fade-in zoom-in-95 duration-200 ${
+            layout === 'triple' ? 'w-[min(480px,calc(100vw-2rem))]' : 'w-56'
+          }`}
+        >
+          <div className="p-3">
+            <div className="px-1 py-2 border-b border-slate-100 mb-2">
               <BodyText className="text-xs font-bold text-slate-700 uppercase tracking-wider">แสดงคอลัมน์</BodyText>
             </div>
-            {validColumns.map((col) => {
-              const isVisible = visibleKeys.includes(col.key as string);
-              return (
-                <label
-                  key={col.key as string}
-                  className="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 cursor-pointer text-sm text-slate-700 rounded-lg transition-colors"
-                >
-                  <input
-                    type="checkbox"
-                    checked={isVisible}
-                    onChange={() => toggleColumn(col.key as string)}
-                    className="rounded text-primary-500 focus:ring-primary-500 border-slate-300"
-                  />
-                  <span className="truncate">{typeof col.header === 'string' ? col.header : col.key}</span>
-                </label>
-              );
-            })}
+            <div className={layout === 'triple' ? 'grid grid-cols-3 gap-1' : 'space-y-1'}>
+              {validColumns.map((col) => {
+                const isVisible = visibleKeys.includes(col.key as string);
+                return (
+                  <label
+                    key={col.key as string}
+                    className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 cursor-pointer text-sm text-slate-700 rounded-lg transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isVisible}
+                      onChange={() => toggleColumn(col.key as string)}
+                      className="rounded text-primary-500 focus:ring-primary-500 border-slate-300 shrink-0"
+                    />
+                    <span className="truncate text-xs">{typeof col.header === 'string' ? col.header : col.key}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
