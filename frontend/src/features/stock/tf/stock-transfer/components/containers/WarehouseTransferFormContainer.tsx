@@ -66,7 +66,7 @@ const WarehouseTransferFormContainer = () => {
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false,
   });
-  const [activeTab, setActiveTab] = useState<'form' | 'dashboard'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'form' | 'dashboard'>('form');
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
@@ -236,6 +236,19 @@ const WarehouseTransferFormContainer = () => {
                 />
               </div>
             }
+            toolItems={
+              activeTab === 'form'
+                ? [
+                    {
+                      id: 'print-transfer',
+                      label: 'พิมพ์ใบโอนย้าย',
+                      icon: TbArrowsLeftRight,
+                      onClick: () =>
+                        Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+                    },
+                  ]
+                : undefined
+            }
           />
         }
       >
@@ -243,24 +256,12 @@ const WarehouseTransferFormContainer = () => {
           <div className="border-b border-zinc-100">
             <LineTabs
               tabs={[
-                { id: 'dashboard', label: 'แดชบอร์ดคลังสินค้า' },
                 { id: 'form', label: 'บันทึกโอนย้าย' },
+                { id: 'dashboard', label: 'แดชบอร์ดคลังสินค้า' },
               ]}
               activeTab={activeTab}
               onChange={(id) => setActiveTab(id as 'form' | 'dashboard')}
               className="bg-slate-50/50 border-none px-2"
-              rightContent={
-                activeTab === 'form' && (
-                  <button
-                    type="button"
-                    onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-                    className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold transition-all shadow-sm active:scale-95"
-                  >
-                    <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
-                    พิมพ์ใบโอนย้าย
-                  </button>
-                )
-              }
             />
           </div>
 

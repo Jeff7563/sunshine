@@ -72,8 +72,10 @@ export default function DataGrid<T extends { id?: number | string }>({
   useEffect(() => {
     setOrderedColumns((prev) => {
       const prevKeys = prev.map((c) => String(c.key)).join('|');
-      if (prevKeys === columnKeySignature) return prev;
-      return columns;
+      if (prevKeys !== columnKeySignature) return columns;
+
+      const columnMap = Object.fromEntries(columns.map((c) => [String(c.key), c]));
+      return prev.map((col) => columnMap[String(col.key)] ?? col);
     });
   }, [columns, columnKeySignature]);
 
@@ -199,14 +201,13 @@ export default function DataGrid<T extends { id?: number | string }>({
                         <TbGripVertical size={14} />
                       </span>
                     )}
-                    <button
-                      type="button"
-                      disabled={!isSortable}
-                      onClick={() => isSortable && handleSort(col.key as string)}
-                      className={`inline-flex items-center gap-1 max-w-full group/sort ${isSortable ? 'cursor-pointer hover:text-primary-600' : 'cursor-default'}`}
-                    >
-                      <span className="text-xs font-semibold uppercase tracking-wide truncate">{col.header}</span>
-                      {isSortable && (
+                    {isSortable ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSort(col.key as string)}
+                        className="inline-flex items-center gap-1 max-w-full group/sort cursor-pointer hover:text-primary-600"
+                      >
+                        <span className="text-xs font-semibold uppercase tracking-wide truncate">{col.header}</span>
                         <span
                           className="inline-flex flex-col shrink-0 leading-none -space-y-1 text-slate-400 group-hover/sort:text-primary-600"
                           aria-hidden
@@ -222,8 +223,10 @@ export default function DataGrid<T extends { id?: number | string }>({
                             className={isCurrentSort && sortDirection === 'desc' ? '!text-primary-600' : ''}
                           />
                         </span>
-                      )}
-                    </button>
+                      </button>
+                    ) : (
+                      <span className="inline-flex items-center justify-center">{col.header}</span>
+                    )}
                   </div>
                 </th>
               );

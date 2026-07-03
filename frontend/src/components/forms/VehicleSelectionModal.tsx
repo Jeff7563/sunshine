@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { TbX, TbChevronLeft, TbSearch, TbMotorbike, TbBuildingWarehouse, TbLayoutGrid, TbList, TbGauge } from 'react-icons/tb';
+import { TbX, TbChevronLeft, TbSearch, TbMotorbike, TbBuildingWarehouse, TbLayoutGrid, TbList, TbGauge, TbTrash } from 'react-icons/tb';
 import { DataGrid } from '../data-display';
+import { Alert } from '@/utils/sweetalert';
 
 interface WarehouseItem {
   id: number;
@@ -30,6 +31,10 @@ interface VehicleSelectionModalProps {
   selectedVehicleIds: (number | string)[];
   onVehiclesSelected: (vehicleIds: (number | string)[]) => void;
   fromBranchName?: string;
+  /** เลขตัวถังที่มีในใบเรียกเก็บแล้ว — ห้ามเลือกซ้ำ */
+  recallChassis?: string[];
+  /** เลขตัวถังที่มีในรายการเพิ่มเองแล้ว */
+  addedChassis?: string[];
 }
 
 export default function VehicleSelectionModal({
@@ -39,7 +44,9 @@ export default function VehicleSelectionModal({
   allVehicles,
   selectedVehicleIds,
   onVehiclesSelected,
-  fromBranchName
+  fromBranchName,
+  recallChassis = [],
+  addedChassis = [],
 }: VehicleSelectionModalProps) {
   const [step, setStep] = useState<'warehouse' | 'vehicle'>('warehouse');
   const [warehouseViewMode, setWarehouseViewMode] = useState<'grid' | 'list'>('list');
@@ -95,27 +102,212 @@ export default function VehicleSelectionModal({
     );
   }, [warehouseVehicles, searchTerm]);
 
+  const recallChassisSet = useMemo(
+    () => new Set(recallChassis.map((c) => c.toUpperCase())),
+    [recallChassis],
+  );
+  const addedChassisSet = useMemo(
+    () => new Set(addedChassis.map((c) => c.toUpperCase())),
+    [addedChassis],
+  );
+
+  const isChassisBlocked = useCallback(
+    (chassis?: string, vehicleId?: number | string) => {
+      const ch = chassis?.toUpperCase() || '';
+      if (!ch) return false;
+      if (recallChassisSet.has(ch)) return true;
+      if (addedChassisSet.has(ch)) {
+        // รถที่เคยเลือกจาก picker แล้ว — อนุญาตให้เลือก/ยกเลิกใน modal ได้
+        if (vehicleId != null && selectedVehicleIds.some((id) => String(id) === String(vehicleId))) {
+          return false;
+        }
+        return true;
+      }
+      return false;
+    },
+    [recallChassisSet, addedChassisSet, selectedVehicleIds],
+  );
+
+  const warnChassisBlocked = useCallback(
+    (vehicle: VehicleItem) => {
+      const ch = vehicle.chassis_no?.toUpperCase() || '';
+      if (!ch) return;
+      if (recallChassisSet.has(ch)) {
+        void Alert.warning(
+          'เลขตัวถังซ้ำกับใบเรียกเก็บ',
+          `เลขตัวถัง ${vehicle.chassis_no} มีในใบเรียกเก็บแล้ว ไม่สามารถเลือกซ้ำได้`,
+        );
+        return;
+      }
+      if (addedChassisSet.has(ch)) {
+        void Alert.warning('เลขตัวถังซ้ำ', `เลขตัวถัง ${vehicle.chassis_no} มีในรายการแล้ว`);
+      }
+    },
+    [recallChassisSet, addedChassisSet],
+  );
+
   const handleToggleVehicle = (id: number | string) => {
+    const vehicle = allVehicles.find((v) => v.id === id);
+    if (!vehicle) return;
+
     const next = new Set(localSelectedIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    const isDeselecting = next.has(id);
+
+    if (!isDeselecting) {
+      if (isChassisBlocked(vehicle.chassis_no, vehicle.id)) {
+        warnChassisBlocked(vehicle);
+        return;
+      }
+      next.add(id);
+    } else {
+      next.delete(id);
+    }
     setLocalSelectedIds(next);
   };
 
-  const handleConfirm = () => {
-    onVehiclesSelected(Array.from(localSelectedIds));
-    setStep('warehouse'); // go back to warehouse list after confirm? Or close? The user said "พอยืนยัน รถไปที่ตาราง จะเลือกคลังต่อไปก็กดย้อนกลับ"
-    // Wait, the user said "กดย้อนกลับและทำแบบเมื่อกี้ใหม่อีกรอบ" 
-    // Let's just go back to the warehouse selection step.
+  const isVehicleLocked = useCallback(
+    (v: VehicleItem) =>
+      v.transfer_status === 'Pending' ||
+      v.transfer_status === 'รอโอนย้าย' ||
+      !!(v as { contract_no?: string }).contract_no,
+    [],
+  );
+
+  const canSelectVehicle = useCallback(
+    (v: VehicleItem) => {
+      if (isVehicleLocked(v) && !localSelectedIds.has(v.id)) return false;
+      if (isChassisBlocked(v.chassis_no, v.id) && !localSelectedIds.has(v.id)) return false;
+      return true;
+    },
+    [isVehicleLocked, isChassisBlocked, localSelectedIds],
+  );
+
+  const selectableDisplayedVehicles = useMemo(
+    () => displayedVehicles.filter(canSelectVehicle),
+    [displayedVehicles, canSelectVehicle],
+  );
+
+  const allDisplayedSelected = useMemo(
+    () =>
+      selectableDisplayedVehicles.length > 0 &&
+      selectableDisplayedVehicles.every((v) => localSelectedIds.has(v.id)),
+    [selectableDisplayedVehicles, localSelectedIds],
+  );
+
+  const someDisplayedSelected = useMemo(
+    () => displayedVehicles.some((v) => localSelectedIds.has(v.id)),
+    [displayedVehicles, localSelectedIds],
+  );
+
+  const selectAllRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someDisplayedSelected && !allDisplayedSelected;
+    }
+  }, [someDisplayedSelected, allDisplayedSelected]);
+
+  const handleToggleSelectAllDisplayed = useCallback(() => {
+    const next = new Set(localSelectedIds);
+    if (allDisplayedSelected) {
+      displayedVehicles.forEach((v) => next.delete(v.id));
+    } else {
+      selectableDisplayedVehicles.forEach((v) => next.add(v.id));
+    }
+    setLocalSelectedIds(next);
+  }, [allDisplayedSelected, displayedVehicles, selectableDisplayedVehicles, localSelectedIds]);
+
+  const selectedVehiclesList = useMemo(
+    () => allVehicles.filter((v) => localSelectedIds.has(v.id)),
+    [allVehicles, localSelectedIds],
+  );
+
+  const resolveWarehouseName = useCallback(
+    (v: VehicleItem) => {
+      const wId = Number(v.warehouse_id || v.from_warehouse_id);
+      return warehouses.find((w) => w.id === wId)?.warehouse_name || '-';
+    },
+    [warehouses],
+  );
+
+  const handleConfirmWarehouseStep = () => {
     setStep('warehouse');
     setSearchTerm('');
+    setSelectedWarehouseId(null);
+  };
+
+  const handleFinishAll = () => {
+    if (localSelectedIds.size === 0) {
+      void Alert.warning('ยังไม่ได้เลือกรถ', 'กรุณาเลือกรถจากคลังก่อนกดเสร็จสิ้น');
+      return;
+    }
+    onVehiclesSelected(Array.from(localSelectedIds));
+    onClose();
   };
 
   if (!open) return null;
 
+  const selectedPanel = (
+    <aside className="w-72 shrink-0 border-l border-slate-200 bg-white flex flex-col min-h-0">
+      <div className="px-4 py-3 border-b border-slate-100 bg-primary-50/40 flex items-center justify-between shrink-0">
+        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <TbMotorbike className="text-primary-500 shrink-0" size={18} />
+          <span className="truncate">รายการที่เลือก</span>
+          <span className="text-primary-600 shrink-0">({selectedVehiclesList.length})</span>
+        </h3>
+        {selectedVehiclesList.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setLocalSelectedIds(new Set())}
+            className="text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors shrink-0"
+          >
+            ล้าง
+          </button>
+        )}
+      </div>
+      <div className="flex-1 overflow-y-auto min-h-0">
+        {selectedVehiclesList.length === 0 ? (
+          <div className="p-6 text-center text-sm text-slate-400">
+            <TbMotorbike size={28} className="mx-auto mb-2 opacity-30" />
+            <p>ยังไม่ได้เลือกรถ</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {selectedVehiclesList.map((v) => (
+              <div
+                key={String(v.id)}
+                className="px-3 py-2.5 flex items-start gap-2 hover:bg-slate-50/80 group"
+              >
+                <div className="flex-1 min-w-0 text-xs">
+                  <p className="font-mono font-semibold text-slate-800 truncate">
+                    {v.chassis_no || '-'}
+                  </p>
+                  <p className="text-slate-600 truncate mt-0.5">
+                    {[v.brand, v.model_name].filter(Boolean).join(' ') || '-'}
+                  </p>
+                  <p className="text-slate-400 truncate mt-0.5">
+                    {[v.color, resolveWarehouseName(v)].filter((x) => x && x !== '-').join(' • ')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleToggleVehicle(v.id)}
+                  className="shrink-0 p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+                  title="นำออกจากรายการที่เลือก"
+                >
+                  <TbTrash size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] min-h-[550px] flex flex-col overflow-hidden relative z-10">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-6xl max-h-[90vh] min-h-[550px] flex flex-col overflow-hidden relative z-10">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
@@ -146,11 +338,12 @@ export default function VehicleSelectionModal({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-hidden flex flex-col bg-slate-50/50">
+        <div className="flex-1 overflow-hidden flex flex-row min-h-0 bg-slate-50/50">
+          <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
           {step === 'warehouse' ? (
-            <div className="p-6 overflow-y-auto bg-slate-50 flex-1">
+            <div className="p-6 overflow-y-auto bg-slate-50 flex-1 min-h-0">
               {/* Mini Dashboard */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <div className="grid grid-cols-2 gap-3 mb-6">
                 <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 relative overflow-hidden">
                   <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <TbBuildingWarehouse size={20} />
@@ -380,17 +573,45 @@ export default function VehicleSelectionModal({
                   columns={[
                     {
                       key: 'select',
-                      header: '',
+                      sortable: false,
+                      header: (
+                        <input
+                          ref={selectAllRef}
+                          type="checkbox"
+                          checked={allDisplayedSelected}
+                          disabled={selectableDisplayedVehicles.length === 0}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            handleToggleSelectAllDisplayed();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                          title="เลือกทั้งหมด"
+                        />
+                      ),
                       align: 'center',
                       width: '50px',
                       render: (v) => {
-                        const isLocked = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย' || !!(v as any).contract_no;
-                        if (isLocked && !localSelectedIds.has(v.id)) return <input type="checkbox" disabled className="w-4 h-4 rounded border-slate-300 text-slate-300" />;
+                        const isLocked = isVehicleLocked(v);
+                        const isBlocked = isChassisBlocked(v.chassis_no, v.id);
+                        if ((isLocked || isBlocked) && !localSelectedIds.has(v.id)) {
+                          return (
+                            <input
+                              type="checkbox"
+                              disabled
+                              className="w-4 h-4 rounded border-slate-300 text-slate-300 cursor-not-allowed"
+                              title={isBlocked ? 'เลขตัวถังซ้ำกับรายการที่มีอยู่' : undefined}
+                            />
+                          );
+                        }
                         return (
-                          <input 
-                            type="checkbox" 
+                          <input
+                            type="checkbox"
                             checked={localSelectedIds.has(v.id)}
-                            onChange={() => handleToggleVehicle(v.id)}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              handleToggleVehicle(v.id);
+                            }}
                             className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
                           />
                         );
@@ -426,27 +647,39 @@ export default function VehicleSelectionModal({
                     </div>
                   }
                   rowClassName={(v) => {
-                    const isLocked = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย' || !!(v as any).contract_no;
-                    if (isLocked && !localSelectedIds.has(v.id)) return 'opacity-50 bg-slate-50';
+                    const isLocked = isVehicleLocked(v);
+                    const isBlocked = isChassisBlocked(v.chassis_no, v.id);
+                    if ((isLocked || isBlocked) && !localSelectedIds.has(v.id)) return 'opacity-50 bg-slate-50';
                     return 'hover:bg-slate-50 cursor-pointer';
                   }}
                   onRowClick={(v) => {
-                    const isLocked = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย' || !!(v as any).contract_no;
+                    const isLocked = isVehicleLocked(v);
+                    const isBlocked = isChassisBlocked(v.chassis_no, v.id);
                     if (isLocked && !localSelectedIds.has(v.id)) return;
+                    if (isBlocked && !localSelectedIds.has(v.id)) {
+                      warnChassisBlocked(v);
+                      return;
+                    }
                     handleToggleVehicle(v.id);
                   }}
                 />
               </div>
             </div>
           )}
+          </div>
+          {selectedPanel}
         </div>
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-100 bg-white flex justify-between items-center">
           <div>
-            {step === 'vehicle' && (
+            {step === 'vehicle' ? (
               <span className="text-sm text-slate-500">
-                คุณสามารถกดยืนยันเพื่อบันทึกการเลือก และกลับไปเลือกคลังอื่นต่อได้
+                กดยืนยันเพื่อกลับเลือกคลังอื่น — รถจะถูกเพิ่มเมื่อกดเสร็จสิ้นการเลือกรถทั้งหมด
+              </span>
+            ) : (
+              <span className="text-sm text-slate-500">
+                เลือกรถจากแต่ละคลังแล้วกดเสร็จสิ้นเพื่อเพิ่มลงรายการโอนย้าย
               </span>
             )}
           </div>
@@ -458,22 +691,25 @@ export default function VehicleSelectionModal({
               ยกเลิก
             </button>
             {step === 'vehicle' && (
-              <button 
-                onClick={handleConfirm}
+              <button
+                onClick={handleConfirmWarehouseStep}
                 className="px-6 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm transition-colors"
               >
                 ยืนยันการเลือกรถ
               </button>
             )}
             {step === 'warehouse' && (
-              <button 
-                onClick={() => {
-                  onVehiclesSelected(Array.from(localSelectedIds));
-                  onClose();
-                }}
-                className="px-6 py-2 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 shadow-sm transition-colors flex items-center gap-2"
+              <button
+                onClick={handleFinishAll}
+                disabled={localSelectedIds.size === 0}
+                className="px-6 py-2 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 shadow-sm transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 เสร็จสิ้นการเลือกรถทั้งหมด
+                {localSelectedIds.size > 0 && (
+                  <span className="bg-white/20 px-2 py-0.5 rounded-lg text-xs">
+                    {localSelectedIds.size}
+                  </span>
+                )}
               </button>
             )}
           </div>

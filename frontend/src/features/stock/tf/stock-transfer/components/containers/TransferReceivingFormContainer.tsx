@@ -316,31 +316,26 @@ const TransferReceivingFormContainer = () => {
                 />
               </div>
             }
+            toolItems={[
+              {
+                id: 'print-receiving',
+                label: 'พิมพ์ใบรับรถ',
+                icon: TbArrowsLeftRight,
+                onClick: () =>
+                  Alert.info('กำลังพิมพ์ใบรับรถ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+              },
+              {
+                id: 'print-transfer',
+                label: 'พิมพ์ใบโอนย้าย',
+                icon: TbArrowsLeftRight,
+                onClick: () =>
+                  Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+              },
+            ]}
           />
         }
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          <div className="px-6 py-4 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => Alert.info('กำลังพิมพ์ใบรับรถ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-                className="flex items-center gap-2 px-3 py-1.5 bg-white border border-zinc-200 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-lg shadow-sm transition-all text-sm font-medium shrink-0"
-              >
-                <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
-                พิมพ์ใบรับรถ
-              </button>
-              <button
-                type="button"
-                onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-                className="flex items-center gap-2 px-3 py-1.5 bg-white border border-zinc-200 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-lg shadow-sm transition-all text-sm font-medium shrink-0"
-              >
-                <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
-                พิมพ์ใบโอนย้าย
-              </button>
-            </div>
-          </div>
-
           <div className="p-6 space-y-8">
             <ReceivingHeaderForm
               formData={formData}

@@ -17,8 +17,10 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
+import StockHeaderToolsDropdown, { type StockHeaderToolItem } from './StockHeaderToolsDropdown';
 
 export type StockNotifySaveConfig = NotifySaveHeaderConfig;
+export type { StockHeaderToolItem };
 
 interface StickyFormHeaderProps {
   title: string;
@@ -42,6 +44,8 @@ interface StickyFormHeaderProps {
   newLabel?: string;
   newIcon?: IconType;
   extraActions?: React.ReactNode;
+  /** รายการเครื่องมือ (พิมพ์ ฯลฯ) — แสดงเป็นปุ่ม dropdown */
+  toolItems?: StockHeaderToolItem[];
   leftActions?: React.ReactNode;
   topOffset?: string;
   sticky?: boolean;
@@ -72,6 +76,7 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   newLabel = 'เริ่มรายการใหม่',
   newIcon = TbPlus,
   extraActions,
+  toolItems,
   leftActions,
   sticky = true,
   fullWidth = false,
@@ -176,6 +181,11 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           >
             {voidLabel}
           </Button>
+        )}
+
+        {/* Tools dropdown */}
+        {toolItems && toolItems.length > 0 && (
+          <StockHeaderToolsDropdown items={toolItems} />
         )}
 
         {/* Extra actions */}

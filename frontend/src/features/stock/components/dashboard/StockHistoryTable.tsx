@@ -10,6 +10,7 @@ interface StockHistoryTableProps<T> {
   title?: string;
   subtitle?: string;
   icon?: IconType;
+  headerActions?: ReactNode;
   data: T[];
   visibleColumns: StockTableColumnDef<T>[];
   onColumnOrderChange: (orderedKeys: string[]) => void;
@@ -30,6 +31,8 @@ interface StockHistoryTableProps<T> {
   };
   /** Keys that cannot be sorted (default: `tools`) */
   nonSortableKeys?: string[];
+  /** Allow drag-reorder on column headers (default: true) */
+  enableColumnReorder?: boolean;
 }
 
 /**
@@ -40,6 +43,7 @@ export function StockHistoryTable<T>({
   title,
   subtitle,
   icon,
+  headerActions,
   data,
   visibleColumns,
   onColumnOrderChange,
@@ -49,16 +53,18 @@ export function StockHistoryTable<T>({
   pagination,
   controlledSort,
   nonSortableKeys = ['tools'],
+  enableColumnReorder = true,
 }: StockHistoryTableProps<T>) {
   return (
     <DashboardMainTable
       title={title}
       subtitle={subtitle}
       icon={icon}
+      headerActions={headerActions}
       isWhiteHeader
       data={data}
       onRowClick={onRowClick}
-      enableColumnReorder
+      enableColumnReorder={enableColumnReorder}
       onColumnOrderChange={onColumnOrderChange}
       controlledSort={controlledSort}
       rowClassName={rowClassName}
@@ -67,6 +73,7 @@ export function StockHistoryTable<T>({
         header: col.header,
         key: col.key,
         sortable: col.sortable ?? !nonSortableKeys.includes(col.key),
+        align: col.align,
         headerClassName: STOCK_HISTORY_TABLE_HEADER_CLASS,
         render: (item: T, index: number) => col.render(item, index),
       }))}

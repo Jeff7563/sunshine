@@ -7,6 +7,7 @@ export type StockTableColumnDef<T> = {
   render: (row: T, index?: number) => ReactNode;
   /** Defaults to true except for pinned keys like `tools` */
   sortable?: boolean;
+  align?: 'left' | 'center' | 'right';
 };
 
 export type UseStockTableColumnsOptions = {
