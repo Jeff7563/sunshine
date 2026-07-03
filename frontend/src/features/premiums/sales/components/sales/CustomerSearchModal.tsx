@@ -6,7 +6,7 @@ import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbX, TbSearch, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { Customer } from '@/regionAPI/pr/pr_sales/types';
+import { Customer } from '@/regionAPI/pr/pr_sales/types';
 import { BodyText } from '@/features/premiums/components';
 
 
