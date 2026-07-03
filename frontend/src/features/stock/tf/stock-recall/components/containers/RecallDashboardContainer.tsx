@@ -1,62 +1,63 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
+import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
+import {
+  defaultRecallHistoryFilters,
+  filterRecallHistoryItems,
+  type RecallHistoryFilters,
+} from '../../lib/recallHistoryUtils';
 import RecallDashboardView from '../dashboard/RecallDashboardView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
 export default function RecallDashboardContainer({ userName }: { userName: string }) {
+  const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { items: recallHistory, requestCancel, fetchItems } = useStStockRecall();
+  const { filterByBranch } = useStockBranchScope();
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFilterVal, setDateFilterVal] = useState<{ from: string | null; to: string | null; mode: 'all' | 'custom' }>({
-    from: null,
-    to: null,
-    mode: 'all',
-  });
+  const [filters, setFilters] = useState<RecallHistoryFilters>(() => defaultRecallHistoryFilters());
   const [historyPage, setHistoryPage] = useState(1);
-  const [historyPageSize, setHistoryPageSize] = useState(10);
+  const [historyPageSize, setHistoryPageSize] = useState(15);
   const [modals, setModals] = useState({ void: false });
   const [itemToVoid, setItemToVoid] = useState<string | null>(null);
+  const [viewItem, setViewItem] = useState<RecallHistoryItem | null>(null);
 
-  const filteredHistoryItems = recallHistory.filter(item => {
-    const matchesSearch =
-      item.recall_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.from_branch_name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
-    let matchesDate = true;
-    if (dateFilterVal.from) matchesDate = matchesDate && item.recall_date >= dateFilterVal.from;
-    if (dateFilterVal.to) matchesDate = matchesDate && item.recall_date <= dateFilterVal.to;
-    return matchesSearch && matchesStatus && matchesDate;
-  });
+  const scopedHistory = useMemo(
+    () => filterByBranch(recallHistory),
+    [recallHistory, filterByBranch],
+  );
+
+  const filteredHistoryItems = useMemo(
+    () => filterRecallHistoryItems(scopedHistory, filters),
+    [scopedHistory, filters],
+  );
+
+  const totalVehicles = useMemo(
+    () => filteredHistoryItems.reduce((sum, item) => sum + (item.total_vehicles || 0), 0),
+    [filteredHistoryItems],
+  );
 
   const paginatedHistory = filteredHistoryItems.slice(
     (historyPage - 1) * historyPageSize,
     historyPage * historyPageSize,
   );
 
-  const handleFilterChange = (changes: Partial<SalesDashboardFilters>) => {
-    if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
-    if (changes.status !== undefined) setStatusFilter(changes.status);
-    if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
-      setDateFilterVal({
-        ...dateFilterVal,
-        from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
-        to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
-        mode: 'custom',
-      });
-    }
+  useEffect(() => {
+    setHistoryPage(1);
+  }, [filters]);
+
+  const handleFilterChange = (changes: Partial<RecallHistoryFilters>) => {
+    setFilters((prev) => ({ ...prev, ...changes }));
   };
 
   const handleResetFilters = () => {
-    setSearchTerm('');
-    setStatusFilter('all');
-    setDateFilterVal({ from: null, to: null, mode: 'all' });
+    setFilters(defaultRecallHistoryFilters());
   };
 
-  const setModal = (key: 'void', open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
+  const setModal = (key: 'void', open: boolean) => setModals((prev) => ({ ...prev, [key]: open }));
 
   const handleVoid = (remark: string) => {
     const targetNo = itemToVoid;
@@ -66,28 +67,34 @@ export default function RecallDashboardContainer({ userName }: { userName: strin
     setItemToVoid(null);
   };
 
+  const handleEdit = (item: RecallHistoryItem) => {
+    const fullItem = scopedHistory.find((i) => i.id === item.id) || item;
+    navigate('/stock/recall', { state: { editItem: fullItem } });
+  };
+
   return (
     <RecallDashboardView
-      recallHistory={recallHistory}
+      recallHistory={scopedHistory}
       filteredHistoryItems={filteredHistoryItems}
       paginatedHistory={paginatedHistory}
+      totalVehicles={totalVehicles}
+      filters={filters}
       historyPage={historyPage}
       setHistoryPage={setHistoryPage}
       historyPageSize={historyPageSize}
       setHistoryPageSize={setHistoryPageSize}
-      searchTerm={searchTerm}
-      statusFilter={statusFilter}
-      dateFilterVal={dateFilterVal}
-      setStatusFilter={setStatusFilter}
-      handleFilterChange={handleFilterChange}
-      handleResetFilters={handleResetFilters}
+      onFilterChange={handleFilterChange}
+      onResetFilters={handleResetFilters}
       fetchItems={fetchItems}
       scrollRef={scrollRef}
       modals={{ void: modals.void }}
       setModal={setModal}
       itemToVoid={itemToVoid}
       setItemToVoid={setItemToVoid}
+      viewItem={viewItem}
+      setViewItem={setViewItem}
       handleVoid={handleVoid}
+      onEdit={handleEdit}
       userName={userName}
       today={today}
     />

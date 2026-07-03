@@ -26,6 +26,10 @@ interface StockFilterPanelProps {
   checkboxSections: StockCheckboxFilterSection[];
   onReset: () => void;
   extraActions?: React.ReactNode;
+  /** เนื้อหาเพิ่มใน dropdown ตัวกรอง (เช่น toggle ยังไม่ดำเนินการ/ดำเนินการแล้ว) */
+  dropdownExtra?: React.ReactNode;
+  /** จำนวนตัวกรองเพิ่มสำหรับ badge บนปุ่มตัวกรอง */
+  extraActiveCount?: number;
   variant?: 'bar' | 'inline';
   dropdownId?: string;
   showDateInToolbar?: boolean;
@@ -102,6 +106,8 @@ export function StockFilterPanel({
   dropdownId = 'stock-filter-panel-dropdown',
   showDateInToolbar = true,
   showDateInDropdown = false,
+  dropdownExtra,
+  extraActiveCount = 0,
 }: StockFilterPanelProps) {
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
@@ -114,7 +120,7 @@ export function StockFilterPanel({
   );
 
   const dateActive = dateFrom || dateTo ? 1 : 0;
-  const activeCount = checkboxActiveCount + dateActive;
+  const activeCount = checkboxActiveCount + dateActive + extraActiveCount;
   const hasActiveFilters = activeCount > 0 || !!searchTerm;
 
   const updateDropdownPosition = () => {
@@ -172,6 +178,8 @@ export function StockFilterPanel({
             </div>
           </div>
         )}
+
+        {dropdownExtra}
 
         {checkboxSections.map((section) => (
           <CheckboxGroup

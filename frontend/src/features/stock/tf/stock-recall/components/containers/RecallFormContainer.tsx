@@ -14,7 +14,9 @@ import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import type { Account } from '@/features/auth/types';
+import type { ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
 import RecallFormView from '../form/RecallFormView';
+import { getStockLoginUserDisplay } from '@/features/stock/utils/loginUser';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -35,11 +37,7 @@ export default function RecallFormContainer() {
 
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account
-    ? account.acc_fname
-      ? `${account.acc_fname} ${account.acc_lname}`
-      : account.display_name || account.acc_user || 'User'
-    : 'แอดมินระบบ';
+  const userName = getStockLoginUserDisplay(account);
 
   const { items: branches } = useStockBranch();
   const { addItem, updateItem, requestCancel } = useStStockRecall();
@@ -77,16 +75,17 @@ export default function RecallFormContainer() {
     _presenceAccount?.department || 'ไม่ระบุแผนก',
   );
 
-  const [modals, setModals] = useState({ branch: false, staff: false, void: false });
+  const [modals, setModals] = useState({ branch: false, void: false });
   const [isSaving, setIsSaving] = useState(false);
 
-  const [whFilter, setWhFilter] = useState('all');
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [vehicleSearch, setVehicleSearch] = useState('');
   const [agingSort, setAgingSort] = useState<'asc' | 'desc' | 'none'>('desc');
   const [dateSort, setDateSort] = useState<'asc' | 'desc' | 'none'>('none');
   const [vehiclePage, setVehiclePage] = useState(1);
   const [vehiclePageSize, setVehiclePageSize] = useState(10);
+  const [manualVehicles, setManualVehicles] = useState<RecallVehicle[]>([]);
+  const [nextManualId, setNextManualId] = useState(-1);
 
   const generateRecallNo = useCallback(() => generateDocumentNumber('RCL'), [generateDocumentNumber]);
 
@@ -110,6 +109,7 @@ export default function RecallFormContainer() {
       setIsNew(false);
       setEditingId(item.id);
       setSelectedIds(new Set((item.vehicles || []).map((v) => v.id)));
+      setManualVehicles((item.vehicles || []).filter((v) => v.is_manual));
       window.history.replaceState({}, document.title);
     } else {
       setForm({
@@ -122,12 +122,19 @@ export default function RecallFormContainer() {
         status: 'hq_requested',
       });
       setSelectedIds(new Set());
+      setManualVehicles([]);
       setIsNew(true);
       setEditingId(null);
     }
   }, [location.state, branches, generateRecallNo, account?.branch_id, userName]);
 
-  const vehicles = useMemo(() => {
+  useEffect(() => {
+    if (isNew && !location.state?.editItem) {
+      setForm((p) => ({ ...p, created_by: userName, requested_by: userName }));
+    }
+  }, [userName, isNew, location.state?.editItem]);
+
+  const stockVehicles = useMemo(() => {
     if (!form.from_branch_id) return [];
 
     const branchWarehouses = warehouses.filter(
@@ -137,7 +144,7 @@ export default function RecallFormContainer() {
     );
     const branchWarehouseIds = new Set(branchWarehouses.map((w) => w.id));
 
-    return stockBalances
+    const fromApi = stockBalances
       .filter((s) => branchWarehouseIds.has(s.warehouse_id))
       .map((s) => {
         const brand = brands.find((b) => b.id === (s as any).brand_id);
@@ -164,12 +171,58 @@ export default function RecallFormContainer() {
           condition: (s as any).condition || 'รถใหม่',
         } as RecallVehicle;
       });
+
+    return fromApi;
   }, [form.from_branch_id, stockBalances, warehouses, brands, models, colors, branches]);
+
+  const vehicles = useMemo(
+    () => [...stockVehicles, ...manualVehicles],
+    [stockVehicles, manualVehicles],
+  );
+
+  const handleAddManualVehicle = useCallback((data: ManualVehicleFormData) => {
+    const trimmed = data.chassis_no.trim();
+    if (!trimmed) return;
+    const duplicate = vehicles.some((v) => v.chassis_no.toLowerCase() === trimmed.toLowerCase());
+    if (duplicate) {
+      Alert.warning('เลขตัวถังซ้ำ', 'มีเลขตัวถังนี้ในรายการแล้ว');
+      return;
+    }
+    const manual: RecallVehicle = {
+      id: nextManualId,
+      chassis_no: trimmed,
+      engine_no: data.engine_no || '-',
+      license_plate: data.license_plate || '',
+      brand_name: data.brand_name || '-',
+      model_name: data.model_name || '-',
+      color_name: data.color_name || '-',
+      warehouse_id: '-',
+      warehouse_name: 'นอกระบบ',
+      transfer_no: '',
+      aging_days: 0,
+      stock_status: 'พร้อมขาย',
+      status: 'นอกระบบ',
+      status_date: today,
+      condition: data.condition,
+      is_manual: true,
+    };
+    setManualVehicles((prev) => [...prev, manual]);
+    setSelectedIds((prev) => new Set(prev).add(nextManualId));
+    setNextManualId((id) => id - 1);
+  }, [vehicles, nextManualId]);
+
+  const handleRemoveManualVehicle = useCallback((id: number) => {
+    setManualVehicles((prev) => prev.filter((v) => v.id !== id));
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }, []);
 
   const isCancelled = form.status === 'cancelled';
 
   const filteredVehicles = vehicles
-    .filter((v) => whFilter === 'all' || v.warehouse_id === whFilter)
     .filter((v) => {
       if (!vehicleSearch) return true;
       const s = vehicleSearch.toLowerCase();
@@ -195,14 +248,24 @@ export default function RecallFormContainer() {
     const selectedList = vehicles.filter((v) => selectedIds.has(v.id));
     if (selectedList.length === 0) return null;
     const avgAging = Math.round(selectedList.reduce((acc, curr) => acc + curr.aging_days, 0) / selectedList.length);
-    const uniqueWarehouses = Array.from(new Set(selectedList.map((v) => v.warehouse_id))).sort();
+    const uniqueWarehouses = Array.from(
+      new Set(selectedList.map((v) => v.warehouse_id).filter((id) => id && id !== '-')),
+    ).sort();
     return { count: selectedList.length, avgAging, warehouses: uniqueWarehouses };
   })();
 
   const setModal = (key: keyof typeof modals, open: boolean) => setModals((prev) => ({ ...prev, [key]: open }));
 
   const handleNewRecall = () => {
-    setForm({ recall_no: generateRecallNo(), recall_date: today, from_branch_id: '', created_by: '', remark: '', status: 'hq_requested' });
+    setForm({
+      recall_no: generateRecallNo(),
+      recall_date: today,
+      from_branch_id: account?.branch_id ? String(account.branch_id) : '',
+      created_by: userName,
+      requested_by: userName,
+      remark: '',
+      status: 'hq_requested',
+    });
     setSelectedIds(new Set());
     setIsNew(true);
     setEditingId(null);
@@ -216,11 +279,7 @@ export default function RecallFormContainer() {
       return;
     }
     if (!form.from_branch_id) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกสาขาต้นทางที่ต้องการเรียกเก็บรถ');
-      return;
-    }
-    if (!form.created_by) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกพนักงานผู้ทำรายการก่อนบันทึก');
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกสาขาที่ต้องการเรียกเก็บรถ');
       return;
     }
     if (selectedIds.size === 0) {
@@ -289,20 +348,6 @@ export default function RecallFormContainer() {
     setModal('void', false);
   };
 
-  const handleSelectDeadStock = () => {
-    const deadStockIds = filteredVehicles.filter((v) => v.aging_days >= 180).map((v) => v.id);
-    if (deadStockIds.length === 0) {
-      Alert.toast('ไม่พบรายการ Dead Stock ในคลังนี้', 'info');
-      return;
-    }
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      deadStockIds.forEach((id) => next.add(id));
-      return next;
-    });
-    Alert.toast(`เลือก Dead Stock จำนวน ${deadStockIds.length} คัน เรียบร้อยแล้ว`, 'success');
-  };
-
   return (
     <RecallFormView
       myPresenceId={presenceMyId}
@@ -315,8 +360,6 @@ export default function RecallFormContainer() {
       selectedIds={selectedIds}
       setSelectedIds={setSelectedIds}
       selectionSummary={selectionSummary}
-      whFilter={whFilter}
-      setWhFilter={setWhFilter}
       vehicleSearch={vehicleSearch}
       setVehicleSearch={setVehicleSearch}
       agingSort={agingSort}
@@ -336,7 +379,8 @@ export default function RecallFormContainer() {
       handleNewRecall={handleNewRecall}
       handleSave={handleSave}
       handleVoid={handleVoid}
-      handleSelectDeadStock={handleSelectDeadStock}
+      handleAddManualVehicle={handleAddManualVehicle}
+      handleRemoveManualVehicle={handleRemoveManualVehicle}
       userName={userName}
       activeUsers={activeUsers}
       scrollRef={scrollRef}

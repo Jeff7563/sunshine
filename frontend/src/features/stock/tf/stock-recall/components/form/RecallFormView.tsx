@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbArrowBackUp, TbBan, TbClockBolt } from 'react-icons/tb';
+import { TbArrowBackUp, TbBan, TbClockBolt, TbPlus } from 'react-icons/tb';
 import { LookupModal, ScrollToTop, StepFormLayout } from '@/components';
 import { StockStickyFormHeader, AuditLogTimeline, VoidModal, ActionSpeedDial, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { getAuditLogs } from '@/features/stock/utils/auditLogger';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
 import RecallStockTable from './RecallStockTable';
+import RecallManualVehicleModal, { type ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
 import type { RecallFormData, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
 import { Alert } from '@/utils/sweetalert';
 interface RecallFormViewProps {
@@ -20,8 +20,6 @@ interface RecallFormViewProps {
   selectedIds: Set<number>;
   setSelectedIds: React.Dispatch<React.SetStateAction<Set<number>>>;
   selectionSummary: { count: number; avgAging: number; warehouses: string[] } | null;
-  whFilter: string;
-  setWhFilter: (value: string) => void;
   vehicleSearch: string;
   setVehicleSearch: (value: string) => void;
   agingSort: 'asc' | 'desc' | 'none';
@@ -36,12 +34,13 @@ interface RecallFormViewProps {
   editingId: number | null;
   isCancelled: boolean;
   isSaving: boolean;
-  modals: { branch: boolean; staff: boolean; void: boolean };
-  setModal: (key: 'branch' | 'staff' | 'void', open: boolean) => void;
+  modals: { branch: boolean; void: boolean };
+  setModal: (key: 'branch' | 'void', open: boolean) => void;
   handleNewRecall: () => void;
   handleSave: () => void;
   handleVoid: (remark: string) => void;
-  handleSelectDeadStock: () => void;
+  handleAddManualVehicle: (data: ManualVehicleFormData) => void;
+  handleRemoveManualVehicle: (id: number) => void;
   userName: string;
   activeUsers: any[];
   myPresenceId?: string;
@@ -59,8 +58,6 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   selectedIds,
   setSelectedIds,
   selectionSummary,
-  whFilter,
-  setWhFilter,
   vehicleSearch,
   setVehicleSearch,
   agingSort,
@@ -79,7 +76,8 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   
   handleSave,
   handleVoid,
-  handleSelectDeadStock,
+  handleAddManualVehicle,
+  handleRemoveManualVehicle,
   userName,
   activeUsers,
   myPresenceId,
@@ -87,10 +85,8 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   formatMetaDate
 }) => {
   const navigate = useNavigate();
-  const auth = useAuth();
   const [activeTab, setActiveTab] = React.useState<'form' | 'history'>('form');
-
-  const isAdminUser = auth?.isAdmin?.() || false;
+  const [manualModalOpen, setManualModalOpen] = React.useState(false);
 
   const tabs = [
     { id: 'form', label: 'ข้อมูลใบเรียกเก็บและรายการรถ', icon: TbArrowBackUp },
@@ -134,7 +130,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                   }
             }
             onVoid={(!isNew && !isCancelled) ? () => setModal('void', true) : undefined}
-            voidLabel="ปิดใบเรียกเก็บ"
+            voidLabel="ยกเลิกใบเรียกเก็บ"
             isNew={isNew}
             recorderName={form.created_by || userName || '-'}
             recordDate={formatMetaDate(form.recall_date) || '-'}
@@ -196,25 +192,24 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                 branches={branches}
                 selectedIdsSize={selectedIds.size}
                 isReadOnly={isCancelled}
-                disableLookups={!isAdminUser}
+                isNew={isNew}
                 onOpenBranchModal={() => setModal('branch', true)}
-                onOpenStaffModal={() => setModal('staff', true)}
               />
               
               <div className="border-t border-slate-100 pt-6">
-                <div className="flex flex-wrap items-center justify-between mb-4">
-                  <SectionTitle as="h3" className="text-gray-800 font-bold">เลือกรายการรถที่ต้องการเรียกเก็บ</SectionTitle>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <SectionTitle as="h3" className="text-gray-800 font-bold">รายการรถในสต็อก</SectionTitle>
                   
                   {!isCancelled && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={handleSelectDeadStock}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-100"
+                        onClick={() => setManualModalOpen(true)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 shadow-sm"
                       >
-                        <TbClockBolt size={16} /> เลือก Dead Stock (180+ วัน)
+                        <TbPlus size={16} /> เพิ่มรายการนอกระบบ
                       </button>
-                      
+
                       {selectedIds.size > 0 && (
                         <button
                           type="button"
@@ -234,8 +229,6 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}
                   selectionSummary={selectionSummary}
-                  whFilter={whFilter}
-                  setWhFilter={setWhFilter}
                   vehicleSearch={vehicleSearch}
                   setVehicleSearch={setVehicleSearch}
                   agingSort={agingSort}
@@ -248,6 +241,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                   setVehiclePageSize={setVehiclePageSize}
                   isReadOnly={isCancelled}
                   onConfirmSelection={handleSave}
+                  onRemoveManualVehicle={handleRemoveManualVehicle}
                 />
                 
               </div>
@@ -265,22 +259,11 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
         />
       </StepFormLayout>
 
-      <LookupModal
-        open={modals.staff}
-        onClose={() => setModal('staff', false)}
-        onSelect={(item: any) => {
-          setForm(prev => ({ ...prev, requested_by: item.name }));
-          setModal('staff', false);
-        }}
-        title="เลือกพนักงานผู้เรียกเก็บ"
-        data={activeUsers}
-        columns={[
-          { label: 'รหัสพนักงาน', key: 'id' },
-          { label: 'ชื่อ-นามสกุล', key: 'name' },
-          { label: 'ตำแหน่ง', key: 'role' }
-        ]}
+      <RecallManualVehicleModal
+        open={manualModalOpen}
+        onClose={() => setManualModalOpen(false)}
+        onSubmit={handleAddManualVehicle}
       />
-
       <LookupModal 
         open={modals.branch} 
         title="เลือกสาขา" 
@@ -295,7 +278,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
         onConfirm={handleVoid} 
         docNo={form.recall_no} 
         docType="ใบเรียกเก็บรถ" 
-        title="ปิดใบเรียกเก็บ" 
+        title="ยกเลิกใบเรียกเก็บ" 
         requestedBy={userName} 
         voidDate={new Date().toISOString().split('T')[0] ?? ''} 
       />
