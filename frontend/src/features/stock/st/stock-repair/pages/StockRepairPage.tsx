@@ -24,8 +24,11 @@ import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { Alert } from '@/utils/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/form/RepairInfoForm';
+import RepairImportHeaderForm from '../components/form/RepairImportHeaderForm';
 import RepairPartsTable from '../components/form/RepairPartsTable';
 import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
+import StockFormPageShell from '@/features/stock/components/layout/StockFormPageShell';
+import type { RepairLineVehicleFields } from '../components/form/RepairPartsTable';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
 
@@ -111,6 +114,7 @@ const StockRepairPage = () => {
   const [hasInitialized, setHasInitialized] = useState(false);
 
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<'import' | 'single'>('import');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [modals, setModals] = useState({
     branch: false,
@@ -140,6 +144,22 @@ const StockRepairPage = () => {
     account?.branch_name || 'Sunshine',
     account?.department || 'ไม่ระบุแผนก',
   );
+
+  const handleAddRepairLine = useCallback(() => {
+    const newTempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    setRepairLines((prev) => [
+      ...prev,
+      {
+        item_name: '',
+        quantity: 1,
+        unit_cost: 0,
+        item_vat: 0,
+        total_inc_vat: 0,
+        _isSelected: true,
+        tempId: newTempId,
+      } as RepairLineFormData & { _isSelected: boolean; tempId: string },
+    ]);
+  }, []);
 
   const resetForm = useCallback(() => {
     setFormData({ 
@@ -177,6 +197,7 @@ const StockRepairPage = () => {
 
   const handleEdit = useCallback((item: StockRepairItem) => {
     setEditingId(item.id);
+    setActiveTab('single');
     setFormData({ ...item });
     setRepairLines((item.repair_items || []).map((l: RepairLineFormData) => ({ ...l })));
   }, []);
@@ -207,6 +228,11 @@ const StockRepairPage = () => {
   };
 
   const handleSubmit = async () => {
+    if (activeTab === 'import') {
+      await handleSubmitImport();
+      return;
+    }
+
     if (!formData.job_no || !formData.chassis_no) {
       Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ JOB และหมายเลขตัวถัง');
       return;
@@ -252,7 +278,101 @@ const StockRepairPage = () => {
     }
   };
 
+  const handleSubmitImport = async () => {
+    if (!formData.record_date || !formData.branch_id) {
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุวันที่และสาขาที่บันทึก');
+      return;
+    }
+
+    const activeLines = repairLines.filter(
+      (l) => (l as { _isSelected?: boolean })._isSelected !== false,
+    );
+    if (activeLines.length === 0) {
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเพิ่มรายการอะไหล่อย่างน้อย 1 รายการ');
+      return;
+    }
+
+    const missingChassis = activeLines.some(
+      (l) => !(l as RepairLineVehicleFields).chassis_no?.trim(),
+    );
+    if (missingChassis) {
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขตัวถังในทุกแถวที่เลือก');
+      return;
+    }
+
+    try {
+      Alert.loading('กำลังบันทึกข้อมูล...');
+
+      const grouped = new Map<string, (RepairLineFormData & RepairLineVehicleFields)[]>();
+      for (const line of activeLines) {
+        const ext = line as RepairLineFormData & RepairLineVehicleFields;
+        const chassis = ext.chassis_no!.trim();
+        const bucket = grouped.get(chassis) || [];
+        bucket.push(ext);
+        grouped.set(chassis, bucket);
+      }
+
+      let saved = 0;
+      for (const [chassis, lines] of grouped) {
+        const first = lines[0]!;
+        const vehicleForm: StockRepairFormData = {
+          ...formData,
+          chassis_no: chassis,
+          engine_no: first.engine_no,
+          brand: first.brand || '',
+          model_desc: first.model_desc || '',
+          sub_model: first.sub_model || '',
+          color: first.color || '',
+          engine_size: first.engine_size || '',
+        };
+
+        const cleanedLines = lines.map((line) => {
+          const {
+            _isSelected,
+            tempId,
+            originalIndex,
+            id,
+            chassis_no: _c,
+            engine_no: _e,
+            brand: _b,
+            model_desc: _m,
+            sub_model: _s,
+            color: _col,
+            engine_size: _cc,
+            ...rest
+          } = line as RepairLineFormData & RepairLineVehicleFields & Record<string, unknown>;
+          return rest;
+        });
+
+        await addItem(vehicleForm, cleanedLines);
+        await upsertVehicle({
+          chassis_no: chassis,
+          brand_name: first.brand,
+          model_name: first.model_desc,
+          color_name: first.color,
+        } as Parameters<typeof upsertVehicle>[0]);
+        saved += 1;
+      }
+
+      Alert.success('บันทึกข้อมูลเรียบร้อย', `บันทึก ${saved} รายการ (ตามเลขตัวถัง)`);
+      navigate('/stock/repair/history');
+    } catch (error) {
+      const err = error as { message?: string };
+      Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
+    }
+  };
+
   const isReadOnly = formData.current_status === 'cancelled';
+
+  const vehicleContext: RepairLineVehicleFields = {
+    chassis_no: formData.chassis_no,
+    engine_no: formData.engine_no,
+    brand: formData.brand,
+    model_desc: formData.model_desc,
+    sub_model: formData.sub_model,
+    color: formData.color,
+    engine_size: formData.engine_size,
+  };
 
   return (
     <div className="relative min-h-0">
@@ -315,25 +435,31 @@ const StockRepairPage = () => {
           />
         }
       >
-        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          <div className="p-4">
-            <div className="min-h-[500px] flex flex-col gap-8">
-              {formData.current_status === 'cancelled' && (
-                <VoidInformationBanner
-                  reason={formData.cancel_reason}
-                  cancelledBy={formData.cancelled_by || 'System'}
-                  recordDate={formData.cancelled_date}
-                />
-              )}
-
-              <RepairInfoForm
+        <StockFormPageShell
+          tabs={[
+            { id: 'import', label: 'การนำเข้า' },
+            { id: 'single', label: 'บันทึกรายคัน' },
+          ]}
+          activeTab={activeTab}
+          onTabChange={(id) => setActiveTab(id as 'import' | 'single')}
+          banner={
+            formData.current_status === 'cancelled' ? (
+              <VoidInformationBanner
+                reason={formData.cancel_reason}
+                cancelledBy={formData.cancelled_by || 'System'}
+                recordDate={formData.cancelled_date}
+              />
+            ) : null
+          }
+        >
+          {activeTab === 'import' ? (
+            <div className="flex flex-col gap-8">
+              <RepairImportHeaderForm
                 formData={formData}
                 setFormData={setFormData}
                 branches={branches || []}
-                setChassisModalOpen={() => setModalOpen('chassis', true)}
                 isReadOnly={isReadOnly}
               />
-
               <RepairPartsTable
                 embedded
                 repairLines={repairLines}
@@ -342,11 +468,35 @@ const StockRepairPage = () => {
                 isReadOnly={isReadOnly}
                 onImportExcel={() => setIsImportModalOpen(true)}
                 jobNo={formData.job_no}
+                showVehicleColumns
+                editableVehicleColumns
+                hideAddButton
               />
-              
             </div>
-          </div>
-        </div>
+          ) : (
+            <div className="flex flex-col gap-8">
+              <RepairInfoForm
+                formData={formData}
+                setFormData={setFormData}
+                branches={branches || []}
+                setChassisModalOpen={() => setModalOpen('chassis', true)}
+                isReadOnly={isReadOnly}
+                onAddLine={handleAddRepairLine}
+              />
+              <RepairPartsTable
+                embedded
+                repairLines={repairLines}
+                setRepairLines={setRepairLines}
+                vatRate={formData.vat_rate}
+                isReadOnly={isReadOnly}
+                jobNo={formData.job_no}
+                showVehicleColumns
+                vehicleContext={vehicleContext}
+                hideAddButton
+              />
+            </div>
+          )}
+        </StockFormPageShell>
 
         {/* Recorder Info Card */}
         <RecordCreatorInfo 
@@ -428,6 +578,13 @@ const StockRepairPage = () => {
               unit_cost: Number(it.unit_cost || it.price) || 0,
               item_vat: 0,
               total_inc_vat: 0,
+              chassis_no: String(it.chassis_no || it.chassis || ''),
+              engine_no: String(it.engine_no || it.engine || ''),
+              brand: String(it.brand || ''),
+              model_desc: String(it.model_desc || it.model || ''),
+              sub_model: String(it.sub_model || ''),
+              color: String(it.color || ''),
+              engine_size: String(it.engine_size || it.cc || ''),
             }));
             setRepairLines((prev) => [...prev, ...lines]);
             Alert.success('นำเข้าสำเร็จ', `นำเข้าข้อมูลจำนวน ${lines.length} รายการเรียบร้อย`);

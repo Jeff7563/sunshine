@@ -37,7 +37,6 @@ const CompanyLicensePage = lazy(() => import('@/features/rbac/company-license'))
 const StockLayout = lazy(() => import('@/features/stock').then(m => ({ default: m.StockLayout })));
 const StockReceivePage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockReceivePage })));
 const StockCostPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockCostPage })));
-const CostHistoryPage = lazy(() => import('@/features/stock').then(m => ({ default: m.CostHistoryPage })));
 const StockRepairPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockRepairPage })));
 const RepairHistoryPage = lazy(() => import('@/features/stock').then(m => ({ default: m.RepairHistoryPage })));
 const StockTransferPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockTransferPage })));
@@ -442,7 +441,6 @@ const AppRoutes = () => {
             <Route path="receive/history" element={<ReceiveHistoryPage />} />
             <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
             <Route path="cost" element={<StockCostPage />} />
-            <Route path="cost/history" element={<CostHistoryPage />} />
             <Route path="repair" element={<StockRepairPage />} />
             <Route path="repair/history" element={<RepairHistoryPage />} />
             <Route path="transfer" element={<StockTransferPage />} />

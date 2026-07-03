@@ -1,4 +1,4 @@
-import { FormField, FormSection } from '@/components';
+import { FormField, FormSection, Button } from '@/components';
 import { DatePicker } from '@/components/forms';
 import {
   STOCK_INPUT_CLASS,
@@ -10,6 +10,7 @@ import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { FaCheck } from 'react-icons/fa6';
+import { TbPlus } from 'react-icons/tb';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface RepairInfoFormProps {
@@ -18,6 +19,7 @@ interface RepairInfoFormProps {
   branches: BranchItem[];
   setChassisModalOpen: (open: boolean) => void;
   isReadOnly?: boolean;
+  onAddLine?: () => void;
 }
 
 const RepairInfoForm = ({
@@ -26,6 +28,7 @@ const RepairInfoForm = ({
   branches,
   setChassisModalOpen,
   isReadOnly = false,
+  onAddLine,
 }: RepairInfoFormProps) => {
   const { data: grades } = usePdProductGrade();
   const { account } = useAuth();
@@ -247,6 +250,14 @@ const RepairInfoForm = ({
             </label>
           </div>
         </FormField>
+
+        {onAddLine && !isReadOnly ? (
+          <div className="col-span-2 flex items-end justify-end">
+            <Button variant="dark" size="lg" icon={TbPlus} onClick={onAddLine}>
+              เพิ่มรายการ
+            </Button>
+          </div>
+        ) : null}
       </FormSection>
     </div>
   );

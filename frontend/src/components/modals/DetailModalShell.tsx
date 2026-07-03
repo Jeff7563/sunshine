@@ -12,6 +12,8 @@ interface DetailModalShellProps {
   children: ReactNode;
   footer?: ReactNode;
   widthClass?: string;
+  /** Tighter overlay padding for near-full-width modals */
+  compactOverlay?: boolean;
 }
 
 export const DetailModalShell = ({
@@ -23,6 +25,7 @@ export const DetailModalShell = ({
   children,
   footer,
   widthClass = 'max-w-[860px]',
+  compactOverlay = false,
 }: DetailModalShellProps) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -36,10 +39,10 @@ export const DetailModalShell = ({
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+    <div className={`fixed inset-0 z-[99999] flex items-center justify-center ${compactOverlay ? 'p-2 sm:p-3' : 'p-4'}`}>
       <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <section
-        className={`relative z-10 w-full ${widthClass} max-w-[95vw] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200`}
+        className={`relative z-10 w-full ${widthClass} max-w-[95vw] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col ${compactOverlay ? 'max-h-[94vh]' : 'max-h-[90vh]'} animate-in zoom-in-95 duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="shrink-0 px-6 py-4 bg-white border-b border-slate-200 rounded-t-2xl flex items-center justify-between gap-3">

@@ -1,7 +1,12 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { TbBan, TbSearch, TbRefresh, TbTruckDelivery } from 'react-icons/tb';
-import { DashboardMainTable, ColumnVisibilitySelector } from '@/components';
-import { StockFilterPanel } from '@/features/stock/components/dashboard/StockFilterPanel';
+import { StatusBadge } from '@/components';
+import {
+  StockFilterPanel,
+  StockColumnPicker,
+  StockHistoryTable,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import ReceiveCancelModal from '../modals/ReceiveCancelModal';
 import { formatDate } from '@/utils/format';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
@@ -99,9 +104,6 @@ export default function ReceiveHistoryView({
   onVoidClose,
   onVoidConfirm,
 }: ReceiveHistoryViewProps) {
-  const [visibleKeys, setVisibleKeys] = useState<string[]>([...DEFAULT_VISIBLE_KEYS]);
-  const [columnOrder, setColumnOrder] = useState<string[]>([...ALL_COLUMN_KEYS]);
-
   const columnDefs = useMemo(
     () => [
       {
@@ -249,24 +251,10 @@ export default function ReceiveHistoryView({
     [onView, onCancelClick, statusBadge],
   );
 
-  const columnDefMap = useMemo(
-    () => Object.fromEntries(columnDefs.map((c) => [c.key, c])),
-    [columnDefs],
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    { allKeys: ALL_COLUMN_KEYS, defaultVisibleKeys: DEFAULT_VISIBLE_KEYS },
   );
-
-  const visibleColumns = useMemo(() => {
-    const visibleSet = new Set(visibleKeys);
-    return columnOrder
-      .filter((key) => visibleSet.has(key) && columnDefMap[key])
-      .map((key) => columnDefMap[key]!);
-  }, [columnOrder, visibleKeys, columnDefMap]);
-
-  const handleColumnOrderChange = useCallback((orderedKeys: string[]) => {
-    setColumnOrder((prev) => {
-      const hidden = prev.filter((k) => !orderedKeys.includes(k));
-      return [...orderedKeys, ...hidden];
-    });
-  }, []);
 
   const checkboxSections = [
     {
@@ -328,15 +316,7 @@ export default function ReceiveHistoryView({
             onDateToChange={(v) => onFilterChange({ dateTo: v })}
             onReset={onResetFilters}
             checkboxSections={checkboxSections}
-            extraActions={
-              <ColumnVisibilitySelector
-                layout="triple"
-                columns={columnDefs.filter((c) => c.key !== 'tools').map((c) => ({ key: c.key, header: c.header }))}
-                visibleKeys={visibleKeys.filter((k) => k !== 'tools')}
-                onChange={(keys) => setVisibleKeys([...keys, 'tools'])}
-                buttonClassName="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-[13px] font-medium hover:bg-slate-50 transition-colors shadow-sm"
-              />
-            }
+            extraActions={<StockColumnPicker {...columnPickerProps} />}
           />
           <button
             type="button"
@@ -349,15 +329,14 @@ export default function ReceiveHistoryView({
         </div>
       </header>
 
-      <DashboardMainTable
+      <StockHistoryTable
         title="รายการรับรถ"
         subtitle={`${filteredRows.length} คัน`}
         icon={TbTruckDelivery}
-        isWhiteHeader
         data={paginatedRows}
-        onRowClick={onRowClick}
-        enableColumnReorder
+        visibleColumns={visibleColumns}
         onColumnOrderChange={handleColumnOrderChange}
+        onRowClick={onRowClick}
         controlledSort={{
           sortKey,
           sortDirection: sortKey ? sortDirection : null,
@@ -366,13 +345,6 @@ export default function ReceiveHistoryView({
         rowClassName={(row: ReceiveHistoryRow) =>
           row.receiveItem.status === 'cancelled' ? 'bg-red-50/20 opacity-70' : ''
         }
-        columns={visibleColumns.map((col) => ({
-          header: col.header,
-          key: col.key,
-          sortable: col.key !== 'tools',
-          headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-          render: col.render,
-        }))}
         pagination={{
           currentPage,
           totalItems: filteredRows.length,

@@ -1,0 +1,76 @@
+import type { ReactNode } from 'react';
+import type { IconType } from 'react-icons';
+import { DashboardMainTable } from '@/components';
+import type { StockTableColumnDef } from './useStockTableColumns';
+import { STOCK_HISTORY_TABLE_HEADER_CLASS } from './stockTableConstants';
+
+type SortDirection = 'asc' | 'desc';
+
+interface StockHistoryTableProps<T> {
+  title?: string;
+  subtitle?: string;
+  icon?: IconType;
+  data: T[];
+  visibleColumns: StockTableColumnDef<T>[];
+  onColumnOrderChange: (orderedKeys: string[]) => void;
+  onRowClick?: (row: T) => void;
+  rowClassName?: (row: T) => string;
+  emptyMessage?: ReactNode;
+  pagination?: {
+    currentPage: number;
+    totalItems: number;
+    pageSize: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange?: (size: number) => void;
+  };
+  controlledSort?: {
+    sortKey: string | null;
+    sortDirection: SortDirection | null;
+    onSortChange: (key: string) => void;
+  };
+  /** Keys that cannot be sorted (default: `tools`) */
+  nonSortableKeys?: string[];
+}
+
+/**
+ * Stock history table — column reorder + shared header styling.
+ * Pair with `useStockTableColumns` and `StockColumnPicker`.
+ */
+export function StockHistoryTable<T>({
+  title,
+  subtitle,
+  icon,
+  data,
+  visibleColumns,
+  onColumnOrderChange,
+  onRowClick,
+  rowClassName,
+  emptyMessage,
+  pagination,
+  controlledSort,
+  nonSortableKeys = ['tools'],
+}: StockHistoryTableProps<T>) {
+  return (
+    <DashboardMainTable
+      title={title}
+      subtitle={subtitle}
+      icon={icon}
+      isWhiteHeader
+      data={data}
+      onRowClick={onRowClick}
+      enableColumnReorder
+      onColumnOrderChange={onColumnOrderChange}
+      controlledSort={controlledSort}
+      rowClassName={rowClassName}
+      emptyMessage={emptyMessage}
+      columns={visibleColumns.map((col) => ({
+        header: col.header,
+        key: col.key,
+        sortable: col.sortable ?? !nonSortableKeys.includes(col.key),
+        headerClassName: STOCK_HISTORY_TABLE_HEADER_CLASS,
+        render: (item: T, index: number) => col.render(item, index),
+      }))}
+      pagination={pagination}
+    />
+  );
+}

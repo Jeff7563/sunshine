@@ -22,7 +22,6 @@ import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hoo
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import ReceiveHistoryView from '../dashboard/ReceiveHistoryView';
 import ReceiveViewModal from '../modals/ReceiveViewModal';
-import { USE_RECEIVE_HISTORY_MOCK, receiveHistoryMockItems } from '../../lib/receiveHistoryMockData';
 
 const getBadgeStatus = (status: string) => {
   if (status === 'received') return 'completed';
@@ -54,10 +53,7 @@ export default function ReceiveHistoryContainer() {
 
   const globalActive = useGlobalPresence();
 
-  const scopedItems = useMemo(() => {
-    const source = USE_RECEIVE_HISTORY_MOCK && items.length === 0 ? receiveHistoryMockItems : items;
-    return filterByBranch(source);
-  }, [items, filterByBranch]);
+  const scopedItems = useMemo(() => filterByBranch(items), [items, filterByBranch]);
 
   const allRows = useMemo(() => flattenReceiveToRows(scopedItems), [scopedItems]);
 

@@ -37,3 +37,4 @@ export * from './void';
 export * from './audit';
 export * from './document';
 export * from './lib';
+export * from './dashboard';

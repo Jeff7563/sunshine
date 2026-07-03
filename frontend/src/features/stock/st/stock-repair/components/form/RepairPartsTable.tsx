@@ -1,10 +1,20 @@
 import { useState, useMemo } from 'react';
 import { TbTrash, TbPlus, TbSearch, TbTools } from 'react-icons/tb';
 import { FaCheck } from 'react-icons/fa6';
-import { DataGrid, Button } from '@/components';
+import { DataGrid, Button, ColumnVisibilitySelector } from '@/components';
 import type { DataGridColumn } from '@/components/data-display/DataGrid';
 import type { RepairLineFormData } from '@/regionAPI/st/st_stock_repair/types';
 import { BodyText } from '@/components/data-display/Typography';
+
+export type RepairLineVehicleFields = {
+  chassis_no?: string;
+  engine_no?: string;
+  brand?: string;
+  model_desc?: string;
+  sub_model?: string;
+  color?: string;
+  engine_size?: string;
+};
 
 interface RepairPartsTableProps {
   repairLines: RepairLineFormData[];
@@ -15,14 +25,56 @@ interface RepairPartsTableProps {
   embedded?: boolean;
   onImportExcel?: () => void;
   jobNo?: string;
+  /** Show vehicle detail columns in the parts table */
+  showVehicleColumns?: boolean;
+  /** Per-row vehicle fields editable (import tab) vs read-only from context (single tab) */
+  editableVehicleColumns?: boolean;
+  /** Hide footer add-line button (e.g. when add is in the form header) */
+  hideAddButton?: boolean;
+  vehicleContext?: RepairLineVehicleFields;
 }
 
-interface RepairLineUI extends RepairLineFormData {
+interface RepairLineUI extends RepairLineFormData, RepairLineVehicleFields {
   originalIndex: number;
   id: string | number;
   _isSelected?: boolean;
   tempId?: string;
 }
+
+const VEHICLE_COLUMN_KEYS = [
+  'chassis_no',
+  'engine_no',
+  'brand',
+  'model_desc',
+  'sub_model',
+  'color',
+  'engine_size',
+] as const;
+
+const BASE_VISIBLE = [
+  'select',
+  'index',
+  'job_no',
+  'item_name',
+  'quantity',
+  'unit_cost',
+  'total_before_vat',
+  'total_after_vat',
+  'actions',
+];
+
+const WITH_VEHICLE_VISIBLE = [
+  'select',
+  'index',
+  'job_no',
+  ...VEHICLE_COLUMN_KEYS,
+  'item_name',
+  'quantity',
+  'unit_cost',
+  'total_before_vat',
+  'total_after_vat',
+  'actions',
+];
 
 const RepairPartsTable = ({
   repairLines,
@@ -32,6 +84,10 @@ const RepairPartsTable = ({
   embedded = false,
   onImportExcel,
   jobNo = '',
+  showVehicleColumns = false,
+  editableVehicleColumns = false,
+  vehicleContext,
+  hideAddButton = false,
 }: RepairPartsTableProps) => {
   const panelClass = embedded
     ? 'bg-zinc-50/80 border border-zinc-100 rounded-xl'
@@ -44,10 +100,18 @@ const RepairPartsTable = ({
     : 'flex flex-col lg:flex-row items-center justify-between gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isColumnSelectOpen, setIsColumnSelectOpen] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<string[]>(
-    ['select', 'index', 'job_no', 'item_name', 'quantity', 'unit_cost', 'total_before_vat', 'total_after_vat', 'actions']
+    showVehicleColumns ? WITH_VEHICLE_VISIBLE : BASE_VISIBLE,
   );
+
+  const getLineVehicleValue = (
+    row: RepairLineUI,
+    field: (typeof VEHICLE_COLUMN_KEYS)[number],
+  ): string => {
+    const fromLine = row[field];
+    if (fromLine) return String(fromLine);
+    return vehicleContext?.[field] ? String(vehicleContext[field]) : '';
+  };
 
   // 1. Calculate stats based on _isSelected !== false
   const selectedCount = useMemo(() => {
@@ -101,8 +165,34 @@ const RepairPartsTable = ({
     ]);
   };
 
-  const updateLine = (idx: number, key: keyof RepairLineFormData | '_isSelected' | 'tempId', val: any) => {
-    setRepairLines(repairLines.map((l, i) => i === idx ? { ...l, [key]: val } : l));
+  const updateLine = (idx: number, key: string, val: unknown) => {
+    setRepairLines(repairLines.map((l, i) => (i === idx ? { ...l, [key]: val } : l)));
+  };
+
+  const renderVehicleCell = (
+    row: RepairLineUI,
+    field: (typeof VEHICLE_COLUMN_KEYS)[number],
+    placeholder: string,
+    widthClass = 'min-w-[100px]',
+  ) => {
+    const value = getLineVehicleValue(row, field);
+    if (editableVehicleColumns && !isReadOnly) {
+      return (
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => updateLine(row.originalIndex, field, e.target.value)}
+          readOnly={isReadOnly}
+          className={`w-full px-2 py-2 rounded-lg border border-zinc-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none text-xs font-medium text-zinc-800 bg-white ${widthClass} ${isReadOnly ? 'cursor-not-allowed bg-zinc-50' : ''}`}
+          placeholder={placeholder}
+        />
+      );
+    }
+    return (
+      <BodyText as="span" className="text-xs font-medium text-gray-700 uppercase whitespace-nowrap">
+        {value || '-'}
+      </BodyText>
+    );
   };
 
   const removeLine = (idx: number) => {
@@ -162,6 +252,52 @@ const RepairPartsTable = ({
         </BodyText>
       )
     },
+    ...(showVehicleColumns
+      ? ([
+          {
+            key: 'chassis_no',
+            header: 'เลขตัวถัง',
+            width: '140px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'chassis_no', 'เลขตัวถัง', 'min-w-[120px]'),
+          },
+          {
+            key: 'engine_no',
+            header: 'เลขเครื่อง',
+            width: '120px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'engine_no', 'เลขเครื่อง'),
+          },
+          {
+            key: 'brand',
+            header: 'ยี่ห้อ',
+            width: '90px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'brand', 'ยี่ห้อ'),
+          },
+          {
+            key: 'model_desc',
+            header: 'รุ่นย่อย',
+            width: '100px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'model_desc', 'รุ่นย่อย'),
+          },
+          {
+            key: 'sub_model',
+            header: 'แบบ',
+            width: '90px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'sub_model', 'แบบ'),
+          },
+          {
+            key: 'color',
+            header: 'สี',
+            width: '80px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'color', 'สี'),
+          },
+          {
+            key: 'engine_size',
+            header: 'CC',
+            width: '70px',
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'engine_size', 'CC', 'min-w-[60px]'),
+          },
+        ] as DataGridColumn<RepairLineUI>[])
+      : []),
     {
       key: 'item_name',
       header: 'ชื่ออะไหล่ / รายการซ่อม *',
@@ -341,41 +477,14 @@ const RepairPartsTable = ({
             </button>
           </div>
 
-          {/* 4. Column Visibility Selector */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setIsColumnSelectOpen(!isColumnSelectOpen)}
-              className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-[13px] font-semibold flex items-center gap-2 hover:bg-gray-50 transition-all active:scale-95 shadow-sm"
-            >
-              เลือกคอลัมน์
-            </button>
-            
-            {isColumnSelectOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
-                {allColumns.map(col => {
-                  const isChecked = visibleColumns.includes(col.key as string);
-                  return (
-                    <label key={col.key as string} className="flex items-center gap-3 px-4 py-2 hover:bg-gray-50 cursor-pointer transition-colors">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {
-                          if (isChecked) {
-                            setVisibleColumns(prev => prev.filter(k => k !== col.key));
-                          } else {
-                            setVisibleColumns(prev => [...prev, col.key as string]);
-                          }
-                        }}
-                        className="w-4 h-4 rounded text-primary-600 focus:ring-primary-500"
-                      />
-                      <span className="text-sm text-gray-700">{col.header || 'เครื่องมือ'}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <ColumnVisibilitySelector
+            columns={allColumns
+              .filter((c) => c.key && c.key !== 'actions')
+              .map((c) => ({ key: c.key as string, header: c.header || '' }))}
+            visibleKeys={visibleColumns.filter((k) => k !== 'actions')}
+            onChange={(keys) => setVisibleColumns([...keys, 'actions'])}
+            layout="triple"
+          />
 
           {/* 5. Search Box */}
           <div className="relative">
@@ -414,7 +523,8 @@ const RepairPartsTable = ({
       </div>
 
       {/* Footer Controls & Summary (Styled and Clean) */}
-      <div className={footerClass}>
+      <div className={`${footerClass}${hideAddButton ? ' lg:justify-end' : ''}`}>
+        {!hideAddButton ? (
         <div>
           {!isReadOnly && (
             <Button
@@ -427,6 +537,7 @@ const RepairPartsTable = ({
             </Button>
           )}
         </div>
+        ) : null}
 
         <div className="flex bg-white border border-zinc-200 rounded-xl divide-x divide-zinc-200 shadow-sm overflow-hidden w-full lg:w-auto">
           <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">

@@ -232,7 +232,7 @@ export default function CostFormContainer() {
     const branchName = branches.find((b) => b.id === formData.branch_id)?.branch_name || '-';
 
     const headerFields = [
-      { label: 'เลขที่ต้นทุน (CST)', value: formData.cost_code || '-' },
+      { label: 'เลขที่ต้นทุนรถ (CST)', value: formData.cost_code || '-' },
       { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
       { label: 'วันที่บันทึกรับต้นทุน', value: formData.record_date || '-' },
       { label: 'สาขาที่บันทึก', value: branchName },
@@ -308,7 +308,7 @@ export default function CostFormContainer() {
       setIsFormOpen(false);
       resetForm();
     },
-    backUrl: '/stock/cost/history',
+    backUrl: '/stock/receive/history',
   });
 
   const handleNew = (isQuickAction = false) => {
@@ -344,7 +344,7 @@ export default function CostFormContainer() {
       return;
     }
     handleSave();
-    navigate('/stock/cost/history');
+    navigate('/stock/receive/history');
   };
 
   const handleOpenVoidModal = (id: number) => {
@@ -397,7 +397,7 @@ export default function CostFormContainer() {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0"
-            title="บันทึกต้นทุนสินค้ารับ"
+            title="บันทึกต้นทุนสินค้ารับรถ"
             icon={TbCurrencyBaht}
             onBack={handleGoBack}
             onCancel={handleGoBack}
@@ -409,7 +409,7 @@ export default function CostFormContainer() {
                     onCancel: handleGoBack,
                     onSubmit: handleSaveRedirect,
                     onBeforeSubmit: () => ({
-                      'เลขที่บันทึกต้นทุน': formData.cost_code || 'รายการใหม่',
+                      'เลขที่ต้นทุนรถ': formData.cost_code || 'รายการใหม่',
                       'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
                       'วันที่บันทึก': formData.record_date || '-',
                       'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
@@ -439,7 +439,7 @@ export default function CostFormContainer() {
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.cost_code || '--'}
-            docLabel="Cost ID"
+            docLabel="เลขที่ต้นทุนรถ"
             saveLabel="บันทึกข้อมูล"
             newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers}
@@ -447,8 +447,8 @@ export default function CostFormContainer() {
               <InquiryButton
                 title="สอบถามเอกสารต้นทุน"
                 columns={[
-                  { key: 'cost_code', label: 'เลขที่ต้นทุน' },
-                  { key: 'receive_ref_no', label: 'เลขใบรับ' },
+                  { key: 'cost_code', label: 'เลขที่ต้นทุนรถ' },
+                  { key: 'receive_ref_no', label: 'เลขที่ใบสินค้ารับรถ' },
                   { key: 'creditor_name', label: 'ผู้จำหน่าย' },
                   { key: 'delivery_no', label: 'เลขใบส่ง' },
                   { key: 'chassis_list', label: 'เลขตัวถัง' },
