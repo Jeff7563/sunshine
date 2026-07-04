@@ -261,6 +261,10 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-system/setup-damaged-part",
         label: "ของเสื่อม/อาการชำรุด",
       },
+      {
+        path: "/parameters/setup-system/setup-office-supply-type",
+        label: "ประเภทของใช้สำนักงาน",
+      },
       { path: "/parameters/setup-rejection-reasons", label: "เหตุผล" },
     ],
   },

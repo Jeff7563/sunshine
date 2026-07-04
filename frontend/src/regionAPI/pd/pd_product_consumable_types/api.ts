@@ -1,3 +1,9 @@
+// RegionAPI: API client
+// File: pd\pd_product_consumable_types\api.ts
+// Purpose: HTTP calls for pd-product-consumable-types.
+// Used by: หน้าประเภทของใช้สำนักงาน
+//   @/features/parameters/setup-system/setup-office-supply-type/pages/OfficeSupplyTypePage.tsx
+
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';

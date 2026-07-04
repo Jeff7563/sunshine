@@ -249,6 +249,7 @@ const VehicleSourcePage = lazy(() => import('@/features/parameters/setup-product
 const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage'));
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
 const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
+const OfficeSupplyTypePage = lazy(() => import('@/features/parameters/setup-system/setup-office-supply-type').then(m => ({ default: m.OfficeSupplyTypePage })));
 const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
 const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle/pages/PdProductTypeVehiclePage'));
 const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
@@ -412,6 +413,7 @@ const AppRoutes = () => {
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
             <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
             <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
+            <Route path="setup-system/setup-office-supply-type" element={<OfficeSupplyTypePage />} />
             <Route path="setup-product/pd_product_type_vehicle" element={<ProductGroupPage />} />
             <Route path="setup-product/product-group" element={<Navigate to="/parameters/setup-product/pd_product_type_vehicle" replace />} />
             <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />

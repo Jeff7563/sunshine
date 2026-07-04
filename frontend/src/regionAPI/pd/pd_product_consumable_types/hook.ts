@@ -1,3 +1,10 @@
+// RegionAPI: Data hook
+// File: pd\pd_product_consumable_types\hook.ts
+// Purpose: Fetch/create/update/delete consumable types from API.
+// Used by: หน้าประเภทของใช้สำนักงาน
+//   @/features/parameters/setup-system/setup-office-supply-type/pages/OfficeSupplyTypePage.tsx
+//   (via useOfficeSupplyTypePage)
+
 import { useEffect, useState } from 'react';
 import { pdProductConsumableTypesAPI } from './api';
 import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
@@ -16,7 +23,7 @@ export const usePdProductConsumableTypes = () => {
       return result;
     } catch (err) {
       console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทวัสดุสิ้นเปลืองได้');
+      setError('ไม่สามารถดึงข้อมูลประเภทของใช้สำนักงานได้');
       return [];
     } finally {
       setLoading(false);
