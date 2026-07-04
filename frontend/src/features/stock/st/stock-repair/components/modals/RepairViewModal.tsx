@@ -124,7 +124,7 @@ export default function RepairViewModal({ open, item, onClose, onEdit }: RepairV
       <div className="flex flex-col gap-6 min-h-[380px]">
         <RepairInfoForm
           formData={formData}
-          setFormData={setFormData}
+          setFormData={() => undefined}
           branches={branches}
           setChassisModalOpen={() => undefined}
           isReadOnly

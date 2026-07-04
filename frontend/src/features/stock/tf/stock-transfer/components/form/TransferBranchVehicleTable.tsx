@@ -139,14 +139,14 @@ const TransferBranchVehicleTable = ({
     );
     return ids.map((id) => {
       const wh = warehouses.find((w) => String(w.id) === id);
-      return { value: id, label: wh?.warehouse_name || id };
+      return { value: id, label: (wh?.warehouse_name || id) as string };
     });
   }, [rows, warehouses]);
 
   const sourceOptions = useMemo(
     () => [
-      { value: 'recall', label: SOURCE_LABEL.recall },
-      { value: 'added', label: SOURCE_LABEL.added },
+      { value: 'recall', label: SOURCE_LABEL.recall || '' },
+      { value: 'added', label: SOURCE_LABEL.added || '' },
     ],
     [],
   );

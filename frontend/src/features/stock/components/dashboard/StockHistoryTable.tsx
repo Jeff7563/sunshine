@@ -6,7 +6,7 @@ import { STOCK_HISTORY_TABLE_HEADER_CLASS } from './stockTableConstants';
 
 type SortDirection = 'asc' | 'desc';
 
-interface StockHistoryTableProps<T> {
+interface StockHistoryTableProps<T extends { id?: string | number }> {
   title?: string;
   subtitle?: string;
   icon?: IconType;
@@ -39,7 +39,7 @@ interface StockHistoryTableProps<T> {
  * Stock history table — column reorder + shared header styling.
  * Pair with `useStockTableColumns` and `StockColumnPicker`.
  */
-export function StockHistoryTable<T>({
+export function StockHistoryTable<T extends { id?: string | number }>({
   title,
   subtitle,
   icon,
@@ -78,7 +78,7 @@ export function StockHistoryTable<T>({
         headerClassName: STOCK_HISTORY_TABLE_HEADER_CLASS,
         render: (item: T, index: number) => col.render(item, index),
       }))}
-      pagination={pagination}
+      pagination={pagination ? { ...pagination, onPageSizeChange: pagination.onPageSizeChange ?? (() => undefined) } : undefined}
     />
   );
 }

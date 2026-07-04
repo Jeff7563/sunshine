@@ -72,7 +72,7 @@ export default function RecallFormContainer() {
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '����к�Ἱ�',
+    _presenceAccount?.department || 'ไม่ระบุแผนก',
   );
 
   const [modals, setModals] = useState({ branch: false, void: false });
@@ -166,9 +166,9 @@ export default function RecallFormContainer() {
           aging_days:
             Math.floor((new Date().getTime() - new Date(s.created_at || '').getTime()) / (1000 * 60 * 60 * 24)) || 0,
           stock_status: s.status as RecallVehicle['stock_status'],
-          status: '��',
+          status: 'มี',
           status_date: (s.updated_at || s.created_at || '').split('T')[0],
-          condition: (s as any).condition || 'ö����',
+          condition: (s as any).condition || 'รถใหม่',
         } as RecallVehicle;
       });
 
@@ -185,7 +185,7 @@ export default function RecallFormContainer() {
     if (!trimmed) return;
     const duplicate = vehicles.some((v) => v.chassis_no.toLowerCase() === trimmed.toLowerCase());
     if (duplicate) {
-      Alert.warning('�Ţ��Ƕѧ���', '���Ţ��Ƕѧ������¡������');
+      Alert.warning('เลขตัวถังซ้ำ', 'มีเลขตัวถังนี้ในรายการแล้ว');
       return;
     }
     const manual: RecallVehicle = {
@@ -197,11 +197,11 @@ export default function RecallFormContainer() {
       model_name: data.model_name || '-',
       color_name: data.color_name || '-',
       warehouse_id: '-',
-      warehouse_name: '�͡�к�',
+      warehouse_name: 'นอกระบบ',
       transfer_no: '',
       aging_days: 0,
-      stock_status: '��������',
-      status: '�͡�к�',
+      stock_status: 'พร้อมขาย',
+      status: 'นอกระบบ',
       status_date: today,
       condition: data.condition,
       is_manual: true,
@@ -275,24 +275,24 @@ export default function RecallFormContainer() {
   const handleSave = async () => {
     if (isSaving) return;
     if (!form.recall_no) {
-      Alert.warning('��سҡ�͡�Ţ������¡��Ѻ');
+      Alert.warning('กรุณากรอกเลขที่เรียกกลับ');
       return;
     }
     if (!form.from_branch_id) {
-      Alert.warning('���������ú��ǹ', '��س����͡�Ңҷ���ͧ������¡��ö');
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกสาขาที่ต้องการเรียกเก็บรถ');
       return;
     }
     if (selectedIds.size === 0) {
-      Alert.warning('�������ö�ѹ�֡��', '��س����͡���ҧ���� 1 ��¡�����ʹ��Թ������¡��ö');
+      Alert.warning('ไม่สามารถบันทึกได้', 'กรุณาเลือกอย่างน้อย 1 รายการเพื่อดำเนินการเรียกเก็บรถ');
       return;
     }
 
-    const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.branch_name || '�Ң�';
+    const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.branch_name || 'สาขา';
     const selectedVehicles = vehicles.filter((v) => selectedIds.has(v.id));
 
     try {
       setIsSaving(true);
-      Alert.loading('���ѧ�ѹ�֡������...');
+      Alert.loading('กำลังบันทึกข้อมูล...');
 
       const data: Omit<RecallHistoryItem, 'id'> = {
         recall_no: form.recall_no,
@@ -314,17 +314,17 @@ export default function RecallFormContainer() {
         module_name: 'stock-recall',
         ref_no: form.recall_no,
         performed_by: userName,
-        reason: isNew ? `�Դ����¡��ö�ӹǹ ${selectedVehicles.length} �ѹ` : '��䢢���������¡��',
+        reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ',
       });
 
       setTimeout(() => {
-        Alert.success('�ѹ�֡�����', `���Թ������¡��ö�ӹǹ ${selectedVehicles.length} �ѹ ���º��������`);
+        Alert.success('บันทึกสำเร็จ', `ดำเนินการเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน เรียบร้อยแล้ว`);
         navigate('/stock/recall/history');
         setIsSaving(false);
       }, 600);
     } catch {
       setIsSaving(false);
-      Alert.error('�Դ��ͼԴ��Ҵ', '�������ö�ѹ�֡�������� ��س��ͧ�����ա����');
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
     }
   };
 
@@ -344,7 +344,7 @@ export default function RecallFormContainer() {
       cancelled_by: userName,
       cancelled_date: new Date().toISOString(),
     }));
-    Alert.success('¡��ԡ�����');
+    Alert.success('ยกเลิกสำเร็จ');
     setModal('void', false);
   };
 

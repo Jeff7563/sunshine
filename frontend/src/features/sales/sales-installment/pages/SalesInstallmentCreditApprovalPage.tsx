@@ -92,7 +92,7 @@ export default function SalesInstallmentCreditApprovalPage() {
               riskLevel,
               assignedTo: assignId,
               assignedToName: assignName,
-              assignedDate: new Date().toISOString().split("T")[0],
+              assignedDate: new Date().toISOString().split("T")[0]!,
             }
           : r,
       );
@@ -107,7 +107,7 @@ export default function SalesInstallmentCreditApprovalPage() {
           riskLevel,
           assignedTo: assignId,
           assignedToName: assignName,
-          assignedDate: new Date().toISOString().split("T")[0],
+          assignedDate: new Date().toISOString().split("T")[0]!,
         },
       ]);
     } catch (e) {

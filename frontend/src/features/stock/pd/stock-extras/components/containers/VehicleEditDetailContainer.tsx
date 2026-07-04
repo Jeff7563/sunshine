@@ -96,7 +96,7 @@ const VehicleEditDetailContainer = () => {
     ];
 
     const changes = originalData
-      ? trackChanges(originalData, formData, trackedFields)
+      ? trackChanges(originalData as unknown as Record<string, unknown>, formData as unknown as Record<string, unknown>, trackedFields)
       : [];
 
     const auditLog = createAuditEntry({
@@ -491,7 +491,7 @@ const VehicleEditDetailContainer = () => {
           onClose={() => setModal('chassis', false)}
         />
         <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
-        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_name === formData.brand)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
+        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_id === brands.find(b => b.brand_name === formData.brand)?.brand_id)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
         <LookupModal
           open={modals.type}
           title="เลือกแบบรถ (Type)"

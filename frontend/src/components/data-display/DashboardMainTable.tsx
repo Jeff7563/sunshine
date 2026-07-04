@@ -95,7 +95,7 @@ export interface DashboardMainTableProps<T> {
   data: T[];
   loading?: boolean;
   error?: string | null;
-  emptyMessage?: string;
+  emptyMessage?: React.ReactNode;
   onRowClick?: (item: T) => void;
   onRowDoubleClick?: (item: T) => void;
 

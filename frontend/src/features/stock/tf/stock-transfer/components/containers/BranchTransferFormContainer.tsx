@@ -30,20 +30,20 @@ import { recallDocumentStatusLabel } from '@/features/stock/tf/stock-recall/lib/
 import type { StWarehouseRecord } from '@/regionAPI/st/st_warehouses/types';
 
 const BRANCH_LOOKUP_COLUMNS = [
-  { key: 'branch_code', label: '�����Ң�' },
-  { key: 'branch_name', label: '�����Ң�' },
+  { key: 'branch_code', label: 'รหัสสาขา' },
+  { key: 'branch_name', label: 'ชื่อสาขา' },
 ];
 
 const WAREHOUSE_LOOKUP_COLUMNS = [
-  { key: 'warehouse_code', label: '���ʤ�ѧ' },
-  { key: 'warehouse_name', label: '���ͤ�ѧ' },
+  { key: 'warehouse_code', label: 'รหัสคลัง' },
+  { key: 'warehouse_name', label: 'ชื่อคลัง' },
 ];
 
 const RECALL_LOOKUP_COLUMNS = [
-  { key: 'recall_no', label: '�Ţ�������¡��' },
-  { key: 'recall_date', label: '�ѹ������¡��' },
-  { key: 'from_branch_name', label: '�Ңҷ�����¡��' },
-  { key: 'status', label: 'ʶҹ�' },
+  { key: 'recall_no', label: 'เลขที่ใบเรียกเก็บ' },
+  { key: 'recall_date', label: 'วันที่เรียกเก็บ' },
+  { key: 'from_branch_name', label: 'สาขาที่เรียกเก็บ' },
+  { key: 'status', label: 'สถานะ' },
 ];
 
 const filterWarehousesByBranch = (warehouses: StWarehouseRecord[], branchId: number) =>
@@ -120,7 +120,7 @@ const BranchTransferFormContainer = () => {
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '����к�Ἱ�'
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
   );
 
   const { handleGoBack } = useLeaveConfirmation({
@@ -168,16 +168,6 @@ const BranchTransferFormContainer = () => {
     });
     prevAllVehicleIdsRef.current = currentIds;
   }, [allVehicles]);
-
-  const chassisExists = useCallback(
-    (chassis: string, excludeId?: number) =>
-      allVehicles.some(
-        (v) =>
-          v.chassis_no?.toUpperCase() === chassis.toUpperCase() &&
-          (excludeId === undefined || v.id !== excludeId),
-      ),
-    [allVehicles],
-  );
 
   const syncFromWarehouseId = useCallback(
     (vehicles: BranchTransferVehicleRow[]) => {
@@ -231,7 +221,7 @@ const BranchTransferFormContainer = () => {
         const vehicleInDoc = item.vehicles?.find(iv => iv.chassis_no === (v as { chassis_no?: string }).chassis_no);
         if (vehicleInDoc) {
           if (item.status === 'pending' || item.status === 'approved') {
-            currentStatus = '���͹����';
+            currentStatus = 'รอโอนย้าย';
           } else if (item.status === 'completed') {
             currentWarehouse = item.to_warehouse_id;
             currentStatus = 'PS';
@@ -250,9 +240,9 @@ const BranchTransferFormContainer = () => {
         color: v.color_name || '',
         type_code: '',
         engine_size: v.engine_size?.toString() || '0',
-        condition: v.condition || 'ö����',
+        condition: v.condition || 'รถใหม่',
         from_warehouse_id: currentWarehouse,
-        transfer_status: (v as { stock_status?: string }).stock_status === '��������' ? currentStatus : (v as { stock_status?: string }).stock_status
+        transfer_status: (v as { stock_status?: string }).stock_status === 'พร้อมขาย' ? currentStatus : (v as { stock_status?: string }).stock_status
       } as unknown as TransferVehicle;
     })
       .filter((v) => !formData.from_branch_id || inBranchWarehouse(v.from_warehouse_id));
@@ -324,13 +314,13 @@ const BranchTransferFormContainer = () => {
 
       if (inRecall) {
         void Alert.warning(
-          '�Ţ��Ƕѧ��ӡѺ����¡��',
-          `�Ţ��Ƕѧ ${chassis} �������¡������ �������ö���������`,
+          'เลขตัวถังซ้ำกับใบเรียกเก็บ',
+          `เลขตัวถัง ${chassis} มีในใบเรียกเก็บแล้ว ไม่สามารถเพิ่มซ้ำได้`,
         );
         return;
       }
       if (inAdded) {
-        void Alert.warning('�Ţ��Ƕѧ���', `�Ţ��Ƕѧ ${chassis} �����¡������`);
+        void Alert.warning('เลขตัวถังซ้ำ', `เลขตัวถัง ${chassis} มีในรายการแล้ว`);
         return;
       }
 
@@ -346,7 +336,7 @@ const BranchTransferFormContainer = () => {
 
   const openAddVehicleModal = useCallback(() => {
     if (!formData.from_branch_id) {
-      Alert.warning('��س����͡�Ңҷ���͹��͹');
+      Alert.warning('กรุณาเลือกสาขาที่โอนก่อน');
       return;
     }
     setAddVehicleModalOpen(true);
@@ -362,11 +352,11 @@ const BranchTransferFormContainer = () => {
 
   const openVehiclePicker = useCallback(() => {
     if (!formData.from_branch_id) {
-      Alert.warning('��س����͡�Ңҷ���͹��͹');
+      Alert.warning('กรุณาเลือกสาขาที่โอนก่อน');
       return;
     }
     if (fromWarehouses.length === 0) {
-      Alert.warning('��辺��ѧ��Ңҹ��');
+      Alert.warning('ไม่พบคลังในสาขานี้');
       return;
     }
     setModal('fromWarehouse', true);
@@ -388,13 +378,13 @@ const BranchTransferFormContainer = () => {
         .map((id) => (warehouses || []).find((w) => Number(w.id) === id)?.warehouse_name)
         .filter(Boolean)
         .join(', ')
-    : '���͡��ѧ���͡...';
+    : 'เลือกคลังส่งออก...';
   const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
 
   const handleActualSubmit = async () => {
     try {
       if (!formData.from_branch_id || !formData.to_branch_id || !formData.to_warehouse_id || selectedVehicles.length === 0) {
-        Alert.warning('���������ú��ǹ', '��س��к��Ңҷ���͹/�Ѻ ��ѧ����Ѻ ������͡ö���ҧ���� 1 �ѹ');
+        Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุสาขาที่โอน/รับ คลังที่รับ และเลือกรถอย่างน้อย 1 คัน');
         return;
       }
 
@@ -408,11 +398,11 @@ const BranchTransferFormContainer = () => {
       if (editingId) await updateItem(editingId, payload);
       else await addItem(payload, 'branch');
 
-      Alert.success('�ѹ�֡�����š���͹���������').then(() => {
+      Alert.success('บันทึกข้อมูลการโอนย้ายสำเร็จ').then(() => {
         setViewMode('form');
       });
     } catch (err: unknown) {
-      Alert.error('�Դ��ͼԴ��Ҵ', err instanceof Error ? err.message : 'Unknown error');
+      Alert.error('เกิดข้อผิดพลาด', err instanceof Error ? err.message : 'Unknown error');
     }
   };
 
@@ -472,7 +462,7 @@ const BranchTransferFormContainer = () => {
     <StepFormLayout
       header={
         <StockStickyFormHeader topOffset="top-0" onCancel={handleGoBack} activeUsers={activeUsers} myPresenceId={presenceMyId}
-          title={formData.transfer_type === 'warehouse' ? '��������´����͹���¤�ѧ����' : '�ѹ�֡����͹����ö�͡�ҡ�Ң�'}
+          title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'}
           icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
           onBack={handleGoBack}
           notifySave={
@@ -485,41 +475,41 @@ const BranchTransferFormContainer = () => {
                   onSubmit: handleActualSubmit,
                   onBeforeSubmit: () => {
                     if (!formData.from_branch_id || !formData.to_branch_id || !formData.to_warehouse_id || allVehicles.length === 0) {
-                      Alert.warning('���������ú��ǹ', '��س��к��Ңҷ���͹/�Ѻ ��ѧ����Ѻ ������͡ö���ҧ���� 1 �ѹ');
+                      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุสาขาที่โอน/รับ คลังที่รับ และเลือกรถอย่างน้อย 1 คัน');
                       return false;
                     }
                     return {
-                      '�Ţ����͹����ö�͡�ҡ�Ң�': formData.transfer_no || '���ҧ�����ѵ��ѵ�',
-                      '�ѹ����͹����ö�͡�ҡ�Ң�': formData.transfer_date || '-',
-                      '�Ңҷ���͹': fromBranchName || '-',
-                      '��ѧ����͹': fromWarehouseName || '-',
-                      '�Ңҷ���Ѻ': toBranchName || '-',
-                      '��ѧ����Ѻ': toWarehouseName || '-',
-                      '�Ţ������¡��': formData.recall_no || '-',
-                      '��ѡ�ҹ����͹': formData.transfer_staff_id || '-',
-                      '�����˵�': formData.remark || '-',
-                      '�ӹǹö': `${allVehicles.length} �ѹ`,
+                      'เลขที่โอนย้ายรถออกจากสาขา': formData.transfer_no || 'สร้างใหม่อัตโนมัติ',
+                      'วันที่โอนย้ายรถออกจากสาขา': formData.transfer_date || '-',
+                      'สาขาที่โอน': fromBranchName || '-',
+                      'คลังที่โอน': fromWarehouseName || '-',
+                      'สาขาที่รับ': toBranchName || '-',
+                      'คลังที่รับ': toWarehouseName || '-',
+                      'เลขที่เรียกเก็บ': formData.recall_no || '-',
+                      'พนักงานที่โอน': formData.transfer_staff_id || '-',
+                      'หมายเหตุ': formData.remark || '-',
+                      'จำนวนรถ': `${allVehicles.length} คัน`,
                     };
                   },
                 }
           }
-          onVoid={(!editingId || isLocked) ? undefined : () => Alert.info('Coming Soon', '�к�¡��ԡ�����¡��ѧ���������ҧ�Ѳ��')}
+          onVoid={(!editingId || isLocked) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
-          docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="�ѹ�֡��͹����"
+          docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="บันทึกใบโอนย้าย"
           onNew={() => window.location.reload()}
-          newLabel="������¡������"
+          newLabel="เพิ่มรายการใหม่"
           leftActions={
             formData.transfer_type === 'warehouse' ? undefined : (
               <InquiryButton
-                title="�ͺ�������ѵԡ���͹����"
+                title="สอบถามประวัติการโอนย้าย"
                 data={transferInquiryData}
                 columns={[
-                  { key: 'transfer_no', label: '�Ţ����͹����' },
-                  { key: 'transfer_date', label: '�ѹ����͹����' },
-                  { key: 'from_branch_name', label: '�Ңҷ���͹' },
-                  { key: 'to_branch_name', label: '�Ңҷ���Ѻ' },
-                  { key: 'status', label: 'ʶҹ�' },
+                  { key: 'transfer_no', label: 'เลขที่โอนย้าย' },
+                  { key: 'transfer_date', label: 'วันที่โอนย้าย' },
+                  { key: 'from_branch_name', label: 'สาขาที่โอน' },
+                  { key: 'to_branch_name', label: 'สาขาที่รับ' },
+                  { key: 'status', label: 'สถานะ' },
                 ]}
                 onSelect={handleLoadTransfer}
               />
@@ -528,10 +518,10 @@ const BranchTransferFormContainer = () => {
           toolItems={[
             {
               id: 'print-transfer',
-              label: '�������͹����',
+              label: 'พิมพ์ใบโอนย้าย',
               icon: TbArrowsLeftRight,
               onClick: () =>
-                Alert.info('���ѧ�������͹����...', '�к����ѧ�����������ʹ�ǹ���Ŵ'),
+                Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
             },
           ]}
         />
@@ -610,7 +600,7 @@ const BranchTransferFormContainer = () => {
 
       <LookupModal
         open={!!modals.recall}
-        title="���͡�Ţ������¡��"
+        title="เลือกเลขที่เรียกเก็บ"
         data={recallLookupData}
         columns={RECALL_LOOKUP_COLUMNS}
         selectOnRowClick
@@ -619,7 +609,7 @@ const BranchTransferFormContainer = () => {
       />
       <LookupModal
         open={!!modals.fromBranch}
-        title="���͡�Ңҷ���͹"
+        title="เลือกสาขาที่โอน"
         data={activeBranchesList}
         columns={BRANCH_LOOKUP_COLUMNS}
         selectOnRowClick
@@ -648,7 +638,7 @@ const BranchTransferFormContainer = () => {
       />
       <LookupModal
         open={!!modals.toBranch}
-        title="���͡�Ңҷ���Ѻ"
+        title="เลือกสาขาที่รับ"
         data={activeBranchesList}
         columns={BRANCH_LOOKUP_COLUMNS}
         selectOnRowClick
@@ -657,7 +647,7 @@ const BranchTransferFormContainer = () => {
       />
       <LookupModal
         open={!!modals.toWarehouse}
-        title="���͡��ѧ����Ѻ"
+        title="เลือกคลังที่รับ"
         data={toWarehouses}
         columns={WAREHOUSE_LOOKUP_COLUMNS}
         selectOnRowClick

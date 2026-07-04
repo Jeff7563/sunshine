@@ -402,7 +402,7 @@ export default function ReceiveFormContainer() {
 
     if (editingId) {
       const trackedFields = ['branch_id', 'warehouse_id', 'supplier_id', 'invoice_no', 'remark'];
-      const changes = originalData ? trackChanges(originalData, finalFormData, trackedFields) : [];
+      const changes = originalData ? trackChanges(originalData as unknown as Record<string, unknown>, finalFormData as unknown as Record<string, unknown>, trackedFields) : [];
 
       const auditLog = createAuditEntry({
         action_type: 'UPDATE',
