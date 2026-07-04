@@ -62,17 +62,22 @@ const LookupModal = ({
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Reset state when modal opens
+  // NOTE: depend on the first column key (a stable string), not the columns array —
+  // callers pass inline array literals, so the array identity changes every parent
+  // render and would re-trigger this reset while the modal is open (e.g. kicking
+  // the user out of fullscreen and clearing the search).
+  const firstColumnKey = columns[0]?.key ?? '';
   useEffect(() => {
     if (open) {
       setSearchText('');
-      setSearchColumn(columns[0]?.key ?? '');
+      setSearchColumn(firstColumnKey);
       setHasSearched(false);
       setCurrentPage(1);
       setSortConfig(null);
       setIsFullscreen(false);
       setTimeout(() => searchRef.current?.focus(), 100);
     }
-  }, [open, columns]);
+  }, [open, firstColumnKey]);
 
   const filtered = useMemo(() => {
     if (lazy && !hasSearched) return [];
