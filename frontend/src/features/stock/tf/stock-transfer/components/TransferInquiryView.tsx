@@ -1,4 +1,4 @@
-﻿import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/hook';
 import React, { useState, useMemo } from 'react';
 import { 
   TbHistory,

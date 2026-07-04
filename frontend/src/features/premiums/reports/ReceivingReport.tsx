@@ -11,7 +11,7 @@ const RECEIVING_DATA_UI_ONLY: any[] = [];
 import ReceivingReportHeader from './components/ReceivingReportHeader';
 import ReceivingReportFilters from './components/ReceivingReportFilters';
 import ReceivingReportTable from './components/ReceivingReportTable';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText, ScrollToTop } from '@/features/premiums/components';
 
 const ReceivingReport = () => {
     // --- State สำหรับเก็บค่าตัวกรองข้อมูล (Filter States) ---

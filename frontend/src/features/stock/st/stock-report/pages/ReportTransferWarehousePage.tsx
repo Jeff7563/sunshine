@@ -63,7 +63,7 @@ const ReportTransferWarehousePage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '����к�Ἱ�'
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -207,7 +207,7 @@ const ReportTransferWarehousePage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" myPresenceId={presenceMyId} activeUsers={activeUsers}
-            title="��§ҹ����͹���������ҧ��ѧ"
+            title="รายงานการโอนย้ายระหว่างคลัง"
             icon={TbChartBar}
             onBack={() => navigate("/stock/report")}
             isNew={false}
@@ -247,7 +247,7 @@ const ReportTransferWarehousePage = () => {
                   }}
                   icon={TbPlayerPlay}
                 >
-                  �����ż�˹�Ҩ�
+                  ประมวลผลหน้าจอ
                 </Button>
               </div>
             }
@@ -270,7 +270,7 @@ const ReportTransferWarehousePage = () => {
                   as="h3"
                   className="text-sm font-bold m-0 uppercase tracking-wider"
                 >
-                  ���͹䢡���͡��§ҹ
+                  เงื่อนไขการออกรายงาน
                 </SectionTitle>
               </div>
               <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -285,32 +285,32 @@ const ReportTransferWarehousePage = () => {
             {isFilterExpanded && (
               <div className="p-6 space-y-6">
                 {/* Lookup Parameters Grid */}
-                <FormSection title="���͹䢡���͡��§ҹ" cols={4} showDivider={false}>
+                <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
                   <LookupField
-                    label="�Ңҷ���͹�͡"
+                    label="สาขาที่โอนออก"
                     value={filters.from_branch_name}
                     onClick={() => setModal("from_branch", true)}
                   />
                   <LookupField
-                    label="��ѧ����͹�͡"
+                    label="คลังที่โอนออก"
                     value={filters.from_warehouse_name}
                     onClick={() => setModal("from_warehouse", true)}
                   />
                   <LookupField
-                    label="��ѧ����Ѻ�͹"
+                    label="คลังที่รับโอน"
                     value={filters.to_warehouse_name}
                     onClick={() => setModal("to_warehouse", true)}
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <DatePicker
-                      label="�ҡ�ѹ���"
+                      label="จากวันที่"
                       value={filters.date_from}
                       onChange={(val) =>
                         setFilters((p) => ({ ...p, date_from: val }))
                       }
                     />
                     <DatePicker
-                      label="�֧�ѹ���"
+                      label="ถึงวันที่"
                       value={filters.date_to}
                       onChange={(val) =>
                         setFilters((p) => ({ ...p, date_to: val }))
@@ -324,37 +324,37 @@ const ReportTransferWarehousePage = () => {
                   <div className="flex flex-wrap items-center gap-6">
                     {/* Sorting Order */}
                     <SegmentedControl
-                      label="���§�����ŵ��"
+                      label="เรียงข้อมูลตาม"
                       value={sortOrder}
                       onChange={(val) => setSortOrder(val as SortOrder)}
                       options={[
-                        { label: "�Ңҷ���͹�͡", value: "by_branch" },
-                        { label: "�ѹ����͹�͡", value: "by_date" },
+                        { label: "สาขาที่โอนออก", value: "by_branch" },
+                        { label: "วันที่โอนออก", value: "by_date" },
                       ]}
                     />
 
                     {/* Status Selection */}
                     <SegmentedControl
-                      label="ʶҹС���͹"
+                      label="สถานะการโอน"
                       value={transferStatus}
                       onChange={(val) =>
                         setTransferStatus(val as TransferStatus)
                       }
                       options={[
-                        { label: "������", value: "all" },
-                        { label: "�͹����", value: "transferred" },
-                        { label: "���͹", value: "pending" },
+                        { label: "ทั้งหมด", value: "all" },
+                        { label: "โอนแล้ว", value: "transferred" },
+                        { label: "รอโอน", value: "pending" },
                       ]}
                     />
 
                     {/* Print Layout Orientation */}
                     <SegmentedControl
-                      label="����ҧ���͡���"
+                      label="การวางแนวเอกสาร"
                       value={printType}
                       onChange={(val) => setPrintType(val as PrintType)}
                       options={[
-                        { label: "�ǹ͹", value: "horizontal" },
-                        { label: "�ǵ��", value: "vertical" },
+                        { label: "แนวนอน", value: "horizontal" },
+                        { label: "แนวตั้ง", value: "vertical" },
                       ]}
                     />
                   </div>
@@ -366,7 +366,7 @@ const ReportTransferWarehousePage = () => {
                       icon={TbRefresh}
                       onClick={handleResetFilters}
                     >
-                      ��ҧ���͹䢷�����
+                      ล้างเงื่อนไขทั้งหมด
                     </Button>
                     <Button
                       variant="primary"
@@ -377,7 +377,7 @@ const ReportTransferWarehousePage = () => {
                         setShouldScroll(true);
                       }}
                     >
-                      ����������ż�
+                      เริ่มประมวลผล
                     </Button>
                   </div>
                 </div>
@@ -399,12 +399,12 @@ const ReportTransferWarehousePage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ��¡���͹���·�����
+                      รายการโอนย้ายทั้งหมด
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        ��¡��
+                        รายการ
                       </span>
                     </div>
                   </div>
@@ -416,12 +416,12 @@ const ReportTransferWarehousePage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ��¡���͹���������
+                      รายการโอนย้ายสำเร็จ
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {completedCount}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        ��¡��
+                        รายการ
                       </span>
                     </div>
                   </div>
@@ -433,12 +433,12 @@ const ReportTransferWarehousePage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ��¡�����Ѻ�͹
+                      รายการรอรับโอน
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {pendingCount}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        ��¡��
+                        รายการ
                       </span>
                     </div>
                   </div>
@@ -448,8 +448,8 @@ const ReportTransferWarehousePage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="��¡���͹���������ҧ��ѧ"
-                  subtitle={`������ � �ѹ����͡��§ҹ | �͹��������� ${completedCount} ��¡��, ���Ѻ ${pendingCount} ��¡��`}
+                  title="รายการโอนย้ายระหว่างคลัง"
+                  subtitle={`ข้อมูล ณ วันที่ออกรายงาน | โอนย้ายสำเร็จ ${completedCount} รายการ, รอรับ ${pendingCount} รายการ`}
                   icon={TbChartBar}
                   isWhiteHeader={true}
                   data={paginatedResults}
@@ -468,7 +468,7 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "�Ţ�����͹",
+                      header: "เลขที่ใบโอน",
                       key: "transfer_no",
                       render: (row) => (
                         <BodyText
@@ -480,7 +480,7 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "�ѹ����͹",
+                      header: "วันที่โอน",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -491,7 +491,7 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "��ѧ�鹷ҧ",
+                      header: "คลังต้นทาง",
                       key: "from_warehouse_name",
                       render: (row) => (
                         <BodyText
@@ -503,7 +503,7 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "��ѧ���·ҧ",
+                      header: "คลังปลายทาง",
                       key: "to_warehouse_name",
                       render: (row) => (
                         <BodyText
@@ -515,7 +515,7 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "ö (������/���)",
+                      header: "รถ (ยี่ห้อ/รุ่น)",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -526,7 +526,7 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "�Ţ��Ƕѧ (VIN)",
+                      header: "เลขตัวถัง (VIN)",
                       key: "chassis_no",
                       render: (row) => (
                         <BodyText
@@ -538,16 +538,16 @@ const ReportTransferWarehousePage = () => {
                       ),
                     },
                     {
-                      header: "ʶҹ�",
+                      header: "สถานะ",
                       align: "center",
                       render: (row) =>
                         row.status === "completed" ? (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
-                            �͹����
+                            โอนแล้ว
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
-                            ���͹
+                            รอโอน
                           </span>
                         ),
                     },
@@ -566,10 +566,10 @@ const ReportTransferWarehousePage = () => {
                     <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex items-center justify-end font-sans font-bold">
                       <div className="flex items-center gap-3">
                         <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">
-                          �ʹ�͹�������������:
+                          ยอดโอนย้ายรวมทั้งสิ้น:
                         </span>
                         <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">
-                          {processedData.length.toLocaleString()} �ѹ
+                          {processedData.length.toLocaleString()} คัน
                         </span>
                       </div>
                     </div>
@@ -587,19 +587,19 @@ const ReportTransferWarehousePage = () => {
                 as="h4"
                 className="text-lg font-bold text-slate-700"
               >
-                ��س����͡���͹��������������ż�
+                กรุณาเลือกเงื่อนไขและเริ่มประมวลผล
               </SectionTitle>
               <BodyText
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                ��س��кت�ǧ�ѹ��� ��ѧ�鹷ҧ/���·ҧ������͹� �ҡ��鹡�����{" "}
+                กรุณาระบุช่วงวันที่ คลังต้นทาง/ปลายทางตามเงื่อนไข จากนั้นกดปุ่ม{" "}
                 <span className="font-bold text-primary-500">
-                  "����������ż�"
+                  "เริ่มประมวลผล"
                 </span>{" "}
-                ����{" "}
+                หรือ{" "}
                 <span className="font-bold text-primary-500">
-                  "�����ż�˹�Ҩ�"
+                  "ประมวลผลหน้าจอ"
                 </span>
               </BodyText>
             </div>
@@ -609,10 +609,10 @@ const ReportTransferWarehousePage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.from_branch}
-          title="���͡�Ңҵ鹷ҧ"
+          title="เลือกสาขาต้นทาง"
           columns={[
-            { key: "branch_code", label: "����" },
-            { key: "branch_name", label: "�����Ң�" },
+            { key: "branch_code", label: "รหัส" },
+            { key: "branch_name", label: "ชื่อสาขา" },
           ]}
           data={branches}
           onClose={() => setModal("from_branch", false)}
@@ -627,10 +627,10 @@ const ReportTransferWarehousePage = () => {
         />
         <LookupModal
           open={modals.from_warehouse}
-          title="���͡��ѧ�鹷ҧ"
+          title="เลือกคลังต้นทาง"
           columns={[
-            { key: "warehouse_code", label: "����" },
-            { key: "warehouse_name", label: "���ͤ�ѧ" },
+            { key: "warehouse_code", label: "รหัส" },
+            { key: "warehouse_name", label: "ชื่อคลัง" },
           ]}
           data={warehouses.filter(
             (w) =>
@@ -649,10 +649,10 @@ const ReportTransferWarehousePage = () => {
         />
         <LookupModal
           open={modals.to_warehouse}
-          title="���͡��ѧ���·ҧ"
+          title="เลือกคลังปลายทาง"
           columns={[
-            { key: "warehouse_code", label: "����" },
-            { key: "warehouse_name", label: "���ͤ�ѧ" },
+            { key: "warehouse_code", label: "รหัส" },
+            { key: "warehouse_name", label: "ชื่อคลัง" },
           ]}
           data={warehouses}
           onClose={() => setModal("to_warehouse", false)}

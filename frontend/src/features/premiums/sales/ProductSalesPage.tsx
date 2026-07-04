@@ -7,14 +7,10 @@
  */
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-    TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
-} from 'react-icons/tb';
+import { TbReceipt } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { StepFormLayout, ScrollToTop } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
-import { PageTitle } from '@/components';
-import { BodyText } from '@/components/data-display/Typography';
 
 // Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from '@/regionAPI/pr/pr_sales/types';
@@ -48,7 +44,7 @@ import InquiryModal from './components/sales/InquiryModal';
 import SalesHistory from './components/sales/SalesHistory';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
-import { BranchModal, StaffModal, POModal } from './components/sales/BranchStaffPOModals';
+import { BranchModal, POModal } from './components/sales/BranchStaffPOModals';
 
 interface ProductSalesPageProps {
     onBack?: () => void;
@@ -90,17 +86,16 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
 
     // Modal States
     const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
-    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
     const [isPOModalOpen, setIsPOModalOpen] = useState(false);
 
     // Search States for Modals
     const [branchSearchQuery, setBranchSearchQuery] = useState('');
-    const [staffSearchQuery, setStaffSearchQuery] = useState('');
     const [poSearchQuery, setPOSearchQuery] = useState('');
 
     const handleBranchSearch = () => setIsBranchModalOpen(true);
     const handlePOSearch = () => setIsPOModalOpen(true);
-    const handleStaffSearch = () => setIsStaffModalOpen(true);
+    // TODO: wire up staff/employee lookup once the employee hook is available (see staffOptions below)
+    const handleStaffSearch = () => {};
 
     // Map Warehouse items to Modal format (code, name)
     const branchOptions = useMemo(() => 
@@ -366,15 +361,6 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 branches={branchOptions}
                 onSelect={(b) => setHeaderForm({ ...headerForm, branch: b.code })}
             />
-
-            {/* <StaffModal
-                isOpen={isStaffModalOpen}
-                onClose={() => setIsStaffModalOpen(false)}
-                searchQuery={staffSearchQuery}
-                setSearchQuery={setStaffSearchQuery}
-                staffs={staffOptions}
-                onSelect={(s) => setHeaderForm({ ...headerForm, salesPerson: s.code })}
-            /> */}
 
             <POModal
                 isOpen={isPOModalOpen}

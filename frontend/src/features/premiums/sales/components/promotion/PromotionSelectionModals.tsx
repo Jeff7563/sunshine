@@ -37,7 +37,7 @@ export const CustomerGroupModal: React.FC<SelectionModalProps> = ({
         columns={[
             { key: 'groupCode', label: 'รหัสกลุ่ม', width: '150px' },
             { key: 'groupName', label: 'ชื่อกลุ่มลูกค้า' },
-            { key: 'discount', label: 'ส่วนลดพื้นฐาน (%)', align: 'right' }
+            { key: 'discount', label: 'ส่วนลดพื้นฐาน (%)' }
         ]}
         data={items}
         onSelect={(row: any) => onSelect(row.groupName)}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { isAuthBypassEnabled } from '../authBypass';
 import { evaluateRouteAccess } from '../utils/modulePath';
 import ForbiddenRedirect from './ForbiddenRedirect';

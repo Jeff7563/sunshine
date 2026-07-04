@@ -1,4 +1,4 @@
-﻿import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { checkerStore } from '../store';
 import type { SiteVisitTask } from '../types';

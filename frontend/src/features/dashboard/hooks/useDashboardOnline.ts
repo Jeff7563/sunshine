@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { rbacAPI } from '@/regionAPI/rbac/api';
 import type { RbacUser } from '@/regionAPI/rbac/types';
-import { useGlobalPresence, usePresence, type PresenceUser } from '@/regionAPI/presence/hook';
+import { useGlobalPresence, usePresence } from '@/regionAPI/presence/hook';
 import {
   buildEmployeeCodeLookup,
   dedupePresenceUsers,

@@ -24,10 +24,10 @@ export const parseBranchLookup = (list: unknown[]): Record<number, string> => {
 export const rbacLookupAPI = {
   fetchBranchLookup: async (): Promise<Record<number, string>> => {
     try {
-      const res = await requestJson<unknown>('/api/stock/branches', { method: 'GET' }, 'Failed to fetch branches');
+      const res = await requestJson<unknown>('/api/og-branch', { method: 'GET' }, 'Failed to fetch og branches');
       return parseBranchLookup(unwrapList<unknown[]>(res, []));
     } catch {
-      const res = await requestJson<unknown>('/api/og-branch', { method: 'GET' }, 'Failed to fetch og branches');
+      const res = await requestJson<unknown>('/api/stock/branches', { method: 'GET' }, 'Failed to fetch branches');
       return parseBranchLookup(unwrapList<unknown[]>(res, []));
     }
   },

@@ -12,7 +12,7 @@ interface RepairImportHeaderFormProps {
   isReadOnly?: boolean;
 }
 
-/** Tab ��ù���� � ੾�п�Ŵ�����͡��� (����բ�����ö) */
+/** Tab การนำเข้า — เฉพาะฟิลด์หัวเอกสาร (ไม่มีข้อมูลรถ) */
 const RepairImportHeaderForm = ({
   formData,
   setFormData,
@@ -36,18 +36,18 @@ const RepairImportHeaderForm = ({
 
   return (
     <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
-      <FormSection title="�������͡��ù����" showDivider={false} cols={4}>
-        <FormField label="�Ţ���ѹ�֡�鹷ع��ҫ���">
+      <FormSection title="ข้อมูลเอกสารนำเข้า" showDivider={false} cols={4}>
+        <FormField label="เลขที่บันทึกต้นทุนค่าซ่อม">
           <input
             type="text"
             readOnly
             value={formData.job_no || ''}
-            placeholder="�к����ҧ�ѵ��ѵ�"
+            placeholder="ระบบสร้างอัตโนมัติ"
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="�ѹ���ѹ�֡�鹷ع��ҫ���" required>
+        <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
           <DatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
@@ -55,22 +55,22 @@ const RepairImportHeaderForm = ({
           />
         </FormField>
 
-        <FormField label="���ʾ�ѡ�ҹ���ѹ�֡">
+        <FormField label="รหัสพนักงานที่บันทึก">
           <input
             type="text"
             readOnly
             value={staffDisplay}
-            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
+            placeholder="ดึงจากระบบอัตโนมัติ..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="�Ңҷ��ѹ�֡" required>
+        <FormField label="สาขาที่บันทึก" required>
           <input
             type="text"
             readOnly
             value={branchValue}
-            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
+            placeholder="ดึงจากระบบอัตโนมัติ..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>

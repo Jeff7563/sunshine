@@ -8,7 +8,6 @@ export const accintraAPI = {
       { method: 'GET' },
       'Failed to fetch intra users'
     );
-    // @ts-ignore
-    return res?.data ?? res;
+    return Array.isArray(res) ? res : res?.data ?? [];
   },
 };

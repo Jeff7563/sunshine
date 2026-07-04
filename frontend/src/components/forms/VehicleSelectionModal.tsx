@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbChevronLeft, TbSearch, TbMotorbike, TbBuildingWarehouse, TbLayoutGrid, TbList, TbGauge, TbTrash } from 'react-icons/tb';
-import { DataGrid } from '../data-display';
-import { Alert } from '@/utils/sweetalert';
+import { DataGrid, type DataGridColumn } from '../data-display';
+import { Alert } from '@/utils/alerts';
 
 interface WarehouseItem {
   id: number;
@@ -244,6 +244,74 @@ export default function VehicleSelectionModal({
     onVehiclesSelected(Array.from(localSelectedIds));
     onClose();
   };
+
+  const vehicleColumns: DataGridColumn<VehicleItem>[] = [
+    {
+      key: 'select',
+      sortable: false,
+      header: (
+        <input
+          ref={selectAllRef}
+          type="checkbox"
+          checked={allDisplayedSelected}
+          disabled={selectableDisplayedVehicles.length === 0}
+          onChange={(e) => {
+            e.stopPropagation();
+            handleToggleSelectAllDisplayed();
+          }}
+          onClick={(e) => e.stopPropagation()}
+          className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          title="เลือกทั้งหมด"
+        />
+      ),
+      align: 'center',
+      width: '50px',
+      render: (v: VehicleItem) => {
+        const isLocked = isVehicleLocked(v);
+        const isBlocked = isChassisBlocked(v.chassis_no, v.id);
+        if ((isLocked || isBlocked) && !localSelectedIds.has(v.id)) {
+          return (
+            <input
+              type="checkbox"
+              disabled
+              className="w-4 h-4 rounded border-slate-300 text-slate-300 cursor-not-allowed"
+              title={isBlocked ? 'เลขตัวถังซ้ำกับรายการที่มีอยู่' : undefined}
+            />
+          );
+        }
+        return (
+          <input
+            type="checkbox"
+            checked={localSelectedIds.has(v.id)}
+            onChange={(e) => {
+              e.stopPropagation();
+              handleToggleVehicle(v.id);
+            }}
+            className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
+          />
+        );
+      }
+    },
+    { key: 'brand', header: 'ยี่ห้อ' },
+    { key: 'model_name', header: 'รุ่น' },
+    { key: 'type_code', header: 'แบบ', render: (v: VehicleItem) => v.type_code || '-' },
+    { key: 'color', header: 'สี' },
+    { key: 'cc', header: 'CC', render: (v: VehicleItem) => v.engine_size ? `${v.engine_size} CC` : '-' },
+    { key: 'chassis', header: 'เลขตัวถัง', render: (v: VehicleItem) => v.chassis_no },
+    {
+      key: 'status',
+      header: 'สถานะโอนย้าย',
+      align: 'center',
+      render: (v: VehicleItem) => {
+        const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
+        const isSold = !!(v as { contract_no?: string }).contract_no;
+
+        if (isSold) return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">ขายแล้ว</span>;
+        if (isPending) return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-100 text-indigo-700 whitespace-nowrap">รอโอนย้าย</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 whitespace-nowrap">พร้อมขาย</span>;
+      }
+    }
+  ];
 
   if (!open) return null;
 
@@ -570,73 +638,7 @@ export default function VehicleSelectionModal({
               
               <div className="flex-1 overflow-y-auto p-4">
                 <DataGrid
-                  columns={[
-                    {
-                      key: 'select',
-                      sortable: false,
-                      header: (
-                        <input
-                          ref={selectAllRef}
-                          type="checkbox"
-                          checked={allDisplayedSelected}
-                          disabled={selectableDisplayedVehicles.length === 0}
-                          onChange={(e) => {
-                            e.stopPropagation();
-                            handleToggleSelectAllDisplayed();
-                          }}
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-                          title="เลือกทั้งหมด"
-                        />
-                      ),
-                      align: 'center',
-                      width: '50px',
-                      render: (v) => {
-                        const isLocked = isVehicleLocked(v);
-                        const isBlocked = isChassisBlocked(v.chassis_no, v.id);
-                        if ((isLocked || isBlocked) && !localSelectedIds.has(v.id)) {
-                          return (
-                            <input
-                              type="checkbox"
-                              disabled
-                              className="w-4 h-4 rounded border-slate-300 text-slate-300 cursor-not-allowed"
-                              title={isBlocked ? 'เลขตัวถังซ้ำกับรายการที่มีอยู่' : undefined}
-                            />
-                          );
-                        }
-                        return (
-                          <input
-                            type="checkbox"
-                            checked={localSelectedIds.has(v.id)}
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              handleToggleVehicle(v.id);
-                            }}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
-                          />
-                        );
-                      }
-                    },
-                    { key: 'brand', header: 'ยี่ห้อ' },
-                    { key: 'model_name', header: 'รุ่น' },
-                    { key: 'type_code', header: 'แบบ', render: (v) => v.type_code || '-' },
-                    { key: 'color', header: 'สี' },
-                    { key: 'cc', header: 'CC', render: (v) => v.engine_size ? `${v.engine_size} CC` : '-' },
-                    { key: 'chassis', header: 'เลขตัวถัง', render: (v) => v.chassis_no },
-                    { 
-                      key: 'status', 
-                      header: 'สถานะโอนย้าย',
-                      align: 'center',
-                      render: (v) => {
-                        const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
-                        const isSold = !!(v as any).contract_no;
-                        
-                        if (isSold) return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">ขายแล้ว</span>;
-                        if (isPending) return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-100 text-indigo-700 whitespace-nowrap">รอโอนย้าย</span>;
-                        return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 whitespace-nowrap">พร้อมขาย</span>;
-                      }
-                    }
-                  ].filter(c => visibleCols.has(c.key))}
+                  columns={vehicleColumns.filter(c => visibleCols.has(c.key as string))}
                   data={displayedVehicles}
                   pagination={true}
                   pageSize={15}

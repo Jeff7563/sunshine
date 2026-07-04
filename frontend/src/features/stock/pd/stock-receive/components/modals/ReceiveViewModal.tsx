@@ -1,4 +1,4 @@
-﻿import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { TbBuildingWarehouse, TbList, TbPencil } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';

@@ -42,23 +42,23 @@ const matchesBranchId = (candidate: string | number | null | undefined, target: 
 };
 
 const getTransferTypeLabel = (transferType?: string) => {
-  if (transferType === 'warehouse') return '�͹�����ҧ��ѧ';
-  if (transferType === 'branch') return '�͹�����ҧ�Ң�';
+  if (transferType === 'warehouse') return 'โอนระหว่างคลัง';
+  if (transferType === 'branch') return 'โอนระหว่างสาขา';
   return transferType || '-';
 };
 
 const getTransferStatusLabel = (status?: string) => {
   switch (status) {
     case 'pending':
-      return '��͹��ѵ�';
+      return 'รออนุมัติ';
     case 'approved':
-      return '͹��ѵ�����';
+      return 'อนุมัติแล้ว';
     case 'received':
-      return '�Ѻ�͹����';
+      return 'รับโอนแล้ว';
     case 'completed':
-      return '�������';
+      return 'เสร็จสิ้น';
     case 'cancelled':
-      return '¡��ԡ';
+      return 'ยกเลิก';
     default:
       return status || '-';
   }
@@ -400,23 +400,23 @@ export default function TransferHistoryContainer() {
 
   const handleExportSelected = () => {
     if (selectedItems.length === 0) {
-      void Alert.warning('�ѧ��������͡��¡��', '��س����͡���ҧ���� 1 ��͹���¡�͹ export Excel');
+      void Alert.warning('ยังไม่ได้เลือกรายการ', 'กรุณาเลือกอย่างน้อย 1 ใบโอนย้ายก่อน export Excel');
       return;
     }
 
     const exportRows = selectedItems.map((item) => ({
-      '�Ţ����͹����': item.transfer_no || '-',
-      '�ѹ����͹����': item.transfer_date ? formatDate(item.transfer_date) : '-',
-      '����������͹����': getTransferTypeLabel(item.transfer_type),
-      '�Ңҵ鹷ҧ': item.from_branch_name || '-',
-      '��ѧ�鹷ҧ': item.from_warehouse_name || '-',
-      '�Ңһ��·ҧ': item.to_branch_name || '-',
-      '��ѧ���·ҧ': item.to_warehouse_name || '-',
-      '�ӹǹö': item.vehicles?.length || 0,
-      'ʶҹ�': getTransferStatusLabel(item.status),
-      '���͹��ѵ�': item.approver_id || '-',
-      '�ѹ���͹��ѵ�': item.approved_date ? formatDate(item.approved_date) : '-',
-      '�ѹ����Ѻ�͹': item.receive_date ? formatDate(item.receive_date) : '-',
+      'เลขที่โอนย้าย': item.transfer_no || '-',
+      'วันที่โอนย้าย': item.transfer_date ? formatDate(item.transfer_date) : '-',
+      'ประเภทการโอนย้าย': getTransferTypeLabel(item.transfer_type),
+      'สาขาต้นทาง': item.from_branch_name || '-',
+      'คลังต้นทาง': item.from_warehouse_name || '-',
+      'สาขาปลายทาง': item.to_branch_name || '-',
+      'คลังปลายทาง': item.to_warehouse_name || '-',
+      'จำนวนรถ': item.vehicles?.length || 0,
+      'สถานะ': getTransferStatusLabel(item.status),
+      'ผู้อนุมัติ': item.approver_id || '-',
+      'วันที่อนุมัติ': item.approved_date ? formatDate(item.approved_date) : '-',
+      'วันที่รับโอน': item.receive_date ? formatDate(item.receive_date) : '-',
     }));
 
     cleanupPreparedExport();
@@ -436,7 +436,7 @@ export default function TransferHistoryContainer() {
       status: 'processing',
       progress: 8,
       fileName,
-      fileLabel: `Transfer History - ${selectedItems.length} ��¡��`,
+      fileLabel: `Transfer History - ${selectedItems.length} รายการ`,
       generatedAt: '',
       downloadUrl: '',
     });

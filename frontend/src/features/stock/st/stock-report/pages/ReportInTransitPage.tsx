@@ -44,7 +44,7 @@ const ReportInTransitPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '����к�Ἱ�'
+    _presenceAccount?.department || 'ไม่ระบุแผนก'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -57,7 +57,7 @@ const ReportInTransitPage = () => {
   const { items: branches } = useSetupBranch();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : '�ʹ�Թ�к�';
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.inTransit.filters', {
     from_branch_id: '', from_branch_name: '',
@@ -135,8 +135,8 @@ const ReportInTransitPage = () => {
       module_name: 'report-in-transit',
       ref_no: `FROM-${filters.from_branch_name || 'ALL'}-TO-${filters.to_branch_name || 'ALL'}`,
       performed_by: userName,
-      reason: '���͡��§ҹö��ҧ�� (Excel)',
-      changes: [{ field_name: 'record_count', field_label: '�ӹǹ��¡�÷�����͡', old_value: '-', new_value: String(processedData.length) }]
+      reason: 'ส่งออกรายงานรถค้างส่ง (Excel)',
+      changes: [{ field_name: 'record_count', field_label: 'จำนวนรายการที่ส่งออก', old_value: '-', new_value: String(processedData.length) }]
     });
     console.log('[SECURITY AUDIT]: In-Transit Report Exported', auditLog);
   };
@@ -156,7 +156,7 @@ const ReportInTransitPage = () => {
       {loading && (
         <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
           <div className="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
-          <SectionTitle as="p" className="!text-base text-primary-600 font-bold animate-pulse">���ѧ�֧��������¡��ö��ҧ��...</SectionTitle>
+          <SectionTitle as="p" className="!text-base text-primary-600 font-bold animate-pulse">กำลังดึงข้อมูลรายการรถค้างส่ง...</SectionTitle>
         </div>
       )}
 
@@ -167,11 +167,11 @@ const ReportInTransitPage = () => {
           <div className="flex items-baseline gap-4">
             <PageHeader
               icon={TbChartBar}
-              title="��§ҹ Stock Intransit"
+              title="รายงาน Stock Intransit"
               breadcrumbs={[
-                { label: 'ʵ�͡�Թ���', onClick: () => navigate('/stock') },
-                { label: '��§ҹ', onClick: () => navigate('/stock/report') },
-                { label: '��§ҹ Stock Intransit', active: true }
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'รายงาน Stock Intransit', active: true }
               ]}
             />
           </div>
@@ -204,7 +204,7 @@ const ReportInTransitPage = () => {
             icon={TbPlayerPlay}
             onClick={handleProcess}
           >
-            �����ż�˹�Ҩ�
+            ประมวลผลหน้าจอ
           </Button>
         </div>
       </div>
@@ -220,7 +220,7 @@ const ReportInTransitPage = () => {
           >
             <div className="flex items-center gap-2 text-slate-700">
               <TbFilter className="text-primary-500" size={20} />
-              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">���͹䢡���͡��§ҹ</SectionTitle>
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการออกรายงาน</SectionTitle>
             </div>
             <button className="text-slate-400 hover:text-slate-600 transition-colors">
               {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
@@ -230,26 +230,26 @@ const ReportInTransitPage = () => {
           {isFilterExpanded && (
             <div className="p-6 space-y-6">
               {/* Lookup Parameters Grid */}
-              <FormSection title="���͹䢡���͡��§ҹ" cols={4} showDivider={false}>
-                <LookupField label="�ҡ�Ң�" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
-                <LookupField label="����Ң�" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
-                <DatePicker label="�ҡ�ѹ���" value={filters.date_from} onChange={(val) => setFilters(p => ({ ...p, date_from: val }))} />
-                <DatePicker label="�֧�ѹ���" value={filters.date_to} onChange={(val) => setFilters(p => ({ ...p, date_to: val }))} />
+              <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
+                <LookupField label="จากสาขา" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
+                <LookupField label="ให้สาขา" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
+                <DatePicker label="จากวันที่" value={filters.date_from} onChange={(val) => setFilters(p => ({ ...p, date_from: val }))} />
+                <DatePicker label="ถึงวันที่" value={filters.date_to} onChange={(val) => setFilters(p => ({ ...p, date_to: val }))} />
               </FormSection>
 
-              <div className="text-[11px] font-medium text-slate-400 italic">**������͡ ��������������ͧ���ѹ���</div>
+              <div className="text-[11px] font-medium text-slate-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</div>
 
               {/* Segmented Options */}
               <div className="pt-4 border-t border-zinc-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="flex flex-wrap items-center gap-6">
                   {/* Print Layout Orientation */}
                   <SegmentedControl
-                    label="����ҧ���͡���"
+                    label="การวางแนวเอกสาร"
                     value={printType}
                     onChange={(val) => setPrintType(val as PrintType)}
                     options={[
-                      { label: '�ǹ͹', value: 'horizontal' },
-                      { label: '�ǵ��', value: 'vertical' },
+                      { label: 'แนวนอน', value: 'horizontal' },
+                      { label: 'แนวตั้ง', value: 'vertical' },
                     ]}
                   />
                 </div>
@@ -261,7 +261,7 @@ const ReportInTransitPage = () => {
                     icon={TbRefresh}
                     onClick={handleResetFilters}
                   >
-                    ��ҧ���͹䢷�����
+                    ล้างเงื่อนไขทั้งหมด
                   </Button>
                   <Button
                     variant="primary"
@@ -269,7 +269,7 @@ const ReportInTransitPage = () => {
                     icon={TbPlayerPlay}
                     onClick={handleProcess}
                   >
-                    ����������ż�
+                    เริ่มประมวลผล
                   </Button>
                 </div>
               </div>
@@ -288,8 +288,8 @@ const ReportInTransitPage = () => {
                     <TbChecklist size={24} />
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">��¡���Թ��������ҧ�ҧ�������</div>
-                    <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">�ѹ</span></div>
+                    <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">รายการสินค้าระหว่างทางคงเหลือ</div>
+                    <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">คัน</span></div>
                   </div>
                 </div>
 
@@ -298,7 +298,7 @@ const ReportInTransitPage = () => {
                     <TbBuildingWarehouse size={24} />
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">����͡��§ҹ</div>
+                    <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">ผู้ออกรายงาน</div>
                     <div className="text-xl font-black text-slate-800 tracking-tight mt-1">{userName}</div>
                   </div>
                 </div>
@@ -307,8 +307,8 @@ const ReportInTransitPage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="��¡���Թ��������ҧ�ҧ (Stock In Transit)"
-                  subtitle={`������ � �ѹ����͡��§ҹ | �Թ��������ҧ�ҧ����ҧ������ ${processedData.length} �ѹ`}
+                  title="รายการสินค้าระหว่างทาง (Stock In Transit)"
+                  subtitle={`ข้อมูล ณ วันที่ออกรายงาน | สินค้าระหว่างทางคงค้างทั้งหมด ${processedData.length} คัน`}
                   icon={TbChartBar}
                   isWhiteHeader={true}
                   data={paginatedInTransit}
@@ -320,35 +320,35 @@ const ReportInTransitPage = () => {
                       render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
                     },
                     {
-                      header: '�Ţ�����͹',
+                      header: 'เลขที่ใบโอน',
                       key: 'transfer_no',
                       render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.transfer_no || '-'}</BodyText>
                     },
                     {
-                      header: '�ѹ����͹',
+                      header: 'วันที่โอน',
                       render: (row) => <BodyText as="span" className="text-slate-600 font-medium font-mono text-xs">{row.transfer_date}</BodyText>
                     },
                     {
-                      header: '�鹷ҧ (From)',
+                      header: 'ต้นทาง (From)',
                       key: 'from_branch_name',
                       render: (row) => <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.from_branch_name}</BodyText>
                     },
                     {
-                      header: '���·ҧ (To)',
+                      header: 'ปลายทาง (To)',
                       key: 'to_branch_name',
                       render: (row) => <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.to_branch_name}</BodyText>
                     },
                     {
-                      header: 'ö (������/���)',
+                      header: 'รถ (ยี่ห้อ/รุ่น)',
                       render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model}</BodyText>
                     },
                     {
-                      header: '�Ţ��Ƕѧ (VIN)',
+                      header: 'เลขตัวถัง (VIN)',
                       key: 'chassis_no',
                       render: (row) => <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-xs">{row.chassis_no}</BodyText>
                     },
                     {
-                      header: 'ʶҹ�',
+                      header: 'สถานะ',
                       align: 'center',
                       render: () => (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
@@ -367,8 +367,8 @@ const ReportInTransitPage = () => {
                   footer={
                     <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex items-center justify-end font-sans font-bold">
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">�ʹ����Թ��������ҧ�ҧ:</span>
-                        <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">{processedData.length.toLocaleString()} �ѹ</span>
+                        <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">ยอดรวมสินค้าระหว่างทาง:</span>
+                        <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">{processedData.length.toLocaleString()} คัน</span>
                       </div>
                     </div>
                   }
@@ -380,9 +380,9 @@ const ReportInTransitPage = () => {
               <div className="w-20 h-20 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-200/50 shadow-inner">
                 <TbChartBar className="w-10 h-10 text-slate-300" />
               </div>
-              <SectionTitle as="h4" className="text-lg font-bold text-slate-700">��辺��¡���Թ��������ҧ�ҧ</SectionTitle>
+              <SectionTitle as="h4" className="text-lg font-bold text-slate-700">ไม่พบรายการสินค้าระหว่างทาง</SectionTitle>
               <BodyText as="p" className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed">
-                ��سҵ�Ǩ�ͺ������͡�Ң��������͹�����㹡�÷���¡���͹�����ա����
+                กรุณาตรวจสอบการเลือกสาขาหรือเงื่อนไขเวลาในการทำรายการโอนย้ายอีกครั้ง
               </BodyText>
             </div>
           )
@@ -390,8 +390,8 @@ const ReportInTransitPage = () => {
       </div>
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.from_branch} title="���͡�Ңҵ鹷ҧ" columns={[{ key: 'branch_code', label: '����' }, { key: 'branch_name', label: '�����Ң�' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
-      <LookupModal open={modals.to_branch} title="���͡�Ңһ��·ҧ" columns={[{ key: 'branch_code', label: '����' }, { key: 'branch_name', label: '�����Ң�' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
+      <LookupModal open={modals.from_branch} title="เลือกสาขาต้นทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('from_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, from_branch_id: String(b.branch_id), from_branch_name: String(b.branch_name) })); setModal('from_branch', false); }} />
+      <LookupModal open={modals.to_branch} title="เลือกสาขาปลายทาง" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('to_branch', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, to_branch_id: String(b.branch_id), to_branch_name: String(b.branch_name) })); setModal('to_branch', false); }} />
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );

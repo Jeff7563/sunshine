@@ -8,15 +8,14 @@
  * 4. จัดการรายการสินค้าย่อย (Receive Items) พร้อมคำนวณยอดรวมจำนวนและมูลค่าอัตโนมัติ
  * 5. ฟังก์ชันสอบถามประวัติการรับเข้า (Inquiry) และการพิมพ์ใบสำคัญรับสินค้า
  */
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
-import { TbFileSpreadsheet, TbFileExcel, TbX, TbFileDescription, TbTruckDelivery, TbPlus, TbSearch, TbPrinter, TbEdit } from 'react-icons/tb';
-import { PageTitle, StepFormLayout, InquiryButton, Button, LookupModal } from '@/components';
+import { TbFileSpreadsheet, TbFileExcel, TbX, TbTruckDelivery, TbPlus, TbSearch, TbPrinter, TbEdit } from 'react-icons/tb';
+import { StepFormLayout, InquiryButton, Button, LookupModal } from '@/components';
 import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePresence } from '@/regionAPI/presence/hook';
-import ActiveUserPresence from '@/features/premiums/ActiveUserPresence';
 
 // Sub-components
 import ReceiveList from './ReceiveList';
@@ -25,19 +24,12 @@ import ProductMasterList from '@/features/parameters/setup-gift/product-master-l
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 
 import {
-    ReceiveInquiryModal,
-    SupplierModal,
-    WarehouseModal,
     ItemModal,
-    BranchModal,
-    EmployeeModal,
-    POModal,
     ReceiveReviewModal
 } from './ReceiveModals';
 
 // Constants & uis
 import {
-    PRODUCTS_UI_ONLY,
     INITIAL_FORM
 } from '@/regionAPI/pr/pr_product_receive/constants';
 
@@ -53,7 +45,7 @@ import { useVatConfig } from '@/regionAPI/vat';
 const PremiumsReceivePage = () => {
     // Presence System — real-time active user tracking
     const currentUser = (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
-    const { users: presenceUsers, setMyStatus, myId } = usePresence(currentUser, 'premiums-receive');
+    const { setMyStatus } = usePresence(currentUser, 'premiums-receive');
 
     // API Data
     const { items: apiBranches } = useSetupBranch();
@@ -85,13 +77,11 @@ const PremiumsReceivePage = () => {
 
     // Search States
     const [search, setSearch] = useState('');
-    const [inquirySearch, setInquirySearch] = useState('');
-    const [inquirySearchType, setInquirySearchType] = useState('docNo');
-    const [supplierSearch, setSupplierSearch] = useState('');
-    const [warehouseSearch, setWarehouseSearch] = useState('');
-    const [branchSearch, setBranchSearch] = useState('');
-    const [employeeSearch, setEmployeeSearch] = useState('');
-    const [poSearch, setPOSearch] = useState('');
+    const [, setSupplierSearch] = useState('');
+    const [, setWarehouseSearch] = useState('');
+    const [, setBranchSearch] = useState('');
+    const [, setEmployeeSearch] = useState('');
+    const [, setPOSearch] = useState('');
 
     // Data States
     const [records, setRecords] = useState<any[]>([]);
@@ -99,42 +89,6 @@ const PremiumsReceivePage = () => {
     const [form, setForm] = useState(INITIAL_FORM);
     const [items, setItems] = useState<any[]>([]);
     const [editingItem, setEditingItem] = useState<any>(null);
-
-    const filteredSuppliers = (apiVendors || []).filter((s: any) =>
-        String(s.vendor_id || '').toLowerCase().includes(supplierSearch.toLowerCase()) ||
-        s.vendor_name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-        (s.tax_id || '').includes(supplierSearch)
-    );
-
-    const filteredWarehouses = (apiWarehouses || []).filter((w: any) =>
-        w.warehouse_code.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
-        w.warehouse_name.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
-        (w.branch_name || '').toLowerCase().includes(warehouseSearch.toLowerCase())
-    );
-
-    const filteredPrefixes = (taxPrefixes || []).filter((p: any) =>
-        p.code.toLowerCase().includes(poSearch.toLowerCase()) ||
-        p.label.toLowerCase().includes(poSearch.toLowerCase())
-    ).map(p => ({
-        no: p.code,
-        supplier: p.label,
-        date: '-',
-        amount: 0,
-        status: 'รหัสเอกสาร'
-    }));
-
-    const filteredBranches = (apiBranches || []).filter((b: any) =>
-        (b.branch_code || '').toLowerCase().includes(branchSearch.toLowerCase()) ||
-        (b.branch_name || '').toLowerCase().includes(branchSearch.toLowerCase()) ||
-        (b.province_name || '').toLowerCase().includes(branchSearch.toLowerCase())
-    );
-
-    const filteredEmployees = (apiEmployees || []).filter((u: any) =>
-        (u.username || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (u.first_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (u.last_name || '').toLowerCase().includes(employeeSearch.toLowerCase()) ||
-        (u.branch_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
-    );
 
 
 
@@ -635,7 +589,7 @@ const PremiumsReceivePage = () => {
                 data={(apiBranches || []).map(b => ({
                     code: b.branch_code || '-',
                     name: b.branch_name || '-',
-                    location: b.province_name || '-',
+                    location: '-',
                     _original: b
                 }))}
                 onSelect={(b) => {

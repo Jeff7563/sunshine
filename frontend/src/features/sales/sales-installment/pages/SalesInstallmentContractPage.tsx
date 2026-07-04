@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { TbFileText } from 'react-icons/tb';
-import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
+import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment/hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 
 import { StepFormLayout } from '@/components';
@@ -10,7 +10,7 @@ import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHe
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
-import { useInstallmentContractForm } from '../hooks/useInstallmentContractForm';
+import { useInstallmentContractForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useInstallmentContractForm';
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
 import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';

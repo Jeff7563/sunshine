@@ -44,7 +44,7 @@ const emptyForm: StockRepairFormData = {
   color: '',
   type_code: '',
   engine_size: '',
-  condition: 'ö����',
+  condition: 'รถใหม่',
   license_plate: '',
   branch_id: 0,
   staff_id: '',
@@ -77,7 +77,7 @@ const formatMetaDate = (dateStr?: string) => {
 const StockRepairPage = () => {
   const auth = useAuth();
   const account = auth?.account as AuthAccount | null;
-  let userName = '�ʹ�Թ�к�';
+  let userName = 'แอดมินระบบ';
   if (account) {
     userName = account.acc_fname
       ? `${account.acc_fname} ${account.acc_lname}`
@@ -95,7 +95,7 @@ const StockRepairPage = () => {
 
   useEffect(() => {
     if (vehiclesError) {
-      Alert.error('��ͼԴ��Ҵ������ö', vehiclesError);
+      Alert.error('ข้อผิดพลาดข้อมูลรถ', vehiclesError);
     }
   }, [vehiclesError]);
 
@@ -142,7 +142,7 @@ const StockRepairPage = () => {
     presenceUserName,
     presenceDocId,
     account?.branch_name || 'Sunshine',
-    account?.department || '����к�Ἱ�',
+    account?.department || 'ไม่ระบุแผนก',
   );
 
   const handleAddRepairLine = useCallback(() => {
@@ -183,8 +183,8 @@ const StockRepairPage = () => {
   const handleNew = () => {
     if (isTransactionActive || editingId) {
       Alert.confirm(
-        '¡��ԡ��¡��?',
-        '�س��ͧ���¡��ԡ��÷���¡�ù�����������? �����ŷ���͡���ж١��ҧ������',
+        'ยกเลิกรายการ?',
+        'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด',
       ).then((result) => {
         if (result.isConfirmed) resetForm();
       });
@@ -223,7 +223,7 @@ const StockRepairPage = () => {
       requestCancel(itemToVoid, reason);
       setModalOpen('void', false);
       setItemToVoid(null);
-      Alert.success('¡��ԡ��¡�������');
+      Alert.success('ยกเลิกรายการสำเร็จ');
     }
   };
 
@@ -234,13 +234,13 @@ const StockRepairPage = () => {
     }
 
     if (!formData.job_no || !formData.chassis_no) {
-      Alert.error('���������ú��ǹ', '��س��к��Ţ��� JOB ��������Ţ��Ƕѧ');
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ JOB และหมายเลขตัวถัง');
       return;
     }
     try {
       const activeLines = repairLines.filter((l) => (l as { _isSelected?: boolean })._isSelected !== false);
       const branchName =
-        branches.find((b) => b.id === formData.branch_id)?.branch_name || '����к�';
+        branches.find((b) => b.id === formData.branch_id)?.branch_name || 'ไม่ระบุ';
 
       (await showRepairConfirmAlert({
         formData,
@@ -248,7 +248,7 @@ const StockRepairPage = () => {
         branchName,
       })) as { isConfirmed?: boolean };
 
-      Alert.loading('���ѧ�ѹ�֡������...');
+      Alert.loading('กำลังบันทึกข้อมูล...');
       const cleanedLines = activeLines.map(
         ({ _isSelected, tempId, originalIndex, id, ...rest }: RepairLineFormData & Record<string, unknown>) =>
           rest,
@@ -270,17 +270,17 @@ const StockRepairPage = () => {
         } as Parameters<typeof upsertVehicle>[0]);
       }
 
-      Alert.success('�ѹ�֡���������º����');
+      Alert.success('บันทึกข้อมูลเรียบร้อย');
       navigate('/stock/repair/history');
     } catch (error) {
       const err = error as { message?: string };
-      Alert.error('�Դ��ͼԴ��Ҵ', err.message || '�������ö�ѹ�֡��������');
+      Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
     }
   };
 
   const handleSubmitImport = async () => {
     if (!formData.record_date || !formData.branch_id) {
-      Alert.error('���������ú��ǹ', '��س��к��ѹ�������Ңҷ��ѹ�֡');
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุวันที่และสาขาที่บันทึก');
       return;
     }
 
@@ -288,7 +288,7 @@ const StockRepairPage = () => {
       (l) => (l as { _isSelected?: boolean })._isSelected !== false,
     );
     if (activeLines.length === 0) {
-      Alert.error('���������ú��ǹ', '��س�������¡�����������ҧ���� 1 ��¡��');
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาเพิ่มรายการอะไหล่อย่างน้อย 1 รายการ');
       return;
     }
 
@@ -296,12 +296,12 @@ const StockRepairPage = () => {
       (l) => !(l as RepairLineVehicleFields).chassis_no?.trim(),
     );
     if (missingChassis) {
-      Alert.error('���������ú��ǹ', '��س��к��Ţ��Ƕѧ㹷ء�Ƿ�����͡');
+      Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขตัวถังในทุกแถวที่เลือก');
       return;
     }
 
     try {
-      Alert.loading('���ѧ�ѹ�֡������...');
+      Alert.loading('กำลังบันทึกข้อมูล...');
 
       const grouped = new Map<string, (RepairLineFormData & RepairLineVehicleFields)[]>();
       for (const line of activeLines) {
@@ -354,11 +354,11 @@ const StockRepairPage = () => {
         saved += 1;
       }
 
-      Alert.success('�ѹ�֡���������º����', `�ѹ�֡ ${saved} ��¡�� (����Ţ��Ƕѧ)`);
+      Alert.success('บันทึกข้อมูลเรียบร้อย', `บันทึก ${saved} รายการ (ตามเลขตัวถัง)`);
       navigate('/stock/repair/history');
     } catch (error) {
       const err = error as { message?: string };
-      Alert.error('�Դ��ͼԴ��Ҵ', err.message || '�������ö�ѹ�֡��������');
+      Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
     }
   };
 
@@ -379,7 +379,7 @@ const StockRepairPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0"
-            title="�ѹ�֡�鹷ع����ö"
+            title="บันทึกต้นทุนซ่อมรถ"
             icon={TbTools}
             onBack={handleGoBack}
             onCancel={handleGoBack}
@@ -391,17 +391,17 @@ const StockRepairPage = () => {
                     onCancel: handleGoBack,
                     onSubmit: handleSubmit,
                     onBeforeSubmit: () => ({
-                      '�Ţ���ѹ�֡����': formData.record_no || '���ҧ�����ѵ��ѵ�',
-                      '�Ţ������觫��� (JOB)': formData.job_no || '-',
-                      '�ѹ������': formData.record_date || '-',
-                      '��ѡ�ҹ�Ѻ����ͧ': formData.staff_name || '-',
-                      '��ҧ������': formData.mechanic_name || '-',
-                      '�Ţ��Ƕѧö': formData.chassis_no || '-',
-                      '����¹ö': formData.license_plate || '-',
-                      '���ö����': formData.sub_model || '-',
-                      '�Ţ����ѭ��': formData.contract_no || '-',
-                      '�ôö��ѧ����': formData.vehicle_grade || 'N/A',
-                      '�ʹ�����ҫ���': `${Number(repairLines?.reduce((sum: number, item: any) => sum + (item.total_inc_vat || 0), 0) || 0).toLocaleString()} �ҷ`,
+                      'เลขที่บันทึกซ่อม': formData.record_no || 'สร้างใหม่อัตโนมัติ',
+                      'เลขที่ใบสั่งซ่อม (JOB)': formData.job_no || '-',
+                      'วันที่ซ่อม': formData.record_date || '-',
+                      'พนักงานรับเรื่อง': formData.staff_name || '-',
+                      'ช่างผู้ซ่อม': formData.mechanic_name || '-',
+                      'เลขตัวถังรถ': formData.chassis_no || '-',
+                      'ทะเบียนรถ': formData.license_plate || '-',
+                      'รุ่นรถย่อย': formData.sub_model || '-',
+                      'เลขที่สัญญา': formData.contract_no || '-',
+                      'เกรดรถหลังซ่อม': formData.vehicle_grade || 'N/A',
+                      'ยอดรวมค่าซ่อม': `${Number(repairLines?.reduce((sum: number, item: any) => sum + (item.total_inc_vat || 0), 0) || 0).toLocaleString()} บาท`,
                     }),
                     formData,
                   }
@@ -410,23 +410,23 @@ const StockRepairPage = () => {
             onVoid={
               !editingId || isReadOnly ? undefined : () => handleOpenVoidModal(editingId)
             }
-            voidLabel="¡��ԡ�͡���"
+            voidLabel="ยกเลิกเอกสาร"
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.job_no || '--'}
-            docLabel="�Ţ���ѹ�֡�鹷ع��ҫ���"
-            saveLabel="�ѹ�֡�ҹ����"
-            newLabel="������¡������"
+            docLabel="เลขที่บันทึกต้นทุนค่าซ่อม"
+            saveLabel="บันทึกงานซ่อม"
+            newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers} myPresenceId={presenceMyId}
             leftActions={
               <InquiryButton
-                title="�ͺ�����¡�ë���"
+                title="สอบถามรายการซ่อม"
                 columns={[
-                  { key: 'job_no', label: '�Ţ���ѹ�֡�鹷ع��ҫ���', width: '180px' },
-                  { key: 'chassis_no', label: '�Ţ��Ƕѧ', width: '200px' },
-                  { key: 'brand', label: '������' },
-                  { key: 'model_desc', label: '�������' },
-                  { key: 'record_date', label: '�ѹ���ѹ�֡' },
+                  { key: 'job_no', label: 'เลขที่บันทึกต้นทุนค่าซ่อม', width: '180px' },
+                  { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
+                  { key: 'brand', label: 'ยี่ห้อ' },
+                  { key: 'model_desc', label: 'รุ่นย่อย' },
+                  { key: 'record_date', label: 'วันที่บันทึก' },
                 ]}
                 data={items}
                 onSelect={handleEdit}
@@ -437,8 +437,8 @@ const StockRepairPage = () => {
       >
         <StockFormPageShell
           tabs={[
-            { id: 'import', label: '��ù����' },
-            { id: 'single', label: '�ѹ�֡��¤ѹ' },
+            { id: 'import', label: 'การนำเข้า' },
+            { id: 'single', label: 'บันทึกรายคัน' },
           ]}
           activeTab={activeTab}
           onTabChange={(id) => setActiveTab(id as 'import' | 'single')}
@@ -507,9 +507,9 @@ const StockRepairPage = () => {
 
       <LookupModal
         open={modals.branch}
-        title="���͡�Ңҷ��ѹ�֡"
+        title="เลือกสาขาที่บันทึก"
         data={branches}
-        columns={[{ key: 'branch_name', label: '�����Ң�' }]}
+        columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]}
         onSelect={(b: BranchItem) => {
           setFormData({ ...formData, branch_id: b.id || 0 });
           setModalOpen('branch', false);
@@ -518,7 +518,7 @@ const StockRepairPage = () => {
       />
       <LookupModal
         open={modals.chassis}
-        title="���Ң�����ö"
+        title="ค้นหาข้อมูลรถ"
         data={vehicles.map((v) => ({
           ...v,
           brand: v.brand_name,
@@ -527,9 +527,9 @@ const StockRepairPage = () => {
           license_plate: v.license_plate || '-',
         }))}
         columns={[
-          { key: 'chassis_no', label: '�Ţ��Ƕѧ', width: '180px' },
-          { key: 'contract_no', label: '�Ţ����ѭ�Ң��', width: '150px' },
-          { key: 'brand', label: '������ / ���' },
+          { key: 'chassis_no', label: 'เลขตัวถัง', width: '180px' },
+          { key: 'contract_no', label: 'เลขที่สัญญาขาย', width: '150px' },
+          { key: 'brand', label: 'ยี่ห้อ / รุ่น' },
         ]}
         onSelect={(v: Record<string, string>) => {
           setFormData({
@@ -542,7 +542,7 @@ const StockRepairPage = () => {
             color: v.color_name || '',
             engine_size: String(v.engine_size || ''),
             license_plate: v.license_plate === '-' ? '' : v.license_plate,
-            condition: v.condition === '����' ? 'ö����' : 'ö����ͧ',
+            condition: v.condition === 'ใหม่' ? 'รถใหม่' : 'รถมือสอง',
           });
           setModalOpen('chassis', false);
         }}
@@ -550,15 +550,15 @@ const StockRepairPage = () => {
       />
       <LookupModal
         open={modals.staff}
-        title="���͡��ѡ�ҹ"
+        title="เลือกพนักงาน"
         data={(employees || []).map((s: Record<string, unknown>) => ({
           ...s,
           emp_code: s.employee_code,
           name: `${s.first_name} ${s.last_name}`,
         }))}
         columns={[
-          { key: 'emp_code', label: '���ʾ�ѡ�ҹ', width: '100px' },
-          { key: 'name', label: '���;�ѡ�ҹ' },
+          { key: 'emp_code', label: 'รหัสพนักงาน', width: '100px' },
+          { key: 'name', label: 'ชื่อพนักงาน' },
         ]}
         onSelect={(s: Record<string, string>) => {
           setFormData({ ...formData, staff_id: s.emp_code || '', staff_name: s.name || '' });
@@ -573,7 +573,7 @@ const StockRepairPage = () => {
         onImport={(imported) => {
           if (imported.length > 0) {
             const lines: RepairLineFormData[] = imported.map((it: Record<string, unknown>) => ({
-              item_name: String(it.item_name || it.detail || '����������'),
+              item_name: String(it.item_name || it.detail || 'อะไหล่นำเข้า'),
               quantity: Number(it.quantity) || 1,
               unit_cost: Number(it.unit_cost || it.price) || 0,
               item_vat: 0,
@@ -587,7 +587,7 @@ const StockRepairPage = () => {
               engine_size: String(it.engine_size || it.cc || ''),
             }));
             setRepairLines((prev) => [...prev, ...lines]);
-            Alert.success('����������', `����Ң����Ũӹǹ ${lines.length} ��¡�����º����`);
+            Alert.success('นำเข้าสำเร็จ', `นำเข้าข้อมูลจำนวน ${lines.length} รายการเรียบร้อย`);
           }
         }}
       />
@@ -596,9 +596,9 @@ const StockRepairPage = () => {
         open={modals.void}
         onClose={() => setModalOpen('void', false)}
         onConfirm={handleConfirmVoid}
-        title="¡��ԡ�ҹ����ö"
+        title="ยกเลิกงานซ่อมรถ"
         docNo={items.find((i) => i.id === itemToVoid)?.job_no || '--'}
-        docType="㺺ѹ�֡��¡�ë���/������"
+        docType="ใบบันทึกรายการซ่อม/อะไหล่"
         requestedBy={userName}
         voidDate={new Date().toLocaleDateString('th-TH')}
       />
@@ -608,10 +608,10 @@ const StockRepairPage = () => {
         actions={['export_excel', 'print_form']}
         onAction={(action) => {
           if (action === 'print_form') {
-            Alert.info('���ѧ������͡���...', '�к����ѧ�����������ʹ�ǹ���Ŵ');
+            Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
           }
           if (action === 'export_excel') {
-            Alert.info('���ѧ���͡������...', '�к����ѧ�������� Excel');
+            Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
           }
         }}
       />

@@ -39,8 +39,8 @@ export default function TaxInvoiceAddItemModal({
                 quantity: editingItem.quantity,
                 unit: editingItem.unit,
                 unitPrice: editingItem.unitPrice,
-                discount: editingItem.discount,
-                notes: editingItem.notes,
+                discount: editingItem.discount ?? 0,
+                notes: editingItem.notes ?? '',
             });
         } else {
             setFormData({

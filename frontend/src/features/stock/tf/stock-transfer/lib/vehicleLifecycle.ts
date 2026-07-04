@@ -783,25 +783,21 @@ export const searchVehicleLifecycle = async ({
     return lifecycleCache.get(cacheKey) || null;
   }
 
-  try {
-    const [backendHistory, sourceData] = await Promise.all([
-      stStockReportAPI.getChassisHistory(matchedVehicle.chassis_no).catch(() => []), // เพิ่มใน 4E ใช้เป็นข้อมูลสรุปเหตุการณ์จาก report กลาง
-      fetchFrontendSourceData(), // เพิ่มใน 4E ใช้เติม payload จริงเพื่อเปิด popup ต้นทางได้
-    ]);
+  const [backendHistory, sourceData] = await Promise.all([
+    stStockReportAPI.getChassisHistory(matchedVehicle.chassis_no).catch(() => []), // เพิ่มใน 4E ใช้เป็นข้อมูลสรุปเหตุการณ์จาก report กลาง
+    fetchFrontendSourceData(), // เพิ่มใน 4E ใช้เติม payload จริงเพื่อเปิด popup ต้นทางได้
+  ]);
 
-    const frontendEvents = buildFrontendEvents(matchedVehicle, sourceData);
-    const backendEvents = mapBackendChassisHistoryToLifecycleEvents(backendHistory);
-    const mergedEvents = backendEvents.length > 0
-      ? dedupeEvents([...backendEvents, ...frontendEvents])
-      : frontendEvents;
+  const frontendEvents = buildFrontendEvents(matchedVehicle, sourceData);
+  const backendEvents = mapBackendChassisHistoryToLifecycleEvents(backendHistory);
+  const mergedEvents = backendEvents.length > 0
+    ? dedupeEvents([...backendEvents, ...frontendEvents])
+    : frontendEvents;
 
-    const result = assembleResult(matchedVehicle, mergedEvents, sourceData);
+  const result = assembleResult(matchedVehicle, mergedEvents, sourceData);
 
-    lifecycleCache.set(cacheKey, result);
-    return result;
-  } catch (error) {
-    throw error;
-  }
+  lifecycleCache.set(cacheKey, result);
+  return result;
 };
 
 export const clearVehicleLifecycleCache = () => {

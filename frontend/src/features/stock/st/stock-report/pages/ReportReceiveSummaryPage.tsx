@@ -58,7 +58,7 @@ const ReportReceiveSummaryPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '‰¡Ë√–∫ÿ·ºπ°'
+    _presenceAccount?.department || '‡πÑ‡∏°‡πà‡∏£‡∏∞‡∏ö‡∏∏‡πÅ‡∏ú‡∏ô‡∏Å'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -173,8 +173,8 @@ const ReportReceiveSummaryPage = () => {
           !v.color?.toLowerCase().includes(filters.color.toLowerCase())
         )
           return false;
-        if (stockStatus === "new" && v.condition !== "√∂„À¡Ë") return false;
-        if (stockStatus === "used" && v.condition !== "√∂¡◊Õ Õß") return false;
+        if (stockStatus === "new" && v.condition !== "‡∏£‡∏ñ‡πÉ‡∏´‡∏°‡πà") return false;
+        if (stockStatus === "used" && v.condition !== "‡∏£‡∏ñ‡∏°‡∏∑‡∏≠‡∏™‡∏≠‡∏á") return false;
         return true;
       });
 
@@ -248,7 +248,7 @@ const ReportReceiveSummaryPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" myPresenceId={presenceMyId} activeUsers={activeUsers}
-            title="√“¬ß“π √ÿª°“√√—∫ ‘π§È“"
+            title="‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô‡∏™‡∏£‡∏∏‡∏õ‡∏Å‡∏≤‡∏£‡∏£‡∏±‡∏ö‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
             icon={TbChartBar}
             onBack={() => navigate("/stock/report")}
             isNew={false}
@@ -288,7 +288,7 @@ const ReportReceiveSummaryPage = () => {
                   }}
                   icon={TbPlayerPlay}
                 >
-                  ª√–¡«≈º≈ÀπÈ“®Õ
+                  ‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠
                 </Button>
               </div>
             }
@@ -311,7 +311,7 @@ const ReportReceiveSummaryPage = () => {
                   as="h3"
                   className="text-sm font-bold m-0 uppercase tracking-wider"
                 >
-                  ‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π
+                  ‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô
                 </SectionTitle>
               </div>
               <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -326,55 +326,55 @@ const ReportReceiveSummaryPage = () => {
             {isFilterExpanded && (
               <div className="p-6 space-y-6">
                 {/* Lookup Parameters Grid */}
-                <FormSection title="‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π" cols={4} showDivider={false}>
+                <FormSection title="‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô" cols={4} showDivider={false}>
                   <DatePicker
-                    label="®“°«—π∑’Ë"
+                    label="‡∏à‡∏≤‡∏Å‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà"
                     value={filters.date_from}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_from: val }))
                     }
                   />
                   <DatePicker
-                    label="∂÷ß«—π∑’Ë"
+                    label="‡∏ñ‡∏∂‡∏á‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà"
                     value={filters.date_to}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_to: val }))
                     }
                   />
                   <LookupField
-                    label=" ∂“π∑’Ë√—∫√∂"
+                    label="‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏£‡∏ñ"
                     value={filters.receive_status_name}
                     onClick={() => setModal("receive_status", true)}
                   />
                   <LookupField
-                    label="‡®È“Àπ’È / ºŸÈ®”ÀπË“¬"
+                    label="‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ / ‡∏ú‡∏π‡πâ‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢"
                     value={filters.creditor_name}
                     onClick={() => setModal("creditor", true)}
                   />
 
                   <LookupField
-                    label="¬’ËÀÈÕ√∂"
+                    label="‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠‡∏£‡∏ñ"
                     value={filters.brand_name}
                     onClick={() => setModal("brand", true)}
                   />
                   <LookupField
-                    label="ª√–‡¿∑ ‘π§È“"
+                    label="‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
                     value={filters.product_type_name}
                     onClick={() => setModal("product_type", true)}
                   />
                   <LookupField
-                    label="·∫∫√∂"
+                    label="‡πÅ‡∏ö‡∏ö‡∏£‡∏ñ"
                     value={filters.type_code_name}
                     onClick={() => setModal("type_code", true)}
                   />
                   <LookupField
-                    label="√ÿËπ√∂"
+                    label="‡∏£‡∏∏‡πà‡∏ô‡∏£‡∏ñ"
                     value={filters.model_name}
                     onClick={() => setModal("model", true)}
                   />
 
                   <InputField
-                    label="¢π“¥‡§√◊ËÕß¬πµÏ (>= CC)"
+                    label="‡∏Ç‡∏ô‡∏≤‡∏î‡πÄ‡∏Ñ‡∏£‡∏∑‡πà‡∏≠‡∏á‡∏¢‡∏ô‡∏ï‡πå (>= CC)"
                     value={
                       filters.engine_size_min === "0"
                         ? ""
@@ -386,20 +386,20 @@ const ReportReceiveSummaryPage = () => {
                         engine_size_min: e.target.value.replace(/[^0-9.]/g, ""),
                       }))
                     }
-                    placeholder="‡™Ëπ 110"
+                    placeholder="‡πÄ‡∏ä‡πà‡∏ô 110"
                   />
                   <LookupField
-                    label=" ’√∂"
+                    label="‡∏™‡∏µ‡∏£‡∏ñ"
                     value={filters.color_name}
                     onClick={() => setModal("color", true)}
                   />
                   <LookupField
-                    label=" ∂“π∑’Ë‡°Á∫√∂"
+                    label="‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö‡∏£‡∏ñ"
                     value={filters.storage_status_name}
                     onClick={() => setModal("storage_status", true)}
                   />
                   <LookupField
-                    label="§≈—ß√∂¬πµÏ"
+                    label="‡∏Ñ‡∏•‡∏±‡∏á‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå"
                     value={filters.warehouse_name}
                     onClick={() => setModal("warehouse", true)}
                   />
@@ -410,24 +410,24 @@ const ReportReceiveSummaryPage = () => {
                   <div className="flex flex-wrap items-center gap-8">
                     {/* Stock Status Selector */}
                     <SegmentedControl
-                      label=" ¿“æ√∂¬πµÏ"
+                      label="‡∏™‡∏†‡∏≤‡∏û‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå"
                       value={stockStatus}
                       onChange={(val) => setStockStatus(val)}
                       options={[
-                        { label: "∑—ÈßÀ¡¥", value: "all" },
-                        { label: "‡©æ“–√∂„À¡Ë", value: "new" },
-                        { label: "‡©æ“–√∂‡°Ë“", value: "used" },
+                        { label: "‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î", value: "all" },
+                        { label: "‡πÄ‡∏â‡∏û‡∏≤‡∏∞‡∏£‡∏ñ‡πÉ‡∏´‡∏°‡πà", value: "new" },
+                        { label: "‡πÄ‡∏â‡∏û‡∏≤‡∏∞‡∏£‡∏ñ‡πÄ‡∏Å‡πà‡∏≤", value: "used" },
                       ]}
                     />
 
                     {/* Print Layout Orientation */}
                     <SegmentedControl
-                      label="°“√«“ß·π«‡Õ° “√"
+                      label="‡∏Å‡∏≤‡∏£‡∏ß‡∏≤‡∏á‡πÅ‡∏ô‡∏ß‡πÄ‡∏≠‡∏Å‡∏™‡∏≤‡∏£"
                       value={printType}
                       onChange={(val) => setPrintType(val)}
                       options={[
-                        { label: "·π«πÕπ (Landscape)", value: "horizontal" },
-                        { label: "·π«µ—Èß (Portrait)", value: "vertical" },
+                        { label: "‡πÅ‡∏ô‡∏ß‡∏ô‡∏≠‡∏ô (Landscape)", value: "horizontal" },
+                        { label: "‡πÅ‡∏ô‡∏ß‡∏ï‡∏±‡πâ‡∏á (Portrait)", value: "vertical" },
                       ]}
                     />
                   </div>
@@ -439,7 +439,7 @@ const ReportReceiveSummaryPage = () => {
                       icon={TbRefresh}
                       onClick={handleResetFilters}
                     >
-                      ≈È“ß‡ß◊ËÕπ‰¢∑—ÈßÀ¡¥
+                      ‡∏•‡πâ‡∏≤‡∏á‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î
                     </Button>
                     <Button
                       variant="primary"
@@ -450,7 +450,7 @@ const ReportReceiveSummaryPage = () => {
                         setShouldScroll(true);
                       }}
                     >
-                      ‡√‘Ë¡ª√–¡«≈º≈
+                      ‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
                     </Button>
                   </div>
                 </div>
@@ -472,12 +472,12 @@ const ReportReceiveSummaryPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ®”π«π‡®È“Àπ’È / ºŸÈ·∑π®”ÀπË“¬
+                      ‡∏à‡∏≥‡∏ô‡∏ß‡∏ô‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ / ‡∏ú‡∏π‡πâ‡πÅ‡∏ó‡∏ô‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        √“¬
+                        ‡∏£‡∏≤‡∏¢
                       </span>
                     </div>
                   </div>
@@ -489,12 +489,12 @@ const ReportReceiveSummaryPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      √∂¬πµÏ√—∫‡¢È“ – ¡
+                      ‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤‡∏™‡∏∞‡∏™‡∏°
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {grandCount.toLocaleString("th-TH")}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        §—π
+                        ‡∏Ñ‡∏±‡∏ô
                       </span>
                     </div>
                   </div>
@@ -506,14 +506,14 @@ const ReportReceiveSummaryPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ¡Ÿ≈§Ë“√“§“∑ÿπ ÿ∑∏‘√«¡
+                      ‡∏°‡∏π‡∏•‡∏Ñ‡πà‡∏≤‡∏£‡∏≤‡∏Ñ‡∏≤‡∏ó‡∏∏‡∏ô‡∏™‡∏∏‡∏ó‡∏ò‡∏¥‡∏£‡∏ß‡∏°
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {grandTotal.toLocaleString("th-TH", {
                         minimumFractionDigits: 2,
                       })}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        ∫“∑
+                        ‡∏ö‡∏≤‡∏ó
                       </span>
                     </div>
                   </div>
@@ -523,8 +523,8 @@ const ReportReceiveSummaryPage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title=" √ÿªº≈°“√√—∫ ‘π§È“·¬°µ“¡‡®È“Àπ’È"
-                  subtitle={`¢ÈÕ¡Ÿ≈ ≥ «—π∑’Ëª√–¡«≈º≈ | ‡®È“Àπ’È ${processedData.length} √“¬`}
+                  title="‡∏™‡∏£‡∏∏‡∏õ‡∏ú‡∏•‡∏Å‡∏≤‡∏£‡∏£‡∏±‡∏ö‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡πÅ‡∏¢‡∏Å‡∏ï‡∏≤‡∏°‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ"
+                  subtitle={`‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏• ‡∏ì ‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏• | ‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ ${processedData.length} ‡∏£‡∏≤‡∏¢`}
                   icon={TbChartBar}
                   isWhiteHeader={true}
                   data={paginatedResults}
@@ -543,7 +543,7 @@ const ReportReceiveSummaryPage = () => {
                       ),
                     },
                     {
-                      header: "√À— ‡®È“Àπ’È",
+                      header: "‡∏£‡∏´‡∏±‡∏™‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ",
                       key: "creditor_code",
                       render: (row) => (
                         <BodyText
@@ -555,7 +555,7 @@ const ReportReceiveSummaryPage = () => {
                       ),
                     },
                     {
-                      header: "™◊ËÕ‡®È“Àπ’È / ºŸÈ®”ÀπË“¬",
+                      header: "‡∏ä‡∏∑‡πà‡∏≠‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ / ‡∏ú‡∏π‡πâ‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢",
                       key: "creditor_name",
                       render: (row) => (
                         <BodyText
@@ -567,7 +567,7 @@ const ReportReceiveSummaryPage = () => {
                       ),
                     },
                     {
-                      header: "®”π«π√—∫‡¢È“ (§—π)",
+                      header: "‡∏à‡∏≥‡∏ô‡∏ß‡∏ô‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤ (‡∏Ñ‡∏±‡∏ô)",
                       align: "center",
                       render: (row) => (
                         <BodyText
@@ -579,7 +579,7 @@ const ReportReceiveSummaryPage = () => {
                       ),
                     },
                     {
-                      header: "√“§“∑ÿπ ÿ∑∏‘ – ¡ (∫“∑)",
+                      header: "‡∏£‡∏≤‡∏Ñ‡∏≤‡∏ó‡∏∏‡∏ô‡∏™‡∏∏‡∏ó‡∏ò‡∏¥‡∏™‡∏∞‡∏™‡∏° (‡∏ö‡∏≤‡∏ó)",
                       align: "right",
                       render: (row) => (
                         <BodyText
@@ -607,22 +607,22 @@ const ReportReceiveSummaryPage = () => {
                     <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans font-bold">
                       <div className="flex items-center gap-3">
                         <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">
-                          ¬Õ¥√—∫‡¢È“ – ¡∑—Èß ‘Èπ:
+                          ‡∏¢‡∏≠‡∏î‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤‡∏™‡∏∞‡∏™‡∏°‡∏ó‡∏±‡πâ‡∏á‡∏™‡∏¥‡πâ‡∏ô:
                         </span>
                         <span className="text-[17px] font-black text-slate-800 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">
-                          {grandCount.toLocaleString()} §—π
+                          {grandCount.toLocaleString()} ‡∏Ñ‡∏±‡∏ô
                         </span>
                       </div>
                       <div className="flex items-center gap-4">
                         <span className="text-slate-500 text-sm font-semibold">
-                          ¡Ÿ≈§Ë“µÈπ∑ÿπ√«¡ ÿ∑∏‘:
+                          ‡∏°‡∏π‡∏•‡∏Ñ‡πà‡∏≤‡∏ï‡πâ‡∏ô‡∏ó‡∏∏‡∏ô‡∏£‡∏ß‡∏°‡∏™‡∏∏‡∏ó‡∏ò‡∏¥:
                         </span>
                         <span className="text-2xl font-black text-primary-600 font-mono tracking-tight">
                           {grandTotal.toLocaleString("th-TH", {
                             minimumFractionDigits: 2,
                           })}{" "}
                           <span className="text-xs text-slate-400 uppercase font-bold ml-1">
-                            ∫“∑
+                            ‡∏ö‡∏≤‡∏ó
                           </span>
                         </span>
                       </div>
@@ -641,22 +641,22 @@ const ReportReceiveSummaryPage = () => {
                 as="h4"
                 className="text-lg font-bold text-slate-700"
               >
-                °√ÿ≥“‡≈◊Õ°‡ß◊ËÕπ‰¢·≈–‡√‘Ë¡ª√–¡«≈º≈
+                ‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡πÅ‡∏•‡∏∞‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
               </SectionTitle>
               <BodyText
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                √–∫ÿ™Ë«ß«—π∑’ËÀ√◊Õ‡≈◊Õ°ºŸÈ·∑π®”ÀπË“¬‡æ◊ËÕ®”°—¥¢Õ∫‡¢µ¢Õß√“¬ß“π
-                ®“°π—Èπ°¥ªÿË¡{" "}
+                ‡∏£‡∏∞‡∏ö‡∏∏‡∏ä‡πà‡∏ß‡∏á‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏´‡∏£‡∏∑‡∏≠‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏ú‡∏π‡πâ‡πÅ‡∏ó‡∏ô‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢‡πÄ‡∏û‡∏∑‡πà‡∏≠‡∏à‡∏≥‡∏Å‡∏±‡∏î‡∏Ç‡∏≠‡∏ö‡πÄ‡∏Ç‡∏ï‡∏Ç‡∏≠‡∏á‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô
+                ‡∏à‡∏≤‡∏Å‡∏ô‡∏±‡πâ‡∏ô‡∏Å‡∏î‡∏õ‡∏∏‡πà‡∏°{" "}
                 <span className="font-bold text-primary-500">
-                  "‡√‘Ë¡ª√–¡«≈º≈"
+                  "‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•"
                 </span>{" "}
-                À√◊Õ{" "}
+                ‡∏´‡∏£‡∏∑‡∏≠{" "}
                 <span className="font-bold text-primary-500">
-                  "ª√–¡«≈º≈ÀπÈ“®Õ"
+                  "‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠"
                 </span>{" "}
-                ‡æ◊ËÕ¥÷ß¢ÈÕ¡Ÿ≈µ“√“ß· ¥ß √ÿª¬Õ¥√—∫ ‘π§È“
+                ‡πÄ‡∏û‡∏∑‡πà‡∏≠‡∏î‡∏∂‡∏á‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏•‡∏ï‡∏≤‡∏£‡∏≤‡∏á‡πÅ‡∏™‡∏î‡∏á‡∏™‡∏£‡∏∏‡∏õ‡∏¢‡∏≠‡∏î‡∏£‡∏±‡∏ö‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤
               </BodyText>
             </div>
           )}
@@ -665,10 +665,10 @@ const ReportReceiveSummaryPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.receive_status}
-          title="‡≈◊Õ° ∂“π∑’Ë√—∫√∂"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏£‡∏ñ"
           columns={[
-            { key: "branch_code", label: "√À— " },
-            { key: "branch_name", label: "™◊ËÕ “¢“" },
+            { key: "branch_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "branch_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏≤‡∏Ç‡∏≤" },
           ]}
           data={branches}
           onClose={() => setModal("receive_status", false)}
@@ -683,10 +683,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.creditor}
-          title="‡≈◊Õ°‡®È“Àπ’È"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ"
           columns={[
-            { key: "supplier_id", label: "√À— " },
-            { key: "creditor_name", label: "™◊ËÕ‡®È“Àπ’È" },
+            { key: "supplier_id", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "creditor_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ" },
           ]}
           data={Array.from(
             new Map(
@@ -708,10 +708,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.brand}
-          title="‡≈◊Õ°¬’ËÀÈÕ"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠"
           columns={[
-            { key: "brand_code", label: "√À— " },
-            { key: "brand_name", label: "¬’ËÀÈÕ" },
+            { key: "brand_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "brand_name", label: "‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠" },
           ]}
           data={brands}
           onClose={() => setModal("brand", false)}
@@ -726,10 +726,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.product_type}
-          title="‡≈◊Õ°ª√–‡¿∑ ‘π§È“"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
           columns={[
-            { key: "code", label: "√À— " },
-            { key: "name", label: "ª√–‡¿∑" },
+            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "name", label: "‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó" },
           ]}
           data={[]}
           onClose={() => setModal("product_type", false)}
@@ -744,10 +744,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.type_code}
-          title="‡≈◊Õ°·∫∫"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÅ‡∏ö‡∏ö"
           columns={[
-            { key: "code", label: "√À— " },
-            { key: "name", label: "™◊ËÕ·∫∫" },
+            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "name", label: "‡∏ä‡∏∑‡πà‡∏≠‡πÅ‡∏ö‡∏ö" },
           ]}
           data={[]}
           onClose={() => setModal("type_code", false)}
@@ -762,10 +762,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.model}
-          title="‡≈◊Õ°√ÿËπ"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏£‡∏∏‡πà‡∏ô"
           columns={[
-            { key: "model_code", label: "√À— " },
-            { key: "model_name", label: "™◊ËÕ√ÿËπ" },
+            { key: "model_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "model_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏£‡∏∏‡πà‡∏ô" },
           ]}
           data={models.filter(
             (m) => !filters.brand || m.brand_id === Number(filters.brand),
@@ -782,10 +782,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.color}
-          title="‡≈◊Õ° ’"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏µ"
           columns={[
-            { key: "color_code", label: "√À— " },
-            { key: "color_name", label: "™◊ËÕ ’" },
+            { key: "color_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "color_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏µ" },
           ]}
           data={colors}
           onClose={() => setModal("color", false)}
@@ -800,10 +800,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.storage_status}
-          title="‡≈◊Õ° ∂“π∑’Ë‡°Á∫"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö"
           columns={[
-            { key: "code", label: "√À— " },
-            { key: "name", label: " ∂“π–" },
+            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "name", label: "‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞" },
           ]}
           data={[]}
           onClose={() => setModal("storage_status", false)}
@@ -818,10 +818,10 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.warehouse}
-          title="‡≈◊Õ°§≈—ß∑’Ë√—∫√∂"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏Ñ‡∏•‡∏±‡∏á‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏£‡∏ñ"
           columns={[
-            { key: "warehouse_code", label: "√À— " },
-            { key: "warehouse_name", label: "™◊ËÕ§≈—ß" },
+            { key: "warehouse_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "warehouse_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏Ñ‡∏•‡∏±‡∏á" },
           ]}
           data={warehouses}
           onClose={() => setModal("warehouse", false)}

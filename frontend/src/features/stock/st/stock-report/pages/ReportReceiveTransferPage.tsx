@@ -62,7 +62,7 @@ const ReportReceiveTransferPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '‰¡Ë√–∫ÿ·ºπ°'
+    _presenceAccount?.department || '‡πÑ‡∏°‡πà‡∏£‡∏∞‡∏ö‡∏∏‡πÅ‡∏ú‡∏ô‡∏Å'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -164,7 +164,7 @@ const ReportReceiveTransferPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" myPresenceId={presenceMyId} activeUsers={activeUsers}
-            title="√“¬ß“π°“√‚Õπ¬È“¬ ‘π§È“ÕÕ°®“° “¢“"
+            title="‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏≠‡∏≠‡∏Å‡∏à‡∏≤‡∏Å‡∏™‡∏≤‡∏Ç‡∏≤"
             icon={TbChartBar}
             onBack={() => navigate("/stock/report")}
             isNew={false}
@@ -204,7 +204,7 @@ const ReportReceiveTransferPage = () => {
                   }}
                   icon={TbPlayerPlay}
                 >
-                  ª√–¡«≈º≈ÀπÈ“®Õ
+                  ‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠
                 </Button>
               </div>
             }
@@ -227,7 +227,7 @@ const ReportReceiveTransferPage = () => {
                   as="h3"
                   className="text-sm font-bold m-0 uppercase tracking-wider"
                 >
-                  ‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π
+                  ‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô
                 </SectionTitle>
               </div>
               <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -242,44 +242,44 @@ const ReportReceiveTransferPage = () => {
             {isFilterExpanded && (
               <div className="p-6 space-y-6">
                 {/* Lookup Parameters Grid */}
-                <FormSection title="‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π" cols={4} showDivider={false}>
+                <FormSection title="‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô" cols={4} showDivider={false}>
                   <LookupField
-                    label="‚Õπ®“° “¢“"
+                    label="‡πÇ‡∏≠‡∏ô‡∏à‡∏≤‡∏Å‡∏™‡∏≤‡∏Ç‡∏≤"
                     value={filters.from_branch_name}
                     onClick={() => setModal("from_branch", true)}
                   />
                   <LookupField
-                    label="‚Õπ‰ª “¢“"
+                    label="‡πÇ‡∏≠‡∏ô‡πÑ‡∏õ‡∏™‡∏≤‡∏Ç‡∏≤"
                     value={filters.to_branch_name}
                     onClick={() => setModal("to_branch", true)}
                   />
                   <LookupField
-                    label="‚Õπ®“°§≈—ß"
+                    label="‡πÇ‡∏≠‡∏ô‡∏à‡∏≤‡∏Å‡∏Ñ‡∏•‡∏±‡∏á"
                     value={filters.from_warehouse_name}
                     onClick={() => setModal("from_warehouse", true)}
                   />
                   <LookupField
-                    label="‚Õπ‰ª„ÀÈ§≈—ß"
+                    label="‡πÇ‡∏≠‡∏ô‡πÑ‡∏õ‡πÉ‡∏´‡πâ‡∏Ñ‡∏•‡∏±‡∏á"
                     value={filters.to_warehouse_name}
                     onClick={() => setModal("to_warehouse", true)}
                   />
 
                   <DatePicker
-                    label="®“°«—π∑’Ë"
+                    label="‡∏à‡∏≤‡∏Å‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà"
                     value={filters.date_from}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_from: val }))
                     }
                   />
                   <DatePicker
-                    label="∂÷ß«—π∑’Ë"
+                    label="‡∏ñ‡∏∂‡∏á‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà"
                     value={filters.date_to}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_to: val }))
                     }
                   />
                   <LookupField
-                    label="ª√–‡¿∑ ‘π§È“"
+                    label="‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
                     value={filters.product_type_name}
                     onClick={() => setModal("product_type", true)}
                   />
@@ -290,23 +290,23 @@ const ReportReceiveTransferPage = () => {
                   <div className="flex flex-wrap items-center gap-6">
                     {/* Data Type selector */}
                     <SegmentedControl
-                      label="ª√–‡¿∑¢ÈÕ¡Ÿ≈"
+                      label="‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏•"
                       value={dataType}
                       onChange={(val) => setDataType(val as DataTypeFilter)}
                       options={[
-                        { label: "‚Õπ¬È“¬√∂", value: "vehicle" },
-                        { label: "‚Õπ¬È“¬Õÿª°√≥Ï", value: "equipment" },
+                        { label: "‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏£‡∏ñ", value: "vehicle" },
+                        { label: "‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏≠‡∏∏‡∏õ‡∏Å‡∏£‡∏ì‡πå", value: "equipment" },
                       ]}
                     />
 
                     {/* Print Layout Orientation */}
                     <SegmentedControl
-                      label="°“√«“ß·π«‡Õ° “√"
+                      label="‡∏Å‡∏≤‡∏£‡∏ß‡∏≤‡∏á‡πÅ‡∏ô‡∏ß‡πÄ‡∏≠‡∏Å‡∏™‡∏≤‡∏£"
                       value={printType}
                       onChange={(val) => setPrintType(val as PrintType)}
                       options={[
-                        { label: "·π«πÕπ", value: "horizontal" },
-                        { label: "·π«µ—Èß", value: "vertical" },
+                        { label: "‡πÅ‡∏ô‡∏ß‡∏ô‡∏≠‡∏ô", value: "horizontal" },
+                        { label: "‡πÅ‡∏ô‡∏ß‡∏ï‡∏±‡πâ‡∏á", value: "vertical" },
                       ]}
                     />
                   </div>
@@ -318,7 +318,7 @@ const ReportReceiveTransferPage = () => {
                       icon={TbRefresh}
                       onClick={handleResetFilters}
                     >
-                      ≈È“ß‡ß◊ËÕπ‰¢∑—ÈßÀ¡¥
+                      ‡∏•‡πâ‡∏≤‡∏á‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î
                     </Button>
                     <Button
                       variant="primary"
@@ -329,7 +329,7 @@ const ReportReceiveTransferPage = () => {
                         setShouldScroll(true);
                       }}
                     >
-                      ‡√‘Ë¡ª√–¡«≈º≈
+                      ‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
                     </Button>
                   </div>
                 </div>
@@ -351,12 +351,12 @@ const ReportReceiveTransferPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      √“¬°“√‚Õπ¬È“¬∑—ÈßÀ¡¥
+                      ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        √“¬°“√
+                        ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£
                       </span>
                     </div>
                   </div>
@@ -368,12 +368,12 @@ const ReportReceiveTransferPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      √“¬°“√‚Õπ¬È“¬ ”‡√Á®
+                      ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏™‡∏≥‡πÄ‡∏£‡πá‡∏à
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {completedCount}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        √“¬°“√
+                        ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£
                       </span>
                     </div>
                   </div>
@@ -385,12 +385,12 @@ const ReportReceiveTransferPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      √“¬°“√Õ¬ŸË√–À«Ë“ß®—¥ Ëß/√Õ√—∫
+                      ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏≠‡∏¢‡∏π‡πà‡∏£‡∏∞‡∏´‡∏ß‡πà‡∏≤‡∏á‡∏à‡∏±‡∏î‡∏™‡πà‡∏á/‡∏£‡∏≠‡∏£‡∏±‡∏ö
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {pendingCount}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        √“¬°“√
+                        ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£
                       </span>
                     </div>
                   </div>
@@ -400,8 +400,8 @@ const ReportReceiveTransferPage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="√“¬°“√‚Õπ¬È“¬ ‘π§È“ÕÕ°®“° “¢“"
-                  subtitle={`¢ÈÕ¡Ÿ≈ ≥ «—π∑’ËÕÕ°√“¬ß“π | ‚Õπ¬È“¬ ”‡√Á® ${completedCount} √“¬°“√, √Õ√—∫ ${pendingCount} √“¬°“√`}
+                  title="‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏≠‡∏≠‡∏Å‡∏à‡∏≤‡∏Å‡∏™‡∏≤‡∏Ç‡∏≤"
+                  subtitle={`‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏• ‡∏ì ‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô | ‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏™‡∏≥‡πÄ‡∏£‡πá‡∏à ${completedCount} ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£, ‡∏£‡∏≠‡∏£‡∏±‡∏ö ${pendingCount} ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£`}
                   icon={TbChartBar}
                   isWhiteHeader={true}
                   data={paginatedResults}
@@ -420,7 +420,7 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: "‡≈¢∑’Ë„∫‚Õπ",
+                      header: "‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô",
                       key: "transfer_no",
                       render: (row) => (
                         <BodyText
@@ -432,7 +432,7 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: "«—π∑’Ë‚Õπ",
+                      header: "‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡πÇ‡∏≠‡∏ô",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -443,7 +443,7 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: " “¢“µÈπ∑“ß",
+                      header: "‡∏™‡∏≤‡∏Ç‡∏≤‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á",
                       key: "from_branch_name",
                       render: (row) => (
                         <BodyText
@@ -455,7 +455,7 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: "√∂ (¬’ËÀÈÕ/√ÿËπ)",
+                      header: "‡∏£‡∏ñ (‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠/‡∏£‡∏∏‡πà‡∏ô)",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -466,7 +466,7 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: " ’√∂",
+                      header: "‡∏™‡∏µ‡∏£‡∏ñ",
                       key: "color",
                       render: (row) => (
                         <BodyText
@@ -478,7 +478,7 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: "‡≈¢µ—«∂—ß (VIN)",
+                      header: "‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á (VIN)",
                       key: "chassis_no",
                       render: (row) => (
                         <BodyText
@@ -490,16 +490,16 @@ const ReportReceiveTransferPage = () => {
                       ),
                     },
                     {
-                      header: " ∂“π–",
+                      header: "‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞",
                       align: "center",
                       render: (row) =>
                         row.status === "completed" ? (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
-                            ‚Õπ·≈È«
+                            ‡πÇ‡∏≠‡∏ô‡πÅ‡∏•‡πâ‡∏ß
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
-                            √Õ√—∫‚Õπ
+                            ‡∏£‡∏≠‡∏£‡∏±‡∏ö‡πÇ‡∏≠‡∏ô
                           </span>
                         ),
                     },
@@ -518,10 +518,10 @@ const ReportReceiveTransferPage = () => {
                     <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex items-center justify-end font-sans font-bold">
                       <div className="flex items-center gap-3">
                         <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">
-                          ¬Õ¥‚Õπ√«¡ – ¡:
+                          ‡∏¢‡∏≠‡∏î‡πÇ‡∏≠‡∏ô‡∏£‡∏ß‡∏°‡∏™‡∏∞‡∏™‡∏°:
                         </span>
                         <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">
-                          {processedData.length.toLocaleString()} √“¬°“√
+                          {processedData.length.toLocaleString()} ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£
                         </span>
                       </div>
                     </div>
@@ -539,19 +539,19 @@ const ReportReceiveTransferPage = () => {
                 as="h4"
                 className="text-lg font-bold text-slate-700"
               >
-                °√ÿ≥“‡≈◊Õ°‡ß◊ËÕπ‰¢·≈–‡√‘Ë¡ª√–¡«≈º≈
+                ‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡πÅ‡∏•‡∏∞‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
               </SectionTitle>
               <BodyText
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                °√ÿ≥“√–∫ÿ™Ë«ß«—π∑’Ë·≈– “¢“‚Õπ¬È“¬µ“¡‡ß◊ËÕπ‰¢ ®“°π—Èπ°¥ªÿË¡{" "}
+                ‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡∏£‡∏∞‡∏ö‡∏∏‡∏ä‡πà‡∏ß‡∏á‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡πÅ‡∏•‡∏∞‡∏™‡∏≤‡∏Ç‡∏≤‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏ï‡∏≤‡∏°‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç ‡∏à‡∏≤‡∏Å‡∏ô‡∏±‡πâ‡∏ô‡∏Å‡∏î‡∏õ‡∏∏‡πà‡∏°{" "}
                 <span className="font-bold text-primary-500">
-                  "‡√‘Ë¡ª√–¡«≈º≈"
+                  "‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•"
                 </span>{" "}
-                À√◊Õ{" "}
+                ‡∏´‡∏£‡∏∑‡∏≠{" "}
                 <span className="font-bold text-primary-500">
-                  "ª√–¡«≈º≈ÀπÈ“®Õ"
+                  "‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠"
                 </span>
               </BodyText>
             </div>
@@ -561,10 +561,10 @@ const ReportReceiveTransferPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.from_branch}
-          title="‡≈◊Õ° “¢“µÈπ∑“ß"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏≤‡∏Ç‡∏≤‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á"
           columns={[
-            { key: "branch_code", label: "√À— " },
-            { key: "branch_name", label: "™◊ËÕ “¢“" },
+            { key: "branch_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "branch_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏≤‡∏Ç‡∏≤" },
           ]}
           data={branches}
           onClose={() => setModal("from_branch", false)}
@@ -579,10 +579,10 @@ const ReportReceiveTransferPage = () => {
         />
         <LookupModal
           open={modals.to_branch}
-          title="‡≈◊Õ° “¢“ª≈“¬∑“ß"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏≤‡∏Ç‡∏≤‡∏õ‡∏•‡∏≤‡∏¢‡∏ó‡∏≤‡∏á"
           columns={[
-            { key: "branch_code", label: "√À— " },
-            { key: "branch_name", label: "™◊ËÕ “¢“" },
+            { key: "branch_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "branch_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏≤‡∏Ç‡∏≤" },
           ]}
           data={branches}
           onClose={() => setModal("to_branch", false)}
@@ -597,10 +597,10 @@ const ReportReceiveTransferPage = () => {
         />
         <LookupModal
           open={modals.from_warehouse}
-          title="‡≈◊Õ°§≈—ßµÈπ∑“ß"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏Ñ‡∏•‡∏±‡∏á‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á"
           columns={[
-            { key: "warehouse_code", label: "√À— " },
-            { key: "warehouse_name", label: "™◊ËÕ§≈—ß" },
+            { key: "warehouse_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "warehouse_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏Ñ‡∏•‡∏±‡∏á" },
           ]}
           data={warehouses}
           onClose={() => setModal("from_warehouse", false)}
@@ -615,10 +615,10 @@ const ReportReceiveTransferPage = () => {
         />
         <LookupModal
           open={modals.to_warehouse}
-          title="‡≈◊Õ°§≈—ßª≈“¬∑“ß"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏Ñ‡∏•‡∏±‡∏á‡∏õ‡∏•‡∏≤‡∏¢‡∏ó‡∏≤‡∏á"
           columns={[
-            { key: "warehouse_code", label: "√À— " },
-            { key: "warehouse_name", label: "™◊ËÕ§≈—ß" },
+            { key: "warehouse_code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "warehouse_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏Ñ‡∏•‡∏±‡∏á" },
           ]}
           data={warehouses}
           onClose={() => setModal("to_warehouse", false)}
@@ -633,10 +633,10 @@ const ReportReceiveTransferPage = () => {
         />
         <LookupModal
           open={modals.product_type}
-          title="‡≈◊Õ°ª√–‡¿∑ ‘π§È“"
+          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
           columns={[
-            { key: "code", label: "√À— " },
-            { key: "name", label: "ª√–‡¿∑" },
+            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
+            { key: "name", label: "‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó" },
           ]}
           data={[]}
           onClose={() => setModal("product_type", false)}

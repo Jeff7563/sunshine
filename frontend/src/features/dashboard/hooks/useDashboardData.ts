@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
-import { getSafeStorageItem } from '@/utils/theme';
+import { getSafeStorageItem } from '@/utils/ui/theme';
 import { useDashboardAccess } from './useDashboardAccess';
 import { useDashboardOnline } from './useDashboardOnline';
 

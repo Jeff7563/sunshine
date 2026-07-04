@@ -4,9 +4,8 @@ import { SectionTitle } from '@/components';
  */
 import React from 'react';
 import {
-    TbSearch, TbX, TbFileText, TbPlus
+    TbX, TbFileText
 } from 'react-icons/tb';
-import { BodyText } from '@/features/premiums/components';
 
 interface ModalProps {
     show: boolean;

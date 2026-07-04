@@ -15,7 +15,7 @@ import { rbacAPI } from '@/regionAPI/rbac/api';
 import { rbacLookupAPI } from '@/regionAPI/rbac/lookupApi';
 import { toast } from 'sonner';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { Clock, LogOut, MoreHorizontal, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { auditLogger } from '@/utils/audit/auditLogger';
 
 const getErrorMessage = (error: any, fallback: string) => {
@@ -35,7 +35,7 @@ const getErrorMessage = (error: any, fallback: string) => {
 };
 
 const Page = () => {
-  const { roleCodes, logout } = useAuth();
+  const { roleCodes } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<any[]>([]);
   const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
@@ -53,11 +53,6 @@ const Page = () => {
   const [resources, setResources] = useState<any[]>([]);
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
   const [modules, setModules] = useState<any[]>([]);
-
-  const unwrapData = <T,>(response: any, fallback: T): T => {
-    if (Array.isArray(response?.data)) return response.data as T;
-    return (response?.data?.data ?? response?.data ?? fallback) as T;
-  };
 
   const fetchBranchLookup = async (): Promise<Record<number, string>> => {
     try {

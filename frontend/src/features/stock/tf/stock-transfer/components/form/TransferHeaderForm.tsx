@@ -62,23 +62,23 @@ const TransferHeaderForm = ({
 
   const approvedDateDisplay = formData.approved_date
     ? formatDateCE(formData.approved_date)
-    : '- �ѧ�����͹��ѵ� -';
+    : '- ยังไม่ได้อนุมัติ -';
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <div className="relative z-10 space-y-6 pt-2">
         <div className={isReadOnly ? 'pointer-events-none' : ''}>
-          <FormSection title="�����š���͹����" cols={4} showDivider={false}>
-            <FormField label="�Ţ����͹����ö�͡�ҡ�Ң�">
+          <FormSection title="ข้อมูลการโอนย้าย" cols={4} showDivider={false}>
+            <FormField label="เลขที่โอนย้ายรถออกจากสาขา">
               <input
                 type="text"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
-                value={formData.transfer_no || '�к����ѹ�Ţ����ѵ��ѵ�'}
+                value={formData.transfer_no || 'ระบบจะรันเลขให้อัตโนมัติ'}
                 readOnly
               />
             </FormField>
 
-            <FormField label="�ѹ����͹����ö�͡�ҡ�Ң�" required>
+            <FormField label="วันที่โอนย้ายรถออกจากสาขา" required>
               <DatePicker
                 value={formData.transfer_date || ''}
                 onChange={(val: string) => handleInputChange('transfer_date', val)}
@@ -87,10 +87,10 @@ const TransferHeaderForm = ({
             </FormField>
 
             <LookupField
-              label="�Ţ������¡��"
+              label="เลขที่เรียกเก็บ"
               value={formData.recall_no ?? ''}
               onClick={() => openModal('recall')}
-              placeholder="�к��Ţ������¡�� (�����)..."
+              placeholder="ระบุเลขที่เรียกเก็บ (ถ้ามี)..."
               disabled={isReadOnly}
               compact
             />
@@ -98,21 +98,21 @@ const TransferHeaderForm = ({
             <div className="hidden lg:block" aria-hidden />
 
             <LookupField
-              label="�Ңҷ���͹"
+              label="สาขาที่โอน"
               value={fromBranchName}
               onClick={() => openModal('fromBranch')}
-              placeholder="���͡�Ңҵ鹷ҧ..."
+              placeholder="เลือกสาขาต้นทาง..."
               disabled={isReadOnly}
               compact
             />
 
-            <FormField label="��ѧ����͹">
+            <FormField label="คลังที่โอน">
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   readOnly
-                  value={fromWarehouseSummary || '�ѧ��������͡ö'}
-                  placeholder="���͡ö�ҡ��ѧ��Ң�..."
+                  value={fromWarehouseSummary || 'ยังไม่ได้เลือกรถ'}
+                  placeholder="เลือกรถจากคลังในสาขา..."
                   className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm cursor-default"
                 />
                 <button
@@ -121,59 +121,59 @@ const TransferHeaderForm = ({
                   onClick={onOpenVehiclePicker}
                   className="shrink-0 px-4 py-2 text-sm font-semibold rounded-lg border border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
-                  ���͡ö�ҡ��ѧ
+                  เลือกรถจากคลัง
                 </button>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">1 �Ң����͡�����¤�ѧ � ���͡��ѧ���Ф�ѧ���ǡ��������</p>
+              <p className="text-[11px] text-slate-400 mt-1">1 สาขาเลือกได้หลายคลัง — เลือกคลังทีละคลังแล้วกดเสร็จสิ้น</p>
             </FormField>
 
             <LookupField
-              label="�Ңҷ���Ѻ"
+              label="สาขาที่รับ"
               value={toBranchName}
               onClick={() => openModal('toBranch')}
-              placeholder="���͡�Ңһ��·ҧ..."
+              placeholder="เลือกสาขาปลายทาง..."
               disabled={isReadOnly}
               compact
             />
 
             <LookupField
-              label="��ѧ����Ѻ"
+              label="คลังที่รับ"
               value={toWarehouseName}
               onClick={() => openModal('toWarehouse')}
-              placeholder={formData.to_branch_id ? '���͡��ѧ�Ѻö...' : '���͡�Ңҷ���Ѻ��͹...'}
+              placeholder={formData.to_branch_id ? 'เลือกคลังรับรถ...' : 'เลือกสาขาที่รับก่อน...'}
               disabled={isReadOnly || !formData.to_branch_id}
               compact
             />
           </FormSection>
 
-          <FormSection title="���˹�ҷ����м�颹��" cols={4}>
-            <FormField label="��ѡ�ҹ����͹">
+          <FormSection title="เจ้าหน้าที่และผู้ขนส่ง" cols={4}>
+            <FormField label="พนักงานที่โอน">
               <input
                 type="text"
                 readOnly
                 value={employeeName}
-                placeholder={employeeName ? '' : '�к����ѧ�֧�����ž�ѡ�ҹ...'}
+                placeholder={employeeName ? '' : 'ระบบกำลังดึงข้อมูลพนักงาน...'}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
               />
             </FormField>
 
-            <FormField label="���ͼ�颹�� (1)">
+            <FormField label="ชื่อผู้ขนส่ง (1)">
               <input
                 type="text"
                 value={formData.carrier_id1 || ''}
                 onChange={(e) => handleInputChange('carrier_id1', e.target.value)}
-                placeholder="�кت��ͼ�颹��..."
+                placeholder="ระบุชื่อผู้ขนส่ง..."
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white shadow-sm"
                 disabled={isReadOnly}
               />
             </FormField>
 
-            <FormField label="���ͼ�颹�� (2) (�����)">
+            <FormField label="ชื่อผู้ขนส่ง (2) (ถ้ามี)">
               <input
                 type="text"
                 value={formData.carrier_id2 || ''}
                 onChange={(e) => handleInputChange('carrier_id2', e.target.value)}
-                placeholder="�кت��ͼ�颹������..."
+                placeholder="ระบุชื่อผู้ขนส่งร่วม..."
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white shadow-sm"
                 disabled={isReadOnly}
               />
@@ -181,7 +181,7 @@ const TransferHeaderForm = ({
 
             <div className="hidden lg:block" aria-hidden />
 
-            <FormField label="���͹��ѵ��͹����">
+            <FormField label="ผู้อนุมัติโอนย้าย">
               <input
                 type="text"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
@@ -190,7 +190,7 @@ const TransferHeaderForm = ({
               />
             </FormField>
 
-            <FormField label="�ѹ���͹��ѵ�">
+            <FormField label="วันที่อนุมัติ">
               <input
                 type="text"
                 className="w-full px-3 py-2 rounded-lg border border-primary-200 bg-primary-50/50 text-primary-600 text-sm font-normal cursor-default select-none shadow-sm"
@@ -200,13 +200,13 @@ const TransferHeaderForm = ({
             </FormField>
           </FormSection>
 
-          <FormSection title="�����˵�" cols={1}>
-            <FormField label="�����˵ء���͹����">
+          <FormSection title="หมายเหตุ" cols={1}>
+            <FormField label="หมายเหตุการโอนย้าย">
               <textarea
                 value={formData.remark}
                 onChange={(e) => handleInputChange('remark', e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white min-h-[80px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
-                placeholder="�к���������´������� �����˵ؼ�㹡���͹����ö..."
+                placeholder="ระบุรายละเอียดเพิ่มเติม หรือเหตุผลในการโอนย้ายรถ..."
                 disabled={isReadOnly}
               />
             </FormField>

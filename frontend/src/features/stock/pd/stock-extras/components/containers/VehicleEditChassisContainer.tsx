@@ -1,4 +1,4 @@
-﻿import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/hook';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';

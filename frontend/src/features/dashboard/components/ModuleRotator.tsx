@@ -381,14 +381,17 @@ export default function ModuleRotator({ entries, brandColor }: Props) {
             onTransitionEnd={handleTrackTransitionEnd}
           >
             {cardWidth > 0 &&
-              trackEntries.map((entry, slot) => (
-                <RotatorCard
-                  key={`${entry.id}-${trackStart}-${slot}`}
-                  entry={entry}
-                  brandColor={brandColor}
-                  width={cardWidth}
-                />
-              ))}
+              trackEntries.map((entry, slot) => {
+                if (!entry) return null;
+                return (
+                  <RotatorCard
+                    key={`${entry.id}-${trackStart}-${slot}`}
+                    entry={entry}
+                    brandColor={brandColor}
+                    width={cardWidth}
+                  />
+                );
+              })}
           </div>
         </div>
       </div>

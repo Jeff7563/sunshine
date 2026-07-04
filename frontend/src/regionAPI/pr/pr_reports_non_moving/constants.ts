@@ -1,4 +1,4 @@
-﻿import {
+import {
   BRANCH_LOOKUP,
   BRAND_LOOKUP,
   COST_RIGHTS_NOTE,

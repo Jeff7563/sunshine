@@ -35,7 +35,6 @@ const INITIAL_PROMOTION_FORM = {
     paymentTypes: [],
     vehiclePricings: []
 };
-const PROMOTIONS_UI_ONLY: PromotionConfig[] = [];
 const SALE_RECORDS_UI_ONLY: any[] = [];
 const INQUIRY_PRODUCTS_UI_ONLY: any[] = [];
 
@@ -51,10 +50,7 @@ const SalesPromotionPage = () => {
     // Data State
     const {
         promotionRecords,
-        loading,
-        error,
         refetchPromotions,
-        getPromotion,
         createPromotion,
         updatePromotion,
     } = useSalesPromotionPage();

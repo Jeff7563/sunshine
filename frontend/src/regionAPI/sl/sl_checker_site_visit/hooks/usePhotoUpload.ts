@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import type { UploadedPhoto } from '../types';
 import { Alert } from '@/utils/alerts/sweetalert';
 
@@ -27,16 +27,16 @@ export function usePhotoUpload() {
     if (nonImageFiles.length > 0) {
       const fileNames = nonImageFiles.map((f) => f.name).join(', ');
       Alert.warning(
-        'เนเธเธฅเนเนเธกเนเธฃเธญเธเธฃเธฑเธ',
-        `เธฃเธญเธเธฃเธฑเธเน€เธเธเธฒเธฐเนเธเธฅเนเธฃเธนเธเธ เธฒเธเน€เธ—เนเธฒเธเธฑเนเธ: ${fileNames}`
+        'ไฟล์ไม่รองรับ',
+        `รองรับเฉพาะไฟล์รูปภาพเท่านั้น: ${fileNames}`
       );
     }
 
     if (invalidFiles.length > 0) {
       const fileNames = invalidFiles.map((f) => f.name).join(', ');
       Alert.warning(
-        'เธเธเธฒเธ”เนเธเธฅเนเน€เธเธดเธเธเธตเธ”เธเธณเธเธฑเธ”',
-        `เนเธเธฅเนเธ”เธฑเธเธ•เนเธญเนเธเธเธตเนเธกเธตเธเธเธฒเธ”เน€เธเธดเธ 20MB เนเธฅเธฐเธเธฐเนเธกเนเธ–เธนเธเธญเธฑเธเนเธซเธฅเธ”: ${fileNames}`
+        'ขนาดไฟล์เกินขีดจำกัด',
+        `ไฟล์ดังต่อไปนี้มีขนาดเกิน 20MB และจะไม่ถูกอัปโหลด: ${fileNames}`
       );
     }
 

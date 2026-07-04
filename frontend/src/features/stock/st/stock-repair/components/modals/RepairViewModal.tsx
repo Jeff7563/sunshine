@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TbPencil, TbTools } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { Button, StatusBadge } from '@/components';

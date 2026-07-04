@@ -21,7 +21,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const handleEdit = (record: any) => {
+    const handleEdit = () => {
         setView('entry');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };

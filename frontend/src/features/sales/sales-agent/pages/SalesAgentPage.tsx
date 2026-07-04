@@ -1,4 +1,4 @@
-import { useSalesAgent } from '../hooks/useSalesAgent';
+import { useSalesAgent } from '@/regionAPI/sl/sl_sales_agent/hooks/useSalesAgent';
 import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
 import { useNavigate } from 'react-router-dom';
 import { StepFormLayout } from '@/components';

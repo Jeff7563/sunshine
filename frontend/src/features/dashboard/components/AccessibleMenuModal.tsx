@@ -138,7 +138,7 @@ export default function AccessibleMenuModal({
     if (!isOpen || grouped.length === 0) return;
     setActiveGroupName((prev) => {
       if (prev && grouped.some((g) => g.groupName === prev)) return prev;
-      return grouped[0].groupName;
+      return grouped[0]?.groupName ?? prev;
     });
   }, [isOpen, grouped]);
 

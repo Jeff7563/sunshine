@@ -1,4 +1,4 @@
-﻿import {
+import {
   BRAND_LOOKUP,
   COST_RIGHTS_NOTE,
   PRODUCT_CODE_HINT,

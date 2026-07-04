@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbX, TbCheck, TbTruckDelivery, TbFileText } from 'react-icons/tb';
+import { TbX, TbCheck, TbTruckDelivery } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface ReviewModalProps {

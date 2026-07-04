@@ -43,8 +43,8 @@ import {
   CashPriceSection,
   FinancePriceSection,
   InsuranceSection,
-  type PriceSectionContext,
 } from "../components/sections";
+import type { PriceSectionContext } from "../components/sections/types";
 import { downloadExcelTemplate } from "@/regionAPI/pd/pd_product_price/utils/excelTemplates";
 import { LineTabs } from "@/components/navigation/LineTabs";
 

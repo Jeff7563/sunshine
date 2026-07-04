@@ -11,9 +11,6 @@
     "lint": "eslint .",
     "check": "tsc --noEmit",
     "watch": "tsc --noEmit --watch",
-    "mock-backend": "node mock-backend.js",
-    "type-check": "tsc --noEmit",
-    "type-watch": "tsc --noEmit --watch",
     "check:utf8": "node ../scripts/check-utf8.mjs"
   },
   "dependencies": {

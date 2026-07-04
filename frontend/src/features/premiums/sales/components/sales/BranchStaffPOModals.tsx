@@ -3,8 +3,8 @@
  * ประกอบด้วย: ค้นหาสาขา, ค้นหาพนักงาน และค้นหาเลขที่ P/O
  */
 import React from 'react';
-import { TbX, TbSearch, TbFolder, TbUser, TbFileText } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { TbX, TbSearch, TbFolder, TbUser, TbFileText } from 'react-icons/tb';
+import { SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface ModalProps {
     isOpen: boolean;

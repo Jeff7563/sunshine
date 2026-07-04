@@ -8,7 +8,7 @@ export type PresenceIdentity = {
 export function parsePresenceName(name: string): PresenceIdentity {
   const trimmed = name.trim();
   const bracketMatch = trimmed.match(/^\[([^\]]+)\]\s*(.+)$/);
-  if (bracketMatch) {
+  if (bracketMatch && bracketMatch[1] !== undefined && bracketMatch[2] !== undefined) {
     return {
       code: bracketMatch[1].trim(),
       displayName: bracketMatch[2].trim(),

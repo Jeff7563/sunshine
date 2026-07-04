@@ -202,7 +202,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
         />
 
         {/* Employee Lookup Modal */}
-        {/* <LookupModal
+        <LookupModal
             open={employeeModalOpen}
             title="เลือกพนักงาน"
             columns={[
@@ -221,7 +221,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
                 setEmployeeModalOpen(false);
             }}
             onClose={() => setEmployeeModalOpen(false)}
-        /> */}
+        />
         </>
     );
 };

@@ -48,18 +48,18 @@ const RepairInfoForm = ({
 
   return (
     <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
-      <FormSection title="�����ŧҹ����ö" showDivider={false} cols={4}>
-        <FormField label="�Ţ���ѹ�֡�鹷ع��ҫ���">
+      <FormSection title="ข้อมูลงานซ่อมรถ" showDivider={false} cols={4}>
+        <FormField label="เลขที่บันทึกต้นทุนค่าซ่อม">
           <input
             type="text"
             readOnly
             value={formData.job_no || ''}
-            placeholder="�к����ҧ�ѵ��ѵ�"
+            placeholder="ระบบสร้างอัตโนมัติ"
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="�ѹ���ѹ�֡�鹷ع��ҫ���" required>
+        <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
           <DatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
@@ -67,147 +67,147 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="�����Ңҷ��ѹ�֡" required>
+        <FormField label="รหัสสาขาที่บันทึก" required>
           <input
             type="text"
             readOnly
             value={branchValue}
-            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
+            placeholder="ดึงจากระบบอัตโนมัติ..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="�Ţ����ѭ�Ң��">
+        <FormField label="เลขที่สัญญาขาย">
           <input
             type="text"
             readOnly
             value={formData.contract_no || ''}
-            placeholder="�֧�������ѵ��ѵԨҡ�к����..."
+            placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="�����Ţ��Ƕѧ" required>
+        <FormField label="หมายเลขตัวถัง" required>
           <StockReadonlyLookup
             value={formData.chassis_no || ''}
-            placeholder="��͡�������͡�Ţ��Ƕѧ..."
+            placeholder="กรอกหรือเลือกเลขตัวถัง..."
             onClick={() => setChassisModalOpen(true)}
             disabled={isReadOnly}
           />
         </FormField>
 
-        <FormField label="������">
+        <FormField label="ยี่ห้อ">
           <input
             type="text"
             value={formData.brand || ''}
             onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
             disabled={isReadOnly}
-            placeholder="�к�������..."
+            placeholder="ระบุยี่ห้อ..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="�������">
+        <FormField label="รุ่นย่อย">
           <input
             type="text"
             value={formData.model_desc || ''}
             onChange={(e) => setFormData({ ...formData, model_desc: e.target.value })}
             disabled={isReadOnly}
-            placeholder="���ö..."
+            placeholder="รุ่นรถ..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="Ẻ">
+        <FormField label="แบบ">
           <input
             type="text"
             value={formData.sub_model || ''}
             onChange={(e) => setFormData({ ...formData, sub_model: e.target.value })}
             disabled={isReadOnly}
-            placeholder="Ẻö..."
+            placeholder="แบบรถ..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="��">
+        <FormField label="สี">
           <input
             type="text"
             value={formData.color || ''}
             onChange={(e) => setFormData({ ...formData, color: e.target.value })}
             disabled={isReadOnly}
-            placeholder="�к���ö..."
+            placeholder="ระบุสีรถ..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="����¹ö">
+        <FormField label="ทะเบียนรถ">
           <input
             type="text"
             value={formData.license_plate || ''}
             onChange={(e) => setFormData({ ...formData, license_plate: e.target.value })}
             disabled={isReadOnly}
-            placeholder="�к��Ţ����¹..."
+            placeholder="ระบุเลขทะเบียน..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="������ö">
+        <FormField label="ประเภทรถ">
           <div className="flex items-center gap-4 h-[38px]">
             <label className="flex items-center gap-2 cursor-pointer">
               <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
-                formData.condition === 'ö����' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
+                formData.condition === 'รถใหม่' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
               }`}>
-                <FaCheck size={12} className={formData.condition === 'ö����' ? 'opacity-100' : 'opacity-0'} />
+                <FaCheck size={12} className={formData.condition === 'รถใหม่' ? 'opacity-100' : 'opacity-0'} />
               </div>
               <input
                 type="checkbox"
                 className="hidden"
                 disabled={isReadOnly}
-                checked={formData.condition === 'ö����'}
+                checked={formData.condition === 'รถใหม่'}
                 onChange={() => {
                   setFormData({ 
                     ...formData, 
-                    condition: 'ö����', 
+                    condition: 'รถใหม่', 
                     vehicle_grade: undefined 
                   });
                 }}
               />
-              <span className={`text-sm font-semibold ${formData.condition === 'ö����' ? 'text-gray-900' : 'text-gray-600'}`}>ö����</span>
+              <span className={`text-sm font-semibold ${formData.condition === 'รถใหม่' ? 'text-gray-900' : 'text-gray-600'}`}>รถใหม่</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
               <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
-                formData.condition === 'ö����ͧ' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
+                formData.condition === 'รถมือสอง' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
               }`}>
-                <FaCheck size={12} className={formData.condition === 'ö����ͧ' ? 'opacity-100' : 'opacity-0'} />
+                <FaCheck size={12} className={formData.condition === 'รถมือสอง' ? 'opacity-100' : 'opacity-0'} />
               </div>
               <input
                 type="checkbox"
                 className="hidden"
                 disabled={isReadOnly}
-                checked={formData.condition === 'ö����ͧ'}
+                checked={formData.condition === 'รถมือสอง'}
                 onChange={() => {
                   setFormData({ 
                     ...formData, 
-                    condition: 'ö����ͧ', 
+                    condition: 'รถมือสอง', 
                     vehicle_grade: formData.vehicle_grade 
                   });
                 }}
               />
-              <span className={`text-sm font-semibold ${formData.condition === 'ö����ͧ' ? 'text-gray-900' : 'text-gray-600'}`}>ö����ͧ</span>
+              <span className={`text-sm font-semibold ${formData.condition === 'รถมือสอง' ? 'text-gray-900' : 'text-gray-600'}`}>รถมือสอง</span>
             </label>
           </div>
         </FormField>
 
-        {formData.condition === 'ö����ͧ' && (
-          <FormField label="�ôö (���͡)">
+        {formData.condition === 'รถมือสอง' && (
+          <FormField label="เกรดรถ (ขาออก)">
             <select
               value={formData.vehicle_grade || ''}
               onChange={(e) => setFormData({ ...formData, vehicle_grade: e.target.value as any })}
               disabled={isReadOnly}
               className={`${STOCK_INPUT_CLASS} appearance-none bg-white`}
             >
-              <option value="">-- ���͡�ôö --</option>
+              <option value="">-- เลือกเกรดรถ --</option>
               {grades.map((g) => (
                 <option key={g.id} value={g.name}>{g.name}</option>
               ))}
@@ -217,22 +217,22 @@ const RepairInfoForm = ({
       </FormSection>
 
       <FormSection
-        title="����Ѻ�Դ�ͺ ��С�õ�駤������"
+        title="ผู้รับผิดชอบ และการตั้งค่าภาษี"
         showDivider={false}
         cols={4}
         className="pt-1 border-t border-gray-100"
       >
-        <FormField label="���ʾ�ѡ�ҹ���ѹ�֡">
+        <FormField label="รหัสพนักงานที่บันทึก">
           <input
             type="text"
             readOnly
             value={staffDisplay}
-            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
+            placeholder="ดึงจากระบบอัตโนมัติ..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
        
-        <FormField label="�ѵ������">
+        <FormField label="อัตราภาษี">
           <div className="flex items-center h-[38px] px-1">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -245,7 +245,7 @@ const RepairInfoForm = ({
                 className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20"
               />
               <BodyText className="text-sm font-medium text-gray-700">
-                {formData.vat_rate === 7 ? '�Դ������Ť������ 7%' : '��������� (0%)'}
+                {formData.vat_rate === 7 ? 'คิดภาษีมูลค่าเพิ่ม 7%' : 'ไม่มีภาษี (0%)'}
               </BodyText>
             </label>
           </div>
@@ -254,7 +254,7 @@ const RepairInfoForm = ({
         {onAddLine && !isReadOnly ? (
           <div className="col-span-2 flex items-end justify-end">
             <Button variant="dark" size="lg" icon={TbPlus} onClick={onAddLine}>
-              ������¡��
+              เพิ่มรายการ
             </Button>
           </div>
         ) : null}

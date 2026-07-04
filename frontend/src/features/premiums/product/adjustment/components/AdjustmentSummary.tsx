@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TbAdjustments, TbDownload, TbFolder, TbEdit, TbX } from 'react-icons/tb';
+import { TbAdjustments, TbDownload, TbFolder } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 
@@ -17,8 +17,7 @@ export const AdjustmentSummary: React.FC<AdjustmentSummaryProps> = ({
     onEdit,
     records,
     search,
-    setSearch,
-    onDelete
+    setSearch
 }) => {
     const [dateFilter, setDateFilter] = useState<any>({
         mode: 'range',

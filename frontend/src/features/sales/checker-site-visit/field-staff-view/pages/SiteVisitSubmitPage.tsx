@@ -15,7 +15,7 @@ import {
   TbPhone,
 } from "react-icons/tb";
 
-import type { SiteVisitTask, VisitOutcome } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import type { CaseStatus, SiteVisitTask, VisitOutcome } from '@/regionAPI/sl/sl_checker_site_visit/types';
 import { checkerStore, upsertCheckerTask, appendCheckerResult } from '@/regionAPI/sl/sl_checker_site_visit/store';
 import { SectionTitle, BodyText } from "@/components/data-display/Typography";
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -178,7 +178,7 @@ export default function SiteVisitSubmitPage() {
     }
     setSubmitting(true);
     
-    const newStatus = outcome === "approve" ? "visit_approved" : "visit_rejected";
+    const newStatus: CaseStatus = outcome === "approve" ? "visit_approved" : "visit_rejected";
     const result = {
       id: Date.now(),
       taskId: currentTask.id,

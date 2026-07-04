@@ -11,7 +11,7 @@ const INVENTORY_DATA_UI_ONLY: any[] = [];
 import InventoryReportHeader from './components/InventoryReportHeader';
 import InventoryReportFilters from './components/InventoryReportFilters';
 import InventoryReportTable from './components/InventoryReportTable';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText, ScrollToTop } from '@/features/premiums/components';
 
 const InventoryBalanceReport = () => {
     // --- State สำหรับเก็บค่าตัวกรอง (Filter States) ---

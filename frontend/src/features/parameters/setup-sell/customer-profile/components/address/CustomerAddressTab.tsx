@@ -353,10 +353,8 @@ const CustomerAddressTab = ({
                   <CustomerAddressMapSection
                     lat={current.lat}
                     lng={current.lng}
-                    latText={latText}
-                    lngText={lngText}
-                    setLatText={setLatText}
-                    setLngText={setLngText}
+                    gpsText={gpsText}
+                    setGpsText={setGpsText}
                     setLat={(value) => setField("lat", value)}
                     setLng={(value) => setField("lng", value)}
                     onClearLocation={() => {

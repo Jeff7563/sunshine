@@ -24,7 +24,7 @@ export const DOCUMENT_COLUMNS = [
 
 export const INITIAL_TAX_INVOICE_FORM = {
   docNo: '',
-  date: new Date().toISOString().split('T')[0],
+  date: new Date().toISOString().split('T')[0] ?? '',
   time: new Date().toTimeString().slice(0, 5),
   warehouse: '',
   customerName: '',
@@ -38,7 +38,7 @@ export const INITIAL_TAX_INVOICE_FORM = {
 
   // New Fields Initial Values
   sellingBranch: '',
-  invoiceDate: new Date().toISOString().split('T')[0],
+  invoiceDate: new Date().toISOString().split('T')[0] ?? '',
   salesPerson: '',
   invoiceNo: '',
   withdrawalNo: '',

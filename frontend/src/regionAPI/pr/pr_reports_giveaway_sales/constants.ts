@@ -1,4 +1,4 @@
-﻿import {
+import {
   COST_RIGHTS_NOTE,
   PRODUCT_CODE_HINT,
   THAI_MONTHS,

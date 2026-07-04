@@ -10,7 +10,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
-import { useSalesFinanceForm } from '../hooks/useSalesFinanceForm';
+import { useSalesFinanceForm } from '@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm';
 import { SalesFinanceForm } from '../components/SalesFinance/SalesFinanceForm';
 import { FinanceLookupModals } from '../components/SalesFinance/FinanceLookupModals';
 

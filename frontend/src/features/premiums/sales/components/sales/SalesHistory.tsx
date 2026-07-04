@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbReceipt, TbChartBar, TbDownload, TbSearch } from 'react-icons/tb';
+import { TbReceipt, TbChartBar, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 
