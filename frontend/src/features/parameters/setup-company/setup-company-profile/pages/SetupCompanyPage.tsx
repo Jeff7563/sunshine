@@ -1,49 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { useRef } from "react";
 import { TbBuilding } from 'react-icons/tb';
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import IsActive from "../../../shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useOgCompany, useOgPrefixesCompany } from "@/regionAPI";
-import type {
-  OgCompanyUpsertPayload as CompanySetupFormData,
-  OgCompanyRecord as CompanyProfileItem,
-} from "@/regionAPI";
+import { useOgPrefixesCompany } from "@/regionAPI";
+import type { OgCompanyRecord as CompanyProfileItem } from "@/regionAPI";
 import type { ColumnDefinition } from "@/components";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
-import {
-  validateForm,
-  companyProfileSchema,
-} from "../../../../../utils/validation";
-
-const defaultFormData: CompanySetupFormData = {
-  prefix_id: undefined,
-  company_name: "",
-  address_line: "",
-  phone_number: "",
-  tax_id: "",
-  email: "",
-  is_active: true,
-};
+import { useCompanyPage } from '@/regionAPI/og/og_company/useCompanyPage';
+import { useMemo } from "react";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const SetupCompanyPage = () => {
-  const {
-    data: items,
-    loading,
-    error,
-    createOgCompany: createCompanySetup,
-    updateOgCompany: updateCompanySetup,
-    deleteOgCompany: deleteCompanySetup,
-  } = useOgCompany();
+  const formSectionRef = useRef<HTMLDivElement>(null);
   const { data: prefixes } = useOgPrefixesCompany();
   const prefixOptions = useMemo(
     () =>
@@ -52,34 +28,26 @@ const SetupCompanyPage = () => {
         .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
     [prefixes]
   );
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<CompanySetupFormData>(defaultFormData);
-    const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["company_name", "phone_number", "tax_id"],
-      }),
-    [items, searchTerm],
-  );
+  const {
+    editingId,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    error,
+    searchTerm,
+    setSearchTerm,
+  } = useCompanyPage();
 
-  // Reset to page 1 when search term changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  // Calculate paginated data
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
+  const handleEditWithScroll = (item: CompanyProfileItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<CompanyProfileItem>[] = [
     {
@@ -130,7 +98,7 @@ const SetupCompanyPage = () => {
       width: "15%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() =>
             item.id !== undefined ? handleDelete(item.id) : undefined
           }
@@ -139,98 +107,14 @@ const SetupCompanyPage = () => {
     },
   ];
 
-  const validateFormData = () => {
-    const errors = validateForm(companyProfileSchema, formData);
-    if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors).find(
-        (err) => typeof err === "string",
-      );
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-      console.log("ข้อมูลที่กำลังจะบันทึก (Form Data):", formData);
-    if (!validateFormData()) return;
-    try {
-      if (editingId !== null) {
-        await updateCompanySetup(editingId, formData);
-      } else {
-        await createCompanySetup(formData);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving company setup:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลบริษัทได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: CompanyProfileItem) => {
-    setEditingId(item.id ?? null);
-    setFormData({
-      prefix_id: item.prefix_id,
-      company_name: item.company_name,
-      address_line: item.address_line,
-      phone_number: item.phone_number,
-      tax_id: item.tax_id,
-      email: item.email,
-      is_active: item.is_active,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteCompanySetup(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting company setup:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลบริษัทได้",
-      );
-    }
-  };
-
   const headerActions = (
-    <>
-      <div className="w-80">
-        <SearchFilter
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="ค้นหาชื่อบริษัท, เบอร์โทร, เลขภาษี..."
-        />
-      </div>
-      </>
+    <div className="w-80">
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหาชื่อบริษัท, เบอร์โทร, เลขภาษี..."
+      />
+    </div>
   );
 
   return (
@@ -242,6 +126,7 @@ const SetupCompanyPage = () => {
       />
 
       <FormSection
+        ref={formSectionRef}
         id="form-section"
         title={
           editingId !== null ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัทใหม่"
@@ -255,15 +140,13 @@ const SetupCompanyPage = () => {
             placeholder="เลือกคำนำหน้าบริษัท"
             options={prefixOptions}
             value={formData.prefix_id?.toString() || ""}
-            onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
+            onChange={(v) => updateField("prefix_id", v ? Number(v) : undefined)}
           />
           <FormInput
             label="ชื่อบริษัท"
             placeholder="ระบุชื่อบริษัท"
             value={formData.company_name}
-            onChange={(value) =>
-              setFormData({ ...formData, company_name: String(value) })
-            }
+            onChange={(value) => updateField("company_name", String(value))}
             required
           />
           <FormInput
@@ -271,30 +154,22 @@ const SetupCompanyPage = () => {
             placeholder="ระบุเบอร์โทรศัพท์"
             type="tel"
             value={formData.phone_number}
-            onChange={(value) =>
-              setFormData({ ...formData, phone_number: String(value) })
-            }
+            onChange={(value) => updateField("phone_number", String(value))}
             required
             allowDigitsOnly
             maxLength={10}
           />
-
           <FormInput
             label="ที่อยู่"
             placeholder="ระบุที่อยู่บริษัท"
             value={formData.address_line ?? ""}
-            onChange={(value) =>
-              setFormData({ ...formData, address_line: String(value) })
-            }
+            onChange={(value) => updateField("address_line", String(value))}
           />
-
           <FormInput
             label="เลขประจำตัวผู้เสียภาษี"
             placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
             value={formData.tax_id ?? ""}
-            onChange={(value) =>
-              setFormData({ ...formData, tax_id: String(value) })
-            }
+            onChange={(value) => updateField("tax_id", String(value))}
             allowDigitsOnly
           />
           <FormInput
@@ -302,9 +177,7 @@ const SetupCompanyPage = () => {
             placeholder="example@company.com"
             type="email"
             value={formData.email}
-            onChange={(value) =>
-              setFormData({ ...formData, email: String(value) })
-            }
+            onChange={(value) => updateField("email", String(value))}
             required
             allowNoThai
           />
@@ -320,30 +193,27 @@ const SetupCompanyPage = () => {
         <div>
           <IsActive
             value={formData.is_active}
-            onChange={(v) => setFormData({ ...formData, is_active: v })}
+            onChange={(v) => updateField("is_active", v)}
           />
         </div>
       </FormSection>
 
       <DashboardMainTable
         title="รายการข้อมูลบริษัท"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={loading}
         error={error}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

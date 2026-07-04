@@ -2,9 +2,9 @@ import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop } from '
 import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
 

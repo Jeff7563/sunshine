@@ -11,7 +11,7 @@ import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { FaCheck } from 'react-icons/fa6';
 import { TbPlus } from 'react-icons/tb';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
@@ -34,7 +34,7 @@ const RepairInfoForm = ({
   const { account } = useAuth();
 
   const currentBranch = branches.find(
-    (b) => b.id === formData.branch_id || b.branch_id === formData.branch_id,
+    (b) => b.id === formData.branch_id,
   );
   const branchValue = currentBranch
     ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
@@ -48,18 +48,18 @@ const RepairInfoForm = ({
 
   return (
     <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
-      <FormSection title="ข้อมูลงานซ่อมรถ" showDivider={false} cols={4}>
-        <FormField label="เลขที่บันทึกต้นทุนค่าซ่อม">
+      <FormSection title="�����ŧҹ����ö" showDivider={false} cols={4}>
+        <FormField label="�Ţ���ѹ�֡�鹷ع��ҫ���">
           <input
             type="text"
             readOnly
             value={formData.job_no || ''}
-            placeholder="ระบบสร้างอัตโนมัติ"
+            placeholder="�к����ҧ�ѵ��ѵ�"
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
+        <FormField label="�ѹ���ѹ�֡�鹷ع��ҫ���" required>
           <DatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
@@ -67,147 +67,147 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="รหัสสาขาที่บันทึก" required>
+        <FormField label="�����Ңҷ��ѹ�֡" required>
           <input
             type="text"
             readOnly
             value={branchValue}
-            placeholder="ดึงจากระบบอัตโนมัติ..."
+            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="เลขที่สัญญาขาย">
+        <FormField label="�Ţ����ѭ�Ң��">
           <input
             type="text"
             readOnly
             value={formData.contract_no || ''}
-            placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
+            placeholder="�֧�������ѵ��ѵԨҡ�к����..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="หมายเลขตัวถัง" required>
+        <FormField label="�����Ţ��Ƕѧ" required>
           <StockReadonlyLookup
             value={formData.chassis_no || ''}
-            placeholder="กรอกหรือเลือกเลขตัวถัง..."
+            placeholder="��͡�������͡�Ţ��Ƕѧ..."
             onClick={() => setChassisModalOpen(true)}
             disabled={isReadOnly}
           />
         </FormField>
 
-        <FormField label="ยี่ห้อ">
+        <FormField label="������">
           <input
             type="text"
             value={formData.brand || ''}
             onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
             disabled={isReadOnly}
-            placeholder="ระบุยี่ห้อ..."
+            placeholder="�к�������..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="รุ่นย่อย">
+        <FormField label="�������">
           <input
             type="text"
             value={formData.model_desc || ''}
             onChange={(e) => setFormData({ ...formData, model_desc: e.target.value })}
             disabled={isReadOnly}
-            placeholder="รุ่นรถ..."
+            placeholder="���ö..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="แบบ">
+        <FormField label="Ẻ">
           <input
             type="text"
             value={formData.sub_model || ''}
             onChange={(e) => setFormData({ ...formData, sub_model: e.target.value })}
             disabled={isReadOnly}
-            placeholder="แบบรถ..."
+            placeholder="Ẻö..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="สี">
+        <FormField label="��">
           <input
             type="text"
             value={formData.color || ''}
             onChange={(e) => setFormData({ ...formData, color: e.target.value })}
             disabled={isReadOnly}
-            placeholder="ระบุสีรถ..."
+            placeholder="�к���ö..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="ทะเบียนรถ">
+        <FormField label="����¹ö">
           <input
             type="text"
             value={formData.license_plate || ''}
             onChange={(e) => setFormData({ ...formData, license_plate: e.target.value })}
             disabled={isReadOnly}
-            placeholder="ระบุเลขทะเบียน..."
+            placeholder="�к��Ţ����¹..."
             className={`${STOCK_INPUT_CLASS} uppercase`}
           />
         </FormField>
 
-        <FormField label="ประเภทรถ">
+        <FormField label="������ö">
           <div className="flex items-center gap-4 h-[38px]">
             <label className="flex items-center gap-2 cursor-pointer">
               <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
-                formData.condition === 'รถใหม่' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
+                formData.condition === 'ö����' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
               }`}>
-                <FaCheck size={12} className={formData.condition === 'รถใหม่' ? 'opacity-100' : 'opacity-0'} />
+                <FaCheck size={12} className={formData.condition === 'ö����' ? 'opacity-100' : 'opacity-0'} />
               </div>
               <input
                 type="checkbox"
                 className="hidden"
                 disabled={isReadOnly}
-                checked={formData.condition === 'รถใหม่'}
+                checked={formData.condition === 'ö����'}
                 onChange={() => {
                   setFormData({ 
                     ...formData, 
-                    condition: 'รถใหม่', 
+                    condition: 'ö����', 
                     vehicle_grade: undefined 
                   });
                 }}
               />
-              <span className={`text-sm font-semibold ${formData.condition === 'รถใหม่' ? 'text-gray-900' : 'text-gray-600'}`}>รถใหม่</span>
+              <span className={`text-sm font-semibold ${formData.condition === 'ö����' ? 'text-gray-900' : 'text-gray-600'}`}>ö����</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
               <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
-                formData.condition === 'รถมือสอง' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
+                formData.condition === 'ö����ͧ' ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-gray-300 text-transparent'
               }`}>
-                <FaCheck size={12} className={formData.condition === 'รถมือสอง' ? 'opacity-100' : 'opacity-0'} />
+                <FaCheck size={12} className={formData.condition === 'ö����ͧ' ? 'opacity-100' : 'opacity-0'} />
               </div>
               <input
                 type="checkbox"
                 className="hidden"
                 disabled={isReadOnly}
-                checked={formData.condition === 'รถมือสอง'}
+                checked={formData.condition === 'ö����ͧ'}
                 onChange={() => {
                   setFormData({ 
                     ...formData, 
-                    condition: 'รถมือสอง', 
+                    condition: 'ö����ͧ', 
                     vehicle_grade: formData.vehicle_grade 
                   });
                 }}
               />
-              <span className={`text-sm font-semibold ${formData.condition === 'รถมือสอง' ? 'text-gray-900' : 'text-gray-600'}`}>รถมือสอง</span>
+              <span className={`text-sm font-semibold ${formData.condition === 'ö����ͧ' ? 'text-gray-900' : 'text-gray-600'}`}>ö����ͧ</span>
             </label>
           </div>
         </FormField>
 
-        {formData.condition === 'รถมือสอง' && (
-          <FormField label="เกรดรถ (ขาออก)">
+        {formData.condition === 'ö����ͧ' && (
+          <FormField label="�ôö (���͡)">
             <select
               value={formData.vehicle_grade || ''}
               onChange={(e) => setFormData({ ...formData, vehicle_grade: e.target.value as any })}
               disabled={isReadOnly}
               className={`${STOCK_INPUT_CLASS} appearance-none bg-white`}
             >
-              <option value="">-- เลือกเกรดรถ --</option>
+              <option value="">-- ���͡�ôö --</option>
               {grades.map((g) => (
                 <option key={g.id} value={g.name}>{g.name}</option>
               ))}
@@ -217,22 +217,22 @@ const RepairInfoForm = ({
       </FormSection>
 
       <FormSection
-        title="ผู้รับผิดชอบ และการตั้งค่าภาษี"
+        title="����Ѻ�Դ�ͺ ��С�õ�駤������"
         showDivider={false}
         cols={4}
         className="pt-1 border-t border-gray-100"
       >
-        <FormField label="รหัสพนักงานที่บันทึก">
+        <FormField label="���ʾ�ѡ�ҹ���ѹ�֡">
           <input
             type="text"
             readOnly
             value={staffDisplay}
-            placeholder="ดึงจากระบบอัตโนมัติ..."
+            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
        
-        <FormField label="อัตราภาษี">
+        <FormField label="�ѵ������">
           <div className="flex items-center h-[38px] px-1">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -245,7 +245,7 @@ const RepairInfoForm = ({
                 className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20"
               />
               <BodyText className="text-sm font-medium text-gray-700">
-                {formData.vat_rate === 7 ? 'คิดภาษีมูลค่าเพิ่ม 7%' : 'ไม่มีภาษี (0%)'}
+                {formData.vat_rate === 7 ? '�Դ������Ť������ 7%' : '��������� (0%)'}
               </BodyText>
             </label>
           </div>
@@ -254,7 +254,7 @@ const RepairInfoForm = ({
         {onAddLine && !isReadOnly ? (
           <div className="col-span-2 flex items-end justify-end">
             <Button variant="dark" size="lg" icon={TbPlus} onClick={onAddLine}>
-              เพิ่มรายการ
+              ������¡��
             </Button>
           </div>
         ) : null}

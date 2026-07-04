@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { collectModulesWithPath } from '@/features/auth/utils/modulePath';
 import type { UserModule } from '@/regionAPI/auth/types';
 import {

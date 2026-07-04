@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_complimentary_item\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmComplimentaryItemAPI } from './api';
 import type { CtmComplimentaryItemRecord, CtmComplimentaryItemUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmComplimentaryItem = () => {
     try {
       const result = await ctmComplimentaryItemAPI.listComplimentaryItems();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer complimentary items:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmComplimentaryItemUpsertPayload) => {
+  const createItem = async (payload: CtmComplimentaryItemUpsertPayload) => {
     setError(null);
     try {
-      await ctmComplimentaryItemAPI.createComplimentaryItem(formData);
+      const result = await ctmComplimentaryItemAPI.createComplimentaryItem(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer complimentary items:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmComplimentaryItemUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmComplimentaryItemUpsertPayload) => {
     setError(null);
     try {
-      await ctmComplimentaryItemAPI.updateComplimentaryItem(id, formData);
+      await ctmComplimentaryItemAPI.updateComplimentaryItem(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer complimentary items:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmComplimentaryItem = () => {
       await ctmComplimentaryItemAPI.deleteComplimentaryItem(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer complimentary items:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

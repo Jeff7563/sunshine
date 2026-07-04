@@ -1,9 +1,9 @@
 import { PageTitle, SectionTitle } from '@/components';
 // Motorcycle List Component
 import { useState } from 'react';
-import { useMotorcycles, useMotorcycleCategories } from '../hooks/useMotorcycles';
+import { useMotorcycles, useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { formatNumber } from '../../../utils';
-import type { MotorcycleFormData } from '../types';
+import type { MotorcycleFormData } from '@/regionAPI/pd/pd_motorcycles/types';
 import { FaMotorcycle } from 'react-icons/fa6';
 
 const MotorcycleList = () => {

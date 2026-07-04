@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
@@ -15,7 +15,7 @@ import {
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
+import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
 import {
   TbArrowsTransferDown,
   TbFilter,
@@ -30,10 +30,10 @@ import {
 } from "react-icons/tb";
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
 import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
-import { useSetupBranch as useStockBranch } from "@/features/parameters/setup-organization/branch/hooks/useSetupBranch";
+import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
-import type { StockTransferItem } from "../types";
+import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
 
 type VehicleStatusFilter = "all" | "new" | "used";
 type PrintType = "horizontal" | "vertical";
@@ -61,7 +61,7 @@ const TransferReportAccountPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || 'ไม่ระบุแผนก'
+    _presenceAccount?.department || '����к�Ἱ�'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -130,8 +130,8 @@ const TransferReportAccountPage = () => {
       .flatMap((item: StockTransferItem) =>
         item.vehicles
           .filter((v) => {
-            if (vehicleStatus === "new") return v.condition === "รถใหม่";
-            if (vehicleStatus === "used") return v.condition === "รถมือสอง";
+            if (vehicleStatus === "new") return v.condition === "ö����";
+            if (vehicleStatus === "used") return v.condition === "ö����ͧ";
             return true;
           })
           .map((v) => {
@@ -189,7 +189,7 @@ const TransferReportAccountPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" myPresenceId={presenceMyId} activeUsers={activeUsers}
-            title="รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปทางบัญชี)"
+            title="��§ҹ����͹�����Թ��������ҧ�Ң� (��ػ�ҧ�ѭ��)"
             icon={TbArrowsTransferDown}
             onBack={() => navigate("/stock/report")}
             isNew={false}
@@ -229,7 +229,7 @@ const TransferReportAccountPage = () => {
                   }}
                   icon={TbPlayerPlay}
                 >
-                  ประมวลผลหน้าจอ
+                  �����ż�˹�Ҩ�
                 </Button>
               </div>
             }
@@ -252,7 +252,7 @@ const TransferReportAccountPage = () => {
                   as="h3"
                   className="text-sm font-bold m-0 uppercase tracking-wider"
                 >
-                  เงื่อนไขการออกรายงาน
+                  ���͹䢡���͡��§ҹ
                 </SectionTitle>
               </div>
               <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -267,26 +267,26 @@ const TransferReportAccountPage = () => {
             {isFilterExpanded && (
               <div className="p-6 space-y-6">
                 {/* Lookup Parameters Grid */}
-                <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
+                <FormSection title="���͹䢡���͡��§ҹ" cols={4} showDivider={false}>
                   <LookupField
-                    label="สาขาต้นทาง"
+                    label="�Ңҵ鹷ҧ"
                     value={filters.from_branch_name}
                     onClick={() => setModal("from_branch", true)}
                   />
                   <LookupField
-                    label="สาขาปลายทาง"
+                    label="�Ңһ��·ҧ"
                     value={filters.to_branch_name}
                     onClick={() => setModal("to_branch", true)}
                   />
                   <DatePicker
-                    label="เริ่มต้นวันที่"
+                    label="��������ѹ���"
                     value={filters.date_from}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_from: val }))
                     }
                   />
                   <DatePicker
-                    label="สิ้นสุดวันที่"
+                    label="����ش�ѹ���"
                     value={filters.date_to}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_to: val }))
@@ -298,25 +298,25 @@ const TransferReportAccountPage = () => {
                 <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-wrap items-center gap-6">
                     <SegmentedControl
-                      label="สภาพรถ"
+                      label="��Ҿö"
                       value={vehicleStatus}
                       onChange={(val) =>
                         setVehicleStatus(val as VehicleStatusFilter)
                       }
                       options={[
-                        { label: "ทั้งหมด", value: "all" },
-                        { label: "รถใหม่", value: "new" },
-                        { label: "รถมือสอง", value: "used" },
+                        { label: "������", value: "all" },
+                        { label: "ö����", value: "new" },
+                        { label: "ö����ͧ", value: "used" },
                       ]}
                     />
 
                     <SegmentedControl
-                      label="การวางแนวเอกสาร"
+                      label="����ҧ���͡���"
                       value={printType}
                       onChange={(val) => setPrintType(val as PrintType)}
                       options={[
-                        { label: "แนวนอน", value: "horizontal" },
-                        { label: "แนวตั้ง", value: "vertical" },
+                        { label: "�ǹ͹", value: "horizontal" },
+                        { label: "�ǵ��", value: "vertical" },
                       ]}
                     />
                   </div>
@@ -328,7 +328,7 @@ const TransferReportAccountPage = () => {
                       icon={TbRefresh}
                       onClick={handleResetFilters}
                     >
-                      ล้างเงื่อนไขทั้งหมด
+                      ��ҧ���͹䢷�����
                     </Button>
                     <Button
                       variant="primary"
@@ -339,7 +339,7 @@ const TransferReportAccountPage = () => {
                         setShouldScroll(true);
                       }}
                     >
-                      เริ่มประมวลผล
+                      ����������ż�
                     </Button>
                   </div>
                 </div>
@@ -361,12 +361,12 @@ const TransferReportAccountPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      รายการโอนย้ายทั้งหมด
+                      ��¡���͹���·�����
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        คัน
+                        �ѹ
                       </span>
                     </div>
                   </div>
@@ -378,7 +378,7 @@ const TransferReportAccountPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ราคาทุนรวมสุทธิ
+                      �Ҥҷع����ط��
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {fmt(totalCost)}{" "}
@@ -395,7 +395,7 @@ const TransferReportAccountPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      มูลค่ารวม (VAT)
+                      ��Ť����� (VAT)
                     </div>
                     <div className="text-2xl font-black text-emerald-600 tracking-tight mt-1">
                       {fmt(totalSell)}{" "}
@@ -410,8 +410,8 @@ const TransferReportAccountPage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="รายละเอียดบัญชีโอนย้ายสินค้าระหว่างสาขา"
-                  subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รวมทั้งหมด ${processedData.length} คัน`}
+                  title="��������´�ѭ���͹�����Թ��������ҧ�Ң�"
+                  subtitle={`������ � �ѹ����͡��§ҹ | ��������� ${processedData.length} �ѹ`}
                   icon={TbArrowsTransferDown}
                   isWhiteHeader={true}
                   data={paginatedResults}
@@ -430,7 +430,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "เลขที่ใบโอน",
+                      header: "�Ţ�����͹",
                       key: "transfer_no",
                       render: (row) => (
                         <BodyText
@@ -442,7 +442,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "วันที่โอน",
+                      header: "�ѹ����͹",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -453,7 +453,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "สาขาต้นทาง",
+                      header: "�Ңҵ鹷ҧ",
                       key: "from_branch_name",
                       render: (row) => (
                         <BodyText
@@ -465,7 +465,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "สาขาปลายทาง",
+                      header: "�Ңһ��·ҧ",
                       key: "to_branch_name",
                       render: (row) => (
                         <BodyText
@@ -477,7 +477,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "รถ (ยี่ห้อ/รุ่น)",
+                      header: "ö (������/���)",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -488,7 +488,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "เลขตัวถัง (VIN)",
+                      header: "�Ţ��Ƕѧ (VIN)",
                       key: "chassis_no",
                       render: (row) => (
                         <BodyText
@@ -500,7 +500,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "ราคาทุน (Cost)",
+                      header: "�Ҥҷع (Cost)",
                       align: "right",
                       render: (row) => (
                         <BodyText
@@ -524,7 +524,7 @@ const TransferReportAccountPage = () => {
                       ),
                     },
                     {
-                      header: "ยอดรวม (Total)",
+                      header: "�ʹ��� (Total)",
                       align: "right",
                       render: (row) => (
                         <BodyText
@@ -589,19 +589,19 @@ const TransferReportAccountPage = () => {
                 as="h4"
                 className="text-lg font-bold text-slate-700"
               >
-                กรุณาเลือกเงื่อนไขและเริ่มประมวลผล
+                ��س����͡���͹��������������ż�
               </SectionTitle>
               <BodyText
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม{" "}
+                ��س��кت�ǧ�ѹ�������Ңҷ���ͧ����͡��§ҹ �ҡ��鹡�����{" "}
                 <span className="font-bold text-primary-500">
-                  "เริ่มประมวลผล"
+                  "����������ż�"
                 </span>{" "}
-                หรือ{" "}
+                ����{" "}
                 <span className="font-bold text-primary-500">
-                  "ประมวลผลหน้าจอ"
+                  "�����ż�˹�Ҩ�"
                 </span>
               </BodyText>
             </div>
@@ -611,10 +611,10 @@ const TransferReportAccountPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.from_branch}
-          title="เลือกสาขาต้นทาง"
+          title="���͡�Ңҵ鹷ҧ"
           columns={[
-            { key: "branch_code", label: "รหัส" },
-            { key: "branch_name", label: "ชื่อสาขา" },
+            { key: "branch_code", label: "����" },
+            { key: "branch_name", label: "�����Ң�" },
           ]}
           data={branches}
           onClose={() => setModal("from_branch", false)}
@@ -629,10 +629,10 @@ const TransferReportAccountPage = () => {
         />
         <LookupModal
           open={modals.to_branch}
-          title="เลือกสาขาปลายทาง"
+          title="���͡�Ңһ��·ҧ"
           columns={[
-            { key: "branch_code", label: "รหัส" },
-            { key: "branch_name", label: "ชื่อสาขา" },
+            { key: "branch_code", label: "����" },
+            { key: "branch_name", label: "�����Ң�" },
           ]}
           data={branches}
           onClose={() => setModal("to_branch", false)}

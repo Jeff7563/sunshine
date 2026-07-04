@@ -22,7 +22,7 @@ export interface ModelItem {
   brand_name?: string;
 }
 
-export interface ColorItem {
+export interface StockColorItem {
   color_id: number;
   color_code: string;
   color_name: string;

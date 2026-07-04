@@ -67,6 +67,10 @@ export const rbacAPI = {
     const res = await requestJson<ApiResponse<RbacModule[]> | RbacModule[]>('/api/rbac/modules', { method: 'GET' }, 'Failed to fetch modules');
     return unwrapRows(res);
   },
+  listResources: async (): Promise<unknown[]> => {
+    const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/resources', { method: 'GET' }, 'Failed to fetch resources');
+    return unwrapRows(res);
+  },
   createModule: async (payload: Record<string, unknown>): Promise<RbacModule> => {
     const res = await requestJson<ApiResponse<RbacModule> | RbacModule>('/api/rbac/modules', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create module');
     return unwrapRow(res) as RbacModule;

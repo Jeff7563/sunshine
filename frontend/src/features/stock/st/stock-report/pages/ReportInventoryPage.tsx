@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { 
   LookupModal, PageHeader, ScrollToTop,
@@ -8,7 +8,7 @@ import {
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
@@ -17,12 +17,12 @@ import {
 } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
 import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
-import { StockReceiveItem } from '../../../pd/stock-receive/types';
+import { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -53,7 +53,7 @@ const ReportInventoryPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '‡πÑ‡∏°‡πà‡∏£‡∏∞‡∏ö‡∏∏‡πÅ‡∏ú‡∏ô‡∏Å'
+    _presenceAccount?.department || '‰¡Ë√–∫ÿ·ºπ°'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -145,9 +145,9 @@ const ReportInventoryPage = () => {
 
   const agingBadge = (days: number) => {
     if (Number.isNaN(days)) return '-';
-    if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} ‡∏ß‡∏±‡∏ô</BodyText>;
-    if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} ‡∏ß‡∏±‡∏ô</BodyText>;
-    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-600 border border-primary-100">{days} ‡∏ß‡∏±‡∏ô</BodyText>;
+    if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} «—π</BodyText>;
+    if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} «—π</BodyText>;
+    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-600 border border-primary-100">{days} «—π</BodyText>;
   };
 
   return (
@@ -159,11 +159,11 @@ const ReportInventoryPage = () => {
           <div className="flex items-baseline gap-4">
             <PageHeader
               icon={TbChartBar}
-              title="‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏Ñ‡∏á‡πÄ‡∏´‡∏•‡∏∑‡∏≠(‡∏£‡∏ñ)"
+              title="√“¬ß“π ‘π§È“§ß‡À≈◊Õ(√∂)"
               breadcrumbs={[
-                { label: '‡∏™‡∏ï‡πá‡∏≠‡∏Å‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤', onClick: () => navigate('/stock') },
-                { label: '‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô', onClick: () => navigate('/stock/report') },
-                { label: '‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏Ñ‡∏á‡πÄ‡∏´‡∏•‡∏∑‡∏≠(‡∏£‡∏ñ)', active: true }
+                { label: ' µÁÕ° ‘π§È“', onClick: () => navigate('/stock') },
+                { label: '√“¬ß“π', onClick: () => navigate('/stock/report') },
+                { label: '√“¬ß“π ‘π§È“§ß‡À≈◊Õ(√∂)', active: true }
               ]}
             />
           </div>
@@ -199,7 +199,7 @@ const ReportInventoryPage = () => {
               setShouldScroll(true);
             }}
           >
-            ‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠
+            ª√–¡«≈º≈ÀπÈ“®Õ
           </Button>
         </div>
       </div>
@@ -215,7 +215,7 @@ const ReportInventoryPage = () => {
           >
             <div className="flex items-center gap-2 text-slate-700">
               <TbFilter className="text-primary-500" size={20} />
-              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô</SectionTitle>
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π</SectionTitle>
             </div>
             <button className="text-slate-400 hover:text-slate-600 transition-colors">
               {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
@@ -225,24 +225,24 @@ const ReportInventoryPage = () => {
           {isFilterExpanded && (
             <div className="p-6 space-y-6">
               {/* Lookup Parameters Grid */}
-              <FormSection title="‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô" cols={4} showDivider={false}>
-                <DatePicker label="‡∏ì ‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val || '' }))} />
-                <LookupField label="‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠‡∏£‡∏ñ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
-                <LookupField label="‡∏£‡∏∏‡πà‡∏ô‡∏£‡∏ñ" value={filters.model_name} onClick={() => setModal('model', true)} />
-                <LookupField label="‡πÅ‡∏ö‡∏ö‡∏£‡∏ñ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+              <FormSection title="‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π" cols={4} showDivider={false}>
+                <DatePicker label="≥ «—π∑’Ë" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val || '' }))} />
+                <LookupField label="¬’ËÀÈÕ√∂" value={filters.brand_name} onClick={() => setModal('brand', true)} />
+                <LookupField label="√ÿËπ√∂" value={filters.model_name} onClick={() => setModal('model', true)} />
+                <LookupField label="·∫∫√∂" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
 
-                <LookupField label="‡∏Ñ‡∏•‡∏±‡∏á‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
-                <LookupField label="‡∏™‡∏µ‡∏£‡∏ñ" value={filters.color_name} onClick={() => setModal('color', true)} />
+                <LookupField label="§≈—ß ‘π§È“∑’Ë‡°Á∫" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
+                <LookupField label=" ’√∂" value={filters.color_name} onClick={() => setModal('color', true)} />
                 <InputField 
-                  label="‡∏Ç‡∏ô‡∏≤‡∏î‡πÄ‡∏Ñ‡∏£‡∏∑‡πà‡∏≠‡∏á‡∏¢‡∏ô‡∏ï‡πå (>= CC)" 
+                  label="¢π“¥‡§√◊ËÕß¬πµÏ (>= CC)" 
                   value={filters.engine_size_min === '0' ? '' : filters.engine_size_min} 
                   onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} 
-                  placeholder="‡πÄ‡∏ä‡πà‡∏ô 110"
+                  placeholder="‡™Ëπ 110"
                 />
-                <LookupField label="‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö‡∏£‡∏ñ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
+                <LookupField label=" ∂“π∑’Ë‡°Á∫√∂" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
 
-                <LookupField label="‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
-                <LookupField label="‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ / ‡∏ú‡∏π‡πâ‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
+                <LookupField label="ª√–‡¿∑ ‘π§È“" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
+                <LookupField label="‡®È“Àπ’È / ºŸÈ®”ÀπË“¬" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
               </FormSection>
 
               {/* Segmented Options */}
@@ -250,37 +250,37 @@ const ReportInventoryPage = () => {
                 <div className="flex flex-wrap items-center gap-6">
                   {/* Sorting Order */}
                   <SegmentedControl
-                    label="‡∏Å‡∏≤‡∏£‡πÄ‡∏£‡∏µ‡∏¢‡∏á‡∏•‡∏≥‡∏î‡∏±‡∏ö"
+                    label="°“√‡√’¬ß≈”¥—∫"
                     value={sortOrder}
                     onChange={(val) => setSortOrder(val as SortOrder)}
                     options={[
-                      { label: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠/‡∏£‡∏∏‡πà‡∏ô/‡∏™‡∏µ', value: 'by_model_type_color' },
-                      { label: '‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á', value: 'by_chassis' },
-                      { label: '‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤', value: 'by_receive_date' },
-                      { label: '‡∏Å‡∏•‡∏∏‡πà‡∏°‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤', value: 'by_product_group' },
+                      { label: '¬’ËÀÈÕ/√ÿËπ/ ’', value: 'by_model_type_color' },
+                      { label: '‡≈¢µ—«∂—ß', value: 'by_chassis' },
+                      { label: '«—π∑’Ë√—∫‡¢È“', value: 'by_receive_date' },
+                      { label: '°≈ÿË¡ ‘π§È“', value: 'by_product_group' },
                     ]}
                   />
 
                   {/* Stock Status Selector */}
                   <SegmentedControl
-                    label="‡∏™‡∏†‡∏≤‡∏û‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå"
+                    label=" ¿“æ√∂¬πµÏ"
                     value={stockStatus}
                     onChange={(val) => setStockStatus(val as StockStatusFilter)}
                     options={[
-                      { label: '‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î', value: 'all' },
-                      { label: '‡πÄ‡∏â‡∏û‡∏≤‡∏∞‡∏£‡∏ñ‡πÉ‡∏´‡∏°‡πà', value: 'new' },
-                      { label: '‡πÄ‡∏â‡∏û‡∏≤‡∏∞‡∏£‡∏ñ‡πÄ‡∏Å‡πà‡∏≤', value: 'used' },
+                      { label: '∑—ÈßÀ¡¥', value: 'all' },
+                      { label: '‡©æ“–√∂„À¡Ë', value: 'new' },
+                      { label: '‡©æ“–√∂‡°Ë“', value: 'used' },
                     ]}
                   />
 
                   {/* Print Layout Orientation */}
                   <SegmentedControl
-                    label="‡∏Å‡∏≤‡∏£‡∏ß‡∏≤‡∏á‡πÅ‡∏ô‡∏ß‡πÄ‡∏≠‡∏Å‡∏™‡∏≤‡∏£"
+                    label="°“√«“ß·π«‡Õ° “√"
                     value={printType}
                     onChange={(val) => setPrintType(val as PrintType)}
                     options={[
-                      { label: '‡πÅ‡∏ô‡∏ß‡∏ô‡∏≠‡∏ô', value: 'horizontal' },
-                      { label: '‡πÅ‡∏ô‡∏ß‡∏ï‡∏±‡πâ‡∏á', value: 'vertical' },
+                      { label: '·π«πÕπ', value: 'horizontal' },
+                      { label: '·π«µ—Èß', value: 'vertical' },
                     ]}
                   />
                 </div>
@@ -292,7 +292,7 @@ const ReportInventoryPage = () => {
                     icon={TbRefresh}
                     onClick={handleResetFilters}
                   >
-                    ‡∏•‡πâ‡∏≤‡∏á‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î
+                    ≈È“ß‡ß◊ËÕπ‰¢∑—ÈßÀ¡¥
                   </Button>
                   <Button
                     variant="primary"
@@ -303,7 +303,7 @@ const ReportInventoryPage = () => {
                       setShouldScroll(true);
                     }}
                   >
-                    ‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
+                    ‡√‘Ë¡ª√–¡«≈º≈
                   </Button>
                 </div>
               </div>
@@ -321,8 +321,8 @@ const ReportInventoryPage = () => {
                   <TbChecklist size={24} />
                 </div>
                 <div>
-                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">‡∏à‡∏≥‡∏ô‡∏ß‡∏ô‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå‡∏Ñ‡∏á‡πÄ‡∏´‡∏•‡∏∑‡∏≠‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î</div>
-                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">‡∏Ñ‡∏±‡∏ô</span></div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">®”π«π√∂¬πµÏ§ß‡À≈◊Õ∑—ÈßÀ¡¥</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">§—π</span></div>
                 </div>
               </div>
 
@@ -331,9 +331,9 @@ const ReportInventoryPage = () => {
                   <TbCalendarStats size={24} />
                 </div>
                 <div>
-                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">‡∏≠‡∏≤‡∏¢‡∏∏‡πÄ‡∏â‡∏•‡∏µ‡πà‡∏¢‡∏Ç‡∏≠‡∏á‡∏™‡∏ï‡πá‡∏≠‡∏Å‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤</div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">Õ“¬ÿ‡©≈’Ë¬¢Õß µÁÕ° ‘π§È“</div>
                   <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
-                    {Math.round(processedData.reduce((acc, row) => acc + (row.aging_days || 0), 0) / processedData.length)} <span className="text-sm font-medium text-slate-400">‡∏ß‡∏±‡∏ô</span>
+                    {Math.round(processedData.reduce((acc, row) => acc + (row.aging_days || 0), 0) / processedData.length)} <span className="text-sm font-medium text-slate-400">«—π</span>
                   </div>
                 </div>
               </div>
@@ -342,8 +342,8 @@ const ReportInventoryPage = () => {
             {/* Dashboard Table wrapper */}
             <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
               <DashboardMainTable
-                title="‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏Ñ‡∏á‡πÄ‡∏´‡∏•‡∏∑‡∏≠(‡∏£‡∏ñ)"
-                subtitle={`‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏• ‡∏ì ‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô | ‡∏£‡∏ñ‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î ${processedData.length} ‡∏Ñ‡∏±‡∏ô`}
+                title="√“¬°“√ ‘π§È“§ß‡À≈◊Õ(√∂)"
+                subtitle={`¢ÈÕ¡Ÿ≈ ≥ «—π∑’ËÕÕ°√“¬ß“π | √∂∑—ÈßÀ¡¥ ${processedData.length} §—π`}
                 icon={TbChartBar}
                 isWhiteHeader={true}
                 data={paginatedResults}
@@ -355,26 +355,26 @@ const ReportInventoryPage = () => {
                     render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
                   },
                   {
-                    header: '‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á (VIN)',
+                    header: '‡≈¢µ—«∂—ß (VIN)',
                     key: 'chassis_no',
                     render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.chassis_no || '-'}</BodyText>
                   },
                   {
-                    header: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠ / ‡∏£‡∏∏‡πà‡∏ô‡∏£‡∏ñ',
+                    header: '¬’ËÀÈÕ / √ÿËπ√∂',
                     render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model_desc}</BodyText>
                   },
                   {
-                    header: '‡∏™‡∏µ‡∏£‡∏ñ',
+                    header: ' ’√∂',
                     key: 'color',
                     render: (row) => <BodyText as="span" className="text-slate-600 font-medium text-sm">{row.color}</BodyText>
                   },
                   {
-                    header: '‡∏Ñ‡∏•‡∏±‡∏á‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤',
+                    header: '§≈—ß ‘π§È“',
                     key: 'warehouse_name',
                     render: (row) => <BodyText as="span" className="text-slate-700 font-bold text-sm">{row.warehouse_name || '-'}</BodyText>
                   },
                   {
-                    header: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞',
+                    header: ' ∂“π–',
                     align: 'center',
                     render: (row) => row.stock_status ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
@@ -383,7 +383,7 @@ const ReportInventoryPage = () => {
                     ) : '-'
                   },
                   {
-                    header: '‡∏≠‡∏≤‡∏¢‡∏∏‡∏™‡∏ï‡πá‡∏≠‡∏Å',
+                    header: 'Õ“¬ÿ µÁÕ°',
                     align: 'center',
                     render: (row) => agingBadge(row.aging_days)
                   }
@@ -398,8 +398,8 @@ const ReportInventoryPage = () => {
                 footer={
                   <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex items-center justify-end font-sans font-bold">
                     <div className="flex items-center gap-3">
-                      <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">‡∏¢‡∏≠‡∏î‡∏Ñ‡∏á‡πÄ‡∏´‡∏•‡∏∑‡∏≠‡∏£‡∏ß‡∏°‡∏ó‡∏±‡πâ‡∏á‡∏™‡∏¥‡πâ‡∏ô:</span>
-                      <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">{processedData.length.toLocaleString()} ‡∏Ñ‡∏±‡∏ô</span>
+                      <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">¬Õ¥§ß‡À≈◊Õ√«¡∑—Èß ‘Èπ:</span>
+                      <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">{processedData.length.toLocaleString()} §—π</span>
                     </div>
                   </div>
                 }
@@ -412,23 +412,23 @@ const ReportInventoryPage = () => {
             <div className="w-20 h-20 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-200/50 shadow-inner">
               <TbChartBar className="w-10 h-10 text-slate-300" />
             </div>
-            <SectionTitle as="h4" className="text-lg font-bold text-slate-700">‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡πÅ‡∏•‡∏∞‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•</SectionTitle>
+            <SectionTitle as="h4" className="text-lg font-bold text-slate-700">°√ÿ≥“‡≈◊Õ°‡ß◊ËÕπ‰¢·≈–‡√‘Ë¡ª√–¡«≈º≈</SectionTitle>
             <BodyText as="p" className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed">
-              ‡∏£‡∏∞‡∏ö‡∏∏‡∏ß‡∏±‡∏ô‡πÅ‡∏•‡∏∞‡∏ü‡∏¥‡∏•‡πÄ‡∏ï‡∏≠‡∏£‡πå‡∏ï‡πà‡∏≤‡∏á‡πÜ ‡πÄ‡∏û‡∏∑‡πà‡∏≠‡∏ï‡∏£‡∏ß‡∏à‡∏™‡∏≠‡∏ö‡∏™‡∏ï‡πá‡∏≠‡∏Å‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏Ñ‡∏á‡πÄ‡∏´‡∏•‡∏∑‡∏≠‡∏ï‡∏≤‡∏°‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç ‡∏à‡∏≤‡∏Å‡∏ô‡∏±‡πâ‡∏ô‡∏Å‡∏î‡∏õ‡∏∏‡πà‡∏° <span className="font-bold text-primary-500">"‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•"</span> ‡∏´‡∏£‡∏∑‡∏≠ <span className="font-bold text-primary-500">"‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠"</span>
+              √–∫ÿ«—π·≈–ø‘≈‡µÕ√ÏµË“ßÊ ‡æ◊ËÕµ√«® Õ∫ µÁÕ° ‘π§È“§ß‡À≈◊Õµ“¡‡ß◊ËÕπ‰¢ ®“°π—Èπ°¥ªÿË¡ <span className="font-bold text-primary-500">"‡√‘Ë¡ª√–¡«≈º≈"</span> À√◊Õ <span className="font-bold text-primary-500">"ª√–¡«≈º≈ÀπÈ“®Õ"</span>
             </BodyText>
           </div>
         )}
       </div>
 
       {/* Lookup Modals */}
-      <LookupModal open={modals.brand} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠" columns={[{ key: 'brand_code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'brand_name', label: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠' }]} data={brands} onClose={() => setModal('brand', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, brand: String(b.brand_id), brand_name: String(b.brand_name) })); setModal('brand', false); }} />
-      <LookupModal open={modals.model} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏£‡∏∏‡πà‡∏ô" columns={[{ key: 'model_code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'model_name', label: '‡∏ä‡∏∑‡πà‡∏≠‡∏£‡∏∏‡πà‡∏ô' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
-      <LookupModal open={modals.type_code} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÅ‡∏ö‡∏ö" columns={[{ key: 'code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'name', label: '‡∏ä‡∏∑‡πà‡∏≠‡πÅ‡∏ö‡∏ö' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
-      <LookupModal open={modals.warehouse} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏Ñ‡∏•‡∏±‡∏á‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö" columns={[{ key: 'warehouse_code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'warehouse_name', label: '‡∏ä‡∏∑‡πà‡∏≠‡∏Ñ‡∏•‡∏±‡∏á' }]} data={warehouses} onClose={() => setModal('warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, warehouse_id: String(w.warehouse_id), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
-      <LookupModal open={modals.color} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏µ" columns={[{ key: 'color_code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'color_name', label: '‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏µ' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, color: String(c.color_id || c.coler_id), color_name: String(c.color_name || c.coler_name) })); setModal('color', false); }} />
-      <LookupModal open={modals.storage_status} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö" columns={[{ key: 'code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'name', label: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
-      <LookupModal open={modals.product_type} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤" columns={[{ key: 'code', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'name', label: '‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
-      <LookupModal open={modals.creditor} title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ" columns={[{ key: 'supplier_id', label: '‡∏£‡∏´‡∏±‡∏™' }, { key: 'creditor_name', label: '‡∏ä‡∏∑‡πà‡∏≠‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, creditor_code: String(c.supplier_id), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
+      <LookupModal open={modals.brand} title="‡≈◊Õ°¬’ËÀÈÕ" columns={[{ key: 'brand_code', label: '√À— ' }, { key: 'brand_name', label: '¬’ËÀÈÕ' }]} data={brands} onClose={() => setModal('brand', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, brand: String(b.brand_id), brand_name: String(b.brand_name) })); setModal('brand', false); }} />
+      <LookupModal open={modals.model} title="‡≈◊Õ°√ÿËπ" columns={[{ key: 'model_code', label: '√À— ' }, { key: 'model_name', label: '™◊ËÕ√ÿËπ' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
+      <LookupModal open={modals.type_code} title="‡≈◊Õ°·∫∫" columns={[{ key: 'code', label: '√À— ' }, { key: 'name', label: '™◊ËÕ·∫∫' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
+      <LookupModal open={modals.warehouse} title="‡≈◊Õ°§≈—ß∑’Ë‡°Á∫" columns={[{ key: 'warehouse_code', label: '√À— ' }, { key: 'warehouse_name', label: '™◊ËÕ§≈—ß' }]} data={warehouses} onClose={() => setModal('warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, warehouse_id: String(w.warehouse_id), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
+      <LookupModal open={modals.color} title="‡≈◊Õ° ’" columns={[{ key: 'color_code', label: '√À— ' }, { key: 'color_name', label: '™◊ËÕ ’' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, color: String(c.color_id || c.coler_id), color_name: String(c.color_name || c.coler_name) })); setModal('color', false); }} />
+      <LookupModal open={modals.storage_status} title="‡≈◊Õ° ∂“π∑’Ë‡°Á∫" columns={[{ key: 'code', label: '√À— ' }, { key: 'name', label: ' ∂“π–' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
+      <LookupModal open={modals.product_type} title="‡≈◊Õ°ª√–‡¿∑ ‘π§È“" columns={[{ key: 'code', label: '√À— ' }, { key: 'name', label: 'ª√–‡¿∑' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
+      <LookupModal open={modals.creditor} title="‡≈◊Õ°‡®È“Àπ’È" columns={[{ key: 'supplier_id', label: '√À— ' }, { key: 'creditor_name', label: '™◊ËÕ‡®È“Àπ’È' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, creditor_code: String(c.supplier_id), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
 
       <ScrollToTop containerRef={scrollRef} />
     </div>

@@ -2,7 +2,7 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import {
   LookupModal,
   InputField,
@@ -17,17 +17,17 @@ import {
 import { StockStickyFormHeader, ContractPreviewModal, AuditLogTimeline, RecordCreatorInfo } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
-import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import type {
   VehicleEditDetailFormData,
   BrandItem,
   ModelItem,
-  ColorItem
+  StockColorItem
 } from '@/regionAPI/st/st_stock_extras/types';
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
-import { useSetupProduct } from '@/features/parameters/setup-product/shared/hooks/useSetupProduct';
+import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
 
@@ -506,7 +506,7 @@ const VehicleEditDetailContainer = () => {
           onSelect={(v: any) => { setFormData(p => ({ ...p, type_code: v.name })); setModal('type', false); }}
           onClose={() => setModal('type', false)}
         />
-        <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
+        <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: StockColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
 
         <ContractPreviewModal
           open={modals.contract}

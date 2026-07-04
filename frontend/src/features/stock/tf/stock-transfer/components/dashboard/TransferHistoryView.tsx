@@ -22,7 +22,7 @@ import {
   useStockTableColumns,
   type StockTableColumnDef,
 } from '@/features/stock/components/dashboard';
-import type { StockTransferItem } from '../../types';
+import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import { TransferDocumentViewModal } from '../inquiry/LifecycleDetailModal';
 
 const ALL_COLUMN_KEYS = [

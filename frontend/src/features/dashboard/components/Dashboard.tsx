@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { getSafeStorageItem } from '@/utils/theme';
+import { getSafeStorageItem } from '@/utils/ui/theme';
 import HeroSection from './HeroSection';
 import DashboardMyModules from './DashboardMyModules';
 import DashboardReveal from './DashboardReveal';

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import { TbArrowBackUp, TbPencil } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { Button, StatusBadge } from '@/components';
@@ -6,7 +6,7 @@ import { RecordCreatorInfo, VoidInformationBanner } from '@/features/stock/compo
 import RecallFormHeader from '../form/RecallFormHeader';
 import RecallStockTable from '../form/RecallStockTable';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { formatDateCE } from '@/features/stock/utils/formatDate';
 import { canEditRecallItem, recallStatusBadgeType, recallStatusLabel } from '../../lib/recallHistoryUtils';
 

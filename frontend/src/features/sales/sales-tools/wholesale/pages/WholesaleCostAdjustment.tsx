@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { FaHandshake } from "react-icons/fa6";
 import { FaSearch } from "react-icons/fa";
-import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormInput from "@/components/setup/FormInput";
 // FormSection removed (unused)
 import { Button, LookupInput, SegmentedControl, SectionTitle } from '@/components';
 import { StepFormLayout, StickyFormHeader } from '@/components/layout';
 import LookupModal from "@/components/forms/LookupModal";
 import type { LookupColumn } from "@/components/forms/LookupModal";
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
+import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
 import VehicleInvoiceTab from "../components/VehicleInvoiceTab";
 import type {
   WholesaleCostAdjustmentItem,
   WholesaleCostAdjustmentFormData,
   ContractInquiryRecord,
   VehicleItem,
-} from "../types";
+} from '@/regionAPI/sl/sl_sales_tools/types';
 
 const INITIAL_FORM_DATA: WholesaleCostAdjustmentFormData = {
   branch_id: 0,

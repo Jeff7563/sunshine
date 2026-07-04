@@ -1,10 +1,10 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+﻿import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
 import { Button } from '@/components';
 import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter, TbTrash } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
-import { importFromFile } from '@/features/stock/utils/excelUtils';
-import { Alert } from '@/utils/sweetalert';
+import { importFromExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
+import { Alert } from '@/utils/alerts/sweetalert';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { ImportedFileInfo } from './ReceiveTabContent';
 import {
@@ -106,7 +106,7 @@ const ImportExcelModal = ({
     setIsParsing(true);
     setFilterTaxInvoice('all');
     try {
-      const items = await importFromFile(file);
+      const items = await importFromExcel(file);
       const preview = buildImportPreviewItems(items, fullValidationContext);
       setPreviewItems(preview);
     } catch {

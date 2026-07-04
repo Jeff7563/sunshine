@@ -9,14 +9,14 @@ import {
   StockHistoryTable,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
 import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { formatDate } from '../../../utils/formatDate';
-import type { StockRepairItem } from '../types';
+import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import {
   buildRepairFilterOptions,
@@ -135,7 +135,7 @@ const RepairHistoryPage = () => {
     () => [
       {
         key: 'statuses',
-        label: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞',
+        label: ' ∂“π–',
         options: REPAIR_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
         selected: filters.statuses,
         onChange: (statuses: string[]) => handleFilterChange({ statuses }),
@@ -143,7 +143,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'grades',
-        label: '‡πÄ‡∏Å‡∏£‡∏î‡∏Ç‡∏≤‡∏≠‡∏≠‡∏Å',
+        label: '‡°√¥¢“ÕÕ°',
         options: filterOptions.gradeOptions,
         selected: filters.grades,
         onChange: (grades: string[]) => handleFilterChange({ grades }),
@@ -151,7 +151,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'brands',
-        label: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠',
+        label: '¬’ËÀÈÕ',
         options: filterOptions.brandOptions,
         selected: filters.brands,
         onChange: (brands: string[]) => handleFilterChange({ brands }),
@@ -159,7 +159,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'models',
-        label: '‡∏£‡∏∏‡πà‡∏ô',
+        label: '√ÿËπ',
         options: filterOptions.modelOptions,
         selected: filters.models,
         onChange: (models: string[]) => handleFilterChange({ models }),
@@ -167,7 +167,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'subModels',
-        label: '‡∏£‡∏∏‡πà‡∏ô‡∏¢‡πà‡∏≠‡∏¢',
+        label: '√ÿËπ¬ËÕ¬',
         options: filterOptions.subModelOptions,
         selected: filters.subModels,
         onChange: (subModels: string[]) => handleFilterChange({ subModels }),
@@ -190,7 +190,7 @@ const RepairHistoryPage = () => {
     e.stopPropagation();
 
     if (item.current_status === 'cancelled') {
-      Alert.confirm('‡∏•‡∏ö‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏ñ‡∏≤‡∏ß‡∏£?', '‡∏Ñ‡∏∏‡∏ì‡∏ï‡πâ‡∏≠‡∏á‡∏Å‡∏≤‡∏£‡∏•‡∏ö‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏ó‡∏µ‡πà‡∏¢‡∏Å‡πÄ‡∏•‡∏¥‡∏Å‡πÅ‡∏•‡πâ‡∏ß‡∏≠‡∏≠‡∏Å‡∏à‡∏≤‡∏Å‡∏£‡∏∞‡∏ö‡∏ö?').then((r) => {
+      Alert.confirm('≈∫√“¬°“√∂“«√?', '§ÿ≥µÈÕß°“√≈∫√“¬°“√∑’Ë¬°‡≈‘°·≈È«ÕÕ°®“°√–∫∫?').then((r) => {
         if (r.isConfirmed) deleteItem(item.id);
       });
       return;
@@ -204,7 +204,7 @@ const RepairHistoryPage = () => {
     () => [
       {
         key: 'job_no',
-        header: '‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡∏ö‡∏±‡∏ô‡∏ó‡∏∂‡∏Å‡∏ï‡πâ‡∏ô‡∏ó‡∏∏‡∏ô‡∏Ñ‡πà‡∏≤‡∏ã‡πà‡∏≠‡∏°',
+        header: '‡≈¢∑’Ë∫—π∑÷°µÈπ∑ÿπ§Ë“´ËÕ¡',
         render: (item: StockRepairItem) => (
           <BodyText
             as="span"
@@ -216,7 +216,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'record_date',
-        header: '‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏ö‡∏±‡∏ô‡∏ó‡∏∂‡∏Å',
+        header: '«—π∑’Ë∫—π∑÷°',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">
             {formatDate(item.record_date)}
@@ -225,7 +225,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'chassis_no',
-        header: '‡∏´‡∏°‡∏≤‡∏¢‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á',
+        header: 'À¡“¬‡≈¢µ—«∂—ß',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm font-medium text-gray-600 tracking-tight whitespace-nowrap">
             {item.chassis_no}
@@ -234,28 +234,28 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'brand',
-        header: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠',
+        header: '¬’ËÀÈÕ',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{item.brand || '-'}</BodyText>
         ),
       },
       {
         key: 'model_name',
-        header: '‡∏£‡∏∏‡πà‡∏ô',
+        header: '√ÿËπ',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{item.model_name || '-'}</BodyText>
         ),
       },
       {
         key: 'model_desc',
-        header: '‡∏£‡∏∏‡πà‡∏ô‡∏¢‡πà‡∏≠‡∏¢',
+        header: '√ÿËπ¬ËÕ¬',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{item.model_desc || '-'}</BodyText>
         ),
       },
       {
         key: 'vehicle_grade',
-        header: '‡πÄ‡∏Å‡∏£‡∏î',
+        header: '‡°√¥',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm font-semibold text-gray-800 whitespace-nowrap">
             {item.vehicle_grade || '-'}
@@ -264,7 +264,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'before_vat',
-        header: '‡∏£‡∏≤‡∏Ñ‡∏≤ (‡∏Å‡πà‡∏≠‡∏ô‡∏†‡∏≤‡∏©‡∏µ)',
+        header: '√“§“ (°ËÕπ¿“…’)',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap tabular-nums">
             {fmt(computeRepairItemTotals(item).beforeVat)}
@@ -273,7 +273,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'total',
-        header: '‡∏¢‡∏≠‡∏î‡∏£‡∏ß‡∏°‡∏™‡∏∏‡∏ó‡∏ò‡∏¥',
+        header: '¬Õ¥√«¡ ÿ∑∏‘',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm font-semibold text-primary-600 whitespace-nowrap bg-primary-50 px-2.5 py-1 rounded-lg tabular-nums">
             {fmt(computeRepairItemTotals(item).total)}
@@ -282,12 +282,12 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'status',
-        header: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞',
+        header: ' ∂“π–',
         render: (item: StockRepairItem) => statusBadge(item.current_status),
       },
       {
         key: 'tools',
-        header: '‡πÄ‡∏Ñ‡∏£‡∏∑‡πà‡∏≠‡∏á‡∏°‡∏∑‡∏≠',
+        header: '‡§√◊ËÕß¡◊Õ',
         render: (item: StockRepairItem) => (
           <div className="flex justify-center gap-2">
             <button
@@ -297,7 +297,7 @@ const RepairHistoryPage = () => {
                 handleView(item);
               }}
               className="w-9 h-9 rounded-lg flex items-center justify-center border bg-slate-800 border-slate-800 text-white hover:bg-slate-700 transition-all"
-              title="‡∏î‡∏π‡∏£‡∏≤‡∏¢‡∏•‡∏∞‡πÄ‡∏≠‡∏µ‡∏¢‡∏î"
+              title="¥Ÿ√“¬≈–‡Õ’¬¥"
             >
               <TbSearch className="w-4 h-4" />
             </button>
@@ -306,7 +306,7 @@ const RepairHistoryPage = () => {
                 type="button"
                 onClick={(e) => handleCancelClick(e, item)}
                 className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500 transition-all"
-                title="‡∏¢‡∏Å‡πÄ‡∏•‡∏¥‡∏Å‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£"
+                title="¬°‡≈‘°√“¬°“√"
               >
                 <TbBan className="w-4 h-4" />
               </button>
@@ -333,10 +333,10 @@ const RepairHistoryPage = () => {
       <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div className="shrink-0 min-w-0">
           <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">
-            ‡∏õ‡∏£‡∏∞‡∏ß‡∏±‡∏ï‡∏¥‡∏ï‡πâ‡∏ô‡∏ó‡∏∏‡∏ô‡∏Ñ‡πà‡∏≤‡∏ã‡πà‡∏≠‡∏°‡∏£‡∏ñ
+            ª√–«—µ‘µÈπ∑ÿπ§Ë“´ËÕ¡√∂
           </SectionTitle>
           <BodyText as="p" className="mt-1 text-sm text-gray-500">
-            {finalFilteredItems.length.toLocaleString('th-TH')} ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£ ¬∑ ‡∏¢‡∏≠‡∏î‡∏™‡∏∏‡∏ó‡∏ò‡∏¥ {fmt(totals.total)} ‡∏ö‡∏≤‡∏ó
+            {finalFilteredItems.length.toLocaleString('th-TH')} √“¬°“√ ? ¬Õ¥ ÿ∑∏‘ {fmt(totals.total)} ∫“∑
           </BodyText>
         </div>
 
@@ -352,12 +352,12 @@ const RepairHistoryPage = () => {
             onDateFromChange={(v) => handleFilterChange({ dateFrom: v })}
             onDateToChange={(v) => handleFilterChange({ dateTo: v })}
             onReset={handleResetFilters}
-            searchPlaceholder="‡∏Ñ‡πâ‡∏ô‡∏´‡∏≤‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡∏ö‡∏±‡∏ô‡∏ó‡∏∂‡∏Å, ‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á, ‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠..."
+            searchPlaceholder="§ÈπÀ“‡≈¢∑’Ë∫—π∑÷°, ‡≈¢µ—«∂—ß, ¬’ËÀÈÕ..."
             checkboxSections={checkboxSections}
             rememberOptions={{
               enabled: rememberPreferences.enabled,
               onChange: rememberPreferences.setEnabled,
-              label: '‡∏à‡∏≥‡∏Ñ‡πà‡∏≤‡∏ï‡∏±‡∏ß‡∏Å‡∏£‡∏≠‡∏á/‡∏Ñ‡∏≠‡∏•‡∏±‡∏°‡∏ô‡πå',
+              label: '®”§Ë“µ—«°√Õß/§Õ≈—¡πÏ',
             }}
             extraActions={
               <StockColumnPicker
@@ -365,7 +365,7 @@ const RepairHistoryPage = () => {
                 rememberOptions={{
                   enabled: rememberPreferences.enabled,
                   onChange: rememberPreferences.setEnabled,
-                  label: '‡∏à‡∏≥‡∏Ñ‡πà‡∏≤‡∏Ñ‡∏≠‡∏•‡∏±‡∏°‡∏ô‡πå‡∏Ç‡∏≠‡∏á‡∏´‡∏ô‡πâ‡∏≤‡∏ô‡∏µ‡πâ',
+                  label: '®”§Ë“§Õ≈—¡πÏ¢ÕßÀπÈ“π’È',
                 }}
               />
             }
@@ -376,7 +376,7 @@ const RepairHistoryPage = () => {
             className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition shrink-0 h-[38px]"
           >
             <TbRefresh className="h-4 w-4" />
-            ‡∏£‡∏µ‡πÄ‡∏ü‡∏£‡∏ä
+            √’‡ø√™
           </button>
         </div>
       </header>
@@ -392,39 +392,39 @@ const RepairHistoryPage = () => {
           >
             <MetricCard
               icon={<TbHistory size={20} />}
-              title="‡∏á‡∏≤‡∏ô‡∏ã‡πà‡∏≠‡∏°‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î"
-              value={`${finalFilteredItems.length} ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£`}
-              trend="‡∏ï‡∏≤‡∏°‡∏ï‡∏±‡∏ß‡∏Å‡∏£‡∏≠‡∏á‡∏ó‡∏µ‡πà‡πÄ‡∏•‡∏∑‡∏≠‡∏Å"
+              title="ß“π´ËÕ¡∑—ÈßÀ¡¥"
+              value={`${finalFilteredItems.length} √“¬°“√`}
+              trend="µ“¡µ—«°√Õß∑’Ë‡≈◊Õ°"
               trendUp
             />
           </div>
           <MetricCard
             icon={<TbCurrencyBaht size={20} />}
-            title="‡∏¢‡∏≠‡∏î‡∏Å‡πà‡∏≠‡∏ô VAT"
-            value={`${fmt(totals.beforeVat)} ‡∏ö‡∏≤‡∏ó`}
-            trend="‡∏ï‡πâ‡∏ô‡∏ó‡∏∏‡∏ô‡∏≠‡∏∞‡πÑ‡∏´‡∏•‡πà/‡∏á‡∏≤‡∏ô‡∏ã‡πà‡∏≠‡∏°‡∏Å‡πà‡∏≠‡∏ô‡∏†‡∏≤‡∏©‡∏µ"
+            title="¬Õ¥°ËÕπ VAT"
+            value={`${fmt(totals.beforeVat)} ∫“∑`}
+            trend="µÈπ∑ÿπÕ–‰À≈Ë/ß“π´ËÕ¡°ËÕπ¿“…’"
             trendUp={false}
           />
           <MetricCard
             icon={<TbFileCheck size={20} />}
-            title="‡∏¢‡∏≠‡∏î‡∏£‡∏ß‡∏° VAT"
-            value={`${fmt(totals.vat)} ‡∏ö‡∏≤‡∏ó`}
-            trend="‡∏†‡∏≤‡∏©‡∏µ‡∏°‡∏π‡∏•‡∏Ñ‡πà‡∏≤‡πÄ‡∏û‡∏¥‡πà‡∏°‡∏£‡∏ß‡∏°"
+            title="¬Õ¥√«¡ VAT"
+            value={`${fmt(totals.vat)} ∫“∑`}
+            trend="¿“…’¡Ÿ≈§Ë“‡æ‘Ë¡√«¡"
             trendUp={false}
           />
           <MetricCard
             icon={<TbTools size={20} />}
-            title="‡∏¢‡∏≠‡∏î‡∏£‡∏ß‡∏°‡∏™‡∏∏‡∏ó‡∏ò‡∏¥"
-            value={`${fmt(totals.total)} ‡∏ö‡∏≤‡∏ó`}
-            trend="‡∏£‡∏ß‡∏° VAT ‡πÅ‡∏•‡πâ‡∏ß"
+            title="¬Õ¥√«¡ ÿ∑∏‘"
+            value={`${fmt(totals.total)} ∫“∑`}
+            trend="√«¡ VAT ·≈È«"
             trendUp
           />
         </div>
       </section>
 
       <StockHistoryTable
-        title="‡∏õ‡∏£‡∏∞‡∏ß‡∏±‡∏ï‡∏¥‡∏á‡∏≤‡∏ô‡∏ã‡πà‡∏≠‡∏°‡πÅ‡∏•‡∏∞‡πÄ‡∏ö‡∏¥‡∏Å‡∏≠‡∏∞‡πÑ‡∏´‡∏•‡πà"
-        subtitle={`${finalFilteredItems.length} ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£`}
+        title="ª√–«—µ‘ß“π´ËÕ¡·≈–‡∫‘°Õ–‰À≈Ë"
+        subtitle={`${finalFilteredItems.length} √“¬°“√`}
         icon={TbTools}
         data={paginatedItems}
         visibleColumns={visibleColumns}
@@ -460,7 +460,7 @@ const RepairHistoryPage = () => {
             requestCancel(itemToVoid.id, reason);
             setVoidModalOpen(false);
             setItemToVoid(null);
-            Alert.success('‡∏¢‡∏Å‡πÄ‡∏•‡∏¥‡∏Å‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏™‡∏≥‡πÄ‡∏£‡πá‡∏à');
+            Alert.success('¬°‡≈‘°√“¬°“√ ”‡√Á®');
           }
         }}
         item={itemToVoid}

@@ -1,2 +1,2 @@
 export { default as BankPage } from './pages/BankPage';
-export * from './types';
+export * from '@/regionAPI/bk/bk_bank_company/types';

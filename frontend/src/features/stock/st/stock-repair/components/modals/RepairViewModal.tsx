@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { TbPencil, TbTools } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { Button, StatusBadge } from '@/components';
@@ -7,7 +7,7 @@ import RepairInfoForm from '../form/RepairInfoForm';
 import RepairPartsTable from '../form/RepairPartsTable';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import type { RepairLineFormData } from '@/regionAPI/st/st_stock_repair/types';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';

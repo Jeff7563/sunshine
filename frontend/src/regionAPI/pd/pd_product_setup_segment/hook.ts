@@ -1,65 +1,74 @@
-// RegionAPI: Hook layer
-// File: pd\pd_product_setup_segment\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { pdProductSegmentAPI } from './api';
-import type {
-  PdProductSegmentRecord,
-  PdProductSegmentUpsertPayload,
-} from './types';
+import type { PdProductSegmentRecord, PdProductSegmentUpsertPayload } from './types';
 
 export const usePdProductSegment = () => {
   const [data, setData] = useState<PdProductSegmentRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchSegments = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await pdProductSegmentAPI.listSegments();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching Segments:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูล Segment ได้');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createSegment = async (
-    payload: PdProductSegmentUpsertPayload,
-  ) => {
+  const createSegment = async (payload: PdProductSegmentUpsertPayload) => {
     setError(null);
-    await pdProductSegmentAPI.createSegment(payload);
-    await fetchSegments();
+    try {
+      const result = await pdProductSegmentAPI.createSegment(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating segment:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
   };
 
-  const updateSegment = async (
-    id: number,
-    payload: PdProductSegmentUpsertPayload,
-  ) => {
+  const updateSegment = async (id: number, payload: PdProductSegmentUpsertPayload) => {
     setError(null);
-    await pdProductSegmentAPI.updateSegment(id, payload);
-    await fetchSegments();
+    try {
+      await pdProductSegmentAPI.updateSegment(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating segment:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
   };
 
   const deleteSegment = async (id: number) => {
     setError(null);
-    await pdProductSegmentAPI.deleteSegment(id);
-    await fetchSegments();
+    try {
+      await pdProductSegmentAPI.deleteSegment(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting segment:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
   };
 
   useEffect(() => {
-    fetchSegments();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchSegments,
+    refetch: fetchItems,
     createSegment,
     updateSegment,
     deleteSegment,

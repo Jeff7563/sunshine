@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { QuotationForm } from '../components/QuotationForm';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { docQuotationAPI } from '@/regionAPI/doc/doc_quotation';
 
 export default function QuotationPage() {
@@ -11,7 +11,7 @@ export default function QuotationPage() {
   };
 
   const handleSave = async (formData: any) => {
-    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+    const { showSalesConfirmAlert } = await import('@/utils/alerts/salesConfirmAlert');
 
     const headerFields = [
       { label: 'สาขา', value: formData.branch_name || '-' },

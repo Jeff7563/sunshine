@@ -17,7 +17,7 @@ import { PageTitle } from '@/components';
 import { BodyText } from '@/components/data-display/Typography';
 
 // Import ui Data & Types
-import type { SaleItem, Product, InquiryRecord } from './types';
+import type { SaleItem, Product, InquiryRecord } from '@/regionAPI/pr/pr_sales/types';
 const PRODUCTS_UI_ONLY: Product[] = [];
 const CUSTOMERS_UI_ONLY: any[] = [];
 const INQUIRY_RECORDS_UI_ONLY: InquiryRecord[] = [];

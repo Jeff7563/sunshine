@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TbBan, TbSearch } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
-import { useRejectionReason } from '@/features/parameters/setup-rejection-reasons/hooks/useRejectionReason';
+import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/hook';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 
 interface ReceiveCancelModalProps {

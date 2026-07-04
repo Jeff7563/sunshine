@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import TransferApprovalView from '../dashboard/TransferApprovalView';
 import type { RejectReasonSelection } from '../form/TransferApprovalRejectModal';

@@ -1,22 +1,22 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Alert } from '@/utils/sweetalert';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import type { RecallFormData, RecallHistoryItem, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
-import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
+import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
-import type { Account } from '@/features/auth/types';
+import type { Account } from '@/regionAPI/auth/types';
 import type { ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
 import RecallFormView from '../form/RecallFormView';
-import { getStockLoginUserDisplay } from '@/features/stock/utils/loginUser';
+import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -72,7 +72,7 @@ export default function RecallFormContainer() {
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || 'ไม่ระบุแผนก',
+    _presenceAccount?.department || '����к�Ἱ�',
   );
 
   const [modals, setModals] = useState({ branch: false, void: false });
@@ -140,7 +140,7 @@ export default function RecallFormContainer() {
     const branchWarehouses = warehouses.filter(
       (w) =>
         String((w as any).branch_id) === form.from_branch_id ||
-        (w as any).branch_code === branches.find((b) => String(b.branch_id) === form.from_branch_id)?.branch_code,
+        (w as any).branch_code === branches.find((b) => String(b.id) === form.from_branch_id)?.branch_code,
     );
     const branchWarehouseIds = new Set(branchWarehouses.map((w) => w.id));
 
@@ -166,9 +166,9 @@ export default function RecallFormContainer() {
           aging_days:
             Math.floor((new Date().getTime() - new Date(s.created_at || '').getTime()) / (1000 * 60 * 60 * 24)) || 0,
           stock_status: s.status as RecallVehicle['stock_status'],
-          status: 'มี',
+          status: '��',
           status_date: (s.updated_at || s.created_at || '').split('T')[0],
-          condition: (s as any).condition || 'รถใหม่',
+          condition: (s as any).condition || 'ö����',
         } as RecallVehicle;
       });
 
@@ -185,7 +185,7 @@ export default function RecallFormContainer() {
     if (!trimmed) return;
     const duplicate = vehicles.some((v) => v.chassis_no.toLowerCase() === trimmed.toLowerCase());
     if (duplicate) {
-      Alert.warning('เลขตัวถังซ้ำ', 'มีเลขตัวถังนี้ในรายการแล้ว');
+      Alert.warning('�Ţ��Ƕѧ���', '���Ţ��Ƕѧ������¡������');
       return;
     }
     const manual: RecallVehicle = {
@@ -197,11 +197,11 @@ export default function RecallFormContainer() {
       model_name: data.model_name || '-',
       color_name: data.color_name || '-',
       warehouse_id: '-',
-      warehouse_name: 'นอกระบบ',
+      warehouse_name: '�͡�к�',
       transfer_no: '',
       aging_days: 0,
-      stock_status: 'พร้อมขาย',
-      status: 'นอกระบบ',
+      stock_status: '��������',
+      status: '�͡�к�',
       status_date: today,
       condition: data.condition,
       is_manual: true,
@@ -275,24 +275,24 @@ export default function RecallFormContainer() {
   const handleSave = async () => {
     if (isSaving) return;
     if (!form.recall_no) {
-      Alert.warning('กรุณากรอกเลขที่เรียกกลับ');
+      Alert.warning('��سҡ�͡�Ţ������¡��Ѻ');
       return;
     }
     if (!form.from_branch_id) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกสาขาที่ต้องการเรียกเก็บรถ');
+      Alert.warning('���������ú��ǹ', '��س����͡�Ңҷ���ͧ������¡��ö');
       return;
     }
     if (selectedIds.size === 0) {
-      Alert.warning('ไม่สามารถบันทึกได้', 'กรุณาเลือกอย่างน้อย 1 รายการเพื่อดำเนินการเรียกเก็บรถ');
+      Alert.warning('�������ö�ѹ�֡��', '��س����͡���ҧ���� 1 ��¡�����ʹ��Թ������¡��ö');
       return;
     }
 
-    const branchName = branches.find((b) => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
+    const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.branch_name || '�Ң�';
     const selectedVehicles = vehicles.filter((v) => selectedIds.has(v.id));
 
     try {
       setIsSaving(true);
-      Alert.loading('กำลังบันทึกข้อมูล...');
+      Alert.loading('���ѧ�ѹ�֡������...');
 
       const data: Omit<RecallHistoryItem, 'id'> = {
         recall_no: form.recall_no,
@@ -314,17 +314,17 @@ export default function RecallFormContainer() {
         module_name: 'stock-recall',
         ref_no: form.recall_no,
         performed_by: userName,
-        reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ',
+        reason: isNew ? `�Դ����¡��ö�ӹǹ ${selectedVehicles.length} �ѹ` : '��䢢���������¡��',
       });
 
       setTimeout(() => {
-        Alert.success('บันทึกสำเร็จ', `ดำเนินการเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน เรียบร้อยแล้ว`);
+        Alert.success('�ѹ�֡�����', `���Թ������¡��ö�ӹǹ ${selectedVehicles.length} �ѹ ���º��������`);
         navigate('/stock/recall/history');
         setIsSaving(false);
       }, 600);
     } catch {
       setIsSaving(false);
-      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
+      Alert.error('�Դ��ͼԴ��Ҵ', '�������ö�ѹ�֡�������� ��س��ͧ�����ա����');
     }
   };
 
@@ -344,7 +344,7 @@ export default function RecallFormContainer() {
       cancelled_by: userName,
       cancelled_date: new Date().toISOString(),
     }));
-    Alert.success('ยกเลิกสำเร็จ');
+    Alert.success('¡��ԡ�����');
     setModal('void', false);
   };
 

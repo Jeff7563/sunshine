@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import SubNavbar from '@/components/navigation/SubNavbar';
-import { useDbMenu } from '@/features/auth/hooks/useDbMenu';
+import { useDbMenu } from '@/regionAPI/auth/useDbMenu';
 
 const FinanceLayout = () => {
   // เมนูจาก db (root = finance)

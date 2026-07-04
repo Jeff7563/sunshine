@@ -6,9 +6,9 @@ import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 import Button from '@/components/forms/Button';
 import SelectField from '@/components/forms/SelectField';
 import { TbDeviceFloppy, TbBan, TbCamera, TbVideo } from 'react-icons/tb';
-import { PriceEvaluationRecord } from '../hooks/useValuationRecordForm';
+import { PriceEvaluationRecord } from '@/regionAPI/sl/sl_sales_valuation/hooks/useValuationRecordForm';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
-import { loadValuationRequests } from '../utils/valuationStorage';
+import { loadValuationRequests } from '@/regionAPI/sl/sl_sales_valuation/utils/valuationStorage';
 import { ValuationCol, ValuationFormShell, ValuationGrid, ValuationSection } from './ValuationFormLayout';
 
 interface Props {

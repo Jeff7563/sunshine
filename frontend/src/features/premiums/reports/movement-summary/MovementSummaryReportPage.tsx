@@ -10,11 +10,12 @@ import {
 import MovementSummaryFilters from './components/MovementSummaryFilters';
 import MovementSummaryOptionsPanel from './components/MovementSummaryOptionsPanel';
 import MovementSummaryReportTable from './components/MovementSummaryReportTable';
+import type { MovementSummaryRecord } from './components/MovementSummaryReportTable';
 import {
     INITIAL_FILTER,
     BRANCH_LOOKUP,
     type MovementSummaryFilter,
-} from './constants';
+} from '@/regionAPI/pr/pr_reports_movement_summary/constants';
 
 type LookupState = {
     open: boolean;
@@ -24,12 +25,7 @@ type LookupState = {
     onSelect: (row: Record<string, unknown>) => void;
 };
 
-const MOCK_DATA = [
-    { productCode: 'P-001', productName: 'หมวกกันน็อคครึ่งใบ Index', beginQty: 10, inQty: 15, outQty: 5, endQty: 20, unit: 'ใบ' },
-    { productCode: 'P-002', productName: 'เสื้อแจ็คเก็ต Yamaha', beginQty: 50, inQty: 100, outQty: 80, endQty: 70, unit: 'ตัว' },
-    { productCode: 'P-003', productName: 'พวงกุญแจรถจักรยานยนต์', beginQty: 200, inQty: 0, outQty: 120, endQty: 80, unit: 'อัน' },
-    { productCode: 'P-004', productName: 'กรอบป้ายทะเบียน', beginQty: 15, inQty: 30, outQty: 15, endQty: 30, unit: 'ชิ้น' },
-];
+const REPORT_DATA: MovementSummaryRecord[] = [];
 
 const MovementSummaryReportPage = () => {
     const navigate = useNavigate();
@@ -130,7 +126,7 @@ const MovementSummaryReportPage = () => {
                         </div>
 
                         <div className="pt-6">
-                            {showResult ? <MovementSummaryReportTable data={MOCK_DATA} /> : null}
+                            {showResult ? <MovementSummaryReportTable data={REPORT_DATA} /> : null}
                         </div>
                     </div>
 

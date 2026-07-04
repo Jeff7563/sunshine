@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
@@ -15,7 +15,7 @@ import {
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
+import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
 import {
   TbArrowsTransferDown,
   TbFilter,
@@ -31,10 +31,10 @@ import {
 } from "react-icons/tb";
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
 import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
-import { useSetupBranch as useStockBranch } from "@/features/parameters/setup-organization/branch/hooks/useSetupBranch";
+import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
-import type { StockTransferItem } from "../types";
+import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
 
 type DataTypeFilter = "vehicle" | "equipment";
 type PrintType = "horizontal" | "vertical";
@@ -62,7 +62,7 @@ const TransferReportCheckPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || 'ไม่ระบุแผนก'
+    _presenceAccount?.department || '����к�Ἱ�'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -176,7 +176,7 @@ const TransferReportCheckPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" myPresenceId={presenceMyId} activeUsers={activeUsers}
-            title="รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปรายการโอน)"
+            title="��§ҹ����͹�����Թ��������ҧ�Ң� (��ػ��¡���͹)"
             icon={TbArrowsTransferDown}
             onBack={() => navigate("/stock/report")}
             isNew={false}
@@ -216,7 +216,7 @@ const TransferReportCheckPage = () => {
                   }}
                   icon={TbPlayerPlay}
                 >
-                  ประมวลผลหน้าจอ
+                  �����ż�˹�Ҩ�
                 </Button>
               </div>
             }
@@ -239,7 +239,7 @@ const TransferReportCheckPage = () => {
                   as="h3"
                   className="text-sm font-bold m-0 uppercase tracking-wider"
                 >
-                  เงื่อนไขการออกรายงาน
+                  ���͹䢡���͡��§ҹ
                 </SectionTitle>
               </div>
               <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -254,26 +254,26 @@ const TransferReportCheckPage = () => {
             {isFilterExpanded && (
               <div className="p-6 space-y-6">
                 {/* Lookup Parameters Grid */}
-                <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
+                <FormSection title="���͹䢡���͡��§ҹ" cols={4} showDivider={false}>
                   <LookupField
-                    label="สาขาต้นทาง"
+                    label="�Ңҵ鹷ҧ"
                     value={filters.from_branch_name}
                     onClick={() => setModal("from_branch", true)}
                   />
                   <LookupField
-                    label="สาขาปลายทาง"
+                    label="�Ңһ��·ҧ"
                     value={filters.to_branch_name}
                     onClick={() => setModal("to_branch", true)}
                   />
                   <DatePicker
-                    label="เริ่มต้นวันที่"
+                    label="��������ѹ���"
                     value={filters.date_from}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_from: val }))
                     }
                   />
                   <DatePicker
-                    label="สิ้นสุดวันที่"
+                    label="����ش�ѹ���"
                     value={filters.date_to}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_to: val }))
@@ -285,22 +285,22 @@ const TransferReportCheckPage = () => {
                 <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-wrap items-center gap-6">
                     <SegmentedControl
-                      label="ประเภทข้อมูล"
+                      label="������������"
                       value={dataType}
                       onChange={(val) => setDataType(val as DataTypeFilter)}
                       options={[
-                        { label: "โอนย้ายรถ", value: "vehicle" },
-                        { label: "โอนย้ายอุปกรณ์", value: "equipment" },
+                        { label: "�͹����ö", value: "vehicle" },
+                        { label: "�͹�����ػ�ó�", value: "equipment" },
                       ]}
                     />
 
                     <SegmentedControl
-                      label="การวางแนวเอกสาร"
+                      label="����ҧ���͡���"
                       value={printType}
                       onChange={(val) => setPrintType(val as PrintType)}
                       options={[
-                        { label: "แนวนอน", value: "horizontal" },
-                        { label: "แนวตั้ง", value: "vertical" },
+                        { label: "�ǹ͹", value: "horizontal" },
+                        { label: "�ǵ��", value: "vertical" },
                       ]}
                     />
                   </div>
@@ -312,7 +312,7 @@ const TransferReportCheckPage = () => {
                       icon={TbRefresh}
                       onClick={handleResetFilters}
                     >
-                      ล้างเงื่อนไขทั้งหมด
+                      ��ҧ���͹䢷�����
                     </Button>
                     <Button
                       variant="primary"
@@ -323,7 +323,7 @@ const TransferReportCheckPage = () => {
                         setShouldScroll(true);
                       }}
                     >
-                      เริ่มประมวลผล
+                      ����������ż�
                     </Button>
                   </div>
                 </div>
@@ -345,12 +345,12 @@ const TransferReportCheckPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      รายการโอนย้ายทั้งหมด
+                      ��¡���͹���·�����
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        คัน
+                        �ѹ
                       </span>
                     </div>
                   </div>
@@ -362,12 +362,12 @@ const TransferReportCheckPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      โอนย้ายสำเร็จ
+                      �͹���������
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {completedCount}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        คัน
+                        �ѹ
                       </span>
                     </div>
                   </div>
@@ -379,12 +379,12 @@ const TransferReportCheckPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      อยู่ระหว่างจัดส่ง/รอรับ
+                      ���������ҧ�Ѵ��/���Ѻ
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {pendingCount}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        คัน
+                        �ѹ
                       </span>
                     </div>
                   </div>
@@ -394,8 +394,8 @@ const TransferReportCheckPage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="รายการโอนย้ายสินค้าระหว่างสาขา"
-                  subtitle={`ข้อมูล ณ วันที่ออกรายงาน | โอนย้ายสำเร็จ ${completedCount} คัน, รอรับ ${pendingCount} คัน`}
+                  title="��¡���͹�����Թ��������ҧ�Ң�"
+                  subtitle={`������ � �ѹ����͡��§ҹ | �͹��������� ${completedCount} �ѹ, ���Ѻ ${pendingCount} �ѹ`}
                   icon={TbArrowsTransferDown}
                   isWhiteHeader={true}
                   data={paginatedResults}
@@ -414,7 +414,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "เลขที่ใบโอน",
+                      header: "�Ţ�����͹",
                       key: "transfer_no",
                       render: (row) => (
                         <BodyText
@@ -426,7 +426,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "วันที่โอน",
+                      header: "�ѹ����͹",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -437,7 +437,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "สาขาต้นทาง",
+                      header: "�Ңҵ鹷ҧ",
                       key: "from_branch_name",
                       render: (row) => (
                         <BodyText
@@ -449,7 +449,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "สาขาปลายทาง",
+                      header: "�Ңһ��·ҧ",
                       key: "to_branch_name",
                       render: (row) => (
                         <BodyText
@@ -461,7 +461,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "รถ (ยี่ห้อ/รุ่น)",
+                      header: "ö (������/���)",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -472,7 +472,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "สีรถ",
+                      header: "��ö",
                       key: "color",
                       render: (row) => (
                         <BodyText
@@ -484,7 +484,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "เลขตัวถัง (VIN)",
+                      header: "�Ţ��Ƕѧ (VIN)",
                       key: "chassis_no",
                       render: (row) => (
                         <BodyText
@@ -496,7 +496,7 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "เลขเครื่องยนต์",
+                      header: "�Ţ����ͧ¹��",
                       key: "engine_no",
                       render: (row) => (
                         <BodyText
@@ -508,16 +508,16 @@ const TransferReportCheckPage = () => {
                       ),
                     },
                     {
-                      header: "สถานะ",
+                      header: "ʶҹ�",
                       align: "center",
                       render: (row) =>
                         row.status === "completed" ? (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
-                            สำเร็จ
+                            �����
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
-                            ค้างส่ง
+                            ��ҧ��
                           </span>
                         ),
                     },
@@ -536,10 +536,10 @@ const TransferReportCheckPage = () => {
                     <div className="bg-slate-50/70 px-8 py-5 border-t border-slate-200 flex items-center justify-end font-sans font-bold">
                       <div className="flex items-center gap-3">
                         <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">
-                          ยอดโอนรวมสะสม:
+                          �ʹ�͹�������:
                         </span>
                         <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-inner">
-                          {processedData.length.toLocaleString()} คัน
+                          {processedData.length.toLocaleString()} �ѹ
                         </span>
                       </div>
                     </div>
@@ -557,19 +557,19 @@ const TransferReportCheckPage = () => {
                 as="h4"
                 className="text-lg font-bold text-slate-700"
               >
-                กรุณาเลือกเงื่อนไขและเริ่มประมวลผล
+                ��س����͡���͹��������������ż�
               </SectionTitle>
               <BodyText
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม{" "}
+                ��س��кت�ǧ�ѹ�������Ңҷ���ͧ����͡��§ҹ �ҡ��鹡�����{" "}
                 <span className="font-bold text-primary-500">
-                  "เริ่มประมวลผล"
+                  "����������ż�"
                 </span>{" "}
-                หรือ{" "}
+                ����{" "}
                 <span className="font-bold text-primary-500">
-                  "ประมวลผลหน้าจอ"
+                  "�����ż�˹�Ҩ�"
                 </span>
               </BodyText>
             </div>
@@ -579,10 +579,10 @@ const TransferReportCheckPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.from_branch}
-          title="เลือกสาขาต้นทาง"
+          title="���͡�Ңҵ鹷ҧ"
           columns={[
-            { key: "branch_code", label: "รหัส" },
-            { key: "branch_name", label: "ชื่อสาขา" },
+            { key: "branch_code", label: "����" },
+            { key: "branch_name", label: "�����Ң�" },
           ]}
           data={branches}
           onClose={() => setModal("from_branch", false)}
@@ -597,10 +597,10 @@ const TransferReportCheckPage = () => {
         />
         <LookupModal
           open={modals.to_branch}
-          title="เลือกสาขาปลายทาง"
+          title="���͡�Ңһ��·ҧ"
           columns={[
-            { key: "branch_code", label: "รหัส" },
-            { key: "branch_name", label: "ชื่อสาขา" },
+            { key: "branch_code", label: "����" },
+            { key: "branch_name", label: "�����Ң�" },
           ]}
           data={branches}
           onClose={() => setModal("to_branch", false)}

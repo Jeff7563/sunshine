@@ -1,4 +1,4 @@
-import Swal from 'sweetalert2';
+﻿import Swal from 'sweetalert2';
 import { useCustomer } from '../hook/Usecustomer';
 import { useCustomerForm } from '../hook/useCustomerForm';
 import { CustomerHeader } from '../components/CustomerHeader';
@@ -6,8 +6,8 @@ import { CustomerSummaryCards } from '../components/CustomerSummaryCards';
 import { CustomerTable } from '../components/CustomerTable';
 import { CustomerFormModal } from '../components/CustomerFormModal/CustomerFormModal';
 import { CustomerLookupModals } from '../components/CustomerFormModal/CustomerLookupModals';
-import { usePagination } from '@/regionAPI/hooks/usePagination';
-import { formatDate } from '../../../stock/utils/formatDate';
+import { usePagination } from '@/components/pagination';
+import { formatDateBuddhist as formatDate } from '@/utils/core/format';
 
 const CustomerPage = () => {
   const {

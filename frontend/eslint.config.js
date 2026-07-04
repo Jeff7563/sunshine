@@ -25,6 +25,39 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "Program > :matches(ExportNamedDeclaration, ExportAllDeclaration)[source.value=/^\\.\\/(types|hooks|utils|store)/]",
+          message:
+            'features modules must not re-export types/hooks/utils/store — import from @/regionAPI instead.',
+        },
+      ],
     },
-  }
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/features/**/hooks/*', '**/features/**/utils/*', '**/features/**/types', '**/features/**/store/*'],
+              message: 'Import hooks/utils/types/store from @/regionAPI, not from features.',
+            },
+            {
+              group: ['@/middleware/http', '@/middleware/http/*', '**/middleware/http', '**/middleware/http/*'],
+              message: 'Features must not import HTTP middleware — use @/regionAPI hooks instead.',
+            },
+            {
+              group: ['@/regionAPI/shared/fetch', '@/regionAPI/shared/fetch/*'],
+              message: 'Features must not call requestJson directly — use @/regionAPI entity hooks.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

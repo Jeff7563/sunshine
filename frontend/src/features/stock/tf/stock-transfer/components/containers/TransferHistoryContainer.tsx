@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { prepareRawExcelDownload } from '@/features/stock/utils/excelUtils';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/useSetupWarehouse';
+import { prepareRawExcelDownload } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { formatDate } from '@/features/stock/utils/formatDate';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import {
@@ -42,23 +42,23 @@ const matchesBranchId = (candidate: string | number | null | undefined, target: 
 };
 
 const getTransferTypeLabel = (transferType?: string) => {
-  if (transferType === 'warehouse') return 'โอนระหว่างคลัง';
-  if (transferType === 'branch') return 'โอนระหว่างสาขา';
+  if (transferType === 'warehouse') return '�͹�����ҧ��ѧ';
+  if (transferType === 'branch') return '�͹�����ҧ�Ң�';
   return transferType || '-';
 };
 
 const getTransferStatusLabel = (status?: string) => {
   switch (status) {
     case 'pending':
-      return 'รออนุมัติ';
+      return '��͹��ѵ�';
     case 'approved':
-      return 'อนุมัติแล้ว';
+      return '͹��ѵ�����';
     case 'received':
-      return 'รับโอนแล้ว';
+      return '�Ѻ�͹����';
     case 'completed':
-      return 'เสร็จสิ้น';
+      return '�������';
     case 'cancelled':
-      return 'ยกเลิก';
+      return '¡��ԡ';
     default:
       return status || '-';
   }
@@ -126,7 +126,7 @@ export default function TransferHistoryContainer() {
   const branchNameLookup = useMemo(() => {
     return new Map(
       (branches || []).map((branch) => [
-        String(branch.id ?? branch.og_branch_id ?? branch.branch_id ?? ''),
+        String(branch.id ?? branch.og_branch_id ?? ''),
         branch.branch_name ?? branch.og_branch_name ?? '',
       ]),
     );
@@ -400,23 +400,23 @@ export default function TransferHistoryContainer() {
 
   const handleExportSelected = () => {
     if (selectedItems.length === 0) {
-      void Alert.warning('ยังไม่ได้เลือกรายการ', 'กรุณาเลือกอย่างน้อย 1 ใบโอนย้ายก่อน export Excel');
+      void Alert.warning('�ѧ��������͡��¡��', '��س����͡���ҧ���� 1 ��͹���¡�͹ export Excel');
       return;
     }
 
     const exportRows = selectedItems.map((item) => ({
-      'เลขที่โอนย้าย': item.transfer_no || '-',
-      'วันที่โอนย้าย': item.transfer_date ? formatDate(item.transfer_date) : '-',
-      'ประเภทการโอนย้าย': getTransferTypeLabel(item.transfer_type),
-      'สาขาต้นทาง': item.from_branch_name || '-',
-      'คลังต้นทาง': item.from_warehouse_name || '-',
-      'สาขาปลายทาง': item.to_branch_name || '-',
-      'คลังปลายทาง': item.to_warehouse_name || '-',
-      'จำนวนรถ': item.vehicles?.length || 0,
-      'สถานะ': getTransferStatusLabel(item.status),
-      'ผู้อนุมัติ': item.approver_id || '-',
-      'วันที่อนุมัติ': item.approved_date ? formatDate(item.approved_date) : '-',
-      'วันที่รับโอน': item.receive_date ? formatDate(item.receive_date) : '-',
+      '�Ţ����͹����': item.transfer_no || '-',
+      '�ѹ����͹����': item.transfer_date ? formatDate(item.transfer_date) : '-',
+      '����������͹����': getTransferTypeLabel(item.transfer_type),
+      '�Ңҵ鹷ҧ': item.from_branch_name || '-',
+      '��ѧ�鹷ҧ': item.from_warehouse_name || '-',
+      '�Ңһ��·ҧ': item.to_branch_name || '-',
+      '��ѧ���·ҧ': item.to_warehouse_name || '-',
+      '�ӹǹö': item.vehicles?.length || 0,
+      'ʶҹ�': getTransferStatusLabel(item.status),
+      '���͹��ѵ�': item.approver_id || '-',
+      '�ѹ���͹��ѵ�': item.approved_date ? formatDate(item.approved_date) : '-',
+      '�ѹ����Ѻ�͹': item.receive_date ? formatDate(item.receive_date) : '-',
     }));
 
     cleanupPreparedExport();
@@ -436,7 +436,7 @@ export default function TransferHistoryContainer() {
       status: 'processing',
       progress: 8,
       fileName,
-      fileLabel: `Transfer History - ${selectedItems.length} รายการ`,
+      fileLabel: `Transfer History - ${selectedItems.length} ��¡��`,
       generatedAt: '',
       downloadUrl: '',
     });

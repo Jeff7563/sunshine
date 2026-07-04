@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions
+// RegionAPI: Type definitions
 // File: auth\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
@@ -69,6 +69,7 @@ export interface Account {
   nickname?: string | null;
   department?: string | null;
   department_key?: string | null;
+  department_group?: string | null;
   dep_key?: string | null;
   role_codes?: string[];
   role?: string;

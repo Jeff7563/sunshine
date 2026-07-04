@@ -1,2 +1,2 @@
 export { default } from './pages/MasterPromotionStatusPage';
-export * from './types';
+export * from '@/regionAPI/pr/pr_master_promotion_status/types';

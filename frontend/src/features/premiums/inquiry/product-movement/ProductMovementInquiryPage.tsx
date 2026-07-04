@@ -18,7 +18,7 @@ import {
     MOVEMENT_STATUS_LEGEND,
     type ProductMovementFilter,
     type ProductMovementRecord,
-} from './constants';
+} from '@/regionAPI/pr/pr_inquiry_product_movement/constants';
 
 type LookupState = {
     open: boolean;

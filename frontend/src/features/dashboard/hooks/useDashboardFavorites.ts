@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { AccessibleMenuEntry } from './useDashboardAccess';
 
 const MAX_FAVORITES = 8;

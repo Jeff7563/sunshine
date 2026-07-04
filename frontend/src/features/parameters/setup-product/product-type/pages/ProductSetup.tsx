@@ -1,35 +1,17 @@
 import { FaPencil } from 'react-icons/fa6';
-import { useState } from 'react';
-import FormSection from '../../../../parameters/shared/components/FormSection';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import IsActive from '@/features/parameters/shared/components/IsActive';
+import FormSection from '@/components/setup/FormSection';
+import FormInput from '@/components/setup/FormInput';
+import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import SetupPageHeader from '@/features/parameters/shared/components/SetupPageHeader';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
-import SearchFilter from '@/features/parameters/shared/components/SearchFilter';
-import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
-import type { PdProductTypeUpsertPayload, PdProductTypeRecord } from '@/regionAPI/pd/pd_product_type/types';
+import ActionButtons from '@/components/setup/ActionButtons';
+import SearchFilter from '@/components/setup/SearchFilter';
 import type { ColumnDefinition } from '@/components';
-import { Alert } from '@/utils/sweetalert';
-import { usePagination } from '@/shared';
-import { filterItems } from '../../../shared/utils/filterUtils';
-
-// Local UI type derived from PdProductType
-interface ProductTypeItem extends PdProductTypeRecord {
-  id: number; // Added for UI components requiring unique id field
-}
-
-const INITIAL_PRODUCT_TYPE_FORM: PdProductTypeUpsertPayload = {
-  name: '',
-  remark: '',
-  is_active: true,
-};
-
-const toProductTypeItem = (row: PdProductTypeRecord): ProductTypeItem => ({
-  ...row,
-  id: row.category_id,
-});
+import {
+  useProductTypePage,
+  type ProductTypeItem,
+} from '@/regionAPI/pd/pd_product_type/useProductTypePage';
 
 interface ProductSetupProps {
   hideTable?: boolean;
@@ -38,88 +20,19 @@ interface ProductSetupProps {
 
 const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps) => {
   const {
-    data: typeRows,
+    editingId,
+    formData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
     loading,
     error,
-    createProductType,
-    updateProductType,
-    deleteProductType,
-  } = usePdProductType();
-  
-  const items = typeRows.map(toProductTypeItem);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [formData, setFormData] = useState<PdProductTypeUpsertPayload>(INITIAL_PRODUCT_TYPE_FORM);
-
-
-  const filteredItems = filterItems({
-    items,
-    searchTerm,
-    searchFields: ['category_name', 'remark'] as (keyof ProductTypeItem)[],
-  });
-
-  const pagination = usePagination({
-    items: filteredItems,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const handleSubmit = async () => {
-    if (!formData.name) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อประเภทสินค้า');
-      return;
-    }
-
-    try {
-      if (editingId !== null) {
-        await updateProductType(editingId, formData);
-        Alert.success('อัพเดตสำเร็จ', 'ประเภทสินค้าถูกอัพเดตเรียบร้อยแล้ว');
-      } else {
-        await createProductType(formData);
-        Alert.success('บันทึกสำเร็จ', 'ประเภทสินค้าถูกบันทึกเรียบร้อยแล้ว');
-      }
-      resetForm();
-    } catch (err) {
-      console.error('Error saving product type:', err);
-      Alert.error('เกิดข้อผิดพลาด', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลได้');
-    }
-  };
-
-  const handleEdit = (item: ProductTypeItem) => {
-    setEditingId(item.category_id);
-    setFormData({
-      name: item.category_name,
-      remark: item.remark ?? '',
-      is_active: item.is_active !== false,
-    });
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ').then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteProductType(id);
-          Alert.success('ลบสำเร็จ', 'ประเภทสินค้าถูกลบเรียบร้อยแล้ว');
-        } catch (err) {
-          console.error('Error deleting product type:', err);
-          Alert.error('เกิดข้อผิดพลาด', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลได้');
-        }
-      }
-    });
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_PRODUCT_TYPE_FORM);
-    setEditingId(null);
-  };
-
-  const updateField = <K extends keyof PdProductTypeUpsertPayload>(
-    key: K,
-    value: PdProductTypeUpsertPayload[K]
-  ) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
+  } = useProductTypePage();
 
   const columns: ColumnDefinition<ProductTypeItem>[] = [
     {

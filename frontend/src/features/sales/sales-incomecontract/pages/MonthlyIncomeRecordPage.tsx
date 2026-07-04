@@ -1,11 +1,11 @@
-import { useIncomeContract } from '../hooks/useIncomeContract';
+import { useIncomeContract } from '@/regionAPI/sl/sl_sales_income_contract/hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
 import { TbReceipt } from 'react-icons/tb';
 import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { BranchPickerModal } from '../components/IncomeContract/IncomeLookupModals';
 import { LookupModal } from '@/components';
 import { contracts } from '../components/IncomeContract/IncomeContractConstants';

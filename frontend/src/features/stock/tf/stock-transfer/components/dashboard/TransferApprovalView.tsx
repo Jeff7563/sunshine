@@ -15,7 +15,7 @@ import {
   type StockCheckboxFilterSection,
   type StockTableColumnDef,
 } from '@/features/stock/components/dashboard';
-import { useRejectionReason } from '@/features/parameters/setup-rejection-reasons/hooks/useRejectionReason';
+import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/hook';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan, TbSearch } from 'react-icons/tb';
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';

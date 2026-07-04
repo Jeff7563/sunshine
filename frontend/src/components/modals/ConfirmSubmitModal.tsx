@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck, TbBuildingSkyscraper } from 'react-icons/tb';
 import { FIELD_TRANSLATIONS } from '@/constants/translations';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface ConfirmSubmitModalProps {
   isOpen: boolean;

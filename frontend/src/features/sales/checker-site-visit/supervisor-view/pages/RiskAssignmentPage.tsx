@@ -17,16 +17,17 @@ import {
   TbShieldCheck,
   TbShieldExclamation,
 } from "react-icons/tb";
-import type { RiskLevel, ProductSalesRequest } from "../../types";
+import type { RiskLevel, ProductSalesRequest, SiteVisitTask } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
 
 import {
   PageTitle,
   SectionTitle,
   BodyText,
 } from "@/components/data-display/Typography";
-import { Alert } from "@/utils/sweetalert";
-import { formatDate } from "@/utils/format";
-import { useStaffAssignment } from "../../hooks";
+import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDate } from '@/utils/core/format';
+import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import { InfoRow } from "../components";
 
 export default function RiskAssignmentPage() {
@@ -69,8 +70,8 @@ export default function RiskAssignmentPage() {
     }
 
     try {
-      const raw = localStorage.getItem("checker:requests");
-      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : [];
+      const assignedDate = new Date().toISOString().slice(0, 10);
+      const list = checkerStore.getRequests();
       const updated = list.map((r) =>
         r.id === request.id
           ? {
@@ -79,23 +80,21 @@ export default function RiskAssignmentPage() {
               riskLevel,
               assignedTo: assignId,
               assignedToName: assignName,
-              assignedDate: new Date().toISOString().split("T")[0],
+              assignedDate,
             }
           : r,
       );
-      localStorage.setItem("checker:requests", JSON.stringify(updated));
-      
-      const tasksRaw = localStorage.getItem("checker:tasks");
-      const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-      tasks.push({
+      checkerStore.setRequests(updated);
+
+      const newTask: SiteVisitTask = {
         ...request,
         status: "pending_visit",
         riskLevel,
         assignedTo: assignId,
         assignedToName: assignName,
-        assignedDate: new Date().toISOString().split("T")[0],
-      });
-      localStorage.setItem("checker:tasks", JSON.stringify(tasks));
+        assignedDate,
+      };
+      checkerStore.setTasks([...checkerStore.getTasks(), newTask]);
     } catch (e) {
       console.error("Failed to assign task", e);
     }

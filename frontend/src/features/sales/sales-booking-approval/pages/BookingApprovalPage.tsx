@@ -4,7 +4,7 @@ import { TbCheck, TbArrowLeft } from 'react-icons/tb';
 import { PageTitle } from '@/components/data-display/Typography';
 import { BookingApprovalList } from '../components/BookingApprovalList';
 import { BookingApprovalForm } from '../components/BookingApprovalForm';
-import { BookingApprovalItem } from '../types/approval.types';
+import { BookingApprovalItem } from '@/regionAPI/sl/sl_sales_booking_approval/types/approval.types';
 
 const BookingApprovalPage: React.FC = () => {
   const navigate = useNavigate();

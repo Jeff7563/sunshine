@@ -113,7 +113,7 @@ const TransferBranchVehicleTable = ({
   );
 
   const brandOptions = useMemo(() => {
-    const names = Array.from(new Set(rows.map((v) => v.brand).filter(Boolean)));
+    const names = Array.from(new Set(rows.map((v) => v.brand).filter((n): n is string => Boolean(n))));
     return names.sort().map((n) => ({ value: n, label: n }));
   }, [rows]);
 
@@ -125,7 +125,7 @@ const TransferBranchVehicleTable = ({
   }, [rows]);
 
   const colorOptions = useMemo(() => {
-    const names = Array.from(new Set(rows.map((v) => v.color).filter(Boolean)));
+    const names = Array.from(new Set(rows.map((v) => v.color).filter((n): n is string => Boolean(n))));
     return names.sort().map((n) => ({ value: n, label: n }));
   }, [rows]);
 

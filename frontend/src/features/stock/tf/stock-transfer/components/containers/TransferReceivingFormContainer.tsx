@@ -3,23 +3,23 @@ import { InquiryButton, ScrollToTop, StepFormLayout, StatusBadge } from '@/compo
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
 import { useState, useMemo, useEffect } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbPackageImport, TbArrowsLeftRight, TbRefresh, TbTruckDelivery } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useTransferForm } from '../../lib/transferFormState';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../../types';
+import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import ReceivingHeaderForm from '../form/ReceivingHeaderForm';
 import TransferReceivingLookupModal, { type TransferReceivingLookupItem } from '../form/TransferReceivingLookupModal';
 import { BodyText } from '@/components/data-display/Typography';
 import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
-import { getStockLoginUserDisplay } from '@/features/stock/utils/loginUser';
-import { formatDate } from '@/utils/format';
+import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
+import { formatDate } from '@/utils/core/format';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -118,7 +118,7 @@ const mapTransferVehicles = (item: TransferReceivingLookupItem): TransferReceivi
     engine_size: v.engine_size?.toString() || (v as { cc?: number }).cc?.toString() || '',
     type_code: v.type_code || (v as { type?: string }).type || '',
     engine_no: v.engine_no ?? '',
-    condition: v.condition || '‡∏£‡∏ñ‡πÉ‡∏´‡∏°‡πà',
+    condition: v.condition || '√∂„À¡Ë',
     aging_days: v.aging_days || 0,
     transfer_status: v.transfer_status || 'Pending',
     from_branch_name: item.from_branch_name,
@@ -180,7 +180,7 @@ const TransferReceivingFormContainer = () => {
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '‡πÑ‡∏°‡πà‡∏£‡∏∞‡∏ö‡∏∏‡πÅ‡∏ú‡∏ô‡∏Å',
+    _presenceAccount?.department || '‰¡Ë√–∫ÿ·ºπ°',
   );
 
   const { handleGoBack } = useLeaveConfirmation({
@@ -213,7 +213,7 @@ const TransferReceivingFormContainer = () => {
 
   const handleBeforeSubmit = () => {
     if (!formData.transfer_no || !formData.receive_date) {
-      Alert.warning('‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏•‡πÑ‡∏°‡πà‡∏Ñ‡∏£‡∏ö‡∏ñ‡πâ‡∏ß‡∏ô', '‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡∏£‡∏∞‡∏ö‡∏∏‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÉ‡∏ö‡∏™‡∏±‡πà‡∏á‡πÇ‡∏¢‡∏Å‡∏¢‡πâ‡∏≤‡∏¢‡πÅ‡∏•‡∏∞‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏£‡∏ñ');
+      Alert.warning('¢ÈÕ¡Ÿ≈‰¡Ë§√∫∂È«π', '°√ÿ≥“√–∫ÿ‡≈¢∑’Ë„∫ —Ëß‚¬°¬È“¬·≈–«—π∑’Ë√—∫√∂');
       return false;
     }
 
@@ -222,17 +222,17 @@ const TransferReceivingFormContainer = () => {
     const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
 
     return {
-      '‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢': formData.transfer_no || '-',
-      '‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢': formData.transfer_date || '-',
-      '‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢': formData.receive_date || '-',
-      '‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á': `${fromBranchName}`,
-      '‡∏õ‡∏•‡∏≤‡∏¢‡∏ó‡∏≤‡∏á': `${toBranchName} / ${toWarehouseName}`,
-      '‡∏û‡∏ô‡∏±‡∏Å‡∏á‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡πÇ‡∏≠‡∏ô': formData.sender_staff_id || '-',
-      '‡∏û‡∏ô‡∏±‡∏Å‡∏á‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡πÇ‡∏≠‡∏ô': formData.receiver_staff_id || '-',
-      '‡∏à‡∏≥‡∏ô‡∏ß‡∏ô‡∏£‡∏ñ‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö': `${vehicles.length} ‡∏Ñ‡∏±‡∏ô`,
+      '‡≈¢∑’Ë„∫‚Õπ¬È“¬': formData.transfer_no || '-',
+      '«—π∑’Ë‚Õπ¬È“¬': formData.transfer_date || '-',
+      '«—π∑’Ë√—∫‚Õπ¬È“¬': formData.receive_date || '-',
+      'µÈπ∑“ß': `${fromBranchName}`,
+      'ª≈“¬∑“ß': `${toBranchName} / ${toWarehouseName}`,
+      'æπ—°ß“π∑’Ë‚Õπ': formData.sender_staff_id || '-',
+      'æπ—°ß“π∑’Ë√—∫‚Õπ': formData.receiver_staff_id || '-',
+      '®”π«π√∂∑’Ë√—∫': `${vehicles.length} §—π`,
       vehicleList: vehicles.map(v => ({
         ...v,
-        remark: '‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏à‡∏≤‡∏Å‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢',
+        remark: '√—∫‡¢È“ ‘π§È“®“°°“√‚Õπ¬È“¬',
       })),
     };
   };
@@ -244,7 +244,7 @@ const TransferReceivingFormContainer = () => {
       await receiveItem(transferDoc.id, formData.receiver_staff_id, formData.receive_date);
     }
 
-    Alert.success('‡∏ö‡∏±‡∏ô‡∏ó‡∏∂‡∏Å‡∏£‡∏±‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏™‡∏≥‡πÄ‡∏£‡πá‡∏à');
+    Alert.success('∫—π∑÷°√—∫‚Õπ¬È“¬ ”‡√Á®');
     navigate('/stock/transfer');
   };
 
@@ -274,14 +274,14 @@ const TransferReceivingFormContainer = () => {
       to_branch_name: resolveBranchName(branches || [], item.to_branch_id, item.to_branch_name),
       from_warehouse_name: resolveWarehouseName(warehouses || [], item.from_warehouse_id, item.from_warehouse_name),
       to_warehouse_name: resolveWarehouseName(warehouses || [], item.to_warehouse_id, item.to_warehouse_name),
-      status_label: '‡∏¢‡∏±‡∏á‡πÑ‡∏°‡πà‡∏î‡∏≥‡πÄ‡∏ô‡∏¥‡∏ô‡∏Å‡∏≤‡∏£',
+      status_label: '¬—ß‰¡Ë¥”‡π‘π°“√',
     }));
   }, [savedItems, branches, warehouses, canViewAllBranches, branchId]);
 
   const agingBadge = (days: number) => {
-    if (days > 180) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} ‡∏ß‡∏±‡∏ô)</BodyText>;
-    if (days > 90) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-primary-50 text-primary-600 border border-primary-200 uppercase tracking-widest leading-none">{days} ‡∏ß‡∏±‡∏ô</BodyText>;
-    return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-widest leading-none">{days} ‡∏ß‡∏±‡∏ô</BodyText>;
+    if (days > 180) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} «—π)</BodyText>;
+    if (days > 90) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-primary-50 text-primary-600 border border-primary-200 uppercase tracking-widest leading-none">{days} «—π</BodyText>;
+    return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-widest leading-none">{days} «—π</BodyText>;
   };
 
   const brandOptions = useMemo(
@@ -297,9 +297,9 @@ const TransferReceivingFormContainer = () => {
   const statusOptions = useMemo(
     () => Array.from(new Set(
       vehicles.map((item) =>
-        item.transfer_status === 'Pending' || item.transfer_status === '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢'
-          ? '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢'
-          : '‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢',
+        item.transfer_status === 'Pending' || item.transfer_status === '√Õ‚Õπ¬È“¬'
+          ? '√Õ‚Õπ¬È“¬'
+          : 'æ√ÈÕ¡¢“¬',
       ),
     )).sort(),
     [vehicles],
@@ -322,9 +322,9 @@ const TransferReceivingFormContainer = () => {
     const term = searchTerm.trim().toLowerCase();
     return vehicles.filter((item) => {
       const statusLabel =
-        item.transfer_status === 'Pending' || item.transfer_status === '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢'
-          ? '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢'
-          : '‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢';
+        item.transfer_status === 'Pending' || item.transfer_status === '√Õ‚Õπ¬È“¬'
+          ? '√Õ‚Õπ¬È“¬'
+          : 'æ√ÈÕ¡¢“¬';
 
       const matchesSearch =
         !term ||
@@ -376,9 +376,9 @@ const TransferReceivingFormContainer = () => {
           case 'to_route':
             return `${row.to_branch_name || ''} ${row.to_warehouse_name || ''}`.trim();
           case 'transfer_status':
-            return row.transfer_status === 'Pending' || row.transfer_status === '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢'
-              ? '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢'
-              : '‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢';
+            return row.transfer_status === 'Pending' || row.transfer_status === '√Õ‚Õπ¬È“¬'
+              ? '√Õ‚Õπ¬È“¬'
+              : 'æ√ÈÕ¡¢“¬';
           case 'aging_days':
             return row.aging_days || 0;
           default:
@@ -444,7 +444,7 @@ const TransferReceivingFormContainer = () => {
     () => [
       {
         key: 'transfer_no',
-        header: '‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢',
+        header: '‡≈¢∑’Ë„∫‚Õπ¬È“¬',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm font-medium text-primary-600 whitespace-nowrap">
             {row.transfer_no || '-'}
@@ -453,7 +453,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'transfer_date',
-        header: '‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢',
+        header: '«—π∑’Ë‚Õπ¬È“¬',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 tabular-nums whitespace-nowrap">
             {formatDate(row.transfer_date)}
@@ -462,7 +462,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'chassis_no',
-        header: '‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á',
+        header: '‡≈¢µ—«∂—ß',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm font-medium text-slate-800 uppercase whitespace-nowrap">
             {row.chassis_no || '-'}
@@ -471,7 +471,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'brand',
-        header: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠',
+        header: '¬’ËÀÈÕ',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
             {row.brand || '-'}
@@ -480,7 +480,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'model_desc',
-        header: '‡∏£‡∏∏‡πà‡∏ô‡∏£‡∏ñ',
+        header: '√ÿËπ√∂',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
             {row.model_desc || row.model_name || '-'}
@@ -489,7 +489,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'color',
-        header: '‡∏™‡∏µ',
+        header: ' ’',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
             {row.color || '-'}
@@ -498,7 +498,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'condition',
-        header: '‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏£‡∏ñ',
+        header: 'ª√–‡¿∑√∂',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
             {row.condition || '-'}
@@ -507,7 +507,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'from_route',
-        header: '‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á',
+        header: 'µÈπ∑“ß',
         render: (row: TransferReceivingVehicleRow) => (
           <div className="flex flex-col">
             <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
@@ -521,7 +521,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'to_route',
-        header: '‡∏õ‡∏•‡∏≤‡∏¢‡∏ó‡∏≤‡∏á',
+        header: 'ª≈“¬∑“ß',
         render: (row: TransferReceivingVehicleRow) => (
           <div className="flex flex-col">
             <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
@@ -535,11 +535,11 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'transfer_status',
-        header: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞',
+        header: ' ∂“π–',
         render: (row: TransferReceivingVehicleRow) => (
           <StatusBadge
-            status={row.transfer_status === 'Pending' || row.transfer_status === '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢' ? 'pending' : 'completed'}
-            label={row.transfer_status === 'Pending' || row.transfer_status === '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢' ? '‡∏£‡∏≠‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢' : '‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢'}
+            status={row.transfer_status === 'Pending' || row.transfer_status === '√Õ‚Õπ¬È“¬' ? 'pending' : 'completed'}
+            label={row.transfer_status === 'Pending' || row.transfer_status === '√Õ‚Õπ¬È“¬' ? '√Õ‚Õπ¬È“¬' : 'æ√ÈÕ¡¢“¬'}
           />
         ),
       },
@@ -555,7 +555,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'engine_no',
-        header: '‡πÄ‡∏•‡∏Ç‡πÄ‡∏Ñ‡∏£‡∏∑‡πà‡∏≠‡∏á',
+        header: '‡≈¢‡§√◊ËÕß',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
             {row.engine_no || '-'}
@@ -564,7 +564,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'aging_days',
-        header: '‡∏à‡∏≥‡∏ô‡∏ß‡∏ô‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏≠‡∏¢‡∏π‡πà‡πÉ‡∏ô‡∏™‡∏ï‡πä‡∏≠‡∏Ñ',
+        header: '®”π«π«—π∑’ËÕ¬ŸË„π µÍÕ§',
         align: 'center' as const,
         render: (row: TransferReceivingVehicleRow) => agingBadge(row.aging_days || 0),
       },
@@ -589,11 +589,11 @@ const TransferReceivingFormContainer = () => {
             onCancel={handleGoBack}
             activeUsers={activeUsers}
             myPresenceId={presenceMyId}
-            newLabel="‡πÄ‡∏û‡∏¥‡πà‡∏°‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡πÉ‡∏´‡∏°‡πà"
+            newLabel="‡æ‘Ë¡√“¬°“√„À¡Ë"
             onNew={() => window.location.reload()}
-            onVoid={() => Alert.info('Coming Soon', '‡∏£‡∏∞‡∏ö‡∏ö‡∏¢‡∏Å‡πÄ‡∏•‡∏¥‡∏Å‡∏Å‡∏≥‡∏•‡∏±‡∏á‡∏û‡∏±‡∏í‡∏ô‡∏≤')}
-            voidLabel="‡∏¢‡∏Å‡πÄ‡∏•‡∏¥‡∏Å‡πÄ‡∏≠‡∏Å‡∏™‡∏≤‡∏£"
-            title="‡∏ö‡∏±‡∏ô‡∏ó‡∏∂‡∏Å‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏à‡∏≤‡∏Å‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢‡∏£‡∏∞‡∏´‡∏ß‡πà‡∏≤‡∏á‡∏™‡∏≤‡∏Ç‡∏≤"
+            onVoid={() => Alert.info('Coming Soon', '√–∫∫¬°‡≈‘°°”≈—ßæ—≤π“')}
+            voidLabel="¬°‡≈‘°‡Õ° “√"
+            title="∫—π∑÷°√—∫‡¢È“ ‘π§È“®“°°“√‚Õπ¬È“¬√–À«Ë“ß “¢“"
             icon={TbPackageImport}
             onBack={handleGoBack}
             notifySave={{
@@ -606,17 +606,17 @@ const TransferReceivingFormContainer = () => {
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.transfer_no || '--'}
-            docLabel="‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢"
-            saveLabel="‡∏ö‡∏±‡∏ô‡∏ó‡∏∂‡∏Å‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤"
+            docLabel="‡≈¢∑’Ë„∫‚Õπ¬È“¬"
+            saveLabel="∫—π∑÷°√—∫‡¢È“"
             leftActions={
               <div className="flex items-center gap-2">
                 <InquiryButton
-                  title="‡∏™‡∏≠‡∏ö‡∏ñ‡∏≤‡∏°‡∏Å‡∏≤‡∏£‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢ (‡∏™‡πà‡∏ß‡∏ô‡∏Å‡∏•‡∏≤‡∏á)"
+                  title=" Õ∫∂“¡°“√‚Õπ¬È“¬ ( Ë«π°≈“ß)"
                   columns={[
-                    { key: 'transfer_no', label: '‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÇ‡∏≠‡∏ô' },
-                    { key: 'from_branch_name', label: '‡πÇ‡∏≠‡∏ô‡∏à‡∏≤‡∏Å' },
-                    { key: 'to_branch_name', label: '‡πÇ‡∏≠‡∏ô‡πÑ‡∏õ' },
-                    { key: 'status', label: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞' },
+                    { key: 'transfer_no', label: '‡≈¢∑’Ë‚Õπ' },
+                    { key: 'from_branch_name', label: '‚Õπ®“°' },
+                    { key: 'to_branch_name', label: '‚Õπ‰ª' },
+                    { key: 'status', label: ' ∂“π–' },
                   ]}
                   data={inquiryData}
                   onSelect={(item: StockTransferItem) => applyTransferSelection(item as TransferReceivingLookupItem)}
@@ -626,10 +626,10 @@ const TransferReceivingFormContainer = () => {
             toolItems={[
               {
                 id: 'print-transfer',
-                label: '‡∏û‡∏¥‡∏°‡∏û‡πå‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢',
+                label: 'æ‘¡æÏ„∫‚Õπ¬È“¬',
                 icon: TbArrowsLeftRight,
                 onClick: () =>
-                  Alert.info('‡∏Å‡∏≥‡∏•‡∏±‡∏á‡∏û‡∏¥‡∏°‡∏û‡πå‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô‡∏¢‡πâ‡∏≤‡∏¢...', '‡∏£‡∏∞‡∏ö‡∏ö‡∏Å‡∏≥‡∏•‡∏±‡∏á‡πÄ‡∏ï‡∏£‡∏µ‡∏¢‡∏°‡πÑ‡∏ü‡∏•‡πå‡πÄ‡∏û‡∏∑‡πà‡∏≠‡∏î‡∏≤‡∏ß‡∏ô‡πå‡πÇ‡∏´‡∏•‡∏î'),
+                  Alert.info('°”≈—ßæ‘¡æÏ„∫‚Õπ¬È“¬...', '√–∫∫°”≈—ß‡µ√’¬¡‰ø≈Ï‡æ◊ËÕ¥“«πÏ‚À≈¥'),
               },
             ]}
           />
@@ -648,11 +648,11 @@ const TransferReceivingFormContainer = () => {
               <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
                 <div className="shrink-0 min-w-0">
                   <BodyText as="h2" className="text-2xl font-bold text-gray-900">
-                    ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏£‡∏ñ‡∏£‡∏≠‡∏£‡∏±‡∏ö‡πÇ‡∏≠‡∏ô
+                    √“¬°“√√∂√Õ√—∫‚Õπ
                   </BodyText>
                   <BodyText as="p" className="mt-1 text-sm text-gray-500">
-                    {sortedRows.length.toLocaleString('th-TH')} ‡∏Ñ‡∏±‡∏ô
-                    {formData.transfer_no ? ` ¬∑ ${formData.transfer_no}` : ''}
+                    {sortedRows.length.toLocaleString('th-TH')} §—π
+                    {formData.transfer_no ? ` ? ${formData.transfer_no}` : ''}
                   </BodyText>
                 </div>
 
@@ -663,7 +663,7 @@ const TransferReceivingFormContainer = () => {
                     dropdownId="transfer-receiving-filter-dropdown"
                     searchTerm={searchTerm}
                     onSearchChange={setSearchTerm}
-                    searchPlaceholder="‡∏Ñ‡πâ‡∏ô‡∏´‡∏≤‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡πÇ‡∏≠‡∏ô, ‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á, ‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠, ‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á..."
+                    searchPlaceholder="§ÈπÀ“‡≈¢∑’Ë‚Õπ, ‡≈¢µ—«∂—ß, ¬’ËÀÈÕ, µÈπ∑“ß..."
                     dateFrom={dateFrom}
                     dateTo={dateTo}
                     onDateFromChange={setDateFrom}
@@ -672,7 +672,7 @@ const TransferReceivingFormContainer = () => {
                     checkboxSections={[
                       {
                         key: 'conditions',
-                        label: '‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏£‡∏ñ',
+                        label: 'ª√–‡¿∑√∂',
                         options: conditionOptions,
                         selected: conditionFilters,
                         onChange: setConditionFilters,
@@ -680,7 +680,7 @@ const TransferReceivingFormContainer = () => {
                       },
                       {
                         key: 'brands',
-                        label: '‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠',
+                        label: '¬’ËÀÈÕ',
                         options: brandOptions,
                         selected: brandFilters,
                         onChange: setBrandFilters,
@@ -688,7 +688,7 @@ const TransferReceivingFormContainer = () => {
                       },
                       {
                         key: 'statuses',
-                        label: '‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞',
+                        label: ' ∂“π–',
                         options: statusOptions,
                         selected: statusFilters,
                         onChange: setStatusFilters,
@@ -696,7 +696,7 @@ const TransferReceivingFormContainer = () => {
                       },
                       {
                         key: 'from-branch',
-                        label: '‡∏™‡∏≤‡∏Ç‡∏≤‡∏ï‡πâ‡∏ô‡∏ó‡∏≤‡∏á',
+                        label: ' “¢“µÈπ∑“ß',
                         options: fromBranchOptions,
                         selected: fromBranchFilters,
                         onChange: setFromBranchFilters,
@@ -704,7 +704,7 @@ const TransferReceivingFormContainer = () => {
                       },
                       {
                         key: 'to-branch',
-                        label: '‡∏™‡∏≤‡∏Ç‡∏≤‡∏õ‡∏•‡∏≤‡∏¢‡∏ó‡∏≤‡∏á',
+                        label: ' “¢“ª≈“¬∑“ß',
                         options: toBranchOptions,
                         selected: toBranchFilters,
                         onChange: setToBranchFilters,
@@ -719,14 +719,14 @@ const TransferReceivingFormContainer = () => {
                     className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition shrink-0 h-[38px]"
                   >
                     <TbRefresh className="h-4 w-4" />
-                    ‡∏£‡∏µ‡πÄ‡∏ü‡∏£‡∏ä
+                    √’‡ø√™
                   </button>
                 </div>
               </header>
 
               <StockHistoryTable
-                title="‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏£‡∏±‡∏ö‡∏£‡∏ñ"
-                subtitle={`${sortedRows.length.toLocaleString('th-TH')} ‡∏Ñ‡∏±‡∏ô`}
+                title="√“¬°“√√—∫√∂"
+                subtitle={`${sortedRows.length.toLocaleString('th-TH')} §—π`}
                 icon={TbTruckDelivery}
                 data={paginatedRows}
                 visibleColumns={visibleColumns}
@@ -742,8 +742,8 @@ const TransferReceivingFormContainer = () => {
                     <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4 border border-slate-200 shadow-sm">
                       <svg className="text-2xl text-slate-400 w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                     </div>
-                    <BodyText className="text-sm font-bold text-slate-700 mb-1">‡∏¢‡∏±‡∏á‡πÑ‡∏°‡πà‡∏°‡∏µ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏£‡∏ñ</BodyText>
-                    <BodyText className="text-xs text-slate-500">‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÉ‡∏ö‡πÇ‡∏≠‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏≠‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤‡πÄ‡∏û‡∏∑‡πà‡∏≠‡∏î‡∏∂‡∏á‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏•‡∏£‡∏ñ</BodyText>
+                    <BodyText className="text-sm font-bold text-slate-700 mb-1">¬—ß‰¡Ë¡’√“¬°“√√∂</BodyText>
+                    <BodyText className="text-xs text-slate-500">°√ÿ≥“‡≈◊Õ°„∫‚Õπ∑’Ë√Õ√—∫‡¢È“‡æ◊ËÕ¥÷ß¢ÈÕ¡Ÿ≈√∂</BodyText>
                   </div>
                 }
                 pagination={{

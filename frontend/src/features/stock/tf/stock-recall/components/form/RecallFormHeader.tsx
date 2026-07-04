@@ -62,7 +62,7 @@ const RecallFormHeader = ({
             <LookupField
               label="สาขาที่เรียกเก็บ"
               value={(() => {
-                const b = branches.find((x: BranchItem) => String(x.branch_id) === form.from_branch_id);
+                const b = branches.find((x: BranchItem) => String(x.id) === form.from_branch_id);
                 return b ? `${b.branch_code} - ${b.branch_name}` : '';
               })()}
               placeholder="คลิกเลือกสาขาที่ต้องการเรียกเก็บรถ..."

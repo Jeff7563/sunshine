@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useSalesOrder } from '../hooks/useSalesOrder';
-import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
+import { useSalesOrder } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder';
+import { useSalesOrderForm } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm';
 import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 const emptyAccessory = {
@@ -14,12 +14,12 @@ const emptyAccessory = {
   discount: 0,
   source: 'internal' as const,
 };
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
 import { createPortal } from 'react-dom';
@@ -80,7 +80,7 @@ const SalesOrderPage = () => {
 
   const handleNew = () => {
     if (isTransactionActive || editingId) {
-      Alert.confirm('à¸¢à¸à¹€à¸¥à¸´à¸à¸£à¸²à¸¢à¸à¸²à¸£?', 'à¸„à¸¸à¸“à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¢à¸à¹€à¸¥à¸´à¸à¸à¸²à¸£à¸—à¸³à¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰à¹ƒà¸Šà¹ˆà¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ? à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸—à¸µà¹ˆà¸à¸£à¸­à¸à¹„à¸§à¹‰à¸ˆà¸°à¸–à¸¹à¸à¸¥à¹‰à¸²à¸‡à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”', 'warning')
+      Alert.confirm('Â¡àÅÔ¡ÃÒÂ¡ÒÃ?', '¤Ø³µéÍ§¡ÒÃÂ¡àÅÔ¡¡ÒÃ·ÓÃÒÂ¡ÒÃ¹ÕéãªèËÃ×ÍäÁè? ¢éÍÁÙÅ·Õè¡ÃÍ¡äÇé¨Ð¶Ù¡ÅéÒ§·Ñé§ËÁ´', 'warning')
         .then((r) => {
           if (r.isConfirmed) {
             resetAndGoForm();
@@ -95,64 +95,64 @@ const SalesOrderPage = () => {
   };
 
   const handleSave = async () => {
-    if (!formData.contractDate) { fireOnTop('à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸„à¸£à¸š', 'à¸à¸£à¸¸à¸“à¸²à¸£à¸°à¸šà¸¸à¸§à¸±à¸™à¸—à¸³à¸ªà¸±à¸à¸à¸²', 'warning'); return; }
-    if (!formData.firstName || !formData.lastName) { fireOnTop('à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸„à¸£à¸š', 'à¸à¸£à¸¸à¸“à¸²à¸à¸£à¸­à¸à¸Šà¸·à¹ˆà¸­-à¸™à¸²à¸¡à¸ªà¸à¸¸à¸¥à¸¥à¸¹à¸à¸„à¹‰à¸²', 'warning'); return; }
+    if (!formData.contractDate) { fireOnTop('¢éÍÁÙÅäÁè¤Ãº', '¡ÃØ³ÒÃÐºØÇÑ¹·ÓÊÑ­­Ò', 'warning'); return; }
+    if (!formData.firstName || !formData.lastName) { fireOnTop('¢éÍÁÙÅäÁè¤Ãº', '¡ÃØ³Ò¡ÃÍ¡ª×èÍ-¹ÒÁÊ¡ØÅÅÙ¡¤éÒ', 'warning'); return; }
     
     const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
 
     const headerFields = [
-      { label: 'à¸ªà¸²à¸‚à¸²', value: '-' },
-      { label: 'à¸§à¸±à¸™à¸—à¸µà¹ˆà¸—à¸³à¸ªà¸±à¸à¸à¸²', value: formData.contractDate || '-' },
-      { label: 'à¸žà¸™à¸±à¸à¸‡à¸²à¸™à¸‚à¸²à¸¢', value: formData.salespersonName || formData.salespersonId || '-' },
-      { label: 'à¸­à¹‰à¸²à¸‡à¸­à¸´à¸‡à¹ƒà¸šà¸ˆà¸­à¸‡', value: formData.bookingNo || '-' },
-      { label: 'à¸Šà¸·à¹ˆà¸­-à¸™à¸²à¸¡à¸ªà¸à¸¸à¸¥à¸¥à¸¹à¸à¸„à¹‰à¸²', value: `${formData.firstName || ''} ${formData.lastName || ''}` },
-      { label: 'à¹€à¸šà¸­à¸£à¹Œà¹‚à¸—à¸£à¸¨à¸±à¸žà¸—à¹Œ', value: formData.customerPhone || '-' },
-      { label: 'à¹€à¸¥à¸‚à¸•à¸±à¸§à¸–à¸±à¸‡', value: formData.chassisNo || '-' },
-      { label: 'à¸›à¸£à¸°à¹€à¸ à¸—à¸à¸²à¸£à¸‚à¸²à¸¢', value: formData.paymentMethod || '-' }
+      { label: 'ÊÒ¢Ò', value: '-' },
+      { label: 'ÇÑ¹·Õè·ÓÊÑ­­Ò', value: formData.contractDate || '-' },
+      { label: '¾¹Ñ¡§Ò¹¢ÒÂ', value: formData.salespersonName || formData.salespersonId || '-' },
+      { label: 'ÍéÒ§ÍÔ§ãº¨Í§', value: formData.bookingNo || '-' },
+      { label: 'ª×èÍ-¹ÒÁÊ¡ØÅÅÙ¡¤éÒ', value: `${formData.firstName || ''} ${formData.lastName || ''}` },
+      { label: 'àºÍÃìâ·ÃÈÑ¾·ì', value: formData.customerPhone || '-' },
+      { label: 'àÅ¢µÑÇ¶Ñ§', value: formData.chassisNo || '-' },
+      { label: '»ÃÐàÀ·¡ÒÃ¢ÒÂ', value: formData.paymentMethod || '-' }
     ];
 
     const tables = [];
     if (formData.accessories && formData.accessories.length > 0) {
       tables.push({
-        title: 'à¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸¸à¸›à¸à¸£à¸“à¹Œ/à¸‚à¸­à¸‡à¹à¸–à¸¡',
+        title: 'ÃÒÂ¡ÒÃÍØ»¡Ã³ì/¢Í§á¶Á',
         columns: [
-          { header: 'à¸Šà¸·à¹ˆà¸­à¸­à¸¸à¸›à¸à¸£à¸“à¹Œ', accessor: 'name' },
-          { header: 'à¸›à¸£à¸°à¹€à¸ à¸—', accessor: 'is_gift_text' },
-          { header: 'à¸ˆà¸³à¸™à¸§à¸™', accessor: 'quantity', align: 'right' as const },
-          { header: 'à¸£à¸²à¸„à¸²à¸£à¸§à¸¡', accessor: 'total_price', align: 'right' as const }
+          { header: 'ª×èÍÍØ»¡Ã³ì', accessor: 'name' },
+          { header: '»ÃÐàÀ·', accessor: 'is_gift_text' },
+          { header: '¨Ó¹Ç¹', accessor: 'quantity', align: 'right' as const },
+          { header: 'ÃÒ¤ÒÃÇÁ', accessor: 'total_price', align: 'right' as const }
         ],
         data: formData.accessories.map((a: any) => ({
           ...a,
-          is_gift_text: a.is_gift === 'Y' ? 'à¸‚à¸­à¸‡à¹à¸–à¸¡' : 'à¸‹à¸·à¹‰à¸­à¹€à¸žà¸´à¹ˆà¸¡',
+          is_gift_text: a.is_gift === 'Y' ? '¢Í§á¶Á' : '«×éÍà¾ÔèÁ',
           total_price: ((a.unit_price || 0) * (a.quantity || 1) - (a.discount || 0)).toLocaleString('th-TH')
         }))
       });
     }
 
     const summaryItems = [
-      { label: 'à¸¡à¸¹à¸¥à¸„à¹ˆà¸²à¸‚à¸­à¸‡à¹à¸–à¸¡', value: giftTotal },
-      { label: 'à¸¢à¸­à¸”à¸£à¸§à¸¡à¸­à¸¸à¸›à¸à¸£à¸“à¹Œ (à¸‹à¸·à¹‰à¸­à¹€à¸žà¸´à¹ˆà¸¡)', value: nonGiftTotal },
-      { label: 'à¸¢à¸­à¸”à¸£à¸§à¸¡à¸—à¸±à¹‰à¸‡à¸ªà¸´à¹‰à¸™', value: accessoryTotal, isTotal: true, colorClass: 'text-primary-600' }
+      { label: 'ÁÙÅ¤èÒ¢Í§á¶Á', value: giftTotal },
+      { label: 'ÂÍ´ÃÇÁÍØ»¡Ã³ì («×éÍà¾ÔèÁ)', value: nonGiftTotal },
+      { label: 'ÂÍ´ÃÇÁ·Ñé§ÊÔé¹', value: accessoryTotal, isTotal: true, colorClass: 'text-primary-600' }
     ];
 
     const result = await showSalesConfirmAlert({
-      title: 'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸šà¸±à¸™à¸—à¸¶à¸à¹ƒà¸šà¸ªà¸±à¹ˆà¸‡à¸‚à¸²à¸¢',
-      headerTitle: 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹ƒà¸šà¸ªà¸±à¹ˆà¸‡à¸‚à¸²à¸¢',
+      title: 'Â×¹ÂÑ¹ºÑ¹·Ö¡ãºÊÑè§¢ÒÂ',
+      headerTitle: '¢éÍÁÙÅãºÊÑè§¢ÒÂ',
       headerFields,
       tables,
       summaryItems,
-      note: 'à¸à¸£à¸¸à¸“à¸²à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸„à¸§à¸²à¸¡à¸–à¸¹à¸à¸•à¹‰à¸­à¸‡à¸‚à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸¥à¸¹à¸à¸„à¹‰à¸²à¹à¸¥à¸°à¸à¸²à¸£à¸ªà¸±à¹ˆà¸‡à¸‹à¸·à¹‰à¸­à¸à¹ˆà¸­à¸™à¸¢à¸·à¸™à¸¢à¸±à¸™à¸šà¸±à¸™à¸—à¸¶à¸'
+      note: '¡ÃØ³ÒµÃÇ¨ÊÍº¤ÇÒÁ¶Ù¡µéÍ§¢Í§¢éÍÁÙÅÅÙ¡¤éÒáÅÐ¡ÒÃÊÑè§«×éÍ¡èÍ¹Â×¹ÂÑ¹ºÑ¹·Ö¡'
     });
 
     if ((result as any).isConfirmed) {
-      fireOnTop('à¸ªà¸³à¹€à¸£à¹‡à¸ˆ', 'à¸šà¸±à¸™à¸—à¸¶à¸à¸£à¸²à¸¢à¸à¸²à¸£à¸‚à¸²à¸¢à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢', 'success');
+      fireOnTop('ÊÓàÃç¨', 'ºÑ¹·Ö¡ÃÒÂ¡ÒÃ¢ÒÂàÃÕÂºÃéÍÂ', 'success');
       resetAndGoForm();
       navigate('/sales/order');
     }
   };
 
   const addAccessory = (source: 'internal' | 'external') => {
-    if (!newAcc.code || !newAcc.name) { fireOnTop('à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸„à¸£à¸š', 'à¸à¸£à¸¸à¸“à¸²à¸à¸£à¸­à¸à¸£à¸«à¸±à¸ªà¹à¸¥à¸°à¸Šà¸·à¹ˆà¸­à¸­à¸¸à¸›à¸à¸£à¸“à¹Œ', 'warning'); return; }
+    if (!newAcc.code || !newAcc.name) { fireOnTop('¢éÍÁÙÅäÁè¤Ãº', '¡ÃØ³Ò¡ÃÍ¡ÃËÑÊáÅÐª×èÍÍØ»¡Ã³ì', 'warning'); return; }
     setField('accessories', [...(formData.accessories ?? []), { ...newAcc, id: Date.now(), source }]);
     setNewAcc({ ...emptyAccessory });
   };
@@ -194,11 +194,11 @@ const SalesOrderPage = () => {
   const hasCustomer = !!(formData as any).customerId || !!(formData as any).customer_id;
 
   const tabs = [
-    { id: 'customer', label: 'à¸œà¸¹à¹‰à¸‹à¸·à¹‰à¸­à¹à¸¥à¸°à¸ªà¸´à¸™à¸„à¹‰à¸²', icon: TbUser },
-    { id: 'accessories', label: 'à¸­à¸¸à¸›à¸à¸£à¸“à¹Œ & à¸‚à¸­à¸‡à¹à¸–à¸¡', icon: TbGift, badge: accessories?.length || 0 },
-    { id: 'pricing', label: 'à¸£à¸²à¸„à¸²à¸ªà¸´à¸™à¸„à¹‰à¸²', icon: TbCurrencyBaht },
-    { id: 'insurance', label: 'à¹à¸–à¸¡ à¸žà¸£à¸š à¸›à¸£à¸°à¸à¸±à¸™', icon: TbShield },
-    { id: 'payment', label: 'à¸ªà¸£à¸¸à¸›à¸£à¸²à¸¢à¸à¸²à¸£à¹€à¸à¹‡à¸šà¹€à¸‡à¸´à¸™', icon: TbReportMoney, badge: paymentItems?.length || 0 }
+    { id: 'customer', label: '¼Ùé«×éÍáÅÐÊÔ¹¤éÒ', icon: TbUser },
+    { id: 'accessories', label: 'ÍØ»¡Ã³ì & ¢Í§á¶Á', icon: TbGift, badge: accessories?.length || 0 },
+    { id: 'pricing', label: 'ÃÒ¤ÒÊÔ¹¤éÒ', icon: TbCurrencyBaht },
+    { id: 'insurance', label: 'á¶Á ¾Ãº »ÃÐ¡Ñ¹', icon: TbShield },
+    { id: 'payment', label: 'ÊÃØ»ÃÒÂ¡ÒÃà¡çºà§Ô¹', icon: TbReportMoney, badge: paymentItems?.length || 0 }
   ];
 
   const stepItems = tabs.map(t => ({
@@ -213,13 +213,13 @@ const SalesOrderPage = () => {
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title="à¸šà¸±à¸™à¸—à¸¶à¸à¹ƒà¸šà¸ªà¸±à¹ˆà¸‡à¸‚à¸²à¸¢"
+          title="ºÑ¹·Ö¡ãºÊÑè§¢ÒÂ"
           icon={TbReceipt2}
           onBack={handleGoBack}
           onInquiry={() => navigate('/sales/order/dashboard')}
           onCancel={handleGoBack}
           onNew={handleNew}
-          newLabel="à¹€à¸žà¸´à¹ˆà¸¡à¸£à¸²à¸¢à¸à¸²à¸£à¹ƒà¸«à¸¡à¹ˆ"
+          newLabel="à¾ÔèÁÃÒÂ¡ÒÃãËÁè"
           notifySave={{
             triggerId: 'btn-sales-order-save',
             editingId,
@@ -227,9 +227,9 @@ const SalesOrderPage = () => {
             onSubmit: handleSave,
           }}
           isNew={!editingId}
-          saveLabel="à¸šà¸±à¸™à¸—à¸¶à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥"
+          saveLabel="ºÑ¹·Ö¡¢éÍÁÙÅ"
           docNo={formData.saleDocumentNo || '--'}
-          docLabel="à¹€à¸¥à¸‚à¸—à¸µà¹ˆà¹€à¸­à¸à¸ªà¸²à¸£"
+          docLabel="àÅ¢·ÕèàÍ¡ÊÒÃ"
           recorderName={'-'}
           recordDate={formData.booking_date || '-'}
           leftActions={null}
@@ -251,12 +251,12 @@ const SalesOrderPage = () => {
           </div>
           <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
             <InquiryButton
-              title="à¸ªà¸­à¸šà¸–à¸²à¸¡à¹ƒà¸šà¸ªà¸±à¹ˆà¸‡à¸‚à¸²à¸¢"
+              title="ÊÍº¶ÒÁãºÊÑè§¢ÒÂ"
               columns={[
-                { key: 'saleDocumentNo', label: 'à¹€à¸¥à¸‚à¸—à¸µà¹ˆà¹€à¸­à¸à¸ªà¸²à¸£', width: '180px' },
-                { key: 'contract_date_display', label: 'à¸§à¸±à¸™à¸—à¸³à¸ªà¸±à¸à¸à¸²', width: '140px' },
-                { key: 'full_name', label: 'à¸Šà¸·à¹ˆà¸­à¸¥à¸¹à¸à¸„à¹‰à¸²' },
-                { key: 'productCode', label: 'à¸£à¸«à¸±à¸ªà¸ªà¸´à¸™à¸„à¹‰à¸²' },
+                { key: 'saleDocumentNo', label: 'àÅ¢·ÕèàÍ¡ÊÒÃ', width: '180px' },
+                { key: 'contract_date_display', label: 'ÇÑ¹·ÓÊÑ­­Ò', width: '140px' },
+                { key: 'full_name', label: 'ª×èÍÅÙ¡¤éÒ' },
+                { key: 'productCode', label: 'ÃËÑÊÊÔ¹¤éÒ' },
               ]}
               data={[]}
               selectedRowId={editingId}
@@ -269,7 +269,7 @@ const SalesOrderPage = () => {
                   onClick={onClick}
                   className="h-8 text-xs px-3 font-semibold shadow-sm"
                 >
-                  à¸ªà¸­à¸šà¸–à¸²à¸¡à¹ƒà¸šà¸ªà¸±à¹ˆà¸‡à¸‚à¸²à¸¢
+                  ÊÍº¶ÒÁãºÊÑè§¢ÒÂ
                 </Button>
               )}
             />
@@ -334,8 +334,8 @@ const SalesOrderPage = () => {
 
       {isNewCustomerModalOpen && createPortal(
         <ModalFrame
-          title="à¸šà¸±à¸™à¸—à¸¶à¸à¹‚à¸›à¸£à¹„à¸Ÿà¸¥à¹Œà¸¥à¸¹à¸à¸„à¹‰à¸²à¹ƒà¸«à¸¡à¹ˆ"
-          subtitle="à¸à¸£à¸­à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸¥à¸¹à¸à¸„à¹‰à¸²à¹ƒà¸«à¸¡à¹ˆ à¹€à¸¡à¸·à¹ˆà¸­à¸šà¸±à¸™à¸—à¸¶à¸à¹€à¸ªà¸£à¹‡à¸ˆà¹à¸¥à¹‰à¸§ à¸à¸”à¸›à¸´à¸”à¹€à¸žà¸·à¹ˆà¸­à¸à¸¥à¸±à¸šà¸¡à¸²à¸¢à¸±à¸‡à¸«à¸™à¹‰à¸²à¸‚à¸²à¸¢"
+          title="ºÑ¹·Ö¡â»Ãä¿ÅìÅÙ¡¤éÒãËÁè"
+          subtitle="¡ÃÍ¡¢éÍÁÙÅÅÙ¡¤éÒãËÁè àÁ×èÍºÑ¹·Ö¡àÊÃç¨áÅéÇ ¡´»Ô´à¾×èÍ¡ÅÑºÁÒÂÑ§Ë¹éÒ¢ÒÂ"
           maxWidth="full"
           onClose={() => setIsNewCustomerModalOpen(false)}
         >

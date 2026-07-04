@@ -57,4 +57,3 @@ export { default as DepositTypesPage } from './setup-sell/setup-deposit-types/pa
 
 // Re-exports setup-web
 export * from './setup-web';
-

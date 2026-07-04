@@ -17,7 +17,7 @@ import {
     PRODUCT_LOOKUP,
     PRODUCT_GROUP_LOOKUP,
     type TransferReportFilter,
-} from './constants';
+} from '@/regionAPI/pr/pr_reports_transfer/constants';
 
 type LookupState = {
     open: boolean;

@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_residential_type\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmResidentialTypeAPI } from './api';
 import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmResidentialType = () => {
     try {
       const result = await ctmResidentialTypeAPI.listResidentialTypes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer residential types:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmResidentialTypeUpsertPayload) => {
+  const createItem = async (payload: CtmResidentialTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmResidentialTypeAPI.createResidentialType(formData);
+      const result = await ctmResidentialTypeAPI.createResidentialType(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer residential types:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmResidentialTypeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmResidentialTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmResidentialTypeAPI.updateResidentialType(id, formData);
+      await ctmResidentialTypeAPI.updateResidentialType(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer residential types:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmResidentialType = () => {
       await ctmResidentialTypeAPI.deleteResidentialType(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer residential types:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

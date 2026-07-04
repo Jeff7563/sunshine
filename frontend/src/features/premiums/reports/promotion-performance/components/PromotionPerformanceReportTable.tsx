@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbTable } from 'react-icons/tb';
 
-interface PromotionPerformanceRecord {
+export interface PromotionPerformanceRecord {
     campaignName: string;
     startDate: string;
     endDate: string;

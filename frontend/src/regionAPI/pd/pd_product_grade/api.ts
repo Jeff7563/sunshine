@@ -1,29 +1,24 @@
-// RegionAPI: API layer
-// File: pd\pd_product_grade\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd/pd_product_setup_grade/grades';
 
 export const pdProductGradeAPI = {
   listGrades: async (): Promise<PdProductGradeRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd/pd_product_setup_grade/grades',
+    const res = await requestJson<PdApiResponse<PdProductGradeRecord[]> | PdProductGradeRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch grades'
+      'Failed to fetch grade',
     );
     return unwrapPdRows(res);
   },
 
   createGrade: async (payload: PdProductGradeUpsertPayload): Promise<PdProductGradeRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd/pd_product_setup_grade/grades',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create grade'
+    const res = await requestJson<PdApiResponse<PdProductGradeRecord> | PdProductGradeRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create grade',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create grade');
@@ -31,13 +26,10 @@ export const pdProductGradeAPI = {
   },
 
   updateGrade: async (id: number, payload: PdProductGradeUpsertPayload): Promise<PdProductGradeRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd/pd_product_setup_grade/grades/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update grade'
+    const res = await requestJson<PdApiResponse<PdProductGradeRecord> | PdProductGradeRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update grade',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update grade');
@@ -46,9 +38,9 @@ export const pdProductGradeAPI = {
 
   deleteGrade: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_grade/grades/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete grade'
+      'Failed to delete grade',
     );
   },
 };

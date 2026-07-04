@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
@@ -16,7 +16,7 @@ import {
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import {
   TbChartBar,
   TbFilter,
@@ -30,20 +30,20 @@ import {
   TbChecklist,
 } from 'react-icons/tb';
 import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
-import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { formatDate } from "../../../utils/formatDate";
-import { StockReceiveItem } from "../../../pd/stock-receive/types";
+import { StockReceiveItem } from "@/regionAPI/st/st_stock_receive/types";
 
 type SortOrder =
   "by_receive_chassis" | "by_date" | "by_chassis" | "by_brand_model";
 type StockStatusFilter = "all" | "new" | "used";
 type SourceFrc =
-  "all" | "‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢" | "‡∏£‡∏±‡∏ö‡πÄ‡∏ó‡∏¥‡∏£‡πå‡∏ô" | "‡∏õ‡∏£‡∏∞‡∏°‡∏π‡∏•" | "‡∏£‡∏±‡∏ö‡∏ã‡∏∑‡πâ‡∏≠" | "‡∏£‡∏ñ‡∏Ñ‡∏∑‡∏ô";
+  "all" | "æ√ÈÕ¡¢“¬" | "√—∫‡∑‘√Ïπ" | "ª√–¡Ÿ≈" | "√—∫´◊ÈÕ" | "√∂§◊π";
 type PrintType = "horizontal" | "vertical";
 
 interface ReceiveCostVehicle {
@@ -68,7 +68,7 @@ const ReportReceiveCostPage = () => {
     _presenceUserName,
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || '‡πÑ‡∏°‡πà‡∏£‡∏∞‡∏ö‡∏∏‡πÅ‡∏ú‡∏ô‡∏Å'
+    _presenceAccount?.department || '‰¡Ë√–∫ÿ·ºπ°'
   );
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -221,7 +221,7 @@ const ReportReceiveCostPage = () => {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0" myPresenceId={presenceMyId} activeUsers={activeUsers}
-            title="‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô‡∏Å‡∏≤‡∏£‡∏£‡∏±‡∏ö‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤‡∏î‡∏π‡∏£‡∏≤‡∏Ñ‡∏≤‡∏ó‡∏∏‡∏ô"
+            title="√“¬ß“π°“√√—∫ ‘π§È“¥Ÿ√“§“∑ÿπ"
             icon={TbChartBar}
             onBack={() => navigate("/stock/report")}
             isNew={false}
@@ -261,7 +261,7 @@ const ReportReceiveCostPage = () => {
                   }}
                   icon={TbPlayerPlay}
                 >
-                  ‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠
+                  ª√–¡«≈º≈ÀπÈ“®Õ
                 </Button>
               </div>
             }
@@ -284,7 +284,7 @@ const ReportReceiveCostPage = () => {
                   as="h3"
                   className="text-sm font-bold m-0 uppercase tracking-wider"
                 >
-                  ‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô
+                  ‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π
                 </SectionTitle>
               </div>
               <button className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -299,55 +299,55 @@ const ReportReceiveCostPage = () => {
             {isFilterExpanded && (
               <div className="p-6 space-y-6">
                 {/* Lookup Parameters Grid */}
-                <FormSection title="‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏Å‡∏≤‡∏£‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô" cols={4} showDivider={false}>
+                <FormSection title="‡ß◊ËÕπ‰¢°“√ÕÕ°√“¬ß“π" cols={4} showDivider={false}>
                   <DatePicker
-                    label="‡∏à‡∏≤‡∏Å‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà"
+                    label="®“°«—π∑’Ë"
                     value={filters.date_from}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_from: val }))
                     }
                   />
                   <DatePicker
-                    label="‡∏ñ‡∏∂‡∏á‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà"
+                    label="∂÷ß«—π∑’Ë"
                     value={filters.date_to}
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_to: val }))
                     }
                   />
                   <LookupField
-                    label="‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏£‡∏ñ"
+                    label=" ∂“π∑’Ë√—∫√∂"
                     value={filters.receive_status_name}
                     onClick={() => setModal("receive_status", true)}
                   />
                   <LookupField
-                    label="‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ / ‡∏ú‡∏π‡πâ‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢"
+                    label="‡®È“Àπ’È / ºŸÈ®”ÀπË“¬"
                     value={filters.creditor_name}
                     onClick={() => setModal("creditor", true)}
                   />
 
                   <LookupField
-                    label="‡∏£‡∏∏‡πà‡∏ô‡∏£‡∏ñ"
+                    label="√ÿËπ√∂"
                     value={filters.model_name}
                     onClick={() => setModal("model", true)}
                   />
                   <LookupField
-                    label="‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
+                    label="ª√–‡¿∑ ‘π§È“"
                     value={filters.product_type_name}
                     onClick={() => setModal("product_type", true)}
                   />
                   <LookupField
-                    label="‡∏™‡∏µ‡∏£‡∏ñ"
+                    label=" ’√∂"
                     value={filters.color_name}
                     onClick={() => setModal("color", true)}
                   />
                   <LookupField
-                    label="‡πÅ‡∏ö‡∏ö‡∏£‡∏ñ"
+                    label="·∫∫√∂"
                     value={filters.type_code_name}
                     onClick={() => setModal("type_code", true)}
                   />
 
                   <InputField
-                    label="‡∏Ç‡∏ô‡∏≤‡∏î‡πÄ‡∏Ñ‡∏£‡∏∑‡πà‡∏≠‡∏á‡∏¢‡∏ô‡∏ï‡πå (>= CC)"
+                    label="¢π“¥‡§√◊ËÕß¬πµÏ (>= CC)"
                     value={
                       filters.engine_size_min === "0"
                         ? ""
@@ -359,15 +359,15 @@ const ReportReceiveCostPage = () => {
                         engine_size_min: e.target.value.replace(/[^0-9.]/g, ""),
                       }))
                     }
-                    placeholder="‡πÄ‡∏ä‡πà‡∏ô 110"
+                    placeholder="‡™Ëπ 110"
                   />
                   <LookupField
-                    label="‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö‡∏£‡∏ñ"
+                    label=" ∂“π∑’Ë‡°Á∫√∂"
                     value={filters.storage_status_name}
                     onClick={() => setModal("storage_status", true)}
                   />
                   <LookupField
-                    label="‡∏Ñ‡∏•‡∏±‡∏á‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
+                    label="§≈—ß ‘π§È“"
                     value={filters.warehouse_name}
                     onClick={() => setModal("warehouse", true)}
                   />
@@ -378,40 +378,40 @@ const ReportReceiveCostPage = () => {
                   <div className="flex flex-wrap items-center gap-6">
                     {/* Sorting Order */}
                     <SegmentedControl
-                      label="‡∏Å‡∏≤‡∏£‡πÄ‡∏£‡∏µ‡∏¢‡∏á‡∏•‡∏≥‡∏î‡∏±‡∏ö"
+                      label="°“√‡√’¬ß≈”¥—∫"
                       value={sortOrder}
                       onChange={(val) => setSortOrder(val as SortOrder)}
                       options={[
                         {
-                          label: "‡πÉ‡∏ö‡∏£‡∏±‡∏ö, ‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á",
+                          label: "„∫√—∫, ‡≈¢µ—«∂—ß",
                           value: "by_receive_chassis",
                         },
-                        { label: "‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡πÉ‡∏ö‡∏£‡∏±‡∏ö", value: "by_date" },
+                        { label: "«—π∑’Ë„∫√—∫", value: "by_date" },
                       ]}
                     />
 
                     {/* Stock Status Selector */}
                     <SegmentedControl
-                      label="‡∏™‡∏†‡∏≤‡∏û‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå"
+                      label=" ¿“æ√∂¬πµÏ"
                       value={stockStatus}
                       onChange={(val) =>
                         setStockStatus(val as StockStatusFilter)
                       }
                       options={[
-                        { label: "‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î", value: "all" },
-                        { label: "‡πÄ‡∏â‡∏û‡∏≤‡∏∞‡∏£‡∏ñ‡πÉ‡∏´‡∏°‡πà", value: "new" },
-                        { label: "‡πÄ‡∏â‡∏û‡∏≤‡∏∞‡∏£‡∏ñ‡πÄ‡∏Å‡πà‡∏≤", value: "used" },
+                        { label: "∑—ÈßÀ¡¥", value: "all" },
+                        { label: "‡©æ“–√∂„À¡Ë", value: "new" },
+                        { label: "‡©æ“–√∂‡°Ë“", value: "used" },
                       ]}
                     />
 
                     {/* Print Layout Orientation */}
                     <SegmentedControl
-                      label="‡∏Å‡∏≤‡∏£‡∏ß‡∏≤‡∏á‡πÅ‡∏ô‡∏ß‡πÄ‡∏≠‡∏Å‡∏™‡∏≤‡∏£"
+                      label="°“√«“ß·π«‡Õ° “√"
                       value={printType}
                       onChange={(val) => setPrintType(val as PrintType)}
                       options={[
-                        { label: "‡πÅ‡∏ô‡∏ß‡∏ô‡∏≠‡∏ô", value: "horizontal" },
-                        { label: "‡πÅ‡∏ô‡∏ß‡∏ï‡∏±‡πâ‡∏á", value: "vertical" },
+                        { label: "·π«πÕπ", value: "horizontal" },
+                        { label: "·π«µ—Èß", value: "vertical" },
                       ]}
                     />
                   </div>
@@ -419,16 +419,16 @@ const ReportReceiveCostPage = () => {
                   <div className="flex flex-wrap items-center justify-between gap-6 border-t border-zinc-100 pt-4">
                     {/* Source Frc Options */}
                     <SegmentedControl
-                      label="‡πÅ‡∏´‡∏•‡πà‡∏á‡∏ó‡∏µ‡πà‡∏°‡∏≤ (‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞‡∏£‡∏ñ)"
+                      label="·À≈Ëß∑’Ë¡“ ( ∂“π–√∂)"
                       value={sourceFrc}
                       onChange={(val) => setSourceFrc(val as SourceFrc)}
                       options={[
-                        { label: "‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î", value: "all" },
-                        { label: "‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢", value: "‡∏û‡∏£‡πâ‡∏≠‡∏°‡∏Ç‡∏≤‡∏¢" },
-                        { label: "‡∏£‡∏±‡∏ö‡πÄ‡∏ó‡∏¥‡∏£‡πå‡∏ô", value: "‡∏£‡∏±‡∏ö‡πÄ‡∏ó‡∏¥‡∏£‡πå‡∏ô" },
-                        { label: "‡∏õ‡∏£‡∏∞‡∏°‡∏π‡∏•", value: "‡∏õ‡∏£‡∏∞‡∏°‡∏π‡∏•" },
-                        { label: "‡∏£‡∏±‡∏ö‡∏ã‡∏∑‡πâ‡∏≠", value: "‡∏£‡∏±‡∏ö‡∏ã‡∏∑‡πâ‡∏≠" },
-                        { label: "‡∏£‡∏ñ‡∏Ñ‡∏∑‡∏ô", value: "‡∏£‡∏ñ‡∏Ñ‡∏∑‡∏ô" },
+                        { label: "∑—ÈßÀ¡¥", value: "all" },
+                        { label: "æ√ÈÕ¡¢“¬", value: "æ√ÈÕ¡¢“¬" },
+                        { label: "√—∫‡∑‘√Ïπ", value: "√—∫‡∑‘√Ïπ" },
+                        { label: "ª√–¡Ÿ≈", value: "ª√–¡Ÿ≈" },
+                        { label: "√—∫´◊ÈÕ", value: "√—∫´◊ÈÕ" },
+                        { label: "√∂§◊π", value: "√∂§◊π" },
                       ]}
                     />
 
@@ -439,7 +439,7 @@ const ReportReceiveCostPage = () => {
                         icon={TbRefresh}
                         onClick={handleResetFilters}
                       >
-                        ‡∏•‡πâ‡∏≤‡∏á‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡∏ó‡∏±‡πâ‡∏á‡∏´‡∏°‡∏î
+                        ≈È“ß‡ß◊ËÕπ‰¢∑—ÈßÀ¡¥
                       </Button>
                       <Button
                         variant="primary"
@@ -450,7 +450,7 @@ const ReportReceiveCostPage = () => {
                           setShouldScroll(true);
                         }}
                       >
-                        ‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
+                        ‡√‘Ë¡ª√–¡«≈º≈
                       </Button>
                     </div>
                   </div>
@@ -473,12 +473,12 @@ const ReportReceiveCostPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ‡∏à‡∏≥‡∏ô‡∏ß‡∏ô‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå‡∏£‡∏ß‡∏°‡∏ó‡∏±‡πâ‡∏á‡∏™‡∏¥‡πâ‡∏ô
+                      ®”π«π√∂¬πµÏ√«¡∑—Èß ‘Èπ
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        ‡∏Ñ‡∏±‡∏ô
+                        §—π
                       </span>
                     </div>
                   </div>
@@ -490,14 +490,14 @@ const ReportReceiveCostPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      ‡∏£‡∏≤‡∏Ñ‡∏≤‡∏ó‡∏∏‡∏ô‡∏£‡∏ß‡∏°‡∏™‡∏∞‡∏™‡∏°
+                      √“§“∑ÿπ√«¡ – ¡
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {totalCost.toLocaleString("th-TH", {
                         minimumFractionDigits: 2,
                       })}{" "}
                       <span className="text-sm font-medium text-slate-400">
-                        ‡∏ö‡∏≤‡∏ó
+                        ∫“∑
                       </span>
                     </div>
                   </div>
@@ -507,8 +507,8 @@ const ReportReceiveCostPage = () => {
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="‡∏™‡∏£‡∏∏‡∏õ‡∏£‡∏≤‡∏Ñ‡∏≤‡∏ó‡∏∏‡∏ô‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤‡∏™‡∏∞‡∏™‡∏°"
-                  subtitle={`‡∏Ç‡πâ‡∏≠‡∏°‡∏π‡∏• ‡∏ì ‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏≠‡∏≠‡∏Å‡∏£‡∏≤‡∏¢‡∏á‡∏≤‡∏ô | ‡∏£‡∏≤‡∏¢‡∏Å‡∏≤‡∏£‡∏£‡∏ñ‡∏¢‡∏ô‡∏ï‡πå‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤ ${processedData.length} ‡∏Ñ‡∏±‡∏ô`}
+                  title=" √ÿª√“§“∑ÿπ√—∫‡¢È“ – ¡"
+                  subtitle={`¢ÈÕ¡Ÿ≈ ≥ «—π∑’ËÕÕ°√“¬ß“π | √“¬°“√√∂¬πµÏ√—∫‡¢È“ ${processedData.length} §—π`}
                   icon={TbChartBar}
                   isWhiteHeader={true}
                   data={paginatedResults}
@@ -527,7 +527,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "‡πÄ‡∏•‡∏Ç‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤",
+                      header: "‡≈¢∑’Ë√—∫ ‘π§È“",
                       key: "receive_id",
                       render: (row) => (
                         <BodyText
@@ -539,7 +539,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "‡∏ß‡∏±‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö",
+                      header: "«—π∑’Ë√—∫",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -550,7 +550,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ / ‡∏ú‡∏π‡πâ‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢",
+                      header: "‡®È“Àπ’È / ºŸÈ®”ÀπË“¬",
                       key: "creditor_name",
                       render: (row) => (
                         <BodyText
@@ -562,7 +562,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "‡πÄ‡∏•‡∏Ç‡∏ï‡∏±‡∏ß‡∏ñ‡∏±‡∏á (VIN)",
+                      header: "‡≈¢µ—«∂—ß (VIN)",
                       key: "chassis_no",
                       render: (row) => (
                         <BodyText
@@ -574,7 +574,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "‡∏¢‡∏µ‡πà‡∏´‡πâ‡∏≠ / ‡∏£‡∏∏‡πà‡∏ô‡∏£‡∏ñ",
+                      header: "¬’ËÀÈÕ / √ÿËπ√∂",
                       render: (row) => (
                         <BodyText
                           as="span"
@@ -585,7 +585,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "‡∏£‡∏≤‡∏Ñ‡∏≤‡∏ó‡∏∏‡∏ô (‡∏ö‡∏≤‡∏ó)",
+                      header: "√“§“∑ÿπ (∫“∑)",
                       align: "right",
                       render: (row) => (
                         <BodyText
@@ -613,22 +613,22 @@ const ReportReceiveCostPage = () => {
                     <div className="bg-zinc-50/70 px-8 py-5 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans font-bold">
                       <div className="flex items-center gap-3">
                         <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">
-                          ‡∏¢‡∏≠‡∏î‡∏£‡∏ß‡∏°‡∏ó‡∏±‡πâ‡∏á‡∏™‡∏¥‡πâ‡∏ô:
+                          ¬Õ¥√«¡∑—Èß ‘Èπ:
                         </span>
                         <span className="text-[17px] font-black text-slate-800 font-mono bg-white px-4 py-1.5 rounded-xl border border-zinc-200 shadow-inner">
-                          {processedData.length.toLocaleString()} ‡∏Ñ‡∏±‡∏ô
+                          {processedData.length.toLocaleString()} §—π
                         </span>
                       </div>
                       <div className="flex items-center gap-4">
                         <span className="text-slate-500 text-sm font-semibold">
-                          ‡∏°‡∏π‡∏•‡∏Ñ‡πà‡∏≤‡∏ï‡πâ‡∏ô‡∏ó‡∏∏‡∏ô‡∏™‡∏∞‡∏™‡∏°‡∏£‡∏ß‡∏°:
+                          ¡Ÿ≈§Ë“µÈπ∑ÿπ – ¡√«¡:
                         </span>
                         <span className="text-2xl font-black text-primary-600 font-mono tracking-tight">
                           {totalCost.toLocaleString("th-TH", {
                             minimumFractionDigits: 2,
                           })}{" "}
                           <span className="text-xs text-slate-400 uppercase font-bold ml-1">
-                            ‡∏ö‡∏≤‡∏ó
+                            ∫“∑
                           </span>
                         </span>
                       </div>
@@ -647,20 +647,20 @@ const ReportReceiveCostPage = () => {
                 as="h4"
                 className="text-lg font-bold text-slate-700"
               >
-                ‡∏Å‡∏£‡∏∏‡∏ì‡∏≤‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏á‡∏∑‡πà‡∏≠‡∏ô‡πÑ‡∏Ç‡πÅ‡∏•‡∏∞‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•
+                °√ÿ≥“‡≈◊Õ°‡ß◊ËÕπ‰¢·≈–‡√‘Ë¡ª√–¡«≈º≈
               </SectionTitle>
               <BodyText
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                ‡∏£‡∏∞‡∏ö‡∏∏‡∏ß‡∏±‡∏ô‡πÅ‡∏•‡∏∞‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ/‡∏ú‡∏π‡πâ‡∏à‡∏≥‡∏´‡∏ô‡πà‡∏≤‡∏¢‡πÄ‡∏û‡∏∑‡πà‡∏≠‡∏ß‡∏¥‡πÄ‡∏Ñ‡∏£‡∏≤‡∏∞‡∏´‡πå‡∏ï‡πâ‡∏ô‡∏ó‡∏∏‡∏ô‡∏£‡∏±‡∏ö‡πÄ‡∏Ç‡πâ‡∏≤
-                ‡∏à‡∏≤‡∏Å‡∏ô‡∏±‡πâ‡∏ô‡∏Å‡∏î‡∏õ‡∏∏‡πà‡∏°{" "}
+                √–∫ÿ«—π·≈–‡®È“Àπ’È/ºŸÈ®”ÀπË“¬‡æ◊ËÕ«‘‡§√“–ÀÏµÈπ∑ÿπ√—∫‡¢È“
+                ®“°π—Èπ°¥ªÿË¡{" "}
                 <span className="font-bold text-primary-500">
-                  "‡πÄ‡∏£‡∏¥‡πà‡∏°‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•"
+                  "‡√‘Ë¡ª√–¡«≈º≈"
                 </span>{" "}
-                ‡∏´‡∏£‡∏∑‡∏≠{" "}
+                À√◊Õ{" "}
                 <span className="font-bold text-primary-500">
-                  "‡∏õ‡∏£‡∏∞‡∏°‡∏ß‡∏•‡∏ú‡∏•‡∏´‡∏ô‡πâ‡∏≤‡∏à‡∏≠"
+                  "ª√–¡«≈º≈ÀπÈ“®Õ"
                 </span>
               </BodyText>
             </div>
@@ -670,10 +670,10 @@ const ReportReceiveCostPage = () => {
         {/* Lookup Modals */}
         <LookupModal
           open={modals.creditor}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ"
+          title="‡≈◊Õ°‡®È“Àπ’È"
           columns={[
-            { key: "supplier_id", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "creditor_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡πÄ‡∏à‡πâ‡∏≤‡∏´‡∏ô‡∏µ‡πâ" },
+            { key: "supplier_id", label: "√À— " },
+            { key: "creditor_name", label: "™◊ËÕ‡®È“Àπ’È" },
           ]}
           data={Array.from(
             new Map(
@@ -695,10 +695,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.model}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏£‡∏∏‡πà‡∏ô"
+          title="‡≈◊Õ°√ÿËπ"
           columns={[
-            { key: "model_code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "model_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏£‡∏∏‡πà‡∏ô" },
+            { key: "model_code", label: "√À— " },
+            { key: "model_name", label: "™◊ËÕ√ÿËπ" },
           ]}
           data={models}
           onClose={() => setModal("model", false)}
@@ -713,10 +713,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.product_type}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó‡∏™‡∏¥‡∏ô‡∏Ñ‡πâ‡∏≤"
+          title="‡≈◊Õ°ª√–‡¿∑ ‘π§È“"
           columns={[
-            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "name", label: "‡∏õ‡∏£‡∏∞‡πÄ‡∏†‡∏ó" },
+            { key: "code", label: "√À— " },
+            { key: "name", label: "ª√–‡¿∑" },
           ]}
           data={[]}
           onClose={() => setModal("product_type", false)}
@@ -731,10 +731,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.color}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏µ"
+          title="‡≈◊Õ° ’"
           columns={[
-            { key: "color_code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "color_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏µ" },
+            { key: "color_code", label: "√À— " },
+            { key: "color_name", label: "™◊ËÕ ’" },
           ]}
           data={colors}
           onClose={() => setModal("color", false)}
@@ -749,10 +749,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.type_code}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡πÅ‡∏ö‡∏ö"
+          title="‡≈◊Õ°·∫∫"
           columns={[
-            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "name", label: "‡∏ä‡∏∑‡πà‡∏≠‡πÅ‡∏ö‡∏ö" },
+            { key: "code", label: "√À— " },
+            { key: "name", label: "™◊ËÕ·∫∫" },
           ]}
           data={[]}
           onClose={() => setModal("type_code", false)}
@@ -767,10 +767,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.receive_status}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏ñ‡∏≤‡∏ô‡∏ó‡∏µ‡πà‡∏£‡∏±‡∏ö‡∏£‡∏ñ"
+          title="‡≈◊Õ° ∂“π∑’Ë√—∫√∂"
           columns={[
-            { key: "branch_code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "branch_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏™‡∏≤‡∏Ç‡∏≤" },
+            { key: "branch_code", label: "√À— " },
+            { key: "branch_name", label: "™◊ËÕ “¢“" },
           ]}
           data={branches}
           onClose={() => setModal("receive_status", false)}
@@ -785,10 +785,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.storage_status}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö"
+          title="‡≈◊Õ° ∂“π–∑’Ë‡°Á∫"
           columns={[
-            { key: "code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "name", label: "‡∏™‡∏ñ‡∏≤‡∏ô‡∏∞" },
+            { key: "code", label: "√À— " },
+            { key: "name", label: " ∂“π–" },
           ]}
           data={[]}
           onClose={() => setModal("storage_status", false)}
@@ -803,10 +803,10 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.warehouse}
-          title="‡πÄ‡∏•‡∏∑‡∏≠‡∏Å‡∏Ñ‡∏•‡∏±‡∏á‡∏ó‡∏µ‡πà‡πÄ‡∏Å‡πá‡∏ö"
+          title="‡≈◊Õ°§≈—ß∑’Ë‡°Á∫"
           columns={[
-            { key: "warehouse_code", label: "‡∏£‡∏´‡∏±‡∏™" },
-            { key: "warehouse_name", label: "‡∏ä‡∏∑‡πà‡∏≠‡∏Ñ‡∏•‡∏±‡∏á" },
+            { key: "warehouse_code", label: "√À— " },
+            { key: "warehouse_name", label: "™◊ËÕ§≈—ß" },
           ]}
           data={warehouses}
           onClose={() => setModal("warehouse", false)}

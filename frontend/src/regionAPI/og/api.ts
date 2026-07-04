@@ -1,4 +1,4 @@
-﻿import { requestJson } from '../shared';
+import { requestJson } from '../shared';
 import { unwrapRows, unwrapRow, type ApiResponse } from './shared';
 
 export interface OgMainCompany {

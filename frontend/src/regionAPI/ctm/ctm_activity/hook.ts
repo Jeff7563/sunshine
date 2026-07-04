@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_activity\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmActivityAPI } from './api';
 import type { CtmActivityRecord, CtmActivityUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmActivity = () => {
     try {
       const result = await ctmActivityAPI.listActivities();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer activities:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmActivityUpsertPayload) => {
+  const createItem = async (payload: CtmActivityUpsertPayload) => {
     setError(null);
     try {
-      await ctmActivityAPI.createActivity(formData);
+      const result = await ctmActivityAPI.createActivity(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer activities:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmActivityUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmActivityUpsertPayload) => {
     setError(null);
     try {
-      await ctmActivityAPI.updateActivity(id, formData);
+      await ctmActivityAPI.updateActivity(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer activities:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmActivity = () => {
       await ctmActivityAPI.deleteActivity(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer activities:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

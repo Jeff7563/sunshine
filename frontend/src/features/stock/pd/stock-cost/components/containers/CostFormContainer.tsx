@@ -2,15 +2,15 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { Alert } from '@/utils/sweetalert';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
 import { useStStockCost } from '@/regionAPI/st/st_stock_cost';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
-import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert.tsx';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+import { showVehicleConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
 import { TbCurrencyBaht } from 'react-icons/tb';
 import { ScrollToTop, StepFormLayout, InquiryButton } from '@/components';
 import {
@@ -103,7 +103,7 @@ export default function CostFormContainer() {
 
     const found = receiveItems.find((r) => r.receive_id === searchCode);
     if (!found) {
-      Alert.error('ไม่พบข้อมูล', `ไม่พบใบรับสินค้าเลขที่ ${searchCode}`);
+      Alert.error('��辺������', `��辺��Ѻ�Թ����Ţ��� ${searchCode}`);
       return;
     }
 
@@ -118,11 +118,11 @@ export default function CostFormContainer() {
     }));
 
     const availableVehicles = found.vehicles.filter(
-      (v) => v.stock_status === 'พร้อมขาย' || !v.stock_status,
+      (v) => v.stock_status === '��������' || !v.stock_status,
     );
 
     if (availableVehicles.length === 0) {
-      Alert.warning('ไม่พบรถพร้อมขาย', 'ไม่พบรถที่มีสถานะ "พร้อมขาย" ในเอกสารใบรับนี้');
+      Alert.warning('��辺ö��������', '��辺ö�����ʶҹ� "��������" ��͡�����Ѻ���');
       return;
     }
 
@@ -219,29 +219,29 @@ export default function CostFormContainer() {
 
   const handleSave = async () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่อ้างอิงใบรับและสาขา');
+      Alert.warning('���������ú��ǹ', '��س��к��Ţ�����ҧ�ԧ��Ѻ����Ң�');
       return;
     }
 
     const activeVehicles = vehicleList.filter((v) => (v as CostVehicleItem & { _isSelected?: boolean })._isSelected !== false);
     if (activeVehicles.length === 0) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกอย่างน้อย 1 คันเพื่อบันทึกต้นทุน');
+      Alert.warning('���������ú��ǹ', '��س����͡���ҧ���� 1 �ѹ���ͺѹ�֡�鹷ع');
       return;
     }
 
     const branchName = branches.find((b) => b.id === formData.branch_id)?.branch_name || '-';
 
     const headerFields = [
-      { label: 'เลขที่ต้นทุนรถ (CST)', value: formData.cost_code || '-' },
-      { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
-      { label: 'วันที่บันทึกรับต้นทุน', value: formData.record_date || '-' },
-      { label: 'สาขาที่บันทึก', value: branchName },
-      { label: 'ผู้จำหน่าย/เจ้าหนี้', value: formData.creditor_name || '-' },
-      { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },
-      { label: 'ใบกำกับภาษี / วันที่', value: `${formData.tax_invoice_no || '-'} (${formData.tax_invoice_date || '-'})` },
-      { label: 'ต้นทุนก่อนภาษีรวม', value: `${amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
-      { label: 'ภาษีมูลค่าเพิ่มรวม', value: `${vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
-      { label: 'ยอดสุทธิรวมทั้งสิ้น', value: `${totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
+      { label: '�Ţ���鹷عö (CST)', value: formData.cost_code || '-' },
+      { label: '��ҧ�ԧ��Ѻ�Թ��� (REC)', value: formData.receive_ref_no || '-' },
+      { label: '�ѹ���ѹ�֡�Ѻ�鹷ع', value: formData.record_date || '-' },
+      { label: '�Ңҷ��ѹ�֡', value: branchName },
+      { label: '����˹���/���˹��', value: formData.creditor_name || '-' },
+      { label: '����Թ��� / �ѹ���', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },
+      { label: '㺡ӡѺ���� / �ѹ���', value: `${formData.tax_invoice_no || '-'} (${formData.tax_invoice_date || '-'})` },
+      { label: '�鹷ع��͹�������', value: `${amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} �ҷ` },
+      { label: '������Ť���������', value: `${vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} �ҷ` },
+      { label: '�ʹ�ط�����������', value: `${totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} �ҷ` },
     ];
 
     const confirmVehicleList = activeVehicles.map((v) => {
@@ -257,7 +257,7 @@ export default function CostFormContainer() {
         cost_total: v.cost_price,
         total_cost: totalVal,
         sale_price_vat: v.sell_price_vat,
-        receive_condition: v.product_type || 'รถจักรยานยนต์',
+        receive_condition: v.product_type || 'ö�ѡ��ҹ¹��',
         remark: `CC: ${v.cc || '-'}`,
       };
     });
@@ -265,15 +265,15 @@ export default function CostFormContainer() {
     const confirmResult = (await showVehicleConfirmAlert({
       headerFields,
       vehicleList: confirmVehicleList,
-      title: 'ตรวจสอบและยืนยันการบันทึกต้นทุน',
-      headerTitle: 'บันทึกข้อมูลเอกสารต้นทุนมอเตอร์ไซค์',
+      title: '��Ǩ�ͺ����׹�ѹ��úѹ�֡�鹷ع',
+      headerTitle: '�ѹ�֡�������͡��õ鹷ع������䫤�',
     })) as { isConfirmed?: boolean } | undefined;
 
     if (!confirmResult?.isConfirmed) return;
 
     resetForm();
     setIsFormOpen(false);
-    Alert.success('บันทึกข้อมูลสำเร็จ');
+    Alert.success('�ѹ�֡�����������');
   };
 
   const presenceUserName = account
@@ -286,7 +286,7 @@ export default function CostFormContainer() {
     presenceUserName,
     presenceDocId,
     account?.branch_name || 'Sunshine',
-    account?.department || 'ไม่ระบุแผนก',
+    account?.department || '����к�Ἱ�',
   );
 
   useEffect(() => {
@@ -319,8 +319,8 @@ export default function CostFormContainer() {
 
     if (isTransactionActive || editingId) {
       Alert.confirm(
-        'ยกเลิกรายการ?',
-        'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด',
+        '¡��ԡ��¡��?',
+        '�س��ͧ���¡��ԡ��÷���¡�ù�����������? �����ŷ���͡���ж١��ҧ������',
       ).then((result) => {
         if (result.isConfirmed) {
           resetForm();
@@ -336,11 +336,11 @@ export default function CostFormContainer() {
 
   const handleSaveRedirect = () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเอกสารอ้างอิงและสาขา');
+      Alert.warning('���������ú��ǹ', '��س��к��͡�����ҧ�ԧ����Ң�');
       return;
     }
     if (vehicleList.length === 0) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'ต้องมีรายการรถอย่างน้อย 1 รายการ');
+      Alert.warning('���������ú��ǹ', '��ͧ����¡��ö���ҧ���� 1 ��¡��');
       return;
     }
     handleSave();
@@ -357,7 +357,7 @@ export default function CostFormContainer() {
       requestCancel(itemToVoid, reason);
       setModalOpen('void', false);
       setItemToVoid(null);
-      Alert.success('ยกเลิกรายการสำเร็จ');
+      Alert.success('¡��ԡ��¡�������');
     }
   };
 
@@ -397,7 +397,7 @@ export default function CostFormContainer() {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0"
-            title="บันทึกต้นทุนสินค้ารับรถ"
+            title="�ѹ�֡�鹷ع�Թ����Ѻö"
             icon={TbCurrencyBaht}
             onBack={handleGoBack}
             onCancel={handleGoBack}
@@ -409,22 +409,22 @@ export default function CostFormContainer() {
                     onCancel: handleGoBack,
                     onSubmit: handleSaveRedirect,
                     onBeforeSubmit: () => ({
-                      'เลขที่ต้นทุนรถ': formData.cost_code || 'รายการใหม่',
-                      'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
-                      'วันที่บันทึก': formData.record_date || '-',
-                      'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
-                      'พนักงานผู้รับรถ': (() => {
+                      '�Ţ���鹷عö': formData.cost_code || '��¡������',
+                      '��ҧ�ԧ�Ţ�Ѻö': formData.receive_ref_no || '-',
+                      '�ѹ���ѹ�֡': formData.record_date || '-',
+                      '����˹��� (���˹��)': formData.creditor_name || '-',
+                      '��ѡ�ҹ����Ѻö': (() => {
                         const emp = uiEmployees?.find((e) => e.user_id === Number(formData.receiver_id));
                         const name = emp ? `${emp.first_name ?? ''} ${emp.last_name ?? ''}`.trim() : '';
                         return name || formData.receiver_id || '-';
                       })(),
-                      'ใบกำกับภาษี': formData.tax_invoice_no || '-',
-                      'วันที่ใบกำกับ': formData.tax_invoice_date || '-',
-                      'ใบส่งของ': formData.delivery_no || '-',
-                      'จำนวนรถ (คัน)': `${vehicleList?.length || 0} คัน`,
-                      'จำนวนเงินรวม (ก่อนภาษี)': `${Number(formData.amount_before_tax || 0).toLocaleString()} บาท`,
-                      'ภาษีมูลค่าเพิ่ม': `${Number(formData.vat_amount || 0).toLocaleString()} บาท`,
-                      'จำนวนเงินรวมทั้งสิ้น': `${Number(formData.total_amount_inc_tax || 0).toLocaleString()} บาท`,
+                      '㺡ӡѺ����': formData.tax_invoice_no || '-',
+                      '�ѹ���㺡ӡѺ': formData.tax_invoice_date || '-',
+                      '��觢ͧ': formData.delivery_no || '-',
+                      '�ӹǹö (�ѹ)': `${vehicleList?.length || 0} �ѹ`,
+                      '�ӹǹ�Թ��� (��͹����)': `${Number(formData.amount_before_tax || 0).toLocaleString()} �ҷ`,
+                      '������Ť������': `${Number(formData.vat_amount || 0).toLocaleString()} �ҷ`,
+                      '�ӹǹ�Թ���������': `${Number(formData.total_amount_inc_tax || 0).toLocaleString()} �ҷ`,
                     }),
                     formData,
                   }
@@ -435,23 +435,23 @@ export default function CostFormContainer() {
                 ? undefined
                 : () => handleOpenVoidModal(editingId)
             }
-            voidLabel="ยกเลิกเอกสาร"
+            voidLabel="¡��ԡ�͡���"
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.cost_code || '--'}
-            docLabel="เลขที่ต้นทุนรถ"
-            saveLabel="บันทึกข้อมูล"
-            newLabel="เพิ่มรายการใหม่"
+            docLabel="�Ţ���鹷عö"
+            saveLabel="�ѹ�֡������"
+            newLabel="������¡������"
             activeUsers={activeUsers}
             leftActions={
               <InquiryButton
-                title="สอบถามเอกสารต้นทุน"
+                title="�ͺ����͡��õ鹷ع"
                 columns={[
-                  { key: 'cost_code', label: 'เลขที่ต้นทุนรถ' },
-                  { key: 'receive_ref_no', label: 'เลขที่ใบสินค้ารับรถ' },
-                  { key: 'creditor_name', label: 'ผู้จำหน่าย' },
-                  { key: 'delivery_no', label: 'เลขใบส่ง' },
-                  { key: 'chassis_list', label: 'เลขตัวถัง' },
+                  { key: 'cost_code', label: '�Ţ���鹷عö' },
+                  { key: 'receive_ref_no', label: '�Ţ�����Թ����Ѻö' },
+                  { key: 'creditor_name', label: '����˹���' },
+                  { key: 'delivery_no', label: '�Ţ���' },
+                  { key: 'chassis_list', label: '�Ţ��Ƕѧ' },
                 ]}
                 data={items.map((i) => ({
                   ...i,
@@ -551,9 +551,9 @@ export default function CostFormContainer() {
         open={modals.void}
         onClose={() => setModalOpen('void', false)}
         onConfirm={handleConfirmVoid}
-        title="ยกเลิกบันทึกต้นทุน"
+        title="¡��ԡ�ѹ�֡�鹷ع"
         docNo={items.find((i) => i.id === itemToVoid)?.cost_code || '--'}
-        docType="ใบบันทึกต้นทุนมอเตอร์ไซค์"
+        docType="㺺ѹ�֡�鹷ع������䫤�"
         requestedBy={userName}
         voidDate={new Date().toLocaleDateString('th-TH')}
       />
@@ -564,8 +564,8 @@ export default function CostFormContainer() {
         onAction={(action) => {
           if (action === 'receipt') {
             Alert.info(
-              'กำลังเตรียมใบรับสินค้า...',
-              'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด',
+              '���ѧ�������Ѻ�Թ���...',
+              '�к����ѧ�����ż��͡������ʹ�ǹ���Ŵ',
             );
           }
         }}

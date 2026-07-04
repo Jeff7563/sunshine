@@ -7,7 +7,7 @@ import {
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
 import ReceiveCancelModal from '../modals/ReceiveCancelModal';
-import { formatDate } from '@/utils/format';
+import { formatDate } from '@/utils/core/format';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';

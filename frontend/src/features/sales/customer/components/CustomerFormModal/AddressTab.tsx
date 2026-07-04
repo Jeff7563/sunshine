@@ -1,5 +1,5 @@
 import { TbHome } from 'react-icons/tb';
-import type { CustomerFormData } from '../../type';
+import type { CustomerFormData } from '@/regionAPI/sl/sl_sales_customer/type';
 import { LookupField } from '../../../../stock/components';
 import { FormField as Field } from '@/components';
 import { CollapsibleSection, inputCls } from '../../../components/SalesUI';

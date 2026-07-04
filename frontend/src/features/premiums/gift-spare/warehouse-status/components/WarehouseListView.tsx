@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { TbBuildingWarehouse, TbMapPin, TbAlertTriangle, TbCheck, TbPlus, TbPackage } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbMapPin, TbAlertTriangle, TbCheck, TbPlus } from 'react-icons/tb';
 import { 
     DashboardMainTable, 
     ScrollToTop, 
@@ -9,7 +9,7 @@ import {
     PremiumsPageHeader 
 } from '@/features/premiums/components';
 import { StatusBadge } from '@/components/data-display';
-import { WarehouseStock } from '../types';
+import { WarehouseStock } from '@/regionAPI/pr/pr_gift_spare_warehouse_status/types';
 
 interface WarehouseListViewProps {
     warehouses: WarehouseStock[];
@@ -18,7 +18,7 @@ interface WarehouseListViewProps {
     onSelect: (warehouse: WarehouseStock) => void;
 }
 
-export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses, onBack, onAdd, onSelect }) => {
+export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses, onAdd, onSelect }) => {
     const [search, setSearch] = useState('');
 
     const stats = useMemo(() => {
@@ -166,4 +166,4 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
         </div>
     );
 };
-
+

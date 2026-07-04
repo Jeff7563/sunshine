@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { TbFileText } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 
 import { StepFormLayout } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';

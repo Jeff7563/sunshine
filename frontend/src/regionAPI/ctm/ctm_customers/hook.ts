@@ -98,3 +98,5 @@ export const useCtmCustomers = () => {
     uploadCustomerPhoto,
   };
 };
+
+export * from './hooks';

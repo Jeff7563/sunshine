@@ -1,8 +1,8 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+﻿import { usePresence } from '@/regionAPI/presence/hook';
 import { useState, useMemo } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import {
   LookupModal,
   LookupField,
@@ -11,11 +11,11 @@ import {
   DashboardMainTable,
 } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 
 const VehicleShiftFormContainer = () => {

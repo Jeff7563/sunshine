@@ -1,38 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef } from "react";
 import { TbX, TbPaperclip, TbPhoto } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition  } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useDocumentAttachment } from "../hooks/useDocumentAttachment";
-import { documentAttachmentApi } from "../services/documentAttachmentApi";
+import type { ColumnDefinition } from '@/components';
 import type {
   DocumentAttachmentFormData,
   DocumentAttachmentItem,
-} from "../types";
-// Mock data removed - use API instead
+} from '@/regionAPI/sl/sl_document_attachment/types';
+import ActionButtons from "@/components/setup/ActionButtons";
+import { SmartImageUploader } from "@/components/forms";
+import { useDocumentAttachmentPage } from '@/regionAPI/sl/sl_document_attachment/useDocumentAttachmentPage';
 
-const DOCUMENT_LOOKUP_DATA: any[] = [];
+const DOCUMENT_LOOKUP_DATA: Record<string, unknown>[] = [];
 
 type DocumentLookupItem = {
   code?: string;
   document_name?: string;
   is_active?: boolean;
 };
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-import { SmartImageUploader } from "@/components/forms";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 const PHOTO_FIELDS: { key: keyof DocumentAttachmentFormData; label: string }[] =
   [
     {
@@ -80,136 +72,33 @@ const getDocumentDisplay = (
   return `${found.document_code} - ${found.document_name}`;
 };
 
-const defaultFormData: DocumentAttachmentFormData = {
-  document_code: "",
-  document_name: "",
-  id_card_original_buyer: "",
-  id_card_original_guarantor: "",
-  id_card_copy_buyer: "",
-  id_card_copy_guarantor: "",
-  house_registration_copy: "",
-  credit_sales_contract: "",
-  application_form_buyer: "",
-  application_form_guarantor: "",
-  guarantor_warning_letter: "",
-  trade_in_book_copy: "",
-  trade_in_chassis_photo: "",
-  farmers_handbook: "",
-  additional_photo_1: "",
-  additional_photo_2: "",
-  additional_photo_3: "",
-  is_active: true,
-};
-
 const documentLookupColumns: LookupColumn[] = [
   { key: "code", label: "รหัสเอกสาร" },
   { key: "document_name", label: "ชื่อเอกสาร" },
 ];
 
-// ---------------------------------------------------------------------------
-// Page
-// ---------------------------------------------------------------------------
 const DocumentAttachmentPage = () => {
-  const { data, loading } = useDocumentAttachment();
-  const [items, setItems] = useState<DocumentAttachmentItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<DocumentAttachmentFormData>(defaultFormData);
-  const [searchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["document_code", "document_name"],
-      }),
-    [items, searchTerm],
-  );
+  const {
+    editingId,
+    formData,
+    setFormData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    items,
+  } = useDocumentAttachmentPage();
 
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
-
-  // ── helpers ──────────────────────────────────────────────────────────────
-  const setField = <K extends keyof DocumentAttachmentFormData>(
-    key: K,
-    value: DocumentAttachmentFormData[K],
-  ) => setFormData((prev) => ({ ...prev, [key]: value }));
-
-  const validateForm = () => {
-    if (!formData.document_code.trim() || !formData.document_name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุรหัสเอกสารและชื่อเอกสาร");
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  // ── CRUD ─────────────────────────────────────────────────────────────────
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        const updated = await documentAttachmentApi.update(editingId, formData);
-        setItems((prev) => prev.map((i) => (i.id === editingId ? updated : i)));
-      } else {
-        const created = await documentAttachmentApi.create(formData);
-        setItems((prev) => [...prev, created]);
-      }
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-      resetForm();
-    } catch (err) {
-      console.error("Error saving document attachment:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลเอกสารแนบได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: DocumentAttachmentItem) => {
-    setEditingId(item.id);
-    setFormData({ ...item });
+  const handleEditWithScroll = (item: DocumentAttachmentItem) => {
+    handleEdit(item);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-    if (!result.isConfirmed) return;
-    try {
-      await documentAttachmentApi.delete(id);
-      setItems((prev) => prev.filter((i) => i.id !== id));
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting document attachment:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลเอกสารแนบได้",
-      );
-    }
-  };
-
-  // ── Table columns ─────────────────────────────────────────────────────────
   const columns: ColumnDefinition<DocumentAttachmentItem>[] = [
     { header: "รหัสเอกสาร", key: "document_code", width: "15%" },
     { header: "ชื่อเอกสาร", key: "document_name", width: "35%" },
@@ -224,7 +113,7 @@ const DocumentAttachmentPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -238,22 +127,19 @@ const DocumentAttachmentPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "20%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
 
-  const headerActions = <></>;
-
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6">
       <SetupPageHeader
@@ -263,213 +149,209 @@ const DocumentAttachmentPage = () => {
       />
 
       <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลเอกสารแนบ"
-              : "เพิ่มข้อมูลเอกสารแนบใหม่"
-          }
-          icon={TbPaperclip}
-        >
-          {/* ── Document info ── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-            <div>
-              <LookupInput
-                label="รหัสเอกสาร"
-                placeholder="เลือกรหัสเอกสาร..."
-                value={formData.document_code}
-                onChange={(value) => setField("document_code", value)}
-                onSelect={(item: DocumentLookupItem) => {
-                  setFormData((prev) => ({
-                    ...prev,
-                    document_code: String(item.code ?? ""),
-                    document_name: String(item.document_name ?? ""),
-                  }));
-                }}
-                lookupColumns={documentLookupColumns}
-                lookupData={(DOCUMENT_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
-                lookupTitle="เลือกรหัสเอกสาร"
-                displayValue={getDocumentDisplay(formData.document_code, items)}
-                required
-              />
-            </div>
-
-            <FormInput
-              label="ชื่อเอกสาร"
-              placeholder="ระบุชื่อเอกสาร"
-              value={formData.document_name}
-              onChange={(value) => setField("document_name", String(value))}
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลเอกสารแนบ"
+            : "เพิ่มข้อมูลเอกสารแนบใหม่"
+        }
+        icon={TbPaperclip}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <div>
+            <LookupInput
+              label="รหัสเอกสาร"
+              placeholder="เลือกรหัสเอกสาร..."
+              value={formData.document_code}
+              onChange={(value) => updateField("document_code", value)}
+              onSelect={(item: DocumentLookupItem) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  document_code: String(item.code ?? ""),
+                  document_name: String(item.document_name ?? ""),
+                }));
+              }}
+              lookupColumns={documentLookupColumns}
+              lookupData={DOCUMENT_LOOKUP_DATA.filter(
+                (item) => (item as DocumentLookupItem).is_active !== false,
+              )}
+              lookupTitle="เลือกรหัสเอกสาร"
+              displayValue={getDocumentDisplay(formData.document_code, items)}
               required
             />
-
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setField("is_active", v)}
-              />
-            </div>
           </div>
 
-          {/* ── Photo fields ── */}
-          <div className="border-t border-gray-100 pt-5">
-            <SectionTitle as="h4" className="text-sm font-semibold text-gray-600 mb-4 flex items-center gap-2">
-              <span className="p-1 bg-primary-50 rounded border border-primary-100 text-primary-500">
-                <TbPhoto className="w-4 h-4" />
-              </span>
-              รูปภาพเอกสารแนบ
-            </SectionTitle>
+          <FormInput
+            label="ชื่อเอกสาร"
+            placeholder="ระบุชื่อเอกสาร"
+            value={formData.document_name}
+            onChange={(value) => updateField("document_name", String(value))}
+            required
+          />
 
-            {/* บัตรประชาชน */}
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
-              บัตรประชาชน (ผู้ซื้อ + ผู้ค้ำ)
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <SmartImageUploader
-                label="รูปบัตรประชาชน (ผู้ซื้อ) - ต้นฉบับ"
-                value={formData.id_card_original_buyer}
-                onChange={(v) => setField("id_card_original_buyer", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปบัตรประชาชน (ผู้ค้ำ) - ต้นฉบับ"
-                value={formData.id_card_original_guarantor}
-                onChange={(v) => setField("id_card_original_guarantor", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปสำเนาบัตรประชาชน (ผู้ซื้อ)"
-                value={formData.id_card_copy_buyer}
-                onChange={(v) => setField("id_card_copy_buyer", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปสำเนาบัตรประชาชน (ผู้ค้ำ)"
-                value={formData.id_card_copy_guarantor}
-                onChange={(v) => setField("id_card_copy_guarantor", v)}
-                enableSmartCrop={false}
-              />
-            </div>
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
 
-            {/* เอกสารสัญญา */}
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
-              เอกสารสัญญาและใบสมัคร
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <SmartImageUploader
-                label="รูปสำเนาทะเบียนบ้าน"
-                value={formData.house_registration_copy}
-                onChange={(v) => setField("house_registration_copy", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปหน้าสัญญาขายเชื่อ"
-                value={formData.credit_sales_contract}
-                onChange={(v) => setField("credit_sales_contract", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปใบสมัคร (ผู้ซื้อ พร้อมลายเซ็นลูกค้า)"
-                value={formData.application_form_buyer}
-                onChange={(v) => setField("application_form_buyer", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปใบสมัคร (ผู้ค้ำ พร้อมลายเซ็นลูกค้า)"
-                value={formData.application_form_guarantor}
-                onChange={(v) => setField("application_form_guarantor", v)}
-                enableSmartCrop={false}
-              />
-            </div>
+        <div className="border-t border-gray-100 pt-5">
+          <SectionTitle as="h4" className="text-sm font-semibold text-gray-600 mb-4 flex items-center gap-2">
+            <span className="p-1 bg-primary-50 rounded border border-primary-100 text-primary-500">
+              <TbPhoto className="w-4 h-4" />
+            </span>
+            รูปภาพเอกสารแนบ
+          </SectionTitle>
 
-            {/* เอกสารผู้ค้ำ / รถ Trade-in */}
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
-              ผู้ค้ำประกัน / รถนำเข้า / เกษตรกร
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <SmartImageUploader
-                label="รูปหนังสือเตือนผู้ค้ำประกัน"
-                value={formData.guarantor_warning_letter}
-                onChange={(v) => setField("guarantor_warning_letter", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปรถนำเข้า - สำเนาเล่มทะเบียน"
-                value={formData.trade_in_book_copy}
-                onChange={(v) => setField("trade_in_book_copy", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปรถนำเข้า - รอยขูดตัวถัง / เลขตัวถัง"
-                value={formData.trade_in_chassis_photo}
-                onChange={(v) => setField("trade_in_chassis_photo", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปสมุดเกษตรกร"
-                value={formData.farmers_handbook}
-                onChange={(v) => setField("farmers_handbook", v)}
-                enableSmartCrop={false}
-              />
-            </div>
-
-            {/* รูปเพิ่มเติม */}
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
-              รูปเพิ่มเติม
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <SmartImageUploader
-                label="รูปเพิ่มเติม 1"
-                value={formData.additional_photo_1}
-                onChange={(v) => setField("additional_photo_1", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปเพิ่มเติม 2"
-                value={formData.additional_photo_2}
-                onChange={(v) => setField("additional_photo_2", v)}
-                enableSmartCrop={false}
-              />
-              <SmartImageUploader
-                label="รูปเพิ่มเติม 3"
-                value={formData.additional_photo_3}
-                onChange={(v) => setField("additional_photo_3", v)}
-                enableSmartCrop={false}
-              />
-            </div>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+            บัตรประชาชน (ผู้ซื้อ + ผู้ค้ำ)
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <SmartImageUploader
+              label="รูปบัตรประชาชน (ผู้ซื้อ) - ต้นฉบับ"
+              value={formData.id_card_original_buyer}
+              onChange={(v) => updateField("id_card_original_buyer", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปบัตรประชาชน (ผู้ค้ำ) - ต้นฉบับ"
+              value={formData.id_card_original_guarantor}
+              onChange={(v) => updateField("id_card_original_guarantor", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปสำเนาบัตรประชาชน (ผู้ซื้อ)"
+              value={formData.id_card_copy_buyer}
+              onChange={(v) => updateField("id_card_copy_buyer", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปสำเนาบัตรประชาชน (ผู้ค้ำ)"
+              value={formData.id_card_copy_guarantor}
+              onChange={(v) => updateField("id_card_copy_guarantor", v)}
+              enableSmartCrop={false}
+            />
           </div>
 
-          {/* ── Actions ── */}
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+            เอกสารสัญญาและใบสมัคร
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <SmartImageUploader
+              label="รูปสำเนาทะเบียนบ้าน"
+              value={formData.house_registration_copy}
+              onChange={(v) => updateField("house_registration_copy", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปหน้าสัญญาขายเชื่อ"
+              value={formData.credit_sales_contract}
+              onChange={(v) => updateField("credit_sales_contract", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปใบสมัคร (ผู้ซื้อ พร้อมลายเซ็นลูกค้า)"
+              value={formData.application_form_buyer}
+              onChange={(v) => updateField("application_form_buyer", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปใบสมัคร (ผู้ค้ำ พร้อมลายเซ็นลูกค้า)"
+              value={formData.application_form_guarantor}
+              onChange={(v) => updateField("application_form_guarantor", v)}
+              enableSmartCrop={false}
+            />
           </div>
-        </FormSection>
+
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+            ผู้ค้ำประกัน / รถนำเข้า / เกษตรกร
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <SmartImageUploader
+              label="รูปหนังสือเตือนผู้ค้ำประกัน"
+              value={formData.guarantor_warning_letter}
+              onChange={(v) => updateField("guarantor_warning_letter", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปรถนำเข้า - สำเนาเล่มทะเบียน"
+              value={formData.trade_in_book_copy}
+              onChange={(v) => updateField("trade_in_book_copy", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปรถนำเข้า - รอยขูดตัวถัง / เลขตัวถัง"
+              value={formData.trade_in_chassis_photo}
+              onChange={(v) => updateField("trade_in_chassis_photo", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปสมุดเกษตรกร"
+              value={formData.farmers_handbook}
+              onChange={(v) => updateField("farmers_handbook", v)}
+              enableSmartCrop={false}
+            />
+          </div>
+
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+            รูปเพิ่มเติม
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <SmartImageUploader
+              label="รูปเพิ่มเติม 1"
+              value={formData.additional_photo_1}
+              onChange={(v) => updateField("additional_photo_1", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปเพิ่มเติม 2"
+              value={formData.additional_photo_2}
+              onChange={(v) => updateField("additional_photo_2", v)}
+              enableSmartCrop={false}
+            />
+            <SmartImageUploader
+              label="รูปเพิ่มเติม 3"
+              value={formData.additional_photo_3}
+              onChange={(v) => updateField("additional_photo_3", v)}
+              enableSmartCrop={false}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการเอกสารแนบ"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={pagination.pagedItems}
         loading={loading}
-        headerActions={headerActions}
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

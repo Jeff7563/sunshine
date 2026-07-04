@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { StatusBadge } from '@/components/data-display';
 import { BodyText } from '@/components/data-display/Typography';
 import { TbChecklist, TbPhoto, TbCheck, TbCash, TbBuildingBank, TbSearch } from 'react-icons/tb';
-import { BookingRefund, RefundStatus } from '../../sales-booking-refund/types/booking-refund.types';
+import { BookingRefund, RefundStatus } from '@/regionAPI/sl/sl_sales_booking_refund/types/booking-refund.types';
 import { SegmentedControl } from '@/components/forms';
 import { ApprovalDetailModal } from './ApprovalDetailModal';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';

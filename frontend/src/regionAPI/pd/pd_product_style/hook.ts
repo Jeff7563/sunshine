@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: pd\pd_product_style\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { pdProductStyleAPI } from './api';
 import type { PdProductStyleRecord, PdProductStyleUpsertPayload } from './types';
@@ -11,15 +7,17 @@ export const usePdProductStyle = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchStyles = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await pdProductStyleAPI.listStyles();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching product styles:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลรูปแบบสินค้าได้');
+      return [];
     } finally {
       setLoading(false);
     }
@@ -27,31 +25,50 @@ export const usePdProductStyle = () => {
 
   const createStyle = async (payload: PdProductStyleUpsertPayload) => {
     setError(null);
-    await pdProductStyleAPI.createStyle(payload);
-    await fetchStyles();
+    try {
+      const result = await pdProductStyleAPI.createStyle(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating style:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
   };
 
   const updateStyle = async (id: number, payload: PdProductStyleUpsertPayload) => {
     setError(null);
-    await pdProductStyleAPI.updateStyle(id, payload);
-    await fetchStyles();
+    try {
+      await pdProductStyleAPI.updateStyle(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating style:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
   };
 
   const deleteStyle = async (id: number) => {
     setError(null);
-    await pdProductStyleAPI.deleteStyle(id);
-    await fetchStyles();
+    try {
+      await pdProductStyleAPI.deleteStyle(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting style:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
   };
 
   useEffect(() => {
-    fetchStyles();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchStyles,
+    refetch: fetchItems,
     createStyle,
     updateStyle,
     deleteStyle,

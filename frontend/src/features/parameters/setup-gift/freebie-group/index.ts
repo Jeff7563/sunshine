@@ -1,3 +1,3 @@
 export { default as FreebieGroupPage } from './pages/FreebieGroupPage';
-export * from './types';
-export * from './hooks';
+export { useFreebieGroupPage } from '@/regionAPI/pr/pr_gift_freebie_group';
+export * from '@/regionAPI/pr/pr_gift_freebie_group/types';

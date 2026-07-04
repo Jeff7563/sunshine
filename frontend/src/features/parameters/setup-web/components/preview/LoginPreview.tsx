@@ -1,6 +1,6 @@
 import { TbEye, TbChevronDown } from 'react-icons/tb';
 import { BodyText, PageTitle } from '@/components/data-display/Typography';
-import { WebSetupFormData } from '../../types';
+import { WebSetupFormData } from '@/regionAPI/wbst/web_setting/uiTypes';
 
 const defaultCover = '/branding/backgrounds/default-login-bg.jpg';
 const defaultLogo = '/branding/logos/default-logo.png';

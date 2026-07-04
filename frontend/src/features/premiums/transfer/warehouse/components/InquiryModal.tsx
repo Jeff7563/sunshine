@@ -11,8 +11,6 @@ interface InquiryModalProps {
     setSearchQuery: (query: string) => void;
 }
 
-export const MOCK_TRANSFER_RECORDS: any[] = [];
-
 const InquiryModal: React.FC<InquiryModalProps> = ({
     isOpen,
     onClose,
@@ -22,11 +20,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
 }) => {
     if (!isOpen) return null;
 
-    const filteredRecords = MOCK_TRANSFER_RECORDS.filter(r => 
-        r.docNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.from.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.to.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredRecords: any[] = [];
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">

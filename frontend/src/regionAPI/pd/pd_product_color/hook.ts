@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: pd\pd_product_color\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { pdProductColorAPI } from './api';
 import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
@@ -11,15 +7,17 @@ export const usePdProductColor = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchColors = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await pdProductColorAPI.listColors();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching colors:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลสีได้');
+      return [];
     } finally {
       setLoading(false);
     }
@@ -27,33 +25,50 @@ export const usePdProductColor = () => {
 
   const createColor = async (payload: PdProductColorUpsertPayload) => {
     setError(null);
-    const result = await pdProductColorAPI.createColor(payload);
-    await fetchColors();
-    return result;
+    try {
+      const result = await pdProductColorAPI.createColor(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating color:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
   };
 
   const updateColor = async (id: number, payload: PdProductColorUpsertPayload) => {
     setError(null);
-    const result = await pdProductColorAPI.updateColor(id, payload);
-    await fetchColors();
-    return result;
+    try {
+      await pdProductColorAPI.updateColor(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating color:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
   };
 
   const deleteColor = async (id: number) => {
     setError(null);
-    await pdProductColorAPI.deleteColor(id);
-    await fetchColors();
+    try {
+      await pdProductColorAPI.deleteColor(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting color:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
   };
 
   useEffect(() => {
-    fetchColors();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchColors,
+    refetch: fetchItems,
     createColor,
     updateColor,
     deleteColor,

@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+﻿import { usePresence } from '@/regionAPI/presence/hook';
 import React, { useState, useMemo } from 'react';
 import { 
   TbHistory,
@@ -10,9 +10,9 @@ import {
 } from 'react-icons/tb';
 import { LookupModal, Button } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { searchVehicleLifecycle } from '../lib/vehicleLifecycle';
 import type { VehicleLifecycleResult } from '../lib/vehicleLifecycleTypes';

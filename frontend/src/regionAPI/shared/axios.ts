@@ -3,7 +3,7 @@
 // Purpose: Common helper utilities for API communication and typed responses.
 
 import axios from 'axios';
-import { logger } from '../../utils/logger';
+import { logger } from '../../utils/audit/logger';
 import { clearAuthSession } from './authSession';
 import { API_URL, getHeaders } from './config';
 import { redirectToStatusPage, redirectToOffline } from './statusRedirect';

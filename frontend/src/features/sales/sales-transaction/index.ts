@@ -3,8 +3,6 @@ export { default as SalesTransactionPage } from './pages/SalesTransactionPage';
 export { default as SalesTransactionDetailPage } from './pages/SalesTransactionDetailPage';
 
 // Types
-export * from './types';
+export * from '@/regionAPI/sl/sl_sales_transaction/types';
 
 // Hooks
-export * from './hooks';
-

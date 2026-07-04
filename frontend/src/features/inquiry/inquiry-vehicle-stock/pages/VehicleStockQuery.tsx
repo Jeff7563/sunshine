@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { TbCar } from 'react-icons/tb';
-import type { VehicleInquiryResultItem, VehicleStockData, VehicleStockSearchType } from '../types';
+import type { VehicleInquiryResultItem, VehicleStockData, VehicleStockSearchType } from '@/regionAPI/st/st_inquiry_vehicle_stock/types';
 
 import SearchBar from '../components/SearchBar';
 import ContentTabs from '../components/ContentTabs';
-import { mapToVehicleStockData } from '../utils/vehicleDataMapper';
-import { useVehicleStockInquiry } from '../hooks/useVehicleStockInquiry';
+import { mapToVehicleStockData } from '@/regionAPI/st/st_inquiry_ui/inquiry-vehicle-stock/utils/vehicleDataMapper';
+import { useVehicleStockInquiry } from '@/regionAPI/st/st_inquiry_ui/useVehicleStockInquiry';
 import InquiryPageShell from '../../layout/InquiryPageShell';
 import InquiryFilterCard from '../../components/InquiryFilterCard';
 import InquiryEmptyState from '../../components/InquiryEmptyState';

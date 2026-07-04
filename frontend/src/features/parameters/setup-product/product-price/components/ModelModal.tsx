@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
 interface ModelModalProps {
   isOpen: boolean;
@@ -71,8 +71,8 @@ export const ModelModal = ({
     >
       <div className="w-full max-w-md mx-auto space-y-5">
         <FormInput
-          label="ชื่อรุ่น"
-          placeholder="กรอกชื่อ"
+          label="รุ่น"
+          placeholder="กรอกชื่อรุ่น"
           value={form.name}
           onChange={(v) => setForm((p) => ({ ...p, name: v as string }))}
           required

@@ -5,8 +5,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { rbacAPI } from './api';
-import { menuApi, type UserMenu } from '@/services/menuApi';
-import { getEffectiveRoleCodes } from '@/shared/devAccess';
+import { myMenusAPI, type UserMenu } from './my_menus';
+import { getEffectiveRoleCodes } from '@/utils/core/devAccess';
 import type { RbacModule, RbacRole } from './types';
 
 // ─── useRbacBasics ──────────────────────────────────────────────────────────
@@ -67,7 +67,7 @@ export const useMyMenus = () => {
       setLoading(true);
       setError(null);
       try {
-        const { menus: flat, roleCodes: codes } = await menuApi.getAccessibleSession();
+        const { menus: flat, roleCodes: codes } = await myMenusAPI.getAccessibleSession();
         if (cancelled) return;
         setRoleCodes(getEffectiveRoleCodes(codes));
         setMenus(buildMenuTree(flat));

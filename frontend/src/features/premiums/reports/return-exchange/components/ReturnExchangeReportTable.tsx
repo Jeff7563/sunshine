@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbTable } from 'react-icons/tb';
 
-interface ReturnExchangeRecord {
+export interface ReturnExchangeRecord {
     returnDate: string;
     returnNo: string;
     deliveryNo: string;

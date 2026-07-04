@@ -7,7 +7,7 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import SubNavbar, { SubNavbarItem, SubNavbarChild } from '@/components/navigation/SubNavbar';
 import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
-import { useDbMenu } from '@/features/auth/hooks/useDbMenu';
+import { useDbMenu } from '@/regionAPI/auth/useDbMenu';
 
 const PremiumsLayout = () => {
   const location = useLocation();

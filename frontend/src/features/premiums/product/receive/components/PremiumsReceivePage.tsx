@@ -39,7 +39,7 @@ import {
 import {
     PRODUCTS_UI_ONLY,
     INITIAL_FORM
-} from './constants';
+} from '@/regionAPI/pr/pr_product_receive/constants';
 
 // Region API Hooks
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';

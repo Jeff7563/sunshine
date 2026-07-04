@@ -1,5 +1,5 @@
 import { Outlet, useNavigate } from "react-router-dom";
-import { useAuth } from "../features/auth/hooks/useAuth";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 import RoutePermissionGuard from "../features/auth/components/RoutePermissionGuard";
 import ScrollToTopOnNavigate from "@/components/routing/ScrollToTopOnNavigate";
 import Sidebar from "./navbars/Sidebar";

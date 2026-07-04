@@ -1,5 +1,5 @@
 import { FormField, DatePicker, FormSection, LookupField } from '@/components';
-import type { TransferReceivingFormData } from '../../types';
+import type { TransferReceivingFormData } from '@/regionAPI/st/st_stock_transfer/types';
 
 interface ReceivingHeaderFormProps {
   formData: TransferReceivingFormData;

@@ -1,6 +1,6 @@
 import { TbBuildingSkyscraper, TbChevronRight } from "react-icons/tb";
-import type { CustomerProfileForm } from "../../types";
-import FormInput from "../../../../shared/components/FormInput";
+import type { CustomerProfileForm } from '@/regionAPI/ctm/ctm_customers/uiTypes';
+import FormInput from "@/components/setup/FormInput";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import SectionHeader from "../layout/SectionHeader";
 import { SmartImageUploader } from "@/components/forms/id-scanner/SmartImageUploader";

@@ -3,7 +3,7 @@ import { DatePicker } from '@/components/forms';
 import { STOCK_INPUT_READONLY_CLASS } from '@/features/stock/components';
 import type { StockRepairFormData } from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface RepairImportHeaderFormProps {
   formData: StockRepairFormData;
@@ -12,7 +12,7 @@ interface RepairImportHeaderFormProps {
   isReadOnly?: boolean;
 }
 
-/** Tab การนำเข้า — เฉพาะฟิลด์หัวเอกสาร (ไม่มีข้อมูลรถ) */
+/** Tab ��ù���� � ੾�п�Ŵ�����͡��� (����բ�����ö) */
 const RepairImportHeaderForm = ({
   formData,
   setFormData,
@@ -22,7 +22,7 @@ const RepairImportHeaderForm = ({
   const { account } = useAuth();
 
   const currentBranch = branches.find(
-    (b) => b.id === formData.branch_id || b.branch_id === formData.branch_id,
+    (b) => b.id === formData.branch_id,
   );
   const branchValue = currentBranch
     ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
@@ -36,18 +36,18 @@ const RepairImportHeaderForm = ({
 
   return (
     <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
-      <FormSection title="ข้อมูลเอกสารนำเข้า" showDivider={false} cols={4}>
-        <FormField label="เลขที่บันทึกต้นทุนค่าซ่อม">
+      <FormSection title="�������͡��ù����" showDivider={false} cols={4}>
+        <FormField label="�Ţ���ѹ�֡�鹷ع��ҫ���">
           <input
             type="text"
             readOnly
             value={formData.job_no || ''}
-            placeholder="ระบบสร้างอัตโนมัติ"
+            placeholder="�к����ҧ�ѵ��ѵ�"
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
+        <FormField label="�ѹ���ѹ�֡�鹷ع��ҫ���" required>
           <DatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
@@ -55,22 +55,22 @@ const RepairImportHeaderForm = ({
           />
         </FormField>
 
-        <FormField label="รหัสพนักงานที่บันทึก">
+        <FormField label="���ʾ�ѡ�ҹ���ѹ�֡">
           <input
             type="text"
             readOnly
             value={staffDisplay}
-            placeholder="ดึงจากระบบอัตโนมัติ..."
+            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>
 
-        <FormField label="สาขาที่บันทึก" required>
+        <FormField label="�Ңҷ��ѹ�֡" required>
           <input
             type="text"
             readOnly
             value={branchValue}
-            placeholder="ดึงจากระบบอัตโนมัติ..."
+            placeholder="�֧�ҡ�к��ѵ��ѵ�..."
             className={STOCK_INPUT_READONLY_CLASS}
           />
         </FormField>

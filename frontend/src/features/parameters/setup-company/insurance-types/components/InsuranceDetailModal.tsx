@@ -1,7 +1,7 @@
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import { formatDateDMY } from "@/utils/format";
+import { formatDateDMY } from '@/utils/core/format';
 import type { OgSetInsurverseCompanyRecord } from "@/regionAPI/og/og_set_insurverse_company/types";
-import { formatInsuranceDuration } from "../utils/insuranceDuration";
+import { formatInsuranceDuration } from '@/regionAPI/ins/ins_insurance_types/utils/insuranceDuration';
 import DetailField from "./DetailField";
 
 interface InsuranceDetailModalProps {

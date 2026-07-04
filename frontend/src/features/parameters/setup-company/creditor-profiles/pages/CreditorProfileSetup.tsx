@@ -1,119 +1,42 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbX, TbUsers } from "react-icons/tb";
+import { useRef } from 'react';
+import { TbUsers } from "react-icons/tb";
 import { FaListUl } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
-// Mock data removed - use API instead
 
-const UI_CREDITORS: any[] = [];
-const INITIAL_CREDITOR_FORM = {};
-
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
-import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import type { CreditorProfile, CreditorProfileFormData } from '../types';
+import FormInput from '@/components/setup/FormInput';
+import FormSection from '@/components/setup/FormSection';
+import OrganizationTypeRadio from '@/features/parameters/setup-company/shared/components/OrganizationTypeRadio';
+import SearchFilter from '@/components/setup/SearchFilter';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import type { CreditorProfile } from '@/regionAPI/og/og_creditor_profile/types';
 import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import NotifySave from '@/components/notifysave/NotifySave';
-import ActionButtons from '../../../shared/components/ActionButtons';
+import ActionButtons from '@/components/setup/ActionButtons';
+import { useCreditorProfilePage } from '@/regionAPI/og/og_creditor_profile/useCreditorProfilePage';
+
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const CreditorProfileSetup = () => {
-  const [items, setItems] = useState<CreditorProfile[]>(UI_CREDITORS as any);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CreditorProfileFormData>(INITIAL_CREDITOR_FORM as any);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ['creditorName', 'phone', 'taxId'],
-      }),
-    [items, searchTerm]
-  );
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    error,
+  } = useCreditorProfilePage();
 
-  // Reset to page 1 when search term changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  // Calculate paginated data
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
-
-  const handleSubmit = () => {
-    if (!formData.creditorName || !formData.phone) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
-      });
-      return;
-    }
-
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
-      );
-      setEditingId(null);
-    } else {
-      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
-      setItems((prev) => [...prev, newItem]);
-    }
-
-    Swal.fire({
-      icon: 'success',
-      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
-    });
-
-    resetForm();
-  };
-
-  const handleEdit = (item: CreditorProfile) => {
-    setEditingId(item.id);
-    setFormData({ ...item });
+  const handleEditWithScroll = (item: CreditorProfile) => {
+    handleEdit(item);
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
-        });
-      }
-    });
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_CREDITOR_FORM as any);
-    setEditingId(null);
   };
 
   const columns: ColumnDefinition<CreditorProfile>[] = [
@@ -150,7 +73,7 @@ const CreditorProfileSetup = () => {
       width: '10%',
       render: (item: CreditorProfile) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
@@ -173,7 +96,6 @@ const CreditorProfileSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader title="ประวัติเจ้าหนี้" subtitle="Setup Creditor Profiles - จัดการข้อมูลประวัติเจ้าหนี้ทั้งหมดในระบบ" icon={TbUsers} />
 
-      {/* Form Section */}
       <FormSection
         ref={formSectionRef}
         title={editingId ? 'แก้ไขข้อมูลรายละเอียดเจ้าหนี้' : 'เพิ่มข้อมูลรายละเอียดเจ้าหนี้'}
@@ -230,7 +152,6 @@ const CreditorProfileSetup = () => {
           maxLength={10}
         />
 
-        {/* Address Section */}
         <div className="lg:col-span-2">
           <FormInput
             label="ที่อยู่"
@@ -350,21 +271,19 @@ const CreditorProfileSetup = () => {
 
       <DashboardMainTable
         title="รายการประวัติเจ้าหนี้ทั้งหมด"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={paginatedItems}
-        loading={false}
+        data={pagination.pagedItems}
+        loading={loading}
+        error={error}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

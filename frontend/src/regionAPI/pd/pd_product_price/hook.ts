@@ -1,7 +1,6 @@
 // RegionAPI: Hook layer
 // File: pd\pd_product_price\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-// Note: createPrice/updatePrice รับ PdProductPriceUpsertPayload (color_id: number[]) — ดู api.ts สำหรับการ map ไป backend
 
 import { useEffect, useState } from 'react';
 import { pdProductPriceAPI } from './api';
@@ -20,7 +19,8 @@ export const usePdProductPrice = () => {
       setData(result);
     } catch (err) {
       console.error('Error fetching prices:', err);
-      setError('ไม่สามารถดึงข้อมูลราคาสินค้าได้');
+      const message = err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลราคาสินค้าได้';
+      setError(message);
     } finally {
       setLoading(false);
     }

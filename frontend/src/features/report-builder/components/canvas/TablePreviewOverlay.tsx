@@ -1,5 +1,5 @@
 import { Rect, Line, Text } from 'react-konva';
-import type {} from '../../types/schema';
+import type {} from '@/regionAPI/report-builder/types/schema';
 
 interface TablePreviewOverlayProps {
   rows: number;

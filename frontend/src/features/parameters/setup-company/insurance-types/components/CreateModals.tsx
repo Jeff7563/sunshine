@@ -1,5 +1,5 @@
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { SelectOption } from "@/components/forms/InlineCreateSelect";
 import type { InsInsuranceTypeUpsertPayload } from "@/regionAPI/ins/ins_insurance_types/types";

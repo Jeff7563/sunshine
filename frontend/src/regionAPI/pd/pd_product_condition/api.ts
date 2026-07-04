@@ -1,29 +1,24 @@
-// RegionAPI: API layer
-// File: pd\pd_product_condition\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductConditionRecord, PdProductConditionUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd/pd_product_setup_condition/conditions';
 
 export const pdProductConditionAPI = {
   listConditions: async (): Promise<PdProductConditionRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd/pd_product_setup_condition/conditions',
+    const res = await requestJson<PdApiResponse<PdProductConditionRecord[]> | PdProductConditionRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch conditions'
+      'Failed to fetch condition',
     );
     return unwrapPdRows(res);
   },
 
   createCondition: async (payload: PdProductConditionUpsertPayload): Promise<PdProductConditionRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd/pd_product_setup_condition/conditions',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create condition'
+    const res = await requestJson<PdApiResponse<PdProductConditionRecord> | PdProductConditionRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create condition',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create condition');
@@ -31,13 +26,10 @@ export const pdProductConditionAPI = {
   },
 
   updateCondition: async (id: number, payload: PdProductConditionUpsertPayload): Promise<PdProductConditionRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd/pd_product_setup_condition/conditions/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update condition'
+    const res = await requestJson<PdApiResponse<PdProductConditionRecord> | PdProductConditionRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update condition',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update condition');
@@ -46,9 +38,9 @@ export const pdProductConditionAPI = {
 
   deleteCondition: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_condition/conditions/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete condition'
+      'Failed to delete condition',
     );
   },
 };

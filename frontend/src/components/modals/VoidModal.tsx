@@ -2,7 +2,7 @@ import { SectionTitle } from '../data-display/Typography';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbAlertTriangle, TbX, TbChevronDown, TbLoader2 } from 'react-icons/tb';
-import { useRejectionReason } from '@/features/parameters/setup-rejection-reasons/hooks/useRejectionReason';
+import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason';
 
 interface VoidModalProps {
   open: boolean;

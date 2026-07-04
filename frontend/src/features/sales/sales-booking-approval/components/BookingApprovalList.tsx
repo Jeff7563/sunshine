@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { TbEdit, TbCheck, TbX, TbClock, TbFileInvoice } from 'react-icons/tb';
-import { BookingApprovalItem } from '../types/approval.types';
+import { BookingApprovalItem } from '@/regionAPI/sl/sl_sales_booking_approval/types/approval.types';
 import { DashboardMainTable } from '@/components/data-display';
 import { SegmentedControl, Button } from '@/components/forms';
 

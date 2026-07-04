@@ -18,7 +18,7 @@ import {
     VENDOR_LOOKUP,
     BRAND_LOOKUP,
     type StockBalanceReportFilter,
-} from './constants';
+} from '@/regionAPI/pr/pr_reports_stock_balance/constants';
 
 type LookupState = {
     open: boolean;

@@ -2,50 +2,58 @@
 // File: pd\pd_product_price\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 //
-// --- Backend contract mapping (ชั่วคราว) ---
 // Endpoints: /api/pd/pd_product_setup_price/prices
-//
-// GET  — backend ส่ง color_id: number | null ต่อแถว → frontend แปลงเป็น number[]
-// POST — frontend รับ color_id: number[] แล้ววน POST ทีละสี (body ยังเป็น color_id: number)
-// PUT  — ใช้เฉพาะ color_id[0] (แก้ไข 1 record = 1 สี)
-//
-// Field names ตรงกับ backend: design_style_id, cost_price_ex_vat, retail_price_inc_vat
 
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductPriceRecord, PdProductPriceUpsertPayload } from './types';
+import type {
+  PdProductPriceApprovalStatus,
+  PdProductPriceCashSection,
+  PdProductPriceFinanceSection,
+  PdProductPriceInsuranceSection,
+  PdProductPriceRecord,
+  PdProductPriceUpsertPayload,
+} from './types';
 
-/** รูปแบบ row จริงจาก backend ก่อน normalize */
-type PdProductPriceApiRow = Omit<PdProductPriceRecord, 'color_id'> & {
-  color_id: number | number[] | null;
-};
-
-/** แปลง color_id จาก API (ตัวเลขเดียว) → array สำหรับ frontend */
-const normalizeColorId = (colorId: number | number[] | null | undefined): number[] => {
-  if (colorId == null) return [];
-  return Array.isArray(colorId) ? colorId : [colorId];
+type PdProductPriceApiRow = {
+  price_id: number;
+  brand_id?: number | null;
+  model_id?: number | null;
+  design_style_id?: number | null;
+  retail_price_inc_vat?: number | null;
+  remark?: string;
+  is_active?: boolean | null;
+  approval_status?: PdProductPriceApprovalStatus;
+  cash?: PdProductPriceCashSection;
+  finance?: PdProductPriceFinanceSection;
+  insurance?: PdProductPriceInsuranceSection;
 };
 
 const normalizeRecord = (row: PdProductPriceApiRow): PdProductPriceRecord => ({
-  ...row,
-  color_id: normalizeColorId(row.color_id),
+  price_id: row.price_id,
+  brand_id: row.brand_id ?? null,
+  model_id: row.model_id ?? null,
+  design_style_id: row.design_style_id ?? null,
+  retail_price_inc_vat: row.retail_price_inc_vat ?? null,
+  remark: row.remark ?? '',
+  is_active: row.is_active ?? null,
+  approval_status: row.approval_status,
+  cash: row.cash,
+  finance: row.finance,
+  insurance: row.insurance,
 });
 
-/** แปลง payload ฝั่ง frontend → body ที่ backend รับ (color_id เป็นตัวเลขเดียว) */
-const toApiBody = (payload: PdProductPriceUpsertPayload, colorId: number | null) => ({
-  product_type_id: payload.product_type_id,
-  condition_id: payload.condition_id,
+const toApiBody = (payload: PdProductPriceUpsertPayload) => ({
   brand_id: payload.brand_id,
   model_id: payload.model_id,
   design_style_id: payload.design_style_id,
-  color_id: colorId,
-  size_id: payload.size_id,
-  grade_id: payload.grade_id,
-  cost_price_ex_vat: payload.cost_price_ex_vat,
   retail_price_inc_vat: payload.retail_price_inc_vat,
   remark: payload.remark,
   is_active: payload.is_active,
   approval_status: payload.approval_status,
+  cash: payload.cash,
+  finance: payload.finance,
+  insurance: payload.insurance,
 });
 
 export const pdProductPriceAPI = {
@@ -58,47 +66,26 @@ export const pdProductPriceAPI = {
     return unwrapPdRows(res).map(normalizeRecord);
   },
 
-  /** 1 payload หลายสี → หลาย POST (1 price record ต่อ 1 สี) */
-  createPrice: async (payload: PdProductPriceUpsertPayload): Promise<PdProductPriceRecord[]> => {
-    const isDraft = payload.approval_status === 'draft';
-    const colorIdsToCreate: (number | null)[] =
-      payload.color_id.length > 0
-        ? payload.color_id
-        : isDraft
-          ? [null]
-          : [];
-
-    if (colorIdsToCreate.length === 0) {
-      throw new Error('color_id is required');
-    }
-
-    const results: PdProductPriceRecord[] = [];
-
-    for (const colorId of colorIdsToCreate) {
-      const res = await requestJson<PdApiResponse<PdProductPriceApiRow> | PdProductPriceApiRow>(
-        '/api/pd/pd_product_setup_price/prices',
-        {
-          method: 'POST',
-          body: JSON.stringify(toApiBody(payload, colorId)),
-        },
-        'Failed to create product price'
-      );
-      const row = unwrapPdRow(res);
-      if (!row) throw new Error('Failed to create product price');
-      results.push(normalizeRecord(row));
-    }
-
-    return results;
+  createPrice: async (payload: PdProductPriceUpsertPayload): Promise<PdProductPriceRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductPriceApiRow> | PdProductPriceApiRow>(
+      '/api/pd/pd_product_setup_price/prices',
+      {
+        method: 'POST',
+        body: JSON.stringify(toApiBody(payload)),
+      },
+      'Failed to create product price'
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to create product price');
+    return normalizeRecord(row);
   },
 
-  /** แก้ไข 1 record — ส่งเฉพาะ color_id[0] ไป backend */
   updatePrice: async (id: number, payload: PdProductPriceUpsertPayload): Promise<PdProductPriceRecord> => {
-    const colorId = payload.color_id[0] ?? null;
     const res = await requestJson<PdApiResponse<PdProductPriceApiRow> | PdProductPriceApiRow>(
       `/api/pd/pd_product_setup_price/prices/${id}`,
       {
         method: 'PUT',
-        body: JSON.stringify(toApiBody(payload, colorId)),
+        body: JSON.stringify(toApiBody(payload)),
       },
       'Failed to update product price'
     );

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { getSafeStorageItem } from '@/utils/theme';
 import { useDashboardAccess } from './useDashboardAccess';

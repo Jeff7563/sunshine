@@ -1,4 +1,4 @@
-﻿// RegionAPI: Type definitions
+// RegionAPI: Type definitions
 // File: ctm\ctm_nationality\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 

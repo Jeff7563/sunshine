@@ -1,6 +1,6 @@
 import { PageTitle } from '@/components';
 import React from 'react';
-import { getSafeStorageItem } from '@/utils/theme';
+import { getSafeStorageItem } from '@/utils/ui/theme';
 import { MapPin } from 'lucide-react';
 import type { PresenceUser } from '@/regionAPI/presence/hook';
 import type { HeroStatTile } from '../hooks/useDashboardData';

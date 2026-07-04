@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_address_type\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmAddressTypeAPI } from './api';
 import type { CtmAddressTypeRecord, CtmAddressTypeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmAddressType = () => {
     try {
       const result = await ctmAddressTypeAPI.listAddressTypes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer address types:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmAddressTypeUpsertPayload) => {
+  const createItem = async (payload: CtmAddressTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmAddressTypeAPI.createAddressType(formData);
+      const result = await ctmAddressTypeAPI.createAddressType(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer address type:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmAddressTypeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmAddressTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmAddressTypeAPI.updateAddressType(id, formData);
+      await ctmAddressTypeAPI.updateAddressType(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer address type:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmAddressType = () => {
       await ctmAddressTypeAPI.deleteAddressType(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer address type:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

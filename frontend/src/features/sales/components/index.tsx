@@ -47,7 +47,7 @@ import ModulesTab from './ModulesTab.tsx';
 import ResourcesTab from './ResourcesTab.tsx';
 import ActionsTab from './ActionsTab.tsx';
 import MatrixTab from './MatrixTab.tsx';
-import api from '@/regionAPI/http';
+import { rbacAPI } from '@/regionAPI/rbac/api';
 const Page = () => {
   const [activeTab, setActiveTab] = useState('users');
 
@@ -93,13 +93,8 @@ const Page = () => {
     description: '',
   });
 
-  const unwrapData = <T,>(response: any, fallback: T): T => {
-    return (response?.data?.data ?? fallback) as T;
-  };
-
   const fetchUsers = async () => {
-    const res = await api.get('/api/rbac/users');
-    const list = unwrapData<any[]>(res, []);
+    const list = await rbacAPI.listUsers();
     setUsers(
       list.map((user) => ({
         ...user,
@@ -113,28 +108,23 @@ const Page = () => {
   };
 
   const fetchRoles = async () => {
-    const res = await api.get('/api/rbac/roles');
-    setRoles(unwrapData<any[]>(res, []));
+    setRoles(await rbacAPI.listRoles());
   };
 
   const fetchModules = async () => {
-    const res = await api.get('/api/rbac/modules');
-    setModules(unwrapData<any[]>(res, []));
+    setModules(await rbacAPI.listModules());
   };
 
   const fetchResources = async () => {
-    const res = await api.get('/api/rbac/resources');
-    setResources(unwrapData<any[]>(res, []));
+    setResources(await rbacAPI.listResources());
   };
 
   const fetchActions = async () => {
-    const res = await api.get('/api/rbac/actions');
-    setActions(unwrapData<any[]>(res, []));
+    setActions(await rbacAPI.listActions());
   };
 
   const fetchMatrix = async () => {
-    const res = await api.get('/api/rbac/matrix');
-    const matrix = unwrapData<any>(res, { role_permissions: [] });
+    const matrix = await rbacAPI.listMatrix() as { role_permissions?: unknown[] };
     setRolePermissions(Array.isArray(matrix?.role_permissions) ? matrix.role_permissions : []);
   };
 

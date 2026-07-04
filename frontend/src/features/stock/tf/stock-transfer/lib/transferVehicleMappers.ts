@@ -23,7 +23,7 @@ export function mapRecallVehicleToTransfer(v: RecallVehicle): BranchTransferVehi
     engine_size: '0',
     condition: v.condition || 'รถใหม่',
     from_warehouse_id: resolvedWhId,
-    warehouse_id: resolvedWhId,
+    to_warehouse_id: resolvedWhId,
     transfer_status: v.stock_status || 'พร้อมขาย',
     _transfer_source: 'recall',
     is_manual: v.is_manual,

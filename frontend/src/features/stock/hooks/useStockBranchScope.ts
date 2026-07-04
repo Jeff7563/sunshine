@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+﻿import { useMemo } from 'react';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 /**
  * Light branch-scope helper for stock pages.

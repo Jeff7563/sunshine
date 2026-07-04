@@ -4,7 +4,7 @@ import { Outlet } from "react-router-dom";
 
 import { ModalFrame } from "@/components/ui/Modal";
 import SubNavbar from "@/components/navigation/SubNavbar";
-import { useDbMenu } from "@/features/auth/hooks/useDbMenu";
+import { useDbMenu } from "@/regionAPI/auth/useDbMenu";
 import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage";
 import NamePrefixSetup from "@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup";
 

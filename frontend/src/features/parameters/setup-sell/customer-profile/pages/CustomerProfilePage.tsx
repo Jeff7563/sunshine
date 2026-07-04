@@ -1,6 +1,6 @@
 import { TbUsers } from "react-icons/tb";
 import CustomerAddressTab from "../components/address/CustomerAddressTab";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import CustomerProfileSidebar from "../components/layout/CustomerProfileSidebar";
 import CustomerProfileStepper from "../components/layout/CustomerProfileStepper";
 

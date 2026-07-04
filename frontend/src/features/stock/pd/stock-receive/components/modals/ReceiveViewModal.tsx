@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+﻿import { useMemo, useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { TbBuildingWarehouse, TbList, TbPencil } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
@@ -13,7 +13,7 @@ import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { BodyText } from '@/components/data-display/Typography';
 
 type ViewTab = 'receive' | 'vehicles';

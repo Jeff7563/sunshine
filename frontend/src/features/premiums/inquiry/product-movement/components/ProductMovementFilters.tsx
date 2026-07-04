@@ -2,7 +2,7 @@ import { TbSearch } from 'react-icons/tb';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import SegmentedControl from '@/components/forms/SegmentedControl';
 import DatePicker from '@/components/forms/DatePicker';
-import type { ProductMovementFilter } from '../constants';
+import type { ProductMovementFilter } from '@/regionAPI/pr/pr_inquiry_product_movement/constants';
 
 type ProductMovementFiltersProps = {
     filters: ProductMovementFilter;
