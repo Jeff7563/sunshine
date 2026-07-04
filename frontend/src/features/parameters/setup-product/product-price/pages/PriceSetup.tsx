@@ -2,7 +2,6 @@ import { useState, useMemo, useRef } from "react";
 import { FaMoneyBillWave } from "react-icons/fa6";
 import { TbUpload, TbDownload } from "react-icons/tb";
 import * as XLSX from "xlsx";
-import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
@@ -10,62 +9,65 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import StatusBadge from "@/components/data-display/StatusBadge";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { InlineCreateSelect } from "@/components/forms";
 import SearchFilter from "@/components/setup/SearchFilter";
 import {
-  mapRecordToUpsertPayload,
+  mapFormToUpsertPayload,
+  mapRecordToForm,
   useProductPricePage,
-} from '@/regionAPI/pd/pd_product_price/useProductPricePage';
+} from "@/regionAPI/pd/pd_product_price/useProductPricePage";
+import { calcFinanceDerived } from "@/regionAPI/pd/pd_product_price/financeCalc";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel";
-import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
-import { usePdProductSize } from "@/regionAPI/pd/pd_product_size";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
-import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
-import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
+import { useInsInsuranceTypes } from "@/regionAPI/ins/ins_insurance_types/hook";
 import type { ColumnDefinition } from "@/components";
 import type {
   PdProductPriceImportPreviewRow,
   PdProductPriceImportPreviewSheet,
+  PdProductPriceRecord,
   PdProductPriceTableRow,
   PdProductPriceApprovalStatus,
   PdProductPriceUpsertPayload,
 } from "@/regionAPI/pd/pd_product_price";
-import { Alert } from '@/utils/alerts/sweetalert';
+import { Alert } from "@/utils/alerts/sweetalert";
 import {
-  ProductTypeModal,
   BrandModal,
   ModelModal,
-  ColorModal,
-  SizeModal,
   DesignStyleModal,
   ExcelTemplatePreviewModal,
   ImportPreviewModal,
   ImportExcelDropOverlay,
 } from "../components";
-import { downloadExcelTemplate } from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
+import { buildProductPriceConfirmPreview } from "../components/buildConfirmPreview";
+import {
+  CashPriceSection,
+  FinancePriceSection,
+  InsuranceSection,
+  type PriceSectionContext,
+} from "../components/sections";
+import { downloadExcelTemplate } from "@/regionAPI/pd/pd_product_price/utils/excelTemplates";
+import { LineTabs } from "@/components/navigation/LineTabs";
 
-const parsePriceField = (value: string | number | ""): number | null => {
-  if (value === "" || value == null) return null;
-  const num = Number(value);
-  return Number.isFinite(num) ? num : null;
+type PriceTabId = "cash" | "finance";
+
+const PRICE_TABS = [
+  { id: "cash" as const, label: "เงินสด" },
+  { id: "finance" as const, label: "เงินผ่อน" },
+];
+
+type ModalTarget = {
+  section: PriceSectionContext;
+  field: "brand" | "model" | "design";
 };
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("th-TH").format(price);
-const formatPriceWithDecimal = (price: number | null | undefined) =>
-  Number.isFinite(price)
-    ? Number(price).toLocaleString("th-TH", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
-    : "";
 
 interface PriceSetupProps {
   hideTable?: boolean;
   hideForm?: boolean;
   isWizard?: boolean;
 }
+
+const formatPrice = (price: number) =>
+  new Intl.NumberFormat("th-TH").format(price);
 
 const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const {
@@ -75,12 +77,13 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     setSearchTerm,
     formData,
     updateField,
+    updateCashField,
+    updateFinanceField,
+    updateInsuranceField,
     currentPage,
     setCurrentPage,
     submitError,
     isSaving,
-    costIncludeVat,
-    saleExcludeVat,
     pagedItems,
     totalItems,
     pageSize,
@@ -91,14 +94,10 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     createPrice,
   } = useProductPricePage();
 
-  // Lookup data hooks
   const { data: brandData = [] } = usePdProductBrand();
   const { data: submodelData = [] } = usePdProductSubmodel();
-  const { data: colorData = [] } = usePdProductColor();
-  const { data: sizeData = [] } = usePdProductSize();
   const { data: designData = [] } = usePdProductDesignStyle();
-  const { data: productTypeData = [] } = usePdProductType();
-  const { data: conditionData = [] } = usePdProductCondition();
+  const { data: insuranceTypes = [], createItem: createInsuranceType } = useInsInsuranceTypes();
 
   const brandOptions = useMemo(
     () =>
@@ -117,20 +116,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         })),
     [submodelData],
   );
-  const colorOptions = useMemo(
-    () =>
-      colorData
-        .filter((c) => c.is_active !== false)
-        .map((c) => ({ value: c.id, label: c.name })),
-    [colorData],
-  );
-  const sizeOptions = useMemo(
-    () =>
-      sizeData
-        .filter((s) => s.is_active !== false)
-        .map((s) => ({ value: s.id, label: s.name })),
-    [sizeData],
-  );
+
   const designOptions = useMemo(
     () =>
       designData
@@ -138,18 +124,15 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         .map((d) => ({ value: d.id, label: d.name })),
     [designData],
   );
-  const productTypeOptions = useMemo(
+
+  const insuranceTypeOptions = useMemo(
     () =>
-      productTypeData
-        .filter((t) => t.is_active !== false)
-        .map((t) => ({
-          value: t.category_id,
-          label: t.category_name,
-        })),
-    [productTypeData],
+      insuranceTypes
+        .filter((i) => i.insurance_is_active !== false)
+        .map((i) => ({ value: i.id, label: `${i.insurance_type_name} (${i.insurance_type_code})` })),
+    [insuranceTypes],
   );
 
-  // UI State
   const [importSheets, setImportSheets] = useState<
     PdProductPriceImportPreviewSheet[]
   >([]);
@@ -158,11 +141,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const [showImportPreview, setShowImportPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Modals state
-  const [productTypeModal, setProductTypeModal] = useState({
-    isOpen: false,
-    initialName: "",
-  });
+  const [modalTarget, setModalTarget] = useState<ModalTarget | null>(null);
   const [brandModal, setBrandModal] = useState({
     isOpen: false,
     initialName: "",
@@ -171,18 +150,90 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     isOpen: false,
     initialName: "",
   });
-  const [colorModal, setColorModal] = useState({
-    isOpen: false,
-    initialName: "",
-  });
-  const [sizeModal, setSizeModal] = useState({
-    isOpen: false,
-    initialName: "",
-  });
   const [designStyleModal, setDesignStyleModal] = useState({
     isOpen: false,
     initialName: "",
   });
+  const [priceTab, setPriceTab] = useState<PriceTabId>("cash");
+
+  const confirmPreviewData = useMemo(
+    () =>
+      buildProductPriceConfirmPreview(formData, priceTab, {
+        brandOptions,
+        modelOptions: submodelOptions,
+        designOptions,
+        insuranceTypeOptions,
+      }),
+    [
+      formData,
+      priceTab,
+      brandOptions,
+      submodelOptions,
+      designOptions,
+      insuranceTypeOptions,
+    ],
+  );
+
+  const handleCreateInsuranceType = async (name: string) => {
+    try {
+      const code = `INS_${String(Date.now()).slice(-6)}`;
+      const res = await createInsuranceType({
+        insurance_type_code: code,
+        insurance_type_name: name,
+        insurance_is_active: true,
+      });
+      if (res && res.id) {
+        updateInsuranceField("theft_pa_1y", res.id);
+      }
+    } catch (err) {
+      console.error("Failed to create insurance type:", err);
+    }
+  };
+
+  const activeBrandId =
+    modalTarget?.section === "finance"
+      ? formData.finance.brand_id
+      : formData.cash.brand_id;
+
+  const sectionHandlers = (section: PriceSectionContext) => ({
+    brandOptions,
+    submodelOptions,
+    designOptions,
+    onTriggerCreateBrand: (name: string) => {
+      setModalTarget({ section, field: "brand" });
+      setBrandModal({ isOpen: true, initialName: name });
+    },
+    onTriggerCreateModel: (name: string) => {
+      setModalTarget({ section, field: "model" });
+      setModelModal({ isOpen: true, initialName: name });
+    },
+    onTriggerCreateDesign: (name: string) => {
+      setModalTarget({ section, field: "design" });
+      setDesignStyleModal({ isOpen: true, initialName: name });
+    },
+    onModelWithoutBrand: () => {
+      Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น",
+      );
+    },
+  });
+
+  const applyModalSuccess = (id: number) => {
+    if (!modalTarget) return;
+    const { section, field } = modalTarget;
+    if (field === "brand") {
+      if (section === "cash") updateCashField("brand_id", id);
+      else updateFinanceField("brand_id", id);
+    } else if (field === "model") {
+      if (section === "cash") updateCashField("model_id", id);
+      else updateFinanceField("model_id", id);
+    } else if (field === "design") {
+      if (section === "cash") updateCashField("design_style_id", id);
+      else updateFinanceField("design_style_id", id);
+    }
+    setModalTarget(null);
+  };
 
   const getApprovalStatusLabel = (status?: PdProductPriceApprovalStatus) => {
     if (!status) return "ใช้งานอยู่";
@@ -198,7 +249,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     }
   };
 
-  const parseNumber = (value: any) => {
+  const parseNumber = (value: unknown) => {
     if (typeof value === "string") {
       value = value.replace(/,/g, "");
     }
@@ -206,7 +257,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     return Number.isFinite(num) ? num : NaN;
   };
 
-  const parseBoolean = (value: any) => {
+  const parseBoolean = (value: unknown) => {
     if (typeof value === "string") {
       const normalized = value.trim().toLowerCase();
       if (["true", "1", "yes", "y", "ใช่"].includes(normalized)) return true;
@@ -219,9 +270,12 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const buildImportPreviewForSheet = (
     sheetName: string,
     headers: string[],
-    rows: any[],
+    rows: Record<string, unknown>[],
   ): PdProductPriceImportPreviewRow[] => {
-    const getRowValue = (row: any, keys: string[]): string => {
+    const getRowValue = (
+      row: Record<string, unknown>,
+      keys: string[],
+    ): string => {
       for (const key of keys) {
         if (row[key] !== undefined && row[key] !== null) {
           return String(row[key]).trim();
@@ -230,17 +284,13 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       return "";
     };
 
-    let salesTypeNormalized: "ขายสด" | "ขายผ่อน" | "" = "";
-    if (sheetName.includes("สด") || sheetName.toLowerCase().includes("cash")) {
-      salesTypeNormalized = "ขายสด";
-    } else if (
+    const isCashSheet =
+      sheetName.includes("สด") || sheetName.toLowerCase().includes("cash");
+    const isFinanceSheet =
       sheetName.includes("ผ่อน") ||
       sheetName.includes("ไฟแนนซ์") ||
       sheetName.toLowerCase().includes("finance") ||
-      sheetName.toLowerCase().includes("loan")
-    ) {
-      salesTypeNormalized = "ขายผ่อน";
-    }
+      sheetName.toLowerCase().includes("loan");
 
     const firstPass: PdProductPriceImportPreviewRow[] = rows.map(
       (row, idx): PdProductPriceImportPreviewRow => {
@@ -251,60 +301,39 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           "brand_name",
         ]);
         const rawModel = getRowValue(row, [
-          "ชื่อรุ่น",
           "รุ่น",
-          "รุ่น/แบบ",
+          "ชื่อรุ่น",
           "model",
           "model_id",
           "model_name",
         ]);
         const rawDesign = getRowValue(row, [
-          "สไตล์",
           "แบบ",
-          "สไตล์/แบบ",
+          "รุ่น/แบบ",
+          "สไตล์",
           "design",
           "design_id",
           "design_style",
           "design_name",
         ]);
-        const rawColor = getRowValue(row, [
-          "สี",
-          "color",
-          "color_id",
-          "color_name",
-        ]);
-        const rawSize = getRowValue(row, [
-          "ขนาด",
-          "size",
-          "size_id",
-          "size_name",
-        ]);
-        const rawProductType = getRowValue(row, [
-          "ประเภทสินค้า",
-          "product_type",
-          "product_type_id",
-          "product_type_name",
-        ]);
-        const rawSalesType = getRowValue(row, [
-          "ประเภทการขาย",
-          "ประเภทขาย",
-          "ประเภท",
-          "sales_type",
-          "sale_type",
-          "Sales Type",
-        ]);
-
-        const rawCostExcludeVat = getRowValue(row, [
-          "ราคาทุนไม่รวม VAT",
-          "ราคาทุนไม่รวม Vat",
-          "cost_exclude_vat",
-        ]);
-        const rawSaleIncludeVat = getRowValue(row, [
+        const rawCashPrice = getRowValue(row, [
           "สดทันที",
-          "ยอดจัด",
-          "ราคาขายรวม VAT",
-          "ราคาขายรวม Vat",
+          "ราคาสด",
           "sale_include_vat",
+        ]);
+        const rawFinanceAmount = getRowValue(row, ["ยอดจัด", "finance_amount"]);
+        const rawDown = getRowValue(row, ["ดาวน์", "down_payment"]);
+        const rawDownPercent = getRowValue(row, ["%ดาวน์", "down_percent"]);
+        const rawInterest = getRowValue(row, [
+          "ดอกเบี้ย",
+          "ดอกเบี้ย 24",
+          "interest_rate",
+        ]);
+        const rawInstallments = getRowValue(row, [
+          "จำนวนงวด",
+          "24งวด",
+          "36งวด",
+          "installment_count",
         ]);
         const rawRemark = getRowValue(row, ["หมายเหตุ", "remark"]);
         const rawIsActive = getRowValue(row, ["สถานะ", "is_active", "active"]);
@@ -330,83 +359,56 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         );
         const designId = designRec ? designRec.id : Number(rawDesign) || null;
 
-        const sizeRec = sizeData.find(
-          (s) =>
-            String(s.name).trim().toLowerCase() === rawSize.toLowerCase() ||
-            String(s.id) === rawSize,
-        );
-        const sizeId = sizeRec ? sizeRec.id : Number(rawSize) || null;
-
-        const ptRec = productTypeData.find(
-          (t) =>
-            String(t.category_name).trim().toLowerCase() ===
-              rawProductType.toLowerCase() ||
-            String(t.category_id) === rawProductType,
-        );
-        const productTypeId = ptRec
-          ? ptRec.category_id
-          : Number(rawProductType) || null;
-
-        const rawColorsList = rawColor
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const colorIds = rawColorsList
-          .map((rc) => {
-            const colorRec = colorData.find(
-              (c) =>
-                String(c.name).trim().toLowerCase() === rc.toLowerCase() ||
-                String(c.id) === rc,
-            );
-            return colorRec ? colorRec.id : Number(rc);
-          })
-          .filter((n) => Number.isFinite(n) && n > 0);
-
-        let rowSalesType = salesTypeNormalized;
-        if (rawSalesType) {
-          if (
-            rawSalesType.includes("สด") ||
-            rawSalesType.toLowerCase().includes("cash")
-          ) {
-            rowSalesType = "ขายสด";
-          } else if (
-            rawSalesType.includes("ผ่อน") ||
-            rawSalesType.includes("ไฟแนนซ์") ||
-            rawSalesType.toLowerCase().includes("installment") ||
-            rawSalesType.toLowerCase().includes("loan") ||
-            rawSalesType.toLowerCase().includes("finance")
-          ) {
-            rowSalesType = "ขายผ่อน";
-          }
-        }
-        if (!rowSalesType) {
-          rowSalesType = salesTypeNormalized || "ขายสด";
-        }
-
-        const condRec = conditionData.find((c) => c.name === rowSalesType);
-        const conditionId = condRec ? condRec.id : null;
-
-        const hasCostColumn = headers.some(
-          (h) => h.includes("ทุน") || h.toLowerCase().includes("cost"),
-        );
-        const costExcludeVat = hasCostColumn
-          ? parseNumber(rawCostExcludeVat)
-          : 0;
-        const saleIncludeVat = parseNumber(rawSaleIncludeVat);
+        const cashPrice = parseNumber(rawCashPrice);
+        const financeAmount = parseNumber(rawFinanceAmount);
         const remark = rawRemark;
         const isActive = parseBoolean(rawIsActive);
+
+        const downAmount = parseNumber(rawDown);
+        const downPercentRaw = parseNumber(rawDownPercent);
+        let downPercent: number | null = Number.isFinite(downPercentRaw)
+          ? downPercentRaw
+          : null;
+        if (
+          downPercent == null &&
+          Number.isFinite(financeAmount) &&
+          financeAmount > 0 &&
+          Number.isFinite(downAmount)
+        ) {
+          downPercent =
+            Math.round((downAmount / financeAmount) * 100 * 100) / 100;
+        }
+
+        const financeBase = calcFinanceDerived({
+          brand_id: brandId,
+          model_id: modelId,
+          design_style_id: designId,
+          finance_amount: Number.isFinite(financeAmount) ? financeAmount : null,
+          down_payment: null,
+          down_percent: downPercent,
+          finance_after_down: null,
+          interest_rate: Number.isFinite(parseNumber(rawInterest))
+            ? parseNumber(rawInterest) * 100
+            : null,
+          installment_count: Number.isFinite(parseNumber(rawInstallments))
+            ? parseNumber(rawInstallments)
+            : null,
+          installment_amount: null,
+          theft_insurance: null,
+        });
 
         const errors: string[] = [];
         if (!brandId) errors.push("ไม่พบข้อมูลยี่ห้อในระบบ");
         if (!modelId) errors.push("ไม่พบข้อมูลรุ่นในระบบ");
-        if (colorIds.length === 0) errors.push("ไม่พบข้อมูลสีในระบบ");
+        if (isCashSheet && (!Number.isFinite(cashPrice) || cashPrice <= 0)) {
+          errors.push("ราคาสดไม่ถูกต้อง");
+        }
         if (
-          hasCostColumn &&
-          (!Number.isFinite(costExcludeVat) || costExcludeVat <= 0)
-        )
-          errors.push("ราคาทุนไม่ถูกต้อง");
-        if (!Number.isFinite(saleIncludeVat) || saleIncludeVat <= 0)
-          errors.push("ราคาขายไม่ถูกต้อง");
+          isFinanceSheet &&
+          (!Number.isFinite(financeAmount) || financeAmount <= 0)
+        ) {
+          errors.push("ยอดจัดไม่ถูกต้อง");
+        }
 
         const rawMapping: Record<string, string> = {};
         headers.forEach((h) => {
@@ -416,30 +418,30 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               : "";
         });
 
+        const record: PdProductPriceRecord = {
+          price_id: 0,
+          brand_id: brandId,
+          model_id: modelId,
+          design_style_id: designId,
+          retail_price_inc_vat: Number.isFinite(cashPrice) ? cashPrice : null,
+          remark,
+          is_active: isActive,
+          cash: {
+            brand_id: brandId,
+            model_id: modelId,
+            design_style_id: designId,
+            cash_price: Number.isFinite(cashPrice) ? cashPrice : null,
+            remark,
+          },
+          finance: isFinanceSheet ? financeBase : undefined,
+        };
+
         return {
           id: idx + 1,
           excelRow: idx + 2,
           sheetName,
           raw: rawMapping,
-          data: {
-            price_id: 0,
-            brand_id: brandId,
-            model_id: modelId,
-            design_style_id: designId,
-            color_id: colorIds,
-            size_id: sizeId,
-            cost_price_ex_vat: Number.isFinite(costExcludeVat)
-              ? costExcludeVat
-              : 0,
-            retail_price_inc_vat: Number.isFinite(saleIncludeVat)
-              ? saleIncludeVat
-              : 0,
-            remark,
-            is_active: isActive,
-            product_type_id: productTypeId ?? 1,
-            condition_id: conditionId,
-            grade_id: null,
-          },
+          data: record,
           errors,
           isDuplicateInSystem: false,
           isDuplicateInFile: false,
@@ -447,41 +449,19 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       },
     );
 
+    const matchKey = (data: PdProductPriceRecord) =>
+      [data.brand_id, data.model_id, data.design_style_id].join("|");
+
     return firstPass.map((row, idx): PdProductPriceImportPreviewRow => {
-      const isDuplicateInSystem = row.data.color_id.some((cid) => {
-        return apiData.some(
-          (item) =>
-            item.brand_id === row.data.brand_id &&
-            item.model_id === row.data.model_id &&
-            item.design_style_id === row.data.design_style_id &&
-            item.color_id.includes(cid) &&
-            item.size_id === row.data.size_id &&
-            item.product_type_id === row.data.product_type_id &&
-            item.condition_id === row.data.condition_id,
-        );
-      });
-
-      const isDuplicateInFile = firstPass.some((otherRow, otherIdx) => {
-        if (idx === otherIdx) return false;
-        const hasCommonColor = row.data.color_id.some((cid) =>
-          otherRow.data.color_id.includes(cid),
-        );
-        return (
-          row.data.brand_id === otherRow.data.brand_id &&
-          row.data.model_id === otherRow.data.model_id &&
-          row.data.design_style_id === otherRow.data.design_style_id &&
-          hasCommonColor &&
-          row.data.size_id === otherRow.data.size_id &&
-          row.data.product_type_id === otherRow.data.product_type_id &&
-          row.data.condition_id === otherRow.data.condition_id
-        );
-      });
-
-      return {
-        ...row,
-        isDuplicateInSystem,
-        isDuplicateInFile,
-      };
+      const key = matchKey(row.data);
+      const isDuplicateInSystem = apiData.some(
+        (item) => matchKey(item) === key,
+      );
+      const isDuplicateInFile = firstPass.some(
+        (otherRow, otherIdx) =>
+          idx !== otherIdx && matchKey(otherRow.data) === key,
+      );
+      return { ...row, isDuplicateInSystem, isDuplicateInFile };
     });
   };
 
@@ -518,26 +498,22 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           }
         }
 
-        const headerRows: any[][] = XLSX.utils.sheet_to_json(worksheet, {
+        const headerRows: unknown[][] = XLSX.utils.sheet_to_json(worksheet, {
           range,
           header: 1,
           defval: "",
         });
         const firstHeaderRow = headerRows[0];
-        if (!firstHeaderRow || firstHeaderRow.length === 0) {
-          continue;
-        }
+        if (!firstHeaderRow || firstHeaderRow.length === 0) continue;
 
         const headers = firstHeaderRow
           .map((h) => String(h || "").trim())
           .filter(Boolean);
-        const jsonRows = XLSX.utils.sheet_to_json(worksheet, {
-          range,
-          defval: "",
-        });
-        if (jsonRows.length === 0) {
-          continue;
-        }
+        const jsonRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+          worksheet,
+          { range, defval: "" },
+        );
+        if (jsonRows.length === 0) continue;
 
         const previewRows = buildImportPreviewForSheet(
           sheetName,
@@ -545,11 +521,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           jsonRows,
         );
         if (previewRows.length > 0) {
-          tempSheets.push({
-            sheetName,
-            headers,
-            rows: previewRows,
-          });
+          tempSheets.push({ sheetName, headers, rows: previewRows });
         }
       }
 
@@ -587,10 +559,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       prev
         .map((sheet) => {
           if (sheet.sheetName !== sheetName) return sheet;
-          return {
-            ...sheet,
-            rows: sheet.rows.filter((row) => row.id !== id),
-          };
+          return { ...sheet, rows: sheet.rows.filter((row) => row.id !== id) };
         })
         .filter((sheet) => sheet.rows.length > 0),
     );
@@ -611,7 +580,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     if (!allRows.length || hasImportErrors) return;
     try {
       const payloads: PdProductPriceUpsertPayload[] = allRows.map((row) =>
-        mapRecordToUpsertPayload(row.data, "pending"),
+        mapFormToUpsertPayload(mapRecordToForm(row.data), "pending"),
       );
       await Promise.all(payloads.map((payload) => createPrice(payload)));
       Alert.success("บันทึกสำเร็จ", "บันทึกข้อมูลจากไฟล์ Excel แล้ว");
@@ -624,39 +593,25 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   };
 
   const columns: ColumnDefinition<PdProductPriceTableRow>[] = [
+    { header: "รหัส", key: "price_id", width: "12%" },
+    { header: "รหัสยี่ห้อ", key: "brand_id" },
+    { header: "รุ่น", key: "model_id" },
     {
-      header: "รหัส",
-      key: "price_id",
-      width: "12%",
-    },
-    {
-      header: "รหัสยี่ห้อ",
-      key: "brand_id",
-    },
-    {
-      header: "รหัสรุ่น",
-      key: "model_id",
-    },
-    {
-      header: "รหัสสี",
-      key: "color_id",
-      render: (item) => item.color_id.join(", ") || "-",
-    },
-    {
-      header: "ราคาทุนไม่รวม Vat",
-      key: "cost_price_ex_vat",
-      render: (item) =>
-        item.cost_price_ex_vat != null
-          ? formatPrice(item.cost_price_ex_vat)
-          : "-",
-    },
-    {
-      header: "ราคาขายรวม Vat",
+      header: "ราคาสด",
       key: "retail_price_inc_vat",
-      render: (item) =>
-        item.retail_price_inc_vat != null
-          ? formatPrice(item.retail_price_inc_vat)
-          : "-",
+      render: (item) => {
+        const price =
+          item.cash?.cash_price ?? item.retail_price_inc_vat ?? null;
+        return price != null ? formatPrice(price) : "-";
+      },
+    },
+    {
+      header: "ยอดจัด",
+      key: "finance_amount",
+      render: (item) => {
+        const amount = item.finance?.finance_amount;
+        return amount != null ? formatPrice(amount) : "-";
+      },
     },
     {
       header: "สถานะอนุมัติ",
@@ -707,7 +662,6 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
             <TbDownload className="h-4 w-4" />
             Excel Template (Preview)
           </button>
-
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -757,140 +711,51 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
               {submitError}
             </div>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            <InlineCreateSelect
-              label="รุ่นย่อย"
-              placeholder="ค้นหาหรือเพิ่มรุ่นย่อย..."
-              options={submodelOptions}
-              value={formData.model_id}
-              onChange={(val) => updateField("model_id", val as number)}
-              onTriggerCreate={(name) => {
-                if (!formData.brand_id) {
-                  Alert.warning(
-                    "ข้อมูลไม่ครบถ้วน",
-                    "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่นย่อย",
-                  );
-                  return;
-                }
-                setModelModal({ isOpen: true, initialName: name });
-              }}
-              required
-            />
-            <InlineCreateSelect
-              label="ประเภทสินค้า"
-              placeholder="เลือกประเภทสินค้า..."
-              options={productTypeOptions}
-              value={formData.product_type_id}
-              onChange={(val) => updateField("product_type_id", val as number)}
-              onTriggerCreate={(name) =>
-                setProductTypeModal({ isOpen: true, initialName: name })
-              }
-            />
 
-            <InlineCreateSelect
-              label="ยี่ห้อ"
-              placeholder="ค้นหาหรือเพิ่มยี่ห้อ..."
-              options={brandOptions}
-              value={formData.brand_id}
-              onChange={(val) => updateField("brand_id", val as number)}
-              onTriggerCreate={(name) =>
-                setBrandModal({ isOpen: true, initialName: name })
-              }
-              required
-            />
-
-            <InlineCreateSelect
-              label="สี"
-              placeholder="ค้นหาหรือเพิ่มสี..."
-              options={colorOptions}
-              value={formData.color_id}
-              onChange={(val) => updateField("color_id", val as number[])}
-              onTriggerCreate={(name) =>
-                setColorModal({ isOpen: true, initialName: name })
-              }
-              isMulti
-              required
-            />
-
-            <InlineCreateSelect
-              label="สไตล์"
-              placeholder="ค้นหาหรือเพิ่มสไตล์..."
-              options={designOptions}
-              value={formData.design_style_id}
-              onChange={(val) => updateField("design_style_id", val as number)}
-              onTriggerCreate={(name) =>
-                setDesignStyleModal({ isOpen: true, initialName: name })
-              }
-            />
-
-            <InlineCreateSelect
-              label="ขนาด (ซีซี)"
-              placeholder="ค้นหาหรือเพิ่มขนาด..."
-              options={sizeOptions}
-              value={formData.size_id}
-              onChange={(val) => updateField("size_id", val as number)}
-              onTriggerCreate={(name) =>
-                setSizeModal({ isOpen: true, initialName: name })
-              }
-            />
-
-            <FormInput
-              label="ราคาทุน (ไม่รวม VAT)"
-              type="number"
-              placeholder="0.00"
-              value={formData.cost_price_ex_vat ?? ""}
-              onChange={(v) =>
-                updateField("cost_price_ex_vat", parsePriceField(v))
-              }
-              required
-            />
-            <FormInput
-              label="ราคาทุน (รวม VAT)"
-              type="text"
-              placeholder="คำนวณอัตโนมัติ"
-              value={formatPriceWithDecimal(costIncludeVat)}
-              onChange={() => {}}
-              readOnly
-            />
-            <FormInput
-              label="ราคาขาย (รวม VAT)"
-              type="number"
-              placeholder="0.00"
-              value={formData.retail_price_inc_vat ?? ""}
-              onChange={(v) =>
-                updateField("retail_price_inc_vat", parsePriceField(v))
-              }
-              required
-            />
-            <FormInput
-              label="ราคาขาย (ไม่รวม VAT)"
-              type="text"
-              placeholder="คำนวณอัตโนมัติ"
-              value={formatPriceWithDecimal(saleExcludeVat)}
-              onChange={() => {}}
-              readOnly
-            />
-
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="ระบุรายละเอียดเพิ่มเติม..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
+          <div className="mb-3 border-b border-gray-100">
+            <LineTabs
+              tabs={PRICE_TABS}
+              activeTab={priceTab}
+              onChange={(id) => setPriceTab(id as PriceTabId)}
+              className="static top-auto z-0 px-0 pt-0 shrink-0 [&_button]:px-4 [&_button]:py-2.5"
             />
           </div>
 
-          <div className="mt-4">
+          {priceTab === "cash" && (
+            <CashPriceSection
+              cash={formData.cash}
+              onCashFieldChange={updateCashField}
+              {...sectionHandlers("cash")}
+            />
+          )}
+          {priceTab === "finance" && (
+            <FinancePriceSection
+              finance={formData.finance}
+              onFinanceFieldChange={updateFinanceField}
+              {...sectionHandlers("finance")}
+            />
+          )}
+
+          <InsuranceSection
+            insurance={formData.insurance}
+            onInsuranceFieldChange={updateInsuranceField}
+            insuranceTypeOptions={insuranceTypeOptions}
+            onTriggerCreateInsuranceType={handleCreateInsuranceType}
+          />
+
+          <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-gray-100">
             <IsActive
               value={formData.is_active ?? true}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
+
           <NotifySave
             editingId={editingId}
             onCancel={resetForm}
             onDraft={handleSaveDraft}
             onSubmit={handleSubmitForApproval}
-            formData={formData}
+            formData={confirmPreviewData}
             disabled={isSaving}
             submitLabel={
               editingId !== null ? "ส่งขออนุมัติ" : "บันทึกเพื่อรออนุมัติ"
@@ -930,47 +795,44 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         />
       )}
 
-      <ProductTypeModal
-        isOpen={productTypeModal.isOpen}
-        onClose={() => setProductTypeModal((p) => ({ ...p, isOpen: false }))}
-        initialName={productTypeModal.initialName}
-        onSuccess={(id) => updateField("product_type_id", id)}
-      />
-
       <BrandModal
         isOpen={brandModal.isOpen}
-        onClose={() => setBrandModal((p) => ({ ...p, isOpen: false }))}
+        onClose={() => {
+          setBrandModal((p) => ({ ...p, isOpen: false }));
+          setModalTarget(null);
+        }}
         initialName={brandModal.initialName}
-        onSuccess={(id) => updateField("brand_id", id)}
+        onSuccess={(id) => {
+          applyModalSuccess(id);
+          setBrandModal((p) => ({ ...p, isOpen: false }));
+        }}
       />
 
       <ModelModal
         isOpen={modelModal.isOpen}
-        onClose={() => setModelModal((p) => ({ ...p, isOpen: false }))}
+        onClose={() => {
+          setModelModal((p) => ({ ...p, isOpen: false }));
+          setModalTarget(null);
+        }}
         initialName={modelModal.initialName}
-        brandId={Number(formData.brand_id)}
-        onSuccess={(id) => updateField("model_id", id)}
-      />
-
-      <ColorModal
-        isOpen={colorModal.isOpen}
-        onClose={() => setColorModal((p) => ({ ...p, isOpen: false }))}
-        initialName={colorModal.initialName}
-        onSuccess={(id) => updateField("color_id", [...formData.color_id, id])}
-      />
-
-      <SizeModal
-        isOpen={sizeModal.isOpen}
-        onClose={() => setSizeModal((p) => ({ ...p, isOpen: false }))}
-        initialName={sizeModal.initialName}
-        onSuccess={(id) => updateField("size_id", id)}
+        brandId={Number(activeBrandId)}
+        onSuccess={(id) => {
+          applyModalSuccess(id);
+          setModelModal((p) => ({ ...p, isOpen: false }));
+        }}
       />
 
       <DesignStyleModal
         isOpen={designStyleModal.isOpen}
-        onClose={() => setDesignStyleModal((p) => ({ ...p, isOpen: false }))}
+        onClose={() => {
+          setDesignStyleModal((p) => ({ ...p, isOpen: false }));
+          setModalTarget(null);
+        }}
         initialName={designStyleModal.initialName}
-        onSuccess={(id) => updateField("design_style_id", id)}
+        onSuccess={(id) => {
+          applyModalSuccess(id);
+          setDesignStyleModal((p) => ({ ...p, isOpen: false }));
+        }}
       />
     </div>
   );

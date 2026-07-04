@@ -71,8 +71,8 @@ export const ModelModal = ({
     >
       <div className="w-full max-w-md mx-auto space-y-5">
         <FormInput
-          label="ชื่อรุ่น"
-          placeholder="กรอกชื่อ"
+          label="รุ่น"
+          placeholder="กรอกชื่อรุ่น"
           value={form.name}
           onChange={(v) => setForm((p) => ({ ...p, name: v as string }))}
           required

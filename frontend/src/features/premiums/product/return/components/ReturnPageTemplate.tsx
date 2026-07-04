@@ -30,11 +30,6 @@ import {
     type ReturnRecord,
     type ReturnFormType,
 } from '@/regionAPI/pr/pr_product_return/constants';
-// Mock data removed - use API instead
-
-const MOCK_BRANCHES: any[] = [];
-
-const MOCK_CUSTOMERS: any[] = [];
 
 interface ReturnPageTemplateProps {
     mode?: 'entry' | 'approve';
@@ -251,9 +246,9 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                             form={form}
                             setForm={patch => setForm(f => ({ ...f, ...patch }))}
                             vatConfigs={vatConfigs}
-                            onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }], MOCK_BRANCHES, row => setForm(f => ({ ...f, branchCode: row.code })))}
+                            onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }], [], row => setForm(f => ({ ...f, branchCode: row.code })))}
                             onLookupStaff={() => { fetchUsers(); openLookup('เลือกพนักงาน', [{ key: 'username', label: 'รหัสพนักงาน' }, { key: 'first_name', label: 'ชื่อ' }, { key: 'last_name', label: 'นามสกุล' }, { key: 'branch_name', label: 'สาขา' }], systemUsers, row => setForm(f => ({ ...f, staffCode: row.username }))); }}
-                            onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], MOCK_CUSTOMERS, row => setForm(f => ({ ...f, customerCode: row.code, customerName: row.name, salesLevel: row.level || '0' })))}
+                            onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], [], row => setForm(f => ({ ...f, customerCode: row.code, customerName: row.name, salesLevel: row.level || '0' })))}
                             onLookupInvoice={() => openLookup('เลือกใบกำกับเดิม', [{ key: 'invoiceNo', label: 'เลขที่ใบกำกับ' }], [], row => setForm(f => ({ ...f, taxInvoiceNo: row.invoiceNo })))}
                         />
                     ) : (

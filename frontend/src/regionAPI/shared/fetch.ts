@@ -4,7 +4,7 @@
 
 import { API_URL, getHeaders, parseError } from './config';
 import { clearAuthSession } from './authSession';
-import { redirectToStatusPage, redirectToOffline } from './statusRedirect';
+// import { redirectToStatusPage, redirectToOffline } from './statusRedirect';
 import { captureApiError } from './apiErrorCapture';
 
 export interface RequestJsonOptions {
@@ -22,12 +22,11 @@ export const requestJson = async <T>(
   endpoint: string,
   options: RequestInit,
   fallbackMessage: string,
-  requestOptions: RequestJsonOptions = {},
+  _requestOptions: RequestJsonOptions = {},
 ): Promise<T> => {
   let res: Response;
   
   // ตั้งค่า timeout 15000ms (15 วินาที) สำหรับทุกการเรียก API
-  // หากเป็นเครื่อง local ที่ปิด backend หรือเน็ตเวิร์กช้า/เข้าไม่ถึง จะตัดทันทีและเข้า fallback mock
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
@@ -44,8 +43,8 @@ export const requestJson = async <T>(
     clearTimeout(timeoutId);
   } catch (error) {
     clearTimeout(timeoutId);
-    // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
-    redirectToOffline(endpoint);
+    // [ปิด middleware ชั่วคราว] ไม่เด้งหน้า /status/503
+    // redirectToOffline(endpoint);
     throw error;
   }
 
@@ -66,10 +65,10 @@ export const requestJson = async <T>(
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
-    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (403/404/408/429/5xx) → เด้ง /status/:code
-    if (requestOptions.redirectOnError !== false) {
-      redirectToStatusPage(res.status, endpoint);
-    }
+    // [ปิด middleware ชั่วคราว] ไม่เด้งหน้า /status/:code
+    // if (requestOptions.redirectOnError !== false) {
+    //   redirectToStatusPage(res.status, endpoint);
+    // }
     throw new Error(errorMessage);
   }
 
