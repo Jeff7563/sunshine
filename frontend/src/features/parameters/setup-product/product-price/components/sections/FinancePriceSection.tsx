@@ -123,10 +123,10 @@ const FinancePriceSection = ({
           <FormInput
             label="จำนวนเงินค่างวด"
             type="text"
-            placeholder="คำนวณอัตโนมัติ"
-            value={formatPriceWithDecimal(finance.installment_amount)}
-            onChange={() => {}}
-            readOnly
+            placeholder="เช่น 100,000.00 "
+            value={finance.installment_amount ?? ""}
+            onChange={(v) => onFinanceFieldChange("installment_amount", parsePriceField(v))}
+            required
           />
         </div>
       </div>

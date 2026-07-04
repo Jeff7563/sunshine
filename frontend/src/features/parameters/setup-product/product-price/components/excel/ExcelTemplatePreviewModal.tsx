@@ -173,10 +173,10 @@ const ExcelTemplatePreviewModal = ({
         <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
           <div>
             <h3 className="text-xl font-bold text-gray-800">
-              Excel Template Preview
+              ตัวอย่าง Excel 
             </h3>
             <p className="text-sm text-gray-500 mt-1">
-              ตรวจสอบรูปแบบไฟล์ก่อนดาวน์โหลด
+              ตัวอย่างการป้อนข้อมูลใน Excel
             </p>
           </div>
           <button
