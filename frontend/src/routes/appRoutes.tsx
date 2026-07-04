@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { AuthenticatedLayout, ProtectedModuleRoute } from '@/routes/guards';
+import { AuthenticatedLayout } from '@/routes/guards';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
@@ -317,21 +317,13 @@ const AppRoutes = () => {
           {/* Motorcycles */}
           <Route
             path="motorcycles"
-            element={
-              <ProtectedModuleRoute>
-                <MotorcycleList />
-              </ProtectedModuleRoute>
-            }
+            element={<MotorcycleList />}
           />
 
           {/* Parameters & System Configuration */}
           <Route
             path="parameters"
-            element={
-              <ProtectedModuleRoute>
-                <ParametersPage />
-              </ProtectedModuleRoute>
-            }
+            element={<ParametersPage />}
           >
             <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
             <Route path="setup-product/product-type" element={<ProductSetup />} />
@@ -431,11 +423,7 @@ const AppRoutes = () => {
           {/* Stock Management */}
           <Route
             path="stock"
-            element={
-              <ProtectedModuleRoute>
-                <StockLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<StockLayout />}
           >
             <Route index element={<Navigate to="/stock/dashboard" replace />} />
             <Route path="dashboard" element={<StockDashboardPage />} />
@@ -479,11 +467,7 @@ const AppRoutes = () => {
           {/* Sales Management */}
           <Route
             path="sales"
-            element={
-              <ProtectedModuleRoute>
-                <SalesLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<SalesLayout />}
           >
             <Route index element={<Navigate to="/sales/booking" replace />} />
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
@@ -574,11 +558,7 @@ const AppRoutes = () => {
           {/* Finance Management */}
           <Route
             path="finance"
-            element={
-              <ProtectedModuleRoute>
-                <FinanceLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<FinanceLayout />}
           >
             <Route index element={<Navigate to="/finance/payment" replace />} />
             <Route path="payment" element={<FinancePaymentPage />} />
@@ -588,19 +568,11 @@ const AppRoutes = () => {
           {/* Inquiry */}
           <Route
             path="inquiry-dashboard"
-            element={
-              <ProtectedModuleRoute>
-                <InquiryDashboard />
-              </ProtectedModuleRoute>
-            }
+            element={<InquiryDashboard />}
           />
           <Route
             path="inquiry"
-            element={
-              <ProtectedModuleRoute>
-                <TabNavigation />
-              </ProtectedModuleRoute>
-            }
+            element={<TabNavigation />}
           >
             <Route index element={<InquiryByConditionsPage />} />
             <Route path="by-receiving-date" element={<InquiryByReceivingDatePage />} />
@@ -612,11 +584,7 @@ const AppRoutes = () => {
           {/* Premiums Section */}
           <Route
             path="premiums"
-            element={
-              <ProtectedModuleRoute>
-                <PremiumsLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<PremiumsLayout />}
           >
             <Route index element={<GiftSpareStockPage />} />
             <Route path="receive" element={<PremiumsReceivePage />} />
@@ -676,15 +644,15 @@ const AppRoutes = () => {
           </Route>
 
           {/* RBAC Workspace Routes */}
-          <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="set-template" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="menu-management" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="rbac/menus" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="accounts" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="route-policies" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+          <Route path="permissions" element={<RBACWorkspace />} />
+          <Route path="set-template" element={<RBACWorkspace />} />
+          <Route path="menu-management" element={<RBACWorkspace />} />
+          <Route path="rbac/menus" element={<RBACWorkspace />} />
+          <Route path="accounts" element={<RBACWorkspace />} />
+          <Route path="route-policies" element={<RBACWorkspace />} />
+          <Route path="system-operations" element={<RBACWorkspace />} />
+          <Route path="rbac" element={<RBACWorkspace />} />
+          <Route path="rbac/api-tools" element={<RBACWorkspace />} />
 
           <Route path="*" element={<Navigate to="/status/404" replace />} />
         </Route>
