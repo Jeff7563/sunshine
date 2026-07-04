@@ -9,7 +9,6 @@ export * from './pr';
 export * from './bk';
 export * from './vat';
 export * from './rpt';
-export * from './audit';
 export * from './accintra';
 export * from './presence';
 export * from './ins';

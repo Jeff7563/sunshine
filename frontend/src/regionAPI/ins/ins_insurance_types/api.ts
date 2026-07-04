@@ -1,7 +1,11 @@
 import http from "../../http";
-import type { ApiResponse } from "../../shared";
 import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from "./types";
 
+interface ApiResponse<T> {
+  data: T;
+  message?: string;
+  success?: boolean;
+}
 export const getInsInsuranceTypes = async (): Promise<InsInsuranceTypeRecord[]> => {
   const response = await http.get<ApiResponse<InsInsuranceTypeRecord[]>>('/api/v1/ins-insurance-types');
   return response.data.data;

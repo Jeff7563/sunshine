@@ -32,11 +32,7 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
-<<<<<<< HEAD
-import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
-=======
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
->>>>>>> Topper
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
