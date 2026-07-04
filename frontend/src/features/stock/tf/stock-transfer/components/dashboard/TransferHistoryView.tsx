@@ -15,6 +15,7 @@ import { Button, DashboardMainTable, StatusBadge } from '@/components';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
 import {
   StockColumnPicker,
   StockFilterPanel,
@@ -88,6 +89,7 @@ export interface TransferHistoryViewProps {
   exportState: TransferHistoryExportState;
   currentPage: number;
   pageSize: number;
+  rememberPreferences: RememberPreferenceState;
   onRefresh: () => void | Promise<void>;
   onSearchTermChange: (value: string) => void;
   onStatusFilterChange: (status: string) => void;
@@ -304,6 +306,7 @@ export default function TransferHistoryView({
   exportState,
   currentPage,
   pageSize,
+  rememberPreferences,
   onRefresh,
   onSearchTermChange,
   onStatusFilterChange,
@@ -476,6 +479,8 @@ export default function TransferHistoryView({
       allKeys: ALL_COLUMN_KEYS,
       defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
       pinnedKeys: ['select', 'tools'],
+      storageKey: 'stock.transfer.history.columns',
+      persistenceEnabled: rememberPreferences.enabled,
     },
   );
 
@@ -572,7 +577,21 @@ export default function TransferHistoryView({
             checkboxSections={[]}
             dropdownExtra={dropdownFilters}
             extraActiveCount={activeExtraFilterCount}
-            extraActions={<StockColumnPicker {...columnPickerProps} />}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
           />
           <button
             type="button"

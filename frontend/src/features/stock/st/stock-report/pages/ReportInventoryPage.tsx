@@ -18,6 +18,7 @@ import {
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -64,7 +65,7 @@ const ReportInventoryPage = () => {
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.inventory.filters', {
     date_as_of: new Date().toISOString().split('T')[0] || '',
     brand: '', brand_name: '',
     model: '', model_name: '',
@@ -136,18 +137,7 @@ const ReportInventoryPage = () => {
   } = usePagination(processedData);
 
   const handleResetFilters = () => {
-    setFilters({
-      date_as_of: new Date().toISOString().split('T')[0] || '',
-      brand: '', brand_name: '',
-      model: '', model_name: '',
-      type_code: '', type_code_name: '',
-      warehouse_id: '', warehouse_name: '',
-      color: '', color_name: '',
-      engine_size_min: '0',
-      storage_status: '', storage_status_name: '',
-      product_type: '', product_type_name: '',
-      creditor_code: '', creditor_name: '',
-    });
+    resetFilters();
     setSortOrder('by_model_type_color');
     setStockStatus('all');
     setProcessedData([]);

@@ -6,6 +6,7 @@ import type { ColumnDefinition } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
+import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -324,6 +325,7 @@ export interface TransferApprovalViewProps {
   formData: StockTransferItem;
   vehicles: TransferVehicle[];
   visibleColumnKeys: string[];
+  rememberPreferences: RememberPreferenceState;
   selectedIds: Set<number>;
   selectedPendingItems: StockTransferItem[];
   detailsModalOpen: boolean;
@@ -381,6 +383,7 @@ export default function TransferApprovalView({
   formData,
   vehicles,
   visibleColumnKeys,
+  rememberPreferences,
   selectedIds,
   selectedPendingItems,
   detailsModalOpen,
@@ -790,7 +793,13 @@ export default function TransferApprovalView({
 
   const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
     columnDefs,
-    { allKeys: ALL_COLUMN_KEYS, defaultVisibleKeys: DEFAULT_VISIBLE_KEYS, pinnedKeys: ['select'] },
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['select'],
+      storageKey: 'stock.transfer.approval.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
   );
 
   return (
@@ -820,7 +829,21 @@ export default function TransferApprovalView({
                 onDateToChange={onDateToChange}
                 onReset={onResetFilters}
                 checkboxSections={mainCheckboxSections}
-                extraActions={<StockColumnPicker {...columnPickerProps} />}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าตัวกรอง/คอลัมน์',
+                }}
+                extraActions={
+                  <StockColumnPicker
+                    {...columnPickerProps}
+                    rememberOptions={{
+                      enabled: rememberPreferences.enabled,
+                      onChange: rememberPreferences.setEnabled,
+                      label: 'จำค่าคอลัมน์ของหน้านี้',
+                    }}
+                  />
+                }
               />
               <button
                 type="button"

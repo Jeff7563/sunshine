@@ -1,6 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
-import { TbColumns } from 'react-icons/tb';
+import { TbColumns, TbX } from 'react-icons/tb';
 import { BodyText } from './Typography';
+
+interface ColumnRememberOptions {
+  enabled: boolean;
+  onChange: (next: boolean) => void;
+  label?: string;
+  description?: string;
+}
 
 interface ColumnVisibilitySelectorProps {
   columns: { key?: string; header: React.ReactNode }[];
@@ -10,6 +17,7 @@ interface ColumnVisibilitySelectorProps {
   buttonClassName?: string;
   /** 'triple' spreads checkboxes in 3 columns without scroll when many columns */
   layout?: 'list' | 'triple';
+  rememberOptions?: ColumnRememberOptions;
 }
 
 export function ColumnVisibilitySelector({
@@ -19,6 +27,7 @@ export function ColumnVisibilitySelector({
   hideIcon,
   buttonClassName,
   layout = 'list',
+  rememberOptions,
 }: ColumnVisibilitySelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,8 +74,29 @@ export function ColumnVisibilitySelector({
           }`}
         >
           <div className="p-3">
-            <div className="px-1 py-2 border-b border-slate-100 mb-2">
+            <div className="px-1 py-2 border-b border-slate-100 mb-2 flex items-center justify-between gap-2">
               <BodyText className="text-xs font-bold text-slate-700 uppercase tracking-wider">แสดงคอลัมน์</BodyText>
+              <div className="flex items-center gap-2">
+                {rememberOptions && (
+                  <label className="shrink-0 inline-flex items-center gap-2 px-1 py-1 text-[13px] text-slate-600 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberOptions.enabled}
+                      onChange={(event) => rememberOptions.onChange(event.target.checked)}
+                      className="rounded border-slate-300 text-primary-500 focus:ring-primary-500"
+                    />
+                    <span className="font-medium">{rememberOptions.label || 'จำค่า'}</span>
+                  </label>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="text-slate-400 hover:text-slate-600"
+                  aria-label="ปิด"
+                >
+                  <TbX size={18} />
+                </button>
+              </div>
             </div>
             <div className={layout === 'triple' ? 'grid grid-cols-3 gap-1' : 'space-y-1'}>
               {validColumns.map((col) => {

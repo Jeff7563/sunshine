@@ -13,6 +13,7 @@ import { Alert } from '@/utils/sweetalert';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { formatDate } from '../../../utils/formatDate';
 import type { StockRepairItem } from '../types';
@@ -79,7 +80,13 @@ const RepairHistoryPage = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
 
-  const [filters, setFilters] = useState<RepairHistoryFilters>(defaultRepairHistoryFilters());
+  const rememberPreferences = useRememberPreference('stock.repair.history.remember');
+
+  const [filters, setFilters, resetFilters] = useLocalStorageState<RepairHistoryFilters>(
+    'stock.repair.history.filters',
+    defaultRepairHistoryFilters(),
+    { enabled: rememberPreferences.enabled },
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [voidModalOpen, setVoidModalOpen] = useState(false);
@@ -116,9 +123,9 @@ const RepairHistoryPage = () => {
   }, []);
 
   const handleResetFilters = useCallback(() => {
-    setFilters(defaultRepairHistoryFilters());
+    resetFilters();
     setCurrentPage(1);
-  }, []);
+  }, [resetFilters]);
 
   const handleRefresh = useCallback(() => {
     fetchItems(undefined, 1, 1000);
@@ -313,7 +320,12 @@ const RepairHistoryPage = () => {
 
   const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
     columnDefs,
-    { allKeys: ALL_COLUMN_KEYS, defaultVisibleKeys: DEFAULT_VISIBLE_KEYS },
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.repair.history.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
   );
 
   return (
@@ -342,7 +354,21 @@ const RepairHistoryPage = () => {
             onReset={handleResetFilters}
             searchPlaceholder="ค้นหาเลขที่บันทึก, เลขตัวถัง, ยี่ห้อ..."
             checkboxSections={checkboxSections}
-            extraActions={<StockColumnPicker {...columnPickerProps} />}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
           />
           <button
             type="button"

@@ -7,6 +7,12 @@ interface StockColumnPickerProps {
   onChange: (keys: string[]) => void;
   layout?: 'list' | 'triple';
   buttonClassName?: string;
+  rememberOptions?: {
+    enabled: boolean;
+    onChange: (next: boolean) => void;
+    label?: string;
+    description?: string;
+  };
 }
 
 /** Column visibility picker styled for stock history toolbars */
@@ -16,6 +22,7 @@ export function StockColumnPicker({
   onChange,
   layout = 'triple',
   buttonClassName = STOCK_COLUMN_PICKER_BUTTON_CLASS,
+  rememberOptions,
 }: StockColumnPickerProps) {
   return (
     <ColumnVisibilitySelector
@@ -24,6 +31,7 @@ export function StockColumnPicker({
       visibleKeys={visibleKeys}
       onChange={onChange}
       buttonClassName={buttonClassName}
+      rememberOptions={rememberOptions}
     />
   );
 }

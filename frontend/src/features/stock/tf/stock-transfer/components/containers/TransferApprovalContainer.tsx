@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { Alert } from '@/utils/sweetalert';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
@@ -47,6 +48,7 @@ export default function TransferApprovalContainer() {
   const userName = account
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
+  const rememberPreferences = useRememberPreference('stock.transfer.approval.remember');
 
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
@@ -55,13 +57,17 @@ export default function TransferApprovalContainer() {
   const [vehicles, setVehicles] = useState<TransferVehicle[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [detailMode, setDetailMode] = useState<'view' | 'approve' | 'reject'>('view');
-  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>(['row_number', 'brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no', 'transfer_status']);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [statusFilters, setStatusFilters] = useState<string[]>([]);
-  const [fromBranchFilters, setFromBranchFilters] = useState<string[]>([]);
-  const [toBranchFilters, setToBranchFilters] = useState<string[]>([]);
+  const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorageState<string[]>(
+    'stock.transfer.approval.detailColumns',
+    ['row_number', 'brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no', 'transfer_status'],
+    { enabled: rememberPreferences.enabled },
+  );
+  const [searchTerm, setSearchTerm, resetSearchTerm] = useLocalStorageState('stock.transfer.approval.searchTerm', '', { enabled: rememberPreferences.enabled });
+  const [dateFrom, setDateFrom, resetDateFrom] = useLocalStorageState('stock.transfer.approval.dateFrom', '', { enabled: rememberPreferences.enabled });
+  const [dateTo, setDateTo, resetDateTo] = useLocalStorageState('stock.transfer.approval.dateTo', '', { enabled: rememberPreferences.enabled });
+  const [statusFilters, setStatusFilters, resetStatusFilters] = useLocalStorageState<string[]>('stock.transfer.approval.statusFilters', [], { enabled: rememberPreferences.enabled });
+  const [fromBranchFilters, setFromBranchFilters, resetFromBranchFilters] = useLocalStorageState<string[]>('stock.transfer.approval.fromBranchFilters', [], { enabled: rememberPreferences.enabled });
+  const [toBranchFilters, setToBranchFilters, resetToBranchFilters] = useLocalStorageState<string[]>('stock.transfer.approval.toBranchFilters', [], { enabled: rememberPreferences.enabled });
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [batchPreviewItems, setBatchPreviewItems] = useState<StockTransferItem[]>([]);
   const [rejectPreviewItems, setRejectPreviewItems] = useState<StockTransferItem[]>([]);
@@ -291,6 +297,7 @@ export default function TransferApprovalContainer() {
       tableData={tableData}
       approvedToday={approvedToday}
       rejectedToday={rejectedToday}
+      rememberPreferences={rememberPreferences}
       searchTerm={searchTerm}
       dateFrom={dateFrom}
       dateTo={dateTo}
@@ -325,12 +332,12 @@ export default function TransferApprovalContainer() {
       onFromBranchFiltersChange={setFromBranchFilters}
       onToBranchFiltersChange={setToBranchFilters}
       onResetFilters={() => {
-        setSearchTerm('');
-        setDateFrom('');
-        setDateTo('');
-        setStatusFilters([]);
-        setFromBranchFilters([]);
-        setToBranchFilters([]);
+        resetSearchTerm();
+        resetDateFrom();
+        resetDateTo();
+        resetStatusFilters();
+        resetFromBranchFilters();
+        resetToBranchFilters();
       }}
       onStatusFilterChange={(status) => setStatusFilters(status === 'all' ? [] : [status])}
       onSelectedIdsChange={setSelectedIds}

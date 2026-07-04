@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
+import { TbMaximize, TbMinimize } from 'react-icons/tb';
 import { SectionTitle } from '../data-display/Typography';
 
 interface DetailModalShellProps {
@@ -33,6 +34,8 @@ export const DetailModalShell = ({
   compactChrome = false,
   bodyClassName = '',
 }: DetailModalShellProps) => {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -42,12 +45,20 @@ export const DetailModalShell = ({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isOpen) {
+      setIsFullscreen(false);
+    }
+  }, [isOpen]);
+
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
       className={`fixed inset-0 z-[99999] flex items-center justify-center ${
-        compactOverlay
+        isFullscreen
+          ? 'p-0'
+          : compactOverlay
           ? compactChrome
             ? 'p-1 sm:p-2'
             : 'p-2 sm:p-3'
@@ -56,17 +67,23 @@ export const DetailModalShell = ({
     >
       <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <section
-        className={`relative z-10 w-full ${widthClass} max-w-[95vw] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col ${
-          compactOverlay
+        className={`relative z-10 w-full bg-white shadow-xl border border-slate-200 flex flex-col animate-in zoom-in-95 duration-200 ${
+          isFullscreen
+            ? 'h-full max-h-none max-w-none rounded-none'
+            : `${widthClass} max-w-[95vw] rounded-2xl ${
+                compactOverlay
             ? compactChrome
               ? 'max-h-[98vh]'
               : 'max-h-[94vh]'
             : 'max-h-[90vh]'
-        } animate-in zoom-in-95 duration-200`}
+              }`
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <header
-          className={`shrink-0 bg-white border-b border-slate-200 rounded-t-2xl flex items-center justify-between gap-3 ${
+          className={`shrink-0 bg-white border-b border-slate-200 flex items-center justify-between gap-3 ${
+            isFullscreen ? '' : 'rounded-t-2xl'
+          } ${
             compactChrome ? 'px-3 py-2.5' : 'px-6 py-4'
           }`}
         >
@@ -92,14 +109,24 @@ export const DetailModalShell = ({
               )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
-            aria-label="ปิด"
-          >
-            <FaXmark size={18} />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              aria-label={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'ขยายเต็มจอ'}
+            >
+              {isFullscreen ? <TbMinimize size={18} /> : <TbMaximize size={18} />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              aria-label="ปิด"
+            >
+              <FaXmark size={18} />
+            </button>
+          </div>
         </header>
 
         <div
@@ -112,7 +139,9 @@ export const DetailModalShell = ({
 
         {footer && (
           <footer
-            className={`shrink-0 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex items-center justify-between gap-3 ${
+            className={`shrink-0 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 ${
+              isFullscreen ? '' : 'rounded-b-2xl'
+            } ${
               compactChrome ? 'px-3 py-2.5' : 'px-6 py-4'
             }`}
           >

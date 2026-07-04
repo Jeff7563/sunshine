@@ -8,6 +8,7 @@ import {
   StockHistoryTable,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import type { TransferHistoryRecord } from '../../lib/vehicleLifecycleTypes';
 
 interface TransferHistoryTabProps {
@@ -19,11 +20,12 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
   transferHistory,
   onRefresh,
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [typeFilters, setTypeFilters] = useState<string[]>([]);
-  const [statusFilters, setStatusFilters] = useState<string[]>([]);
+  const rememberPreferences = useRememberPreference('stock.transfer.inquiry.remember');
+  const [searchTerm, setSearchTerm, resetSearchTerm] = useLocalStorageState('stock.transfer.inquiry.searchTerm', '', { enabled: rememberPreferences.enabled });
+  const [dateFrom, setDateFrom, resetDateFrom] = useLocalStorageState('stock.transfer.inquiry.dateFrom', '', { enabled: rememberPreferences.enabled });
+  const [dateTo, setDateTo, resetDateTo] = useLocalStorageState('stock.transfer.inquiry.dateTo', '', { enabled: rememberPreferences.enabled });
+  const [typeFilters, setTypeFilters, resetTypeFilters] = useLocalStorageState<string[]>('stock.transfer.inquiry.typeFilters', [], { enabled: rememberPreferences.enabled });
+  const [statusFilters, setStatusFilters, resetStatusFilters] = useLocalStorageState<string[]>('stock.transfer.inquiry.statusFilters', [], { enabled: rememberPreferences.enabled });
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -148,11 +150,11 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
   };
 
   const handleResetFilters = () => {
-    setSearchTerm('');
-    setDateFrom('');
-    setDateTo('');
-    setTypeFilters([]);
-    setStatusFilters([]);
+    resetSearchTerm();
+    resetDateFrom();
+    resetDateTo();
+    resetTypeFilters();
+    resetStatusFilters();
     setSortKey(null);
     setSortDirection('asc');
   };
@@ -253,6 +255,8 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
       allKeys: ['transfer_date', 'transfer_no', 'type', 'from', 'to', 'receive_date', 'status', 'user'],
       defaultVisibleKeys: ['transfer_date', 'transfer_no', 'type', 'from', 'to', 'status', 'user'],
       pinnedKeys: [],
+      storageKey: 'stock.transfer.inquiry.columns',
+      persistenceEnabled: rememberPreferences.enabled,
     },
   );
 
@@ -299,7 +303,21 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
             onDateToChange={(value) => setDateTo(value || '')}
             checkboxSections={checkboxSections}
             onReset={handleResetFilters}
-            extraActions={<StockColumnPicker {...columnPickerProps} />}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
           />
         </div>
       </header>

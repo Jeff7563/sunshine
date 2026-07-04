@@ -16,6 +16,7 @@ import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransfer
 import ReceivingHeaderForm from '../form/ReceivingHeaderForm';
 import TransferReceivingLookupModal, { type TransferReceivingLookupItem } from '../form/TransferReceivingLookupModal';
 import { BodyText } from '@/components/data-display/Typography';
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
 import { getStockLoginUserDisplay } from '@/features/stock/utils/loginUser';
 import { formatDate } from '@/utils/format';
@@ -138,14 +139,14 @@ const TransferReceivingFormContainer = () => {
   const { items: savedItems, receiveItem, fetchItems } = useStStockTransfer();
 
   const [vehicles, setVehicles] = useState<TransferReceivingVehicleRow[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [brandFilters, setBrandFilters] = useState<string[]>([]);
-  const [conditionFilters, setConditionFilters] = useState<string[]>([]);
-  const [statusFilters, setStatusFilters] = useState<string[]>([]);
-  const [fromBranchFilters, setFromBranchFilters] = useState<string[]>([]);
-  const [toBranchFilters, setToBranchFilters] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useLocalStorageState('stock.transfer.receiving.searchTerm', '');
+  const [dateFrom, setDateFrom] = useLocalStorageState('stock.transfer.receiving.dateFrom', '');
+  const [dateTo, setDateTo] = useLocalStorageState('stock.transfer.receiving.dateTo', '');
+  const [brandFilters, setBrandFilters] = useLocalStorageState<string[]>('stock.transfer.receiving.brandFilters', []);
+  const [conditionFilters, setConditionFilters] = useLocalStorageState<string[]>('stock.transfer.receiving.conditionFilters', []);
+  const [statusFilters, setStatusFilters] = useLocalStorageState<string[]>('stock.transfer.receiving.statusFilters', []);
+  const [fromBranchFilters, setFromBranchFilters] = useLocalStorageState<string[]>('stock.transfer.receiving.fromBranchFilters', []);
+  const [toBranchFilters, setToBranchFilters] = useLocalStorageState<string[]>('stock.transfer.receiving.toBranchFilters', []);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -187,14 +188,6 @@ const TransferReceivingFormContainer = () => {
     onConfirmLeave: () => {
       resetForm();
       setVehicles([]);
-      setSearchTerm('');
-      setDateFrom('');
-      setDateTo('');
-      setBrandFilters([]);
-      setConditionFilters([]);
-      setStatusFilters([]);
-      setFromBranchFilters([]);
-      setToBranchFilters([]);
       setSortKey(null);
       setSortDirection('asc');
       setCurrentPage(1);
@@ -584,6 +577,7 @@ const TransferReceivingFormContainer = () => {
       allKeys: ALL_COLUMN_KEYS,
       defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
       pinnedKeys: [],
+      storageKey: 'stock.transfer.receiving.columns',
     });
 
   return (

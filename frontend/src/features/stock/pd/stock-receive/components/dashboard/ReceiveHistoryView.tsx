@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { TbBan, TbSearch, TbRefresh, TbTruckDelivery } from 'react-icons/tb';
-import { StatusBadge } from '@/components';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -11,6 +10,7 @@ import ReceiveCancelModal from '../modals/ReceiveCancelModal';
 import { formatDate } from '@/utils/format';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
 import type { ReceiveHistoryFilters, ReceiveHistoryRow, FilterOptionItem } from '../../lib/receiveHistoryUtils';
 
 const ALL_COLUMN_KEYS = [
@@ -64,6 +64,7 @@ export interface ReceiveHistoryViewProps {
   pageSize: number;
   voidModalOpen: boolean;
   itemToVoid: StockReceiveItem | null;
+  rememberPreferences: RememberPreferenceState;
   userName: string;
   statusBadge: (item: StockReceiveItem) => React.ReactNode;
   onRefresh: () => void;
@@ -91,6 +92,7 @@ export default function ReceiveHistoryView({
   pageSize,
   voidModalOpen,
   itemToVoid,
+  rememberPreferences,
   userName,
   statusBadge,
   onRefresh,
@@ -253,7 +255,12 @@ export default function ReceiveHistoryView({
 
   const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
     columnDefs,
-    { allKeys: ALL_COLUMN_KEYS, defaultVisibleKeys: DEFAULT_VISIBLE_KEYS },
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.receive.history.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
   );
 
   const checkboxSections = [
@@ -316,7 +323,21 @@ export default function ReceiveHistoryView({
             onDateToChange={(v) => onFilterChange({ dateTo: v })}
             onReset={onResetFilters}
             checkboxSections={checkboxSections}
-            extraActions={<StockColumnPicker {...columnPickerProps} />}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
           />
           <button
             type="button"

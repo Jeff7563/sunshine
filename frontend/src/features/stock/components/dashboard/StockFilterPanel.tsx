@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { TbFilter, TbX, TbSearch } from 'react-icons/tb';
 import DatePicker from '@/components/forms/DatePicker';
 import { BodyText } from '@/components/data-display/Typography';
+import { RememberPreferenceToggle } from './RememberPreferenceToggle';
 
 export type FilterSelectOption = string | { value: string; label: string };
 
@@ -35,6 +36,11 @@ interface StockFilterPanelProps {
   showDateInToolbar?: boolean;
   showDateInDropdown?: boolean;
   dropdownClassName?: string;
+  rememberOptions?: {
+    enabled: boolean;
+    onChange: (next: boolean) => void;
+    label?: string;
+  };
 }
 
 const normalizeOption = (opt: FilterSelectOption) =>
@@ -108,6 +114,7 @@ export function StockFilterPanel({
   showDateInToolbar = true,
   showDateInDropdown = false,
   dropdownClassName = '',
+  rememberOptions,
   dropdownExtra,
   extraActiveCount = 0,
 }: StockFilterPanelProps) {
@@ -166,9 +173,19 @@ export function StockFilterPanel({
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <BodyText className="text-sm font-bold text-slate-800">ตัวกรอง</BodyText>
-          <button type="button" onClick={() => setIsAdvancedOpen(false)} className="text-slate-400 hover:text-slate-600">
-            <TbX size={18} />
-          </button>
+          <div className="flex items-center gap-2">
+            {rememberOptions && (
+              <RememberPreferenceToggle
+                compact
+                enabled={rememberOptions.enabled}
+                onChange={rememberOptions.onChange}
+                label={rememberOptions.label || 'จำค่า'}
+              />
+            )}
+            <button type="button" onClick={() => setIsAdvancedOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <TbX size={18} />
+            </button>
+          </div>
         </div>
 
         {showDateInDropdown && (
@@ -193,6 +210,7 @@ export function StockFilterPanel({
             alwaysShow={section.alwaysShow}
           />
         ))}
+
       </div>,
       document.body,
     );

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
-import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import {
   defaultRecallHistoryFilters,
   filterRecallHistoryItems,
@@ -16,19 +16,20 @@ export default function RecallDashboardContainer({ userName }: { userName: strin
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { items: recallHistory, requestCancel, fetchItems } = useStStockRecall();
-  const { filterByBranch } = useStockBranchScope();
+  const rememberPreferences = useRememberPreference('stock.recall.history.remember');
 
-  const [filters, setFilters] = useState<RecallHistoryFilters>(() => defaultRecallHistoryFilters());
+  const [filters, setFilters, resetFilters] = useLocalStorageState<RecallHistoryFilters>(
+    'stock.recall.history.filters',
+    defaultRecallHistoryFilters(),
+    { enabled: rememberPreferences.enabled },
+  );
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(15);
   const [modals, setModals] = useState({ void: false });
   const [itemToVoid, setItemToVoid] = useState<string | null>(null);
   const [viewItem, setViewItem] = useState<RecallHistoryItem | null>(null);
 
-  const scopedHistory = useMemo(
-    () => filterByBranch(recallHistory),
-    [recallHistory, filterByBranch],
-  );
+  const scopedHistory = useMemo(() => recallHistory, [recallHistory]);
 
   const filteredHistoryItems = useMemo(
     () => filterRecallHistoryItems(scopedHistory, filters),
@@ -54,7 +55,7 @@ export default function RecallDashboardContainer({ userName }: { userName: strin
   };
 
   const handleResetFilters = () => {
-    setFilters(defaultRecallHistoryFilters());
+    resetFilters();
   };
 
   const setModal = (key: 'void', open: boolean) => setModals((prev) => ({ ...prev, [key]: open }));
@@ -79,6 +80,7 @@ export default function RecallDashboardContainer({ userName }: { userName: strin
       paginatedHistory={paginatedHistory}
       totalVehicles={totalVehicles}
       filters={filters}
+      rememberPreferences={rememberPreferences}
       historyPage={historyPage}
       setHistoryPage={setHistoryPage}
       historyPageSize={historyPageSize}

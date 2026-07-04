@@ -30,6 +30,7 @@ import {
   TbCoins,
 } from "react-icons/tb";
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/features/parameters/setup-organization/branch/hooks/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
@@ -74,7 +75,7 @@ const TransferReportCheckPage = () => {
   const { items } = useStStockTransfer();
   const { items: branches } = useStockBranch();
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.transferCheck.filters', {
     from_branch_id: "",
     from_branch_name: "",
     to_branch_id: "",
@@ -159,14 +160,7 @@ const TransferReportCheckPage = () => {
   } = usePagination(processedData);
 
   const handleResetFilters = () => {
-    setFilters({
-      from_branch_id: "",
-      from_branch_name: "",
-      to_branch_id: "",
-      to_branch_name: "",
-      date_from: "",
-      date_to: "",
-    });
+    resetFilters();
     setDataType("vehicle");
     setPrintType("horizontal");
     setProcessedData([]);

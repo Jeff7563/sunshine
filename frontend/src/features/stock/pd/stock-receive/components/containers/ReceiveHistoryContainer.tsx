@@ -8,6 +8,7 @@ import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import { Alert } from '@/utils/sweetalert';
 import { useGlobalPresence } from '@/regionAPI/presence/hook';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { filterReceiveHistoryRows } from '../../lib/receiveFilters';
 import {
   flattenReceiveToRows,
@@ -42,7 +43,13 @@ export default function ReceiveHistoryContainer() {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
-  const [filters, setFilters] = useState<ReceiveHistoryFilters>(defaultReceiveHistoryFilters());
+  const rememberPreferences = useRememberPreference('stock.receive.history.remember');
+
+  const [filters, setFilters, resetFilters] = useLocalStorageState<ReceiveHistoryFilters>(
+    'stock.receive.history.filters',
+    defaultReceiveHistoryFilters(),
+    { enabled: rememberPreferences.enabled },
+  );
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -186,7 +193,7 @@ export default function ReceiveHistoryContainer() {
   };
 
   const handleResetFilters = () => {
-    setFilters(defaultReceiveHistoryFilters());
+    resetFilters();
     setSortKey(null);
     setSortDirection('asc');
   };
@@ -206,6 +213,7 @@ export default function ReceiveHistoryContainer() {
       pageSize={pageSize}
       voidModalOpen={voidModalOpen}
       itemToVoid={itemToVoid}
+      rememberPreferences={rememberPreferences}
       userName={userName}
       statusBadge={statusBadge}
       onRefresh={() => fetchItems('all')}

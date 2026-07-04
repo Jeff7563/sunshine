@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom';
+import { useEffect, useState } from 'react';
 import { FaXmark } from 'react-icons/fa6';
+import { TbMaximize, TbMinimize } from 'react-icons/tb';
 import { TbPackage } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
@@ -22,10 +24,18 @@ const Modal = ({
   icon = <TbPackage size={24} />,
   fullScreen = false
 }: ModalProps) => {
+  const [isFullscreen, setIsFullscreen] = useState(fullScreen);
+
+  useEffect(() => {
+    if (open) {
+      setIsFullscreen(fullScreen);
+    }
+  }, [open, fullScreen]);
+
   if (!open) return null;
 
   const content = (
-    <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${fullScreen ? '' : 'p-4'}`}>
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${isFullscreen ? '' : 'p-4'}`}>
       {/* Premium Backdrop */}
       <div 
         className="absolute inset-0 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-300" 
@@ -36,7 +46,7 @@ const Modal = ({
       {/* Premium Modal Container */}
       <section 
         className={`relative z-10 flex flex-col bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 ${
-          fullScreen 
+          isFullscreen 
             ? 'h-full w-full rounded-none' 
             : `w-full ${maxWidth} rounded-[2rem] border border-gray-100 max-h-[90vh]`
         }`}
@@ -55,12 +65,22 @@ const Modal = ({
             </div>
           </div>
 
-          <button 
-            onClick={onClose} 
-            className="relative z-10 p-2.5 bg-gray-900 hover:bg-gray-800 text-gray-500 hover:text-white rounded-xl transition-all border border-gray-800 shadow-lg active:scale-95"
-          >
-            <FaXmark size={20} />
-          </button>
+          <div className="relative z-10 flex items-center gap-2">
+            <button
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="p-2.5 bg-gray-900 hover:bg-gray-800 text-gray-500 hover:text-white rounded-xl transition-all border border-gray-800 shadow-lg active:scale-95"
+              aria-label={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'ขยายเต็มจอ'}
+            >
+              {isFullscreen ? <TbMinimize size={20} /> : <TbMaximize size={20} />}
+            </button>
+            <button 
+              onClick={onClose} 
+              className="p-2.5 bg-gray-900 hover:bg-gray-800 text-gray-500 hover:text-white rounded-xl transition-all border border-gray-800 shadow-lg active:scale-95"
+              aria-label="ปิด"
+            >
+              <FaXmark size={20} />
+            </button>
+          </div>
         </header>
 
         {/* Content Area */}

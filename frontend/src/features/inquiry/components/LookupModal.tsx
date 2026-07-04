@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
+import { TbMaximize, TbMinimize } from 'react-icons/tb';
 
 export interface LookupColumn {
   key: string;
@@ -30,6 +31,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Reset state when modal opens
@@ -40,6 +42,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
       setSearchColumn(columns[0]?.key ?? '');
       setHasSearched(false);
       setCurrentPage(1);
+      setIsFullscreen(false);
       setTimeout(() => searchRef.current?.focus(), 100);
     }
   }, [open, columns]);
@@ -87,18 +90,31 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+    <div className={`fixed inset-0 z-[100] flex items-center justify-center ${isFullscreen ? 'p-0' : ''}`}>
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-4 overflow-hidden animate-in fade-in zoom-in">
+      <div className={`relative bg-white shadow-2xl border border-gray-200 w-full overflow-hidden animate-in fade-in zoom-in flex flex-col ${
+        isFullscreen
+          ? 'h-full max-h-none max-w-none rounded-none'
+          : 'max-w-2xl mx-4 rounded-2xl'
+      }`}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white">
           <h3 className="text-lg font-bold text-gray-800">{title}</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
-            <FaXmark className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all"
+              aria-label={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'ขยายเต็มจอ'}
+            >
+              {isFullscreen ? <TbMinimize className="w-4 h-4" /> : <TbMaximize className="w-4 h-4" />}
+            </button>
+            <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
+              <FaXmark className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Search Bar */}
@@ -141,7 +157,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
         </div>
 
         {/* Data Table */}
-        <div className="max-h-[320px] overflow-auto">
+        <div className={`overflow-auto ${isFullscreen ? 'flex-1 min-h-0' : 'max-h-[320px]'}`}>
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider sticky top-0">
               <tr>

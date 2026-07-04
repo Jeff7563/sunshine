@@ -32,6 +32,7 @@ import {
 import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -75,7 +76,7 @@ const ReportReceiveTransferPage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.receiveTransfer.filters', {
     from_branch_id: "",
     from_branch_name: "",
     to_branch_id: "",
@@ -147,20 +148,7 @@ const ReportReceiveTransferPage = () => {
   } = usePagination(processedData);
 
   const handleResetFilters = () => {
-    setFilters({
-      from_branch_id: "",
-      from_branch_name: "",
-      to_branch_id: "",
-      to_branch_name: "",
-      from_warehouse_id: "",
-      from_warehouse_name: "",
-      to_warehouse_id: "",
-      to_warehouse_name: "",
-      date_from: "",
-      date_to: "",
-      product_type: "",
-      product_type_name: "",
-    });
+    resetFilters();
     setDataType("vehicle");
     setPrintType("horizontal");
     setProcessedData([]);

@@ -6,6 +6,7 @@ import { SectionTitle, BodyText } from '../data-display/Typography';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark, FaSort, FaSortUp, FaSortDown } from 'react-icons/fa6';
+import { TbMaximize, TbMinimize } from 'react-icons/tb';
 import { TbFolder } from 'react-icons/tb';
 import { GoArrowDown } from "react-icons/go";
 
@@ -57,6 +58,7 @@ const LookupModal = ({
   const [hasSearched, setHasSearched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Reset state when modal opens
@@ -67,6 +69,7 @@ const LookupModal = ({
       setHasSearched(false);
       setCurrentPage(1);
       setSortConfig(null);
+      setIsFullscreen(false);
       setTimeout(() => searchRef.current?.focus(), 100);
     }
   }, [open, columns]);
@@ -167,7 +170,7 @@ const LookupModal = ({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-4'}`}>
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" 
@@ -175,7 +178,11 @@ const LookupModal = ({
       />
 
       {/* Modal */}
-      <div className="relative z-10 w-full max-w-[1200px] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className={`relative z-10 w-full bg-white shadow-xl border border-slate-200 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 ${
+        isFullscreen
+          ? 'h-full max-h-none max-w-none rounded-none'
+          : 'max-w-[1200px] rounded-2xl max-h-[90vh]'
+      }`}>
         
         {/* Header */}
         <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-slate-200 shrink-0">
@@ -190,6 +197,13 @@ const LookupModal = ({
           </div>
           <div className="flex items-center gap-2">
             {headerActions}
+            <button
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              aria-label={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'ขยายเต็มจอ'}
+            >
+              {isFullscreen ? <TbMinimize size={18} /> : <TbMaximize size={18} />}
+            </button>
             <button 
               onClick={onClose} 
               className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"

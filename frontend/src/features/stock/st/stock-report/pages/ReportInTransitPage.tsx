@@ -17,6 +17,7 @@ import {
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import type { Account } from '@/features/auth/types';
@@ -58,7 +59,7 @@ const ReportInTransitPage = () => {
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.inTransit.filters', {
     from_branch_id: '', from_branch_name: '',
     to_branch_id: '', to_branch_name: '',
     date_from: '',
@@ -141,12 +142,7 @@ const ReportInTransitPage = () => {
   };
 
   const handleResetFilters = () => {
-    setFilters({
-      from_branch_id: '', from_branch_name: '',
-      to_branch_id: '', to_branch_name: '',
-      date_from: '',
-      date_to: '',
-    });
+    resetFilters();
     setPrintType('horizontal');
     setProcessedData([]);
     setShowResults(false);

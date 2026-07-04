@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -89,14 +90,19 @@ export default function TransferHistoryContainer() {
   const { branchId } = useStockBranchScope();
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
+  const rememberPreferences = useRememberPreference('stock.transfer.history.remember');
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFilterVal, setDateFilterVal] = useState<{ from: string | null; to: string | null }>({ from: null, to: null });
-  const [fromBranchId, setFromBranchId] = useState(ALL_VALUE);
-  const [toBranchId, setToBranchId] = useState(ALL_VALUE);
-  const [fromWarehouseId, setFromWarehouseId] = useState(ALL_VALUE);
-  const [toWarehouseId, setToWarehouseId] = useState(ALL_VALUE);
+  const [searchTerm, setSearchTerm, resetSearchTerm] = useLocalStorageState('stock.transfer.history.searchTerm', '', { enabled: rememberPreferences.enabled });
+  const [statusFilter, setStatusFilter, resetStatusFilter] = useLocalStorageState('stock.transfer.history.statusFilter', 'all', { enabled: rememberPreferences.enabled });
+  const [dateFilterVal, setDateFilterVal, resetDateFilterVal] = useLocalStorageState<{ from: string | null; to: string | null }>(
+    'stock.transfer.history.dateRange',
+    { from: null, to: null },
+    { enabled: rememberPreferences.enabled },
+  );
+  const [fromBranchId, setFromBranchId, resetFromBranchId] = useLocalStorageState('stock.transfer.history.fromBranchId', ALL_VALUE, { enabled: rememberPreferences.enabled });
+  const [toBranchId, setToBranchId, resetToBranchId] = useLocalStorageState('stock.transfer.history.toBranchId', ALL_VALUE, { enabled: rememberPreferences.enabled });
+  const [fromWarehouseId, setFromWarehouseId, resetFromWarehouseId] = useLocalStorageState('stock.transfer.history.fromWarehouseId', ALL_VALUE, { enabled: rememberPreferences.enabled });
+  const [toWarehouseId, setToWarehouseId, resetToWarehouseId] = useLocalStorageState('stock.transfer.history.toWarehouseId', ALL_VALUE, { enabled: rememberPreferences.enabled });
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [selectedTransfer, setSelectedTransfer] = useState<StockTransferItem | null>(null);
   const [exportState, setExportState] = useState<TransferHistoryExportState>({
@@ -296,13 +302,13 @@ export default function TransferHistoryContainer() {
   }, [toWarehouseId, toWarehouseOptions]);
 
   const handleResetFilters = () => {
-    setSearchTerm('');
-    setStatusFilter('all');
-    setDateFilterVal({ from: null, to: null });
-    setFromBranchId(ALL_VALUE);
-    setToBranchId(ALL_VALUE);
-    setFromWarehouseId(ALL_VALUE);
-    setToWarehouseId(ALL_VALUE);
+    resetSearchTerm();
+    resetStatusFilter();
+    resetDateFilterVal();
+    resetFromBranchId();
+    resetToBranchId();
+    resetFromWarehouseId();
+    resetToWarehouseId();
   };
 
   const handleOpenDetail = (item: StockTransferItem) => {
@@ -469,6 +475,7 @@ export default function TransferHistoryContainer() {
       paginatedItems={paginatedItems}
       loading={loading}
       error={error}
+      rememberPreferences={rememberPreferences}
       searchTerm={searchTerm}
       statusFilter={statusFilter}
       dateFilterVal={dateFilterVal}

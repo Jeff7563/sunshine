@@ -8,6 +8,7 @@ import {
   StockHistoryTable,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
+import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import { formatDateCE } from '@/features/stock/utils/formatDate';
@@ -46,6 +47,7 @@ interface RecallDashboardViewProps {
   paginatedHistory: RecallHistoryItem[];
   totalVehicles: number;
   filters: RecallHistoryFilters;
+  rememberPreferences: RememberPreferenceState;
   historyPage: number;
   setHistoryPage: (page: number) => void;
   historyPageSize: number;
@@ -91,6 +93,7 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
   paginatedHistory,
   totalVehicles,
   filters,
+  rememberPreferences,
   historyPage,
   setHistoryPage,
   historyPageSize,
@@ -219,7 +222,12 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
 
   const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
     columnDefs,
-    { allKeys: ALL_COLUMN_KEYS, defaultVisibleKeys: DEFAULT_VISIBLE_KEYS },
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.recall.history.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
   );
 
   const doneFilterSections = [
@@ -269,7 +277,21 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
             onReset={onResetFilters}
             checkboxSections={doneFilterSections}
             extraActiveCount={filters.doneFilter === 'done' ? 1 : 0}
-            extraActions={<StockColumnPicker {...columnPickerProps} />}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
           />
           <button
             type="button"
