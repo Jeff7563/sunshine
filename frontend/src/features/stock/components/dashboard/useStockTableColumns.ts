@@ -8,6 +8,7 @@ export type StockTableColumnDef<T> = {
   /** Defaults to true except for pinned keys like `tools` */
   sortable?: boolean;
   align?: 'left' | 'center' | 'right';
+  width?: string;
 };
 
 export type UseStockTableColumnsOptions = {

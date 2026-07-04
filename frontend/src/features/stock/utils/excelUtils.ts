@@ -89,6 +89,27 @@ export const exportRawToExcel = (data: any[], fileName: string = 'export.xlsx', 
   XLSX.writeFile(workbook, fileName);
 };
 
+export const prepareRawExcelDownload = (
+  data: any[],
+  fileName: string = 'export.xlsx',
+  sheetName: string = 'Data',
+) => {
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+  const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+
+  return {
+    fileName,
+    url,
+    revoke: () => URL.revokeObjectURL(url),
+  };
+};
+
 const handleDateObj = (val: Date): string => {
   if (!Number.isNaN(val.getTime())) {
     const shifted = new Date(val.getTime() + 12 * 60 * 60 * 1000);

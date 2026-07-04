@@ -14,6 +14,10 @@ interface DetailModalShellProps {
   widthClass?: string;
   /** Tighter overlay padding for near-full-width modals */
   compactOverlay?: boolean;
+  /** Reduce chrome spacing to free more content area */
+  compactChrome?: boolean;
+  /** Additional classes for the scrollable body area */
+  bodyClassName?: string;
 }
 
 export const DetailModalShell = ({
@@ -26,6 +30,8 @@ export const DetailModalShell = ({
   footer,
   widthClass = 'max-w-[860px]',
   compactOverlay = false,
+  compactChrome = false,
+  bodyClassName = '',
 }: DetailModalShellProps) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -39,22 +45,51 @@ export const DetailModalShell = ({
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className={`fixed inset-0 z-[99999] flex items-center justify-center ${compactOverlay ? 'p-2 sm:p-3' : 'p-4'}`}>
+    <div
+      className={`fixed inset-0 z-[99999] flex items-center justify-center ${
+        compactOverlay
+          ? compactChrome
+            ? 'p-1 sm:p-2'
+            : 'p-2 sm:p-3'
+          : 'p-4'
+      }`}
+    >
       <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <section
-        className={`relative z-10 w-full ${widthClass} max-w-[95vw] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col ${compactOverlay ? 'max-h-[94vh]' : 'max-h-[90vh]'} animate-in zoom-in-95 duration-200`}
+        className={`relative z-10 w-full ${widthClass} max-w-[95vw] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col ${
+          compactOverlay
+            ? compactChrome
+              ? 'max-h-[98vh]'
+              : 'max-h-[94vh]'
+            : 'max-h-[90vh]'
+        } animate-in zoom-in-95 duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="shrink-0 px-6 py-4 bg-white border-b border-slate-200 rounded-t-2xl flex items-center justify-between gap-3">
+        <header
+          className={`shrink-0 bg-white border-b border-slate-200 rounded-t-2xl flex items-center justify-between gap-3 ${
+            compactChrome ? 'px-3 py-2.5' : 'px-6 py-4'
+          }`}
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 bg-primary-50 rounded-xl border border-primary-100/60 text-primary-600 shrink-0">
+            <div
+              className={`bg-primary-50 rounded-xl border border-primary-100/60 text-primary-600 shrink-0 ${
+                compactChrome ? 'p-1.5' : 'p-2.5'
+              }`}
+            >
               {icon}
             </div>
             <div className="min-w-0">
-              <SectionTitle as="h3" className="text-lg font-bold text-slate-800 tracking-tight truncate">
+              <SectionTitle
+                as="h3"
+                className={`${compactChrome ? 'text-[15px]' : 'text-lg'} font-bold text-slate-800 tracking-tight truncate`}
+              >
                 {title}
               </SectionTitle>
-              {subtitle && <p className="text-[13px] text-slate-500 mt-0.5">{subtitle}</p>}
+              {subtitle && (
+                <p className={`${compactChrome ? 'text-xs' : 'text-[13px]'} text-slate-500 mt-0.5`}>
+                  {subtitle}
+                </p>
+              )}
             </div>
           </div>
           <button
@@ -67,12 +102,20 @@ export const DetailModalShell = ({
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6 bg-gradient-to-b from-white to-slate-50/40">
+        <div
+          className={`flex-1 overflow-y-auto bg-gradient-to-b from-white to-slate-50/40 ${
+            compactChrome ? 'p-3' : 'p-6'
+          } ${bodyClassName}`}
+        >
           {children}
         </div>
 
         {footer && (
-          <footer className="shrink-0 px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex items-center justify-between gap-3">
+          <footer
+            className={`shrink-0 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex items-center justify-between gap-3 ${
+              compactChrome ? 'px-3 py-2.5' : 'px-6 py-4'
+            }`}
+          >
             {footer}
           </footer>
         )}

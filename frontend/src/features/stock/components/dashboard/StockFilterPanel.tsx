@@ -34,6 +34,7 @@ interface StockFilterPanelProps {
   dropdownId?: string;
   showDateInToolbar?: boolean;
   showDateInDropdown?: boolean;
+  dropdownClassName?: string;
 }
 
 const normalizeOption = (opt: FilterSelectOption) =>
@@ -106,6 +107,7 @@ export function StockFilterPanel({
   dropdownId = 'stock-filter-panel-dropdown',
   showDateInToolbar = true,
   showDateInDropdown = false,
+  dropdownClassName = '',
   dropdownExtra,
   extraActiveCount = 0,
 }: StockFilterPanelProps) {
@@ -160,7 +162,7 @@ export function StockFilterPanel({
       <div
         id={dropdownId}
         style={{ top: dropdownPos.top, right: dropdownPos.right }}
-        className="fixed z-[9999] w-[min(560px,calc(100vw-2rem))] bg-white border border-slate-200 rounded-2xl shadow-xl p-4 space-y-4 max-h-[70vh] overflow-y-auto"
+        className={`fixed z-[9999] w-[min(560px,calc(100vw-2rem))] bg-white border border-slate-200 rounded-2xl shadow-xl p-4 space-y-4 max-h-[70vh] overflow-y-auto ${dropdownClassName}`}
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
           <BodyText className="text-sm font-bold text-slate-800">ตัวกรอง</BodyText>

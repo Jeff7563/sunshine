@@ -13,10 +13,10 @@ export interface MotorcycleBase {
 }
 
 export interface TransferVehicle extends MotorcycleBase {
-  transfer_status?: string;
-  approved_status?: 'Pending' | 'Approved' | 'Rejected';
-  approved_by?: string;
-  approved_date?: string;
+  transfer_status?: string; // เพิ่มใช้ใน 4D/4E เพื่ออ่านสถานะรถรายคันจากเอกสารโอนย้ายตรง ๆ
+  approved_status?: 'Pending' | 'Approved' | 'Rejected'; // เพิ่มใช้ใน 4D เพื่อแสดงผลอนุมัติรายคัน
+  approved_by?: string; // เพิ่มใช้ใน 4D/4E เพื่อรู้ว่าใครอนุมัติรถคันนี้
+  approved_date?: string; // เพิ่มใช้ใน 4D/4E เพื่อแสดงวันอนุมัติรายคัน
   from_warehouse_id?: number;
   to_warehouse_id?: number;
   aging_days?: number;
@@ -27,6 +27,7 @@ export type TransferStatus = 'pending' | 'approved' | 'received' | 'completed' |
 
 export interface StockTransferItem {
   id: number;
+  approval_no?: string; // เพิ่มใช้ใน 4D สำหรับหน้า review / batch preview / approval history
   transfer_no: string;
   transfer_date: string;
   transfer_type: TransferType;
@@ -40,17 +41,18 @@ export interface StockTransferItem {
   to_branch_name?: string;
   to_warehouse_name?: string;
   transfer_staff_id: string;
-  receiver_staff_id?: string;
-  approver_id?: string;
-  approved_date?: string;
-  recall_no?: string;
-  receive_date?: string;
+  sender_staff_id?: string;
+  receiver_staff_id?: string; // เพิ่มใช้ใน 4D/4F เพื่อแสดงผู้รับโอนในหน้า receive/history/lifecycle
+  approver_id?: string; // เพิ่มใช้ใน 4D/4F เพื่อแสดงผู้อนุมัติในหน้า approval/history/export
+  approved_date?: string; // เพิ่มใช้ใน 4D/4F เพื่อแสดงวันอนุมัติใน history/lifecycle/export
+  recall_no?: string; // เพิ่มใช้ใน 4E เพื่อโยงข้อมูล recall ใน lifecycle รายคัน
+  receive_date?: string; // เพิ่มใช้ใน 4D/4F เพื่อบอกว่าวันไหนปลายทางรับโอนแล้ว
   remark?: string;
   vehicles: TransferVehicle[];
   created_by: string;
   created_date: string;
-  cancelled_by?: string;
-  cancelled_date?: string;
+  cancelled_by?: string; // เพิ่มใช้ใน 4E เพื่อแสดงผู้ยกเลิกเหตุการณ์โอนใน timeline
+  cancelled_date?: string; // เพิ่มใช้ใน 4E เพื่อเรียง/แสดงเหตุการณ์ยกเลิกใน timeline
 }
 
 export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type'> & {

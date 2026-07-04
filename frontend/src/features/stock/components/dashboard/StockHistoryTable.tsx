@@ -74,6 +74,7 @@ export function StockHistoryTable<T>({
         key: col.key,
         sortable: col.sortable ?? !nonSortableKeys.includes(col.key),
         align: col.align,
+        width: col.width,
         headerClassName: STOCK_HISTORY_TABLE_HEADER_CLASS,
         render: (item: T, index: number) => col.render(item, index),
       }))}
