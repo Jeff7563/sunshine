@@ -1,28 +1,12 @@
-import { TbFileInvoice, TbPlus, TbTrash } from 'react-icons/tb'
-import { SectionTitle } from '@/components'
-import { BodyText } from '@/components/data-display/Typography'
+import { TbFileInvoice } from 'react-icons/tb'
+import DashboardMainTable from '@/components/data-display/DashboardMainTable'
 import { formatMoney } from '../../constants'
 import type { PaymentFormState } from '../../hooks/usePaymentForm'
 import type { PaymentLine } from '../../type'
 
-const inputCls =
-  'w-full h-8 px-2 text-xs border border-gray-200 rounded-lg outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 bg-white'
-
-const TH =
-  'px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide bg-gray-50 border-b border-r border-gray-200 last:border-r-0 whitespace-nowrap'
-const TD = 'px-3 py-2 text-xs border-r border-gray-100 last:border-r-0 align-middle'
-
-/** ตารางชำระค่างวด + แถว key-in ด้านบนหัวตาราง */
+/** ตารางแสดงผลรายการชำระค่างวด (read-only) — โครง UI ตาม premiums/receive */
 export const PaymentLinesSection = ({ formState }: { formState: PaymentFormState }) => {
-  const {
-    formData,
-    grandNet,
-    newLine,
-    setNewLineField,
-    addPaymentLine,
-    removePaymentLine,
-  } = formState
-
+  const { formData, grandNet } = formState
   const lines = formData.payment_lines
 
   const totalPaid = lines.reduce((sum, line) => sum + line.amount_paid, 0)
@@ -30,13 +14,6 @@ export const PaymentLinesSection = ({ formState }: { formState: PaymentFormState
   const totalFine = lines.reduce((sum, line) => sum + line.fine_amount, 0)
   const totalFineDiscount = lines.reduce((sum, line) => sum + line.fine_discount, 0)
   const totalWht = lines.reduce((sum, line) => sum + line.withholding_tax, 0)
-
-  const handleAddKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      event.preventDefault()
-      void addPaymentLine()
-    }
-  }
 
   return (
     <div className="px-6 pb-6 space-y-4">
@@ -97,132 +74,90 @@ export const PaymentLinesSection = ({ formState }: { formState: PaymentFormState
         </div>
       )}
 
-      <section className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-        <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center gap-3">
-          <div className="p-2.5 rounded-lg shrink-0 bg-primary-50 text-primary-500">
-            <TbFileInvoice size={22} />
-          </div>
-          <div>
-            <SectionTitle as="h3" className="text-base font-semibold leading-tight text-gray-900">
-              ชำระค่า รับชำระค่างวด
-            </SectionTitle>
-            <BodyText className="text-xs font-normal text-gray-400 mt-0.5 tracking-wide">
-              INSTALLMENT PAYMENT LINES
-            </BodyText>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse">
-            <thead>
-              {/* แถว key-in — อยู่เหนือหัวคอลัมน์ */}
-              <tr className="bg-white border-b border-gray-100" onKeyDown={handleAddKeyDown}>
-                <td className={`${TD} w-[50px] text-center`}>
-                  <button
-                    type="button"
-                    onClick={() => void addPaymentLine()}
-                    title="เพิ่มรายการ"
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-500 text-white hover:bg-primary-600 active:scale-95 transition-all"
-                  >
-                    <TbPlus size={16} />
-                  </button>
-                </td>
-                <td className={`${TD} w-[72px]`}>
-                  <input
-                    type="text"
-                    value={newLine.pay_item_code}
-                    onChange={(e) => setNewLineField('pay_item_code', e.target.value)}
-                    placeholder="รหัส"
-                    className={`${inputCls} font-mono text-center`}
-                    aria-label="รหัส"
-                  />
-                </td>
-                <td className={`${TD} min-w-[160px]`}>
-                  <input
-                    type="text"
-                    value={newLine.description}
-                    onChange={(e) => setNewLineField('description', e.target.value)}
-                    placeholder="ชำระค่า"
-                    className={inputCls}
-                    aria-label="ชำระค่า"
-                  />
-                </td>
-                <td colSpan={5} className={TD} />
-              </tr>
-
-              <tr>
-                <th className={`${TH} text-center w-[50px]`}>ลำดับ</th>
-                <th className={`${TH} text-center w-[72px]`}>รหัส</th>
-                <th className={`${TH} text-left min-w-[160px]`}>ชำระค่า</th>
-                <th className={`${TH} text-right w-[110px]`}>จำนวนชำระ</th>
-                <th className={`${TH} text-right w-[100px]`}>ส่วนลด</th>
-                <th className={`${TH} text-right w-[110px]`}>ค่าเบี้ยปรับ</th>
-                <th className={`${TH} text-right w-[120px]`}>ส่วนลดเบี้ยปรับ</th>
-                <th className={`${TH} text-right w-[130px]`}>ภาษีหัก ณ ที่จ่าย</th>
-                <th className={`${TH} text-right w-[120px]`}>ยอดรับสุทธิ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {lines.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="px-6 py-10 text-center text-sm text-gray-400 bg-gray-50/50">
-                    ยังไม่มีรายการ — เลือกจาก AD หรือกรอกรหัส/ชำระค่าแล้วกด +
-                  </td>
-                </tr>
-              ) : (
-                lines.map((line, index) => (
-                  <PaymentLineRow
-                    key={line.id}
-                    line={line}
-                    index={index}
-                    onRemove={() => removePaymentLine(line.id)}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <DashboardMainTable<PaymentLine>
+        title="ชำระค่า รับชำระค่างวด"
+        subtitle="INSTALLMENT PAYMENT LINES"
+        icon={TbFileInvoice}
+        data={lines}
+        isWhiteHeader
+        emptyMessage="เลือกลูกค้าและรายการค้างชำระจากแถบเครื่องมือ AD"
+        columns={[
+          {
+            header: 'ลำดับ',
+            render: (_line, index) => <span className="text-slate-400">{index + 1}</span>,
+            width: '50px',
+            align: 'center',
+          },
+          {
+            header: 'ชำระค่า',
+            render: (line) => (
+              <div className="flex flex-col">
+                <span className="font-mono text-[10px] text-slate-400">{line.pay_item_code}</span>
+                <span className="text-slate-700 font-medium">{line.description || '—'}</span>
+              </div>
+            ),
+            width: 'minmax(140px, 1fr)',
+          },
+          {
+            header: 'เลขที่สัญญา',
+            key: 'contract_no',
+            className: 'text-primary-600 font-bold font-mono text-xs group-hover:underline',
+            width: '140px',
+          },
+          {
+            header: 'จำนวนชำระ',
+            render: (line) => (
+              <span className="font-black text-slate-900 text-right tabular-nums">
+                ฿{formatMoney(line.amount_paid)}
+              </span>
+            ),
+            align: 'right',
+            width: '110px',
+          },
+          {
+            header: 'ส่วนลด',
+            render: (line) => (
+              <span className="text-slate-500 text-right tabular-nums">฿{formatMoney(line.discount)}</span>
+            ),
+            align: 'right',
+            width: '100px',
+          },
+          {
+            header: 'ค่าเบี้ยปรับ',
+            render: (line) => (
+              <span className="text-slate-500 text-right tabular-nums">฿{formatMoney(line.fine_amount)}</span>
+            ),
+            align: 'right',
+            width: '110px',
+          },
+          {
+            header: 'ส่วนลดเบี้ยปรับ',
+            render: (line) => (
+              <span className="text-slate-500 text-right tabular-nums">฿{formatMoney(line.fine_discount)}</span>
+            ),
+            align: 'right',
+            width: '120px',
+          },
+          {
+            header: 'ภาษีหัก ณ ที่จ่าย',
+            render: (line) => (
+              <span className="text-slate-500 text-right tabular-nums">฿{formatMoney(line.withholding_tax)}</span>
+            ),
+            align: 'right',
+            width: '130px',
+          },
+          {
+            header: 'ยอดรับสุทธิ',
+            render: (line) => (
+              <span className="font-black text-primary-600 text-right tabular-nums">
+                ฿{formatMoney(line.net)}
+              </span>
+            ),
+            align: 'right',
+            width: '120px',
+          },
+        ]}
+      />
     </div>
   )
 }
-
-const PaymentLineRow = ({
-  line,
-  index,
-  onRemove,
-}: {
-  line: PaymentLine
-  index: number
-  onRemove: () => void
-}) => (
-  <tr className="even:bg-slate-50/50 hover:bg-primary-50/30 transition-colors group">
-    <td className={`${TD} text-center text-slate-400`}>
-      <div className="flex items-center justify-center gap-1">
-        <span>{index + 1}</span>
-        <button
-          type="button"
-          onClick={onRemove}
-          title="ลบรายการ"
-          className="opacity-0 group-hover:opacity-100 p-1 rounded text-rose-500 hover:bg-rose-50 transition-all"
-        >
-          <TbTrash size={14} />
-        </button>
-      </div>
-    </td>
-    <td className={`${TD} text-center font-mono font-semibold text-slate-700`}>
-      {line.pay_item_code || '—'}
-    </td>
-    <td className={`${TD} text-slate-700`}>{line.description || '—'}</td>
-    <td className={`${TD} text-right font-black text-slate-900 tabular-nums`}>
-      ฿{formatMoney(line.amount_paid)}
-    </td>
-    <td className={`${TD} text-right text-slate-500 tabular-nums`}>฿{formatMoney(line.discount)}</td>
-    <td className={`${TD} text-right text-slate-500 tabular-nums`}>฿{formatMoney(line.fine_amount)}</td>
-    <td className={`${TD} text-right text-slate-500 tabular-nums`}>฿{formatMoney(line.fine_discount)}</td>
-    <td className={`${TD} text-right text-slate-500 tabular-nums`}>฿{formatMoney(line.withholding_tax)}</td>
-    <td className={`${TD} text-right font-black text-primary-600 tabular-nums`}>
-      ฿{formatMoney(line.net)}
-    </td>
-  </tr>
-)

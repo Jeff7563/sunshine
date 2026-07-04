@@ -4,10 +4,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components'
 import { TopSection } from './TopSection'
 import { PaymentDetailSection } from './PaymentDetailSection'
 import { PaymentLinesSection } from './PaymentLinesSection'
-import { OutstandingBalanceModal } from './OutstandingBalanceModal'
-import { PaymentTaxInvoiceModal } from './PaymentTaxInvoiceModal'
 import { OutstandingDebtorModal } from './OutstandingDebtorModal'
-import { ContractVatModal } from './ContractVatModal'
 import { InstallmentPaymentListModal } from './InstallmentPaymentListModal'
 import { PaymentLookupModals } from './PaymentLookupModals'
 import { PaymentToolsButtons } from './PaymentToolsButtons'
@@ -29,9 +26,6 @@ export const PaymentForm = ({ formState, onBack }: PaymentFormProps) => {
     modals,
     setModalOpen,
     loadOutstandingForCustomer,
-    loadContractVatSchedule,
-    loadContractOutstandingDetail,
-    loadTaxInvoiceLines,
   } = formState
 
   const openAdInquiry = () => {
@@ -45,23 +39,6 @@ export const PaymentForm = ({ formState, onBack }: PaymentFormProps) => {
     setModalOpen('paymentList', true)
   }
 
-  const openVatSchedule = () => {
-    const contractNo = formData.payment_lines[0]?.contract_no
-    loadContractVatSchedule(contractNo || undefined)
-    setModalOpen('vatSchedule', true)
-  }
-
-  const openOutstandingBalance = () => {
-    const contractNo = formData.payment_lines[0]?.contract_no
-    loadContractOutstandingDetail(contractNo || undefined)
-    setModalOpen('outstandingBalance', true)
-  }
-
-  const openTaxInvoice = () => {
-    loadTaxInvoiceLines()
-    setModalOpen('taxInvoice', true)
-  }
-
   const goBack = () => {
     if (onBack) {
       onBack()
@@ -73,15 +50,7 @@ export const PaymentForm = ({ formState, onBack }: PaymentFormProps) => {
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
-        tools={
-          <PaymentToolsButtons
-            onOpenAd={openAdInquiry}
-            onOpenPayment={openPaymentList}
-            onOpenOutstanding={openOutstandingBalance}
-            onOpenVat={openVatSchedule}
-            onOpenTaxInvoice={openTaxInvoice}
-          />
-        }
+        tools={<PaymentToolsButtons onOpenAd={openAdInquiry} onOpenPayment={openPaymentList} />}
         header={
           <SalesStickyFormHeader
             title="รับชำระค่าต่างๆ (การเงิน)"
@@ -132,21 +101,6 @@ export const PaymentForm = ({ formState, onBack }: PaymentFormProps) => {
         formState={formState}
         open={Boolean(modals.paymentList)}
         onClose={() => setModalOpen('paymentList', false)}
-      />
-      <ContractVatModal
-        formState={formState}
-        open={Boolean(modals.vatSchedule)}
-        onClose={() => setModalOpen('vatSchedule', false)}
-      />
-      <OutstandingBalanceModal
-        formState={formState}
-        open={Boolean(modals.outstandingBalance)}
-        onClose={() => setModalOpen('outstandingBalance', false)}
-      />
-      <PaymentTaxInvoiceModal
-        formState={formState}
-        open={Boolean(modals.taxInvoice)}
-        onClose={() => setModalOpen('taxInvoice', false)}
       />
     </div>
   )
