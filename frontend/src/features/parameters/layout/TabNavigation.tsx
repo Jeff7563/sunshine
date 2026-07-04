@@ -295,7 +295,7 @@ const parametersMenuItems: SubNavbarItem[] = [
       },
       {
         path: "/parameters/setup-all-status/backorder-premium-status",
-        label: "สถานะของแถมที่ค้างจ่าย",
+        label: "สถานะของแถม",
       },
       {
         path: "/parameters/setup-all-status/master-promotion-status",

@@ -63,8 +63,8 @@ const VatPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="อัตราภาษีมูลค่าเพิ่ม"
+        title="ภาษีมูลค่าเพิ่ม (VAT)"
+        subtitle="ภาษีมูลค่าเพิ่ม"
         icon={FaPercent}
       />
 
@@ -72,7 +72,7 @@ const VatPage = () => {
         id="form-section"
         title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <FormInput
             label="อัตราภาษีมูลค่าเพิ่ม (%)"
             placeholder="เช่น 7"

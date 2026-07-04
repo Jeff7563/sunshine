@@ -732,6 +732,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
             <FinancePriceSection
               finance={formData.finance}
               onFinanceFieldChange={updateFinanceField}
+              priceRecords={apiData}
               {...sectionHandlers("finance")}
             />
           )}

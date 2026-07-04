@@ -23,7 +23,6 @@ export function attachHttpInterceptors(http: AxiosInstance): void {
   http.interceptors.response.use(
     (response) => response,
     (error) => {
-      // [ปิด middleware ชั่วคราว] ไม่เด้งหน้า /status/:code หรือ /status/503
       // if (!error.response) {
       //   redirectToOffline(error.config?.url);
       // }

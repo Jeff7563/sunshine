@@ -1,5 +1,10 @@
+import { useState } from "react";
+import { TbCalculator } from "react-icons/tb";
 import FormInput from "@/components/setup/FormInput";
-import type { PdProductPriceFinanceSection } from "@/regionAPI/pd/pd_product_price";
+import type {
+  PdProductPriceFinanceSection,
+  PdProductPriceRecord,
+} from "@/regionAPI/pd/pd_product_price";
 import ProductIdentityFields, {
   formatPriceWithDecimal,
   parsePriceField,
@@ -17,6 +22,7 @@ import {
   withCurrentOption,
   withCurrentInstallmentOption,
 } from "@/regionAPI/pd/pd_product_price/financeSelectOptions";
+import InstallmentCalculatorModal from "../InstallmentCalculatorModal";
 
 interface FinancePriceSectionProps
   extends Omit<
@@ -28,13 +34,17 @@ interface FinancePriceSectionProps
     field: K,
     value: PdProductPriceFinanceSection[K],
   ) => void;
+  priceRecords: PdProductPriceRecord[];
 }
 
 const FinancePriceSection = ({
   finance,
   onFinanceFieldChange,
+  priceRecords,
   ...identityProps
 }: FinancePriceSectionProps) => {
+  const [calcOpen, setCalcOpen] = useState(false);
+
   const interestOptions = withCurrentOption(
     FINANCE_INTEREST_RATE_OPTIONS,
     finance.interest_rate,
@@ -46,6 +56,17 @@ const FinancePriceSection = ({
 
   return (
     <div className={SECTION_WRAP}>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setCalcOpen(true)}
+          className="inline-flex items-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100 transition"
+        >
+          <TbCalculator className="h-4 w-4" />
+          คำนวณค่างวดรถ
+        </button>
+      </div>
+
       <div className={FIELD_GROUP}>
         <p className={FIELD_GROUP_TITLE}>สินค้า</p>
         <div className={SECTION_GRID}>
@@ -106,7 +127,7 @@ const FinancePriceSection = ({
         <p className={FIELD_GROUP_TITLE}>ค่างวด</p>
         <div className={SECTION_GRID}>
           <SectionFormSelect
-            label="ดอกเบี้ย (%/เดือน)"
+            label="ดอกเบี้ย"
             placeholder="เลือกดอกเบี้ย..."
             value={finance.interest_rate}
             options={interestOptions}
@@ -130,6 +151,20 @@ const FinancePriceSection = ({
           />
         </div>
       </div>
+
+      <InstallmentCalculatorModal
+        isOpen={calcOpen}
+        onClose={() => setCalcOpen(false)}
+        priceRecords={priceRecords}
+        brandOptions={identityProps.brandOptions}
+        submodelOptions={identityProps.submodelOptions}
+        designOptions={identityProps.designOptions}
+        prefill={{
+          brand_id: finance.brand_id,
+          model_id: finance.model_id,
+          design_style_id: finance.design_style_id,
+        }}
+      />
     </div>
   );
 };

@@ -46,7 +46,6 @@ export const throwIfNotOk = async (
   fallbackMessage: string,
 ): Promise<void> => {
   if (res.ok) return;
-  // [ปิด middleware ชั่วคราว]
   // redirectToStatusPage(res.status, endpoint);
   throw new Error(await parseError(res, fallbackMessage));
 };
