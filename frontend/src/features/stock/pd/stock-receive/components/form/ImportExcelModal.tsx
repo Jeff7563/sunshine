@@ -44,9 +44,9 @@ const EDITABLE_FIELDS: { key: keyof ReceiveVehicleItem; label: string; className
   { key: 'chassis_no', label: 'เลขตัวถัง', className: 'uppercase font-medium' },
   { key: 'engine_no', label: 'เลขเครื่อง', className: 'uppercase' },
   { key: 'brand', label: 'ยี่ห้อ' },
-  { key: 'model_desc', label: 'รุ่น' },
+  { key: 'model_desc', label: 'รุ่นสินค้าย่อย' },
   { key: 'type_code', label: 'แบบ' },
-  { key: 'color', label: 'สี' },
+  { key: 'color', label: 'สีรถ' },
   { key: 'invoice_no', label: 'เลข Invoice' },
   { key: 'tax_invoice_no', label: 'เลขใบกำกับ', className: 'font-semibold text-indigo-700' },
 ];

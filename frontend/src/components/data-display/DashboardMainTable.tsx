@@ -415,13 +415,13 @@ function DashboardMainTable<T extends { id?: number | string }>({
       )}
 
       {/* ── Table & Sidebar Section ── */}
-      <div className="flex gap-0 items-stretch border-t border-gray-100 relative">
+      <div className="flex gap-0 items-stretch border-t border-gray-100 relative flex-1 min-h-0">
         
         {/* Left Side: Table Content, Footer, Pagination */}
-        <div className="grow min-w-0 flex flex-col">
+        <div className="grow min-w-0 flex flex-col flex-1">
           
           {/* Table */}
-          <div className="overflow-x-auto grow flex flex-col">
+          <div className="overflow-x-auto grow flex flex-col flex-1 min-h-0">
             {loading ? (
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>

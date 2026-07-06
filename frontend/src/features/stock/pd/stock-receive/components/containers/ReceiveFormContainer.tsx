@@ -340,8 +340,8 @@ export default function ReceiveFormContainer() {
         value: `${formData.invoice_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.invoice_date || '-'})</span>`,
       },
       { label: 'ผู้ออกใบกำกับภาษี', value: formData.invoice_issuer_name || '-' },
-      { label: 'สภาพรถรับเข้า', value: formData.condition || '-' },
-      { label: 'ประเภทที่มา', value: formData.source_from || '-' },
+      { label: 'สภาพรถ', value: formData.condition || '-' },
+      { label: 'กลุ่มประเภทสินค้ารถ', value: formData.source_from || '-' },
       { label: 'หมายเหตุ', value: formData.remark || '-' },
     ];
 
@@ -869,7 +869,7 @@ export default function ReceiveFormContainer() {
                   onBeforeSubmit: () => ({
                     'เลขที่รับรถ': formData.receive_id || 'สร้างใหม่อัตโนมัติ',
                     'วันที่รับรถ': formData.receive_date,
-                    'ผู้จำหน่าย/เจ้าหนี้': formData.creditor_name || '-',
+                    'เจ้าหนี้': formData.creditor_name || '-',
                     'เลขที่ใบส่งของ': formData.delivery_no || '-',
                     'วันที่ใบส่งของ': formData.delivery_date || '-',
                     'เลขที่ใบกำกับ/Invoice': formData.invoice_no || '-',
@@ -1266,8 +1266,8 @@ export default function ReceiveFormContainer() {
       )}
 
       {isVehicleListModalOpen && (
-        <ModalFrame title="รายการรับรถ" maxWidth="8xl" onClose={() => setIsVehicleListModalOpen(false)}>
-          <div className="-mt-4 p-1">
+        <ModalFrame title="รายการรับรถ" maxWidth="8xl" onClose={() => setIsVehicleListModalOpen(false)} flexBody={true}>
+          <div className="flex-1 flex flex-col -mt-4 p-1 min-h-0">
             <VehicleListTable
               vehicleList={vehicleList}
               editingVehicleId={editingVehicleId}

@@ -5,14 +5,13 @@ import { FormField, FormSection } from '@/components';
 import { LookupField, DatePicker, InlineCreateSelect } from '@/components/forms';
 import { BodyText } from '@/components/data-display/Typography';
 import type { StockReceiveFormData } from '@/regionAPI/st/st_stock_receive/types';
+import { GRADE_OPTIONS } from '../../lib/vehicleGradeOptions';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
 type SelectOption = { value: string | number; label: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; remark?: string; };
-
-const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
 export type ImportedFileInfo = {

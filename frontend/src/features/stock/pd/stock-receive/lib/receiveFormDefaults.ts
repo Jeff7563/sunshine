@@ -5,8 +5,8 @@ const currentYear = new Date().getFullYear();
 export const emptyReceiveForm: StockReceiveFormData = {
   receive_id: '', 
   receive_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 1, 
-  supplier_id: '', 
+  branch_id: 0,
+  supplier_id: '',
   creditor_name: '',
   delivery_no: '', 
   delivery_date: '', 

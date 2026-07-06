@@ -29,9 +29,10 @@ export interface ModalFrameProps {
     subtitle?: string;
     headerContent?: ReactNode;
     footerContent?: ReactNode;
+    flexBody?: boolean;
 }
 
-const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent }: ModalFrameProps) => {
+const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent, flexBody = false }: ModalFrameProps) => {
     const [mounted, setMounted] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -103,7 +104,7 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, head
                         </button>
                     </div>
                 </header>
-                <div className={`flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 ${!footerContent && !isFullscreen ? 'rounded-b-2xl' : ''}`}>
+                <div className={`flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 ${!footerContent && !isFullscreen ? 'rounded-b-2xl' : ''} ${flexBody ? 'flex flex-col' : ''}`}>
                     {children}
                 </div>
                 {footerContent && (

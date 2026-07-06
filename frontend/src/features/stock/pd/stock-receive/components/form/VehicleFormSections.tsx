@@ -5,11 +5,10 @@ import { LookupField, InlineCreateSelect } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
+import { GRADE_OPTIONS } from '../../lib/vehicleGradeOptions';
 
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
-
-const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
 
 type Props = {
   condition: string;
@@ -69,7 +68,7 @@ const VehicleFormSections = ({
           />
         </FormField>
 
-        <FormField label="รุ่นย่อย" required>
+        <FormField label="รุ่นสินค้าย่อย" required>
           <LookupField
             options={(models || []).map(m => ({ value: m.model_name, label: m.model_name }))}
             value={vehicleForm.model_desc || ''}
@@ -102,7 +101,7 @@ const VehicleFormSections = ({
           />
         </FormField>
 
-        <FormField label="สี" required>
+        <FormField label="สีรถ" required>
           <LookupField
             options={(colors || []).map(c => ({ value: c.color_name, label: c.color_name }))}
             value={vehicleForm.color || ''}

@@ -147,21 +147,21 @@ export default function ReceiveHistoryView({
       },
       {
         key: 'model_desc',
-        header: 'รุ่นรถ',
+        header: 'รุ่นสินค้าย่อย',
         render: (row: ReceiveHistoryRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.model_desc || '-'}</BodyText>
         ),
       },
       {
         key: 'sub_model',
-        header: 'รุ่นย่อย',
+        header: 'รุ่นสินค้าย่อย',
         render: (row: ReceiveHistoryRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.sub_model || '-'}</BodyText>
         ),
       },
       {
         key: 'color',
-        header: 'สี',
+        header: 'สีรถ',
         render: (row: ReceiveHistoryRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.color || '-'}</BodyText>
         ),
@@ -184,7 +184,7 @@ export default function ReceiveHistoryView({
       },
       {
         key: 'condition',
-        header: 'ประเภทรถ',
+        header: 'สภาพรถ',
         render: (row: ReceiveHistoryRow) => (
           <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
             {row.receiveItem.condition || row.vehicle.condition || '-'}
