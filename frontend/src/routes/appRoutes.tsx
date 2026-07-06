@@ -251,11 +251,7 @@ const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
 const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
 const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
-<<<<<<< HEAD
 const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle/pages/PdProductTypeVehiclePage'));
-=======
-const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle'));
->>>>>>> Topper
 const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
 const DocumentStatusPage = lazy(() => import('@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage'));
 const NewSalesStatusPage = lazy(() => import('@/features/parameters/setup-all-status/new-sales-status').then(m => ({ default: m.NewSalesStatusPage })));

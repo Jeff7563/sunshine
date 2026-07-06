@@ -198,6 +198,10 @@ export default function SalesInstallmentCreditApprovalPage() {
               formData={formData} 
               setFormData={formState.setFormData} 
               activeTab={activeTab}
+              listRows={formState.filteredRows}
+              selectedRowId={formState.selectedRowId}
+              onSelectRow={formState.selectRow}
+              listLoading={formState.listLoading}
               resultPanelProps={{
                 request,
                 riskLevel,

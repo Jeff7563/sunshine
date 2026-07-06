@@ -32,11 +32,10 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
-<<<<<<< HEAD
 import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks/useSetupProduct';
+import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';

@@ -2,7 +2,6 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
-  PageHeader,
   ScrollToTop,
   StepFormLayout,
   Button,
@@ -18,7 +17,6 @@ import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
   TbFilter,
@@ -31,11 +29,9 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
-<<<<<<< HEAD
 import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks/useSetupProduct';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -79,10 +75,9 @@ const ReportReceiveCostPage = () => {
   const [processedData, setProcessedData] = useState<ReceiveCostVehicle[]>([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStStockReceive();
+  const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
-  const { models, colors } = useMotorcycleCategories();
 
   const [filters, setFilters] = useState({
     date_from: "",
@@ -139,7 +134,7 @@ const ReportReceiveCostPage = () => {
     setModals((p) => ({ ...p, [key]: val }));
 
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
+    return items.filter((item: StockReceiveItem) => {
       if (filters.date_from && item.receive_date < filters.date_from)
         return false;
       if (filters.date_to && item.receive_date > filters.date_to) return false;
@@ -680,7 +675,7 @@ const ReportReceiveCostPage = () => {
           ]}
           data={Array.from(
             new Map(
-              items.map((i) => [
+              items.map((i: StockReceiveItem) => [
                 i.supplier_id,
                 { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
               ]),

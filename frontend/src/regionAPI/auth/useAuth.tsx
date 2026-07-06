@@ -3,7 +3,7 @@ import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/typ
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
-import { getBypassAccount, isAuthBypassEnabled, getBypassModules } from '@/features/auth/authBypass';
+import { getBypassAccount, isAuthBypassEnabled, getBypassModules, isFullAccessEnabled } from '@/features/auth/authBypass';
 
 type PermissionAction = keyof UserModule['permissions'];
 

@@ -17,7 +17,7 @@ import {
 } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks/useSetupProduct';
+import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';

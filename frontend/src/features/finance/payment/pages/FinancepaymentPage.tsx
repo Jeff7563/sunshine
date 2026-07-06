@@ -1,13 +1,59 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import {
   FaPlus, FaTrash, FaPencil, FaCircleCheck, FaArrowLeft, FaFloppyDisk, FaPrint, } from 'react-icons/fa6';
-import { FaTimes } from 'react-icons/fa';
 import {
-  TbCash, TbCalendarSearch, TbUserCircle, TbReceiptRefund, TbFileInvoice, TbBuildingBank, TbCreditCard, TbQrcode, } from 'react-icons/tb';
-import { MdOutlinePayment } from 'react-icons/md';
-import Swal from 'sweetalert2';
-import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '../type';
+  TbCash, TbFileInvoice, TbBuildingBank, TbCreditCard, TbQrcode, } from 'react-icons/tb';
 import { LookupField, SectionTitle } from '@/components';
+
+// Type definitions for payment feature
+type PaymentMethod = 'cash' | 'transfer' | 'cheque' | 'credit_card' | 'qr';
+type PaymentDocumentType = 'booking' | 'order' | 'finance' | 'installment' | 'agent';
+
+interface PaymentLine {
+  id: number;
+  contract_no: string;
+  amount_due: number;
+  amount_paid: number;
+  discount: number;
+  fine_amount: number;
+  fine_discount: number;
+  withholding_tax: number;
+  net: number;
+}
+
+interface PaymentFormData {
+  payment_ref_no: string;
+  document_no: string;
+  document_type: PaymentDocumentType;
+  payment_date: string;
+  branch_id: string;
+  customer_id: string;
+  prefix: string;
+  first_name: string;
+  last_name: string;
+  amount_due: number;
+  amount_paid: number;
+  amount_change: number;
+  payment_method: PaymentMethod;
+  cheque_no: string;
+  cheque_bank: string;
+  cheque_date: string;
+  cheque_bank_branch?: string;
+  transfer_ref: string;
+  card_ref: string;
+  receipt_no: string;
+  cashier_code: string;
+  remark: string;
+  withholding_tax: number;
+  payment_lines: PaymentLine[];
+  branch_code?: string;
+}
+
+interface PaymentItem extends PaymentFormData {
+  id: number;
+  status: 'pending' | 'completed' | 'cancelled' | 'partial';
+  grand_total: number;
+}
 
 // ─── ui hook ─────────────────────────────────────────────────────────────────
 const useFinancePayment = () => {
@@ -123,7 +169,6 @@ interface PaymentLineEx extends PaymentLine {
 }
 
 const emptyLine: Omit<PaymentLineEx, 'id'> = {
-  description: '',
   contract_no: '',
   amount_due: 0,
   amount_paid: 0,
@@ -136,18 +181,7 @@ const emptyLine: Omit<PaymentLineEx, 'id'> = {
 
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
 
-const inputCls =
-  'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-[15px] font-medium';
-const readOnlyCls =
-  'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
-
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div>
-    <label className={labelCls}>{label}</label>
-    {children}
-  </div>
-);
 
 // ─── Status Badge ──────────────────────────────────────────────────────────────
 
@@ -187,26 +221,75 @@ const generatePaymentRefNo = (existingCodes: string[]) => {
   return candidate;
 };
 
+const generateReceiptNo = (branchCode: string | undefined, existingReceipts: string[]) => {
+  const year = new Date().getFullYear();
+  const month = String(new Date().getMonth() + 1).padStart(2, '0');
+  const branch = branchCode || '00';
+  const prefix = `RCP-${branch}-${year}${month}-`;
+  const used = new Set(existingReceipts.filter(Boolean));
+  const currentSeq = existingReceipts
+    .map((receipt) => {
+      const match = receipt.match(new RegExp(`^RCP-${branch}-${year}${month}-(\\d{4})$`));
+      return match ? Number(match[1]) : 0;
+    })
+    .filter((seq) => Number.isFinite(seq));
+  let nextSeq = (currentSeq.length ? Math.max(...currentSeq) : 0) + 1;
+  let candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
+  while (used.has(candidate)) {
+    nextSeq += 1;
+    candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
+  }
+  return candidate;
+};
+
+// Stub hook for form state
+const usePaymentForm = () => {
+  const { items, addItem, updateItem, deleteItem, completeItem } = useFinancePayment();
+  const [viewMode, setViewMode] = useState<'form' | 'dashboard'>('dashboard');
+  const [formData, setFormData] = useState<PaymentFormData>(emptyForm);
+
+  const setPatch = (patch: Partial<PaymentFormData>) => {
+    setFormData((prev) => ({ ...prev, ...patch }));
+  };
+
+  return { viewMode, setViewMode, items, formData, setFormData, addItem, updateItem, deleteItem, completeItem, setPatch };
+};
+
+// Stub components
+const PaymentForm = ({ formState }: any) => (
+  <div className="p-6">
+    <h1 className="text-2xl font-bold">Payment Form</h1>
+    <p className="text-gray-600 mt-2">Form component to be implemented</p>
+  </div>
+);
+
+const PaymentDashboard = ({ formState }: any) => (
+  <div className="p-6">
+    <h1 className="text-2xl font-bold">Payment Dashboard</h1>
+    <p className="text-gray-600 mt-2">Dashboard component to be implemented</p>
+  </div>
+);
+
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const FinancePaymentPage = () => {
-  const formState = usePaymentForm()
-  const { viewMode, items, formData, setPatch } = formState
+  const formState = usePaymentForm();
+  const { viewMode, formData, setPatch } = formState;
 
   useEffect(() => {
     if (viewMode === 'form' && !formData.payment_ref_no) {
       setPatch({
-        payment_ref_no: generatePaymentRefNo(items.map((i) => i.payment_ref_no)),
-        receipt_no: generateReceiptNo(formData.branch_code, items.map((i) => i.receipt_no)),
-      })
+        payment_ref_no: generatePaymentRefNo(formState.items.map((i) => i.payment_ref_no)),
+        receipt_no: generateReceiptNo(formData.branch_code, formState.items.map((i) => i.receipt_no)),
+      });
     }
-  }, [viewMode, formData.payment_ref_no, formData.branch_code, items, setPatch])
+  }, [viewMode, formData.payment_ref_no, formData.branch_code, formState.items, setPatch]);
 
   if (viewMode === 'form') {
-    return <PaymentForm formState={formState} />
+    return <PaymentForm formState={formState} />;
   }
 
-  return <PaymentDashboard formState={formState} />
+  return <PaymentDashboard formState={formState} />;
 }
 
 export default FinancePaymentPage

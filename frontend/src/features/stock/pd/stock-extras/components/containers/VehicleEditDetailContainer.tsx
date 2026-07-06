@@ -28,7 +28,7 @@ import type {
   ColorItem
 } from '@/regionAPI/st/st_stock_extras/types';
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
-import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
+import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_motorcycles';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
 
