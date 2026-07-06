@@ -1,4 +1,4 @@
-// import { redirectToStatusPage } from './statusRedirect';
+import { redirectToStatusPage } from './statusRedirect';
 
 type AuthTokenResolver = () => string | null;
 
@@ -42,12 +42,11 @@ export const getHeaders = (): HeadersInit => {
 // เพื่อให้ fetch ดิบทุกจุดเชื่อม middleware เหมือน requestJson
 export const throwIfNotOk = async (
   res: Response,
-  _endpoint: string,
+  endpoint: string,
   fallbackMessage: string,
 ): Promise<void> => {
   if (res.ok) return;
-  // [ปิด middleware ชั่วคราว]
-  // redirectToStatusPage(res.status, _endpoint);
+  redirectToStatusPage(res.status, endpoint);
   throw new Error(await parseError(res, fallbackMessage));
 };
 

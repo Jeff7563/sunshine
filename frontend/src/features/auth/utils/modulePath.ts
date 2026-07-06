@@ -1,5 +1,6 @@
 import type { UserModule } from '@/regionAPI/auth/types';
 import { isPathMarkedForbidden } from './statusRedirect';
+import { isSessionStatusBypassed } from '@/regionAPI/shared/statusRedirect';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -69,15 +70,8 @@ export function hasModulePermission(
     return deeper ? Boolean(deeper.permissions[action]) : false;
   }
 
-  // มีเมนูลูกอื่นในโมดูลเดียวกัน แต่ไม่มีเมนูตรง path นี้ → ไม่มีสิทธิ์ (เช่น /stock/receive แต่มีแค่ /stock/cost)
-  const hasSiblingMenus = allPaths.some(
-    (m) => m.path!.startsWith(`${mod.path}/`) && m.path !== mod.path,
-  );
-  if (hasSiblingMenus) {
-    return false;
-  }
-
-  // เมนูใบ (leaf) — อนุญาต sub-path สำหรับรายละเอียด เช่น /stock/receive/123
+  // ไม่มีเมนูลูกตรง path นี้ (ไม่ว่าจะมีเมนูพี่น้องอื่นในโมดูลเดียวกันหรือไม่) → fallback ไปใช้สิทธิ์ของโมดูลแม่
+  // เช่น /stock/receive/history ไม่มี row เมนูแยก แต่ user มีสิทธิ์ view /stock/receive อยู่แล้ว ก็ควรเข้าได้
   return Boolean(mod.permissions[action]);
 }
 
@@ -92,6 +86,7 @@ export function evaluateRouteAccess(
   pathname: string,
 ): RouteAccessDecision {
   if (isAllowlistedRoute(pathname)) return 'allow';
+  if (isSessionStatusBypassed()) return 'allow';
   if (isPathMarkedForbidden(pathname)) return 'forbidden';
   if (hasModulePermission(modules, pathname, 'view')) return 'allow';
 

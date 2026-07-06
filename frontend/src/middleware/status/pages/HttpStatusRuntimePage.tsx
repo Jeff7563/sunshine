@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, Home, RefreshCcw, LogIn } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Home, RefreshCcw, LogIn, ShieldOff } from 'lucide-react';
 import { getStatusByCode, getStatusDescription } from '../data/httpStatusCodes';
 import { MiddlewarePageShell } from '../components/MiddlewarePageShell';
 import { StatusBadge } from '../components/StatusBadge';
@@ -13,6 +13,7 @@ import { useStatusBackNavigation } from '../hooks/useStatusBackNavigation';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 import { mwUI } from '../ui';
 import { getLastApiError } from '@/regionAPI/shared/apiErrorCapture';
+import { enableSessionStatusBypass } from '@/regionAPI/shared/statusRedirect';
 
 function useQuery() {
   const { search } = useLocation();
@@ -22,6 +23,7 @@ function useQuery() {
 function RuntimeStatusContent() {
   const { code } = useParams<{ code: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
   const q = useQuery();
   const { locale } = useStatusLocale();
   const canViewDiagnostics = useStatusDiagnosticsAccess();
@@ -33,6 +35,11 @@ function RuntimeStatusContent() {
   const from = q.get('from') || '';
   const reqUrl = q.get('url') || '';
   const lastApiError = getLastApiError();
+
+  const handleTempBypass = () => {
+    enableSessionStatusBypass();
+    navigate(from || '/dashboard', { replace: true });
+  };
 
   const userActions = (statusCode: number): string[] => {
     // Thai-first: actionable next steps for end users
@@ -233,6 +240,28 @@ function RuntimeStatusContent() {
             </button>
           </div>
         )}
+
+        {/* [ชั่วคราว] ปุ่ม bypass สำหรับ dev ที่ติดหน้า status ระหว่างแก้งาน — ปิดเองเมื่อรีเฟรชหน้า */}
+        <div className="rounded-xl border border-dashed border-amber-400 bg-amber-50 p-4">
+          <p className="text-xs font-semibold text-amber-800">
+            {locale === 'th'
+              ? 'สำหรับนักพัฒนา: bypass ชั่วคราว'
+              : 'For developers: temporary bypass'}
+          </p>
+          <p className="mt-1 text-xs text-amber-700">
+            {locale === 'th'
+              ? 'กดปุ่มนี้เพื่อข้ามการเด้งมาหน้านี้ชั่วคราว จะมีผลจนกว่าจะรีเฟรชหน้า (F5) เท่านั้น ไม่ใช่การแก้ปัญหาถาวร'
+              : 'Click to temporarily skip this redirect. Effective only until the page is refreshed (F5) — not a permanent fix.'}
+          </p>
+          <button
+            type="button"
+            onClick={handleTempBypass}
+            className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-500 bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-200"
+          >
+            <ShieldOff className="h-4 w-4" />
+            {locale === 'th' ? 'Bypass ชั่วคราว (จนกว่าจะรีเฟรชหน้า)' : 'Temporary bypass (until page refresh)'}
+          </button>
+        </div>
 
         {canViewDiagnostics && (from || reqUrl) && (
           <div className={`${mwUI.card.base} ${mwUI.card.pad4}`}>

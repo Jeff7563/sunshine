@@ -4,7 +4,7 @@
 
 import { API_URL, getHeaders, parseError } from './config';
 import { clearAuthSession } from './authSession';
-// import { redirectToStatusPage, redirectToOffline } from './statusRedirect';
+import { redirectToStatusPage, redirectToOffline } from './statusRedirect';
 import { captureApiError } from './apiErrorCapture';
 
 export interface RequestJsonOptions {
@@ -22,7 +22,7 @@ export const requestJson = async <T>(
   endpoint: string,
   options: RequestInit,
   fallbackMessage: string,
-  _requestOptions: RequestJsonOptions = {},
+  requestOptions: RequestJsonOptions = {},
 ): Promise<T> => {
   let res: Response;
   
@@ -43,8 +43,8 @@ export const requestJson = async <T>(
     clearTimeout(timeoutId);
   } catch (error) {
     clearTimeout(timeoutId);
-    // [ปิด middleware ชั่วคราว] ไม่เด้งหน้า /status/503
-    // redirectToOffline(endpoint);
+    // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
+    redirectToOffline(endpoint);
     throw error;
   }
 
@@ -65,10 +65,10 @@ export const requestJson = async <T>(
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
-    // [ปิด middleware ชั่วคราว] ไม่เด้งหน้า /status/:code
-    // if (requestOptions.redirectOnError !== false) {
-    //   redirectToStatusPage(res.status, endpoint);
-    // }
+    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (408/429/5xx) → เด้ง /status/:code
+    if (requestOptions.redirectOnError !== false) {
+      redirectToStatusPage(res.status, endpoint);
+    }
     throw new Error(errorMessage);
   }
 
