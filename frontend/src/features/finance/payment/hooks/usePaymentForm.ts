@@ -1,14 +1,29 @@
 import { useMemo, useState, useCallback } from 'react'
 import { Alert } from '@/utils/sweetalert'
-import { useAuth } from '@/features/auth/hooks/useAuth'
+import { useAuth } from '@/regionAPI/auth/useAuth'
 import {
   generatePaymentRefNo,
   generateReceiptNo,
   MOCK_OUTSTANDING_BY_CUSTOMER,
   outstandingToPaymentLine,
+  calcLineNet,
+  PAYMENT_ITEM_OPTIONS,
+  getMockContractVatSchedule,
+  calcVatFromTotal,
+  getMockContractOutstandingDetail,
+  buildTaxInvoiceLines,
+  generateInvoiceNo,
 } from '../constants'
-import type { OutstandingDebtItem, PaymentFormData, PaymentItem } from '../type'
-import { createEmptyPaymentForm } from '../type'
+import type {
+  ContractOutstandingDetail,
+  ContractVatScheduleItem,
+  OutstandingDebtItem,
+  PaymentFormData,
+  PaymentItem,
+  PaymentLine,
+  PaymentTaxInvoiceLine,
+} from '../type'
+import { createEmptyPaymentForm, createEmptyPaymentLine } from '../type'
 
 export type PaymentViewMode = 'dashboard' | 'form'
 
@@ -19,8 +34,12 @@ export const usePaymentForm = () => {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [formData, setFormData] = useState<PaymentFormData>(createEmptyPaymentForm())
+  const [newLine, setNewLine] = useState<Omit<PaymentLine, 'id'>>(createEmptyPaymentLine())
   const [outstandingDebts, setOutstandingDebts] = useState<OutstandingDebtItem[]>([])
   const [selectedOutstandingId, setSelectedOutstandingIdState] = useState<number | null>(null)
+  const [vatSchedule, setVatSchedule] = useState<ContractVatScheduleItem[]>([])
+  const [outstandingDetail, setOutstandingDetail] = useState<ContractOutstandingDetail | null>(null)
+  const [taxInvoiceLines, setTaxInvoiceLines] = useState<PaymentTaxInvoiceLine[]>([])
   const [modals, setModals] = useState<Record<string, boolean>>({
     branch: false,
     customer: false,
@@ -28,6 +47,9 @@ export const usePaymentForm = () => {
     bank: false,
     adInquiry: false,
     paymentList: false,
+    vatSchedule: false,
+    outstandingBalance: false,
+    taxInvoice: false,
   })
 
   const setModalOpen = (key: string, open: boolean) =>
@@ -67,6 +89,72 @@ export const usePaymentForm = () => {
     [items, searchTerm],
   )
 
+  const setNewLineField = <K extends keyof Omit<PaymentLine, 'id'>>(key: K, value: Omit<PaymentLine, 'id'>[K]) => {
+    setNewLine((prev) => {
+      const next = { ...prev, [key]: value }
+      if (key === 'pay_item_code') {
+        const item = PAYMENT_ITEM_OPTIONS.find((opt) => opt.code === value)
+        if (item) next.description = item.name
+      }
+      if (
+        key === 'amount_paid' ||
+        key === 'discount' ||
+        key === 'fine_amount' ||
+        key === 'fine_discount' ||
+        key === 'withholding_tax'
+      ) {
+        next.net = calcLineNet(next)
+      }
+      return next
+    })
+  }
+
+  const setNewLineNumber = (key: keyof Omit<PaymentLine, 'id'>, raw: string) => {
+    const value = raw === '' ? 0 : Number(raw)
+    setNewLineField(key, Number.isFinite(value) ? value : 0)
+  }
+
+  const addPaymentLine = async () => {
+    if (!newLine.pay_item_code.trim()) {
+      await Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุรหัสชำระค่า')
+      return
+    }
+
+    const trimmedCode = newLine.pay_item_code.trim()
+    const outstanding = outstandingDebts.find((d) => d.pay_item_code === trimmedCode)
+    const base = outstanding ? outstandingToPaymentLine(outstanding) : { ...newLine }
+
+    const net = calcLineNet(base)
+    const line: PaymentLine = {
+      ...base,
+      id: Date.now(),
+      pay_item_code: trimmedCode,
+      description: newLine.description.trim() || base.description || trimmedCode,
+      net,
+    }
+
+    setFormData((prev) => {
+      const payment_lines = [...prev.payment_lines, line]
+      return {
+        ...prev,
+        payment_lines,
+        amount_paid: payment_lines.reduce((sum, l) => sum + l.net, 0),
+      }
+    })
+    setNewLine(createEmptyPaymentLine())
+  }
+
+  const removePaymentLine = (id: number) => {
+    setFormData((prev) => {
+      const payment_lines = prev.payment_lines.filter((line) => line.id !== id)
+      return {
+        ...prev,
+        payment_lines,
+        amount_paid: payment_lines.reduce((sum, l) => sum + l.net, 0),
+      }
+    })
+  }
+
   const applyAllOutstandingToLines = useCallback((debts: OutstandingDebtItem[]) => {
     const lines = debts.map(outstandingToPaymentLine)
     setFormData((prev) => ({
@@ -84,6 +172,62 @@ export const usePaymentForm = () => {
       applyAllOutstandingToLines(debts)
     },
     [applyAllOutstandingToLines],
+  )
+
+  const loadContractVatSchedule = useCallback((contractNo?: string) => {
+    setVatSchedule(getMockContractVatSchedule(contractNo))
+  }, [])
+
+  const loadContractOutstandingDetail = useCallback((contractNo?: string) => {
+    setOutstandingDetail(getMockContractOutstandingDetail(contractNo))
+  }, [])
+
+  const loadTaxInvoiceLines = useCallback(() => {
+    setTaxInvoiceLines((prev) => {
+      const defaultNo =
+        formData.invoice_no ||
+        generateInvoiceNo(
+          formData.branch_code,
+          items.map((i) => i.invoice_no).concat(prev.map((l) => l.invoice_no)),
+        )
+      const defaultDate = formData.invoice_date || formData.payment_date || ''
+      return buildTaxInvoiceLines(formData.payment_lines, defaultNo, defaultDate)
+    })
+  }, [formData, items])
+
+  const updateTaxInvoiceLine = useCallback(
+    (id: number, patch: Partial<PaymentTaxInvoiceLine>) => {
+      setTaxInvoiceLines((prev) => prev.map((row) => (row.id === id ? { ...row, ...patch } : row)))
+    },
+    [],
+  )
+
+  const applyTaxInvoiceToForm = useCallback(() => {
+    const primary = taxInvoiceLines[0]
+    if (!primary) return
+    setFormData((prev) => ({
+      ...prev,
+      invoice_no: primary.invoice_no || prev.invoice_no,
+      invoice_date: primary.invoice_date || prev.invoice_date,
+    }))
+  }, [taxInvoiceLines])
+
+  const updateVatScheduleItem = useCallback(
+    (id: number, patch: Partial<ContractVatScheduleItem>) => {
+      setVatSchedule((prev) =>
+        prev.map((item) => {
+          if (item.id !== id) return item
+          const next = { ...item, ...patch }
+          if ('vat_percent' in patch || 'total_amount' in patch) {
+            const calc = calcVatFromTotal(next.total_amount, next.vat_percent)
+            next.base_amount = calc.base_amount
+            next.vat_amount = calc.vat_amount
+          }
+          return next
+        }),
+      )
+    },
+    [],
   )
 
   const setSelectedOutstandingId = useCallback(
@@ -107,6 +251,7 @@ export const usePaymentForm = () => {
 
   const resetForm = () => {
     setFormData(createEmptyPaymentForm())
+    setNewLine(createEmptyPaymentLine())
     setOutstandingDebts([])
     setSelectedOutstandingIdState(null)
     setEditingId(null)
@@ -171,6 +316,7 @@ export const usePaymentForm = () => {
       receipt_no: item.receipt_no,
       receipt_date: item.receipt_date,
       invoice_no: item.invoice_no,
+      invoice_date: item.invoice_date,
       cashier_code: item.cashier_code,
       remark: item.remark,
       withholding_tax: item.withholding_tax,
@@ -194,7 +340,7 @@ export const usePaymentForm = () => {
       return
     }
     if (formData.payment_lines.length === 0) {
-      await Alert.warning('ข้อมูลไม่ครบ', 'กรุณาเลือกลูกค้าและรายการค้างชำระจากแถบเครื่องมือ AR')
+      await Alert.warning('ข้อมูลไม่ครบ', 'กรุณาเพิ่มรายการชำระค่า (key-in หรือเลือกจาก AD)')
       return
     }
 
@@ -260,10 +406,24 @@ export const usePaymentForm = () => {
     formData,
     setField,
     setPatch,
+    newLine,
+    setNewLineField,
+    setNewLineNumber,
+    addPaymentLine,
+    removePaymentLine,
     outstandingDebts,
     selectedOutstandingId,
     setSelectedOutstandingId,
     loadOutstandingForCustomer,
+    vatSchedule,
+    loadContractVatSchedule,
+    updateVatScheduleItem,
+    outstandingDetail,
+    loadContractOutstandingDetail,
+    taxInvoiceLines,
+    loadTaxInvoiceLines,
+    updateTaxInvoiceLine,
+    applyTaxInvoiceToForm,
     modals,
     setModalOpen,
     recorderName,
