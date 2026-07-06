@@ -197,8 +197,8 @@ const TransferAddVehicleModal = ({
               <ReadOnlyField label="คลังปัจจุบัน" value={display.warehouse} />
               <ReadOnlyField label="สถานะโอนย้าย" value={display.status} />
               <ReadOnlyField label="ยี่ห้อ" value={display.brand} />
-              <ReadOnlyField label="รุ่น" value={display.model} />
-              <ReadOnlyField label="สี" value={display.color} />
+              <ReadOnlyField label="รุ่นสินค้าย่อย" value={display.model} />
+              <ReadOnlyField label="สีรถ" value={display.color} />
               <ReadOnlyField label="แบบ" value={display.type_code} />
               <ReadOnlyField label="CC" value={display.cc} />
               <ReadOnlyField label="เลขตัวถัง" value={display.chassis} />

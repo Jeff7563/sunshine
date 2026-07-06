@@ -724,7 +724,7 @@ const buildSnapshot = (
   history: TransferHistoryRecord[],
 ): VehicleLifecycleSnapshot => ({
   ...vehicle,
-  sub_model: vehicle.sub_model || 'Standard',
+  sub_model: vehicle.sub_model || '-',
   lifecycle_status_label: getLifecycleStatusLabel(events),
   transfer_status_label: history[0] ? getTransferStatusLabel(history[0].status) : (vehicle.transfer_no ? 'มีประวัติการโอนย้าย' : 'ยังไม่มีประวัติการโอนย้าย'),
   approval_status_label: getApprovalStatusLabel(history),

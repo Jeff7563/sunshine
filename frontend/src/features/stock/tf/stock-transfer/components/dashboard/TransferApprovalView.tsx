@@ -272,7 +272,7 @@ const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
   { key: 'row_number', header: 'ลำดับ', align: 'center', width: '50px', render: (_, i) => <BodyText className="text-xs font-medium text-slate-400">{i + 1}</BodyText> },
   { key: 'brand', header: 'ยี่ห้อ', render: (v) => <BodyText className="text-sm font-medium text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText> },
   {
-    key: 'model_desc', header: 'รุ่น',
+    key: 'model_desc', header: 'รุ่นสินค้าย่อย',
     render: (v) => (
       <div className="flex flex-col">
         <BodyText className="text-sm font-medium text-slate-800 mb-0.5">{v.model_desc}</BodyText>
@@ -523,7 +523,7 @@ export default function TransferApprovalView({
       },
       {
         key: 'model',
-        label: 'รุ่น',
+        label: 'รุ่นสินค้าย่อย',
         options: detailModelOptions,
         selected: detailModelFilters,
         onChange: setDetailModelFilters,
@@ -531,7 +531,7 @@ export default function TransferApprovalView({
       },
       {
         key: 'color',
-        label: 'สี',
+        label: 'สีรถ',
         options: detailColorOptions,
         selected: detailColorFilters,
         onChange: setDetailColorFilters,

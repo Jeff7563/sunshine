@@ -64,7 +64,7 @@ const VehicleOverviewTab: React.FC<VehicleOverviewTabProps> = ({
         { label: 'CC', value: vehicleInfo.engine_size ? `${vehicleInfo.engine_size} CC` : '-' },
         { label: 'ปีผลิต', value: vehicleInfo.manufacture_year || '-' },
         { label: 'เลขไมล์', value: vehicleInfo.mileage !== undefined ? `${vehicleInfo.mileage.toLocaleString()} กม.` : '-' },
-        { label: 'สี', value: vehicleInfo.color_name || '-' },
+        { label: 'สีรถ', value: vehicleInfo.color_name || '-' },
         { label: 'เลขกุญแจ', value: vehicleInfo.key_no || '-' },
       ],
     },

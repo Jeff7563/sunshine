@@ -178,7 +178,7 @@ const TransferDashboardTab = () => {
                 { key: 'branch_name', header: 'สาขา' },
                 { key: 'warehouse_name', header: 'คลังสินค้า' },
                 { key: 'brand', header: 'ยี่ห้อ' },
-                { key: 'model_name', header: 'รุ่น' },
+                { key: 'model_name', header: 'รุ่นสินค้าย่อย' },
                 { key: 'color', header: 'สี' },
                 { key: 'condition', header: 'สภาพ', render: (row) => (
                   <span className={`px-2 py-1 rounded text-xs font-semibold ${row.condition === 'รถใหม่' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-600'}`}>

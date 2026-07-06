@@ -1,5 +1,5 @@
 import { StepFormLayout, LookupModal, ScrollToTop, InquiryButton } from '@/components';
-import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, VoidModal } from '@/features/stock/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
@@ -106,7 +106,7 @@ const BranchTransferFormContainer = () => {
   const [viewMode, setViewMode] = useState<'form'>('form');
   const { formData, modals, setModal, handleInputChange, resetForm, editingId, setEditingId, setFormData } = useTransferForm<BranchTransferFormData, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
-    staff: false, approver: false, recall: false, carrier: false,
+    staff: false, approver: false, recall: false, carrier: false, void: false,
   });
 
   const _presenceAuth = useAuth();
@@ -406,6 +406,26 @@ const BranchTransferFormContainer = () => {
     }
   };
 
+  const handleConfirmVoid = async (reason: string) => {
+    if (!editingId) return;
+    const cancelledDate = new Date().toISOString();
+    await updateItem(editingId, {
+      status: 'cancelled',
+      remark: reason,
+      cancelled_by: userName,
+      cancelled_date: cancelledDate,
+    } as Partial<StockTransferItem>);
+    setModal('void', false);
+    setFormData((prev) => ({
+      ...prev,
+      status: 'cancelled',
+      remark: reason,
+      cancelled_by: userName,
+      cancelled_date: cancelledDate,
+    }));
+    Alert.success('ยกเลิกเอกสารสำเร็จ');
+  };
+
   const activeBranchesList = activeBranches;
 
   const handleLoadTransfer = (row: { id: number }) => {
@@ -493,7 +513,7 @@ const BranchTransferFormContainer = () => {
                   },
                 }
           }
-          onVoid={(!editingId || isLocked) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
+          onVoid={(!editingId || isLocked) ? undefined : () => setModal('void', true)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="บันทึกใบโอนย้าย"
@@ -653,6 +673,16 @@ const BranchTransferFormContainer = () => {
         selectOnRowClick
         onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }}
         onClose={() => setModal('toWarehouse', false)}
+      />
+      <VoidModal
+        open={!!modals.void}
+        onClose={() => setModal('void', false)}
+        onConfirm={handleConfirmVoid}
+        title="ยกเลิกใบโอนย้ายรถออกจากสาขา"
+        docNo={formData.transfer_no || '--'}
+        docType="ใบโอนย้ายรถออกจากสาขา"
+        requestedBy={userName}
+        voidDate={new Date().toLocaleDateString('th-TH')}
       />
       <ScrollToTop />
     </StepFormLayout>

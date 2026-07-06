@@ -1,5 +1,5 @@
 import { usePresence } from '@/regionAPI/presence/hook';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -46,11 +46,20 @@ const VehicleShiftFormContainer = () => {
     }
   }
 
+  const homeWarehouseName = useMemo(() => {
+    const homeWarehouse = warehouses.find(
+      (w) => w.is_active && w.og_branch_id === account?.branch_id,
+    );
+    return homeWarehouse
+      ? `${homeWarehouse.warehouse_code} - ${homeWarehouse.warehouse_name}`
+      : '';
+  }, [warehouses, account?.branch_id]);
+
   const [formData, setFormData] = useState({
     transfer_no: '',
     from_branch: account?.branch_name || 'สาขาสำนักงานใหญ่',
     to_branch: '',
-    from_warehouse: 'W01 - คลังกลาง',
+    from_warehouse: homeWarehouseName,
     to_warehouse: '',
     chassis_no: '',
     car_condition: 'ใหม่',
@@ -74,6 +83,13 @@ const VehicleShiftFormContainer = () => {
     _presenceAccount?.department || 'ไม่ระบุแผนก',
   );
 
+  useEffect(() => {
+    if (homeWarehouseName && !formData.transfer_no) {
+      setFormData((p) => ({ ...p, from_warehouse: homeWarehouseName }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeWarehouseName]);
+
   const [transferVehicles, setTransferVehicles] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false, transfer: false });
@@ -84,7 +100,7 @@ const VehicleShiftFormContainer = () => {
     const startNew = () => {
       setFormData({
         transfer_no: '', from_branch: account?.branch_name || 'สาขาสำนักงานใหญ่', to_branch: '',
-        from_warehouse: 'W01 - คลังกลาง', to_warehouse: '', chassis_no: '', car_condition: 'ใหม่',
+        from_warehouse: homeWarehouseName, to_warehouse: '', chassis_no: '', car_condition: 'ใหม่',
       });
       setTransferVehicles([]);
       setSearchQuery('');

@@ -403,7 +403,7 @@ const TransferBranchVehicleTable = ({
       },
       {
         key: 'model_name',
-        header: 'รุ่น',
+        header: 'รุ่นสินค้าย่อย',
         align: 'center' as const,
         render: (v: VehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap text-center block">
@@ -413,7 +413,7 @@ const TransferBranchVehicleTable = ({
       },
       {
         key: 'color',
-        header: 'สี',
+        header: 'สีรถ',
         align: 'center' as const,
         render: (v: VehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap uppercase text-center block">
@@ -635,7 +635,7 @@ const TransferBranchVehicleTable = ({
               },
               {
                 key: 'model',
-                label: 'รุ่น',
+                label: 'รุ่นสินค้าย่อย',
                 options: modelOptions,
                 selected: modelFilters,
                 onChange: (next: string[]) => {
@@ -646,7 +646,7 @@ const TransferBranchVehicleTable = ({
               },
               {
                 key: 'color',
-                label: 'สี',
+                label: 'สีรถ',
                 options: colorOptions,
                 selected: colorFilters,
                 onChange: (next: string[]) => {

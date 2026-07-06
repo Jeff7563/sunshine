@@ -480,7 +480,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'model_desc',
-        header: 'รุ่นรถ',
+        header: 'รุ่นสินค้าย่อย',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
             {row.model_desc || row.model_name || '-'}
@@ -489,7 +489,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'color',
-        header: 'สี',
+        header: 'สีรถ',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
             {row.color || '-'}
@@ -498,7 +498,7 @@ const TransferReceivingFormContainer = () => {
       },
       {
         key: 'condition',
-        header: 'ประเภทรถ',
+        header: 'สภาพรถ',
         render: (row: TransferReceivingVehicleRow) => (
           <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
             {row.condition || '-'}
@@ -672,7 +672,7 @@ const TransferReceivingFormContainer = () => {
                     checkboxSections={[
                       {
                         key: 'conditions',
-                        label: 'ประเภทรถ',
+                        label: 'สภาพรถ',
                         options: conditionOptions,
                         selected: conditionFilters,
                         onChange: setConditionFilters,
