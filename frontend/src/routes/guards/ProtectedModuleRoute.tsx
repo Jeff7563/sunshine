@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { isAuthBypassEnabled } from '@/features/auth/authBypass';
+import { isFullAccessEnabled } from '@/features/auth/authBypass';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
@@ -22,7 +22,7 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
     return <Navigate to="/login" replace />;
   }
 
-  const hasModuleAccess = isAuthBypassEnabled() || modules.length > 0 || requiresCompanySelection;
+  const hasModuleAccess = isFullAccessEnabled() || modules.length > 0 || requiresCompanySelection;
 
   if (!hasModuleAccess) {
     return (

@@ -29,13 +29,8 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
-<<<<<<< HEAD
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
-import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-=======
-import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
->>>>>>> 325268542028388a45bd161dc6366ddb606880b2
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 

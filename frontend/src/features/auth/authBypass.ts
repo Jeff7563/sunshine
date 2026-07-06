@@ -29,19 +29,12 @@ export const enableDevBypass = (options?: {
  * เปิดใช้เมื่อ:
  * - import './bypass' ใน main.tsx (enableDevBypass)
  * - หรือ DEV mode + VITE_AUTH_BYPASS=true
-<<<<<<< HEAD
  * เปิดสิทธิ์เข้าทุกหน้า (login จริง) เมื่อ DEV mode + VITE_OPEN_ALL_PERMISSIONS=true
  *
  * วิธีปิด:
  * 1. comment import './bypass' ใน main.tsx
  * 2. หรือ ลบ/set VITE_AUTH_BYPASS=false ใน .env.development
  * 3. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
-=======
- *
- * วิธีปิด:
- * 1. comment import './bypass' ใน main.tsx
- * 2. หรือ set VITE_AUTH_BYPASS=false
->>>>>>> 325268542028388a45bd161dc6366ddb606880b2
  */
 
 /** Mock login + mock modules (ไม่ใช้ token จริง) */
@@ -51,15 +44,14 @@ export const isAuthBypassEnabled = (): boolean => {
   return devBypassForced || toBoolean(env?.VITE_AUTH_BYPASS);
 };
 
-<<<<<<< HEAD
 /** เปิดสิทธิ์เข้าทุกหน้าใน dev โดยยังใช้ login/backend จริง */
 export const isOpenAllPermissionsEnabled = (): boolean => {
-  return false;
+  const env = (import.meta as { env?: { DEV?: boolean; VITE_OPEN_ALL_PERMISSIONS?: string } }).env;
+  return Boolean(env?.DEV) && toBoolean(env?.VITE_OPEN_ALL_PERMISSIONS);
 };
 
-=======
->>>>>>> 325268542028388a45bd161dc6366ddb606880b2
-export const isFullAccessEnabled = (): boolean => false;
+export const isFullAccessEnabled = (): boolean =>
+  isAuthBypassEnabled() || isOpenAllPermissionsEnabled();
 
 export const getBypassAccount = (): Account =>
   customBypassAccount ?? {

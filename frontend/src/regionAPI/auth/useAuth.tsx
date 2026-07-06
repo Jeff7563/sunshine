@@ -102,7 +102,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (loadedAccount) {
           setAccount(loadedAccount);
-          setModules(session.modules || []);
+          setModules(fullAccess ? getBypassModules() : session.modules || []);
           setRoleCodes(session.roleCodes || []);
           setRequiresCompanySelection(false);
         } else {
@@ -142,7 +142,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       setAccount(loggedInAccount);
-      setModules(sessionModules || []);
+      setModules(fullAccess ? getBypassModules() : sessionModules || []);
       setRoleCodes(sessionRoles || []);
       return { success: true };
     } catch (error: unknown) {
@@ -179,7 +179,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         authRegionAPI.getAccessibleSession(),
       ]);
       setAccount(loadedAccount);
-      setModules(session.modules || []);
+      setModules(fullAccess ? getBypassModules() : session.modules || []);
       setRoleCodes(session.roleCodes || []);
       setRequiresCompanySelection(false);
     } catch (error) {
@@ -191,7 +191,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
-    if (bypassAuth) return true;
+    if (fullAccess) return true;
     if (modules.length === 0) return false;
 
     const findByPath = (items: UserModule[]): UserModule | undefined => {
@@ -210,7 +210,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return Boolean(targetModule.permissions[action]);
   };
 
-  const isAdmin = (): boolean => (bypassAuth ? true : hasAdminRole(roleCodes));
+  const isAdmin = (): boolean => (fullAccess ? true : hasAdminRole(roleCodes));
 
   const value: AuthContextType = {
     account,

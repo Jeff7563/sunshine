@@ -1,19 +1,8 @@
-<<<<<<< HEAD
-import http from "../../http";
-import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from "./types";
-=======
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '@/regionAPI/shared/apiResponse';
 import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from './types';
 
 const BASE = '/api/v1/ins-insurance-types';
->>>>>>> 325268542028388a45bd161dc6366ddb606880b2
-
-interface ApiResponse<T> {
-  data: T;
-  message?: string;
-  success?: boolean;
-}
 export const getInsInsuranceTypes = async (): Promise<InsInsuranceTypeRecord[]> => {
   const response = await requestJson<ApiResponse<InsInsuranceTypeRecord[]>>(
     BASE,

@@ -1,9 +1,5 @@
-<<<<<<< HEAD:frontend/src/features/motorcycles/services/motorcyclesApi.ts
-﻿// Motorcycles Feature API Service
-=======
 // Motorcycles Feature API Service
 import { redirectToStatusPage } from '@/regionAPI/shared/statusRedirect';
->>>>>>> 325268542028388a45bd161dc6366ddb606880b2:frontend/src/regionAPI/pd/pd_motorcycles/api.ts
 import type {
   Motorcycle,
   MotorcycleModel,
