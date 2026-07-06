@@ -159,7 +159,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'models',
-        label: 'รุ่น',
+        label: 'รุ่นสินค้าย่อย',
         options: filterOptions.modelOptions,
         selected: filters.models,
         onChange: (models: string[]) => handleFilterChange({ models }),
@@ -167,7 +167,7 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'subModels',
-        label: 'รุ่นย่อย',
+        label: 'รุ่นสินค้าย่อย',
         options: filterOptions.subModelOptions,
         selected: filters.subModels,
         onChange: (subModels: string[]) => handleFilterChange({ subModels }),
@@ -241,14 +241,14 @@ const RepairHistoryPage = () => {
       },
       {
         key: 'model_name',
-        header: 'รุ่น',
+        header: 'รุ่นสินค้าย่อย',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{item.model_name || '-'}</BodyText>
         ),
       },
       {
         key: 'model_desc',
-        header: 'รุ่นย่อย',
+        header: 'รุ่นสินค้าย่อย',
         render: (item: StockRepairItem) => (
           <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{item.model_desc || '-'}</BodyText>
         ),

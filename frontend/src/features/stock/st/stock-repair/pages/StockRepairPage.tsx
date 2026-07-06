@@ -30,6 +30,7 @@ import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
 import StockFormPageShell from '@/features/stock/components/layout/StockFormPageShell';
 import type { RepairLineVehicleFields } from '../components/form/RepairPartsTable';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { showRepairConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
 
 const emptyForm: StockRepairFormData = {
@@ -91,7 +92,11 @@ const StockRepairPage = () => {
   const { items: branches } = useSetupBranch();
   const { vehicles, error: vehiclesError, refresh: refreshVehicles, upsertVehicle } =
     useVehicleMaster();
-  const employees: Record<string, unknown>[] = [];
+  const { data: employees, fetchUsers } = useSystemUsers();
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   useEffect(() => {
     if (vehiclesError) {
@@ -425,7 +430,7 @@ const StockRepairPage = () => {
                   { key: 'job_no', label: 'เลขที่บันทึกต้นทุนค่าซ่อม', width: '180px' },
                   { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
                   { key: 'brand', label: 'ยี่ห้อ' },
-                  { key: 'model_desc', label: 'รุ่นย่อย' },
+                  { key: 'model_desc', label: 'รุ่นสินค้าย่อย' },
                   { key: 'record_date', label: 'วันที่บันทึก' },
                 ]}
                 data={items}
@@ -551,10 +556,10 @@ const StockRepairPage = () => {
       <LookupModal
         open={modals.staff}
         title="เลือกพนักงาน"
-        data={(employees || []).map((s: Record<string, unknown>) => ({
+        data={(employees || []).map((s) => ({
           ...s,
-          emp_code: s.employee_code,
-          name: `${s.first_name} ${s.last_name}`,
+          emp_code: String(s.user_id),
+          name: `${s.first_name || ''} ${s.last_name || ''}`.trim(),
         }))}
         columns={[
           { key: 'emp_code', label: 'รหัสพนักงาน', width: '100px' },

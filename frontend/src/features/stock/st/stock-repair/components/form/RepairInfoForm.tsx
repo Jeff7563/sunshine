@@ -107,7 +107,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="รุ่นย่อย">
+        <FormField label="รุ่นสินค้าย่อย">
           <input
             type="text"
             value={formData.model_desc || ''}
@@ -129,7 +129,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="สี">
+        <FormField label="สีรถ">
           <input
             type="text"
             value={formData.color || ''}
@@ -151,7 +151,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="ประเภทรถ">
+        <FormField label="สภาพรถ">
           <div className="flex items-center gap-4 h-[38px]">
             <label className="flex items-center gap-2 cursor-pointer">
               <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${

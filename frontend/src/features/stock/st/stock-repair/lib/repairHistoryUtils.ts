@@ -27,6 +27,7 @@ export interface RepairItemTotals {
 export const REPAIR_STATUS_OPTIONS = [
   { value: 'completed', label: 'บันทึกแล้ว' },
   { value: 'pending', label: 'รอดำเนินการ' },
+  { value: 'repairing', label: 'กำลังซ่อม' },
   { value: 'cancelled', label: 'ยกเลิก' },
 ] as const;
 

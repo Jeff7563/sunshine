@@ -274,9 +274,9 @@ const RepairPartsTable = ({
           },
           {
             key: 'model_desc',
-            header: 'รุ่นย่อย',
+            header: 'รุ่นสินค้าย่อย',
             width: '100px',
-            render: (row: RepairLineUI) => renderVehicleCell(row, 'model_desc', 'รุ่นย่อย'),
+            render: (row: RepairLineUI) => renderVehicleCell(row, 'model_desc', 'รุ่นสินค้าย่อย'),
           },
           {
             key: 'sub_model',
@@ -286,7 +286,7 @@ const RepairPartsTable = ({
           },
           {
             key: 'color',
-            header: 'สี',
+            header: 'สีรถ',
             width: '80px',
             render: (row: RepairLineUI) => renderVehicleCell(row, 'color', 'สี'),
           },
