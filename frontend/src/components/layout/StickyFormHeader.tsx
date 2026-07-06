@@ -13,7 +13,7 @@ import React from 'react';
 import type { IconType } from 'react-icons';
 import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from './PageHeader';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import Button from '../forms/Button';
 import ActiveUserPresence from '../data-display/ActiveUserPresence';
 import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';

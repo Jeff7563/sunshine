@@ -32,7 +32,7 @@ export {
  * คอมโพเนนต์ที่ออกแบบมาใช้เฉพาะงานในโมดูลสต็อก (Stock Module)
  */
 export { default as Modal } from './Modal';                   // ป๊อปอัพทั่วไปที่ใช้ในหน้าสต็อก
-export { default as VoidModal } from './VoidModal';
+export { default as VoidModal } from '@/components/modals/VoidModal';
 export { default as ContractPreviewModal } from './ContractPreviewModal';
 export { default as DocumentActionDropup } from './DocumentActionDropup';
 export { VoidInformationBanner } from './VoidInformationBanner';

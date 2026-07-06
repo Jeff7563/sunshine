@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Grid, Save, Search, RefreshCw, XCircle, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import { rbacAPI } from '@/regionAPI/rbac/api';
-import { auditLogger } from "@/features/parameters/shared/utils/auditLogger";
+import { auditLogger } from '@/utils/audit/auditLogger';
 
 interface MatrixTabProps {
   matrixSelectedRole: number | null;

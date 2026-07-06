@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { TbX } from "react-icons/tb";
-import type { TemplateDownloadMode } from "../../utils/excelTemplates";
+import type { TemplateDownloadMode } from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
 import {
   CASH_TEMPLATE_HEADERS,
   CASH_TEMPLATE_SHEET_NAME,
@@ -8,7 +8,7 @@ import {
   FINANCE_HEADERS,
   FINANCE_TEMPLATE_SHEET_NAME,
   FINANCE_TEMPLATE_TITLE,
-} from "../../utils/excelTemplates";
+} from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
 
 const CASH_TEMPLATE_SAMPLE_ROWS: any[][] = [
   ["Honda", "Wave 110i", "สตาร์ทมือ ล้อแม็ก", 44500],

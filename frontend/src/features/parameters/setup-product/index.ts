@@ -13,13 +13,11 @@ export { GradesSetup } from "./product-grades";
 export { default as StatusSetup } from "@/features/parameters/setup-all-status/product-status/pages/StatusSetup";
 
 // Export shared UI primitives
-export { default as ActionButtons } from "@/features/parameters/shared/components/ActionButtons";
-export { default as SetupPageHeader } from "@/features/parameters/shared/components/SetupPageHeader";
+export { default as ActionButtons } from "@/components/setup/ActionButtons";
+export { default as SetupPageHeader } from "@/components/setup/SetupPageHeader";
 export { default as RHFNotifySave } from "@/components/notifysave/RHFNotifySave";
 
 // Export shared hook
-export { useSetupCrud } from "./shared/hooks/useSetupCrud";
-export { useSetupProduct } from "./shared/hooks/useSetupProduct";
 
 // NOTE: TabNavigation is owned by parameters/layout — import it directly from there,
 // not via this feature barrel, to avoid cross-feature coupling.
@@ -35,5 +33,5 @@ export type {
 } from "@/regionAPI/pd/pd_product_price";
 export type { ConditionItem, ConditionFormData } from "./product-conditions";
 export type { GradeItem, GradeFormData } from "./product-grades";
-export type { StatusItem, StatusFormData } from "@/features/parameters/setup-all-status/product-status/types";
+export type { StatusItem, StatusFormData } from "@/regionAPI/pd/pd_product_status/uiTypes";
 export type { ProductTypeItem, ProductTypeFormData } from "./product-type";

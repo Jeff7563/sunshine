@@ -2,7 +2,7 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import {
   LookupModal,
   InputField,
@@ -15,8 +15,8 @@ import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHe
 import { ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { VehicleEditChassisFormData } from '@/regionAPI/st/st_stock_extras/types';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 

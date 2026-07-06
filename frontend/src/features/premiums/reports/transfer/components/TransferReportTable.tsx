@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import { TbChevronDown, TbTable } from 'react-icons/tb';
-import type { TransferReportRecord } from '../constants';
+import type { TransferReportRecord } from '@/regionAPI/pr/pr_reports_transfer/constants';
 
 type TransferReportTableProps = {
     data: TransferReportRecord[];

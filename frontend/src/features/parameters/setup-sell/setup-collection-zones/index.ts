@@ -1,4 +1,4 @@
 export { default as CollectionZones } from './pages/CollectionZones';
-export { useCollectionZone } from './hooks/useCollectionZone';
-export { collectionZoneApi } from './services/collectionZoneApi';
-export type { CollectionZoneFormData, CollectionZoneItem, CollectionZoneResult } from './types';
+export { useCollectionZone } from '@/regionAPI/sl/sl_collection_zone';
+export { collectionZoneApi } from '@/regionAPI/sl/sl_collection_zone';
+export type { CollectionZoneFormData, CollectionZoneItem, CollectionZoneResult } from '@/regionAPI/sl/sl_collection_zone/types';

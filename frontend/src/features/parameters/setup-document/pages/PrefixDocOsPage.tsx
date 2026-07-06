@@ -1,15 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbFileText, TbSettings, TbPlus, TbPencil, TbTrash, TbX } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import PageHeader from '../../../../components/layout/PageHeader';
 import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
-import { buildRunningPreview } from '../setup-number/utils/numberFormat';
-import { normalizeDocumentCode } from '../setup-number/utils/validation';
-import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '../setup-number/constants/numberSetup.constants';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useDocSetDocumentPrefixes } from '@/regionAPI/doc/doc_set_document_prefixes';
-import { useDocPurposes } from '@/regionAPI/doc/doc_purposes';
+import { buildRunningPreview } from '@/regionAPI/doc/doc_number_setup/utils/numberFormat';
+import { normalizeDocumentCode } from '@/regionAPI/doc/doc_number_setup/utils/validation';
+import { FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '@/regionAPI/doc/doc_number_setup/constants';
+import { usePrefixDocOsPage } from '@/regionAPI/doc/doc_set_document_prefixes/usePrefixDocOsPage';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
 import type { DocPurposeRecord, DocPurposePayload } from '@/regionAPI/doc/doc_purposes';
 
@@ -305,76 +303,29 @@ const DocumentModal = ({ initial, groups, purposes, onSave, onClose }: ModalProp
 // ── Main Page ────────────────────────────────────────────────────────────────
 
 const PrefixDocOsPage = () => {
-  const { data, loading, createItem, updateItem, deleteItem } = useDocSetDocumentPrefixes();
-  const { data: purposes, createItem: createPurpose, updateItem: updatePurpose, deleteItem: deletePurpose } = useDocPurposes();
-  const { account } = useAuth();
-  const branchCode = account?.branch_code || FALLBACK_BRANCH_CODE;
-  const formatConfig = initialFormatConfig;
-
-  const groups = useMemo(
-    () => Array.from(new Set(data.map((d) => d.group_name))).filter(Boolean),
-    [data],
-  );
-
-  const [activeGroup, setActiveGroup] = useState<string | null>(null);
-  const [modal, setModal] = useState<{ open: boolean; item?: DocSetDocumentPrefixRecord | null }>({ open: false });
-  const [purposeModal, setPurposeModal] = useState<{ open: boolean; item?: DocPurposeRecord | null }>({ open: false });
-
-  const openAdd = () => setModal({ open: true, item: null });
-  const openEdit = (item: DocSetDocumentPrefixRecord) => setModal({ open: true, item });
-  const closeModal = () => setModal({ open: false });
-
-  const handleToggle = async (item: DocSetDocumentPrefixRecord) => {
-    try {
-      await updateItem(item.prefix_id, {
-        group_name: item.group_name,
-        doc_name: item.doc_name,
-        doc_code: item.doc_code,
-        description: item.description,
-        is_active: !item.is_active,
-      });
-    } catch {
-      Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' });
-    }
-  };
-
-  const handleDelete = async (item: DocSetDocumentPrefixRecord) => {
-    const r = await Swal.fire({
-      icon: 'warning',
-      title: `ลบ "${item.doc_name}"?`,
-      text: 'ไม่สามารถกู้คืนได้',
-      showCancelButton: true,
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#ef4444',
-    });
-    if (r.isConfirmed) {
-      try {
-        await deleteItem(item.prefix_id);
-      } catch {
-        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' });
-      }
-    }
-  };
-
-  const handleDeletePurpose = async (item: DocPurposeRecord) => {
-    const r = await Swal.fire({
-      icon: 'warning',
-      title: `ลบ "${item.label}"?`,
-      text: 'prefix ที่ใช้ purpose นี้จะถูกเคลียร์ค่า "ใช้กับ" ออก',
-      showCancelButton: true,
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#ef4444',
-    });
-    if (r.isConfirmed) {
-      try { await deletePurpose(item.purpose_id); }
-      catch { Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', confirmButtonText: 'ตกลง' }); }
-    }
-  };
-
-  const currentGroup = activeGroup ?? groups[0] ?? null;
-  const displayItems = currentGroup ? data.filter((d) => d.group_name === currentGroup) : [];
+  const {
+    data,
+    purposes,
+    loading,
+    groups,
+    currentGroup,
+    displayItems,
+    modal,
+    purposeModal,
+    branchCode,
+    formatConfig,
+    openAdd,
+    openEdit,
+    closeModal,
+    closePurposeModal,
+    setPurposeModal,
+    setActiveGroup,
+    handleToggle,
+    handleDelete,
+    handleDeletePurpose,
+    saveDocument,
+    savePurpose,
+  } = usePrefixDocOsPage();
 
   return (
     <div className="min-w-full">
@@ -525,10 +476,7 @@ const PrefixDocOsPage = () => {
           initial={modal.item}
           groups={groups}
           purposes={purposes}
-          onSave={async (data) => {
-            if (modal.item) await updateItem(modal.item.prefix_id, data);
-            else { await createItem(data); setActiveGroup(data.group_name); }
-          }}
+          onSave={saveDocument}
           onClose={closeModal}
         />
       )}
@@ -536,11 +484,8 @@ const PrefixDocOsPage = () => {
       {purposeModal.open && (
         <PurposeModal
           initial={purposeModal.item}
-          onSave={async (data) => {
-            if (purposeModal.item) await updatePurpose(purposeModal.item.purpose_id, data);
-            else await createPurpose(data);
-          }}
-          onClose={() => setPurposeModal({ open: false })}
+          onSave={savePurpose}
+          onClose={closePurposeModal}
         />
       )}
     </div>

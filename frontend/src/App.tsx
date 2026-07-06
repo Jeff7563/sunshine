@@ -4,7 +4,7 @@
 import { BrowserRouter as Router } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { useEffect } from 'react';
-import { AuthProvider } from './features/auth';
+import { AuthProvider } from '@/regionAPI/auth/useAuth';
 import AppRoutes from './routes/appRoutes';
 import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle, applyTextColor, getSafeStorageItem } from './utils';
 

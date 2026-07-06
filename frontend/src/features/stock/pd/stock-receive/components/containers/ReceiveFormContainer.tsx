@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import type {
   StockReceiveFormData,
@@ -10,10 +10,10 @@ import type {
 } from '@/regionAPI/st/st_stock_receive/types';
 import { stockReceiveFormSchema } from '@/regionAPI/st/st_stock_receive/types';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
-import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/vehicleConfirmAlert.tsx';
+import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
+import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/alerts/vehicleConfirmAlert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { ScrollToTop, StepFormLayout } from '@/components';
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';

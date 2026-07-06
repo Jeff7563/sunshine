@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: pd\pd_product_type\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { pdProductTypeAPI } from './api';
 import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
@@ -11,15 +7,17 @@ export const usePdProductType = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProductTypes = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await pdProductTypeAPI.listProductTypes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching product types:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลประเภทสินค้าได้');
+      return [];
     } finally {
       setLoading(false);
     }
@@ -27,33 +25,50 @@ export const usePdProductType = () => {
 
   const createProductType = async (payload: PdProductTypeUpsertPayload) => {
     setError(null);
-    const result = await pdProductTypeAPI.createProductType(payload);
-    await fetchProductTypes();
-    return result;
+    try {
+      const result = await pdProductTypeAPI.createProductType(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating producttype:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
   };
 
   const updateProductType = async (id: number, payload: PdProductTypeUpsertPayload) => {
     setError(null);
-    const result = await pdProductTypeAPI.updateProductType(id, payload);
-    await fetchProductTypes();
-    return result;
+    try {
+      await pdProductTypeAPI.updateProductType(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating producttype:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
   };
 
   const deleteProductType = async (id: number) => {
     setError(null);
-    await pdProductTypeAPI.deleteProductType(id);
-    await fetchProductTypes();
+    try {
+      await pdProductTypeAPI.deleteProductType(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting producttype:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
   };
 
   useEffect(() => {
-    fetchProductTypes();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchProductTypes,
+    refetch: fetchItems,
     createProductType,
     updateProductType,
     deleteProductType,

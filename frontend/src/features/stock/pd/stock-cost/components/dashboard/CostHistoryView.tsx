@@ -5,9 +5,9 @@ import { DashboardMainTable, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { VoidModal } from '@/features/stock/components';
-import { formatDate } from '@/utils/format';
+import { formatDateBuddhist as formatDate } from '@/utils/core/format';
 import type { StockCostItem } from '@/regionAPI/st/st_stock_cost/types';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
 import type { DateFilterValue } from '@/components/data-display';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 

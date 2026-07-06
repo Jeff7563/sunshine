@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: pd\pd_product_grade\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { pdProductGradeAPI } from './api';
 import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from './types';
@@ -11,15 +7,17 @@ export const usePdProductGrade = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchGrades = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await pdProductGradeAPI.listGrades();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching grades:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลเกรดได้');
+      return [];
     } finally {
       setLoading(false);
     }
@@ -27,33 +25,50 @@ export const usePdProductGrade = () => {
 
   const createGrade = async (payload: PdProductGradeUpsertPayload) => {
     setError(null);
-    const result = await pdProductGradeAPI.createGrade(payload);
-    await fetchGrades();
-    return result;
+    try {
+      const result = await pdProductGradeAPI.createGrade(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating grade:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
   };
 
   const updateGrade = async (id: number, payload: PdProductGradeUpsertPayload) => {
     setError(null);
-    const result = await pdProductGradeAPI.updateGrade(id, payload);
-    await fetchGrades();
-    return result;
+    try {
+      await pdProductGradeAPI.updateGrade(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating grade:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
   };
 
   const deleteGrade = async (id: number) => {
     setError(null);
-    await pdProductGradeAPI.deleteGrade(id);
-    await fetchGrades();
+    try {
+      await pdProductGradeAPI.deleteGrade(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting grade:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
   };
 
   useEffect(() => {
-    fetchGrades();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchGrades,
+    refetch: fetchItems,
     createGrade,
     updateGrade,
     deleteGrade,

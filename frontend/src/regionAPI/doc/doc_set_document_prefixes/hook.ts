@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
-import { docSetDocumentPrefixAPI } from './api';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { docSetDocumentPrefixAPI, generateDocNo } from './api';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from './types';
+
+export const fetchDocNoByPurpose = async (
+  purpose: string,
+  existingCodes: string[],
+  branchCode: string,
+): Promise<string | null> => {
+  try {
+    const prefix = await docSetDocumentPrefixAPI.getByPurpose(purpose);
+    return generateDocNo(existingCodes, branchCode, prefix.doc_code);
+  } catch {
+    Alert.error('ไม่พบ Prefix', `กรุณาตั้งค่า prefix สำหรับ "${purpose}" ใน Prefix Doc OS ก่อนสร้างเอกสาร`);
+    return null;
+  }
+};
 
 export const useDocSetDocumentPrefixes = () => {
   const [data, setData] = useState<DocSetDocumentPrefixRecord[]>([]);

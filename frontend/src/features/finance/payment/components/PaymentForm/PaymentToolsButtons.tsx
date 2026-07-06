@@ -4,9 +4,6 @@ import { BodyText } from '@/components/data-display/Typography'
 interface PaymentToolsButtonsProps {
   onOpenAd: () => void
   onOpenPayment: () => void
-  onOpenOutstanding: () => void
-  onOpenVat: () => void
-  onOpenTaxInvoice: () => void
 }
 
 const ToolButton = ({
@@ -45,13 +42,7 @@ const ToolButton = ({
 )
 
 /** ปุ่มเครื่องมือแถบซ้าย — โครง UI ตาม premiums/receive */
-export const PaymentToolsButtons = ({
-  onOpenAd,
-  onOpenPayment,
-  onOpenOutstanding,
-  onOpenVat,
-  onOpenTaxInvoice,
-}: PaymentToolsButtonsProps) => (
+export const PaymentToolsButtons = ({ onOpenAd, onOpenPayment }: PaymentToolsButtonsProps) => (
   <>
     <ToolButton
       icon={TbReportMoney}
@@ -66,23 +57,13 @@ export const PaymentToolsButtons = ({
       onClick={onOpenPayment}
     />
     <div className="mt-2">
-      <ToolButton
-        icon={TbReceipt}
-        title="ยอดค้าง"
-        subtitle="รายละเอียดการค้างชำระ"
-        onClick={onOpenOutstanding}
-      />
+      <ToolButton icon={TbReceipt} title="ยอดค้าง" subtitle="ดูยอดค้างชำระรวม" disabled />
     </div>
     <div className="mt-2">
-      <ToolButton icon={TbReceipt} title="VAT" subtitle="แก้ไขอัตราภาษีในตารางสัญญา" onClick={onOpenVat} />
+      <ToolButton icon={TbReceipt} title="VAT" subtitle="ข้อมูลภาษีมูลค่าเพิ่ม" disabled />
     </div>
     <div className="mt-2">
-      <ToolButton
-        icon={TbReceipt}
-        title="ใบกำกับ"
-        subtitle="จัดการใบกำกับภาษี"
-        onClick={onOpenTaxInvoice}
-      />
+      <ToolButton icon={TbReceipt} title="ใบกำกับ" subtitle="จัดการใบกำกับภาษี" disabled />
     </div>
   </>
 )

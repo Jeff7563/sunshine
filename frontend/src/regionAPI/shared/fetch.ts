@@ -5,6 +5,12 @@
 import { API_URL, getHeaders, parseError } from './config';
 import { clearAuthSession } from './authSession';
 import { redirectToStatusPage, redirectToOffline } from './statusRedirect';
+import { captureApiError } from './apiErrorCapture';
+
+export interface RequestJsonOptions {
+  /** default true — false = throw error without redirecting to /status/:code */
+  redirectOnError?: boolean;
+}
 
 // ล้าง session เฉพาะเมื่อคำขอที่ล้มเหลวเป็น auth endpoint เท่านั้น
 // เพื่อไม่ให้ระบบ logout ผู้ใช้เมื่อ API อื่น ๆ ส่ง 401 กลับมาในขณะที่ modal
@@ -15,7 +21,8 @@ const isAuthEndpoint = (endpoint: string): boolean =>
 export const requestJson = async <T>(
   endpoint: string,
   options: RequestInit,
-  fallbackMessage: string
+  fallbackMessage: string,
+  requestOptions: RequestJsonOptions = {},
 ): Promise<T> => {
   let res: Response;
   
@@ -43,14 +50,27 @@ export const requestJson = async <T>(
   }
 
   if (!res.ok) {
+    const errorBodyText = await res.clone().text().catch(() => '');
+    const errorMessage = await parseError(res, fallbackMessage);
+
+    captureApiError({
+      endpoint,
+      status: res.status,
+      message: errorMessage,
+      body: errorBodyText.slice(0, 2000),
+      timestamp: Date.now(),
+    });
+
     // 401 จาก auth endpoint เท่านั้นที่จะถือเป็น session failure
     // 401 จาก API อื่น ๆ อาจเป็น error เฉพาะหน้า ไม่ควรบังคับ logout
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
     // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (403/404/408/429/5xx) → เด้ง /status/:code
-    redirectToStatusPage(res.status, endpoint);
-    throw new Error(await parseError(res, fallbackMessage));
+    if (requestOptions.redirectOnError !== false) {
+      redirectToStatusPage(res.status, endpoint);
+    }
+    throw new Error(errorMessage);
   }
 
   if (res.status === 204 || res.headers.get('content-length') === '0') {

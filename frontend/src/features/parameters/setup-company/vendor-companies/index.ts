@@ -1,1 +1,1 @@
-export { default as VendorPage } from './pages/VendorPage';
+export { default as VendorPage } from './pages/VendorPage';

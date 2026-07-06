@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_identification_card_type\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmIdentificationCardTypeAPI } from './api';
 import type { CtmIdentificationCardTypeRecord, CtmIdentificationCardTypeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmIdentificationCardType = () => {
     try {
       const result = await ctmIdentificationCardTypeAPI.listIdentificationCardTypes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer identification card types:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmIdentificationCardTypeUpsertPayload) => {
+  const createItem = async (payload: CtmIdentificationCardTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmIdentificationCardTypeAPI.createIdentificationCardType(formData);
+      const result = await ctmIdentificationCardTypeAPI.createIdentificationCardType(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer identification card types:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmIdentificationCardTypeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmIdentificationCardTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmIdentificationCardTypeAPI.updateIdentificationCardType(id, formData);
+      await ctmIdentificationCardTypeAPI.updateIdentificationCardType(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer identification card types:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmIdentificationCardType = () => {
       await ctmIdentificationCardTypeAPI.deleteIdentificationCardType(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer identification card types:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

@@ -5,7 +5,7 @@ import { SectionTitle } from '@/components';
  */
 import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
-import { PromotionConfig, InquiryProduct } from '../../types';
+import { PromotionConfig, InquiryProduct } from '@/regionAPI/pr/pr_sales/types';
 
 interface PromotionInquiryModalProps {
     show: boolean;

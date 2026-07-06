@@ -1,32 +1,26 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useRef } from "react";
 import { TbX, TbBox } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
+import FormInput from '@/components/setup/FormInput';
+import IsActive from '@/components/setup/IsActive';
+import SetupPageHeader from '@/components/setup/SetupPageHeader';
+import FormSection from '@/components/setup/FormSection';
 import { DashboardMainTable } from '@/components';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useOtherWork } from '../hooks/useOtherWork';
-import { otherWorkApi } from '../services/otherWorkApi';
-import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
-import type { ColumnDefinition  } from '@/components';
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
-// Mock data removed - use API instead
+import type { OtherWorkItem, OptionChoice } from '@/regionAPI/sl/sl_other_work/uiTypes';
+import type { ColumnDefinition } from '@/components';
+import ActionButtons from '@/components/setup/ActionButtons';
+import { useOtherWorkPage } from '@/regionAPI/sl/sl_other_work/useOtherWorkPage';
 
-const BRANCH_LOOKUP_DATA: any[] = [];
-const PAYMENT_LOOKUP_DATA: any[] = [];
+const BRANCH_LOOKUP_DATA: Record<string, unknown>[] = [];
+const PAYMENT_LOOKUP_DATA: Record<string, unknown>[] = [];
 
 type BranchLookupItem = {
   branch_id?: string;
   branch_code?: string;
   branch_name?: string;
-  code?: string;
-  name?: string;
   is_active?: boolean;
 };
 
@@ -55,31 +49,22 @@ const getPaymentDisplay = (code: string, items: OtherWorkItem[]): string => {
   return `${selected.payment_code} - ${selected.payment_name}`;
 };
 
-const defaultFormData: OtherWorkFormData = {
-  branch_id: 0,
-  branch_code: "",
-  branch_name: "",
-  product_code: "",
-  product_name: "",
-  uom: "",
-  frt_rate: null,
-  cost_per_unit: null,
-  selling_price_per_unit: null,
-  payment_code: "",
-  payment_name: "",
-  option: "Y",
-  remark: "",
-  is_active: true,
-};
-
 const OtherWorkPage = () => {
-  const { data, loading } = useOtherWork();
-  const [items, setItems] = useState<OtherWorkItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<OtherWorkFormData>(defaultFormData);
-  const [searchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
+
+  const {
+    editingId,
+    formData,
+    setFormData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    items,
+  } = useOtherWorkPage();
 
   const branchLookupColumns: LookupColumn[] = [
     { key: "branch_code", label: "รหัสสาขา" },
@@ -93,24 +78,10 @@ const OtherWorkPage = () => {
     { key: "description", label: "คำอธิบาย" },
   ];
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: [
-          "branch_name",
-          "product_code",
-          "product_name",
-          "payment_name",
-        ],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const handleEditWithScroll = (item: OtherWorkItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<OtherWorkItem>[] = [
     {
@@ -228,110 +199,12 @@ const OtherWorkPage = () => {
       width: "8%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (
-      !formData.branch_code.trim() ||
-      !formData.product_code.trim() ||
-      !formData.payment_code.trim()
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกสาขา รหัสสินค้า และรหัสการชำระเงิน",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        const updated = await otherWorkApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
-      } else {
-        const created = await otherWorkApi.create(formData);
-        setItems((prev) => [...prev, created]);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving other work item:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: OtherWorkItem) => {
-    setEditingId(item.id);
-    setFormData({
-      branch_id: item.branch_id,
-      branch_code: item.branch_code,
-      branch_name: item.branch_name,
-      product_code: item.product_code,
-      product_name: item.product_name,
-      uom: item.uom,
-      frt_rate: item.frt_rate,
-      cost_per_unit: item.cost_per_unit,
-      selling_price_per_unit: item.selling_price_per_unit,
-      payment_code: item.payment_code,
-      payment_name: item.payment_name,
-      option: item.option,
-      remark: item.remark,
-      is_active: item.is_active ?? true,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await otherWorkApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting other work item:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลได้",
-      );
-    }
-  };
-
-  const headerActions = <></>;
 
   return (
     <div className="space-y-6">
@@ -342,205 +215,189 @@ const OtherWorkPage = () => {
       />
 
       <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลงานนอก/ของแถม"
-              : "เพิ่มข้อมูลงานนอก/ของแถมใหม่"
-          }
-          icon={TbBox}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <LookupInput
-                label="สาขา"
-                placeholder="เลือกสาขา..."
-                value={formData.branch_code}
-                onChange={(value) =>
-                  setFormData({ ...formData, branch_code: value })
-                }
-                onSelect={(item: BranchLookupItem) => {
-                  setFormData({
-                    ...formData,
-                    branch_id: Number(item.branch_id ?? 0),
-                    branch_code: String(item.branch_code ?? ""),
-                    branch_name: String(item.branch_name ?? ""),
-                  });
-                }}
-                lookupColumns={branchLookupColumns}
-                lookupData={(BRANCH_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
-                lookupTitle="เลือกสาขา"
-                displayValue={getBranchDisplay(formData.branch_code, items)}
-                required
-              />
-            </div>
-            <FormInput
-              label="รหัสสินค้า"
-              placeholder="ระบุรหัสสินค้า"
-              value={formData.product_code}
-              onChange={(value) =>
-                setFormData({ ...formData, product_code: String(value) })
-              }
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลงานนอก/ของแถม"
+            : "เพิ่มข้อมูลงานนอก/ของแถมใหม่"
+        }
+        icon={TbBox}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <LookupInput
+              label="สาขา"
+              placeholder="เลือกสาขา..."
+              value={formData.branch_code}
+              onChange={(value) => updateField("branch_code", value)}
+              onSelect={(item: BranchLookupItem) => {
+                setFormData({
+                  ...formData,
+                  branch_id: Number(item.branch_id ?? 0),
+                  branch_code: String(item.branch_code ?? ""),
+                  branch_name: String(item.branch_name ?? ""),
+                });
+              }}
+              lookupColumns={branchLookupColumns}
+              lookupData={BRANCH_LOOKUP_DATA.filter(
+                (item) => (item as BranchLookupItem).is_active !== false,
+              )}
+              lookupTitle="เลือกสาขา"
+              displayValue={getBranchDisplay(formData.branch_code, items)}
               required
             />
-            <FormInput
-              label="ชื่อสินค้า"
-              placeholder="ระบุชื่อสินค้า"
-              value={formData.product_name}
-              onChange={(value) =>
-                setFormData({ ...formData, product_name: String(value) })
-              }
-            />
-            <FormInput
-              label="หน่วยนับ (UOM)"
-              placeholder="ระบุหน่วยนับ"
-              value={formData.uom}
-              onChange={(value) =>
-                setFormData({ ...formData, uom: String(value) })
-              }
-            />
-            <FormInput
-              label="อัตรา FRT"
-              placeholder="0.00"
-              value={formData.frt_rate ?? ""}
-              onChange={(value) =>
+          </div>
+          <FormInput
+            label="รหัสสินค้า"
+            placeholder="ระบุรหัสสินค้า"
+            value={formData.product_code}
+            onChange={(value) => updateField("product_code", String(value))}
+            required
+          />
+          <FormInput
+            label="ชื่อสินค้า"
+            placeholder="ระบุชื่อสินค้า"
+            value={formData.product_name}
+            onChange={(value) => updateField("product_name", String(value))}
+          />
+          <FormInput
+            label="หน่วยนับ (UOM)"
+            placeholder="ระบุหน่วยนับ"
+            value={formData.uom}
+            onChange={(value) => updateField("uom", String(value))}
+          />
+          <FormInput
+            label="อัตรา FRT"
+            placeholder="0.00"
+            value={formData.frt_rate ?? ""}
+            onChange={(value) =>
+              updateField("frt_rate", value === "" ? null : Number(value))
+            }
+            type="number"
+          />
+          <FormInput
+            label="ต้นทุนต่อหน่วย"
+            placeholder="0.00"
+            value={formData.cost_per_unit ?? ""}
+            onChange={(value) =>
+              updateField("cost_per_unit", value === "" ? null : Number(value))
+            }
+            type="number"
+          />
+          <FormInput
+            label="ราคาขายต่อหน่วย"
+            placeholder="0.00"
+            value={formData.selling_price_per_unit ?? ""}
+            onChange={(value) =>
+              updateField(
+                "selling_price_per_unit",
+                value === "" ? null : Number(value),
+              )
+            }
+            type="number"
+          />
+          <div>
+            <LookupInput
+              label="รหัสการชำระเงิน"
+              placeholder="เลือกรหัสการชำระเงิน..."
+              value={formData.payment_code}
+              onChange={(value) => updateField("payment_code", value)}
+              onSelect={(item: PaymentLookupItem) => {
                 setFormData({
                   ...formData,
-                  frt_rate: value === "" ? null : Number(value),
-                })
-              }
-              type="number"
+                  payment_code: String(item.code ?? ""),
+                  payment_name: String(item.name ?? ""),
+                });
+              }}
+              lookupColumns={paymentLookupColumns}
+              lookupData={PAYMENT_LOOKUP_DATA.filter(
+                (item) => (item as PaymentLookupItem).is_active !== false,
+              )}
+              lookupTitle="เลือกรหัสการชำระเงิน"
+              displayValue={getPaymentDisplay(formData.payment_code, items)}
+              required
             />
-            <FormInput
-              label="ต้นทุนต่อหน่วย"
-              placeholder="0.00"
-              value={formData.cost_per_unit ?? ""}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  cost_per_unit: value === "" ? null : Number(value),
-                })
-              }
-              type="number"
-            />
-            <FormInput
-              label="ราคาขายต่อหน่วย"
-              placeholder="0.00"
-              value={formData.selling_price_per_unit ?? ""}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  selling_price_per_unit: value === "" ? null : Number(value),
-                })
-              }
-              type="number"
-            />
-            <div>
-              <LookupInput
-                label="รหัสการชำระเงิน"
-                placeholder="เลือกรหัสการชำระเงิน..."
-                value={formData.payment_code}
-                onChange={(value) =>
-                  setFormData({ ...formData, payment_code: value })
-                }
-                onSelect={(item: PaymentLookupItem) => {
-                  setFormData({
-                    ...formData,
-                    payment_code: String(item.code ?? ""),
-                    payment_name: String(item.name ?? ""),
-                  });
-                }}
-                lookupColumns={paymentLookupColumns}
-                lookupData={(PAYMENT_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
-                lookupTitle="เลือกรหัสการชำระเงิน"
-                displayValue={getPaymentDisplay(formData.payment_code, items)}
-                required
-              />
-            </div>
-            <div className="lg:col-span-2">
-              <label className="block text-sm font-medium text-gray-600 mb-2">
-                ตัวเลือก
-              </label>
-              <div className="flex gap-6">
-                {OPTION_CHOICES.map((choice) => (
-                  <label
-                    key={choice.value}
-                    className="flex items-center gap-2 cursor-pointer group"
-                  >
-                    <input
-                      type="radio"
-                      name="option"
-                      value={choice.value}
-                      checked={formData.option === choice.value}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          option: e.target.value as "Y" | "A",
-                        })
-                      }
-                      className="w-4 h-4 text-primary-500 border-gray-300 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700 font-medium">
-                      {choice.label}
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      ({choice.description})
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="lg:col-span-3">
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="ระบุหมายเหตุ..."
-                value={formData.remark}
-                onChange={(value) =>
-                  setFormData({ ...formData, remark: String(value) })
-                }
-                type="textarea"
-                rows={3}
-              />
-            </div>
-            <div className="lg:col-span-3 flex items-center justify-end gap-3 mt-2">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
+          </div>
+          <div className="lg:col-span-2">
+            <label className="block text-sm font-medium text-gray-600 mb-2">
+              ตัวเลือก
+            </label>
+            <div className="flex gap-6">
+              {OPTION_CHOICES.map((choice) => (
+                <label
+                  key={choice.value}
+                  className="flex items-center gap-2 cursor-pointer group"
+                >
+                  <input
+                    type="radio"
+                    name="option"
+                    value={choice.value}
+                    checked={formData.option === choice.value}
+                    onChange={(e) =>
+                      updateField("option", e.target.value as "Y" | "A")
+                    }
+                    className="w-4 h-4 text-primary-500 border-gray-300 focus:ring-primary-500"
+                  />
+                  <span className="text-sm text-gray-700 font-medium">
+                    {choice.label}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    ({choice.description})
+                  </span>
+                </label>
+              ))}
             </div>
           </div>
+          <div className="lg:col-span-3">
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุหมายเหตุ..."
+              value={formData.remark}
+              onChange={(value) => updateField("remark", String(value))}
+              type="textarea"
+              rows={3}
+            />
+          </div>
+          <div className="lg:col-span-3 flex items-center justify-end gap-3 mt-2">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการงานนอก/ของแถม"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={pagination.pagedItems}
         loading={loading}
-        headerActions={headerActions}
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { TbArrowLeft, TbFileDescription, TbReceipt } from 'react-icons/tb';
 import { Button } from '@/components/forms';
-import { BookingApprovalItem } from '../types/approval.types';
+import { BookingApprovalItem } from '@/regionAPI/sl/sl_sales_booking_approval/types/approval.types';
 import { ApprovalDetailsTab } from './tabs/ApprovalDetailsTab';
 import { BookingPaymentTab } from './tabs/BookingPaymentTab';
 

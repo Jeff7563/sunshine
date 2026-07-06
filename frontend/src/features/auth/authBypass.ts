@@ -26,55 +26,43 @@ export const enableDevBypass = (options?: {
 /**
  * ⚠️  AUTH BYPASS - DEV ONLY
  *
-<<<<<<< HEAD
  * เปิดใช้เมื่อ:
  * - import './bypass' ใน main.tsx (enableDevBypass)
  * - หรือ DEV mode + VITE_AUTH_BYPASS=true
+<<<<<<< HEAD
+ * เปิดสิทธิ์เข้าทุกหน้า (login จริง) เมื่อ DEV mode + VITE_OPEN_ALL_PERMISSIONS=true
+ *
+ * วิธีปิด:
+ * 1. comment import './bypass' ใน main.tsx
+ * 2. หรือ ลบ/set VITE_AUTH_BYPASS=false ใน .env.development
+ * 3. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
+=======
  *
  * วิธีปิด:
  * 1. comment import './bypass' ใน main.tsx
  * 2. หรือ set VITE_AUTH_BYPASS=false
-=======
- * เปิดใช้ dev auth bypass เมื่อ DEV mode + VITE_AUTH_BYPASS=true
- * เปิดสิทธิ์เข้าทุกหน้า (login จริง) เมื่อ DEV mode + VITE_OPEN_ALL_PERMISSIONS=true
- *
- * วิธีปิด:
- * 1. ลบหรือ set เป็น false ใน .env.development
- * 2. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
->>>>>>> Topper
+>>>>>>> 325268542028388a45bd161dc6366ddb606880b2
  */
-const readDevEnv = () =>
-  (import.meta as {
-    env?: {
-      DEV?: boolean;
-      VITE_AUTH_BYPASS?: string;
-      VITE_OPEN_ALL_PERMISSIONS?: string;
-    };
-  }).env;
 
 /** Mock login + mock modules (ไม่ใช้ token จริง) */
 export const isAuthBypassEnabled = (): boolean => {
-<<<<<<< HEAD
   const env = (import.meta as { env?: { DEV?: boolean; VITE_AUTH_BYPASS?: string } }).env;
   if (!env?.DEV) return false;
   return devBypassForced || toBoolean(env?.VITE_AUTH_BYPASS);
 };
 
-export const getBypassAccount = (): Account =>
-  customBypassAccount ?? {
-=======
-  return false;
-};
-
+<<<<<<< HEAD
 /** เปิดสิทธิ์เข้าทุกหน้าใน dev โดยยังใช้ login/backend จริง */
 export const isOpenAllPermissionsEnabled = (): boolean => {
   return false;
 };
 
+=======
+>>>>>>> 325268542028388a45bd161dc6366ddb606880b2
 export const isFullAccessEnabled = (): boolean => false;
 
-export const getBypassAccount = (): Account => ({
->>>>>>> Topper
+export const getBypassAccount = (): Account =>
+  customBypassAccount ?? {
   acc_id: 1,
   ukh_id: 1,
   dep_id: 1,

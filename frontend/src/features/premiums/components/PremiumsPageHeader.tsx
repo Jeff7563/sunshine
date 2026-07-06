@@ -1,6 +1,6 @@
 import type { IconType } from 'react-icons';
 import { PageHeader } from '@/components/layout';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 interface BreadcrumbItem {

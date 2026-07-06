@@ -24,7 +24,7 @@ import {
   LuType as Type,
   LuUndo2 as Undo2,
 } from 'react-icons/lu';
-import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '../../types/schema';
+import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '@/regionAPI/report-builder/types/schema';
 import {
   buttonStyle,
   iconButtonStyle,
@@ -37,7 +37,7 @@ import type { NumericEditableField, RibbonAction } from '../../pages/builderType
 import * as Tabs from '@radix-ui/react-tabs';
 import RibbonIconButton, { ribbonIconGridStyle, type RibbonDensity } from './RibbonIconButton';
 import SelectionTextControls from '../selection/SelectionTextControls';
-import { useReportBuilderStore } from '../../store/useReportBuilderStore';
+import { useReportBuilderStore } from '@/regionAPI/report-builder/pageHooks/store/useReportBuilderStore';
 
 
 

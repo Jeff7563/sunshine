@@ -23,5 +23,5 @@ export { InquiryInTransitPage } from './inquiry-in-transit';
 export * from './inquiry-in-transit';
 
 // Shared types and components
-export * from './types';
+
 export { LookupInput } from '@/components';

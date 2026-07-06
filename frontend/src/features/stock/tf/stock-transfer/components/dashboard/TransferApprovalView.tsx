@@ -6,10 +6,10 @@ import NotifySave from '@/components/notifysave/NotifySave';
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
 import type { ColumnDefinition } from '@/components';
 import { VoidModal } from '@/features/stock/components';
-import type { TransferVehicle } from '../../types';
+import type { TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 

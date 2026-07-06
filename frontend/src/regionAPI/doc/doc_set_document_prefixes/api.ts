@@ -1,6 +1,21 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { getThaiNowParts } from '@/utils/core/format';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from './types';
+
+export const generateDocNo = (existingCodes: string[], branchCode: string, docCode: string): string => {
+  const { buddhistYear, month, day } = getThaiNowParts();
+  const prefix = `${docCode}-${branchCode || 'XX'}-${buddhistYear}-${month}-${day}-`;
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const used = new Set(existingCodes.filter(Boolean));
+  const seqs = existingCodes
+    .map((code) => { const m = code.match(new RegExp(`^${escaped}(\\d+)$`)); return m ? Number(m[1]) : 0; })
+    .filter((seq) => Number.isFinite(seq));
+  let nextSeq = (seqs.length ? Math.max(...seqs) : 0) + 1;
+  let candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
+  while (used.has(candidate)) { nextSeq += 1; candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`; }
+  return candidate;
+};
 
 interface BackendItem {
   prefix_id: number;

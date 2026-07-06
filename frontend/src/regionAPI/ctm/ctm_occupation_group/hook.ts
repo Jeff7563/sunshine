@@ -1,13 +1,6 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_occupation_group\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmOccupationGroupAPI } from './api';
-import type {
-  CtmOccupationGroupRecord,
-  CtmOccupationGroupUpsertPayload,
-} from './types';
+import type { CtmOccupationGroupRecord, CtmOccupationGroupUpsertPayload } from './types';
 
 export const useCtmOccupationGroup = () => {
   const [data, setData] = useState<CtmOccupationGroupRecord[]>([]);
@@ -20,38 +13,37 @@ export const useCtmOccupationGroup = () => {
     try {
       const result = await ctmOccupationGroupAPI.listOccupationGroups();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer occupation groups:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (
-    formData: CtmOccupationGroupUpsertPayload,
-  ): Promise<CtmOccupationGroupRecord> => {
+  const createItem = async (payload: CtmOccupationGroupUpsertPayload) => {
     setError(null);
     try {
-      const created = await ctmOccupationGroupAPI.createOccupationGroup(formData);
+      const result = await ctmOccupationGroupAPI.createOccupationGroup(payload);
       await fetchItems();
-      return created;
+      return result;
     } catch (err) {
-      console.error('Error creating customer occupation group:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (
-    id: number,
-    formData: CtmOccupationGroupUpsertPayload,
-  ) => {
+  const updateItem = async (id: number, payload: CtmOccupationGroupUpsertPayload) => {
     setError(null);
     try {
-      await ctmOccupationGroupAPI.updateOccupationGroup(id, formData);
+      await ctmOccupationGroupAPI.updateOccupationGroup(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer occupation group:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -62,13 +54,14 @@ export const useCtmOccupationGroup = () => {
       await ctmOccupationGroupAPI.deleteOccupationGroup(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer occupation group:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

@@ -131,7 +131,6 @@ export interface CreditHistoryRecord {
   contractStatus: string;
 }
 
-
 export type CustomerProfileTab = 'history' | 'address' | 'salesInfo';
 
 export interface PersonSearchFields {
@@ -149,5 +148,3 @@ export interface CompanySearchFields {
   customerGroup: string;
   customerGrade: string;
 }
-
-export type CustomerEntityTab = string;

@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_education\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmEducationAPI } from './api';
 import type { CtmEducationRecord, CtmEducationUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmEducation = () => {
     try {
       const result = await ctmEducationAPI.listEducations();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer educations:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmEducationUpsertPayload) => {
+  const createItem = async (payload: CtmEducationUpsertPayload) => {
     setError(null);
     try {
-      await ctmEducationAPI.createEducation(formData);
+      const result = await ctmEducationAPI.createEducation(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer education:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmEducationUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmEducationUpsertPayload) => {
     setError(null);
     try {
-      await ctmEducationAPI.updateEducation(id, formData);
+      await ctmEducationAPI.updateEducation(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer education:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmEducation = () => {
       await ctmEducationAPI.deleteEducation(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer education:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

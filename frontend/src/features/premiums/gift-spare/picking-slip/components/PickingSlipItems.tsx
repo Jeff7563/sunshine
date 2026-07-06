@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
-import { PickingSlipItem } from '../constants';
+import { PickingSlipItem } from '@/regionAPI/pr/pr_gift_spare_picking_slip/constants';
 
 interface PickingSlipItemsProps {
     items: PickingSlipItem[];

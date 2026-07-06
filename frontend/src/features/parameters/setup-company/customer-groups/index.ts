@@ -4,4 +4,4 @@ export type {
   CustomerGroupFormState,
   CustomerGroupResult,
   CustomerGroupItem,
-} from './types';
+} from '@/regionAPI/ctm/ctm_group/uiTypes';

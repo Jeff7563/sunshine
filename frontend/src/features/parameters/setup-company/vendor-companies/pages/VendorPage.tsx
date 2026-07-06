@@ -1,29 +1,29 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
 import { useOgVendorTypes } from "@/regionAPI/og/og_vendor_types";
 import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import { Alert } from '@/utils/alerts/sweetalert';
+import SearchFilter from "@/components/setup/SearchFilter";
+import { usePagination } from "@/components/pagination";
 import type { ColumnDefinition } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { LookupInput, SectionTitle, DashboardMainTable } from "@/components";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  useVendorCompany,
   useCompanySetup,
   useOgPrefixesCompany,
 } from "@/regionAPI";
+import { useVendorCompanyPage } from "@/regionAPI/og/og_vendor_company/useVendorCompanyPage";
 import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import type {
@@ -32,7 +32,7 @@ import type {
 } from "@/regionAPI";
 import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
-import { vendorCompanySchema } from "../../../../../utils/validation";
+import { vendorCompanySchema } from '@/utils/schemas';
 
 
 // Lookup columns
@@ -80,13 +80,16 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const VendorPage = () => {
   const {
-    data: items,
+    items,
     loading,
     error,
-    createVendorCompany,
-    updateVendorCompany,
-    deleteVendorCompany,
-  } = useVendorCompany();
+    editingId,
+    saveVendor,
+    handleDeleteVendor,
+    filterVendors,
+    startEdit,
+    resetEditing,
+  } = useVendorCompanyPage();
 
   const { data: companies } = useCompanySetup();
   const { data: prefixes } = useOgPrefixesCompany();
@@ -111,7 +114,6 @@ const VendorPage = () => {
     }));
   }, [customers]);
 
-  const [editingId, setEditingId] = useState<number | null>(null);
   const methods = useForm<any>({
     resolver: zodResolver(vendorCompanySchema) as any,
     defaultValues: defaultFormData,
@@ -129,28 +131,16 @@ const VendorPage = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
   const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["vendor_name", "phone_no", "tax_id"],
-      }),
-    [items, searchTerm],
+    () => filterVendors(searchTerm) as VendorCompany[],
+    [filterVendors, searchTerm, items],
   );
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
+  });
 
   const columns: ColumnDefinition<VendorCompany>[] = [
     {
@@ -215,19 +205,7 @@ const VendorPage = () => {
 
   const onValidSubmit = async (data: VendorCompanyFormData) => {
     try {
-      if (editingId) {
-        await updateVendorCompany(editingId, data);
-      } else {
-        await createVendorCompany(data);
-      }
-
-      await Alert.success(
-        editingId ? "แก้ไขข้อมูลสำเร็จ" : "บันทึกข้อมูลสำเร็จ",
-        editingId
-          ? "ข้อมูลผู้ขายได้รับการอัปเดตเรียบร้อย"
-          : "เพิ่มข้อมูลผู้ขายใหม่เรียบร้อย",
-      );
-
+      await saveVendor(data, editingId);
       resetForm();
     } catch (err) {
       console.error("Submit error:", err);
@@ -236,54 +214,19 @@ const VendorPage = () => {
   };
 
   const handleEdit = (item: VendorCompany) => {
-    setEditingId(item.vendor_id);
-
-    setFormData({
-      prefix_id: item.prefix_id,
-      vendor_name: item.vendor_name || "",
-      address: item.address || "",
-      phone_no: item.phone_no || "",
-      email: item.email || "",
-      credit_term_days: item.credit_term_days || 0,
-      vendor_type: item.vendor_type || "company",
-      account_code: item.account_code || "",
-      customer_ref_id: item.customer_ref_id || "",
-      tax_id: item.tax_id || "",
-      org_type: item.org_type || "head-office",
-      branch_no: item.branch_no || "",
-      default_payment_method: item.default_payment_method || "CASH",
-      remark: item.remark || "",
-      is_active: item.is_active !== undefined ? item.is_active : true,
-      bank_id: item.bank_id || null,
-      bank_account_no: item.bank_account_no || "",
-      bank_account_name: item.bank_account_name || "",
-      bank_branch: item.bank_branch || "",
-      vendor_company_types_id: item.vendor_company_types_id || null,
-      typesell: item.typesell || [],
-    });
+    const formValues = startEdit(item);
+    setFormData(formValues);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจว่าต้องการลบข้อมูลผู้ขายรายนี้?",
-      "ยืนยันการลบ",
-    );
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteVendorCompany(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลผู้ขายถูกลบเรียบร้อย");
-    } catch (err) {
-      console.error("Delete error:", err);
-      await Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลผู้ขายได้");
-    }
+    await handleDeleteVendor(id);
   };
 
   const resetForm = () => {
-    setEditingId(null);
+    resetEditing();
     reset(defaultFormData);
   };
 
@@ -731,18 +674,15 @@ const VendorPage = () => {
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaStore}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={loading}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

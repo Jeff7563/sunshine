@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { TbTruckDelivery } from 'react-icons/tb';
-import { useInquiryInTransit, type InquiryInTransitResult } from '../hooks/useInquiryInTransit';
-import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
+import { useInquiryInTransit, type InquiryInTransitResult } from '@/regionAPI/st/st_inquiry_ui/useInquiryInTransit';
+import { inquiryInTransitApi } from '@/regionAPI/st/st_inquiry_in_transit';
 import type { LookupColumn } from '@/components';
 import { LookupInput } from '@/components';
 import InquiryPageShell from '../../layout/InquiryPageShell';
@@ -10,9 +10,9 @@ import InquiryEmptyState from '../../components/InquiryEmptyState';
 import InquiryResultsCard from '../../components/InquiryResultsCard';
 import InquiryResultRow, { InquiryResultField } from '../../components/InquiryResultRow';
 import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFormStyles';
-import { Pagination } from '../../components/Pagination';
+import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
-import { formatDateDMY } from '../../../../utils/format';
+import { formatDateDMY } from '@/utils/core/format';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();

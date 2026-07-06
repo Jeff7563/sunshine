@@ -1,7 +1,3 @@
-// RegionAPI: API layer
-// File: ctm\ctm_residential_type\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from './types';
@@ -42,50 +38,45 @@ const toCtmResidentialTypeRecord = (item: BackendCtmResidentialType): CtmResiden
   updated_by: item.updated_by,
 });
 
+const ENDPOINT = '/api/ctm/customer-residential-types';
+
 export const ctmResidentialTypeAPI = {
   listResidentialTypes: async (): Promise<CtmResidentialTypeRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmResidentialType[]> | BackendCtmResidentialType[]>(
-      '/api/ctm/customer-residential-types',
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch customer residential types'
+      'Failed to fetch customer residential types',
     );
     return unwrapRows(res).map(toCtmResidentialTypeRecord);
   },
 
   createResidentialType: async (payload: CtmResidentialTypeUpsertPayload): Promise<CtmResidentialTypeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmResidentialType> | BackendCtmResidentialType>(
-      '/api/ctm/customer-residential-types',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create customer residential types'
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer residential types',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create item');
+    if (!row) throw new Error('Failed to create customer residential types');
     return toCtmResidentialTypeRecord(row);
   },
 
   updateResidentialType: async (id: number, payload: CtmResidentialTypeUpsertPayload): Promise<CtmResidentialTypeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmResidentialType> | BackendCtmResidentialType>(
-      `/api/ctm/customer-residential-types/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update customer residential types'
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer residential types',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to update item');
+    if (!row) throw new Error('Failed to update customer residential types');
     return toCtmResidentialTypeRecord(row);
   },
 
   deleteResidentialType: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/ctm/customer-residential-types/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete customer residential types'
+      'Failed to delete customer residential types',
     );
   },
 };
-

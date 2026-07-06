@@ -10,7 +10,7 @@ import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { FaCheck } from 'react-icons/fa6';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;

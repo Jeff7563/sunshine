@@ -1,29 +1,24 @@
-// RegionAPI: API layer
-// File: pd\pd_product_sub_types\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductSubTypesRecord, PdProductSubTypesUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd/pd_product_setup_sub_type/sub-types';
 
 export const pdProductSubTypesAPI = {
   listSubTypes: async (): Promise<PdProductSubTypesRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/pd_product_sub_types',
+    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord[]> | PdProductSubTypesRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch sub types'
+      'Failed to fetch sub type',
     );
     return unwrapPdRows(res);
   },
 
   createSubType: async (payload: PdProductSubTypesUpsertPayload): Promise<PdProductSubTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/pd_product_sub_types',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create sub type'
+    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord> | PdProductSubTypesRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create sub type',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create sub type');
@@ -31,13 +26,10 @@ export const pdProductSubTypesAPI = {
   },
 
   updateSubType: async (id: number, payload: PdProductSubTypesUpsertPayload): Promise<PdProductSubTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/pd_product_sub_types/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update sub type'
+    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord> | PdProductSubTypesRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update sub type',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update sub type');
@@ -46,9 +38,9 @@ export const pdProductSubTypesAPI = {
 
   deleteSubType: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/pd_product_sub_types/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete sub type'
+      'Failed to delete sub type',
     );
   },
 };

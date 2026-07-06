@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { PurchaseRequestForm, type PurchaseRequestFormData } from '../components/PurchaseRequestForm';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { docPurchaseRequestAPI } from '@/regionAPI/doc/doc_purchase_request';
 
 export default function PurchaseRequestPage() {
@@ -9,7 +9,7 @@ export default function PurchaseRequestPage() {
   const handleClose = () => navigate('/sales/quotation/dashboard');
 
   const handleSave = async (formData: PurchaseRequestFormData) => {
-    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+    const { showSalesConfirmAlert } = await import('@/utils/alerts/salesConfirmAlert');
 
     const result = await showSalesConfirmAlert({
       title: 'ยืนยันบันทึกใบคำขอซื้อ',

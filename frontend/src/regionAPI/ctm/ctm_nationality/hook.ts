@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_nationality\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmNationalityAPI } from './api';
 import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmNationality = () => {
     try {
       const result = await ctmNationalityAPI.listNationalities();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer nationalities:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmNationalityUpsertPayload) => {
+  const createItem = async (payload: CtmNationalityUpsertPayload) => {
     setError(null);
     try {
-      await ctmNationalityAPI.createNationality(formData);
+      const result = await ctmNationalityAPI.createNationality(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer nationalities:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmNationalityUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmNationalityUpsertPayload) => {
     setError(null);
     try {
-      await ctmNationalityAPI.updateNationality(id, formData);
+      await ctmNationalityAPI.updateNationality(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer nationalities:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmNationality = () => {
       await ctmNationalityAPI.deleteNationality(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer nationalities:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

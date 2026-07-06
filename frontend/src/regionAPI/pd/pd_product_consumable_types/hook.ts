@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: pd\pd_product_consumable_types\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { pdProductConsumableTypesAPI } from './api';
 import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
@@ -11,15 +7,17 @@ export const usePdProductConsumableTypes = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchConsumables = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await pdProductConsumableTypesAPI.listConsumables();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching consumable types:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลประเภทวัสดุสิ้นเปลืองได้');
+      return [];
     } finally {
       setLoading(false);
     }
@@ -27,31 +25,50 @@ export const usePdProductConsumableTypes = () => {
 
   const createConsumable = async (payload: PdProductConsumableTypesUpsertPayload) => {
     setError(null);
-    await pdProductConsumableTypesAPI.createConsumable(payload);
-    await fetchConsumables();
+    try {
+      const result = await pdProductConsumableTypesAPI.createConsumable(payload);
+      await fetchItems();
+      return result;
+    } catch (err) {
+      console.error('Error creating consumable:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
+      throw err;
+    }
   };
 
   const updateConsumable = async (id: number, payload: PdProductConsumableTypesUpsertPayload) => {
     setError(null);
-    await pdProductConsumableTypesAPI.updateConsumable(id, payload);
-    await fetchConsumables();
+    try {
+      await pdProductConsumableTypesAPI.updateConsumable(id, payload);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error updating consumable:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
+      throw err;
+    }
   };
 
   const deleteConsumable = async (id: number) => {
     setError(null);
-    await pdProductConsumableTypesAPI.deleteConsumable(id);
-    await fetchConsumables();
+    try {
+      await pdProductConsumableTypesAPI.deleteConsumable(id);
+      await fetchItems();
+    } catch (err) {
+      console.error('Error deleting consumable:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
+      throw err;
+    }
   };
 
   useEffect(() => {
-    fetchConsumables();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchConsumables,
+    refetch: fetchItems,
     createConsumable,
     updateConsumable,
     deleteConsumable,

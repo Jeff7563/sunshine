@@ -12,15 +12,21 @@ import {
 } from 'recharts';
 
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
-import {
-  MOCK_KPIS,
-  MOCK_SALES_TREND,
-  MOCK_BRANCH_RANKS,
-  MOCK_EMPLOYEE_RANKS,
-  MOCK_TOP_PRODUCTS,
-  MOCK_TOP_CUSTOMERS,
-  type CeoKpi,
-} from '../data/mockCeoData';
+import type {
+  CeoKpi,
+  CeoSalesTrendPoint,
+  CeoBranchRank,
+  CeoEmployeeRank,
+  CeoTopProduct,
+  CeoTopCustomer,
+} from '@/regionAPI/ceo/types';
+
+const KPIS: CeoKpi[] = [];
+const SALES_TREND: CeoSalesTrendPoint[] = [];
+const BRANCH_RANKS: CeoBranchRank[] = [];
+const EMPLOYEE_RANKS: CeoEmployeeRank[] = [];
+const TOP_PRODUCTS: CeoTopProduct[] = [];
+const TOP_CUSTOMERS: CeoTopCustomer[] = [];
 
 const fmtBaht = (n: number) =>
   new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 }).format(n);
@@ -121,7 +127,7 @@ const CeoDashboardPage = () => {
 
       {/* 1. KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {MOCK_KPIS.map((kpi) => (
+        {KPIS.map((kpi) => (
           <KpiCard key={kpi.key} kpi={kpi} />
         ))}
       </div>
@@ -130,7 +136,7 @@ const CeoDashboardPage = () => {
       <Panel title="ยอดขายและแนวโน้มรายเดือน" icon={<TbTrendingUp size={18} />}>
         <div className="h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={MOCK_SALES_TREND} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+            <ComposedChart data={SALES_TREND} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
@@ -156,7 +162,7 @@ const CeoDashboardPage = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="อันดับสาขา" icon={<TbBuildingStore size={18} />}>
           <div>
-            {MOCK_BRANCH_RANKS.map((b) => (
+            {BRANCH_RANKS.map((b) => (
               <RankRow
                 key={b.rank}
                 rank={b.rank}
@@ -170,7 +176,7 @@ const CeoDashboardPage = () => {
 
         <Panel title="อันดับพนักงานขาย" icon={<TbUser size={18} />}>
           <div>
-            {MOCK_EMPLOYEE_RANKS.map((e) => (
+            {EMPLOYEE_RANKS.map((e) => (
               <RankRow
                 key={e.rank}
                 rank={e.rank}
@@ -187,7 +193,7 @@ const CeoDashboardPage = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="สินค้าขายดี (Top 5)" icon={<TbBox size={18} />}>
           <div>
-            {MOCK_TOP_PRODUCTS.map((p) => (
+            {TOP_PRODUCTS.map((p) => (
               <RankRow
                 key={p.rank}
                 rank={p.rank}
@@ -201,7 +207,7 @@ const CeoDashboardPage = () => {
 
         <Panel title="ลูกค้ารายใหญ่ (Top 5)" icon={<TbUsers size={18} />}>
           <div>
-            {MOCK_TOP_CUSTOMERS.map((c) => (
+            {TOP_CUSTOMERS.map((c) => (
               <RankRow
                 key={c.rank}
                 rank={c.rank}

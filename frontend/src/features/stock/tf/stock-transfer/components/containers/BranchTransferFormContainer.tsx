@@ -2,12 +2,12 @@ import { StepFormLayout, LookupModal, ScrollToTop, InquiryButton } from '@/compo
 import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect, useMemo } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { Alert } from '@/utils/sweetalert';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { Alert } from '@/utils/alerts/sweetalert';
 import VehicleSelectionModal from '@/components/forms/VehicleSelectionModal';
 import { TbArrowsTransferDown, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { usePresence } from '@/regionAPI/presence/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { VoidInformationBanner } from '@/features/stock/components';

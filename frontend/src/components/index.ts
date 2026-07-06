@@ -7,7 +7,7 @@ export * from './data-display';
 export * from './forms';
 export * from './feedback';
 export * from './modals';
+export * from './setup';
+export * from './pagination';
+export * from './dashboard';
 export * from './types';
-
-// Fallback for global FormInput (Commonly used across the system)
-export { default as FormInput } from '@/features/parameters/shared/components/FormInput';

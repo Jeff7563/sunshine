@@ -1,29 +1,24 @@
-// RegionAPI: API layer
-// File: pd\pd_product_color\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd/pd_product_setup_color/colors';
 
 export const pdProductColorAPI = {
   listColors: async (): Promise<PdProductColorRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd/pd_product_setup_color/colors',
+    const res = await requestJson<PdApiResponse<PdProductColorRecord[]> | PdProductColorRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch colors'
+      'Failed to fetch color',
     );
     return unwrapPdRows(res);
   },
 
   createColor: async (payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd/pd_product_setup_color/colors',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create color'
+    const res = await requestJson<PdApiResponse<PdProductColorRecord> | PdProductColorRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create color',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create color');
@@ -31,13 +26,10 @@ export const pdProductColorAPI = {
   },
 
   updateColor: async (id: number, payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd/pd_product_setup_color/colors/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update color'
+    const res = await requestJson<PdApiResponse<PdProductColorRecord> | PdProductColorRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update color',
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update color');
@@ -46,9 +38,9 @@ export const pdProductColorAPI = {
 
   deleteColor: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_color/colors/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete color'
+      'Failed to delete color',
     );
   },
 };

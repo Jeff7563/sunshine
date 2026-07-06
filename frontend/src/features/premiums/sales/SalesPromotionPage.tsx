@@ -6,11 +6,11 @@ import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import { ScrollToTop } from '@/components';
 
-import { useSalesPromotionPage } from '@/regionAPI/pr/pr_promotion/pageHooks/useSalesPromotionPage';
+import { useSalesPromotionPage } from '@/regionAPI/pr/pr_promotion/hooks/useSalesPromotionPage';
 import type { PrPromotionUpsertPayload } from '@/regionAPI/pr/pr_promotion/types';
 
 // Import types & Views
-import type { PromotionConfig } from './types';
+import type { PromotionConfig } from '@/regionAPI/pr/pr_sales/types';
 import PromotionListView from './views/PromotionListView';
 import PromotionEntryView from './views/PromotionEntryView';
 import PromotionHistoryView from './views/PromotionHistoryView';

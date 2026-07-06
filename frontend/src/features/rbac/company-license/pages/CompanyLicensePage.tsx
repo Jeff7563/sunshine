@@ -1,13 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbShieldCheck } from "react-icons/tb";
 import { FaCertificate } from "react-icons/fa6";
-import { Alert } from "@/utils/sweetalert";
+import { Alert } from '@/utils/alerts/sweetalert';
 
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import { filterItems } from "@/features/parameters/shared/utils/filterUtils";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import { filterItems } from '@/utils/core/filterUtils';
 import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
 import type {
   OgMainCompanyRecord,
@@ -15,7 +15,7 @@ import type {
 } from "@/regionAPI/og/og_main_company/types";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

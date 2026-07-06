@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Loader2, Plus, Edit2, Trash2, Building2, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ogAPI, OgMainCompany, OgMainCompanyUpsertRequest } from '@/regionAPI/og/api';

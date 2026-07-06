@@ -1,11 +1,11 @@
-import { thaiIdCardApi } from '@/features/sales/customer/services/thaiIdCardApi';
+import { thaiIdCardApi } from '@/regionAPI/th/thai_id_reader/thaiIdCardApi';
 import { SectionTitle } from '@/components';
 import { useState } from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbIdBadge, TbScan } from 'react-icons/tb';
 import { OcrScannerModal } from '@/components/forms/id-scanner';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 export const TopSection = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;

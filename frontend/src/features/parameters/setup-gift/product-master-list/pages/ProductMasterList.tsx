@@ -1,17 +1,16 @@
-import React, { useEffect } from 'react';
 import { FaBox } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { LookupInput, SectionTitle } from '@/components';
-import IsActive from "../../../shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import { useProductMasterListPage } from '@/regionAPI/pr/pr_product_master_list/useProductMasterListPage';
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import SearchBar from "@/components/forms/SearchBar";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { ProductMasterItem, ProductMasterFormData } from "../types";
+import type { ProductMasterItem, ProductMasterFormData } from '@/regionAPI/pr/pr_product_master_list/types';
 import type { ColumnDefinition } from "@/components";
 
 
@@ -29,28 +28,6 @@ const DISCONTINUED_OPTIONS = [
   { label: "ปกติ", value: 0 },
   { label: "ห้ามสั่งเพิ่ม", value: 1 },
 ];
-
-const PRODUCT_MASTER_INITIAL_FORM: ProductMasterFormData = {
-  category_id: 0,
-  product_id: 0,
-  product_name_th: "",
-  product_name_en: "",
-  product_group: "",
-  brand_id: 0,
-  unit_th: "",
-  compatible_models: "",
-  substitute_id: "",
-  standard_cost: "",
-  price_level_1: "",
-  price_level_2: "",
-  price_level_3: "",
-  min_stock: "",
-  max_stock: "",
-  is_consumable: 0,
-  is_net_price: 0,
-  is_discontinued: 0,
-  is_active: true,
-};
 
 type CategoryLookupItem = {
   category_id: number;
@@ -139,7 +116,7 @@ interface ProductMasterListProps {
 const ProductMasterList = ({
   hideTable = false,
   hideForm = false,
-  onBack,
+  onBack: _onBack,
   initialEditingId = null,
   initialFormData = null,
 }: ProductMasterListProps) => {
@@ -148,116 +125,13 @@ const ProductMasterList = ({
     searchTerm,
     setSearchTerm,
     formData,
-    setFormData,
-    setEditingId,
     updateField,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<ProductMasterItem, ProductMasterFormData>({
-    initialData: [],
-    initialForm: PRODUCT_MASTER_INITIAL_FORM,
-    idField: "product_id",
-    searchFields: [
-      "product_id",
-      "product_name_th",
-      "product_name_en",
-      "product_group",
-      "brand_id",
-      "category_id",
-      "substitute_id",
-    ],
-    toFormData: (item) => ({
-      category_id: item.category_id,
-      product_id: item.product_id,
-      product_name_th: item.product_name_th,
-      product_name_en: item.product_name_en ?? "",
-      product_group: item.product_group ?? "",
-      brand_id: item.brand_id,
-      unit_th: item.unit_th,
-      compatible_models: item.compatible_models ?? "",
-      substitute_id: item.substitute_id ?? "",
-      standard_cost: item.standard_cost ?? "",
-      price_level_1: item.price_level_1 ?? "",
-      price_level_2: item.price_level_2 ?? "",
-      price_level_3: item.price_level_3 ?? "",
-      min_stock: item.min_stock ?? "",
-      max_stock: item.max_stock ?? "",
-      is_consumable: item.is_consumable,
-      is_net_price: item.is_net_price,
-      is_discontinued: item.is_discontinued,
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form, id) => ({
-      id,
-      product_id: id,
-      product_name_th: form.product_name_th,
-      product_name_en: form.product_name_en,
-      category_id: form.category_id,
-      category_name: categoryLookupData.find(
-        (c) => c.category_id === form.category_id,
-      )?.category_name,
-      product_group: form.product_group,
-      brand_id: form.brand_id,
-      brand_name: brandLookupData.find((b) => b.brand_id === form.brand_id)
-        ?.brand_name,
-      unit_th: form.unit_th,
-      compatible_models: form.compatible_models,
-      substitute_id: form.substitute_id,
-      standard_cost: form.standard_cost
-        ? Number(form.standard_cost)
-        : undefined,
-      price_level_1: form.price_level_1
-        ? Number(form.price_level_1)
-        : undefined,
-      price_level_2: form.price_level_2
-        ? Number(form.price_level_2)
-        : undefined,
-      price_level_3: form.price_level_3
-        ? Number(form.price_level_3)
-        : undefined,
-      min_stock: form.min_stock ? Number(form.min_stock) : undefined,
-      max_stock: form.max_stock ? Number(form.max_stock) : undefined,
-      is_consumable: form.is_consumable,
-      is_net_price: form.is_net_price,
-      is_discontinued: form.is_discontinued,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (
-        !form.product_name_th ||
-        !form.unit_th ||
-        !form.category_id ||
-        !form.brand_id
-      ) {
-        return "กรุณากรอกข้อมูลที่จำเป็น (ชื่อสินค้า, หน่วยนับ, ประเภทสินค้า, ยี่ห้อ)";
-      }
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบข้อมูลสินค้าหลักนี้?",
-    entityLabel: "ข้อมูลสินค้าหลัก",
-  });
-
-  useEffect(() => {
-    if (initialEditingId !== null) {
-      setEditingId(initialEditingId);
-    }
-    if (initialFormData) {
-      setFormData(initialFormData);
-    }
-  }, [initialEditingId, initialFormData, setEditingId, setFormData]);
-
-  const handleSaveInternal = async () => {
-    await handleSubmit();
-    if (onBack) onBack();
-  };
-
-  const handleCancelInternal = () => {
-    resetForm();
-    if (onBack) onBack();
-  };
+  } = useProductMasterListPage({ initialEditingId, initialFormData });
 
   const columns: ColumnDefinition<ProductMasterItem>[] = [
     {

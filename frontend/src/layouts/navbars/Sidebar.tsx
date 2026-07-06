@@ -4,7 +4,7 @@ import { TbChevronRight, TbLayoutGrid, TbLogout, TbDots } from 'react-icons/tb';
 import * as LucideIcons from 'lucide-react';
 import { useModule } from '@/regionAPI/hooks/useModule';
 import { healthAPI } from '../../regionAPI/health';
-import { getSafeStorageItem } from '@/utils/theme';
+import { getSafeStorageItem } from '@/utils/ui/theme';
 import { Drawer } from 'vaul';
 
 interface SidebarProps {

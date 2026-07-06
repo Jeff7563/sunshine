@@ -14,7 +14,7 @@ const MOCK_SUPPLIERS: any[] = [];
 import { ReturnVendorSummary } from './components/ReturnVendorSummary';
 import ReturnVendorForm, { type ReturnVendorItem } from './components/ReturnVendorForm';
 import { InquiryModal } from './components/InquiryModal';
-import { INITIAL_FORM, INQUIRY_RECORDS_UI_ONLY, type ReturnVendorInquiryRecord } from './constants';
+import { INITIAL_FORM, INQUIRY_RECORDS_UI_ONLY, type ReturnVendorInquiryRecord } from '@/regionAPI/pr/pr_product_return_vendor/constants';
 
 type LookupState = {
     open: boolean;

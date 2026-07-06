@@ -4,8 +4,8 @@ import Swal from 'sweetalert2';
 import { LuSave, LuSettings } from 'react-icons/lu';
 import DocumentCodesTable from '../components/DocumentCodesTable';
 import TabsBar from '../components/TabsBar';
-import type { TabId } from '../types';
-import { useNumberSetup } from '../hooks/useNumberSetup';
+import type { TabId } from '@/regionAPI/doc/doc_number_setup/types';
+import { useNumberSetup } from '@/regionAPI/doc/doc_number_setup/useNumberSetup';
 
 export const NumberSetupContent: React.FC = () => {
   const {

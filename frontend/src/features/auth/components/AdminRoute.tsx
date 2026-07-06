@@ -1,7 +1,7 @@
 import { SectionTitle } from '@/components';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface AdminRouteProps {
   children: ReactNode;

@@ -13,45 +13,64 @@ export const useCtmCountry = () => {
     try {
       const result = await ctmCountryAPI.listCountries();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching countries:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
   const createItem = async (payload: CtmCountryUpsertPayload) => {
+    setError(null);
     try {
-      await ctmCountryAPI.createCountry(payload);
+      const result = await ctmCountryAPI.createCountry(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating country:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
   const updateItem = async (id: number, payload: CtmCountryUpsertPayload) => {
+    setError(null);
     try {
       await ctmCountryAPI.updateCountry(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating country:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
 
   const deleteItem = async (id: number) => {
+    setError(null);
     try {
       await ctmCountryAPI.deleteCountry(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting country:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
-  useEffect(() => { fetchItems(); }, []);
+  useEffect(() => {
+    void fetchItems();
+  }, []);
 
-  return { data, loading, error, refetch: fetchItems, createItem, updateItem, deleteItem };
+  return {
+    data,
+    loading,
+    error,
+    refetch: fetchItems,
+    createItem,
+    updateItem,
+    deleteItem,
+  };
 };

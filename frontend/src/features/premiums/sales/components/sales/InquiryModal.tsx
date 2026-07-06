@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { TbReceipt } from 'react-icons/tb';
-import { InquiryRecord } from '../../types';
+import { InquiryRecord } from '@/regionAPI/pr/pr_sales/types';
 import { PremiumsInquiryModal } from '@/features/premiums/components';
 
 interface InquiryModalProps {

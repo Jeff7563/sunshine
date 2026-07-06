@@ -1,7 +1,7 @@
 import React from 'react';
 import NotifySave from '@/components/notifysave/NotifySave';
 import CustomerProfileConfirmModal from "../modals/CustomerProfileConfirmModal";
-import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from "../../types";
+import type { CustomerAddress, CustomerEntityTab, CustomerProfileForm } from '@/regionAPI/ctm/ctm_customers/uiTypes';
 
 interface CustomerSalesInfoTabProps {
     saving?: boolean;

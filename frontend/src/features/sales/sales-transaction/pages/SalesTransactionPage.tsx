@@ -7,9 +7,9 @@ import {
 } from '@/components';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { Alert } from '@/utils/sweetalert';
-import type { SalesTransaction, DeliveryStatus, FinancialStatus } from '../types';
-import { useSalesTransactions } from '../hooks/useSalesTransactions';
+import { Alert } from '@/utils/alerts/sweetalert';
+import type { SalesTransaction, DeliveryStatus, FinancialStatus } from '@/regionAPI/sl/sl_sales_transaction/types';
+import { useSalesTransactions } from '@/regionAPI/sl/sl_sales_transaction/hooks/useSalesTransactions';
 import { SalesTransactionDetailModal } from '../components/SalesTransactionDetailModal';
 
 const getDeliveryBadgeStatus = (status: DeliveryStatus): 'completed' | 'pending' | 'cancelled' => {

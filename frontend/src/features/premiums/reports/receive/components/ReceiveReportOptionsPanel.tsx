@@ -5,7 +5,7 @@ import {
     REPORT_FORMAT_OPTIONS,
     SORT_BY_OPTIONS,
     type ReceiveReportFilter,
-} from '../constants';
+} from '@/regionAPI/pr/pr_reports_receive/constants';
 import { SelectionCardGroup } from '../../stock-balance/components/SelectionCardGroup';
 
 type ReceiveReportOptionsPanelProps = {

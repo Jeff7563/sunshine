@@ -1,39 +1,24 @@
 import { FaSitemap } from "react-icons/fa6";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
 import { InlineCreateSelect } from "@/components";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useEffect, useMemo, useState } from "react";
-import { Alert } from "../../../../../utils/sweetalert";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import { useMemo, useState } from "react";
+import { Alert } from '@/utils/alerts/sweetalert';
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import ActionButtons from "@/components/setup/ActionButtons";
+import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
-import { usePagination } from "../../../../../shared";
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
-import type {
-  PdProductModelRecord,
-  PdProductModelUpsertPayload,
-} from "@/regionAPI/pd/pd_product_model/types";
+import {
+  useProductModelPage,
+} from '@/regionAPI/pd/pd_product_model/useProductModelPage';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import type { ModelFormData } from "../types";
-
-const MODEL_INITIAL_FORM: ModelFormData = {
-  product_type_id: null,
-  model_name: "",
-  secondary_model_name: "",
-  brand_id: 0,
-  remark: "",
-  model_year: new Date().getFullYear(),
-  is_active: true,
-};
 
 interface ModelSetupProps {
   hideTable?: boolean;
@@ -46,7 +31,20 @@ const ModelSetup = ({
 }: ModelSetupProps) => {
   const { data: typeRows = [], createProductType } = usePdProductType();
   const { data: brandRows = [], createBrand } = usePdProductBrand();
-  const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
+
+  const {
+    editingId,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    searchTerm,
+    setSearchTerm,
+  } = useProductModelPage(brandRows);
+
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
 
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
@@ -129,137 +127,6 @@ const ModelSetup = ({
     const selected = brandRows.find((item) => item.id === brandId);
     if (!selected) return String(brandId);
     return ` ${selected.name}`;
-  };
-
-  const {
-    data: apiData,
-    error,
-    refetch,
-    createModel,
-    updateModel,
-    deleteModel,
-  } = usePdProductModel();
-
-
-
-  const [items, setItems] = useState<PdProductModelRecord[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const updateField = <K extends keyof ModelFormData>(
-    key: K,
-    value: ModelFormData[K],
-  ) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  useEffect(() => {
-    setItems(apiData);
-  }, [apiData]);
-
-  useEffect(() => {
-    if (error) Alert.error("เกิดข้อผิดพลาด", error);
-  }, [error]);
-
-  const filteredItems = useMemo(() => {
-    const searched = filterItems({
-      items,
-      searchTerm,
-      searchFields: [
-        "id" as any,
-        "name" as any,
-        "brand_id" as any,
-        "remark" as any,
-        "model_year" as any,
-      ],
-    });
-    return searched as any;
-  }, [items, searchTerm]);
-
-  const pagination = usePagination({
-    items: filteredItems as any,
-    pageSize: 10,
-    resetDeps: [searchTerm],
-  });
-
-  const resetForm = () => {
-    setFormData(MODEL_INITIAL_FORM);
-    setEditingId(null);
-  };
-
-  const handleEdit = (item: PdProductModelRecord) => {
-    const anyItem = item as any;
-    const modelId = anyItem.id;
-    setEditingId(modelId);
-
-    const modelBrand = brandRows.find((b) => b.id === anyItem.brand_id);
-
-    setFormData({
-      product_type_id: modelBrand?.product_type_id ?? null,
-      model_name: anyItem.name ?? "",
-      secondary_model_name:
-        anyItem.secondary_model_name ?? anyItem.secondaryModelName ?? "",
-      brand_id: anyItem.brand_id ?? 0,
-      remark: anyItem.remark ?? "",
-      model_year: anyItem.model_year ?? new Date().getFullYear(),
-      is_active: anyItem.is_active ?? anyItem.isActive ?? true,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้านี้?",
-      "ยืนยันการลบ",
-    ).then((result) => {
-      if (!result.isConfirmed) return;
-      deleteModel(id)
-        .then(() => {
-          resetForm();
-          refetch();
-          Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-        })
-        .catch(() =>
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลรุ่นสินค้าได้"),
-        );
-    });
-  };
-
-  const validate = (form: ModelFormData) => {
-    if (!form.model_name || !form.brand_id)
-      return "กรุณากรอกชื่อรุ่นหลักและเลือกยี่ห้อสินค้า";
-    return null;
-  };
-
-  const handleSubmit = async () => {
-    const errorMsg = validate(formData);
-    if (errorMsg) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", errorMsg);
-      return;
-    }
-
-    const payload: PdProductModelUpsertPayload = {
-      brand_id: Number(formData.brand_id),
-      model_name: formData.model_name,
-      remark: formData.remark || undefined,
-      is_active: formData.is_active,
-    };
-
-    try {
-      if (editingId !== null) {
-        await updateModel(editingId, payload);
-        Alert.success("อัพเดตสำเร็จ", "ข้อมูลรุ่นสินค้าถูกอัพเดตเรียบร้อยแล้ว");
-      } else {
-        await createModel(payload);
-        Alert.success("บันทึกสำเร็จ", "ข้อมูลรุ่นสินค้าถูกบันทึกเรียบร้อยแล้ว");
-      }
-      await refetch();
-      resetForm();
-    } catch {
-      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลรุ่นสินค้าได้");
-    }
   };
 
   const columns: ColumnDefinition<any>[] = [
@@ -456,9 +323,8 @@ const ModelSetup = ({
           pagination={{
             currentPage: pagination.currentPage,
             totalItems: pagination.totalItems,
-            pageSize: 10,
-
-            onPageChange: (page) => pagination.setCurrentPage(page),
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
             onPageSizeChange: () => {},
             pageSizeOptions: [10, 20, 50],
           }}

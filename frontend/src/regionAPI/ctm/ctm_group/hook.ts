@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_group\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmGroupAPI } from './api';
 import type { CtmGroupRecord, CtmGroupUpsertPayload } from './types';
@@ -11,38 +7,43 @@ export const useCtmGroup = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchGroups = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await ctmGroupAPI.listGroups();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer groups:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลกลุ่มลูกค้าได้');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createGroup = async (formData: CtmGroupUpsertPayload) => {
+  const createGroup = async (payload: CtmGroupUpsertPayload) => {
     setError(null);
     try {
-      await ctmGroupAPI.createGroup(formData);
-      await fetchGroups();
+      const result = await ctmGroupAPI.createGroup(payload);
+      await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer group:', err);
+      console.error('Error creating group:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateGroup = async (id: number, formData: CtmGroupUpsertPayload) => {
+  const updateGroup = async (id: number, payload: CtmGroupUpsertPayload) => {
     setError(null);
     try {
-      await ctmGroupAPI.updateGroup(id, formData);
-      await fetchGroups();
+      await ctmGroupAPI.updateGroup(id, payload);
+      await fetchItems();
     } catch (err) {
-      console.error('Error updating customer group:', err);
+      console.error('Error updating group:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -51,22 +52,23 @@ export const useCtmGroup = () => {
     setError(null);
     try {
       await ctmGroupAPI.deleteGroup(id);
-      await fetchGroups();
+      await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer group:', err);
+      console.error('Error deleting group:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchGroups();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchGroups,
+    refetch: fetchItems,
     createGroup,
     updateGroup,
     deleteGroup,
