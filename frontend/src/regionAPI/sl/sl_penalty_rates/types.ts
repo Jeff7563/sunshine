@@ -1,4 +1,4 @@
-﻿// RegionAPI: Types
+// RegionAPI: Types
 // File: sl\sl_penalty_rates\types.ts
 
 export interface SlPenaltyRateRecord {

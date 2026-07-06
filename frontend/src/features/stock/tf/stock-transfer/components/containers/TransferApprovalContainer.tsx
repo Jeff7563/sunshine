@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { Alert } from '@/utils/sweetalert';
-import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { Alert } from '@/utils/alerts/sweetalert';
+import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import type { TransferApprovalItem } from '../../types';
+import type { TransferApprovalItem } from '@/regionAPI/st/st_stock_transfer/types';
 import TransferApprovalView from '../dashboard/TransferApprovalView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';

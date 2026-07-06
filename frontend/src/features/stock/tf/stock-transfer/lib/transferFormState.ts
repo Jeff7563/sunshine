@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 /**
  * Hook for managing form state, modals, and common actions in Stock Transfer pages

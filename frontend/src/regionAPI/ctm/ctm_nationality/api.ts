@@ -1,7 +1,3 @@
-﻿// RegionAPI: API layer
-// File: ctm\ctm_nationality\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from './types';
@@ -32,50 +28,45 @@ const toCtmNationalityRecord = (item: BackendCtmNationality): CtmNationalityReco
   max_income: item.max_income,
 });
 
+const ENDPOINT = '/api/ctm/customer-nationalities';
+
 export const ctmNationalityAPI = {
   listNationalities: async (): Promise<CtmNationalityRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmNationality[]> | BackendCtmNationality[]>(
-      '/api/ctm/customer-nationalities',
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch customer nationalities'
+      'Failed to fetch customer nationalities',
     );
     return unwrapRows(res).map(toCtmNationalityRecord);
   },
 
   createNationality: async (payload: CtmNationalityUpsertPayload): Promise<CtmNationalityRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmNationality> | BackendCtmNationality>(
-      '/api/ctm/customer-nationalities',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create customer nationalities'
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer nationalities',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create item');
+    if (!row) throw new Error('Failed to create customer nationalities');
     return toCtmNationalityRecord(row);
   },
 
   updateNationality: async (id: number, payload: CtmNationalityUpsertPayload): Promise<CtmNationalityRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmNationality> | BackendCtmNationality>(
-      `/api/ctm/customer-nationalities/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update customer nationalities'
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer nationalities',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to update item');
+    if (!row) throw new Error('Failed to update customer nationalities');
     return toCtmNationalityRecord(row);
   },
 
   deleteNationality: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/ctm/customer-nationalities/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete customer nationalities'
+      'Failed to delete customer nationalities',
     );
   },
 };
-

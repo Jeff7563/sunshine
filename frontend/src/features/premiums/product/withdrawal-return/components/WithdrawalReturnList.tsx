@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { TbArrowBackUp, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
-import type { WithdrawalReturnRecord } from '../constants';
+import type { WithdrawalReturnRecord } from '@/regionAPI/pr/pr_product_withdrawal_return/constants';
 
 interface WithdrawalReturnListProps {
     records: WithdrawalReturnRecord[];

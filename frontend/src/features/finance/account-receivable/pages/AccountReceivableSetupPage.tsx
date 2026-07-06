@@ -13,16 +13,17 @@ import {
   TbDoorExit,
 } from "react-icons/tb";
 
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import RHFFormInput from "@/features/parameters/shared/components/RHFFormInput";
-import { Alert } from "../../../../utils/sweetalert";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import RHFFormInput from "@/components/setup/RHFFormInput";
+import { Alert } from '@/utils/alerts/sweetalert';
 import { DashboardMainTable } from "@/components";
 import { LookupInput } from "@/components/forms";
-import { ARSetupSchema, defaultARFormData, ARSetupFormData } from "../types";
+import { arSetupSchema, type ARSetupFormData } from '@/utils/schemas';
+import { defaultARFormData, useAccountReceivableSetup } from '@/regionAPI/bk/bk_account_receivable';
 
-const MockLookup = (props: any) => (
+const EmptyLookup = (props: any) => (
   <LookupInput
     {...props}
     displayValue={props.value || ""}
@@ -33,19 +34,6 @@ const MockLookup = (props: any) => (
   />
 );
 
-// Mock Hook since API is not ready
-const useAccountReceivableSetup = () => {
-  const [items] = useState<any[]>([]);
-  return {
-    data: items,
-    loading: false,
-    error: null,
-    createAR: async (data: any) => console.log("Created", data),
-    updateAR: async (id: number, data: any) => console.log("Updated", id, data),
-    deleteAR: async (id: number) => console.log("Deleted", id),
-  };
-};
-
 const AccountReceivableSetupPage = () => {
   const { data: items, createAR, updateAR, deleteAR } = useAccountReceivableSetup();
 
@@ -53,7 +41,7 @@ const AccountReceivableSetupPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const methods = useForm<ARSetupFormData>({
-    resolver: zodResolver(ARSetupSchema) as any,
+    resolver: zodResolver(arSetupSchema) as any,
     defaultValues: defaultARFormData,
   });
 
@@ -110,43 +98,43 @@ const AccountReceivableSetupPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Left Column */}
               <div className="space-y-4">
-                <MockLookup
+                <EmptyLookup
                   label="รหัสสาขา"
                   value={formData.branch_code}
                   onChange={(val: any) => methods.setValue("branch_code", val)}
                   onLookup={() => console.log("Lookup Branch")}
                 />
-                <MockLookup
+                <EmptyLookup
                   label="ประเภทการขาย"
                   value={formData.sales_type}
                   onChange={(val: any) => methods.setValue("sales_type", val)}
                   onLookup={() => console.log("Lookup Sales Type")}
                 />
-                <MockLookup
+                <EmptyLookup
                   label="เลขที่สัญญา"
                   value={formData.contract_no || ""}
                   onChange={(val: any) => methods.setValue("contract_no", val)}
                   onLookup={() => console.log("Lookup Contract")}
                 />
-                <MockLookup
+                <EmptyLookup
                   label="รหัสลูกค้า"
                   value={formData.customer_code}
                   onChange={(val: any) => methods.setValue("customer_code", val)}
                   onLookup={() => console.log("Lookup Customer")}
                 />
-                <MockLookup
+                <EmptyLookup
                   label="รับชำระค่า"
                   value={formData.payment_for || ""}
                   onChange={(val: any) => methods.setValue("payment_for", val)}
                   onLookup={() => console.log("Lookup Payment")}
                 />
-                <MockLookup
+                <EmptyLookup
                   label="อ้างถึงใบมัดจำ"
                   value={formData.ref_deposit_no || ""}
                   onChange={(val: any) => methods.setValue("ref_deposit_no", val)}
                   onLookup={() => console.log("Lookup Deposit")}
                 />
-                <MockLookup
+                <EmptyLookup
                   label="สาเหตุที่ลดหนี้"
                   value={formData.reason_credit_note || ""}
                   onChange={(val: any) => methods.setValue("reason_credit_note", val)}
@@ -176,7 +164,7 @@ const AccountReceivableSetupPage = () => {
                     type="date"
                   />
                 </div>
-                <MockLookup
+                <EmptyLookup
                   label="เลขตัวถัง"
                   value={formData.chassis_no || ""}
                   onChange={(val: any) => methods.setValue("chassis_no", val)}
@@ -247,7 +235,7 @@ const AccountReceivableSetupPage = () => {
                 <h4 className="text-sm font-bold text-gray-700 mb-4 text-center bg-gray-100 p-2 rounded">(กรณีเป็นใบลดหนี้ / เพิ่มหนี้)</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <MockLookup
+                    <EmptyLookup
                       label="อ้างอิงเลขที่เอกสาร"
                       value={formData.ref_doc_no || ""}
                       onChange={(val: any) => methods.setValue("ref_doc_no", val)}

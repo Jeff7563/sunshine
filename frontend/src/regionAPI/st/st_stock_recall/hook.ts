@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
-import { Alert } from '@/utils/sweetalert';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { createAuditEntry } from '@/features/stock/utils/auditLogger';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { stStockRecallAPI } from './api';
 import type { RecallHistoryItem } from './types';
 

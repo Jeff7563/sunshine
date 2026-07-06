@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { MainLayout } from '@/layouts';
-import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
+import { AuthenticatedLayout, ProtectedModuleRoute } from '@/routes/guards';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
@@ -103,6 +102,7 @@ const ExpenseEntryPage = lazy(() => import('@/features/parameters/setup-sell/set
 const DocumentAttachmentPage = lazy(() => import('@/features/parameters/setup-sell/setup-document-attachments').then(m => ({ default: m.DocumentAttachmentPage })));
 const RejectionReasonPage = lazy(() => import('@/features/parameters/setup-rejection-reasons').then(m => ({ default: m.RejectionReasonPage })));
 const DepositTypesPage = lazy(() => import('@/features/parameters/setup-sell/setup-deposit-types').then(m => ({ default: m.DepositTypesPage })));
+const BookingRefundParametersPage = lazy(() => import('@/features/parameters/setup-sell/booking-refund-parameters').then(m => ({ default: m.BookingRefundParametersPage })));
 const PaymentTypeSetup = lazy(() => import('@/features/parameters/setup-finance/finance-types'));
 const PaymentItemSetup = lazy(() => import('@/features/parameters/setup-finance/finance-payment').then(m => ({ default: m.PaymentItemSetup })));
 const ModuleHealthPage = lazy(() => import('@/features/system-monitor').then(m => ({ default: m.ModuleHealthPage })));
@@ -251,7 +251,11 @@ const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
 const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
 const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
+<<<<<<< HEAD
 const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle'));
+=======
+const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle/pages/PdProductTypeVehiclePage'));
+>>>>>>> 325268542028388a45bd161dc6366ddb606880b2
 const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
 const DocumentStatusPage = lazy(() => import('@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage'));
 const NewSalesStatusPage = lazy(() => import('@/features/parameters/setup-all-status/new-sales-status').then(m => ({ default: m.NewSalesStatusPage })));
@@ -294,7 +298,7 @@ const AppRoutes = () => {
           element={<ModuleHealthPage />}
         />
 
-        <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+        <Route path="/" element={<AuthenticatedLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
 
           {/* System Monitor & Audit Logs */}
@@ -378,6 +382,7 @@ const AppRoutes = () => {
             <Route path="setup-sell/setup-expense-entries" element={<ExpenseEntryPage />} />
             <Route path="setup-sell/setup-document-attachments" element={<DocumentAttachmentPage />} />
             <Route path="setup-sell/deposit-types" element={<DepositTypesPage />} />
+            <Route path="setup-sell/booking-refund-parameters" element={<BookingRefundParametersPage />} />
             <Route path="setup-rejection-reasons" element={<RejectionReasonPage />} />
             <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
             <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />

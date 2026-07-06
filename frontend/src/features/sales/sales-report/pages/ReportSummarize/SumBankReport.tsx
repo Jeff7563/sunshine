@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { TbBookmarkPlus, TbSortAscending, TbFolder } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { SidebarToggle } from '../../../components/ReportUI';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 type PrinterType = 'dot_matrix' | 'laser';
 type ReportType = 'summary' | 'contract';

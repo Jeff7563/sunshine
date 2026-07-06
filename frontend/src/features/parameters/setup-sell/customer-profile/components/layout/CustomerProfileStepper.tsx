@@ -1,5 +1,5 @@
 import { TbCheck, TbUser, TbMap2, TbCar } from "react-icons/tb";
-import type { CustomerProfileTab } from "../../types";
+import type { CustomerProfileTab } from '@/regionAPI/ctm/ctm_customers/uiTypes';
 
 interface Step {
   id: CustomerProfileTab | "save";

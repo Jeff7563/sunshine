@@ -1,7 +1,3 @@
-﻿// RegionAPI: API layer
-// File: ctm\ctm_identification_card_type\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmIdentificationCardTypeRecord, CtmIdentificationCardTypeUpsertPayload } from './types';
@@ -32,50 +28,45 @@ const toCtmIdentificationCardTypeRecord = (item: BackendCtmIdentificationCardTyp
   max_income: item.max_income,
 });
 
+const ENDPOINT = '/api/ctm/customer-identification-card-types';
+
 export const ctmIdentificationCardTypeAPI = {
   listIdentificationCardTypes: async (): Promise<CtmIdentificationCardTypeRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmIdentificationCardType[]> | BackendCtmIdentificationCardType[]>(
-      '/api/ctm/customer-identification-card-types',
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch customer identification card types'
+      'Failed to fetch customer identification card types',
     );
     return unwrapRows(res).map(toCtmIdentificationCardTypeRecord);
   },
 
   createIdentificationCardType: async (payload: CtmIdentificationCardTypeUpsertPayload): Promise<CtmIdentificationCardTypeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmIdentificationCardType> | BackendCtmIdentificationCardType>(
-      '/api/ctm/customer-identification-card-types',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create customer identification card types'
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create customer identification card types',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to create item');
+    if (!row) throw new Error('Failed to create customer identification card types');
     return toCtmIdentificationCardTypeRecord(row);
   },
 
   updateIdentificationCardType: async (id: number, payload: CtmIdentificationCardTypeUpsertPayload): Promise<CtmIdentificationCardTypeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmIdentificationCardType> | BackendCtmIdentificationCardType>(
-      `/api/ctm/customer-identification-card-types/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update customer identification card types'
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update customer identification card types',
     );
     const row = unwrapRow(res);
-    if (!row) throw new Error('Failed to update item');
+    if (!row) throw new Error('Failed to update customer identification card types');
     return toCtmIdentificationCardTypeRecord(row);
   },
 
   deleteIdentificationCardType: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/ctm/customer-identification-card-types/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete customer identification card types'
+      'Failed to delete customer identification card types',
     );
   },
 };
-

@@ -1,28 +1,24 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useRef } from "react";
 import { TbX, TbMapPin } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCollectionZone } from "../hooks/useCollectionZone";
-import { collectionZoneApi } from "../services/collectionZoneApi";
-import type { CollectionZoneFormData, CollectionZoneItem } from "../types";
-import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-// Mock data removed - use API instead
+import type { CollectionZoneItem } from '@/regionAPI/sl/sl_collection_zone/types';
+import type { ColumnDefinition } from '@/components';
+import ActionButtons from "@/components/setup/ActionButtons";
+import { useCollectionZonePage } from '@/regionAPI/sl/sl_collection_zone/useCollectionZonePage';
 
-const TAMBON_LOOKUP_DATA: any[] = [];
-const AMPHOE_LOOKUP_DATA: any[] = [];
-const PROVINCE_LOOKUP_DATA: any[] = [];
-const COLLECTION_ZONE_LOOKUP_DATA: any[] = [];
+const TAMBON_LOOKUP_DATA: Record<string, unknown>[] = [];
+const AMPHOE_LOOKUP_DATA: Record<string, unknown>[] = [];
+const PROVINCE_LOOKUP_DATA: Record<string, unknown>[] = [];
+const COLLECTION_ZONE_LOOKUP_DATA: Record<string, unknown>[] = [];
 
 type LookupItem = {
   zone_code?: string;
@@ -33,8 +29,6 @@ type LookupItem = {
   tambonName?: string;
   amphurName?: string;
   provinceName?: string;
-  code?: string;
-  name?: string;
   is_active?: boolean;
 };
 
@@ -48,24 +42,24 @@ const getZoneDisplay = (
   return `${selected.zone_code} - ${selected.zone_name}`;
 };
 
-const defaultFormData: CollectionZoneFormData = {
-  zone_code: "",
-  zone_name: "",
-  tambon: "",
-  amphoe: "",
-  province: "",
-  is_active: true,
-};
-
 const CollectionZones = () => {
-  const { data, loading } = useCollectionZone();
-  const [items, setItems] = useState<CollectionZoneItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<CollectionZoneFormData>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
+
+  const {
+    editingId,
+    formData,
+    setFormData,
+    updateField,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    items,
+  } = useCollectionZonePage();
 
   const zoneLookupColumns: LookupColumn[] = [
     { key: "zone_code", label: "รหัสเขต" },
@@ -88,25 +82,10 @@ const CollectionZones = () => {
     { key: "provinceName", label: "ชื่อจังหวัด" },
   ];
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: [
-          "zone_code",
-          "zone_name",
-          "tambon",
-          "amphoe",
-          "province",
-        ],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const handleEditWithScroll = (item: CollectionZoneItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<CollectionZoneItem>[] = [
     {
@@ -134,7 +113,7 @@ const CollectionZones = () => {
       key: "province",
       width: "15%",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -148,120 +127,18 @@ const CollectionZones = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "10%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (
-      !formData.zone_code.trim() ||
-      !formData.zone_name.trim() ||
-      !formData.tambon.trim() ||
-      !formData.amphoe.trim() ||
-      !formData.province.trim()
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกรหัสเขต ชื่อเขตบริหารหนี้ และข้อมูลที่อยู่ทั้งหมด",
-      );
-      return false;
-    }
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        const updated = await collectionZoneApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
-      } else {
-        const created = await collectionZoneApi.create(formData);
-        setItems((prev) => [...prev, created]);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving collection zone:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลเขตบริหารหนี้ได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: CollectionZoneItem) => {
-    setEditingId(item.id);
-    setFormData({
-      zone_code: item.zone_code,
-      zone_name: item.zone_name,
-      tambon: item.tambon,
-      amphoe: item.amphoe,
-      province: item.province,
-      is_active: item.is_active ?? true,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await collectionZoneApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting collection zone:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลเขตบริหารหนี้ได้",
-      );
-    }
-  };
-
-  const headerActions = (
-    <>
-      <SearchFilter
-        value={searchTerm}
-        onChange={setSearchTerm}
-        placeholder="ค้นหารหัสเขต, ชื่อเขต..."
-      />
-      </>
-  );
 
   return (
     <div className="space-y-6">
@@ -286,9 +163,7 @@ const CollectionZones = () => {
               label="รหัสเขต"
               placeholder="เลือกรหัสเขต..."
               value={formData.zone_code}
-              onChange={(value) =>
-                setFormData({ ...formData, zone_code: value })
-              }
+              onChange={(value) => updateField("zone_code", value)}
               onSelect={(item: LookupItem) => {
                 setFormData({
                   ...formData,
@@ -300,7 +175,9 @@ const CollectionZones = () => {
                 });
               }}
               lookupColumns={zoneLookupColumns}
-              lookupData={(COLLECTION_ZONE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={COLLECTION_ZONE_LOOKUP_DATA.filter(
+                (item) => (item as LookupItem).is_active !== false,
+              )}
               lookupTitle="เลือกรหัสเขต"
               displayValue={getZoneDisplay(formData.zone_code, items)}
               required
@@ -310,9 +187,7 @@ const CollectionZones = () => {
             label="ชื่อเขตบริหารหนี้"
             placeholder="ระบุชื่อเขตบริหารหนี้"
             value={formData.zone_name}
-            onChange={(value) =>
-              setFormData({ ...formData, zone_name: String(value) })
-            }
+            onChange={(value) => updateField("zone_name", String(value))}
             required
           />
           <div>
@@ -321,17 +196,14 @@ const CollectionZones = () => {
               placeholder="เลือกตำบล/แขวง..."
               value={formData.tambon}
               displayValue={formData.tambon}
-              onChange={(value) =>
-                setFormData({ ...formData, tambon: value })
-              }
+              onChange={(value) => updateField("tambon", value)}
               onSelect={(item: LookupItem) => {
-                setFormData({
-                  ...formData,
-                  tambon: String(item.tambonName ?? ""),
-                });
+                updateField("tambon", String(item.tambonName ?? ""));
               }}
               lookupColumns={tambonLookupColumns}
-              lookupData={(TAMBON_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={TAMBON_LOOKUP_DATA.filter(
+                (item) => (item as LookupItem).is_active !== false,
+              )}
               lookupTitle="เลือกตำบล/แขวง"
               required
             />
@@ -342,17 +214,14 @@ const CollectionZones = () => {
               placeholder="เลือกอำเภอ/เขต..."
               value={formData.amphoe}
               displayValue={formData.amphoe}
-              onChange={(value) =>
-                setFormData({ ...formData, amphoe: value })
-              }
+              onChange={(value) => updateField("amphoe", value)}
               onSelect={(item: LookupItem) => {
-                setFormData({
-                  ...formData,
-                  amphoe: String(item.amphurName ?? ""),
-                });
+                updateField("amphoe", String(item.amphurName ?? ""));
               }}
               lookupColumns={amphoeLookupColumns}
-              lookupData={(AMPHOE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={AMPHOE_LOOKUP_DATA.filter(
+                (item) => (item as LookupItem).is_active !== false,
+              )}
               lookupTitle="เลือกอำเภอ/เขต"
               required
             />
@@ -363,17 +232,14 @@ const CollectionZones = () => {
               placeholder="เลือกจังหวัด..."
               value={formData.province}
               displayValue={formData.province}
-              onChange={(value) =>
-                setFormData({ ...formData, province: value })
-              }
+              onChange={(value) => updateField("province", value)}
               onSelect={(item: LookupItem) => {
-                setFormData({
-                  ...formData,
-                  province: String(item.provinceName ?? ""),
-                });
+                updateField("province", String(item.provinceName ?? ""));
               }}
               lookupColumns={provinceLookupColumns}
-              lookupData={(PROVINCE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
+              lookupData={PROVINCE_LOOKUP_DATA.filter(
+                (item) => (item as LookupItem).is_active !== false,
+              )}
               lookupTitle="เลือกจังหวัด"
               required
             />
@@ -381,7 +247,7 @@ const CollectionZones = () => {
           <div className="flex items-center">
             <IsActive
               value={Boolean(formData.is_active ?? true)}
-              onChange={(v) => setFormData({ ...formData, is_active: v })}
+              onChange={(v) => updateField("is_active", v)}
             />
           </div>
         </div>
@@ -389,19 +255,13 @@ const CollectionZones = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            disabled={isSaving}
-            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
-            {isSaving
-              ? "กำลังบันทึก..."
-              : editingId !== null
-                ? "บันทึกการแก้ไข"
-                : "บันทึกข้อมูล"}
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>
           <button
             onClick={resetForm}
-            disabled={isSaving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
           >
             <TbX className="w-4 h-4" />
             ยกเลิก
@@ -411,12 +271,26 @@ const CollectionZones = () => {
 
       <DashboardMainTable
         title="รายการเขตบริหารหนี้"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={pagination.pagedItems}
         loading={loading}
-        headerActions={headerActions}
+        headerActions={
+          <SearchFilter
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="ค้นหารหัสเขต, ชื่อเขต..."
+          />
+        }
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

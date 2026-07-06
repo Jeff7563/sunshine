@@ -1,9 +1,9 @@
 import React from 'react';
-import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE } from '../constants/numberSetup.constants';
-import type { DocumentCode, FormatConfig } from '../types';
-import { buildRunningPreview } from '../utils/numberFormat';
-import { normalizeDocumentCode } from '../utils/validation';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE } from '@/regionAPI/doc/doc_number_setup/constants';
+import type { DocumentCode, FormatConfig } from '@/regionAPI/doc/doc_number_setup/types';
+import { buildRunningPreview } from '@/regionAPI/doc/doc_number_setup/utils/numberFormat';
+import { normalizeDocumentCode } from '@/regionAPI/doc/doc_number_setup/utils/validation';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface DocumentCodesTableProps {
   activeTabLabel: string;

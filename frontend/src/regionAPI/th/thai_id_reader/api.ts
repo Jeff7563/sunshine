@@ -1,5 +1,5 @@
 import axios from 'axios';
-import api from '@/services/api';
+import api from '@/middleware/http';
 import type { ThaiIdReaderHealthStatus, ThaiIdReaderReadConfig, ThaiIdReaderCardPayload, ThaiIdReaderSource } from './types';
 
 type ReaderHealthPayload = {

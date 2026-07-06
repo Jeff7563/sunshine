@@ -6,6 +6,8 @@ export interface SlActivityRecord {
   remark?: string;
   is_active: boolean;
   company_os_id?: number | null;
+  updated_at?: string;
+  updated_by?: string;
 }
 
 export interface SlActivityUpsertPayload {
@@ -17,3 +19,6 @@ export interface SlActivityUpsertPayload {
   is_active?: boolean;
   company_os_id?: number | null;
 }
+export type ActivityFormData = SlActivityUpsertPayload;
+export type ActivityItem = SlActivityRecord;
+export type ActivityResult = SlActivityRecord;

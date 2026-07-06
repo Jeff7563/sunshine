@@ -1,4 +1,3 @@
 export { default as NationalityPage } from './pages/NationalityPage';
-export { useNationality } from './hooks/useNationality';
-export { nationalityApi } from './services/nationalityApi';
-export type { NationalityFormData, NationalityItem, NationalityResult } from './types';
+export { useCtmNationality as useNationality } from '@/regionAPI/ctm/ctm_nationality';
+export type { NationalityFormData, NationalityItem, NationalityResult } from '@/regionAPI/ctm/ctm_nationality/uiTypes';

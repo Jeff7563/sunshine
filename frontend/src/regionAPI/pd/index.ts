@@ -28,3 +28,4 @@ export * from './pd_product_sub_types';
 export * from './pd_master_vehicle';
 export * from './pd_master_spare_part';
 export * from './pd_master_accessory';
+export * from './pd_motorcycles';

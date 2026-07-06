@@ -1,6 +1,6 @@
 import { SectionTitle } from '@/components';
 import { TbFileText } from "react-icons/tb";
-import type { CreditHistoryRecord } from "../../types";
+import type { CreditHistoryRecord } from '@/regionAPI/ctm/ctm_customers/uiTypes';
 
 interface CreditHistoryTableProps {
     records?: CreditHistoryRecord[];

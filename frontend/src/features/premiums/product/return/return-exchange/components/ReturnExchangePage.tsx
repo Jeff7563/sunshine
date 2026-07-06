@@ -11,7 +11,7 @@ import { TbArrowBackUp, TbPrinter, TbEdit, TbPlus, TbSearch, TbFileExcel, TbFile
 import ReturnExchangeList from './ReturnExchangeList';
 import ReturnExchangeForm from './ReturnExchangeForm';
 import { ItemModal } from './ReturnExchangeModals';
-import { INITIAL_FORM } from './constants';
+import { INITIAL_FORM } from '@/regionAPI/pr/pr_product_return_return_exchange/constants';
 import { useVatConfig } from '@/regionAPI/vat';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { LookupModal } from '@/features/premiums/components';
@@ -362,7 +362,7 @@ const ReturnExchangePage = () => {
                                 onSave={handleSave}
                                 onBack={() => setView('list')}
                                 onNew={handleNewTransaction}
-                                onInquiry={() => void Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
+                                onInquiry={() => void Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูลยังไม่พร้อมใช้งาน', 'info')}
                                 onLookupBranch={() => setShowBranchModal(true)}
                                 onLookupStaff={() =>
                                     openLookup(
@@ -386,7 +386,7 @@ const ReturnExchangePage = () => {
                                 onLookupCustomer={() => {
                                     setForm({ ...form, customerId: 'CUST-001', customerName: 'นายมั่งมี ศรีสุข' });
                                 }}
-                                onLookupRefRequisition={() => void Swal.fire('Lookup', 'ค้นหาใบเบิกอ้างอิง (Mock)', 'info')}
+                                onLookupRefRequisition={() => void Swal.fire('Lookup', 'ค้นหาใบเบิกอ้างอิงยังไม่พร้อมใช้งาน', 'info')}
                                 onAddNewItem={() => {
                                     setEditingItem(null);
                                     setShowItemModal(true);

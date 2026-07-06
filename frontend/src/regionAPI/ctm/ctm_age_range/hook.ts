@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_age_range\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmAgeRangeAPI } from './api';
 import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmAgeRange = () => {
     try {
       const result = await ctmAgeRangeAPI.listAgeRanges();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer age ranges:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmAgeRangeUpsertPayload) => {
+  const createItem = async (payload: CtmAgeRangeUpsertPayload) => {
     setError(null);
     try {
-      await ctmAgeRangeAPI.createAgeRange(formData);
+      const result = await ctmAgeRangeAPI.createAgeRange(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer age ranges:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmAgeRangeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmAgeRangeUpsertPayload) => {
     setError(null);
     try {
-      await ctmAgeRangeAPI.updateAgeRange(id, formData);
+      await ctmAgeRangeAPI.updateAgeRange(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer age ranges:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmAgeRange = () => {
       await ctmAgeRangeAPI.deleteAgeRange(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer age ranges:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

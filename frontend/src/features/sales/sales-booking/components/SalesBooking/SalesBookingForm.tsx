@@ -2,7 +2,7 @@ import { StepFormLayout, PageTitle, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool, TbPlus, TbX } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 
 import { BookerDetailsTab } from './tabs/BookerDetailsTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';

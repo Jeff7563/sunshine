@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_income_range\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmIncomeRangeAPI } from './api';
 import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmIncomeRange = () => {
     try {
       const result = await ctmIncomeRangeAPI.listIncomeRanges();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer income ranges:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmIncomeRangeUpsertPayload) => {
+  const createItem = async (payload: CtmIncomeRangeUpsertPayload) => {
     setError(null);
     try {
-      await ctmIncomeRangeAPI.createIncomeRange(formData);
+      const result = await ctmIncomeRangeAPI.createIncomeRange(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer income ranges:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmIncomeRangeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmIncomeRangeUpsertPayload) => {
     setError(null);
     try {
-      await ctmIncomeRangeAPI.updateIncomeRange(id, formData);
+      await ctmIncomeRangeAPI.updateIncomeRange(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer income ranges:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmIncomeRange = () => {
       await ctmIncomeRangeAPI.deleteIncomeRange(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer income ranges:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

@@ -1,74 +1,34 @@
-import { useState, useMemo, useRef, useEffect } from "react";
-import { TbX, TbStar } from "react-icons/tb";
+import { TbStar } from "react-icons/tb";
 import { FaStar } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import { filterItems } from "../../../shared/utils/filterUtils";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { CustomerGrade, CustomerGradeFormData } from "../types";
+import type { CustomerGrade } from '@/regionAPI/ctm/ctm_grade/types';
 import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
-import ActionButtons from "../../../shared/components/ActionButtons";
+import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
-import { useCtmGrade } from "@/regionAPI";
+import { useCustomerGradePage } from "@/regionAPI/ctm/ctm_grade/useCustomerGradePage";
+
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
-const INITIAL_CUSTOMER_GRADE_FORM: CustomerGradeFormData = {
-  code: "",
-  name: "",
-  allow_credit: false,
-  remark: "",
-  is_active: true,
-};
-
 const CustomerGradeSetup = () => {
-  const { data, loading, createGrade, updateGrade, deleteGrade } =
-    useCtmGrade();
-
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<CustomerGradeFormData>(
-    INITIAL_CUSTOMER_GRADE_FORM,
-  );
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  const items = useMemo<CustomerGrade[]>(
-    () =>
-      data.map((item) => ({
-        id: item.id,
-        code: item.code,
-        name: item.name,
-        allow_credit: item.allow_credit,
-        remark: item.remark ?? "",
-        is_active: item.is_active ?? true,
-      })),
-    [data],
-  );
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["code", "name", "remark"],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
-  }, [filteredItems, currentPage, pageSize]);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+  } = useCustomerGradePage();
 
   const columns: ColumnDefinition<CustomerGrade>[] = [
     {
@@ -111,72 +71,6 @@ const CustomerGradeSetup = () => {
       ),
     },
   ];
-
-  const handleSubmit = async () => {
-    if (!formData.code || !formData.name) {
-      await Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกข้อมูลเกรดและรายละเอียดให้ครบถ้วน",
-      );
-      return;
-    }
-
-    try {
-      const payload = {
-        code: formData.code,
-        name: formData.name,
-        allow_credit: formData.allow_credit,
-        remark: formData.remark,
-        is_active: true,
-      };
-
-      if (editingId) {
-        await updateGrade(editingId, payload);
-        await Alert.success("บันทึกสำเร็จ", "แก้ไขเกรดลูกค้าเรียบร้อยแล้ว");
-      } else {
-        await createGrade(payload);
-        await Alert.success("บันทึกสำเร็จ", "เพิ่มเกรดลูกค้าเรียบร้อยแล้ว");
-      }
-      resetForm();
-    } catch (err) {
-      console.error(err);
-      await Alert.error("ข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
-    }
-  };
-
-  const handleEdit = (item: CustomerGrade) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      allow_credit: item.allow_credit,
-      remark: item.remark || "",
-      is_active: item.is_active,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณต้องการลบเกรดลูกค้านี้หรือไม่?",
-      "การดำเนินการนี้ไม่สามารถย้อนกลับได้",
-    );
-    if (!result.isConfirmed) return;
-    try {
-      await deleteGrade(id);
-      await Alert.success("ลบสำเร็จ", "ลบข้อมูลเกรดลูกค้าเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error(err);
-      await Alert.error("ข้อผิดพลาด", "ไม่สามารถลบข้อมูลได้");
-    }
-  };
-
-  const resetForm = () => {
-    setFormData(INITIAL_CUSTOMER_GRADE_FORM);
-    setEditingId(null);
-  };
 
   const headerActions = (
     <>
@@ -258,21 +152,18 @@ const CustomerGradeSetup = () => {
 
       <DashboardMainTable
         title="รายการเกรดลูกค้า"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaStar}
         columns={columns}
-        data={paginatedItems}
+        data={pagination.pagedItems}
         loading={loading}
         headerActions={headerActions}
         pagination={{
-          currentPage,
-          totalItems: filteredItems.length,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          },
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />

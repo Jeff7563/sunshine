@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_prefix\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmPrefixAPI } from './api';
 import type { CtmPrefixRecord, CtmPrefixUpsertPayload } from './types';
@@ -11,38 +7,43 @@ export const useCtmPrefix = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchPrefixes = async () => {
+  const fetchItems = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await ctmPrefixAPI.listPrefixes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer prefixes:', err);
+      console.error('Error fetching data:', err);
       setError('ไม่สามารถดึงข้อมูลคำนำหน้าชื่อได้');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createPrefix = async (formData: CtmPrefixUpsertPayload) => {
+  const createPrefix = async (payload: CtmPrefixUpsertPayload) => {
     setError(null);
     try {
-      await ctmPrefixAPI.createPrefix(formData);
-      await fetchPrefixes();
+      const result = await ctmPrefixAPI.createPrefix(payload);
+      await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer prefix:', err);
+      console.error('Error creating prefix:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updatePrefix = async (id: number, formData: CtmPrefixUpsertPayload) => {
+  const updatePrefix = async (id: number, payload: CtmPrefixUpsertPayload) => {
     setError(null);
     try {
-      await ctmPrefixAPI.updatePrefix(id, formData);
-      await fetchPrefixes();
+      await ctmPrefixAPI.updatePrefix(id, payload);
+      await fetchItems();
     } catch (err) {
-      console.error('Error updating customer prefix:', err);
+      console.error('Error updating prefix:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -51,22 +52,23 @@ export const useCtmPrefix = () => {
     setError(null);
     try {
       await ctmPrefixAPI.deletePrefix(id);
-      await fetchPrefixes();
+      await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer prefix:', err);
+      console.error('Error deleting prefix:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchPrefixes();
+    void fetchItems();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchPrefixes,
+    refetch: fetchItems,
     createPrefix,
     updatePrefix,
     deletePrefix,

@@ -1,54 +1,46 @@
-// RegionAPI: API layer
-// File: pd\pd_product_style\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
-
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductStyleRecord, PdProductStyleUpsertPayload } from './types';
+
+const ENDPOINT = '/api/pd-product-styles';
 
 export const pdProductStyleAPI = {
   listStyles: async (): Promise<PdProductStyleRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product-styles',
+    const res = await requestJson<PdApiResponse<PdProductStyleRecord[]> | PdProductStyleRecord[]>(
+      ENDPOINT,
       { method: 'GET' },
-      'Failed to fetch product styles'
+      'Failed to fetch style',
     );
     return unwrapPdRows(res);
   },
 
   createStyle: async (payload: PdProductStyleUpsertPayload): Promise<PdProductStyleRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product-styles',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create product style'
+    const res = await requestJson<PdApiResponse<PdProductStyleRecord> | PdProductStyleRecord>(
+      ENDPOINT,
+      { method: 'POST', body: JSON.stringify(payload) },
+      'Failed to create style',
     );
     const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to create product style');
+    if (!row) throw new Error('Failed to create style');
     return row;
   },
 
   updateStyle: async (id: number, payload: PdProductStyleUpsertPayload): Promise<PdProductStyleRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product-styles/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update product style'
+    const res = await requestJson<PdApiResponse<PdProductStyleRecord> | PdProductStyleRecord>(
+      `${ENDPOINT}/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      'Failed to update style',
     );
     const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to update product style');
+    if (!row) throw new Error('Failed to update style');
     return row;
   },
 
   deleteStyle: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product-styles/${id}`,
+      `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
-      'Failed to delete product style'
+      'Failed to delete style',
     );
   },
 };

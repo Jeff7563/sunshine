@@ -2,16 +2,15 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
-  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbPlus, TbX
+  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
 import { LookupField, LookupModal } from '@/components/forms';
 
 import { SectionTitle } from '@/components/data-display/Typography';
-import { StepFormLayout, Button } from '@/components';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { Alert } from '@/utils/sweetalert';
 
 export interface ContractFormData {
   contract_no: string;

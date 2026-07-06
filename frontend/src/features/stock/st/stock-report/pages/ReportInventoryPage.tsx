@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { 
   LookupModal, PageHeader, ScrollToTop,
@@ -8,7 +8,7 @@ import {
 } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { 
   TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, 
@@ -17,11 +17,11 @@ import {
 } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
-import { StockReceiveItem } from '../../../pd/stock-receive/types';
+import { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';

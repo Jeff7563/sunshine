@@ -1,4 +1,4 @@
-﻿// RegionAPI: Module exports
+// RegionAPI: Module exports
 // File: ctm\ctm_complimentary_item\index.ts
 // Purpose: Re-export API, hooks, and types for convenient imports.
 

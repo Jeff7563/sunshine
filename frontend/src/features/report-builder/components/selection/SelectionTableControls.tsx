@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReportElement, ReportTableElement, ReportTableRowType } from '../../types/schema';
+import type { ReportElement, ReportTableElement, ReportTableRowType } from '@/regionAPI/report-builder/types/schema';
 import { TEXT_FONT_OPTIONS } from '../../pages/builderOptions';
 import { activeButtonStyle, buttonStyle, inputStyle } from '../../pages/builderStyles';
 import BorderPresetToolbar from '../table/BorderPresetToolbar';

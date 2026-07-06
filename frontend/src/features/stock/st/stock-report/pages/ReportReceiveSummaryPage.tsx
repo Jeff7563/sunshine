@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
@@ -17,7 +17,7 @@ import {
 import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
@@ -32,10 +32,15 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
+<<<<<<< HEAD
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+=======
+import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
+>>>>>>> 325268542028388a45bd161dc6366ddb606880b2
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
+import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';

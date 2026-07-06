@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
@@ -16,7 +16,7 @@ import {
 import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
@@ -31,13 +31,18 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
+<<<<<<< HEAD
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+=======
+import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
+>>>>>>> 325268542028388a45bd161dc6366ddb606880b2
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
-import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
+import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
 
 type SortOrder = "by_branch" | "by_date" | "by_brand_product" | "by_type";
 type PrintType = "horizontal" | "vertical";

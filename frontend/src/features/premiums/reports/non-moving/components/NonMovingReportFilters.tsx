@@ -1,5 +1,5 @@
 import { FormField, FormSection, InputField, LookupField } from '@/components';
-import { type NonMovingReportFilter } from '../constants';
+import { type NonMovingReportFilter } from '@/regionAPI/pr/pr_reports_non_moving/constants';
 
 type NonMovingReportFiltersProps = {
     filters: NonMovingReportFilter;

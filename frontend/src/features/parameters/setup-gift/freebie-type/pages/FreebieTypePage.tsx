@@ -1,15 +1,15 @@
 import { FaGift, FaEye } from "react-icons/fa6";
 import { useState } from "react";
-import FormInput from "@/features/parameters/shared/components/FormInput";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormInput from "@/components/setup/FormInput";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { useFreebieTypeCrud } from "../hooks";
-import type { FreebieTypeItem } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import { useFreebieTypePage } from '@/regionAPI/pr/pr_gift_freebie_type/useFreebieTypePage';
+import type { FreebieTypeItem } from '@/regionAPI/pr/pr_gift_freebie_type/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
@@ -30,7 +30,7 @@ const FreebieTypePage = ({ hideTable = false, hideForm = false }: FreebieTypePag
     handleEdit,
     handleDelete,
     resetForm,
-  } = useFreebieTypeCrud();
+  } = useFreebieTypePage();
   
   const [detailItem, setDetailItem] = useState<FreebieTypeItem | null>(null);
 

@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_collateral\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmCollateralAPI } from './api';
 import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmCollateral = () => {
     try {
       const result = await ctmCollateralAPI.listCollaterals();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer collaterals:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmCollateralUpsertPayload) => {
+  const createItem = async (payload: CtmCollateralUpsertPayload) => {
     setError(null);
     try {
-      await ctmCollateralAPI.createCollateral(formData);
+      const result = await ctmCollateralAPI.createCollateral(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer collaterals:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmCollateralUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmCollateralUpsertPayload) => {
     setError(null);
     try {
-      await ctmCollateralAPI.updateCollateral(id, formData);
+      await ctmCollateralAPI.updateCollateral(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer collaterals:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmCollateral = () => {
       await ctmCollateralAPI.deleteCollateral(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer collaterals:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

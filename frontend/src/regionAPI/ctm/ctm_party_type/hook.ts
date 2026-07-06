@@ -1,7 +1,3 @@
-// RegionAPI: Hook layer
-// File: ctm\ctm_party_type\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmPartyTypeAPI } from './api';
 import type { CtmPartyTypeRecord, CtmPartyTypeUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmPartyType = () => {
     try {
       const result = await ctmPartyTypeAPI.listPartyTypes();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching party types:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmPartyTypeUpsertPayload) => {
+  const createItem = async (payload: CtmPartyTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmPartyTypeAPI.createPartyType(formData);
+      const result = await ctmPartyTypeAPI.createPartyType(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating party type:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmPartyTypeUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmPartyTypeUpsertPayload) => {
     setError(null);
     try {
-      await ctmPartyTypeAPI.updatePartyType(id, formData);
+      await ctmPartyTypeAPI.updatePartyType(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating party type:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmPartyType = () => {
       await ctmPartyTypeAPI.deletePartyType(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting party type:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

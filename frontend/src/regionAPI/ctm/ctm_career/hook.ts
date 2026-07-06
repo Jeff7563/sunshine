@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_career\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmCareerAPI } from './api';
 import type { CtmCareerRecord, CtmCareerUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmCareer = () => {
     try {
       const result = await ctmCareerAPI.listCareers();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer careers:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmCareerUpsertPayload) => {
+  const createItem = async (payload: CtmCareerUpsertPayload) => {
     setError(null);
     try {
-      await ctmCareerAPI.createCareer(formData);
+      const result = await ctmCareerAPI.createCareer(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer careers:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmCareerUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmCareerUpsertPayload) => {
     setError(null);
     try {
-      await ctmCareerAPI.updateCareer(id, formData);
+      await ctmCareerAPI.updateCareer(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer careers:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmCareer = () => {
       await ctmCareerAPI.deleteCareer(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer careers:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

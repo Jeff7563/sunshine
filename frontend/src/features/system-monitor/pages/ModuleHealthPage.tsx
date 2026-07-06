@@ -2,7 +2,7 @@ import { PageTitle, SectionTitle, BodyText } from '@/components';
 import React, { useState, useMemo } from 'react';
 import { FaArrowLeft, FaLayerGroup, FaChevronRight, FaDatabase, FaIdCard, FaBug, FaSearch, FaSyncAlt, FaFileDownload, FaChevronLeft, FaShieldAlt, FaExclamationCircle, FaFlask, FaUserEdit, FaTrash, FaPlus, FaClock, FaHistory } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api from '@/regionAPI/http';
+import { probeModuleEndpoint } from '@/regionAPI/health/moduleProbeApi';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
 import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
 import { useHealthStatus } from '@/regionAPI/health';
@@ -214,8 +214,8 @@ const ModuleHealthPage: React.FC = () => {
     setTestResults(p => ({ ...p, [id]: { ...p[id], status: '', loading: true, requestBody: dataStr } }));
     const start = performance.now();
     try {
-      const res = method === 'GET' ? await api.get(url.replace(':id','1')) : await api({ method, url: url.replace(':id','1'), data: payload });
-      setTestResults(p => ({ ...p, [id]: { status: res.status, loading: false, response: res.data, requestBody: dataStr, latency: Math.round(performance.now()-start) } as any }));
+      const data = await probeModuleEndpoint(method, url, payload);
+      setTestResults(p => ({ ...p, [id]: { status: 200, loading: false, response: data, requestBody: dataStr, latency: Math.round(performance.now()-start) } as any }));
     } catch (e: any) {
       setTestResults(p => ({ ...p, [id]: { status: e.response?.status||'Error', loading: false, response: e.response?.data||e.message, requestBody: dataStr, latency: Math.round(performance.now()-start) } as any }));
     }

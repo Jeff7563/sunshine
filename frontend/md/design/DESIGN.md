@@ -34,27 +34,29 @@ src/
 │   ├── stock/          # ระบบจัดการสต็อก
 │   ├── sales/          # ระบบขาย
 │   └── ...
-├── shared/             # Components และ Utilities ที่ใช้ร่วมกันทั้งระบบ
+├── components/         # Shared UI (forms, setup, pagination, layout, ...)
+├── regionAPI/          # API layer แยกตาม backend module prefix
+├── middleware/         # HTTP client + status pages
 ├── layouts/            # โครงสร้างหน้าเว็บหลัก (Sidebar, Navbar, Footer)
-├── routes/             # การจัดการ Routing และ Guards (Protected Routes)
-├── hooks/              # Custom React Hooks ที่ใช้งานแบบ Global
-├── services/           # Axios Instance และ Interceptors (Base API)
-├── utils/              # Helper functions กลาง
+├── routes/             # Routing + Guards (ProtectedRoute)
+├── utils/              # Helper functions กลาง (auditLogger, filterUtils, ...)
 ├── types/              # Global TypeScript Interfaces / Types
 └── App.tsx             # Root Component
 ```
 
 ### โครงสร้างภายในโฟลเดอร์แต่ละ Feature
-เพื่อให้แต่ละ Feature ทำงานจบในตัว (Encapsulation) จะมีโครงสร้างย่อยดังนี้:
+`features/` เก็บ **UI เท่านั้น** — logic และ API อยู่ที่ `regionAPI/`:
 ```text
 features/stock/
-├── components/         # UI Components ที่ใช้เฉพาะในฟีเจอร์นี้ (เช่น RepairMainTable)
-├── pages/              # Page Components ที่ผูกกับ Route
-├── hooks/              # Custom hooks สำหรับจัดการ State ภายในฟีเจอร์นี้
-├── services/           # ฟังก์ชันสำหรับเรียก API (Axios calls) ของฟีเจอร์นี้
-├── types/              # TypeScript Interfaces/Types เฉพาะฟีเจอร์
-└── index.ts            # Public API (Export เฉพาะสิ่งที่จำเป็นให้โมดูลอื่นใช้)
+├── components/         # UI เฉพาะ domain (เช่น RepairMainTable)
+├── pages/              # Page ที่ผูก Route — เรียก hooks จาก @/regionAPI
+├── layout/             # (optional) nested layout
+└── index.ts            # barrel export (UI only)
 ```
+
+**Request Pipeline:** Route → Auth → Page render → RegionAPI hook → api.ts → middleware → Backend
+
+**ห้ามใน features/:** `hooks/`, `services/`, `types.ts`, import `@/middleware/http` หรือ `requestJson`
 
 ---
 
@@ -89,7 +91,7 @@ features/stock/
 * **Presentational vs Container Components:** 
   * แยก Logic การดึงข้อมูล (Container - เช่น `Page`) ออกจาก UI (Presentational - เช่น `Table`, `Form`)
   * `RepairMainTable.tsx` เป็นตัวอย่างที่ชัดเจน โดยรับ Data ผ่าน Props (`paginatedItems`, `onEdit`, `onPageChange`) ทำให้สามารถ Reuse ได้ง่าย
-* **Small & Reusable:** Component ใดที่ใช้ซ้ำเกิน 2 ครั้ง ให้ย้ายไปที่ `src/shared/components/` (เช่น `Pagination`, `Button`, `Modal`)
+* **Small & Reusable:** Component ใดที่ใช้ซ้ำเกิน 2 ครั้ง ให้ย้ายไปที่ `src/components/` (เช่น `components/pagination/`, `components/setup/`)
 * **Responsive Design:** รองรับทั้ง Mobile และ Desktop ด้วย Tailwind utilities (`md:`, `lg:`)
 
 ---
@@ -97,7 +99,7 @@ features/stock/
 ## 5. State Management & Data Flow (การจัดการ State)
 
 * **Local State:** ใช้ `useState` และ `useReducer` สำหรับ State ที่ทำงานอยู่ภายใน Component เดียว
-* **Feature State:** ใช้ Custom Hooks (เช่น `useStock.ts`) หุ้ม Logic สำหรับดึง/ปรับปรุงข้อมูล
+* **Feature State:** ใช้ hooks จาก `regionAPI/{domain}/` (เช่น `useOgBranch`, `useStStockTransfer`)
 * **Global State:** ใช้ React Context API สำหรับข้อมูลระดับแอปพลิเคชัน เช่น:
   * Theme / Layout State (Sidebar กาง/พับ)
   * Authentication State (ข้อมูล User ปัจจุบัน)
@@ -157,24 +159,33 @@ features/stock/
 ### 🚨 AI Strict Rules (DOs and DON'Ts)
 1. **DO NOT** ใช้ `any` Type ใน TypeScript เด็ดขาด ให้สร้าง Interface หรือ Type เสมอ
 2. **DO NOT** สร้างไฟล์ CSS ใหม่ ให้ใช้ Tailwind CSS Utilities ควบคุม Layout และสีทั้งหมด
-3. **ALWAYS** เคารพโครงสร้าง Feature-Based หากทำระบบใหม่ (เช่น Billing) ให้สร้างโฟลเดอร์ `src/features/billing/` และแบ่งย่อยเป็น `components`, `hooks`, `pages`, `services` 
+3. **ALWAYS** เคารพโครงสร้าง Feature-Based หากทำระบบใหม่ (เช่น Billing) ให้สร้างโฟลเดอร์ `src/features/billing/` และแบ่งย่อยเป็น `components`, `hooks`, `pages` — **API อยู่ที่ `regionAPI/` ไม่ใช่ใน feature**
 4. **ALWAYS** ใช้ named exports สำหรับ Components ปกติ (`export const MyComponent`) และใช้ `export default` เฉพาะกับ Page Components ที่ต้องทำ Lazy Loading ใน Router
 5. **ALWAYS** ใช้ `sonner` (`toast.success()`, `toast.error()`) สำหรับแจ้งเตือนสถานะการกระทำ (Action Status) และใช้ `sweetalert2` สำหรับกล่องโต้ตอบการยืนยัน (Confirmation Dialogs) ก่อนทำการลบหรือแก้ไขข้อมูลสำคัญ
 6. **IMPORT PATHS:** จัดกลุ่ม Import อย่างเป็นระเบียบ (Third-party packages (React, Icons) -> Global/Shared Components -> Feature Components)
 
 ### 🧩 Standard Code Patterns (สำหรับ AI อ้างอิงเวลา Gen Code)
 
-**1. API Service Pattern:**
+**1. API Service Pattern (regionAPI):**
 ```typescript
-// features/{feature-name}/services/api.ts
-import api from '../../../services/api'; // Axios instance
-import { MyData, PaginationParams, PaginatedResponse } from '../types';
+// regionAPI/{prefix}/{entity}/api.ts
+import { requestJson } from '../../shared';
+import type { MyRecord, MyUpsertPayload } from './types';
 
-export const fetchData = async (params: PaginationParams): Promise<PaginatedResponse<MyData>> => {
-  const response = await api.get('/endpoint', { params });
-  return response.data;
+export const myEntityAPI = {
+  list: async (): Promise<MyRecord[]> => {
+    return requestJson<MyRecord[]>('/api/prefix/entity', { method: 'GET' }, 'Failed to fetch');
+  },
+  create: async (payload: MyUpsertPayload): Promise<MyRecord> => {
+    return requestJson<MyRecord>('/api/prefix/entity', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }, 'Failed to create');
+  },
 };
 ```
+
+HTTP client กลาง: `import http from '@/middleware/http'` (axios + interceptors)
 
 **2. Modern UI Container Pattern (V4 Style):**
 ให้ใช้ Component Wrapper ที่มีความโค้งมน (`rounded-[2.5rem]`) และมี Header สีเข้ม (Dark Mode Header) พร้อมลูกเล่นแสงไฟ (Glow Effect) เสมอ:

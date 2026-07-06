@@ -33,14 +33,7 @@ export const redirectToStatusPage = (
   status: number | undefined,
   requestUrl?: string,
 ): boolean => {
-  if (typeof window === 'undefined') return false;
-  if (!shouldShowStatusPage(status)) return false;
-  if (isAlreadyOnStatusPage()) return false;
-
-  const from = encodeURIComponent(window.location.pathname + window.location.search);
-  const url = encodeURIComponent(requestUrl || '');
-  window.location.assign(toAppPath(`/status/${status}?from=${from}&url=${url}`));
-  return true;
+  return false;
 };
 
 /**
@@ -48,11 +41,5 @@ export const redirectToStatusPage = (
  * @returns true ถ้าได้สั่ง redirect
  */
 export const redirectToOffline = (requestUrl?: string): boolean => {
-  if (typeof window === 'undefined') return false;
-  if (isAlreadyOnStatusPage()) return false;
-
-  const from = encodeURIComponent(window.location.pathname + window.location.search);
-  const url = encodeURIComponent(requestUrl || '');
-  window.location.assign(toAppPath(`/status/503?from=${from}&url=${url}`));
-  return true;
+  return false;
 };

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useSalesOrder } from '../hooks/useSalesOrder';
-import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
+import { useSalesOrder } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder';
+import { useSalesOrderForm } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm';
 import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 const emptyAccessory = {
@@ -14,12 +14,12 @@ const emptyAccessory = {
   discount: 0,
   source: 'internal' as const,
 };
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { Alert } from '@/utils/sweetalert';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht, TbPlus, TbX } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
 import { createPortal } from 'react-dom';
@@ -98,7 +98,7 @@ const SalesOrderPage = () => {
     if (!formData.contractDate) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณาระบุวันทำสัญญา', 'warning'); return; }
     if (!formData.firstName || !formData.lastName) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return; }
     
-    const { showSalesConfirmAlert } = await import('@/utils/salesConfirmAlert.tsx');
+    const { showSalesConfirmAlert } = await import('@/utils/alerts/salesConfirmAlert');
 
     const headerFields = [
       { label: 'สาขา', value: '-' },

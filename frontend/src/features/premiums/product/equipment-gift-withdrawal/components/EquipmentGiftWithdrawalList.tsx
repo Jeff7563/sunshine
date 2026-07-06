@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { TbClipboardList, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
-import type { EquipmentGiftWithdrawalRecord } from '../constants';
+import type { EquipmentGiftWithdrawalRecord } from '@/regionAPI/pr/pr_product_equipment_gift_withdrawal/constants';
 
 interface EquipmentGiftWithdrawalListProps {
     records: EquipmentGiftWithdrawalRecord[];

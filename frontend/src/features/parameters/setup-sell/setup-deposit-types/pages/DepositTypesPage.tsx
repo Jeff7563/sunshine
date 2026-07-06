@@ -1,49 +1,36 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useRef } from "react";
 import { TbX, TbCoins } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useDepositType } from "../hooks/useDepositType";
-import { depositTypeApi } from "../services/depositTypeApi";
-import type { DepositTypeFormData, DepositTypeItem } from "../types";
-import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-
-const defaultFormData: DepositTypeFormData = {
-  code: "",
-  name: "",
-  is_active: true,
-};
+import type { DepositTypeItem } from '@/regionAPI/sl/sl_deposit_type/types';
+import type { ColumnDefinition } from '@/components';
+import ActionButtons from "@/components/setup/ActionButtons";
+import { useDepositTypePage } from '@/regionAPI/sl/sl_deposit_type/useDepositTypePage';
 
 const DepositTypesPage = () => {
-  const { data, loading } = useDepositType();
-  const [items, setItems] = useState<DepositTypeItem[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<DepositTypeFormData>(defaultFormData);
-  const [searchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: ["name"],
-      }),
-    [items, searchTerm],
-  );
+  const {
+    editingId,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+  } = useDepositTypePage();
 
-  useEffect(() => {
-    setItems(data);
-  }, [data]);
+  const handleEditWithScroll = (item: DepositTypeItem) => {
+    handleEdit(item);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const columns: ColumnDefinition<DepositTypeItem>[] = [
     {
@@ -60,7 +47,7 @@ const DepositTypesPage = () => {
       key: "name",
       width: "60%",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -74,115 +61,18 @@ const DepositTypesPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "15%",
       render: (item) => (
         <ActionButtons
-          onEdit={() => handleEdit(item)}
+          onEdit={() => handleEditWithScroll(item)}
           onDelete={() => handleDelete(item.id)}
         />
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (!formData.name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุชื่อประเภทเงินมัดจำ");
-      return false;
-    }
-
-    // Check for duplicate names (excluding the current editing item)
-    const duplicate = items.find(
-      (item) =>
-        item.name.trim().toLowerCase() === formData.name.trim().toLowerCase() &&
-        (editingId === null || item.id !== editingId),
-    );
-
-    if (duplicate) {
-      Alert.warning("ชื่อซ้ำ", "ประเภทเงินมัดจำนี้มีอยู่แล้วในระบบ");
-      return false;
-    }
-
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    try {
-      if (editingId !== null) {
-        const updated = await depositTypeApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
-      } else {
-        const created = await depositTypeApi.create(formData);
-        setItems((prev) => [...prev, created]);
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving deposit type:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลประเภทเงินมัดจำได้",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = (item: DepositTypeItem) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      is_active: item.is_active ?? true,
-    });
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await depositTypeApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error deleting deposit type:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถลบข้อมูลประเภทเงินมัดจำได้",
-      );
-    }
-  };
-
-  const headerActions = <></>;
 
   return (
     <div className="space-y-6">
@@ -193,72 +83,69 @@ const DepositTypesPage = () => {
       />
 
       <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลประเภทเงินมัดจำ"
-              : "เพิ่มข้อมูลประเภทเงินมัดจำใหม่"
-          }
-          icon={TbCoins}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="รหัสประเภทเงินมัดจำ"
-              placeholder="ระบุรหัสประเภทเงินมัดจำ"
-              value={formData.code ?? ""}
-              onChange={(value) =>
-                setFormData({ ...formData, code: String(value) })
-              }
-              required
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลประเภทเงินมัดจำ"
+            : "เพิ่มข้อมูลประเภทเงินมัดจำใหม่"
+        }
+        icon={TbCoins}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="รหัสประเภทเงินมัดจำ"
+            placeholder="ระบุรหัสประเภทเงินมัดจำ"
+            value={formData.code ?? ""}
+            onChange={(value) => updateField("code", String(value))}
+            required
+          />
+          <FormInput
+            label="ประเภทเงินมัดจำ"
+            placeholder="ระบุชื่อประเภทเงินมัดจำ"
+            value={formData.name}
+            onChange={(value) => updateField("name", String(value))}
+            required
+          />
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => updateField("is_active", v)}
             />
-            <FormInput
-              label="ประเภทเงินมัดจำ"
-              placeholder="ระบุชื่อประเภทเงินมัดจำ"
-              value={formData.name}
-              onChange={(value) =>
-                setFormData({ ...formData, name: String(value) })
-              }
-              required
-            />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการประเภทเงินมัดจำ"
-        subtitle={`${filteredItems.length} รายการ`}
+        subtitle={`${pagination.totalItems} รายการ`}
         icon={FaListUl}
         columns={columns}
-        data={filteredItems}
+        data={pagination.pagedItems}
         loading={loading}
-        headerActions={headerActions}
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );

@@ -9,14 +9,15 @@ import {
   TbPlus, 
   TbX
 } from 'react-icons/tb';
-import { Alert } from '@/utils/sweetalert';
-import { useCreditApprovalForm } from '../hooks/useCreditApprovalForm';
+import { Alert } from '@/utils/alerts/sweetalert';
+import { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
 import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
-import { CREDIT_APPROVAL_TABS } from '../components/CreditApprovalTabs/constants';
-import { useStaffAssignment } from '@/features/sales/checker-site-visit/hooks';
+import { CREDIT_APPROVAL_TABS } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
+import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 
-import type { RiskLevel, ProductSalesRequest } from '@/features/sales/checker-site-visit/types';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 
 export default function SalesInstallmentCreditApprovalPage() {
@@ -84,8 +85,7 @@ export default function SalesInstallmentCreditApprovalPage() {
     }
 
     try {
-      const raw = localStorage.getItem("checker:requests");
-      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : [];
+      const list = checkerStore.getRequests();
       const updated = list.map((r) =>
         r.id === request.id
           ? {
@@ -98,19 +98,20 @@ export default function SalesInstallmentCreditApprovalPage() {
             }
           : r,
       );
-      localStorage.setItem("checker:requests", JSON.stringify(updated));
-      
-      const tasksRaw = localStorage.getItem("checker:tasks");
-      const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-      tasks.push({
-        ...request,
-        status: "pending_visit",
-        riskLevel,
-        assignedTo: assignId,
-        assignedToName: assignName,
-        assignedDate: new Date().toISOString().split("T")[0],
-      });
-      localStorage.setItem("checker:tasks", JSON.stringify(tasks));
+      checkerStore.setRequests(updated);
+
+      const tasks = checkerStore.getTasks();
+      checkerStore.setTasks([
+        ...tasks,
+        {
+          ...request,
+          status: "pending_visit",
+          riskLevel,
+          assignedTo: assignId,
+          assignedToName: assignName,
+          assignedDate: new Date().toISOString().split("T")[0],
+        },
+      ]);
     } catch (e) {
       console.error("Failed to assign task", e);
     }
@@ -197,6 +198,10 @@ export default function SalesInstallmentCreditApprovalPage() {
               formData={formData} 
               setFormData={formState.setFormData} 
               activeTab={activeTab}
+              listRows={formState.filteredRows}
+              selectedRowId={formState.selectedRowId}
+              onSelectRow={formState.selectRow}
+              listLoading={formState.listLoading}
               resultPanelProps={{
                 request,
                 riskLevel,

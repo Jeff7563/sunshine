@@ -1,23 +1,15 @@
 import { FaRotateLeft } from "react-icons/fa6";
-import { useEffect } from "react";
 import InputField from "@/components/forms/InputField";
-import FormSection from "@/features/parameters/shared/components/FormSection";
-import IsActive from "@/features/parameters/shared/components/IsActive";
+import FormSection from "@/components/setup/FormSection";
+import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
-import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
+import SearchFilter from "@/components/setup/SearchFilter";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import type { ReturnTypeItem, ReturnTypeFormData } from "../types";
+import ActionButtons from "@/components/setup/ActionButtons";
+import type { ReturnTypeItem } from '@/regionAPI/pr/pr_return_type/types';
+import { useReturnTypePage } from '@/regionAPI/pr/pr_return_type/useReturnTypePage';
 import type { ColumnDefinition } from '@/components';
-
-const INITIAL_RETURN_TYPE_FORM: ReturnTypeFormData = {
-  return_type_code: "",
-  return_type_name: "",
-  return_type_remarks: "",
-  is_active: true,
-};
 
 const ReturnTypePage = () => {
   const {
@@ -26,49 +18,12 @@ const ReturnTypePage = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
-  } = useSetupCrud<ReturnTypeItem, ReturnTypeFormData>({
-    initialData: [],
-    initialForm: INITIAL_RETURN_TYPE_FORM,
-    searchFields: ["return_type_code", "return_type_name", "return_type_remarks"],
-    idField: "return_type_id",
-    toFormData: (item) => ({
-      return_type_code: item.return_type_code,
-      return_type_name: item.return_type_name,
-      return_type_remarks: item.return_type_remarks ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      return_type_id: id,
-      return_type_code: form.return_type_code,
-      return_type_name: form.return_type_name,
-      return_type_remarks: form.return_type_remarks,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.return_type_code) return "กรุณาระบุรหัสประเภทการคืน";
-      if (!form.return_type_name) return "กรุณาระบุชื่อประเภทการคืน";
-      return null;
-    },
-    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
-    entityLabel: "ประเภทการคืน",
-  });
-
-  // TODO: Replace with actual API hook when available
-  // const { data: returnTypes } = useReturnType();
-
-  useEffect(() => {
-    // Mock data - replace with actual API data when available
-    const mockData: ReturnTypeItem[] = [];
-    setItems(mockData);
-  }, [setItems]);
+  } = useReturnTypePage();
 
   const columns: ColumnDefinition<ReturnTypeItem>[] = [
     {

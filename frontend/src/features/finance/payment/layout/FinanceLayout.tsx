@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import SubNavbar, { type SubNavbarChild, type SubNavbarItem } from '@/components/navigation/SubNavbar';
+import { useDbMenu } from '@/regionAPI/auth/useDbMenu';
 import { FINANCE_SUB_NAV_ITEMS } from '../../config/financeMenuItems';
 
 const findInChildren = (

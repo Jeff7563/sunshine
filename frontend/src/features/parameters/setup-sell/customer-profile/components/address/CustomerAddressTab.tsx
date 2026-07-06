@@ -5,7 +5,7 @@ import {
   TbChevronRight,
 } from "react-icons/tb";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
-import FormInput from "../../../../shared/components/FormInput";
+import FormInput from "@/components/setup/FormInput";
 import { useCustomerGeocoding, useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 import CustomerAddressListPanel from "./CustomerAddressListPanel";
 import CustomerAddressMapSection from "./CustomerAddressMapSection";

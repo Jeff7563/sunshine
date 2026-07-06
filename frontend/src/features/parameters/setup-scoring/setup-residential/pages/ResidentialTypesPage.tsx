@@ -1,56 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
 import { TbHome, TbX } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import SearchFilter from "../../../shared/components/SearchFilter";
+import FormInput from "@/components/setup/FormInput";
+import IsActive from "@/components/setup/IsActive";
+import SetupPageHeader from "@/components/setup/SetupPageHeader";
+import FormSection from "@/components/setup/FormSection";
+import SearchFilter from "@/components/setup/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useCtmResidentialType } from "@/regionAPI/ctm/ctm_residential_type";
-import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from "@/regionAPI/ctm/ctm_residential_type/types";
+import type { CtmResidentialTypeRecord } from "@/regionAPI/ctm/ctm_residential_type/types";
 import type { ColumnDefinition  } from '@/components';
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { trackChanges, createAuditEntry } from '@/features/parameters/shared/utils/auditLogger';
-
-const defaultFormData: CtmResidentialTypeUpsertPayload = {
-  code: "",
-  name: "",
-  score: 0,
-  is_active: true,
-};
+import ActionButtons from "@/components/setup/ActionButtons";
+import { useResidentialTypePage } from "@/regionAPI/ctm/ctm_residential_type/useResidentialTypePage";
 
 const ResidentialTypesPage = () => {
-  const { account } = useAuth();
-  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmResidentialType();
-  const [items, setItems] = useState<CtmResidentialTypeRecord[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<CtmResidentialTypeUpsertPayload>(defaultFormData);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const filteredItems = useMemo(
-    () =>
-      filterItems({
-        items,
-        searchTerm,
-        searchFields: [
-          "code",
-          "name",
-          "score",
-        ],
-      }),
-    [items, searchTerm],
-  );
-
-  useEffect(() => {
-    if (!data.length) return;
-    setItems(data);
-  }, [data]);
+  const {
+    editingId,
+    formData,
+    setFormData,
+    searchTerm,
+    setSearchTerm,
+    filteredItems,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+    loading,
+    error,
+  } = useResidentialTypePage();
 
   const columns: ColumnDefinition<CtmResidentialTypeRecord>[] = [
     {
@@ -107,128 +83,6 @@ const ResidentialTypesPage = () => {
       ),
     },
   ];
-
-  const validateForm = () => {
-    if (
-      !formData.code.toString().trim() ||
-      !formData.name.toString().trim()
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกรหัสลักษณะที่อยู่และคำอธิบายลักษณะที่อยู่อาศัย",
-      );
-      return false;
-    }
-
-    if (formData.score === undefined || Number.isNaN(Number(formData.score))) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคะแนนลักษณะที่อยู่อาศัย");
-      return false;
-    }
-
-    return true;
-  };
-
-  const resetForm = () => {
-    setFormData(defaultFormData);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    const payloadWithCompany = {
-      ...formData,
-      company_os_id: account?.company_os_id ?? null,
-    };
-
-    try {
-      if (editingId !== null) {
-        await updateItem(editingId, payloadWithCompany);
-        const originalItem = items.find((i) => i.id === editingId);
-        if (originalItem) {
-          const changes = trackChanges(originalItem, formData, ['code', 'name', 'score', 'is_active', 'remark']);
-          if (changes.length > 0) {
-            createAuditEntry({
-              action_type: 'UPDATE',
-              module_name: 'SETUP_RESIDENTIAL',
-              ref_no: formData.code,
-              performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-              changes,
-            });
-          }
-        }
-      } else {
-        await createItem(payloadWithCompany);
-        createAuditEntry({
-          action_type: 'CREATE',
-          module_name: 'SETUP_RESIDENTIAL',
-          ref_no: formData.code,
-          performed_by: account?.acc_fname ? `${account.acc_fname} ${account.acc_lname || ''}`.trim() : account?.acc_user || 'System User',
-          changes: trackChanges({}, formData, ['code', 'name', 'score', 'is_active', 'remark']),
-        });
-      }
-
-      await Alert.success(
-        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId !== null
-          ? "ข้อมูลลักษณะที่อยู่อาศัยถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลลักษณะที่อยู่อาศัยถูกบันทึกเรียบร้อยแล้ว",
-      );
-
-      resetForm();
-    } catch (err) {
-      console.error("Error saving residential type:", err);
-      await Alert.error(
-        "บันทึกไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถบันทึกข้อมูลลักษณะที่อยู่อาศัยได้",
-      );
-    }
-  };
-
-  const handleEdit = (item: CtmResidentialTypeRecord) => {
-    setEditingId(item.id);
-    setFormData({
-      code: item.code,
-      name: item.name,
-      score: item.score ?? 0,
-      is_active: item.is_active ?? true,
-      remark: item.remark,
-      min_age: item.min_age,
-      max_age: item.max_age,
-      min_income: item.min_income,
-      max_income: item.max_income,
-    });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await deleteItem(id);
-      await Alert.success(
-        "ลบสำเร็จ",
-        "ข้อมูลลักษณะที่อยู่อาศัยถูกลบเรียบร้อยแล้ว",
-      );
-    } catch (err) {
-      console.error("Error deleting residential type:", err);
-      await Alert.error(
-        "ลบไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถลบข้อมูลลักษณะที่อยู่อาศัยได้",
-      );
-    }
-  };
 
   const headerActions = (
     <>

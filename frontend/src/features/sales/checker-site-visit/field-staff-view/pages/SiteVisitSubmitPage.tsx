@@ -15,17 +15,18 @@ import {
   TbPhone,
 } from "react-icons/tb";
 
-import type { SiteVisitTask, VisitOutcome } from "../../types";
+import type { SiteVisitTask, VisitOutcome } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import { checkerStore, upsertCheckerTask, appendCheckerResult } from '@/regionAPI/sl/sl_checker_site_visit/store';
 import { SectionTitle, BodyText } from "@/components/data-display/Typography";
-import { Alert } from "@/utils/sweetalert";
-import { useGeolocation, usePhotoUpload } from "../../hooks";
+import { Alert } from '@/utils/alerts/sweetalert';
+import { useGeolocation, usePhotoUpload } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import { CaseSummaryCard, GPSCheckin, PhotoEvidence, OutcomeSelection } from "../components";
 import { RiskBadge } from "../../components";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 import NotifySave from "@/components/notifysave/NotifySave";
-import type { UploadedPhoto } from "../../types";
+import type { UploadedPhoto } from '@/regionAPI/sl/sl_checker_site_visit/types';
 
 const MY_STAFF_ID = "";
 const MY_STAFF_NAME = "";
@@ -49,14 +50,9 @@ export default function SiteVisitSubmitPage() {
 
   // ── Load task state (potentially updated) ──
   const [currentTask, setCurrentTask] = useState<SiteVisitTask>(() => {
-    try {
-      const raw = localStorage.getItem("checker:tasks");
-      const saved: SiteVisitTask[] = raw ? JSON.parse(raw) : [];
-      const found = saved.find((t) => t.id === task.id);
-      return found || task;
-    } catch {
-      return task;
-    }
+    const saved = checkerStore.getTasks();
+    const found = saved.find((t) => t.id === task.id);
+    return found || task;
   });
 
   // ── Active Tab ──
@@ -198,20 +194,16 @@ export default function SiteVisitSubmitPage() {
     };
 
     try {
-      const raw = localStorage.getItem("checker:results");
-      const results = raw ? JSON.parse(raw) : [];
-      results.push(result);
-      localStorage.setItem("checker:results", JSON.stringify(results));
+      appendCheckerResult(result);
 
-      const tasksRaw = localStorage.getItem("checker:tasks");
-      const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-      const updatedTasks = tasks.map((t: any) =>
+      const tasks = checkerStore.getTasks();
+      const updatedTasks = tasks.map((t) =>
         t.id === currentTask.id ? { ...t, status: newStatus } : t
       );
-      if (!tasks.some((t: any) => t.id === currentTask.id)) {
+      if (!tasks.some((t) => t.id === currentTask.id)) {
         updatedTasks.push({ ...currentTask, status: newStatus });
       }
-      localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
+      checkerStore.setTasks(updatedTasks);
     } catch (e) {
       console.error("Failed to save site visit result", e);
     }
@@ -290,15 +282,7 @@ export default function SiteVisitSubmitPage() {
     };
 
     try {
-      const tasksRaw = localStorage.getItem("checker:tasks");
-      const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-      const updatedTasks = tasks.map((t: any) =>
-        t.id === currentTask.id ? updatedTask : t
-      );
-      if (!tasks.some((t: any) => t.id === currentTask.id)) {
-        updatedTasks.push(updatedTask);
-      }
-      localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
+      upsertCheckerTask(updatedTask);
 
       setCurrentTask(updatedTask);
       setIsEditingGuarantor(false);
@@ -336,15 +320,7 @@ export default function SiteVisitSubmitPage() {
     };
 
     try {
-      const tasksRaw = localStorage.getItem("checker:tasks");
-      const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-      const updatedTasks = tasks.map((t: any) =>
-        t.id === currentTask.id ? updatedTask : t
-      );
-      if (!tasks.some((t: any) => t.id === currentTask.id)) {
-        updatedTasks.push(updatedTask);
-      }
-      localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
+      upsertCheckerTask(updatedTask);
 
       setCurrentTask(updatedTask);
       await Alert.success("บันทึกสำเร็จ", "ข้อมูลการลงพื้นที่ของผู้ค้ำประกันได้รับการบันทึกแล้ว");
@@ -452,17 +428,7 @@ export default function SiteVisitSubmitPage() {
                         address: newAddress
                       };
                       setCurrentTask(updatedTask);
-                      try {
-                        const tasksRaw = localStorage.getItem("checker:tasks");
-                        const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-                        const updatedTasks = tasks.map((t: any) => t.id === currentTask.id ? updatedTask : t);
-                        if (!tasks.some((t: any) => t.id === currentTask.id)) {
-                          updatedTasks.push(updatedTask);
-                        }
-                        localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
-                      } catch (err) {
-                        console.error(err);
-                      }
+                      upsertCheckerTask(updatedTask);
                     }}
                     className="w-full px-3 py-2 text-sm rounded-xl border border-gray-250 bg-white outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 transition-all text-gray-800"
                   >
@@ -770,17 +736,7 @@ export default function SiteVisitSubmitPage() {
                             }
                           };
                           setCurrentTask(updatedTask);
-                          try {
-                            const tasksRaw = localStorage.getItem("checker:tasks");
-                            const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-                            const updatedTasks = tasks.map((t: any) => t.id === currentTask.id ? updatedTask : t);
-                            if (!tasks.some((t: any) => t.id === currentTask.id)) {
-                              updatedTasks.push(updatedTask);
-                            }
-                            localStorage.setItem("checker:tasks", JSON.stringify(updatedTasks));
-                          } catch (err) {
-                            console.error(err);
-                          }
+                          upsertCheckerTask(updatedTask);
                         }}
                         className="w-full px-3 py-2 text-sm rounded-xl border border-gray-250 bg-white outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 transition-all text-gray-800"
                       >

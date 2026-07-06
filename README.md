@@ -8,6 +8,10 @@
 
 > ** Version 2.0**: Menu system refactored to 100% database-driven architecture. See [CHANGELOG.md](CHANGELOG.md) for migration guide.
 
+## Project Structure
+
+ดูภาพรวมโครงสร้างโฟลเดอร์, feature domains, API layer และ routing ได้ที่ [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)
+
 ## Stack
 
 - Backend: Go, Gin, GORM

@@ -2,7 +2,7 @@ import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
-import { ServiceReturnItem } from '../constants';
+import { ServiceReturnItem } from '@/regionAPI/pr/pr_gift_spare_service_return/constants';
 
 interface ServiceReturnItemsProps {
     items: ServiceReturnItem[];

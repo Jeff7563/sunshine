@@ -1,7 +1,3 @@
-﻿// RegionAPI: Hook layer
-// File: ctm\ctm_marital_status\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
 import { useEffect, useState } from 'react';
 import { ctmMaritalStatusAPI } from './api';
 import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from './types';
@@ -17,32 +13,37 @@ export const useCtmMaritalStatus = () => {
     try {
       const result = await ctmMaritalStatusAPI.listMaritalStatuses();
       setData(result);
+      return result;
     } catch (err) {
-      console.error('Error fetching customer marital statuses:', err);
+      console.error('Error fetching data:', err);
       setError('Failed to fetch data');
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
-  const createItem = async (formData: CtmMaritalStatusUpsertPayload) => {
+  const createItem = async (payload: CtmMaritalStatusUpsertPayload) => {
     setError(null);
     try {
-      await ctmMaritalStatusAPI.createMaritalStatus(formData);
+      const result = await ctmMaritalStatusAPI.createMaritalStatus(payload);
       await fetchItems();
+      return result;
     } catch (err) {
-      console.error('Error creating customer marital statuses:', err);
+      console.error('Error creating item:', err);
+      setError('ไม่สามารถเพิ่มข้อมูลได้');
       throw err;
     }
   };
 
-  const updateItem = async (id: number, formData: CtmMaritalStatusUpsertPayload) => {
+  const updateItem = async (id: number, payload: CtmMaritalStatusUpsertPayload) => {
     setError(null);
     try {
-      await ctmMaritalStatusAPI.updateMaritalStatus(id, formData);
+      await ctmMaritalStatusAPI.updateMaritalStatus(id, payload);
       await fetchItems();
     } catch (err) {
-      console.error('Error updating customer marital statuses:', err);
+      console.error('Error updating item:', err);
+      setError('ไม่สามารถแก้ไขข้อมูลได้');
       throw err;
     }
   };
@@ -53,13 +54,14 @@ export const useCtmMaritalStatus = () => {
       await ctmMaritalStatusAPI.deleteMaritalStatus(id);
       await fetchItems();
     } catch (err) {
-      console.error('Error deleting customer marital statuses:', err);
+      console.error('Error deleting item:', err);
+      setError('ไม่สามารถลบข้อมูลได้');
       throw err;
     }
   };
 
   useEffect(() => {
-    fetchItems();
+    void fetchItems();
   }, []);
 
   return {

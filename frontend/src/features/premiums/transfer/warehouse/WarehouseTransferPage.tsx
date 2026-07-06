@@ -3,7 +3,7 @@
  * ทำหน้าที่จัดการการโอนย้ายสินค้าพรีเมียมและอะไหล่ระหว่างคลังภายในสาขาเดียวกันหรือต่างสาขา
  */
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
 import Swal from 'sweetalert2';
 import { 

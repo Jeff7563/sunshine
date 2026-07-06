@@ -17,16 +17,17 @@ import {
   TbShieldCheck,
   TbShieldExclamation,
 } from "react-icons/tb";
-import type { RiskLevel, ProductSalesRequest } from "../../types";
+import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
 
 import {
   PageTitle,
   SectionTitle,
   BodyText,
 } from "@/components/data-display/Typography";
-import { Alert } from "@/utils/sweetalert";
-import { formatDate } from "@/utils/format";
-import { useStaffAssignment } from "../../hooks";
+import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDate } from '@/utils/core/format';
+import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import { InfoRow } from "../components";
 
 export default function RiskAssignmentPage() {
@@ -69,8 +70,7 @@ export default function RiskAssignmentPage() {
     }
 
     try {
-      const raw = localStorage.getItem("checker:requests");
-      const list: ProductSalesRequest[] = raw ? JSON.parse(raw) : [];
+      const list = checkerStore.getRequests();
       const updated = list.map((r) =>
         r.id === request.id
           ? {
@@ -83,19 +83,20 @@ export default function RiskAssignmentPage() {
             }
           : r,
       );
-      localStorage.setItem("checker:requests", JSON.stringify(updated));
-      
-      const tasksRaw = localStorage.getItem("checker:tasks");
-      const tasks = tasksRaw ? JSON.parse(tasksRaw) : [];
-      tasks.push({
-        ...request,
-        status: "pending_visit",
-        riskLevel,
-        assignedTo: assignId,
-        assignedToName: assignName,
-        assignedDate: new Date().toISOString().split("T")[0],
-      });
-      localStorage.setItem("checker:tasks", JSON.stringify(tasks));
+      checkerStore.setRequests(updated);
+
+      const tasks = checkerStore.getTasks();
+      checkerStore.setTasks([
+        ...tasks,
+        {
+          ...request,
+          status: "pending_visit",
+          riskLevel,
+          assignedTo: assignId,
+          assignedToName: assignName,
+          assignedDate: new Date().toISOString().split("T")[0],
+        },
+      ]);
     } catch (e) {
       console.error("Failed to assign task", e);
     }

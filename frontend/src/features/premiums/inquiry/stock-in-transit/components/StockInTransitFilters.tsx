@@ -1,7 +1,7 @@
 import { TbSearch } from 'react-icons/tb';
 import { FormSection, FormField, LookupField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
-import { FILTER_HINT, type StockInTransitFilter } from '../constants';
+import { FILTER_HINT, type StockInTransitFilter } from '@/regionAPI/pr/pr_inquiry_stock_in_transit/constants';
 
 type StockInTransitFiltersProps = {
     filters: StockInTransitFilter;
