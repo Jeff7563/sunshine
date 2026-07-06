@@ -14,7 +14,7 @@ import {
 } from '@/components';
 import { TbClockBolt } from 'react-icons/tb';
 
-import { createAuditEntry } from '@/utils/audit/auditLogger';
+import { createAuditEntry, getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { VehicleEditChassisFormData } from '@/regionAPI/st/st_stock_extras/types';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
@@ -26,19 +26,15 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
 const VehicleEditChassisContainer = () => {
    const { vehicles, upsertVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({
-      chassis_no_old: 'MROAB44D20054321',
-      chassis_no_new: 'MROAB44D20054399',
-      sale_type: 'ขายผ่อน (สด)',
-      contract_no: 'CONT-2023-08-001',
-      customer_code: 'CUST-0001',
-      tax_invoice_no: 'TAX-001-992',
-      audit_remark: 'ระบุเลขตัวถังผิดพลาดจากเอกสารรับเข้า'
+      chassis_no_old: '',
+      chassis_no_new: '',
+      sale_type: '',
+      contract_no: '',
+      customer_code: '',
+      tax_invoice_no: '',
+      audit_remark: ''
    });
-   const [selectedVehicle, setSelectedVehicle] = useState<any>({
-      brand_name: 'HONDA',
-      model_name: 'CIVIC FC 1.8 EL',
-      color_name: 'ขาวมุก',
-   });
+   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
@@ -254,7 +250,10 @@ const VehicleEditChassisContainer = () => {
 
             <div className="p-6 lg:p-8 space-y-6">
                {activeTab === 'history' ? (
-                  <AuditLogTimeline logs={[]} flat={true} />
+                  <AuditLogTimeline
+                     logs={formData.chassis_no_old ? getAuditLogs().filter((log) => log.ref_no === formData.chassis_no_old) : []}
+                     flat={true}
+                  />
                ) : (
                   <>
                      <div className="space-y-3">

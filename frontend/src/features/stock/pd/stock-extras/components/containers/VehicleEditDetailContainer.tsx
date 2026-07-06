@@ -17,7 +17,7 @@ import {
 import { StockStickyFormHeader, ContractPreviewModal, AuditLogTimeline, RecordCreatorInfo } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
-import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
+import { trackChanges, createAuditEntry, getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import type {
@@ -267,7 +267,10 @@ const VehicleEditDetailContainer = () => {
 
         <div className="p-6 lg:p-8 space-y-6">
           {activeTab === 'history' ? (
-            <AuditLogTimeline logs={[]} flat={true} />
+            <AuditLogTimeline
+              logs={formData.chassis_no ? getAuditLogs().filter((log) => log.ref_no === formData.chassis_no) : []}
+              flat={true}
+            />
           ) : (
             <>
              <div className="bg-slate-50 rounded-2xl border border-slate-100 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -328,7 +331,7 @@ const VehicleEditDetailContainer = () => {
                   onClick={() => setModal('brand', true)}
                 />
                 <LookupField
-                  label="รุ่นย่อย"
+                  label="รุ่นสินค้าย่อย"
                   value={formData.model}
                   onClick={() => setModal('model', true)}
                 />
@@ -338,7 +341,7 @@ const VehicleEditDetailContainer = () => {
                   onClick={() => setModal('type', true)}
                 />
                 <LookupField
-                  label="สี"
+                  label="สีรถ"
                   value={formData.color}
                   onClick={() => setModal('color', true)}
                 />
@@ -490,8 +493,8 @@ const VehicleEditDetailContainer = () => {
           }}
           onClose={() => setModal('chassis', false)}
         />
-        <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
-        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_id === brands.find(b => b.brand_name === formData.brand)?.brand_id)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
+        <LookupModal open={modals.brand} title="เลือกยี่ห้อ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
+        <LookupModal open={modals.model} title="เลือกรุ่นสินค้าย่อย" data={models.filter(m => !formData.brand || m.brand_id === brands.find(b => b.brand_name === formData.brand)?.brand_id)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่นสินค้าย่อย' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
         <LookupModal
           open={modals.type}
           title="เลือกแบบรถ (Type)"
