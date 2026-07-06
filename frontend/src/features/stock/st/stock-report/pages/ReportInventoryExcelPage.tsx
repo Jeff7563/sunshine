@@ -12,6 +12,7 @@ import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-ic
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 import type { Account } from '@/regionAPI/auth/types';
@@ -22,6 +23,7 @@ type ProductStatus = 'new' | 'used' | 'all';
 interface InventoryExcelItem extends ReceiveVehicleItem {
   receive_date: string;
   receive_id: string;
+  branch_id: number;
 }
 
 const ReportInventoryExcelPage = () => {
@@ -40,6 +42,8 @@ const ReportInventoryExcelPage = () => {
   const { items } = useStStockReceive();
   const { items: branches } = useStockBranch();
   const { brands, models, colors } = useSetupProduct();
+  const { data: productTypes } = usePdProductTypeVehicle();
+  const typeCodeOptions = models.map((m) => ({ code: `M-${m.model_id}`, name: m.model_name }));
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
@@ -68,11 +72,15 @@ const ReportInventoryExcelPage = () => {
     ...v,
     receive_date: item.receive_date,
     receive_id: item.receive_id,
+    branch_id: item.branch_id,
   }))).filter((v: InventoryExcelItem) => {
     if (filters.date_as_of && v.receive_date > filters.date_as_of) return false;
     if (filters.brand_name && !v.brand?.toLowerCase().includes(filters.brand_name.toLowerCase())) return false;
     if (filters.model_name && !v.model_desc?.toLowerCase().includes(filters.model_name.toLowerCase())) return false;
     if (filters.color && !v.color?.toLowerCase().includes(filters.color_name.toLowerCase())) return false;
+    if (filters.storage_status && String(v.branch_id) !== filters.storage_status) return false;
+    if (filters.product_type && v.product_type !== filters.product_type) return false;
+    if (filters.type_code && v.type_code !== filters.type_code) return false;
     if (filters.engine_size_min && Number.parseFloat(filters.engine_size_min) > 0) {
       const sizeMatch = v.model_desc?.match(/\d+/);
       if (sizeMatch && Number.parseInt(sizeMatch[0]) < Number.parseInt(filters.engine_size_min)) return false;
@@ -143,12 +151,12 @@ const ReportInventoryExcelPage = () => {
               <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
               <LookupField label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
 
-              <LookupField label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
+              <LookupField label="รุ่นสินค้าย่อย" value={filters.model_name} onClick={() => setModal('model', true)} />
               <LookupField label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
 
-              <LookupField label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
+              <LookupField label="สีรถ" value={filters.color_name} onClick={() => setModal('color', true)} />
               <InputField 
-                label="ขนาดเครื่องยนต์ (>= CC)" 
+                label="ขนาดกระบอกสูบ (ซีซี)"
                 value={filters.engine_size_min === '0' ? '' : filters.engine_size_min} 
                 onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} 
                 placeholder="เช่น 110"
@@ -234,11 +242,11 @@ const ReportInventoryExcelPage = () => {
 
       {/* Lookup Modals */}
       <LookupModal open={modals.storage_status} title="เลือกสถานที่เก็บ" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, storage_status: String(s.branch_id), storage_status_name: String(s.branch_name) })); setModal('storage_status', false); }} />
-      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
+      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={productTypes} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
       <LookupModal open={modals.brand} title="เลือกยี่ห้อ" columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} data={brands} onClose={() => setModal('brand', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, brand: String(b.brand_id), brand_name: String(b.brand_name) })); setModal('brand', false); }} />
-      <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
-      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'แบบ' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
-      <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, color: String(c.color_id || c.coler_id), color_name: String(c.color_name || c.coler_name) })); setModal('color', false); }} />
+      <LookupModal open={modals.model} title="เลือกรุ่นสินค้าย่อย" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่นสินค้าย่อย' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
+      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'แบบ' }]} data={typeCodeOptions} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
+      <LookupModal open={modals.color} title="เลือกสีรถ" columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สีรถ' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, color: String(c.color_id || c.coler_id), color_name: String(c.color_name || c.coler_name) })); setModal('color', false); }} />
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );

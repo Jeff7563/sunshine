@@ -33,6 +33,7 @@ import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -57,6 +58,9 @@ interface ReceiveCostVehicle {
   cost_price: number;
   stock_status?: string;
   color?: string;
+  product_type?: string;
+  type_code?: string;
+  engine_size?: number;
 }
 
 const ReportReceiveCostPage = () => {
@@ -80,6 +84,8 @@ const ReportReceiveCostPage = () => {
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { models, colors } = useMotorcycleCategories();
+  const { data: productTypes } = usePdProductTypeVehicle();
+  const typeCodeOptions = models.map((m) => ({ code: `M-${m.model_id}`, name: m.model_name }));
 
   const [filters, setFilters] = useState({
     date_from: "",
@@ -97,8 +103,6 @@ const ReportReceiveCostPage = () => {
     type_code: "",
     type_code_name: "",
     engine_size_min: "0",
-    storage_status: "",
-    storage_status_name: "",
     warehouse_id: "",
     warehouse_name: "",
   });
@@ -129,7 +133,6 @@ const ReportReceiveCostPage = () => {
     color: false,
     type_code: false,
     receive_status: false,
-    storage_status: false,
     warehouse: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) =>
@@ -145,9 +148,26 @@ const ReportReceiveCostPage = () => {
         !item.supplier_id?.includes(filters.creditor_code)
       )
         return false;
+      if (
+        filters.receive_status &&
+        String(item.branch_id) !== filters.receive_status
+      )
+        return false;
+      if (
+        filters.warehouse_id &&
+        String(item.warehouse_id) !== filters.warehouse_id
+      )
+        return false;
       return true;
     });
-  }, [items, filters.date_from, filters.date_to, filters.creditor_code]);
+  }, [
+    items,
+    filters.date_from,
+    filters.date_to,
+    filters.creditor_code,
+    filters.receive_status,
+    filters.warehouse_id,
+  ]);
 
   const allVehicles: ReceiveCostVehicle[] = useMemo(() => {
     return filteredItems
@@ -172,10 +192,31 @@ const ReportReceiveCostPage = () => {
           !v.color?.toLowerCase().includes(filters.color.toLowerCase())
         )
           return false;
+        if (
+          filters.product_type &&
+          v.product_type !== filters.product_type
+        )
+          return false;
+        if (filters.type_code && v.type_code !== filters.type_code)
+          return false;
+        if (
+          filters.engine_size_min &&
+          Number.parseFloat(filters.engine_size_min) > 0 &&
+          Number(v.engine_size) < Number.parseFloat(filters.engine_size_min)
+        )
+          return false;
         if (sourceFrc !== "all" && v.stock_status !== sourceFrc) return false;
         return true;
       });
-  }, [filteredItems, filters.model, filters.color, sourceFrc]);
+  }, [
+    filteredItems,
+    filters.model,
+    filters.color,
+    filters.product_type,
+    filters.type_code,
+    filters.engine_size_min,
+    sourceFrc,
+  ]);
 
   const {
     currentPage,
@@ -205,8 +246,6 @@ const ReportReceiveCostPage = () => {
       type_code: "",
       type_code_name: "",
       engine_size_min: "0",
-      storage_status: "",
-      storage_status_name: "",
       warehouse_id: "",
       warehouse_name: "",
     });
@@ -320,13 +359,13 @@ const ReportReceiveCostPage = () => {
                     onClick={() => setModal("receive_status", true)}
                   />
                   <LookupField
-                    label="เจ้าหนี้ / ผู้จำหน่าย"
+                    label="เจ้าหนี้"
                     value={filters.creditor_name}
                     onClick={() => setModal("creditor", true)}
                   />
 
                   <LookupField
-                    label="รุ่นรถ"
+                    label="รุ่นสินค้าย่อย"
                     value={filters.model_name}
                     onClick={() => setModal("model", true)}
                   />
@@ -347,7 +386,7 @@ const ReportReceiveCostPage = () => {
                   />
 
                   <InputField
-                    label="ขนาดเครื่องยนต์ (>= CC)"
+                    label="ขนาดกระบอกสูบ (ซีซี)"
                     value={
                       filters.engine_size_min === "0"
                         ? ""
@@ -360,11 +399,6 @@ const ReportReceiveCostPage = () => {
                       }))
                     }
                     placeholder="เช่น 110"
-                  />
-                  <LookupField
-                    label="สถานที่เก็บรถ"
-                    value={filters.storage_status_name}
-                    onClick={() => setModal("storage_status", true)}
                   />
                   <LookupField
                     label="คลังสินค้า"
@@ -392,7 +426,7 @@ const ReportReceiveCostPage = () => {
 
                     {/* Stock Status Selector */}
                     <SegmentedControl
-                      label="สภาพรถยนต์"
+                      label="สภาพรถ"
                       value={stockStatus}
                       onChange={(val) =>
                         setStockStatus(val as StockStatusFilter)
@@ -550,7 +584,7 @@ const ReportReceiveCostPage = () => {
                       ),
                     },
                     {
-                      header: "เจ้าหนี้ / ผู้จำหน่าย",
+                      header: "เจ้าหนี้",
                       key: "creditor_name",
                       render: (row) => (
                         <BodyText
@@ -653,7 +687,7 @@ const ReportReceiveCostPage = () => {
                 as="p"
                 className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
               >
-                ระบุวันและเจ้าหนี้/ผู้จำหน่ายเพื่อวิเคราะห์ต้นทุนรับเข้า
+                ระบุวันและเจ้าหนี้เพื่อวิเคราะห์ต้นทุนรับเข้า
                 จากนั้นกดปุ่ม{" "}
                 <span className="font-bold text-primary-500">
                   "เริ่มประมวลผล"
@@ -695,7 +729,7 @@ const ReportReceiveCostPage = () => {
         />
         <LookupModal
           open={modals.model}
-          title="เลือกรุ่น"
+          title="เลือกรุ่นสินค้าย่อย"
           columns={[
             { key: "model_code", label: "รหัส" },
             { key: "model_name", label: "ชื่อรุ่น" },
@@ -718,7 +752,7 @@ const ReportReceiveCostPage = () => {
             { key: "code", label: "รหัส" },
             { key: "name", label: "ประเภท" },
           ]}
-          data={[]}
+          data={productTypes}
           onClose={() => setModal("product_type", false)}
           onSelect={(t: any) => {
             setFilters((p) => ({
@@ -754,7 +788,7 @@ const ReportReceiveCostPage = () => {
             { key: "code", label: "รหัส" },
             { key: "name", label: "ชื่อแบบ" },
           ]}
-          data={[]}
+          data={typeCodeOptions}
           onClose={() => setModal("type_code", false)}
           onSelect={(t: any) => {
             setFilters((p) => ({
@@ -781,24 +815,6 @@ const ReportReceiveCostPage = () => {
               receive_status_name: String(s.branch_name),
             }));
             setModal("receive_status", false);
-          }}
-        />
-        <LookupModal
-          open={modals.storage_status}
-          title="เลือกสถานะที่เก็บ"
-          columns={[
-            { key: "code", label: "รหัส" },
-            { key: "name", label: "สถานะ" },
-          ]}
-          data={[]}
-          onClose={() => setModal("storage_status", false)}
-          onSelect={(s: any) => {
-            setFilters((p) => ({
-              ...p,
-              storage_status: String(s.code),
-              storage_status_name: String(s.name),
-            }));
-            setModal("storage_status", false);
           }}
         />
         <LookupModal

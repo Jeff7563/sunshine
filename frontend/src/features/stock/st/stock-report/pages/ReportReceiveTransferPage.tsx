@@ -45,7 +45,11 @@ interface BranchTransferVehicle {
   id: number;
   transfer_no: string;
   transfer_date: string;
+  from_branch_id: number;
   from_branch_name: string;
+  to_branch_id?: number;
+  from_warehouse_id: number;
+  to_warehouse_id: number;
   brand: string;
   model: string;
   color: string;
@@ -87,8 +91,6 @@ const ReportReceiveTransferPage = () => {
     to_warehouse_name: "",
     date_from: "",
     date_to: "",
-    product_type: "",
-    product_type_name: "",
   });
 
   const [dataType, setDataType] = useState<DataTypeFilter>("vehicle");
@@ -113,7 +115,6 @@ const ReportReceiveTransferPage = () => {
     to_branch: false,
     from_warehouse: false,
     to_warehouse: false,
-    product_type: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) =>
     setModals((p) => ({ ...p, [key]: val }));
@@ -126,7 +127,11 @@ const ReportReceiveTransferPage = () => {
           model: v.model_name || v.model || v.model_desc || "-",
           transfer_no: item.transfer_no,
           transfer_date: item.transfer_date,
+          from_branch_id: item.from_branch_id,
           from_branch_name: item.from_branch_name || "-",
+          to_branch_id: item.to_branch_id,
+          from_warehouse_id: item.from_warehouse_id,
+          to_warehouse_id: item.to_warehouse_id,
           status: item.status,
         })),
       )
@@ -134,9 +139,37 @@ const ReportReceiveTransferPage = () => {
         if (filters.date_from && v.transfer_date < filters.date_from)
           return false;
         if (filters.date_to && v.transfer_date > filters.date_to) return false;
+        if (
+          filters.from_branch_id &&
+          String(v.from_branch_id) !== filters.from_branch_id
+        )
+          return false;
+        if (
+          filters.to_branch_id &&
+          String(v.to_branch_id) !== filters.to_branch_id
+        )
+          return false;
+        if (
+          filters.from_warehouse_id &&
+          String(v.from_warehouse_id) !== filters.from_warehouse_id
+        )
+          return false;
+        if (
+          filters.to_warehouse_id &&
+          String(v.to_warehouse_id) !== filters.to_warehouse_id
+        )
+          return false;
         return true;
       });
-  }, [items, filters.date_from, filters.date_to]);
+  }, [
+    items,
+    filters.date_from,
+    filters.date_to,
+    filters.from_branch_id,
+    filters.to_branch_id,
+    filters.from_warehouse_id,
+    filters.to_warehouse_id,
+  ]);
 
   const {
     currentPage,
@@ -277,11 +310,6 @@ const ReportReceiveTransferPage = () => {
                     onChange={(val) =>
                       setFilters((p) => ({ ...p, date_to: val }))
                     }
-                  />
-                  <LookupField
-                    label="ประเภทสินค้า"
-                    value={filters.product_type_name}
-                    onClick={() => setModal("product_type", true)}
                   />
                 </FormSection>
 
@@ -629,24 +657,6 @@ const ReportReceiveTransferPage = () => {
               to_warehouse_name: String(w.warehouse_name),
             }));
             setModal("to_warehouse", false);
-          }}
-        />
-        <LookupModal
-          open={modals.product_type}
-          title="เลือกประเภทสินค้า"
-          columns={[
-            { key: "code", label: "รหัส" },
-            { key: "name", label: "ประเภท" },
-          ]}
-          data={[]}
-          onClose={() => setModal("product_type", false)}
-          onSelect={(t: any) => {
-            setFilters((p) => ({
-              ...p,
-              product_type: String(t.code),
-              product_type_name: String(t.name),
-            }));
-            setModal("product_type", false);
           }}
         />
         <ScrollToTop containerRef={scrollRef} />

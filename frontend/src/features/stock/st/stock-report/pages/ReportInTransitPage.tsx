@@ -98,6 +98,7 @@ const ReportInTransitPage = () => {
         status: item.status,
       })))
       .filter((v: InTransitVehicle) => {
+        if (v.status !== 'pending' && v.status !== 'approved') return false;
         if (filters.date_from && v.transfer_date < filters.date_from) return false;
         if (filters.date_to && v.transfer_date > filters.date_to) return false;
         if (filters.from_branch_name && !v.from_branch_name.includes(filters.from_branch_name)) return false;
@@ -350,9 +351,9 @@ const ReportInTransitPage = () => {
                     {
                       header: 'สถานะ',
                       align: 'center',
-                      render: () => (
+                      render: (row) => (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
-                          In-Transit
+                          {row.status === 'approved' ? 'อนุมัติแล้ว - รอส่ง' : 'รอดำเนินการ'}
                         </span>
                       )
                     }
