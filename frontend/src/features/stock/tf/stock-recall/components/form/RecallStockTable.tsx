@@ -89,9 +89,9 @@ const RecallStockTable = ({
     { key: 'engine_no', header: 'เลขเครื่อง' },
     { key: 'license_plate', header: 'เลขทะเบียน' },
     { key: 'brand_name', header: 'ยี่ห้อ' },
-    { key: 'model_name', header: 'รุ่น' },
-    { key: 'color_name', header: 'สี' },
-    { key: 'warehouse_id', header: 'คลัง' },
+    { key: 'model_name', header: 'รุ่นสินค้าย่อย' },
+    { key: 'color_name', header: 'สีรถ' },
+    { key: 'warehouse_id', header: 'คลังสินค้า' },
     { key: 'aging_days', header: 'จำนวนวันที่รถอยู่สต็อก' },
     { key: 'stock_status', header: 'สถานะ' },
     { key: 'status_date', header: 'วันที่ปิด/วันที่โอน' },
@@ -188,7 +188,7 @@ const RecallStockTable = ({
           },
           {
             key: 'model',
-            label: 'รุ่น',
+            label: 'รุ่นสินค้าย่อย',
             options: modelOptions,
             selected: selectedModelFilters,
             onChange: (next) => {
@@ -199,7 +199,7 @@ const RecallStockTable = ({
           },
           {
             key: 'color',
-            label: 'สี',
+            label: 'สีรถ',
             options: colorOptions,
             selected: selectedColorFilters,
             onChange: (next) => {

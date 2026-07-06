@@ -96,7 +96,7 @@ const RecallManualVehicleModal = ({ open, onClose, onSubmit }: RecallManualVehic
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 p-5">
             <div className="sm:col-span-2">
               <BodyText as="label" className="text-[13px] font-medium text-slate-700 block mb-1.5">
-                ประเภทรถ
+                สภาพรถ
               </BodyText>
               <SegmentedControl
                 options={[
@@ -164,7 +164,7 @@ const RecallManualVehicleModal = ({ open, onClose, onSubmit }: RecallManualVehic
                 value={form.model_name}
                 onChange={(e) => set('model_name', e.target.value)}
                 className={STOCK_INPUT_CLASS}
-                placeholder="รุ่น"
+                placeholder="รุ่นสินค้าย่อย"
               />
             </div>
 

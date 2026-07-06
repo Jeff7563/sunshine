@@ -13,12 +13,6 @@ export const RECALL_STOCK_STATUS_LABELS: Record<string, string> = {
   รับซื้อ: 'รับซื้อ',
 };
 
-export const RECALL_STATUS_CHECKBOX_OPTIONS = [
-  { value: 'พร้อมขาย', label: 'พร้อมขาย' },
-  { value: 'รับเทิร์น', label: 'เทิร์น' },
-  { value: 'รถคืน', label: 'ยึด' },
-] as const;
-
 export function recallStockStatusLabel(status?: StockStatus | string): string {
   if (!status) return '-';
   return RECALL_STOCK_STATUS_LABELS[status] ?? status;
