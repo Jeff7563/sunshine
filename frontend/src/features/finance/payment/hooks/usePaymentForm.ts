@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback } from 'react'
 import { Alert } from '@/utils/sweetalert'
-import { useAuth } from '@/features/auth/hooks/useAuth'
+import { useAuth } from '@/regionAPI/auth/useAuth'
 import {
   generatePaymentRefNo,
   generateReceiptNo,
