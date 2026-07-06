@@ -62,7 +62,7 @@ export default function CostFormContainer() {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
 
-  const { items, requestCancel } = useStStockCost();
+  const { items, addItem, updateItem, requestCancel, fetchItems } = useStStockCost();
   const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStStockReceive();
   const { data: employees, fetchUsers } = useSystemUsers();
@@ -71,7 +71,8 @@ export default function CostFormContainer() {
 
   useEffect(() => {
     fetchUsers();
-  }, [fetchUsers]);
+    fetchItems();
+  }, [fetchUsers, fetchItems]);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -217,16 +218,16 @@ export default function CostFormContainer() {
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<boolean> => {
     if (!formData.receive_ref_no || !formData.branch_id) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่อ้างอิงใบรับและสาขา');
-      return;
+      return false;
     }
 
     const activeVehicles = vehicleList.filter((v) => (v as CostVehicleItem & { _isSelected?: boolean })._isSelected !== false);
     if (activeVehicles.length === 0) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกอย่างน้อย 1 คันเพื่อบันทึกต้นทุน');
-      return;
+      return false;
     }
 
     const branchName = branches.find((b) => b.id === formData.branch_id)?.branch_name || '-';
@@ -236,7 +237,7 @@ export default function CostFormContainer() {
       { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
       { label: 'วันที่บันทึกรับต้นทุน', value: formData.record_date || '-' },
       { label: 'สาขาที่บันทึก', value: branchName },
-      { label: 'ผู้จำหน่าย/เจ้าหนี้', value: formData.creditor_name || '-' },
+      { label: 'เจ้าหนี้', value: formData.creditor_name || '-' },
       { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },
       { label: 'ใบกำกับภาษี / วันที่', value: `${formData.tax_invoice_no || '-'} (${formData.tax_invoice_date || '-'})` },
       { label: 'ต้นทุนก่อนภาษีรวม', value: `${amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
@@ -269,11 +270,17 @@ export default function CostFormContainer() {
       headerTitle: 'บันทึกข้อมูลเอกสารต้นทุนมอเตอร์ไซค์',
     })) as { isConfirmed?: boolean } | undefined;
 
-    if (!confirmResult?.isConfirmed) return;
+    if (!confirmResult?.isConfirmed) return false;
+
+    if (editingId) {
+      await updateItem(editingId, formData, activeVehicles);
+    } else {
+      await addItem(formData, activeVehicles);
+    }
 
     resetForm();
     setIsFormOpen(false);
-    Alert.success('บันทึกข้อมูลสำเร็จ');
+    return true;
   };
 
   const presenceUserName = account
@@ -334,7 +341,7 @@ export default function CostFormContainer() {
     }
   };
 
-  const handleSaveRedirect = () => {
+  const handleSaveRedirect = async () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเอกสารอ้างอิงและสาขา');
       return;
@@ -343,8 +350,10 @@ export default function CostFormContainer() {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'ต้องมีรายการรถอย่างน้อย 1 รายการ');
       return;
     }
-    handleSave();
-    navigate('/stock/receive/history');
+    const saved = await handleSave();
+    if (saved) {
+      navigate('/stock/receive/history');
+    }
   };
 
   const handleOpenVoidModal = (id: number) => {
@@ -412,7 +421,7 @@ export default function CostFormContainer() {
                       'เลขที่ต้นทุนรถ': formData.cost_code || 'รายการใหม่',
                       'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
                       'วันที่บันทึก': formData.record_date || '-',
-                      'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
+                      'เจ้าหนี้': formData.creditor_name || '-',
                       'พนักงานผู้รับรถ': (() => {
                         const emp = uiEmployees?.find((e) => e.user_id === Number(formData.receiver_id));
                         const name = emp ? `${emp.first_name ?? ''} ${emp.last_name ?? ''}`.trim() : '';

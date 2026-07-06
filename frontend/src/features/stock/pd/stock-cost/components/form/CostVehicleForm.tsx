@@ -160,13 +160,13 @@ const CostVehicleForm = ({
       render: (row) => <BodyText as="span" className="font-semibold text-gray-905 uppercase">{row.brand || '-'}</BodyText>
     },
     {
-      header: 'รุ่น',
+      header: 'รุ่นสินค้าย่อย',
       key: 'model_desc',
       sortable: true,
       render: (row) => <BodyText className="text-gray-800 uppercase truncate max-w-[150px] font-medium">{row.model_desc || (row as any).model || '-'}</BodyText>
     },
     {
-      header: 'สี',
+      header: 'สีรถ',
       key: 'color',
       sortable: true,
       render: (row) => (
@@ -263,8 +263,8 @@ const CostVehicleForm = ({
 
   const columnPickerOptions = [
     { key: 'brand', header: 'ยี่ห้อ' },
-    { key: 'model_desc', header: 'รุ่น' },
-    { key: 'color', header: 'สี' },
+    { key: 'model_desc', header: 'รุ่นสินค้าย่อย' },
+    { key: 'color', header: 'สีรถ' },
     { key: 'chassis_no', header: 'เลขตัวถัง' },
     { key: 'engine_no', header: 'เลขเครื่อง' },
     { key: 'manufacture_year', header: 'ปีผลิต/จดทะเบียน' },
