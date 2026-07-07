@@ -1,16 +1,17 @@
-import React, { useState } from 'react'
-import { MdOutlineCancel } from 'react-icons/react-icons/md'
+import { useState } from 'react'
+import { MdOutlineCancel } from 'react-icons/md'
 import { StepFormLayout } from '@/components'
 import { SalesStickyFormHeader } from '@/features/sales/components'
 import { FormField as Field, InputField, LookupField } from '@/components/forms'
 import DatePicker from '@/components/forms/DatePicker'
+import { CancelInstallmentToolsButtons } from '../components/CancelInstallmentToolsButtons'
 
 const CancelInstallmentPage = () => {
   const [formData, setFormData] = useState({
     payment_ref_no: '',
-    payment_date: new Date(),
+    payment_date: new Date().toISOString().split('T')[0],
     receipt_no: '',
-    receipt_date: new Date(),
+    receipt_date: new Date().toISOString().split('T')[0],
     branch_code: '',
     branch_name: '',
     payment_method_code: '',
@@ -32,6 +33,7 @@ const CancelInstallmentPage = () => {
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
+        tools={<CancelInstallmentToolsButtons />}
         header={
           <SalesStickyFormHeader
             title="ยกเลิกการรับค่างวด/ตัดสด"
@@ -72,7 +74,7 @@ const CancelInstallmentPage = () => {
                   <Field label="สาขาที่รับชำระ" className="col-span-12 md:col-span-4" required>
                     <div className="flex gap-2">
                       <div className="w-2/5">
-                        <LookupField label="" value={formData.branch_code} placeholder="รหัสสาขา" />
+                        <LookupField label="" value={formData.branch_code} placeholder="รหัสสาขา" onClick={() => {}} />
                       </div>
                       <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
                         {formData.branch_name || '—'}
@@ -82,7 +84,7 @@ const CancelInstallmentPage = () => {
                   <Field label="ชำระโดย" className="col-span-12 md:col-span-4" required>
                     <div className="flex gap-2">
                       <div className="w-2/5">
-                        <LookupField label="" value={formData.payment_method_code} placeholder="รหัส" />
+                        <LookupField label="" value={formData.payment_method_code} placeholder="รหัส" onClick={() => {}} />
                       </div>
                       <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
                         {formData.payment_method_name || '—'}
