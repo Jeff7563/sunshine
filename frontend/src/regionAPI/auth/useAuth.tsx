@@ -2,7 +2,7 @@ import { useState, useEffect, useContext, createContext } from 'react';
 import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
-import { setAuthTokenResolver } from '@/regionAPI/shared';
+import { setAuthTokenResolver, setRoleCodesResolver } from '@/regionAPI/shared';
 import { getBypassAccount, isAuthBypassEnabled, getBypassModules, isFullAccessEnabled } from '@/features/auth/authBypass';
 import { clearForbiddenPaths } from '@/features/auth/utils/statusRedirect';
 
@@ -54,6 +54,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setAuthTokenResolver(() => token);
     return () => setAuthTokenResolver(null);
   }, [token]);
+
+  // sync roleCodes ปัจจุบันเข้า resolver ใน regionAPI/shared/config
+  // เพื่อให้ axios interceptor (middleware/http) เช็คสิทธิ์ dev/devops ได้ตอน error
+  useEffect(() => {
+    setRoleCodesResolver(() => roleCodes);
+    return () => setRoleCodesResolver(null);
+  }, [roleCodes]);
 
   useEffect(() => {
     const handleClearAuth = () => clearAuthState();
