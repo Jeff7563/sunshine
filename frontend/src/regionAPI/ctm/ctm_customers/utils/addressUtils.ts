@@ -53,7 +53,7 @@ export const parseThaiIdCardAddress = (rawAddress: string, dataset: ThaiTambon[]
   const amphurName = findLongestMatch(text, [...new Set(provinceRows.map((i) => i.amphurName))]);
   const amphurRows = amphurName ? provinceRows.filter((i) => i.amphurName === amphurName) : provinceRows;
   const tambonName = findLongestMatch(text, [...new Set(amphurRows.map((i) => i.tambonName))]);
-  const houseNo = text.match(/(?:เลขที่|บ้านเลขที่)?\s*(\d+[\/\-]?\d*)/)?.[1] ?? '';
+  const houseNo = text.match(/(?:เลขที่|บ้านเลขที่)?\s*(\d+[/-]?\d*)/)?.[1] ?? '';
   const villageNo = text.match(/หมู่(?:ที่)?\s*(\d+)/)?.[1] ?? '';
   const area = '(?:ตำบล|ต\\.|อำเภอ|อ\\.|จังหวัด|จ\\.|หมู่(?:ที่)?|รหัสไปรษณีย์|\\d{5}|$)';
   const soi = text.match(new RegExp(`(?:ซอย|ซ\\.)\\s*(.+?)(?=\\s*${area})`))?.[1]?.trim() ?? '';

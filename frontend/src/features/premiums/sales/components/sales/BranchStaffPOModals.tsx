@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbX, TbSearch, TbFolder, TbUser, TbFileText } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface ModalProps {
     isOpen: boolean;
@@ -205,4 +205,4 @@ export const POModal: React.FC<POModalProps> = ({
             </div>
         </div>
     );
-};
+};

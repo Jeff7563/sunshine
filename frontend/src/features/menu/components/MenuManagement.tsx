@@ -1,5 +1,5 @@
 import { PageTitle, SectionTitle } from '@/components';
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX } from 'react-icons/tb';
 import { menuManagementApi } from '@/regionAPI/rbac/menu_management';
 import { getIconComponent } from '@/utils/ui/iconMapper';
@@ -200,7 +200,7 @@ const MenuManagement = () => {
   };
 
   const handleDelete = async (menu: Menu) => {
-    const confirmed = window.confirm(`ต้องการลบเมนู \"${menu.name}\" ใช่หรือไม่?`);
+    const confirmed = window.confirm(`ต้องการลบเมนู "${menu.name}" ใช่หรือไม่?`);
     if (!confirmed) return;
 
     try {

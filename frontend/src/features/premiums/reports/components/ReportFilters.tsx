@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbFilter, TbSearch, TbCalendar, TbBox } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { BodyText } from '@/features/premiums/components';
 
 
 interface ReportFiltersProps {

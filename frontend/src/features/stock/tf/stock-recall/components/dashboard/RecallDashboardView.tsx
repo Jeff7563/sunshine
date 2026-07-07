@@ -1,280 +1,351 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaPencil } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbRefresh, TbArrowBackUp, TbSearch } from 'react-icons/tb';
-import { DashboardMainTable, ScrollToTop } from '@/components';
+import React, { useMemo } from 'react';
+import { TbBan, TbSearch, TbRefresh, TbArrowBackUp } from 'react-icons/tb';
+import { ScrollToTop } from '@/components';
 import { VoidModal, ActionSpeedDial } from '@/features/stock/components';
-import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { MetricCard } from '@/components/dashboard/DashboardMetrics';
+import {
+  StockFilterPanel,
+  StockColumnPicker,
+  StockHistoryTable,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
-import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
+import { formatDateCE } from '@/features/stock/utils/formatDate';
+import {
+  countRecallByDoneFilter,
+  recallStatusLabel,
+  type RecallHistoryFilters,
+} from '../../lib/recallHistoryUtils';
+import RecallViewModal from '../modals/RecallViewModal';
+
+const ALL_COLUMN_KEYS = [
+  'recall_no',
+  'recall_date',
+  'from_branch_name',
+  'processed_date',
+  'created_by',
+  'total_vehicles',
+  'status',
+  'tools',
+];
+
+const DEFAULT_VISIBLE_KEYS = [
+  'recall_no',
+  'recall_date',
+  'from_branch_name',
+  'processed_date',
+  'created_by',
+  'total_vehicles',
+  'status',
+  'tools',
+];
 
 interface RecallDashboardViewProps {
   recallHistory: RecallHistoryItem[];
   filteredHistoryItems: RecallHistoryItem[];
   paginatedHistory: RecallHistoryItem[];
+  totalVehicles: number;
+  filters: RecallHistoryFilters;
+  rememberPreferences: RememberPreferenceState;
   historyPage: number;
   setHistoryPage: (page: number) => void;
   historyPageSize: number;
   setHistoryPageSize: (size: number) => void;
-  searchTerm: string;
-  statusFilter: string;
-  dateFilterVal: { from: string | null; to: string | null; mode: 'all' | 'custom' };
-  setStatusFilter: (status: string) => void;
-  handleFilterChange: (changes: Partial<SalesDashboardFilters>) => void;
-  handleResetFilters: () => void;
+  onFilterChange: (changes: Partial<RecallHistoryFilters>) => void;
+  onResetFilters: () => void;
   fetchItems: () => void;
   scrollRef: React.RefObject<HTMLDivElement>;
   modals: { void: boolean };
   setModal: (key: 'void', open: boolean) => void;
   itemToVoid: string | null;
   setItemToVoid: (value: string | null) => void;
+  viewItem: RecallHistoryItem | null;
+  setViewItem: (item: RecallHistoryItem | null) => void;
   handleVoid: (remark: string) => void;
+  onEdit: (item: RecallHistoryItem) => void;
   userName: string;
   today: string;
 }
 
-const docStatusBadge = (status: string) => {
-  const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase shadow-sm border whitespace-nowrap";
-  if (status === 'completed') return <BodyText as="span" className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5`}>✓ ปิดงาน (HQ)</BodyText>;
-  if (status === 'branch_acknowledged') return <BodyText as="span" className={`${base} bg-blue-50 text-blue-600 border-blue-200 px-4 py-1.5`}>สาขารับทราบแล้ว</BodyText>;
-  if (status === 'hq_requested') return <BodyText as="span" className={`${base} bg-amber-50 text-amber-600 border-amber-200 px-4 py-1.5`}>HQ เรียกเก็บ</BodyText>;
-  return <BodyText as="span" className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5`}>ยกเลิก</BodyText>;
+const docStatusBadge = (status: RecallHistoryItem['status']) => {
+  const label = recallStatusLabel(status);
+  const styles: Record<string, string> = {
+    completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    branch_acknowledged: 'bg-blue-50 text-blue-700 border-blue-200',
+    hq_requested: 'bg-amber-50 text-amber-700 border-amber-200',
+    pending: 'bg-slate-50 text-slate-600 border-slate-200',
+    cancelled: 'bg-red-50 text-red-600 border-red-200',
+  };
+  return (
+    <BodyText
+      as="span"
+      className={`px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${styles[status] ?? 'bg-gray-50 text-gray-500 border-gray-200'}`}
+    >
+      {label}
+    </BodyText>
+  );
 };
 
 const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
   recallHistory,
   filteredHistoryItems,
   paginatedHistory,
+  totalVehicles,
+  filters,
+  rememberPreferences,
   historyPage,
   setHistoryPage,
   historyPageSize,
   setHistoryPageSize,
-  searchTerm,
-  statusFilter,
-  dateFilterVal,
-  setStatusFilter,
-  handleFilterChange,
-  handleResetFilters,
+  onFilterChange,
+  onResetFilters,
   fetchItems,
   scrollRef,
   modals,
   setModal,
   itemToVoid,
   setItemToVoid,
+  viewItem,
+  setViewItem,
   handleVoid,
+  onEdit,
   userName,
-  today
+  today,
 }) => {
-  const navigate = useNavigate();
-  const totalVehicles = recallHistory.reduce((sum: number, item: RecallHistoryItem) => sum + (item.total_vehicles || 0), 0);
+  const pendingCount = countRecallByDoneFilter(recallHistory, 'pending');
+  const doneCount = countRecallByDoneFilter(recallHistory, 'done');
 
-  const filters: SalesDashboardFilters = {
-    searchTerm,
-    dateFrom: dateFilterVal.from || '',
-    dateTo: dateFilterVal.to || '',
-    branch: 'all',
-    documentType: 'all',
-    vehicleType: 'all',
-    vehicleCondition: 'all',
-    source: 'all',
-    status: statusFilter as any,
-    openForSale: 'all'
-  };
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'recall_no',
+        header: 'เลขที่ใบเรียกเก็บ',
+        render: (item: RecallHistoryItem) => (
+          <BodyText
+            as="span"
+            className={`text-sm font-medium whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}
+          >
+            {item.recall_no}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'recall_date',
+        header: 'วันที่เรียกเก็บ',
+        render: (item: RecallHistoryItem) => (
+          <BodyText as="span" className="text-sm text-gray-950 tabular-nums whitespace-nowrap">
+            {formatDateCE(item.recall_date)}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'from_branch_name',
+        header: 'สาขาที่เรียกเก็บ',
+        render: (item: RecallHistoryItem) => (
+          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
+            {item.from_branch_name}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'processed_date',
+        header: 'วันที่ดำเนินการ',
+        render: (item: RecallHistoryItem) => (
+          <BodyText as="span" className="text-sm text-gray-950 tabular-nums whitespace-nowrap">
+            {item.processed_date ? formatDateCE(item.processed_date) : '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'created_by',
+        header: 'ผู้ทำรายการ',
+        render: (item: RecallHistoryItem) => (
+          <BodyText
+            as="span"
+            className={`text-sm font-medium whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}
+          >
+            {item.created_by}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'total_vehicles',
+        header: 'จำนวนรถ',
+        render: (item: RecallHistoryItem) => (
+          <BodyText as="span" className="text-sm font-medium text-gray-800 tabular-nums whitespace-nowrap">
+            {item.total_vehicles} คัน
+          </BodyText>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        render: (item: RecallHistoryItem) => docStatusBadge(item.status),
+      },
+      {
+        key: 'tools',
+        header: 'เครื่องมือ',
+        render: (item: RecallHistoryItem) => (
+          <div className="flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setViewItem(item);
+              }}
+              className="w-9 h-9 rounded-lg flex items-center justify-center border bg-slate-800 border-slate-800 text-white hover:bg-slate-700 transition-all"
+              title="ดูรายละเอียด"
+            >
+              <TbSearch className="w-4 h-4" />
+            </button>
+            {item.status !== 'cancelled' && item.status !== 'completed' && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setItemToVoid(item.recall_no);
+                  setModal('void', true);
+                }}
+                className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500 transition-all"
+                title="ยกเลิกใบเรียกเก็บ"
+              >
+                <TbBan className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [setViewItem, setItemToVoid, setModal],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.recall.history.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
+
+  const doneFilterSections = [
+    {
+      key: 'doneFilter',
+      label: 'สถานะดำเนินการ',
+      options: [
+        { value: 'pending', label: `ยังไม่ดำเนินการ (${pendingCount})` },
+        { value: 'done', label: `ดำเนินการแล้ว (${doneCount})` },
+      ],
+      selected: [filters.doneFilter],
+      onChange: (next: string[]) => {
+        if (next.length === 0) {
+          onFilterChange({ doneFilter: 'pending' });
+          return;
+        }
+        const toggled = next.find((v) => v !== filters.doneFilter) ?? next[next.length - 1];
+        onFilterChange({ doneFilter: toggled as RecallHistoryFilters['doneFilter'] });
+      },
+      alwaysShow: true,
+    },
+  ];
 
   return (
-    <div className="space-y-6 p-8 relative min-h-0 bg-white">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติการเรียกเก็บรถเข้าสำนักงานใหญ่</SectionTitle>
-            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">Stock Recall</BodyText>
-          </div>
-          <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลเรียกเก็บรถเข้าสำนักงานใหญ่ทั้งหมด</BodyText>
+    <div className="space-y-4 p-6 md:p-8 relative min-h-0 bg-white">
+      <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div className="shrink-0 min-w-0">
+          <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">
+            ประวัติการเรียกเก็บรถเข้าสำนักงานใหญ่
+          </SectionTitle>
+          <BodyText as="p" className="mt-1 text-sm text-gray-500">
+            {filteredHistoryItems.length.toLocaleString('th-TH')} รายการ · {totalVehicles.toLocaleString('th-TH')} คัน
+          </BodyText>
         </div>
-        <div className="flex items-center">
+
+        <div className="flex flex-wrap items-center gap-2 xl:justify-end min-w-0">
+          <StockFilterPanel
+            variant="inline"
+            showDateInToolbar
+            dropdownId="recall-history-filter-dropdown"
+            searchTerm={filters.searchTerm}
+            onSearchChange={(v) => onFilterChange({ searchTerm: v })}
+            dateFrom={filters.dateFrom}
+            dateTo={filters.dateTo}
+            onDateFromChange={(v) => onFilterChange({ dateFrom: v })}
+            onDateToChange={(v) => onFilterChange({ dateTo: v })}
+            onReset={onResetFilters}
+            checkboxSections={doneFilterSections}
+            extraActiveCount={filters.doneFilter === 'done' ? 1 : 0}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
+          />
           <button
             type="button"
             onClick={() => fetchItems()}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition shrink-0 h-[38px]"
           >
             <TbRefresh className="h-4 w-4" />
-            รีเฟรชข้อมูล
+            รีเฟรช
           </button>
         </div>
       </header>
 
-      {/* Dashboard Filter Cards */}
-      <section aria-labelledby="stock-dashboard-summary-heading" className="space-y-4">
-        <SectionTitle as="h2" id="stock-dashboard-summary-heading" className="sr-only">Stock dashboard summary</SectionTitle>
-        <div className={`grid grid-cols-1 ${statusFilter === 'all' ? 'md:grid-cols-3 xl:grid-cols-3' : 'md:grid-cols-1 xl:grid-cols-1'} gap-6`}>
-          {(statusFilter === 'all' || statusFilter === 'hq_requested') && (
-            <div onClick={() => setStatusFilter(statusFilter === 'hq_requested' ? 'all' : 'hq_requested')} className="cursor-pointer transition-all">
-              <MetricCard 
-                icon={<TbFileDescription size={20} />} 
-                title="HQ เรียกเก็บ" 
-                value={`${recallHistory.filter(i => i.status === 'hq_requested').length} รายการ`} 
-                trend="รอสาขารับทราบ" 
-                trendUp={false} 
-              />
-            </div>
-          )}
-          {(statusFilter === 'all' || statusFilter === 'branch_acknowledged') && (
-            <div onClick={() => setStatusFilter(statusFilter === 'branch_acknowledged' ? 'all' : 'branch_acknowledged')} className="cursor-pointer transition-all">
-              <MetricCard 
-                icon={<TbBuildingWarehouse size={20} />} 
-                title="สาขารับทราบแล้ว" 
-                value={`${recallHistory.filter(i => i.status === 'branch_acknowledged').length} รายการ`} 
-                trend="กำลังเตรียมรถโอนกลับ" 
-                trendUp={true} 
-              />
-            </div>
-          )}
-          {(statusFilter === 'all' || statusFilter === 'completed') && (
-            <div onClick={() => setStatusFilter(statusFilter === 'completed' ? 'all' : 'completed')} className="cursor-pointer transition-all">
-              <MetricCard 
-                icon={<TbCalendarSearch size={20} />} 
-                title="ปิดงาน (HQ)" 
-                value={`${recallHistory.filter(i => i.status === 'completed').length} รายการ`} 
-                trend="รับรถเข้าสต็อก สนง. ใหญ่สำเร็จ" 
-                trendUp={true} 
-              />
-            </div>
-          )}
-        </div>
-      </section>
+      <StockHistoryTable
+        title="รายการประวัติการเรียกเก็บรถ"
+        subtitle={`${filteredHistoryItems.length} รายการ`}
+        icon={TbArrowBackUp}
+        data={paginatedHistory}
+        visibleColumns={visibleColumns}
+        onColumnOrderChange={handleColumnOrderChange}
+        onRowClick={(item) => setViewItem(item)}
+        rowClassName={(item) =>
+          item.status === 'cancelled' ? 'bg-red-50/20 opacity-70' : ''
+        }
+        pagination={{
+          currentPage: historyPage,
+          totalItems: filteredHistoryItems.length,
+          pageSize: historyPageSize,
+          onPageChange: setHistoryPage,
+          onPageSizeChange: (size) => {
+            setHistoryPageSize(size);
+            setHistoryPage(1);
+          },
+        }}
+      />
 
-      <div className="flex flex-col gap-4">
-        <FilterPanel
-          filters={filters}
-          onChange={handleFilterChange}
-          onReset={handleResetFilters}
-          hideSource={true}
-          hideOpenForSale={true}
-          customDocumentOptions={['ใบเรียกเก็บรถ', 'อื่นๆ']}
-          customStatusOptions={[
-            { value: 'all', label: 'ทั้งหมด' },
-            { value: 'hq_requested', label: 'HQ เรียกเก็บ' },
-            { value: 'branch_acknowledged', label: 'สาขารับทราบแล้ว' },
-            { value: 'completed', label: 'ปิดงาน (HQ)' },
-            { value: 'cancelled', label: 'ยกเลิก' },
-          ]}
-          searchPlaceholder="ค้นหาเลขที่ใบเรียกเก็บ..."
-        />
+      <RecallViewModal
+        open={!!viewItem}
+        item={viewItem}
+        onClose={() => setViewItem(null)}
+        onEdit={onEdit}
+      />
 
-        <div className="w-full">
-          <section aria-labelledby="stock-dashboard-table-heading">
-            <SectionTitle as="h2" id="stock-dashboard-table-heading" className="sr-only">Stock dashboard table</SectionTitle>
-            <DashboardMainTable
-              title="รายการประวัติการเรียกเก็บรถ"
-              subtitle={`Total: ${recallHistory.length} Transactions | ${totalVehicles} Vehicles`}
-              icon={TbArrowBackUp}
-              isWhiteHeader={true}
-              data={paginatedHistory}
-              onRowClick={(item: RecallHistoryItem) => navigate('/stock/recall', { state: { editItem: item } })}
-              rowClassName={(item: RecallHistoryItem) => 
-                item.status === 'cancelled' ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' : ''
-              }
-              columns={[
-                { 
-                  header: 'เลขที่ใบเรียกเก็บ', 
-                  key: 'recall_no', 
-                  width: '15%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.recall_no}</BodyText> 
-                },
-                { 
-                  header: 'วันที่เรียกเก็บ', 
-                  key: 'recall_date', 
-                  width: '15%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{item.recall_date}</BodyText> 
-                },
-                { 
-                  header: 'สาขาที่โอนออก', 
-                  key: 'from_branch_name', 
-                  width: '25%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.from_branch_name}</BodyText> 
-                },
-                { 
-                  header: 'ผู้ทำรายการ', 
-                  width: '20%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => (
-                    <div className="flex flex-col">
-                      <BodyText as="span" className={`text-sm font-medium ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.created_by}</BodyText>
-                      <BodyText as="span" className="text-xs font-medium text-gray-400 uppercase">STAFF</BodyText>
-                    </div>
-                  ) 
-                },
-                { 
-                  header: 'จำนวนรถ', 
-                  align: 'center', 
-                  width: '10%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">{item.total_vehicles} คัน</BodyText> 
-                },
-                { 
-                  header: 'สถานะ', 
-                  align: 'center', 
-                  width: '10%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => docStatusBadge(item.status) 
-                },
-                {
-                  header: 'เครื่องมือ', 
-                  align: 'center', 
-                  width: '10%', 
-                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
-                  render: (item) => (
-                    <div className="flex justify-center gap-2 transition-all">
-                      <button 
-                        onClick={e => { e.stopPropagation(); navigate('/stock/recall', { state: { editItem: item } }); }} 
-                        className="w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn bg-slate-900 border-slate-900 text-white hover:bg-slate-700 hover:border-slate-700 shadow-md"
-                        title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไข/ดูข้อมูล'}
-                      >
-                        {item.status === 'cancelled' ? (
-                          <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
-                        ) : (
-                          <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                        )}
-                      </button>
-                      {item.status !== 'cancelled' && (
-                        <button 
-                          onClick={e => { e.stopPropagation(); setItemToVoid(item.recall_no); setModal('void', true); }} 
-                          className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn" 
-                          title="ปิดใบเรียกเก็บ (Void)"
-                        >
-                          <TbBan className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
-                        </button>
-                      )}
-                    </div>
-                  )
-                }
-              ]}
-              pagination={{ 
-                currentPage: historyPage, 
-                totalItems: filteredHistoryItems.length, 
-                pageSize: historyPageSize, 
-                onPageChange: setHistoryPage, 
-                onPageSizeChange: size => { setHistoryPageSize(size); setHistoryPage(1); } 
-              }}
-            />
-          </section>
-        </div>
-      </div>
-
-      <VoidModal 
-        open={modals.void} 
-        onClose={() => { setModal('void', false); setItemToVoid(null); }} 
-        onConfirm={handleVoid} 
-        docNo={itemToVoid || ''} 
-        docType="ใบเรียกเก็บรถ" 
-        title="ปิดใบเรียกเก็บ" 
-        requestedBy={userName} 
-        voidDate={today} 
+      <VoidModal
+        open={modals.void}
+        onClose={() => {
+          setModal('void', false);
+          setItemToVoid(null);
+        }}
+        onConfirm={handleVoid}
+        docNo={itemToVoid || ''}
+        docType="ใบเรียกเก็บรถ"
+        title="ยกเลิกใบเรียกเก็บ"
+        requestedBy={userName}
+        voidDate={today}
       />
       <ScrollToTop containerRef={scrollRef} />
       <ActionSpeedDial onAction={() => {}} />

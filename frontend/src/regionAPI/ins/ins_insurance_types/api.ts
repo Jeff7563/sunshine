@@ -3,7 +3,6 @@ import { unwrapRow, unwrapRows, type ApiResponse } from '@/regionAPI/shared/apiR
 import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from './types';
 
 const BASE = '/api/v1/ins-insurance-types';
-
 export const getInsInsuranceTypes = async (): Promise<InsInsuranceTypeRecord[]> => {
   const response = await requestJson<ApiResponse<InsInsuranceTypeRecord[]>>(
     BASE,

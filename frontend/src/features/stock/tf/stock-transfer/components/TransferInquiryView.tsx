@@ -9,20 +9,18 @@ import {
   TbFilter
 } from 'react-icons/tb';
 import { LookupModal, Button } from '@/components';
-import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
-import DatePicker from '@/components/forms/DatePicker';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { AuditLogTimeline } from '@/features/stock/components';
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { searchVehicleLifecycle } from '../lib/vehicleLifecycle';
+import type { VehicleLifecycleResult } from '../lib/vehicleLifecycleTypes';
 
 import { 
   VehicleOverviewTab, 
-  TransferHistoryTab
+  TransferHistoryTab,
+  LifecycleTimeline,
 } from './inquiry';
 
 interface TransferInquiryViewProps {
@@ -38,9 +36,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const [searchValue, setSearchValue] = useState('');
   const [searchBranchId, _setSearchBranchId] = useState<number | ''>('');
   const [searchWarehouseId, _setSearchWarehouseId] = useState<number | ''>('');
-  const [searchModelDesc, setSearchModelDesc] = useState('');
+  const [searchModelDesc, _setSearchModelDesc] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [hasResult, setHasResult] = useState(false);
   const [isLookupOpen, setIsLookupOpen] = useState(false);
   const [showCost, setShowCost] = useState(false);
   const [_showSearchPopover, _setShowSearchPopover] = useState(false);
@@ -48,27 +45,9 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   // Result tab state
   const [activeResultTab, setActiveResultTab] = useState<'overview' | 'history' | 'timeline'>('overview');
 
-  // History filter state
-  const [historyFilterType, setHistoryFilterType] = useState<'all' | 'warehouse' | 'branch'>('all');
-  const [historySearchQuery, setHistorySearchQuery] = useState('');
-  const [historyDateFrom, setHistoryDateFrom] = useState<string | null>(null);
-  const [historyDateTo, setHistoryDateTo] = useState<string | null>(null);
-
-  const allHistoryColumns = [
-    { key: 'transfer_date', header: 'วันที่โอน' },
-    { key: 'transfer_no', header: 'เลขที่เอกสาร' },
-    { key: 'type', header: 'ประเภทการโอน' },
-    { key: 'from', header: 'ต้นทาง' },
-    { key: 'to', header: 'ปลายทาง' },
-    { key: 'user', header: 'ผู้ทำรายการ' },
-  ];
-  const [historyVisibleCols, setHistoryVisibleCols] = useState<string[]>(allHistoryColumns.map(c => c.key));
-
   // Data state
-  const [vehicleInfo, setVehicleInfo] = useState<any>(null);
-  const [transferHistory, setTransferHistory] = useState<any[]>([]);
+  const [lifecycleResult, setLifecycleResult] = useState<VehicleLifecycleResult | null>(null);
   const { vehicles } = useVehicleMaster();
-  const { items: savedTransfers } = useStStockTransfer();
 
   const combinedVehiclesForLookup = useMemo(() => {
     return vehicles.filter(v => {
@@ -79,99 +58,46 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
         return matchBranch && matchWarehouse && matchModel;
       }
       return true;
-    }).map(v => ({ ...v, brand: `${v.brand_name} ${v.model_name}` }));
+    }).map(v => ({
+      ...v,
+      brand: `${v.brand_name} ${v.model_name}`,
+    }));
   }, [vehicles, searchType, searchBranchId, searchWarehouseId, searchModelDesc]);
 
-  const _resetSearchState = () => {
-    setHasResult(false);
-    setVehicleInfo(null);
-    setTransferHistory([]);
-    setSearchValue('');
-    setSearchModelDesc('');
-    setHistoryFilterType('all');
-    setHistorySearchQuery('');
-    setHistoryDateFrom(null);
-    setHistoryDateTo(null);
-    setHistoryVisibleCols(allHistoryColumns.map(c => c.key));
-  };
+  const transferHistory = lifecycleResult?.transferHistory || [];
+  const hasResult = Boolean(lifecycleResult);
 
-  const handleSearch = (value?: string) => {
+  const handleSearch = async (value?: string) => {
     if (searchType === 'model') {
       setIsLookupOpen(true);
       return;
     }
+
     const q = (value || searchValue).toUpperCase().trim();
     if (!q) {
-      setHasResult(false);
-      setVehicleInfo(null);
-      setTransferHistory([]);
+      setLifecycleResult(null);
       return;
     }
 
     setIsSearching(true);
-    setTimeout(() => {
-      setIsSearching(false);
-
-      const foundMaster = vehicles.find(v =>
-        v.chassis_no.toUpperCase().includes(q) || v.contract_no?.toUpperCase().includes(q)
-      );
-
-      if (foundMaster) {
-        const history = savedTransfers
-          .filter(t => t.vehicles.some(v => v.chassis_no === foundMaster.chassis_no))
-          .map(t => ({
-            id: t.id,
-            transfer_no: t.transfer_no,
-            transfer_date: t.transfer_date,
-            type: t.transfer_type,
-            from: t.from_branch_name || t.from_warehouse_name,
-            to: t.to_branch_name || t.to_warehouse_name,
-            status: t.status,
-            user: t.transfer_staff_id
-          }));
-
-        const auditLogs = getAuditLogs().filter(
-          log => log.ref_no === foundMaster.chassis_no || log.vehicle_id === foundMaster.chassis_no
-        );
-
-        const enriched = {
-          ...foundMaster,
-          sub_model: foundMaster.sub_model || 'Standard',
-          transfer_history: history,
-          audit_logs: auditLogs
-        };
-
-        setHasResult(true);
-        setVehicleInfo(enriched);
-        setTransferHistory(enriched.transfer_history || []);
+    try {
+      const result = await searchVehicleLifecycle({ query: q, vehicles });
+      if (result) {
+        setLifecycleResult(result);
         setActiveResultTab('overview');
         Alert.toast('ค้นหาข้อมูลสำเร็จ', 'success');
       } else {
-        setHasResult(false);
-        setVehicleInfo(null);
-        setTransferHistory([]);
+        setLifecycleResult(null);
         Alert.error('ไม่พบข้อมูล', 'ไม่พบหมายเลขตัวถังหรือเลขที่สัญญาที่ระบุ');
       }
-    }, 500);
-  };
-
-  // Filter history records
-  const filteredHistory = transferHistory.filter((item: any) => {
-    if (historyFilterType !== 'all' && item.type !== historyFilterType) return false;
-    if (historySearchQuery) {
-      const q = historySearchQuery.toLowerCase().trim();
-      const matchNo = item.transfer_no?.toLowerCase().includes(q);
-      const matchFrom = item.from?.toLowerCase().includes(q);
-      const matchTo = item.to?.toLowerCase().includes(q);
-      const matchUser = item.user?.toLowerCase().includes(q);
-      const matchDate = item.transfer_date?.toLowerCase().includes(q);
-      if (!(matchNo || matchFrom || matchTo || matchUser || matchDate)) return false;
+    } catch (error) {
+      console.error('Failed to search vehicle lifecycle', error);
+      setLifecycleResult(null);
+      Alert.error('ไม่สามารถค้นหาข้อมูลได้', 'กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      setIsSearching(false);
     }
-    if (historyDateFrom && item.transfer_date < historyDateFrom) return false;
-    if (historyDateTo && item.transfer_date > historyDateTo) return false;
-    return true;
-  });
-
+  };
 
   // Presence
   const _presenceAuth = useAuth();
@@ -190,7 +116,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   const resultTabs = [
     { id: 'overview', label: 'ภาพรวม & ข้อมูลรถ', icon: TbInfoCircle },
     { id: 'history', label: 'ประวัติเคลื่อนย้าย', icon: TbArrowsTransferDown, badge: transferHistory.length },
-    { id: 'timeline', label: 'ไทม์ไลน์ดำเนินงาน', icon: TbTimeline, badge: vehicleInfo?.audit_logs?.length },
+    { id: 'timeline', label: 'ไทม์ไลน์ดำเนินงาน', icon: TbTimeline, badge: lifecycleResult?.events.length || 0 },
   ];
 
   return (
@@ -202,8 +128,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
         title="สอบถามประวัติการโอนย้ายรายคัน"
         icon={TbHistory}
         onBack={onBack}
-        docNo={vehicleInfo?.chassis_no || '--'}
-        docLabel="Document ID"
+        docNo={lifecycleResult?.vehicle.chassis_no || '--'}
+        docLabel="เลขตัวถัง"
         recorderName={userName}
         leftActions={
           <div className="flex items-center gap-2">
@@ -213,7 +139,11 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                 type="text"
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    void handleSearch();
+                  }
+                }}
                 placeholder="ระบุเลขตัวถัง หรือ เลขสัญญา..."
                 className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-semibold text-gray-800"
               />
@@ -228,7 +158,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
             </div>
             <Button 
               variant="dark" 
-              onClick={() => handleSearch()} 
+              onClick={() => { void handleSearch(); }} 
               disabled={isSearching}
             >
               {isSearching ? 'ค้นหา...' : 'ค้นหา'}
@@ -273,59 +203,15 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                 })}
               </div>
 
-              {/* History Filters Inline */}
-              {activeResultTab === 'history' && (
-                <div className="pb-4 flex flex-wrap items-center justify-end gap-3">
-                  <div className="relative w-[200px]">
-                    <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                    <input
-                      type="text"
-                      value={historySearchQuery}
-                      onChange={(e) => setHistorySearchQuery(e.target.value)}
-                      placeholder="ค้นหาเลขที่, คลัง..."
-                      className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 shadow-sm"
-                    />
-                  </div>
-
-                  <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                    {[{ id: 'all', label: 'ทั้งหมด' }, { id: 'warehouse', label: 'คลัง' }, { id: 'branch', label: 'สาขา' }].map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setHistoryFilterType(item.id as any)}
-                        className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                          historyFilterType === item.id ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="w-[125px]">
-                    <DatePicker value={historyDateFrom || ''} onChange={(v) => setHistoryDateFrom(v || null)} placeholder="จากวันที่" displayFormat="DD/MM/YYYY" />
-                  </div>
-                  <div className="w-[125px]">
-                    <DatePicker value={historyDateTo || ''} onChange={(v) => setHistoryDateTo(v || null)} placeholder="ถึงวันที่" displayFormat="DD/MM/YYYY" />
-                  </div>
-
-                  <ColumnVisibilitySelector
-                    columns={allHistoryColumns}
-                    visibleKeys={historyVisibleCols}
-                    onChange={setHistoryVisibleCols}
-                    hideIcon={true}
-                    buttonClassName="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shadow-sm"
-                  />
-                </div>
-              )}
             </div>
 
             {/* Tab content */}
             <div className="p-6 space-y-6">
               {activeResultTab === 'overview' && (
                 <VehicleOverviewTab
-                  vehicleInfo={vehicleInfo}
-                  transferHistory={transferHistory}
+                  vehicleInfo={lifecycleResult!.vehicle}
+                  steps={lifecycleResult!.steps}
+                  metrics={lifecycleResult!.metrics}
                   showCost={showCost}
                   setShowCost={setShowCost}
                 />
@@ -334,22 +220,13 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
               {activeResultTab === 'history' && (
                 <TransferHistoryTab
                   transferHistory={transferHistory}
-                  filteredHistory={filteredHistory}
-                  historyFilterType={historyFilterType}
-                  setHistoryFilterType={setHistoryFilterType}
-                  historySearchQuery={historySearchQuery}
-                  setHistorySearchQuery={setHistorySearchQuery}
-                  historyDateFrom={historyDateFrom}
-                  setHistoryDateFrom={setHistoryDateFrom}
-                  historyDateTo={historyDateTo}
-                  setHistoryDateTo={setHistoryDateTo}
-                  visibleCols={historyVisibleCols}
+                  onRefresh={hasResult ? () => { void handleSearch(lifecycleResult?.vehicle.chassis_no || searchValue); } : undefined}
                 />
               )}
 
               {activeResultTab === 'timeline' && (
                 <div className="space-y-6 animate-fadeIn">
-                  <AuditLogTimeline logs={vehicleInfo.audit_logs || []} flat={true} />
+                  <LifecycleTimeline events={lifecycleResult!.events} />
                 </div>
               )}
             </div>
@@ -375,7 +252,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
           const val = searchType === 'chassis' ? item.chassis_no : item.contract_no;
           setSearchValue(val);
           setIsLookupOpen(false);
-          handleSearch(val);
+          void handleSearch(val);
         }}
         title={searchType === 'chassis' ? "เลือกหมายเลขตัวถัง" : "เลือกเลขที่สัญญา"}
         data={combinedVehiclesForLookup}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { TbClipboardCheck, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
+import type { DateFilterValue } from '@/components/data-display';
 import type { StockCountVarianceRecord } from '../stockCountVarianceConstants';
 
 interface StockCountVarianceListProps {
@@ -21,8 +22,8 @@ const StockCountVarianceList: React.FC<StockCountVarianceListProps> = ({
     onEdit,
     onBack,
 }) => {
-    const [dateFilter, setDateFilter] = useState({
-        mode: 'range' as const,
+    const [dateFilter, setDateFilter] = useState<DateFilterValue>({
+        mode: 'range',
         from: '',
         to: '',
     });

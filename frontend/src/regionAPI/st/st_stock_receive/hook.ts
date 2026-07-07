@@ -92,17 +92,16 @@ export const useStStockReceive = () => {
 
       const newItem = {
         ...data,
-        id: Math.floor(Math.random() * 1000000),
         created_by: account?.acc_user || 'system',
         created_date: now,
         vehicles,
       };
 
-      await stStockReceiveAPI.create(newItem as any);
+      const created = await stStockReceiveAPI.create(newItem as any);
 
       Alert.success('บันทึกการรับรถสำเร็จ');
       await fetchItems();
-      return newItem;
+      return created;
     } catch (err) {
       Alert.error('ไม่สามารถบันทึกได้');
       throw err;

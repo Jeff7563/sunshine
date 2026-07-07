@@ -2,7 +2,7 @@
 // File: doc\doc_img\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
-import { API_URL, getHeaders, throwIfNotOk, requestJson } from '../../shared';
+import { API_URL, getHeaders, parseError, requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CreateDocImagePayload, DocImageListQuery, DocImageRecord } from './types';
 
@@ -88,7 +88,9 @@ export const docImageAPI = {
       },
     });
 
-    await throwIfNotOk(res, res.url, 'Failed to fetch image content');
+    if (!res.ok) {
+      throw new Error(await parseError(res, 'Failed to fetch image content'));
+    }
 
     return await res.blob();
   },

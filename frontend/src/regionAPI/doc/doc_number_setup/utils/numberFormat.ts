@@ -1,4 +1,4 @@
-import type { FormatConfig } from './types';
+import type { FormatConfig } from '../types';
 import { FALLBACK_BRANCH_CODE, FALLBACK_DOCUMENT_CODE } from '../constants';
 
 export interface BuildRunningPreviewInput {

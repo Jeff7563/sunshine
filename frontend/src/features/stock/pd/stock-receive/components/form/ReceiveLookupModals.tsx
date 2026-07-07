@@ -165,7 +165,7 @@ const ReceiveLookupModals = ({
       />
       <LookupModal
         open={modelModalOpen}
-        title="เลือกรุ่นรถ"
+        title="เลือกรุ่นสินค้าย่อย"
         columns={[
           { key: 'model_code', label: 'รหัสรุ่น', width: '120px' },
           { key: 'model_name', label: 'ชื่อรุ่น' },

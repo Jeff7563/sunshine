@@ -1,14 +1,5 @@
 import {
-  BRANCH_LOOKUP,
-  BRAND_LOOKUP,
-  COST_RIGHTS_NOTE,
-  PRINTER_OPTIONS,
   PRODUCT_CODE_HINT,
-  PRODUCT_GROUP_LOOKUP,
-  PRODUCT_LOOKUP,
-  THAI_MONTHS,
-  VENDOR_LOOKUP,
-  type PrinterType,
 } from '@/regionAPI/pr/shared';
 
 export { PRODUCT_CODE_HINT };

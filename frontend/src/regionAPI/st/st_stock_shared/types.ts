@@ -6,6 +6,7 @@ export type VehicleCondition = 'ใหม่' | 'มือสอง';
 
 export type TaxInvoiceType = 'PURCHASE' | 'SALE' | 'RECEIPT';
 
+// Stock-specific audit types (simpler input shape for createAuditEntry)
 export interface AuditFieldChange {
   field_name: string;
   field_label: string;
@@ -128,7 +129,6 @@ export interface MasterVehicle {
   updated_at: string;
 }
 
-export type BranchItem = any;
-export type BranchFormData = any;
+export type { BranchItem, BranchFormData } from '@/regionAPI/og/og_branch/types';
 export type WarehouseItem = any;
 export type WarehouseFormData = any;

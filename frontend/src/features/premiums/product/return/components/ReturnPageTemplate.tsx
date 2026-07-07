@@ -3,14 +3,13 @@
  */
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbFileInvoice, TbFileText, TbPlus, TbAlertTriangle, TbPrinter, TbEdit } from 'react-icons/tb';
+import { TbFileInvoice, TbPlus, TbAlertTriangle, TbPrinter, TbEdit } from 'react-icons/tb';
 
 // V4 Standard Components
-import { 
-    LookupModal, 
+import {
+    LookupModal,
     BodyText,
-    PageTitle,
-    type LookupColumn 
+    type LookupColumn
 } from '@/features/premiums/components';
 import { ScrollToTop, StepFormLayout } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
@@ -47,7 +46,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
     const [search, setSearch] = useState('');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
-    const [editingId, setEditingId] = useState<number | null>(null);
+    const [, setEditingId] = useState<number | null>(null);
 
     const [records] = useState<ReturnRecord[]>(RETURN_RECORDS_UI_ONLY);
     const [form, setForm] = useState<ReturnFormType>({ ...INITIAL_FORM });

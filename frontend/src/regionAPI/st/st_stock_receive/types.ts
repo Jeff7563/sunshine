@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import type { StockStatus } from '../st_stock_shared/types';
 
+export interface ReceiveAccessoryItem {
+  id: number;
+  code: string;
+  name: string;
+  price: number;
+  quantity: number;
+  includeName?: boolean;
+}
+
 export interface ReceiveVehicleItem {
   id: number;
   chassis_no: string;
@@ -48,6 +57,10 @@ export interface ReceiveVehicleItem {
   contract_no?: string;
   invoice_issuer_name?: string;
   source_from?: string;
+  vehicle_source?: string;
+  incoming_condition?: string;
+  outgoing_grade?: string;
+  accessories?: ReceiveAccessoryItem[];
   remark?: string;
   created_by?: string;
   created_date?: string;
@@ -71,6 +84,9 @@ export interface StockReceiveItem {
   is_separate_invoice?: boolean;
   condition: string;
   source_from?: string;
+  vehicle_source?: string;
+  incoming_condition?: string;
+  outgoing_grade?: string;
   status: 'pending' | 'received' | 'cancelled';
   remark?: string;
   created_by?: string;
@@ -97,6 +113,9 @@ export interface StockReceiveFormData {
   is_separate_invoice?: boolean;
   condition: string;
   source_from?: string;
+  vehicle_source?: string;
+  incoming_condition?: string;
+  outgoing_grade?: string;
   status: 'pending' | 'received' | 'cancelled';
   remark: string;
   created_by?: string;
@@ -145,6 +164,10 @@ export interface ReceiveVehicleFormData {
   invoice_date?: string;
   invoice_issuer_name?: string;
   source_from: string;
+  vehicle_source?: string;
+  incoming_condition?: string;
+  outgoing_grade?: string;
+  accessories?: ReceiveAccessoryItem[];
   remark: string;
   stock_status?: StockStatus;
   aging_days?: number;

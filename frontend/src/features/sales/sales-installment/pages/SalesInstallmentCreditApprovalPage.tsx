@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StepFormLayout, Button } from '@/components';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { 
   TbClipboardCheck, 
-  TbPlus, 
-  TbX
 } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
@@ -94,7 +92,7 @@ export default function SalesInstallmentCreditApprovalPage() {
               riskLevel,
               assignedTo: assignId,
               assignedToName: assignName,
-              assignedDate: new Date().toISOString().split("T")[0],
+              assignedDate: new Date().toISOString().split("T")[0]!,
             }
           : r,
       );
@@ -109,7 +107,7 @@ export default function SalesInstallmentCreditApprovalPage() {
           riskLevel,
           assignedTo: assignId,
           assignedToName: assignName,
-          assignedDate: new Date().toISOString().split("T")[0],
+          assignedDate: new Date().toISOString().split("T")[0]!,
         },
       ]);
     } catch (e) {
@@ -142,8 +140,6 @@ export default function SalesInstallmentCreditApprovalPage() {
     isActive: activeTab === t.id,
     onClick: () => setActiveTab(t.id as any)
   }));
-
-  const CurrentIcon = (CREDIT_APPROVAL_TABS.find(t => t.id === activeTab) as any)?.icon || TbClipboardCheck;
 
   return (
     <StepFormLayout
@@ -198,6 +194,10 @@ export default function SalesInstallmentCreditApprovalPage() {
               formData={formData} 
               setFormData={formState.setFormData} 
               activeTab={activeTab}
+              listRows={formState.filteredRows}
+              selectedRowId={formState.selectedRowId}
+              onSelectRow={formState.selectRow}
+              listLoading={formState.listLoading}
               resultPanelProps={{
                 request,
                 riskLevel,

@@ -12,7 +12,7 @@ import {
   SectionTitle,
   FormSection,
 } from "@/components";
-import StockStickyFormHeader from '../../../components/StockStickyFormHeader';
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
@@ -30,12 +30,11 @@ import {
   TbCoins,
 } from "react-icons/tb";
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
-import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
-
-type DataTypeFilter = "vehicle" | "equipment";
+import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
 type PrintType = "horizontal" | "vertical";
 
 interface BranchTransferVehicle {
@@ -74,7 +73,7 @@ const TransferReportCheckPage = () => {
   const { items } = useStStockTransfer();
   const { items: branches } = useStockBranch();
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.transferCheck.filters', {
     from_branch_id: "",
     from_branch_name: "",
     to_branch_id: "",
@@ -83,7 +82,6 @@ const TransferReportCheckPage = () => {
     date_to: "",
   });
 
-  const [dataType, setDataType] = useState<DataTypeFilter>("vehicle");
   const [printType, setPrintType] = useState<PrintType>("horizontal");
   const [shouldScroll, setShouldScroll] = useState(false);
 
@@ -159,15 +157,7 @@ const TransferReportCheckPage = () => {
   } = usePagination(processedData);
 
   const handleResetFilters = () => {
-    setFilters({
-      from_branch_id: "",
-      from_branch_name: "",
-      to_branch_id: "",
-      to_branch_name: "",
-      date_from: "",
-      date_to: "",
-    });
-    setDataType("vehicle");
+    resetFilters();
     setPrintType("horizontal");
     setProcessedData([]);
   };
@@ -175,7 +165,10 @@ const TransferReportCheckPage = () => {
   const completedCount = processedData.filter(
     (v) => v.status === "completed",
   ).length;
-  const pendingCount = processedData.length - completedCount;
+  const cancelledCount = processedData.filter(
+    (v) => v.status === "cancelled",
+  ).length;
+  const pendingCount = processedData.length - completedCount - cancelledCount;
 
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -290,16 +283,6 @@ const TransferReportCheckPage = () => {
                 {/* Segmented Options */}
                 <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-wrap items-center gap-6">
-                    <SegmentedControl
-                      label="ประเภทข้อมูล"
-                      value={dataType}
-                      onChange={(val) => setDataType(val as DataTypeFilter)}
-                      options={[
-                        { label: "โอนย้ายรถ", value: "vehicle" },
-                        { label: "โอนย้ายอุปกรณ์", value: "equipment" },
-                      ]}
-                    />
-
                     <SegmentedControl
                       label="การวางแนวเอกสาร"
                       value={printType}
@@ -516,16 +499,27 @@ const TransferReportCheckPage = () => {
                     {
                       header: "สถานะ",
                       align: "center",
-                      render: (row) =>
-                        row.status === "completed" ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
-                            สำเร็จ
+                      render: (row) => {
+                        const statusStyles: Record<string, string> = {
+                          completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                          received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                          approved: 'bg-blue-50 text-blue-700 border-blue-100',
+                          pending: 'bg-amber-50 text-amber-700 border-amber-100',
+                          cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
+                        };
+                        const statusLabels: Record<string, string> = {
+                          completed: 'สำเร็จ',
+                          received: 'รับแล้ว',
+                          approved: 'อนุมัติแล้ว',
+                          pending: 'ค้างส่ง',
+                          cancelled: 'ยกเลิก',
+                        };
+                        return (
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.status] || statusStyles.pending}`}>
+                            {statusLabels[row.status] || row.status}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
-                            ค้างส่ง
-                          </span>
-                        ),
+                        );
+                      },
                     },
                   ]}
                   pagination={{

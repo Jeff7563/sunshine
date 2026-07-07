@@ -81,7 +81,7 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
             </div>
             <div>
               <SectionTitle as="h3" className="text-xl font-semibold text-white tracking-tight">ค้นหาสต็อกที่ตรงกับใบจอง</SectionTitle>
-              <p className="text-sm font-semibold text-gray-400 mt-0.5">รุ่น: {brand} {model} | สี: {color} | ขนาด: {size}</p>
+              <p className="text-sm font-semibold text-gray-400 mt-0.5">รุ่น: {brand} {model} | แบบ: {style} | สี: {color} | ขนาด: {size}</p>
             </div>
           </div>
           <button 

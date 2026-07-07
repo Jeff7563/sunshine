@@ -10,7 +10,8 @@ import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 import { InquiryButton, LookupModal, ScrollToTop, StepFormLayout } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
+import { StockStickyFormHeader } from '@/features/stock/components';
+import { RecordCreatorInfo } from '@/features/stock/components';
 import { useTransferForm } from '../../lib/transferFormState';
 import { useTransferVehicles } from '../../lib/transferVehicles';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
@@ -65,7 +66,7 @@ const WarehouseTransferFormContainer = () => {
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false,
   });
-  const [activeTab, setActiveTab] = useState<'form' | 'dashboard'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'form' | 'dashboard'>('form');
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
@@ -235,6 +236,19 @@ const WarehouseTransferFormContainer = () => {
                 />
               </div>
             }
+            toolItems={
+              activeTab === 'form'
+                ? [
+                    {
+                      id: 'print-transfer',
+                      label: 'พิมพ์ใบโอนย้าย',
+                      icon: TbArrowsLeftRight,
+                      onClick: () =>
+                        Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+                    },
+                  ]
+                : undefined
+            }
           />
         }
       >
@@ -242,24 +256,12 @@ const WarehouseTransferFormContainer = () => {
           <div className="border-b border-zinc-100">
             <LineTabs
               tabs={[
-                { id: 'dashboard', label: 'แดชบอร์ดคลังสินค้า' },
                 { id: 'form', label: 'บันทึกโอนย้าย' },
+                { id: 'dashboard', label: 'แดชบอร์ดคลังสินค้า' },
               ]}
               activeTab={activeTab}
               onChange={(id) => setActiveTab(id as 'form' | 'dashboard')}
               className="bg-slate-50/50 border-none px-2"
-              rightContent={
-                activeTab === 'form' && (
-                  <button
-                    type="button"
-                    onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
-                    className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold transition-all shadow-sm active:scale-95"
-                  >
-                    <TbArrowsLeftRight className="w-4 h-4 text-indigo-500" />
-                    พิมพ์ใบโอนย้าย
-                  </button>
-                )
-              }
             />
           </div>
 
@@ -294,6 +296,11 @@ const WarehouseTransferFormContainer = () => {
             </div>
           )}
         </div>
+        
+        <RecordCreatorInfo 
+          creatorName={formData.created_by || userName || '-'} 
+          createdDate={formatMetaDate(formData.created_date) || '-'} 
+        />
 
         <LookupModal open={!!modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
         <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />

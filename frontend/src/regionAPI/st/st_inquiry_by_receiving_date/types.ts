@@ -34,5 +34,6 @@ export interface InquiryByReceivingDateResultItem {
   reservationNo?: string;
   reservationDate?: string;
   warehouse?: string;
+  branch?: string;
   isTransferring?: boolean;
 }

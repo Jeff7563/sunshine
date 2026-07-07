@@ -27,6 +27,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
       setField('engineNo', match.engine_no || '');
       setField('brand', match.brand_name || '');
       setField('model', match.model_name || '');
+      setField('variant', match.sub_model || '');
       setField('subModel', match.sub_model || '');
       setField('color', match.color_name || '');
       setField('licensePlate', match.license_plate || '');
@@ -49,14 +50,14 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
         </div>
 
         <div className="grid grid-cols-12 gap-x-4 gap-y-5">
-          <Field label="เลขถัง (Chassis)" className="col-span-12 md:col-span-4" required>
+          <Field label="เลขตัวถัง" className="col-span-12 md:col-span-4" required>
             <LookupField
               label=""
               options={chassisOptions}
               value={formData.chassisNo || ''}
               onChange={handleChassisChange}
               onClick={() => setModalOpen?.('chassisNo', true)}
-              placeholder="ค้นหาหรือพิมพ์เลขถัง"
+              placeholder="ค้นหาหรือพิมพ์เลขตัวถัง"
             />
           </Field>
           <Field label="เลขเครื่อง" className="col-span-12 md:col-span-4" required>
@@ -71,20 +72,18 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
           <Field label="รุ่น" className="col-span-12 md:col-span-3" required>
             <LookupField label="" value={formData.model} placeholder="เลือกรุ่น" onClick={() => setModalOpen?.('model', true)} />
           </Field>
-          <Field label="รุ่นย่อย" className="col-span-12 md:col-span-3" required>
-            <LookupField label="" value={formData.subModel} placeholder="เลือกรุ่นย่อย" onClick={() => setModalOpen?.('subModel', true)} />
+          <Field label="แบบ" className="col-span-12 md:col-span-3" required>
+            <LookupField label="" value={formData.variant} placeholder="เลือกแบบ" onClick={() => setModalOpen?.('variant', true)} />
           </Field>
           <Field label="สี" className="col-span-12 md:col-span-3">
             <LookupField label="" value={formData.color} placeholder="เลือกสี" onClick={() => setModalOpen?.('color', true)} />
           </Field>
-          <Field label="ซีซี (CC)" className="col-span-12 md:col-span-6">
+          <Field label="ขนาดCC. (CC)" className="col-span-12 md:col-span-3">
             <InputField hideLabel value={formData.cc || ''} onChange={(e) => setField('cc', e.target.value)} />
           </Field>
-          {formData.productType === 'used' && (
-            <Field label="เกรด" className="col-span-12 md:col-span-6">
-              <LookupField label="" value={formData.grade} placeholder="เลือกเกรดรถ" onClick={() => setModalOpen?.('grade', true)} />
-            </Field>
-          )}
+          <Field label="เกรด" className="col-span-12 md:col-span-3">
+            <LookupField label="" value={formData.grade} placeholder="เลือกเกรดรถ" onClick={() => setModalOpen?.('grade', true)} />
+          </Field>
         </div>
       </FormSection>
 

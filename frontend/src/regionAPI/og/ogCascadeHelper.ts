@@ -11,7 +11,7 @@ export interface OgCascadeSelection {
   wherework_id?: number;
   zone_id?: number;
   province_id?: number;
-  branch_status?: number;
+  branch_status?: boolean;
 }
 
 export interface OgCascadeData {
@@ -22,9 +22,7 @@ export interface OgCascadeData {
 }
 
 const listBranches = (selection: OgCascadeSelection): Promise<OgBranchRecord[]> => {
-  return ogBranchAPI.listByCascade({
-    wherework_id: selection.wherework_id,
-    zone_id: selection.zone_id,
+  return ogBranchAPI.list({
     province_id: selection.province_id,
     branch_status: selection.branch_status,
   });
@@ -54,7 +52,7 @@ export const ogCascadeHelper = {
   // Use when wherework is changed.
   onWhereworkChange: async (
     wherework_id?: number,
-    branch_status?: number
+    branch_status?: boolean
   ): Promise<Pick<OgCascadeData, 'zones' | 'provinces' | 'branches'>> => {
     if (!wherework_id) {
       const branches = await listBranches({ branch_status });
@@ -73,7 +71,7 @@ export const ogCascadeHelper = {
   onZoneChange: async (
     wherework_id: number | undefined,
     zone_id?: number,
-    branch_status?: number
+    branch_status?: boolean
   ): Promise<Pick<OgCascadeData, 'provinces' | 'branches'>> => {
     if (!wherework_id || !zone_id) {
       const branches = await listBranches({ wherework_id, branch_status });

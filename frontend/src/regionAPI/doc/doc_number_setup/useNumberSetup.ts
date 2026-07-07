@@ -31,7 +31,7 @@ const loadDocuments = (): DocumentItem[] => {
 const saveDocuments = (docs: DocumentItem[]): void => {
   try {
     window.localStorage.setItem(STORAGE_KEY_DOCUMENTS, JSON.stringify(docs));
-  } catch {}
+  } catch { /* ignore */ }
 };
 
 export const useNumberSetup = () => {
@@ -170,7 +170,7 @@ export const useNumberSetup = () => {
   const updateFormatConfig = <K extends keyof FormatConfig>(key: K, value: FormatConfig[K]): void => {
     setFormatConfig((prev) => {
       const next = { ...prev, [key]: value };
-      try { window.localStorage.setItem(STORAGE_KEY_FORMAT, JSON.stringify(next)); } catch {}
+      try { window.localStorage.setItem(STORAGE_KEY_FORMAT, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };

@@ -4,7 +4,7 @@
  */
 import React from 'react';
 
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText } from '@/features/premiums/components';
 
 import {
     TbSearch, TbFolder, TbX, TbPlus, TbBuildingWarehouse, TbFileText
@@ -490,7 +490,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                                             {b.branch_name}
                                         </td>
                                         <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
-                                            {b.province_name || '-'}
+                                            {'-'}
                                         </td>
                                         <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400">
                                             {b.zone_name || '-'}

@@ -1,4 +1,4 @@
-import type { DocumentItem, FormatConfig } from '../types';
+import type { DocumentItem, FormatConfig } from './types';
 
 export const FALLBACK_BRANCH_CODE = 'BKK';
 export const FALLBACK_DOCUMENT_CODE = 'XX';

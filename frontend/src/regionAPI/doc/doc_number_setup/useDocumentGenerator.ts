@@ -58,7 +58,7 @@ export const useDocumentGenerator = () => {
             if (nums.length > 0) nextNumber = Math.max(...nums) + 1;
           }
         }
-      } catch {}
+      } catch { /* ignore */ }
     }
 
     const runningPart = String(nextNumber).padStart(formatConfig.runningDigits, '0');

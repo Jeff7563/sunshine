@@ -11,7 +11,7 @@ export interface SalesAccessoryItem {
   code: string;
   name: string;
   is_gift: 'Y' | 'N' | 'A';
-  gift_type: string;
+  gift_type?: string;
   quantity: number;
   unit_price: number;
   discount?: number;
@@ -135,6 +135,9 @@ export interface SalesInstallmentCreditRequestFormData {
 	branchName: string;
 	requestDate: string;
 	creditRequestNo: string;
+	bookingNo: string;
+	bookingAmount?: number;
+	bookingDate?: string;
 	previousCreditRequestNo: string;
 	applicationType: CreditRequestApplicationType;
 	financeCompany: string;
@@ -153,11 +156,31 @@ export interface SalesInstallmentCreditRequestFormData {
 	color: string;
 	size: string;
 	vehicleUser: string;
+	vehicleUserType?: 'self' | 'other';
+	vehicleUserPhone?: string;
+	vehicleUserRelation?: string;
+	vehicleUserLocation?: string;
 	carStatus: CarStatus;
 	cashPriceWithVat: number;
-	downPaymentWithVat: number;
 	cashPriceBeforeVat: number;
+	cashPriceVat: number;
+	downPaymentWithVat: number;
 	downPaymentBeforeVat: number;
+	downPaymentVat: number;
+	paymentDueDay?: number;
+	installmentType?: 'monthly' | 'yearly';
+	prepaidInstallment?: number;
+	netAmountToPay?: number;
+	referralFee?: number;
+	paymentType?: string;
+	paymentAmount?: number;
+	registrationType?: 'shop' | 'self';
+	registrationYears?: number;
+	registrationPrice?: number;
+	registrationInsuranceType?: string;
+	insuranceType?: 'shop' | 'self';
+	insuranceYears?: number;
+	lostCarInsuranceType?: string;
 	principalBeforeVat: number;
 	principalWithVat: number;
 	installmentMonths: number;
@@ -191,7 +214,8 @@ export interface SalesInstallmentCreditRequestFormData {
     riskLevel: string;
     approvalMethod: string;
     approvalApprovalStatus: string;
-
+    helpDownPaymentApproverId?: string;
+    helpDownPaymentApproverName?: string;
 }
 
 export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallmentCreditRequestFormData => ({
@@ -200,6 +224,9 @@ export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallment
 	branchName: '',
 	requestDate: new Date().toISOString().split('T')[0] ?? '',
 	creditRequestNo: '',
+	bookingNo: '',
+	bookingAmount: 0,
+	bookingDate: '',
 	previousCreditRequestNo: '',
 	applicationType: 'credit_sale',
 	financeCompany: '',
@@ -219,11 +246,29 @@ export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallment
 	color: '',
 	size: '',
 	vehicleUser: '',
+	vehicleUserType: 'self',
+	vehicleUserPhone: '',
+	vehicleUserRelation: '',
+	vehicleUserLocation: '',
 	carStatus: 'new',
 	cashPriceWithVat: 0,
-	downPaymentWithVat: 0,
 	cashPriceBeforeVat: 0,
+	cashPriceVat: 0,
+	downPaymentWithVat: 0,
 	downPaymentBeforeVat: 0,
+	downPaymentVat: 0,
+	paymentDueDay: 1,
+	installmentType: 'monthly',
+	prepaidInstallment: 0,
+	netAmountToPay: 0,
+	referralFee: 0,
+	paymentType: '',
+	paymentAmount: 0,
+	registrationType: 'shop',
+	registrationYears: 1,
+	registrationPrice: 0,
+	insuranceType: 'shop',
+	insuranceYears: 1,
 	principalBeforeVat: 0,
 	principalWithVat: 0,
 	installmentMonths: 0,
@@ -257,5 +302,7 @@ export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallment
     riskLevel: '',
     approvalMethod: '',
     approvalApprovalStatus: '',
+    helpDownPaymentApproverId: '',
+    helpDownPaymentApproverName: '',
 });
 

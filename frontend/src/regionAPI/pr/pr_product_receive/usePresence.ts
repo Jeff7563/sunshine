@@ -27,7 +27,7 @@ const AVATAR_COLORS = [
 function getAvatarColor(id: string): string {
     let hash = 0;
     for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
-    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] || AVATAR_COLORS[0];
+    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] ?? AVATAR_COLORS[0] ?? '#94a3b8';
 }
 
 // get/set moved into the hook so they can use page-scoped storage keys

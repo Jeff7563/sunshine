@@ -3,7 +3,7 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 
-export interface TransferBranchFormData {
+export interface PrTransferBranchFormData {
   transferNo: string;
   transferDate: string;
   fromBranchCode: string;
@@ -82,7 +82,7 @@ export const useTransferBranchPage = () => {
     }
   }, []);
 
-  const createRecord = useCallback(async (form: TransferBranchFormData, items: TransferBranchItem[]) => {
+  const createRecord = useCallback(async (form: PrTransferBranchFormData, items: TransferBranchItem[]) => {
     setError(null);
     try {
       // TODO: Replace with actual API call
@@ -110,7 +110,7 @@ export const useTransferBranchPage = () => {
     }
   }, []);
 
-  const updateRecord = useCallback(async (id: number, form: TransferBranchFormData, items: TransferBranchItem[]) => {
+  const updateRecord = useCallback(async (id: number, form: PrTransferBranchFormData, items: TransferBranchItem[]) => {
     setError(null);
     try {
       // TODO: Replace with actual API call

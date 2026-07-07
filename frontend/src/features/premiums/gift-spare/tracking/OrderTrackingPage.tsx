@@ -3,7 +3,7 @@
  * Layout อิงหน้ารับสินค้า + LookupModal จาก components + ตาราง DashboardMainTable
  */
 import React, { useState } from 'react';
-import { TbTruckDelivery, TbFileText, TbSearch } from 'react-icons/tb';
+import { TbTruckDelivery } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { LookupModal, StickyFormHeader } from '@/features/premiums/components';
 import { StepFormLayout } from '@/components';

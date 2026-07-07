@@ -12,7 +12,7 @@ import {
   SectionTitle,
   FormSection,
 } from "@/components";
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
@@ -29,10 +29,12 @@ import {
   TbChartBar,
 } from "react-icons/tb";
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
+import { useVehicleMaster } from "@/regionAPI/st/st_stock_vehicle/hook";
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
-import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
+import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
 
 type VehicleStatusFilter = "all" | "new" | "used";
 type PrintType = "horizontal" | "vertical";
@@ -72,8 +74,13 @@ const TransferReportAccountPage = () => {
 
   const { items } = useStStockTransfer();
   const { items: branches } = useStockBranch();
+  const { vehicles: vehicleMasterList } = useVehicleMaster();
+  const vehicleMasterMap = useMemo(
+    () => new Map(vehicleMasterList.map((v) => [v.chassis_no, v])),
+    [vehicleMasterList],
+  );
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.transferAccount.filters', {
     from_branch_id: "",
     from_branch_name: "",
     to_branch_id: "",
@@ -134,7 +141,9 @@ const TransferReportAccountPage = () => {
             return true;
           })
           .map((v) => {
-            const cost = (v as any).cost_price || 0;
+            const master = vehicleMasterMap.get(v.chassis_no);
+            const cost = master?.cost_price || 0;
+            const vat = master?.vat_amount ?? cost * 0.07;
             return {
               ...v,
               model: v.model_name || v.model || v.model_desc || "-",
@@ -143,8 +152,8 @@ const TransferReportAccountPage = () => {
               from_branch_name: item.from_branch_name || "-",
               to_branch_name: item.to_branch_name || "-",
               cost_price: cost,
-              vat: cost * 0.07,
-              sell_price: cost * 1.07,
+              vat,
+              sell_price: master?.total_cost ?? cost + vat,
             };
           }),
       );
@@ -155,6 +164,7 @@ const TransferReportAccountPage = () => {
     filters.date_from,
     filters.date_to,
     vehicleStatus,
+    vehicleMasterMap,
   ]);
 
   const {
@@ -167,14 +177,7 @@ const TransferReportAccountPage = () => {
   } = usePagination(processedData);
 
   const handleResetFilters = () => {
-    setFilters({
-      from_branch_id: "",
-      from_branch_name: "",
-      to_branch_id: "",
-      to_branch_name: "",
-      date_from: "",
-      date_to: "",
-    });
+    resetFilters();
     setVehicleStatus("all");
     setPrintType("horizontal");
     setProcessedData([]);

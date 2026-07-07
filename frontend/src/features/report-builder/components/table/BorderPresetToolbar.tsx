@@ -55,11 +55,6 @@ const makeIcon = (preset: ReportTableBorderPreset) => {
   );
 };
 
-const getButtonLabel = (preset: ReportTableBorderPreset) => {
-  const item = borderButtons.find((button) => button.preset === preset);
-  return item?.label ?? 'All Borders';
-};
-
 interface MenuPosition {
   left: number;
   top: number;
@@ -187,7 +182,7 @@ const BorderPresetToolbar = ({ selectedPreset, onSelect }: BorderPresetToolbarPr
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {makeIcon(selectedPreset)}
-          <span style={{ fontSize: 11, color: '#334155' }}>{selectedItem.label}</span>
+          <span style={{ fontSize: 11, color: '#334155' }}>{selectedItem?.label ?? 'All Borders'}</span>
         </span>
         <span style={{ fontSize: 10, color: '#6a778b' }}>▾</span>
       </button>

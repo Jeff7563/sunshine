@@ -95,7 +95,7 @@ export interface DashboardMainTableProps<T> {
   data: T[];
   loading?: boolean;
   error?: string | null;
-  emptyMessage?: string;
+  emptyMessage?: React.ReactNode;
   onRowClick?: (item: T) => void;
   onRowDoubleClick?: (item: T) => void;
 
@@ -127,6 +127,14 @@ export interface DashboardMainTableProps<T> {
    * }}
    */
   summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
+  /** Allow drag-and-drop column header reordering */
+  enableColumnReorder?: boolean;
+  onColumnOrderChange?: (orderedKeys: string[]) => void;
+  controlledSort?: {
+    sortKey: string | null;
+    sortDirection: 'asc' | 'desc' | null;
+    onSortChange: (key: string) => void;
+  };
 }
 
 // ─── Helper for Custom DD/MM/YYYY Date Input ──────────────────────────────────
@@ -288,6 +296,9 @@ function DashboardMainTable<T extends { id?: number | string }>({
   getRowStyle,
   containerClassName,
   summaryRow,
+  enableColumnReorder,
+  onColumnOrderChange,
+  controlledSort,
 }: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -404,13 +415,13 @@ function DashboardMainTable<T extends { id?: number | string }>({
       )}
 
       {/* ── Table & Sidebar Section ── */}
-      <div className="flex gap-0 items-stretch border-t border-gray-100 relative">
+      <div className="flex gap-0 items-stretch border-t border-gray-100 relative flex-1 min-h-0">
         
         {/* Left Side: Table Content, Footer, Pagination */}
-        <div className="grow min-w-0 flex flex-col">
+        <div className="grow min-w-0 flex flex-col flex-1">
           
           {/* Table */}
-          <div className="overflow-x-auto grow flex flex-col">
+          <div className="overflow-x-auto grow flex flex-col flex-1 min-h-0">
             {loading ? (
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
@@ -469,6 +480,9 @@ function DashboardMainTable<T extends { id?: number | string }>({
                   return `transition-colors ${onRowClick || onRowDoubleClick ? 'hover:bg-primary-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
                 }}
                 summaryRow={summaryRow}
+                enableColumnReorder={enableColumnReorder}
+                onColumnOrderChange={onColumnOrderChange}
+                controlledSort={controlledSort}
               />
             )}
           </div>

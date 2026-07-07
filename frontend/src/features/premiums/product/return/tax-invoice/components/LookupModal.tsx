@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TbX, TbSearch } from 'react-icons/tb';
 
 interface LookupModalProps {

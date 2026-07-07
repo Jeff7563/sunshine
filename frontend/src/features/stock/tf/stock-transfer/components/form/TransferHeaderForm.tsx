@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { LookupInput } from '@/features/stock/components/FormElements';
-import { FormField, DatePicker, FormSection } from '@/components';
+import { LookupField, FormField, DatePicker, FormSection } from '@/components';
 import { useAuth } from '@/regionAPI/auth/useAuth';
+import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
+import { formatDateCE } from '@/features/stock/utils/formatDate';
 import type { TransferBranchFormData } from '@/regionAPI/st/st_stock_transfer/types';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 
@@ -12,22 +13,37 @@ interface TransferHeaderFormProps {
   activeBranches: BranchItem[];
   fromWarehouses: WarehouseItem[];
   toWarehouses: WarehouseItem[];
+  fromWarehouseSummary?: string;
+  onOpenVehiclePicker?: () => void;
   isReadOnly?: boolean;
 }
+
+const branchLabel = (branches: BranchItem[], id: number | undefined) => {
+  if (!id) return '';
+  const b = branches.find((x) => x.id === id);
+  if (!b) return '';
+  return b.branch_code ? `${b.branch_code} - ${b.branch_name}` : b.branch_name;
+};
+
+const warehouseLabel = (warehouses: WarehouseItem[], id: number | undefined) => {
+  if (!id) return '';
+  const w = warehouses.find((x) => x.id === id);
+  if (!w) return '';
+  return w.warehouse_code ? `${w.warehouse_code} - ${w.warehouse_name}` : w.warehouse_name ?? '';
+};
 
 const TransferHeaderForm = ({
   formData,
   handleInputChange,
   setModal,
   activeBranches,
-  fromWarehouses,
   toWarehouses,
-  isReadOnly,
+  fromWarehouseSummary = '',
+  onOpenVehiclePicker,
+  isReadOnly = false,
 }: TransferHeaderFormProps) => {
   const auth = useAuth();
-  const rawName = auth?.account ? `${auth.account.acc_fname || ''} ${auth.account.acc_lname || ''}`.trim() : '';
-  const empCode = auth?.account?.acc_user || auth?.account?.acc_id || '';
-  const employeeName = rawName ? `[${empCode}] ${rawName}` : String(empCode);
+  const employeeName = getStockLoginUserDisplay(auth?.account ?? null);
   const employeeId = auth?.account?.acc_id || '';
 
   useEffect(() => {
@@ -35,19 +51,25 @@ const TransferHeaderForm = ({
       handleInputChange('transfer_staff_id', employeeId);
     }
   }, [formData.transfer_staff_id, employeeId, handleInputChange]);
-  const fromBranchName = activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? '';
-  const toBranchName = activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? '';
-  const fromWarehouseName = fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? '';
-  const toWarehouseName = toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? '';
-  const handleModal = (key: string) => isReadOnly ? undefined : () => setModal(key, true);
+
+  const fromBranchName = branchLabel(activeBranches, formData.from_branch_id);
+  const toBranchName = branchLabel(activeBranches, formData.to_branch_id);
+  const toWarehouseName = warehouseLabel(toWarehouses, formData.to_warehouse_id);
+  const openModal = (key: string) => {
+    if (isReadOnly) return;
+    setModal(key, true);
+  };
+
+  const approvedDateDisplay = formData.approved_date
+    ? formatDateCE(formData.approved_date)
+    : '- ยังไม่ได้อนุมัติ -';
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <div className="relative z-10 space-y-6 pt-2">
         <div className={isReadOnly ? 'pointer-events-none' : ''}>
-
           <FormSection title="ข้อมูลการโอนย้าย" cols={4} showDivider={false}>
-            <FormField label="เลขที่โอนย้าย">
+            <FormField label="เลขที่โอนย้ายรถออกจากสาขา">
               <input
                 type="text"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
@@ -56,7 +78,7 @@ const TransferHeaderForm = ({
               />
             </FormField>
 
-            <FormField label="วันที่โอนย้าย" required>
+            <FormField label="วันที่โอนย้ายรถออกจากสาขา" required>
               <DatePicker
                 value={formData.transfer_date || ''}
                 onChange={(val: string) => handleInputChange('transfer_date', val)}
@@ -64,44 +86,63 @@ const TransferHeaderForm = ({
               />
             </FormField>
 
-            <LookupInput
-              label="โอนจากสาขา"
-              value={fromBranchName}
-              onClick={() => setModal('fromBranch', true)}
-              placeholder="เลือกสาขาต้นทาง..."
-              disabled={isReadOnly}
-            />
-
-            <LookupInput
-              label="ย้ายไปสาขา"
-              value={toBranchName}
-              onClick={handleModal('toBranch')}
-              placeholder="เลือกสาขาปลายทาง..."
-              disabled={isReadOnly}
-            />
-
-            <LookupInput
-              label="คลัง (สาขาโอน)"
-              value={fromWarehouseName}
-              onClick={() => setModal('fromWarehouse', true)}
-              placeholder="เลือกคลังส่งออก..."
-              disabled={isReadOnly}
-            />
-
-            <LookupInput
-              label="คลัง (สาขาย้าย)"
-              value={toWarehouseName}
-              onClick={handleModal('toWarehouse')}
-              placeholder="เลือกคลังรับรถ..."
-              disabled={isReadOnly}
-            />
-
-            <LookupInput
+            <LookupField
               label="เลขที่เรียกเก็บ"
               value={formData.recall_no ?? ''}
-              onClick={handleModal('recall')}
+              onClick={() => openModal('recall')}
               placeholder="ระบุเลขที่เรียกเก็บ (ถ้ามี)..."
               disabled={isReadOnly}
+              compact
+            />
+
+            <div className="hidden lg:block" aria-hidden />
+
+            <LookupField
+              label="สาขาที่โอน"
+              value={fromBranchName}
+              onClick={() => openModal('fromBranch')}
+              placeholder="เลือกสาขาต้นทาง..."
+              disabled={isReadOnly}
+              compact
+            />
+
+            <FormField label="คลังที่โอน">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={fromWarehouseSummary || 'ยังไม่ได้เลือกรถ'}
+                  placeholder="เลือกรถจากคลังในสาขา..."
+                  className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm cursor-default"
+                />
+                <button
+                  type="button"
+                  disabled={isReadOnly || !formData.from_branch_id || !onOpenVehiclePicker}
+                  onClick={onOpenVehiclePicker}
+                  className="shrink-0 px-4 py-2 text-sm font-semibold rounded-lg border border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  เลือกรถจากคลัง
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">1 สาขาเลือกได้หลายคลัง — เลือกคลังทีละคลังแล้วกดเสร็จสิ้น</p>
+            </FormField>
+
+            <LookupField
+              label="สาขาที่รับ"
+              value={toBranchName}
+              onClick={() => openModal('toBranch')}
+              placeholder="เลือกสาขาปลายทาง..."
+              disabled={isReadOnly}
+              compact
+            />
+
+            <LookupField
+              label="คลังที่รับ"
+              value={toWarehouseName}
+              onClick={() => openModal('toWarehouse')}
+              placeholder={formData.to_branch_id ? 'เลือกคลังรับรถ...' : 'เลือกสาขาที่รับก่อน...'}
+              disabled={isReadOnly || !formData.to_branch_id}
+              compact
             />
           </FormSection>
 
@@ -111,24 +152,16 @@ const TransferHeaderForm = ({
                 type="text"
                 readOnly
                 value={employeeName}
-                placeholder={employeeName ? "" : "ระบบกำลังดึงข้อมูลพนักงาน..."}
+                placeholder={employeeName ? '' : 'ระบบกำลังดึงข้อมูลพนักงาน...'}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
               />
             </FormField>
-
-            <LookupInput
-              label="พนักงานผู้รับรถ"
-              value={formData.receiver_staff_id ?? ''}
-              onClick={handleModal('receiver')}
-              placeholder="เลือกพนักงานรับ..."
-              disabled={isReadOnly}
-            />
 
             <FormField label="ชื่อผู้ขนส่ง (1)">
               <input
                 type="text"
                 value={formData.carrier_id1 || ''}
-                onChange={e => handleInputChange('carrier_id1', e.target.value)}
+                onChange={(e) => handleInputChange('carrier_id1', e.target.value)}
                 placeholder="ระบุชื่อผู้ขนส่ง..."
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white shadow-sm"
                 disabled={isReadOnly}
@@ -139,12 +172,14 @@ const TransferHeaderForm = ({
               <input
                 type="text"
                 value={formData.carrier_id2 || ''}
-                onChange={e => handleInputChange('carrier_id2', e.target.value)}
+                onChange={(e) => handleInputChange('carrier_id2', e.target.value)}
                 placeholder="ระบุชื่อผู้ขนส่งร่วม..."
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white shadow-sm"
                 disabled={isReadOnly}
               />
             </FormField>
+
+            <div className="hidden lg:block" aria-hidden />
 
             <FormField label="ผู้อนุมัติโอนย้าย">
               <input
@@ -159,7 +194,7 @@ const TransferHeaderForm = ({
               <input
                 type="text"
                 className="w-full px-3 py-2 rounded-lg border border-primary-200 bg-primary-50/50 text-primary-600 text-sm font-normal cursor-default select-none shadow-sm"
-                value={formData.approved_date || '- ยังไม่ได้อนุมัติ -'}
+                value={approvedDateDisplay}
                 readOnly
               />
             </FormField>
@@ -169,14 +204,13 @@ const TransferHeaderForm = ({
             <FormField label="หมายเหตุการโอนย้าย">
               <textarea
                 value={formData.remark}
-                onChange={e => handleInputChange('remark', e.target.value)}
+                onChange={(e) => handleInputChange('remark', e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white min-h-[80px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
                 placeholder="ระบุรายละเอียดเพิ่มเติม หรือเหตุผลในการโอนย้ายรถ..."
                 disabled={isReadOnly}
               />
             </FormField>
           </FormSection>
-
         </div>
       </div>
     </div>

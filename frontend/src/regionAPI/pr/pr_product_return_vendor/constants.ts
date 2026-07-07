@@ -18,6 +18,8 @@ export const INITIAL_FORM = {
     remark: '',
 };
 
+export type ReturnVendorFormData = typeof INITIAL_FORM;
+
 export interface ReturnVendorInquiryRecord {
     id: number;
     docNo: string;

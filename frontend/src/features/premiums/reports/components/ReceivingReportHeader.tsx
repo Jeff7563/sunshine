@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbReceipt, TbLock, TbScreenShare } from 'react-icons/tb';
 import { FaFileExcel, FaFilePdf } from 'react-icons/fa';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText } from '@/features/premiums/components';
 
 
 interface ReceivingReportHeaderProps {

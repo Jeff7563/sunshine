@@ -475,7 +475,7 @@ export default function RetroactiveTaxInvoiceContainer() {
                 ]
               : [
                   { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
-                  { key: 'model_desc', label: 'รุ่น', width: '150px' },
+                  { key: 'model_desc', label: 'รุ่นสินค้าย่อย', width: '150px' },
                   { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
                   { key: 'receive_date', label: 'วันที่รับเข้า' },
                 ]

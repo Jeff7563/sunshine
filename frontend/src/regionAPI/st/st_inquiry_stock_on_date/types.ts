@@ -37,5 +37,6 @@ export interface StockOnDateResultItem {
   reservationNo?: string;
   reservationDate?: string;
   warehouse?: string;
+  branch?: string;
   isTransferring?: boolean;
 }

@@ -6,7 +6,7 @@ import {
   BodyText,
   SectionTitle,
 } from "@/components";
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
@@ -91,7 +91,7 @@ const ReportTransferByChassisPage = () => {
         transfer_no: item.transfer_no,
         transfer_date: item.transfer_date,
         from_branch_name: item.from_branch_name || "-",
-        current_status: item.status === "completed" ? "transferred" : "pending",
+        current_status: item.status,
       })),
     );
   }, [items]);
@@ -127,7 +127,7 @@ const ReportTransferByChassisPage = () => {
   };
 
   const completedCount = processedData.filter(
-    (v) => v.current_status === "transferred",
+    (v) => v.current_status === "completed",
   ).length;
 
   return (
@@ -427,16 +427,27 @@ const ReportTransferByChassisPage = () => {
                       {
                         header: "สถานะ",
                         align: "center",
-                        render: (row) =>
-                          row.current_status === "transferred" ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
-                              โอนแล้ว
+                        render: (row) => {
+                          const statusStyles: Record<string, string> = {
+                            completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                            received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                            approved: 'bg-blue-50 text-blue-700 border-blue-100',
+                            pending: 'bg-amber-50 text-amber-700 border-amber-100',
+                            cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
+                          };
+                          const statusLabels: Record<string, string> = {
+                            completed: 'โอนแล้ว',
+                            received: 'รับแล้ว',
+                            approved: 'อนุมัติแล้ว',
+                            pending: 'รอโอน',
+                            cancelled: 'ยกเลิก',
+                          };
+                          return (
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.current_status] || statusStyles.pending}`}>
+                              {statusLabels[row.current_status] || row.current_status}
                             </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
-                              รอโอน
-                            </span>
-                          ),
+                          );
+                        },
                       },
                     ]}
                     pagination={{

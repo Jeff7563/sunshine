@@ -83,7 +83,7 @@ const RetroactiveVehicleTable = ({
       render: (v) => <BodyText as="span" className="font-medium text-gray-800 tracking-tight">{v.chassis_no}</BodyText>
     },
     {
-      header: 'รุ่น',
+      header: 'รุ่นสินค้าย่อย',
       headerClassName: 'bg-white',
       render: (v) => (
         <div className="flex items-center gap-2">

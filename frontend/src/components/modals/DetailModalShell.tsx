@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
+import { TbMaximize, TbMinimize } from 'react-icons/tb';
 import { SectionTitle } from '../data-display/Typography';
 
 interface DetailModalShellProps {
@@ -12,6 +13,12 @@ interface DetailModalShellProps {
   children: ReactNode;
   footer?: ReactNode;
   widthClass?: string;
+  /** Tighter overlay padding for near-full-width modals */
+  compactOverlay?: boolean;
+  /** Reduce chrome spacing to free more content area */
+  compactChrome?: boolean;
+  /** Additional classes for the scrollable body area */
+  bodyClassName?: string;
 }
 
 export const DetailModalShell = ({
@@ -23,7 +30,12 @@ export const DetailModalShell = ({
   children,
   footer,
   widthClass = 'max-w-[860px]',
+  compactOverlay = false,
+  compactChrome = false,
+  bodyClassName = '',
 }: DetailModalShellProps) => {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -33,43 +45,106 @@ export const DetailModalShell = ({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isOpen) {
+      setIsFullscreen(false);
+    }
+  }, [isOpen]);
+
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+    <div
+      className={`fixed inset-0 z-[99999] flex items-center justify-center ${
+        isFullscreen
+          ? 'p-0'
+          : compactOverlay
+          ? compactChrome
+            ? 'p-1 sm:p-2'
+            : 'p-2 sm:p-3'
+          : 'p-4'
+      }`}
+    >
       <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <section
-        className={`relative z-10 w-full ${widthClass} max-w-[95vw] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200`}
+        className={`relative z-10 w-full bg-white shadow-xl border border-slate-200 flex flex-col animate-in zoom-in-95 duration-200 ${
+          isFullscreen
+            ? 'h-full max-h-none max-w-none rounded-none'
+            : `${widthClass} max-w-[95vw] rounded-2xl ${
+                compactOverlay
+            ? compactChrome
+              ? 'max-h-[98vh]'
+              : 'max-h-[94vh]'
+            : 'max-h-[90vh]'
+              }`
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="shrink-0 px-6 py-4 bg-white border-b border-slate-200 rounded-t-2xl flex items-center justify-between gap-3">
+        <header
+          className={`shrink-0 bg-white border-b border-slate-200 flex items-center justify-between gap-3 ${
+            isFullscreen ? '' : 'rounded-t-2xl'
+          } ${
+            compactChrome ? 'px-3 py-2.5' : 'px-6 py-4'
+          }`}
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 bg-primary-50 rounded-xl border border-primary-100/60 text-primary-600 shrink-0">
+            <div
+              className={`bg-primary-50 rounded-xl border border-primary-100/60 text-primary-600 shrink-0 ${
+                compactChrome ? 'p-1.5' : 'p-2.5'
+              }`}
+            >
               {icon}
             </div>
             <div className="min-w-0">
-              <SectionTitle as="h3" className="text-lg font-bold text-slate-800 tracking-tight truncate">
+              <SectionTitle
+                as="h3"
+                className={`${compactChrome ? 'text-[15px]' : 'text-lg'} font-bold text-slate-800 tracking-tight truncate`}
+              >
                 {title}
               </SectionTitle>
-              {subtitle && <p className="text-[13px] text-slate-500 mt-0.5">{subtitle}</p>}
+              {subtitle && (
+                <p className={`${compactChrome ? 'text-xs' : 'text-[13px]'} text-slate-500 mt-0.5`}>
+                  {subtitle}
+                </p>
+              )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
-            aria-label="ปิด"
-          >
-            <FaXmark size={18} />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              aria-label={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'ขยายเต็มจอ'}
+            >
+              {isFullscreen ? <TbMinimize size={18} /> : <TbMaximize size={18} />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              aria-label="ปิด"
+            >
+              <FaXmark size={18} />
+            </button>
+          </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6 bg-gradient-to-b from-white to-slate-50/40">
+        <div
+          className={`flex-1 overflow-y-auto bg-gradient-to-b from-white to-slate-50/40 ${
+            compactChrome ? 'p-3' : 'p-6'
+          } ${bodyClassName}`}
+        >
           {children}
         </div>
 
         {footer && (
-          <footer className="shrink-0 px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex items-center justify-between gap-3">
+          <footer
+            className={`shrink-0 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 ${
+              isFullscreen ? '' : 'rounded-b-2xl'
+            } ${
+              compactChrome ? 'px-3 py-2.5' : 'px-6 py-4'
+            }`}
+          >
             {footer}
           </footer>
         )}

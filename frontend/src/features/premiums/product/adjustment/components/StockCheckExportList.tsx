@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { TbDatabaseExport, TbDownload, TbFolder } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
+import type { DateFilterValue } from '@/components/data-display';
 import FeatureCard from '@/components/data-display/FeatureCard';
 import type { StockCheckExportRecord } from '../stockCheckExportConstants';
 
@@ -21,8 +22,8 @@ const StockCheckExportList: React.FC<StockCheckExportListProps> = ({
     onEdit,
     onBack,
 }) => {
-    const [dateFilter, setDateFilter] = useState({
-        mode: 'range' as const,
+    const [dateFilter, setDateFilter] = useState<DateFilterValue>({
+        mode: 'range',
         from: '',
         to: '',
     });

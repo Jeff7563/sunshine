@@ -15,8 +15,9 @@ import {
   TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse
 } from 'react-icons/tb';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useAuth } from '@/regionAPI/auth/useAuth';
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import type { Account } from '@/regionAPI/auth/types';
@@ -58,7 +59,7 @@ const ReportInTransitPage = () => {
   const account = auth?.account as Account | null;
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.inTransit.filters', {
     from_branch_id: '', from_branch_name: '',
     to_branch_id: '', to_branch_name: '',
     date_from: '',
@@ -97,6 +98,7 @@ const ReportInTransitPage = () => {
         status: item.status,
       })))
       .filter((v: InTransitVehicle) => {
+        if (v.status !== 'pending' && v.status !== 'approved') return false;
         if (filters.date_from && v.transfer_date < filters.date_from) return false;
         if (filters.date_to && v.transfer_date > filters.date_to) return false;
         if (filters.from_branch_name && !v.from_branch_name.includes(filters.from_branch_name)) return false;
@@ -141,12 +143,7 @@ const ReportInTransitPage = () => {
   };
 
   const handleResetFilters = () => {
-    setFilters({
-      from_branch_id: '', from_branch_name: '',
-      to_branch_id: '', to_branch_name: '',
-      date_from: '',
-      date_to: '',
-    });
+    resetFilters();
     setPrintType('horizontal');
     setProcessedData([]);
     setShowResults(false);
@@ -354,9 +351,9 @@ const ReportInTransitPage = () => {
                     {
                       header: 'สถานะ',
                       align: 'center',
-                      render: () => (
+                      render: (row) => (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
-                          In-Transit
+                          {row.status === 'approved' ? 'อนุมัติแล้ว - รอส่ง' : 'รอดำเนินการ'}
                         </span>
                       )
                     }

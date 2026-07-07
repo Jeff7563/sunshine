@@ -92,11 +92,7 @@ export const TopSection = ({
           </div>
 
           <div className="grid grid-cols-12 gap-4">
-            <Field
-              label="เลขที่ใบคำขอสินเชื่อ เดิม"
-              labelRight={<span className="text-red-500 font-bold text-xs">* ***R: Reject</span>}
-              className="col-span-12 md:col-span-6"
-            >
+            <Field label="เลขที่ใบคำขอสินเชื่อเดิม (ใช้เฉพาะสถานะ R: Reject)" className="col-span-12 md:col-span-6">
               <LookupField
                 label=""
                 value={formData.previousCreditRequestNo}

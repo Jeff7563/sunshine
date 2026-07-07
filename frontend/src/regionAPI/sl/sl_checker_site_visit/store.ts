@@ -49,7 +49,7 @@ export const appendCheckerResult = (result: unknown) => {
 
 export const updateCheckerTaskStatus = (taskId: string, status: SiteVisitTask['status']) => {
   const current = checkerStore.getTasks();
-  const exists = current.some((item) => item.id === taskId);
-  const updated = current.map((item) => (item.id === taskId ? { ...item, status } : item));
-  checkerStore.setTasks(exists ? updated : [...updated, { ...current.find((t) => t.id === taskId)!, status }]);
+  const exists = current.some((item) => String(item.id) === taskId);
+  const updated = current.map((item) => (String(item.id) === taskId ? { ...item, status } : item));
+  checkerStore.setTasks(exists ? updated : [...updated, { ...current.find((t) => String(t.id) === taskId)!, status }]);
 };

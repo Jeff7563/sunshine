@@ -31,6 +31,7 @@ const EXCEL_FIELD_MAP: { [key: string]: string } = {
   'ที่เก็บสินค้า': 'location',
   'เลขที่Invoi': 'invoice_no',
   'วันที่Inv': 'invoice_date',
+  'เลขใบกำกับ': 'tax_invoice_no',
   'เลขที่ใบกำกับ': 'tax_invoice_no',
   'วันที่ใบกำกับ': 'tax_invoice_date',
   'เลขที่ใบแจ้งหนี้': 'invoice_no',
@@ -86,6 +87,27 @@ export const exportRawToExcel = (data: any[], fileName: string = 'export.xlsx', 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   XLSX.writeFile(workbook, fileName);
+};
+
+export const prepareRawExcelDownload = (
+  data: any[],
+  fileName: string = 'export.xlsx',
+  sheetName: string = 'Data',
+) => {
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+  const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+
+  return {
+    fileName,
+    url,
+    revoke: () => URL.revokeObjectURL(url),
+  };
 };
 
 const handleDateObj = (val: Date): string => {
@@ -193,68 +215,85 @@ const mapExcelRow = (row: any, idx: number): ReceiveVehicleItem => {
   return item as ReceiveVehicleItem;
 };
 
+const parseWorkbookRows = (workbook: XLSX.WorkBook): ReceiveVehicleItem[] => {
+  const sheetName = workbook.SheetNames[0];
+  if (!sheetName) throw new Error('File must have at least one sheet');
+  const worksheet = workbook.Sheets[sheetName];
+  if (!worksheet) throw new Error('Worksheet not found');
+
+  const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+
+  let headerRowIdx = 0;
+  for (let i = 0; i < rawData.length; i++) {
+    const row = rawData[i];
+    if (!row) continue;
+    if (row.includes('Frame No.') || row.includes('เลขตัวถัง') || row.includes('Engine No.') || row.includes('เลขเครื่อง')) {
+      headerRowIdx = i;
+      break;
+    }
+  }
+
+  const headers = rawData[headerRowIdx] || [];
+  const jsonData = [];
+
+  for (let i = headerRowIdx + 1; i < rawData.length; i++) {
+    const row = rawData[i];
+    if (!row || row.length === 0 || row.every((val) => val === undefined || val === null || val === '')) continue;
+
+    const rawText = row.join('').trim();
+    if (rawText.startsWith('*')) continue;
+    if (rawText.includes('*อัพได้')) continue;
+
+    const obj: any = {};
+    headers.forEach((header: string, index: number) => {
+      if (header && typeof header === 'string') {
+        obj[header.trim()] = row[index];
+      }
+    });
+
+    if (obj['Engine No.'] && typeof obj['Engine No.'] === 'string') {
+      obj['Engine No.'] = obj['Engine No.'].replace(/-\s+/, '-');
+    }
+    const cleanInvoice = (key: string) => {
+      if (obj[key] && typeof obj[key] === 'string') {
+        obj[key] = obj[key].replace(/^#/, '');
+      }
+    };
+    ['Invoice No.', 'Tax Invoice No.', 'เลขที่Invoi', 'เลขใบกำกับ', 'เลขที่ใบกำกับ', 'เลขที่ใบแจ้งหนี้', 'เลขที่ใบกำกับภาษี'].forEach(cleanInvoice);
+
+    if (!obj['Frame No.'] && !obj['Engine No.'] && !obj['Model'] && !obj['เลขตัวถัง'] && !obj['เลขเครื่อง']) continue;
+    if (obj['Frame No.'] && typeof obj['Frame No.'] === 'string' && obj['Frame No.'].startsWith('*')) continue;
+    if (obj['Color'] && typeof obj['Color'] === 'string' && obj['Color'].startsWith('*')) continue;
+
+    jsonData.push(obj);
+  }
+
+  return jsonData.map((row, idx) => mapExcelRow(row, idx));
+};
+
 export const importFromExcel = async (file: File): Promise<ReceiveVehicleItem[]> => {
   try {
     const arrayBuffer = await file.arrayBuffer();
     const workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
-    const sheetName = workbook.SheetNames[0];
-    if (!sheetName) throw new Error('Excel file must have at least one sheet');
-    const worksheet = workbook.Sheets[sheetName];
-    if (!worksheet) throw new Error('Worksheet not found');
-    
-    // Read as 2D array to find the true header row
-    const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
-    
-    let headerRowIdx = 0;
-    for (let i = 0; i < rawData.length; i++) {
-      const row = rawData[i];
-      if (!row) continue;
-      if (row.includes('Frame No.') || row.includes('เลขตัวถัง') || row.includes('Engine No.') || row.includes('เลขเครื่อง')) {
-        headerRowIdx = i;
-        break;
-      }
-    }
-    
-    const headers = rawData[headerRowIdx] || [];
-    const jsonData = [];
-    
-    for (let i = headerRowIdx + 1; i < rawData.length; i++) {
-      const row = rawData[i];
-      if (!row || row.length === 0 || row.every(val => val === undefined || val === null || val === '')) continue;
-      
-      const rawText = row.join('').trim();
-      if (rawText.startsWith('*')) continue;
-      if (rawText.includes('*อัพได้')) continue;
-      
-      const obj: any = {};
-      headers.forEach((header: string, index: number) => {
-        if (header && typeof header === 'string') {
-          obj[header.trim()] = row[index];
-        }
-      });
-      
-      // Cleanup Engine No. (remove space after hyphen)
-      if (obj['Engine No.'] && typeof obj['Engine No.'] === 'string') {
-        obj['Engine No.'] = obj['Engine No.'].replace(/-\s+/, '-');
-      }
-      // Cleanup Invoice No. and Tax Invoice No. (remove leading #)
-      const cleanInvoice = (key: string) => {
-        if (obj[key] && typeof obj[key] === 'string') {
-          obj[key] = obj[key].replace(/^#/, '');
-        }
-      };
-      ['Invoice No.', 'Tax Invoice No.', 'เลขที่Invoi', 'เลขที่ใบกำกับ', 'เลขที่ใบแจ้งหนี้', 'เลขที่ใบกำกับภาษี'].forEach(cleanInvoice);
-      
-      // Ignore rows without critical data
-      if (!obj['Frame No.'] && !obj['Engine No.'] && !obj['Model']) continue;
-      if (obj['Frame No.'] && typeof obj['Frame No.'] === 'string' && obj['Frame No.'].startsWith('*')) continue;
-      if (obj['Color'] && typeof obj['Color'] === 'string' && obj['Color'].startsWith('*')) continue;
-      
-      jsonData.push(obj);
-    }
-
-    return jsonData.map((row, idx) => mapExcelRow(row, idx));
+    return parseWorkbookRows(workbook);
   } catch (error) {
     throw error instanceof Error ? error : new Error(String(error));
   }
+};
+
+export const importFromFile = async (file: File): Promise<ReceiveVehicleItem[]> => {
+  const lowerName = file.name.toLowerCase();
+  if (lowerName.endsWith('.csv')) {
+    try {
+      const text = await file.text();
+      const workbook = XLSX.read(text, { type: 'string', cellDates: true });
+      return parseWorkbookRows(workbook);
+    } catch (error) {
+      throw error instanceof Error ? error : new Error(String(error));
+    }
+  }
+  if (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls')) {
+    return importFromExcel(file);
+  }
+  throw new Error('Unsupported file type');
 };
