@@ -50,6 +50,40 @@ pipeline {
             }
         }
 
+        stage('Type-check') {
+            steps {
+                dir('frontend') {
+                    echo 'Running tsc --noEmit...'
+                    sh 'npm run check'
+                }
+            }
+        }
+
+        stage('Lint') {
+            steps {
+                dir('frontend') {
+                    // Non-blocking: there is a pre-existing lint backlog. Surface it
+                    // in the log but do not fail the deploy on it.
+                    echo 'Running eslint (report-only)...'
+                    sh 'npm run lint || true'
+                }
+            }
+        }
+
+        stage('Test') {
+            steps {
+                dir('frontend') {
+                    echo 'Running vitest with coverage...'
+                    sh 'npm run test:coverage'
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'frontend/test-results/junit.xml', allowEmptyResults: true
+                }
+            }
+        }
+
         stage('Sync To APP_PATH') {
             steps {
                 sh '''

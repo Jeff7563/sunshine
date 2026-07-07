@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(node -e \"const {JSDOM}=require\\('jsdom'\\); console.log\\('node fetch:', typeof fetch, typeof AbortSignal\\);\")",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(npx vitest *)",
+      "Bash(npm run *)",
+      "Bash(npm install *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(npx eslint *)",
+      "Bash(grep -iE \"test/|test\\\\\\\\\\\\\\\\\")",
+      "Bash(node test/_tools/genApiTests.mjs)",
+      "Bash(grep -nA3 \"getAll\" src/regionAPI/pr/gift_backlog/api.ts)",
+      "Bash(echo \"exit=$?\")"
+    ]
+  }
+}
