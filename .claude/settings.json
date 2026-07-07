@@ -12,7 +12,10 @@
       "Bash(grep -iE \"test/|test\\\\\\\\\\\\\\\\\")",
       "Bash(node test/_tools/genApiTests.mjs)",
       "Bash(grep -nA3 \"getAll\" src/regionAPI/pr/gift_backlog/api.ts)",
-      "Bash(echo \"exit=$?\")"
+      "Bash(echo \"exit=$?\")",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code} | time %{time_total}s\\\\n\" \"http://10.10.10.70:8099/api/auth/companies-by-username?username=67165\" --max-time 10)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code} | time %{time_total}s\\\\n\" \"http://10.10.10.70/api/auth/companies-by-username?username=67165\" --max-time 10)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" \"http://10.10.10.70:8099/\" --max-time 10)"
     ]
   }
 }
