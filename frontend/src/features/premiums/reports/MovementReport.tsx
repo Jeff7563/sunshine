@@ -11,7 +11,7 @@ const MOVEMENT_DATA_UI_ONLY: any[] = [];
 import MovementReportHeader from './components/MovementReportHeader';
 import MovementReportFilters from './components/MovementReportFilters';
 import MovementReportTable from './components/MovementReportTable';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText, ScrollToTop } from '@/features/premiums/components';
 
 const MovementReport = () => {
     // --- State สำหรับเก็บค่าตัวกรองข้อมูล (Filter States) ---

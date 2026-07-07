@@ -4,19 +4,17 @@ import { useStStockReceive } from '../st_stock_receive/hook';
 import { useStStockTransfer } from '../st_stock_transfer/hook';
 import { useStStockRepair } from '../st_stock_repair/hook';
 import type { StockDashboardFilters } from './types';
-import { buildDashboardCases, filterDashboardCases } from './utils/buildDashboardCases';
+import { buildDashboardCases, filterDashboardCases, collectStockDashboardBranchOptions } from './utils/buildDashboardCases';
 
 export const DEFAULT_STOCK_DASHBOARD_FILTERS: StockDashboardFilters = {
   searchTerm: '',
-  branch: 'all',
-  documentType: 'all',
-  status: 'all',
   dateFrom: '',
   dateTo: '',
-  vehicleType: 'all',
-  vehicleCondition: 'all',
-  source: 'all',
-  openForSale: 'all',
+  branches: [],
+  documentTypes: [],
+  statuses: [],
+  vehicleTypes: [],
+  vehicleConditions: [],
 };
 
 export const useStStockDashboard = () => {
@@ -43,6 +41,8 @@ export const useStStockDashboard = () => {
     () => filterDashboardCases(cases, filters),
     [cases, filters],
   );
+
+  const branchOptions = useMemo(() => collectStockDashboardBranchOptions(cases), [cases]);
 
   const todayStr = new Date().toISOString().split('T')[0];
   const dashboardData = {
@@ -76,6 +76,7 @@ export const useStStockDashboard = () => {
     dashboardData,
     refresh,
     loading: loadingMovements,
+    branchOptions,
   };
 };
 

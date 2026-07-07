@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { SectionTitle } from '@/components';
 
 import { TbPaperclip } from 'react-icons/tb';
 import { Button } from '@/components';

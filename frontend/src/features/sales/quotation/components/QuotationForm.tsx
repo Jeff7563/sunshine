@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus, TbChevronDown, TbSearch, TbTrash, TbCopy } from 'react-icons/tb';
+import { TbX, TbFileInvoice, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus, TbChevronDown, TbSearch, TbTrash, TbCopy } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
-import { StepFormLayout, PageTitle, Button } from '@/components';
+import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
@@ -106,9 +106,8 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     }
   };
 
-  const [includeVat, setIncludeVat] = useState(true);
+  const [includeVat] = useState(true);
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
-  const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
   const [isBrandLookupOpen, setIsBrandLookupOpen] = useState(false);
   const [isModelLookupOpen, setIsModelLookupOpen] = useState(false);
@@ -220,11 +219,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   
   const [bulkDeleteField, setBulkDeleteField] = useState<keyof QuotationProductItem | ''>('');
   const [bulkDeleteValue, setBulkDeleteValue] = useState<string>('');
-  
-  const toggleCell = (id: string, field: string) => {
-    const key = `${id}.${field}`;
-    setSelectedCells(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
-  };
 
   const toggleGroupCell = (groupItems: QuotationProductItem[], field: string) => {
     const allSelected = groupItems.every(p => selectedCells.includes(`${p.id}.${field}`));
@@ -401,42 +395,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const handleChange = (field: keyof QuotationItem, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
-  const tools = (
-    <div className="flex flex-col gap-3">
-      <button 
-        type="button"
-        onClick={() => window.print()}
-        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
-            <TbPrinter size={18} />
-          </div>
-          <div>
-            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-blue-700 leading-none">พิมพ์ใบเสนอราคา</p>
-            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">ออกเอกสารฉบับร่างพิมพ์</p>
-          </div>
-        </div>
-      </button>
-
-      <button 
-        type="button"
-        onClick={() => alert('กำลังส่งอีเมลให้ลูกค้า...')}
-        className="w-full text-left p-3 rounded-xl border border-zinc-200 hover:border-amber-500 hover:bg-amber-50 transition-all group"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
-            <TbMail size={18} />
-          </div>
-          <div>
-            <p className="text-[13px] font-medium text-zinc-700 group-hover:text-amber-700 leading-none">ส่งอีเมล</p>
-            <p className="text-[11px] text-zinc-500 mt-1.5 leading-none">แนบไฟล์ PDF ส่งให้ลูกค้า</p>
-          </div>
-        </div>
-      </button>
-    </div>
-  );
-
   return (
     <StepFormLayout
       header={

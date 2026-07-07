@@ -3,7 +3,6 @@ import { TbUser, TbReceipt } from 'react-icons/tb';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
-import SelectField from '@/components/forms/SelectField';
 import { FormSection } from '@/components/forms';
 import { CustomerDetailModal } from '@/components';
 

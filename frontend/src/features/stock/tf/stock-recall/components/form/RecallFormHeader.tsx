@@ -1,8 +1,13 @@
-import { TbFolder, TbChecklist, TbSearch } from 'react-icons/tb';
+import { TbChecklist } from 'react-icons/tb';
+import { LookupField } from '@/components';
 import type { RecallFormData } from '@/regionAPI/st/st_stock_recall/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { StatusBadge } from '@/components';
+import {
+  recallDocumentStatusLabel,
+  recallStatusBadgeType,
+} from '../../lib/recallHistoryUtils';
 
 interface RecallFormHeaderProps {
   form: RecallFormData;
@@ -10,17 +15,18 @@ interface RecallFormHeaderProps {
   branches: BranchItem[];
   selectedIdsSize: number;
   onOpenBranchModal: () => void;
-  onOpenStaffModal: () => void;
   isReadOnly?: boolean;
-  disableLookups?: boolean;
+  isNew?: boolean;
 }
 
 const RecallFormHeader = ({
   form, setForm, branches, selectedIdsSize,
-  onOpenBranchModal, onOpenStaffModal,
+  onOpenBranchModal,
   isReadOnly = false,
-  disableLookups = false,
+  isNew = false,
 }: RecallFormHeaderProps) => {
+  const statusBadgeType = isNew ? 'draft' : recallStatusBadgeType(form.status);
+  const statusLabel = recallDocumentStatusLabel(form.status, { isNew });
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
 
@@ -53,29 +59,18 @@ const RecallFormHeader = ({
 
           {/* From Branch */}
           <div className="md:col-span-2 group/field">
-            <BodyText as="span" className="text-xs font-semibold text-zinc-500 mb-1 tracking-wider block">สาขาที่โอนออก</BodyText>
-            <div className="flex group/lookup">
-              <input
-                readOnly
-                value={(() => {
-                  const b = branches.find((x: BranchItem) => String(x.branch_id) === form.from_branch_id);
-                  return b ? `${b.branch_code} - ${b.branch_name}` : '';
-                })()}
-                placeholder="คลิกเลือกสาขาที่ต้องการเรียกเก็บรถ..."
-                className={`w-full px-3 py-2 rounded-l-lg border border-zinc-200 text-sm font-normal text-zinc-950 outline-none bg-white caret-transparent shadow-sm transition-all border-r-0 ${isReadOnly ? 'cursor-not-allowed bg-zinc-50 text-zinc-400' : 'cursor-pointer'}`}
-                onClick={() => !isReadOnly && onOpenBranchModal()}
-              />
-              <button 
-                type="button"
-                disabled={isReadOnly || disableLookups}
-                onClick={onOpenBranchModal} 
-                className="px-3.5 bg-primary-500 text-primary-text flex items-center justify-center hover:bg-primary-600 transition-all rounded-r-lg border border-primary-500 shadow-sm shrink-0 disabled:bg-zinc-300 disabled:border-zinc-300"
-              >
-                <TbFolder size={16} />
-              </button>
-            </div>
+            <LookupField
+              label="สาขาที่เรียกเก็บ"
+              value={(() => {
+                const b = branches.find((x: BranchItem) => String(x.id) === form.from_branch_id);
+                return b ? `${b.branch_code} - ${b.branch_name}` : '';
+              })()}
+              placeholder="คลิกเลือกสาขาที่ต้องการเรียกเก็บรถ..."
+              onClick={onOpenBranchModal}
+              disabled={isReadOnly}
+              compact
+            />
           </div>
-
           {/* Remark */}
           <div className="md:col-span-2 group/field">
             <div className="flex items-center gap-1.5 mb-1">
@@ -89,7 +84,7 @@ const RecallFormHeader = ({
               disabled={isReadOnly}
               rows={4}
               className="w-full px-3 py-2 rounded-lg border border-zinc-200 bg-white text-sm font-normal text-zinc-950 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all resize-none shadow-sm disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed"
-              placeholder="ระบุเหตุผลในการเรียกเก็บ หรือรายละเอียดอื่นๆ..."
+              placeholder="ระบุเหตุผลในการเรียกเก็บ รายการที่ไม่ใช่รถ (ตู้ เตียง คอม ฯลฯ) หรือรายละเอียดอื่นๆ..."
             />
           </div>
         </div>
@@ -100,23 +95,10 @@ const RecallFormHeader = ({
         <div className="space-y-4">
           <div className="group/field">
             <BodyText as="span" className="text-xs font-semibold text-zinc-500 mb-1 tracking-wider block">พนักงานผู้ทำรายการ</BodyText>
-            <div className="flex group/lookup">
-              <input
-                readOnly
-                value={form.created_by}
-                placeholder="เลือกพนักงาน..."
-                className={`w-full px-3 py-2 rounded-l-lg border border-zinc-200 text-sm font-normal text-zinc-950 outline-none bg-white caret-transparent shadow-sm transition-all border-r-0 ${isReadOnly ? 'cursor-not-allowed bg-zinc-50 text-zinc-400' : 'cursor-pointer'}`}
-                onClick={() => !isReadOnly && onOpenStaffModal()}
-              />
-              <button 
-                type="button"
-                disabled={isReadOnly || disableLookups}
-                onClick={onOpenStaffModal} 
-                className="px-3.5 bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all rounded-r-lg border border-blue-600 shadow-sm shrink-0 disabled:bg-zinc-300 disabled:border-zinc-300"
-              >
-                <TbSearch size={16} />
-              </button>
+            <div className="w-full px-3 py-2 rounded-lg border border-zinc-200 bg-zinc-50 text-sm font-semibold text-zinc-950 shadow-sm">
+              {form.created_by || '-'}
             </div>
+            <BodyText as="p" className="text-[11px] text-zinc-400 mt-1">ดึงจากบัญชีที่ login อัตโนมัติ</BodyText>
           </div>
 
           <div className="pt-2">
@@ -125,7 +107,7 @@ const RecallFormHeader = ({
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <BodyText as="span" className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">สถานะเอกสาร</BodyText>
-                  <StatusBadge status={form.status === 'cancelled' ? 'cancelled' : 'completed'} label={form.status === 'cancelled' ? 'ยกเลิกแล้ว' : 'แบบร่าง'} />
+                  <StatusBadge status={statusBadgeType} label={statusLabel} />
                 </div>
                 <div className="flex justify-between items-center">
                   <BodyText as="span" className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">จำนวนรถที่เลือก</BodyText>

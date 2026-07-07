@@ -1,71 +1,129 @@
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
 import { Button } from '@/components';
-import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter } from 'react-icons/tb';
+import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter, TbTrash } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 import { importFromExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { Alert } from '@/utils/alerts/sweetalert';
+import type { StockReceiveFormData, ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
+import type { ImportedFileInfo } from './ReceiveTabContent';
+import {
+  buildImportPreviewItems,
+  revalidatePreviewItems,
+  type ImportPreviewItem,
+  type ImportValidationContext,
+} from '../../lib/importValidation';
+
+export interface BillContextInfo {
+  branchName: string;
+  warehouseName: string;
+  receiveDate: string;
+  condition: string;
+  sourceFrom: string;
+  vehicleSource: string;
+  incomingCondition: string;
+  outgoingGrade: string;
+  deliveryNo: string;
+  deliveryDate: string;
+  taxInvoiceNo: string;
+  taxInvoiceDate: string;
+  invoiceIssuer: string;
+  isSeparateInvoice: boolean;
+}
 
 interface ImportExcelModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onImport: (items: any[], fileInfo: { fileName: string; vehicleCount: number }) => void;
+  formData: StockReceiveFormData;
+  billContext: BillContextInfo;
+  validationContext: Omit<ImportValidationContext, 'formData'>;
+  onImport: (items: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => void;
 }
 
-const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) => {
+const EDITABLE_FIELDS: { key: keyof ReceiveVehicleItem; label: string; className?: string }[] = [
+  { key: 'chassis_no', label: 'เลขตัวถัง', className: 'uppercase font-medium' },
+  { key: 'engine_no', label: 'เลขเครื่อง', className: 'uppercase' },
+  { key: 'brand', label: 'ยี่ห้อ' },
+  { key: 'model_desc', label: 'รุ่นสินค้าย่อย' },
+  { key: 'type_code', label: 'แบบ' },
+  { key: 'color', label: 'สีรถ' },
+  { key: 'invoice_no', label: 'เลข Invoice' },
+  { key: 'tax_invoice_no', label: 'เลขใบกำกับ', className: 'font-semibold text-indigo-700' },
+];
+
+const ImportExcelModal = ({
+  isOpen,
+  onClose,
+  formData,
+  billContext,
+  validationContext,
+  onImport,
+}: ImportExcelModalProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [parsedItems, setParsedItems] = useState<any[] | null>(null);
+  const [previewItems, setPreviewItems] = useState<ImportPreviewItem[] | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
+  const [filterTaxInvoice, setFilterTaxInvoice] = useState<string>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const groupedItems = useMemo(() => {
-    if (!parsedItems) return null;
-    const groups: Record<string, any[]> = {};
-    parsedItems.forEach(item => {
-      const key = item.invoice_no || 'ไม่ระบุเลขที่ใบแจ้งหนี้';
+    if (!previewItems) return null;
+    const groups: Record<string, ImportPreviewItem[]> = {};
+    previewItems.forEach((item) => {
+      const key = item.tax_invoice_no || 'ไม่ระบุเลขที่ใบกำกับ';
       if (!groups[key]) groups[key] = [];
       groups[key].push(item);
     });
     return groups;
-  }, [parsedItems]);
+  }, [previewItems]);
 
   useEffect(() => {
-    if (parsedItems && parsedItems.length > 0) {
+    if (previewItems && previewItems.length > 0) {
       setSelectedGroupKey('ALL');
     } else {
       setSelectedGroupKey(null);
     }
-  }, [parsedItems]);
+  }, [previewItems]);
+
+  const fullValidationContext: ImportValidationContext = useMemo(
+    () => ({ ...validationContext, formData }),
+    [validationContext, formData],
+  );
+
+  const revalidate = useCallback(
+    (items: ImportPreviewItem[]) => revalidatePreviewItems(items, fullValidationContext),
+    [fullValidationContext],
+  );
+
+  const processFile = async (file: File) => {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls') && !lower.endsWith('.csv')) {
+      Alert.error('ไฟล์ไม่รองรับ', 'กรุณาอัปโหลดไฟล์นามสกุล .xlsx, .xls หรือ .csv');
+      return;
+    }
+    setSelectedFile(file);
+    setIsParsing(true);
+    setFilterTaxInvoice('all');
+    try {
+      const items = await importFromExcel(file);
+      const preview = buildImportPreviewItems(items, fullValidationContext);
+      setPreviewItems(preview);
+    } catch {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์');
+      setSelectedFile(null);
+      setPreviewItems(null);
+    } finally {
+      setIsParsing(false);
+    }
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(true);
   };
 
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const processFile = async (file: File) => {
-    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      Alert.error('ไฟล์ไม่รองรับ', 'กรุณาอัปโหลดไฟล์นามสกุล .xlsx หรือ .xls');
-      return;
-    }
-    setSelectedFile(file);
-    setIsParsing(true);
-    try {
-      const items = await importFromExcel(file);
-      setParsedItems(items);
-    } catch (e) {
-      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์');
-      setSelectedFile(null);
-      setParsedItems(null);
-    } finally {
-      setIsParsing(false);
-    }
-  };
+  const handleDragLeave = () => setIsDragging(false);
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -80,132 +138,257 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const handleEditCell = (id: number, field: keyof ReceiveVehicleItem, value: string) => {
+    if (!previewItems) return;
+    const next = previewItems.map((item) => {
+      if (item.id !== id) return item;
+      const normalized =
+        field === 'chassis_no' || field === 'engine_no' ? value.toUpperCase() : value;
+      return { ...item, [field]: normalized };
+    });
+    setPreviewItems(revalidate(next));
+  };
+
+  const handleDeleteRow = (id: number) => {
+    if (!previewItems) return;
+    setPreviewItems(revalidate(previewItems.filter((item) => item.id !== id)));
+  };
+
   const handleConfirm = () => {
-    if (parsedItems && selectedFile && selectedGroupKey) {
-      const itemsToImport = selectedGroupKey === 'ALL' ? parsedItems : (groupedItems ? groupedItems[selectedGroupKey] : parsedItems);
-      if (itemsToImport) {
-        onImport(itemsToImport, { fileName: selectedFile.name, vehicleCount: itemsToImport.length });
-        handleClose();
-      }
+    if (!previewItems || !selectedFile || !selectedGroupKey) return;
+    const groupItems =
+      selectedGroupKey === 'ALL'
+        ? previewItems
+        : groupedItems?.[selectedGroupKey] || previewItems;
+
+    const validItems = groupItems
+      .filter((i) => !i.importError)
+      .map(({ importError: _e, ...rest }) => rest);
+
+    if (validItems.length === 0) {
+      Alert.warning('ไม่มีรายการที่นำเข้าได้', 'กรุณาแก้ไขข้อผิดพลาดหรือเลือกกลุ่มอื่น');
+      return;
     }
+
+    onImport(validItems, { fileName: selectedFile.name, vehicleCount: validItems.length });
+    handleClose();
   };
 
   const handleClose = () => {
     setSelectedFile(null);
-    setParsedItems(null);
+    setPreviewItems(null);
     setSelectedGroupKey(null);
+    setFilterTaxInvoice('all');
     setIsDragging(false);
     onClose();
   };
 
   if (!isOpen) return null;
 
-  const displayItems = selectedGroupKey === 'ALL' ? (parsedItems || []) : (selectedGroupKey && groupedItems ? groupedItems[selectedGroupKey] || [] : (parsedItems || []));
+  const baseDisplayItems =
+    selectedGroupKey === 'ALL'
+      ? previewItems || []
+      : selectedGroupKey && groupedItems
+        ? groupedItems[selectedGroupKey] || []
+        : previewItems || [];
+
+  const displayItems = baseDisplayItems.filter((item) => {
+    if (filterTaxInvoice === 'all') return true;
+    const key = item.tax_invoice_no || 'ไม่ระบุเลขที่ใบกำกับ';
+    return key === filterTaxInvoice;
+  });
+
+  const validCount = baseDisplayItems.filter((i) => !i.importError).length;
+  const errorCount = baseDisplayItems.filter((i) => i.importError).length;
+
+  const taxInvoiceOptions = [
+    { value: 'all', label: 'แสดงทั้งหมด' },
+    ...Array.from(new Set((previewItems || []).map((i) => i.tax_invoice_no || 'ไม่ระบุเลขที่ใบกำกับ'))).map(
+      (inv) => ({ value: inv, label: inv }),
+    ),
+  ];
+
+  const groupOptions = previewItems && groupedItems
+    ? [
+        { value: 'ALL', label: `รถทั้งหมด (${previewItems.length})` },
+        ...Object.entries(groupedItems).map(([key, items]) => ({
+          value: key,
+          label: `${key} (${items.length})`,
+        })),
+      ]
+    : [];
 
   return (
-    <ModalFrame onClose={handleClose} title="นำเข้าข้อมูลจาก Excel" maxWidth="full">
+    <ModalFrame
+      onClose={handleClose}
+      title="นำเข้าข้อมูลจาก Excel / CSV"
+      subtitle={
+        previewItems
+          ? `พบรถทั้งหมด ${previewItems.length} คัน — ตรวจสอบ แก้ไข และยืนยันในหน้านี้`
+          : 'อัปโหลดไฟล์เพื่อตรวจสอบและนำเข้ารถ'
+      }
+      maxWidth="full"
+    >
       <div className="flex flex-col md:flex-row w-full bg-slate-50 min-h-[500px] h-[75vh] overflow-hidden rounded-xl border border-slate-200">
-        
-        {/* Left Side: Preview Area */}
         <div className="flex-1 flex flex-col bg-white border-r border-slate-200 overflow-hidden min-w-0">
           {!selectedFile || isParsing ? (
-             <div
-             className={`flex-1 flex flex-col items-center justify-center p-10 transition-all ${
-               isDragging ? 'bg-primary-50' : 'bg-white'
-             }`}
-             onDragOver={handleDragOver}
-             onDragLeave={handleDragLeave}
-             onDrop={handleDrop}
-           >
-             {isParsing ? (
+            <div
+              className={`flex-1 flex flex-col items-center justify-center p-10 transition-all ${isDragging ? 'bg-primary-50' : 'bg-white'}`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              {isParsing ? (
                 <div className="flex flex-col items-center justify-center gap-4">
                   <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
-                  <BodyText as="p" className="text-sm font-medium text-slate-500 animate-pulse">กำลังอ่านข้อมูลจากไฟล์ Excel...</BodyText>
-                </div>
-             ) : (
-                <>
-                  <div 
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`w-full max-w-md border-2 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center transition-all cursor-pointer ${
-                      isDragging ? 'border-primary-500 bg-primary-50 scale-105' : 'border-slate-300 hover:bg-slate-50 hover:border-primary-300'
-                    }`}
-                  >
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      className="hidden"
-                      accept=".xlsx,.xls"
-                      onChange={handleFileSelect}
-                    />
-                    <div className={`p-5 rounded-2xl mb-6 transition-colors ${isDragging ? 'bg-primary-100 text-primary-600' : 'bg-slate-100 text-slate-400 group-hover:text-primary-500'}`}>
-                      <TbUpload size={40} />
-                    </div>
-                    <BodyText as="h3" className="text-base font-bold text-slate-700 mb-2 text-center">
-                      ลากไฟล์ Excel มาวางที่นี่
-                    </BodyText>
-                    <BodyText as="p" className="text-sm text-slate-500 text-center">
-                      หรือคลิกเพื่อเลือกไฟล์จากเครื่อง (รองรับ .xlsx, .xls)
-                    </BodyText>
-                  </div>
-                </>
-             )}
-           </div>
-          ) : (
-            <div className="flex-1 flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 bg-emerald-50 border-b border-emerald-100">
-                <div className="flex items-center gap-2">
-                  <TbTable className="text-emerald-600" size={20} />
-                  <BodyText as="h3" className="text-sm font-bold text-emerald-800">
-                    พรีวิวข้อมูลในตาราง {selectedGroupKey && selectedGroupKey !== 'ALL' ? `(กลุ่ม: ${selectedGroupKey})` : '(ทั้งหมด)'}
+                  <BodyText as="p" className="text-sm font-medium text-slate-500 animate-pulse">
+                    กำลังอ่านข้อมูลจากไฟล์...
                   </BodyText>
                 </div>
-                <div className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-semibold">
-                  {displayItems.length} คัน
+              ) : (
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`w-full max-w-md border-2 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center transition-all cursor-pointer ${
+                    isDragging
+                      ? 'border-primary-500 bg-primary-50 scale-105'
+                      : 'border-slate-300 hover:bg-slate-50 hover:border-primary-300'
+                  }`}
+                >
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="hidden"
+                    accept=".xlsx,.xls,.csv"
+                    onChange={handleFileSelect}
+                  />
+                  <div
+                    className={`p-5 rounded-2xl mb-6 transition-colors ${isDragging ? 'bg-primary-100 text-primary-600' : 'bg-slate-100 text-slate-400'}`}
+                  >
+                    <TbUpload size={40} />
+                  </div>
+                  <BodyText as="h3" className="text-base font-bold text-slate-700 mb-2 text-center">
+                    ลากไฟล์ Excel / CSV มาวางที่นี่
+                  </BodyText>
+                  <BodyText as="p" className="text-sm text-slate-500 text-center">
+                    หรือคลิกเพื่อเลือกไฟล์ (.xlsx, .xls, .csv)
+                  </BodyText>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <div className="px-4 py-3 bg-emerald-50 border-b border-emerald-100">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <TbTable className="text-emerald-600" size={20} />
+                    <BodyText as="h3" className="text-sm font-bold text-emerald-800 whitespace-nowrap">
+                      ตรวจสอบข้อมูลนำเข้า
+                    </BodyText>
+                  </div>
+
+                  {groupOptions.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <BodyText as="span" className="text-xs font-semibold text-slate-600 whitespace-nowrap">
+                        เลือกกลุ่มเลขที่ใบกำกับ:
+                      </BodyText>
+                      <select
+                        value={selectedGroupKey || 'ALL'}
+                        onChange={(e) => setSelectedGroupKey(e.target.value)}
+                        className="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white min-w-[200px] max-w-[280px] outline-none focus:border-primary-400"
+                      >
+                        {groupOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 ml-auto flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <TbFilter size={14} className="text-slate-500" />
+                      <select
+                        value={filterTaxInvoice}
+                        onChange={(e) => setFilterTaxInvoice(e.target.value)}
+                        className="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white min-w-[140px] outline-none focus:border-primary-400"
+                      >
+                        {taxInvoiceOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-semibold">
+                      {displayItems.length} แถว
+                    </span>
+                    {errorCount > 0 && (
+                      <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-semibold">
+                        ผิดพลาด {errorCount}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className="flex-1 overflow-hidden bg-slate-50 p-4 flex flex-col min-h-0">
                 {displayItems.length > 0 ? (
                   <div className="bg-white border border-slate-200 rounded shadow-sm flex-1 overflow-auto text-xs relative">
-                    <table className="w-full text-left border-collapse whitespace-nowrap min-w-max">
-                      <thead className="sticky top-0 bg-slate-100 z-10 outline outline-1 outline-slate-200">
-                        <tr className="text-slate-600 shadow-sm">
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold w-12 text-center">#</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">รุ่น</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">แบบ</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">สี</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">หมายเลขเครื่อง</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">หมายเลขตัวถัง</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">เลขที่ใบแจ้งหนี้</th>
-                          <th className="px-3 py-2 border-r border-slate-200 font-semibold">เลขที่ใบกำกับภาษี</th>
+                    <table className="w-full text-left border-collapse table-auto">
+                      <thead className="sticky top-0 bg-slate-100 z-10">
+                        <tr className="text-slate-600">
+                          <th className="px-2 py-1.5 border border-slate-300 font-semibold w-8 text-center">#</th>
+                          {EDITABLE_FIELDS.map((f) => (
+                            <th key={f.key} className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">
+                              {f.label}
+                            </th>
+                          ))}
+                          <th className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">สถานะ</th>
+                          <th className="px-2 py-1.5 border border-slate-300 font-semibold w-10 text-center">ลบ</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {displayItems.slice(0, 100).map((item, idx) => (
-                          <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50">
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-400 text-center">{idx + 1}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-600 truncate max-w-[150px]" title={item.model_desc}>{item.model_desc || '-'}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-600">{item.type_code || '-'}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-600">{item.color || '-'}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 font-medium text-slate-700">{item.engine_no || '-'}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-600">{item.chassis_no || '-'}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-600">{item.invoice_no || '-'}</td>
-                            <td className="px-3 py-2 border-r border-slate-100 text-slate-600">{item.tax_invoice_no || '-'}</td>
+                        {displayItems.map((item, idx) => (
+                          <tr
+                            key={item.id}
+                            className={item.importError ? 'bg-red-50' : 'hover:bg-slate-50'}
+                          >
+                            <td className="px-2 py-1 border border-slate-300 text-slate-400 text-center">{idx + 1}</td>
+                            {EDITABLE_FIELDS.map((f) => {
+                              const cellVal = String(item[f.key] ?? '');
+                              return (
+                              <td key={f.key} className="px-1 py-0.5 border border-slate-300">
+                                <input
+                                  type="text"
+                                  value={cellVal}
+                                  onChange={(e) => handleEditCell(item.id, f.key, e.target.value)}
+                                  size={Math.max(cellVal.length + 1, f.label.length)}
+                                  className={`px-1 py-0.5 rounded border-0 hover:bg-slate-50 focus:bg-white focus:border focus:border-primary-400 focus:ring-0 outline-none bg-transparent text-xs ${f.className || ''}`}
+                                />
+                              </td>
+                            );})}
+                            <td className="px-2 py-1 border border-slate-300 whitespace-nowrap">
+                              {item.importError ? (
+                                <span className="text-red-600 font-bold text-[11px]">❌ {item.importError}</span>
+                              ) : (
+                                <span className="text-green-600 font-bold text-[11px]">✅ พร้อมนำเข้า</span>
+                              )}
+                            </td>
+                            <td className="px-1 py-1 border border-slate-300 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRow(item.id)}
+                                className="p-0.5 text-rose-500 hover:bg-rose-50 rounded transition-colors"
+                                title="ลบแถว"
+                              >
+                                <TbTrash size={14} />
+                              </button>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                    {displayItems.length > 100 && (
-                      <div className="px-4 py-3 text-center bg-slate-50 border-t border-slate-200 sticky bottom-0 z-10">
-                        <BodyText as="p" className="text-slate-500 font-medium text-xs">
-                          แสดงตัวอย่าง 100 รายการแรก จากทั้งหมด {displayItems.length} รายการในกลุ่มนี้
-                        </BodyText>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-2">
                     <TbFilter size={48} className="opacity-50" />
-                    <BodyText as="p">ไม่พบข้อมูลในกลุ่มนี้</BodyText>
+                    <BodyText as="p">ไม่พบข้อมูลในกลุ่มหรือตัวกรองนี้</BodyText>
                   </div>
                 )}
               </div>
@@ -213,114 +396,92 @@ const ImportExcelModal = ({ isOpen, onClose, onImport }: ImportExcelModalProps) 
           )}
         </div>
 
-        {/* Right Side: Details & Action */}
-        <div className="w-full md:w-[320px] shrink-0 bg-white flex flex-col">
-          <div className="p-6 flex-1 overflow-y-auto">
-            <BodyText as="h3" className="text-lg font-bold text-slate-800 mb-6">รายละเอียดไฟล์</BodyText>
-            
-            {!selectedFile ? (
-              <div className="flex flex-col items-center justify-center text-slate-400 py-10 gap-3">
-                <TbFileExcel size={40} className="opacity-30" />
-                <BodyText as="p" className="text-sm">ยังไม่ได้เลือกไฟล์</BodyText>
+        <div className="w-full md:w-[300px] shrink-0 bg-white flex flex-col">
+          <div className="p-5 flex-1 space-y-5 overflow-visible">
+            <div>
+              <BodyText as="h3" className="text-sm font-bold text-slate-800 mb-3">ข้อมูลจากบิลรับสินค้า</BodyText>
+              <div className="bg-primary-50 border border-primary-100 rounded-lg p-3 space-y-1.5 text-xs">
+                <p><span className="text-slate-500">สาขา:</span> <b>{billContext.branchName || '-'}</b></p>
+                <p><span className="text-slate-500">คลังหลัก:</span> <b>{billContext.warehouseName || '-'}</b></p>
+                <p><span className="text-slate-500">วันที่รับรถ:</span> <b>{billContext.receiveDate || '-'}</b></p>
+                <p><span className="text-slate-500">สภาพรถ:</span> <b>{billContext.condition || '-'}</b></p>
+                <p><span className="text-slate-500">กลุ่มประเภท:</span> <b>{billContext.sourceFrom || '-'}</b></p>
+                <p><span className="text-slate-500">แหล่งที่มา:</span> <b>{billContext.vehicleSource || '-'}</b></p>
+                <p><span className="text-slate-500">สภาพขาเข้า:</span> <b>{billContext.incomingCondition || '-'}</b></p>
+                <p><span className="text-slate-500">เกรดขาออก:</span> <b>{billContext.outgoingGrade || '-'}</b></p>
+                <p><span className="text-slate-500">ใบส่งสินค้า:</span> <b>{billContext.deliveryNo || '-'}</b> ({billContext.deliveryDate || '-'})</p>
+                <p>
+                  <span className="text-slate-500">ใบกำกับ:</span>{' '}
+                  <b>{billContext.isSeparateInvoice ? billContext.taxInvoiceNo : billContext.deliveryNo || '-'}</b>
+                  {!billContext.isSeparateInvoice && <span className="text-amber-600 ml-1">(ใช้เลขใบส่ง)</span>}
+                </p>
+                <p><span className="text-slate-500">ผู้ออกใบ:</span> <b>{billContext.invoiceIssuer || '-'}</b></p>
               </div>
-            ) : (
-              <div className="flex flex-col gap-5">
-                <div className="flex flex-col gap-3">
-                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                    <span className="text-sm font-medium text-slate-500">ชื่อไฟล์</span>
-                    <span className="text-sm font-medium text-slate-700 truncate max-w-[140px]" title={selectedFile.name}>{selectedFile.name}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                    <span className="text-sm font-medium text-slate-500">ขนาดไฟล์</span>
-                    <span className="text-sm font-medium text-slate-700">{(selectedFile.size / 1024).toFixed(1)} KB</span>
-                  </div>
-                  {parsedItems && groupedItems && (
-                    <>
-                      <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                        <span className="text-sm font-medium text-slate-500">สถานะการอ่าน</span>
-                        <span className="text-sm font-medium text-emerald-600 flex items-center gap-1">
-                          <TbCheck size={16} /> สำเร็จ
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                        <span className="text-sm font-medium text-slate-500">รถในไฟล์ทั้งหมด</span>
-                        <span className="text-base font-bold text-slate-700">{parsedItems.length} คัน</span>
-                      </div>
+              <BodyText as="p" className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                ข้อมูลรถที่นำเข้าจะอิงจากบิลรับสินค้าข้างต้น หากแก้ไขในตาราง ระบบจะตรวจสอบเลขซ้ำใหม่อัตโนมัติ
+              </BodyText>
+            </div>
 
-                      <div className="mt-4 pt-2 border-t border-slate-200">
-                        <div className="flex justify-between items-center mb-3">
-                          <BodyText as="h4" className="text-sm font-bold text-primary-700">เลือกกลุ่มใบแจ้งหนี้</BodyText>
-                          <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">{Object.keys(groupedItems).length} กลุ่ม</span>
-                        </div>
-                        <div className="flex flex-col gap-2 max-h-[160px] overflow-y-auto pr-1 stylish-scrollbar">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedGroupKey('ALL')}
-                            className={`flex justify-between items-center px-3 py-2.5 text-left rounded-lg text-xs font-medium border transition-colors ${
-                              selectedGroupKey === 'ALL' 
-                                ? 'bg-primary-50 border-primary-500 text-primary-700 ring-1 ring-primary-500/20' 
-                                : 'bg-white border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-slate-50'
-                            }`}
-                          >
-                            <span className="truncate pr-2 flex-1">รถทั้งหมด (ทุกใบแจ้งหนี้)</span>
-                            <span className={`shrink-0 px-1.5 py-0.5 rounded-md border text-[10px] ${
-                              selectedGroupKey === 'ALL' ? 'bg-primary-100 border-primary-200 text-primary-700' : 'bg-slate-100 border-slate-200 text-slate-500'
-                            }`}>{parsedItems.length} คัน</span>
-                          </button>
-                          {Object.entries(groupedItems).map(([key, items]) => (
-                            <button
-                              key={key}
-                              type="button"
-                              onClick={() => setSelectedGroupKey(key)}
-                              className={`flex justify-between items-center px-3 py-2.5 text-left rounded-lg text-xs font-medium border transition-colors ${
-                                selectedGroupKey === key 
-                                  ? 'bg-primary-50 border-primary-500 text-primary-700 ring-1 ring-primary-500/20' 
-                                  : 'bg-white border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-slate-50'
-                              }`}
-                            >
-                              <span className="truncate pr-2 flex-1" title={key}>{key}</span>
-                              <span className={`shrink-0 px-1.5 py-0.5 rounded-md border text-[10px] ${
-                                selectedGroupKey === key ? 'bg-primary-100 border-primary-200 text-primary-700' : 'bg-slate-100 border-slate-200 text-slate-500'
-                              }`}>{items.length} คัน</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )}
+            {selectedFile && (
+              <div>
+                <BodyText as="h3" className="text-sm font-bold text-slate-800 mb-3">รายละเอียดไฟล์</BodyText>
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between py-1.5 border-b border-slate-100">
+                    <span className="text-slate-500">ชื่อไฟล์</span>
+                    <span className="font-medium text-slate-700 truncate max-w-[160px]" title={selectedFile.name}>
+                      {selectedFile.name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-slate-100">
+                    <span className="text-slate-500">ขนาด</span>
+                    <span className="font-medium">{(selectedFile.size / 1024).toFixed(1)} KB</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-slate-100">
+                    <span className="text-slate-500">รถในไฟล์</span>
+                    <span className="font-bold">{previewItems?.length ?? 0} คัน</span>
+                  </div>
                 </div>
               </div>
             )}
+
+            {!selectedFile && (
+              <div className="flex flex-col items-center justify-center text-slate-400 py-6 gap-2">
+                <TbFileExcel size={36} className="opacity-30" />
+                <BodyText as="p" className="text-xs text-center">กรอกข้อมูลบิลรับสินค้าให้ครบก่อนนำเข้าไฟล์</BodyText>
+              </div>
+            )}
           </div>
-          
+
           <div className="p-4 border-t border-slate-200 bg-slate-50 flex flex-col gap-2 shrink-0">
             {selectedFile && (
-              <Button 
-                variant="outline" 
-                onClick={() => { setSelectedFile(null); setParsedItems(null); setSelectedGroupKey(null); }}
-                className="w-full h-11 text-sm border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSelectedFile(null);
+                  setPreviewItems(null);
+                  setSelectedGroupKey(null);
+                  setFilterTaxInvoice('all');
+                }}
+                className="w-full h-10 text-sm border-rose-200 text-rose-600 hover:bg-rose-50"
                 icon={TbX}
               >
                 ลบไฟล์และเลือกใหม่
               </Button>
             )}
-            <Button 
-              variant="primary" 
+            <Button
+              variant="primary"
               onClick={handleConfirm}
-              disabled={!parsedItems || parsedItems.length === 0 || !selectedGroupKey}
-              className="w-full h-11 text-sm shadow-sm"
+              disabled={!previewItems || previewItems.length === 0 || !selectedGroupKey || validCount === 0}
+              className="w-full h-10 text-sm shadow-sm"
               icon={TbCheck}
             >
-              {selectedGroupKey === 'ALL' 
-                ? `นำเข้ารถทั้งหมด (${parsedItems?.length || 0} คัน)` 
-                : `นำเข้าเฉพาะกลุ่ม (${(selectedGroupKey && groupedItems?.[selectedGroupKey]?.length) || 0} คัน)`}
+              ยืนยันนำเข้ารถ {validCount} คัน
             </Button>
-            <Button variant="outline" onClick={handleClose} className="w-full h-11 text-sm border-slate-300 text-slate-600">
+            <Button variant="outline" onClick={handleClose} className="w-full h-10 text-sm">
               ยกเลิก
             </Button>
           </div>
         </div>
-
       </div>
     </ModalFrame>
   );

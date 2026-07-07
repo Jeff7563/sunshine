@@ -82,7 +82,7 @@ const CustomerAddressMapSection = ({
             const val = String(v);
             setGpsText(val);
             const parts = val.split(',');
-            if (parts.length >= 2) {
+            if (parts.length >= 2 && parts[0] !== undefined && parts[1] !== undefined) {
               const parsedLat = parseFloat(parts[0].trim());
               const parsedLng = parseFloat(parts[1].trim());
               if (!isNaN(parsedLat) && !isNaN(parsedLng)) {

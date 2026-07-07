@@ -1,6 +1,6 @@
 import React from 'react';
-import { TbEdit, TbArrowRight, TbTrash, TbLayoutGrid, TbPlus } from 'react-icons/tb';
-import { DashboardMainTable, SectionTitle, BodyText } from '@/features/premiums/components';
+import { TbEdit, TbTrash, TbLayoutGrid, TbPlus } from 'react-icons/tb';
+import { DashboardMainTable } from '@/features/premiums/components';
 
 export interface CreditNoteItem {
     id: string;
@@ -33,13 +33,6 @@ const CreditNoteItemsTable: React.FC<CreditNoteItemsTableProps> = ({
     vatRate,
     vatType
 }) => {
-    // Calculations
-    const productValue = items.reduce((sum, item) => sum + item.totalAmount, 0) - specialDiscount;
-    const vatAmount = vatType === 'ex' 
-        ? productValue * (vatRate / 100) 
-        : productValue - (productValue / (1 + vatRate / 100));
-    const grandTotal = vatType === 'ex' ? productValue + vatAmount : productValue;
-
     return (
         <div className="w-full space-y-6 animate-in fade-in duration-700">
             {items.length > 0 && (() => {

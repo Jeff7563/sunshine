@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbHistory, TbReceipt } from 'react-icons/tb';
 import { useSalesBooking } from '@/regionAPI/sl/sl_sales_booking';
@@ -16,14 +16,14 @@ const SalesHistoryPage = () => {
     [filteredItems]
   );
 
+  const [pageSize, setPageSize] = useState(10);
+
   const {
     currentPage,
-    pageSize,
-    paginatedItems,
+    pagedItems: paginatedItems,
     totalItems,
     setCurrentPage,
-    setPageSize,
-  } = usePagination(completedSales);
+  } = usePagination({ items: completedSales, pageSize, resetDeps: [pageSize] });
 
   return (
     <div className="space-y-6">

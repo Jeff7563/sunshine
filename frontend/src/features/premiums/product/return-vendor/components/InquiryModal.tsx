@@ -1,14 +1,7 @@
 import React from 'react';
 import { TbPlus, TbTruckReturn } from 'react-icons/tb';
 import { PremiumsInquiryModal } from '@/features/premiums/components';
-
-interface ReturnVendorInquiryRecord {
-    id: number;
-    docNo: string;
-    date: string;
-    vendor: string;
-    total: number;
-}
+import type { ReturnVendorInquiryRecord } from '@/regionAPI/pr/pr_product_return_vendor/constants';
 
 interface InquiryModalProps {
     onClose: () => void;

@@ -57,7 +57,11 @@ export const CreditApprovalDetails = ({
         />
       );
     case 'history':
-      return <ApprovalHistoryTab hasSelection={hasSelection} />;
+      return !hasSelection ? (
+        <p className="text-sm text-slate-400 py-4 text-center">เลือกรายการใบคำขอสินเชื่อจากแท็บรายการก่อน</p>
+      ) : (
+        <ApprovalHistoryTab />
+      );
     case 'result':
       return (
         <div className="space-y-4">

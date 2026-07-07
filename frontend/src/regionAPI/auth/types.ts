@@ -69,6 +69,7 @@ export interface Account {
   nickname?: string | null;
   department?: string | null;
   department_key?: string | null;
+  department_group?: string | null;
   dep_key?: string | null;
   role_codes?: string[];
   role?: string;

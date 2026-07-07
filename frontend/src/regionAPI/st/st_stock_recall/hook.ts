@@ -22,6 +22,7 @@ export const useStStockRecall = () => {
       setItems(data);
     } catch (err: any) {
       setError(err.message || 'ไม่สามารถโหลดข้อมูลได้');
+      setItems([]);
     } finally {
       setLoading(false);
     }

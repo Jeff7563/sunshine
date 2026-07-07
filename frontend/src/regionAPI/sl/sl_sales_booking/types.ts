@@ -129,7 +129,7 @@ export interface CreateSalesBookingRequest {
   payment_type: 'cash' | 'finance';
 }
 
-export interface UpdateSalesBookingRequest extends Partial<CreateSalesBookingRequest> {}
+export type UpdateSalesBookingRequest = Partial<CreateSalesBookingRequest>;
 
 export interface SalesBookingListParams {
   search?: string;

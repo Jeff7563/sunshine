@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-    TbAdjustments, TbPackage, TbPlus, TbTrash, TbInfoCircle, TbArrowUp, TbArrowDown, TbSearch, TbX, TbPrinter, TbFolder
+    TbAdjustments, TbPackage, TbTrash, TbInfoCircle, TbX, TbPrinter, TbFolder
 } from 'react-icons/tb';
-import { 
-    StickyFormHeader, ScrollToTop, SectionTitle, BodyText, DashboardMainTable, StepFormLayout 
+import {
+    StickyFormHeader, ScrollToTop, DashboardMainTable, StepFormLayout
 } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import { BranchLookupModal, EmployeeLookupModal } from './LookupModals';
@@ -18,8 +18,7 @@ interface AdjustmentEntryProps {
 
 export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
     onBack,
-    onSave,
-    items: initialItems
+    onSave
 }) => {
     const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -28,7 +27,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
     const [branch, setBranch] = useState('');
     const [employee, setEmployee] = useState('');
     const [date, setDate] = useState('');
-    const [refNo, setRefNo] = useState('');
+    const [refNo] = useState('');
     const [reason, setReason] = useState('');
 
     // Modals control

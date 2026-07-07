@@ -13,7 +13,7 @@ interface WithdrawalSidebarProps {
     onLookupCustomer: () => void;
 }
 
-const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, onInquiry, onLookupCustomer }) => {
+const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, onLookupCustomer }) => {
     return (
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left">
             <div className="pb-6 border-b border-slate-200/80 relative z-10">

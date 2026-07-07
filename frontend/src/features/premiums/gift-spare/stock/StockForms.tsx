@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import {
-    TbBox, TbPlus, TbFileText, TbHistory, TbTrendingDown, TbArrowLeft, TbCheck, TbInfoCircle
+    TbBox, TbTrendingDown, TbInfoCircle
 } from 'react-icons/tb';
 import { StickyFormHeader, SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
 

@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { checkerStore } from '../store';
-import type { SiteVisitTask } from './types';
+import type { SiteVisitTask } from '../types';
 
 export function useSiteVisitTasks(staffId?: string) {
   const allTasks = useSyncExternalStore(

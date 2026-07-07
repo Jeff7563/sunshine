@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { UploadedPhoto } from './types';
+import type { UploadedPhoto } from '../types';
 import { Alert } from '@/utils/alerts/sweetalert';
 
 export function usePhotoUpload() {

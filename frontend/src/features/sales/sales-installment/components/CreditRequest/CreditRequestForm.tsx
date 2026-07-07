@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { MdCreditScore } from 'react-icons/md';
-import { TbCar, TbGift, TbPaperclip, TbPlus, TbUserShield, TbX } from 'react-icons/tb';
-import { Alert } from '@/utils/alerts/sweetalert';
-import { StepFormLayout, Button } from '@/components';
+import { TbCar, TbGift, TbPaperclip, TbUserShield } from 'react-icons/tb';
+import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
 import { TopSection } from './TopSection';
-import { ProductDetailsTab } from './tabs/ProductDetailsTab';
+import { PriceCalculationTab } from './tabs/PriceCalculationTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { AttachmentsTab } from './tabs/AttachmentsTab';
 import { GuarantorTab } from './tabs/GuarantorTab';
@@ -14,8 +12,8 @@ import { CreditLookupModals } from './CreditLookupModals';
 import { NewCustomerModal } from './NewCustomerModal';
 
 const MAIN_TABS = [
-  { id: 'product', label: 'รายละเอียดสินค้า & คำนวณราคา', icon: TbCar },
-  { id: 'accessories', label: 'ของแถม & ค่าใช้จ่าย', icon: TbGift },
+  { id: 'priceCalculation', label: 'คำนวณราคาขาย', icon: TbCar },
+  { id: 'accessories', label: 'ของแถม', icon: TbGift },
   { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUserShield },
   { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
 ] as const;
@@ -30,11 +28,11 @@ export const CreditRequestForm = ({
   isHirePurchase = false,
   isFinance = false,
 }: any) => {
-  const { activeTab, setActiveTab, formData, isTransactionActive, editingId, handleNew } = formState;
+  const { activeTab, setActiveTab, formData, editingId, handleNew } = formState;
 
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
 
-  const currentTab: MainTabId = (MAIN_TABS.some((t) => t.id === activeTab) ? activeTab : 'product') as MainTabId;
+  const currentTab: MainTabId = (MAIN_TABS.some((t) => t.id === activeTab) ? activeTab : 'priceCalculation') as MainTabId;
   const CurrentIcon = MAIN_TABS.find((t) => t.id === currentTab)?.icon || TbCar;
 
   return (
@@ -76,30 +74,45 @@ export const CreditRequestForm = ({
             onNewCustomer={() => setIsNewCustomerModalOpen(true)}
           />
 
-          {/* Horizontal tabs using LineTabs */}
-          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
-            <div className="flex-1 min-w-0">
-              <LineTabs
-                tabs={MAIN_TABS.map(t => ({
-                  id: t.id,
-                  label: t.label,
-                }))}
-                activeTab={activeTab}
-                onChange={(id) => setActiveTab(id as any)}
-                className="!z-10 !static !border-none !px-0 !pt-0"
-              />
+          {/* Tab navigation with visual separation */}
+          <div className="px-6 pt-6 pb-2 bg-white border-b-2 border-gray-200 flex items-center">
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              {MAIN_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-3 font-medium text-sm whitespace-nowrap rounded-t-lg transition-all duration-200 border-b-2 flex items-center gap-2 ${
+                    activeTab === tab.id
+                      ? 'text-primary-600 border-primary-500 bg-primary-50'
+                      : 'text-gray-600 border-transparent hover:text-gray-800 hover:bg-gray-50'
+                  }`}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 bg-gray-50/30 p-4 sm:p-6 rounded-b-xl">
-            <div className="flex items-center gap-2 text-zinc-800 mb-6">
-              <CurrentIcon className="text-primary-500 w-5 h-5" />
-              <h2 className="text-base font-bold">{MAIN_TABS.find((t) => t.id === currentTab)?.label}</h2>
+          <div className="flex-1 min-h-0 bg-gray-50/50 p-6 rounded-b-xl overflow-y-auto">
+            <div className="flex items-center gap-3 text-zinc-800 mb-8 pb-4 border-b-2 border-gray-200">
+              <div className="p-2.5 bg-primary-100 rounded-lg">
+                <CurrentIcon className="text-primary-600 w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">{MAIN_TABS.find((t) => t.id === currentTab)?.label}</h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {currentTab === 'priceCalculation' && 'คำนวณและจัดการราคาขายของรถ'}
+                  {currentTab === 'accessories' && 'จัดการของแถมเพิ่มเติม'}
+                  {currentTab === 'guarantor' && 'เพิ่มผู้ค้ำประกันสำหรับการอนุมัติสินเชื่อ'}
+                  {currentTab === 'attachments' && 'แนบเอกสารประกอบการขออนุมัติ'}
+                </p>
+              </div>
             </div>
 
             <div className="space-y-6">
-              {currentTab === 'product' && (
-                <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />
+              {currentTab === 'priceCalculation' && (
+                <PriceCalculationTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />
               )}
               {currentTab === 'accessories' && (
                 <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} options={options} />

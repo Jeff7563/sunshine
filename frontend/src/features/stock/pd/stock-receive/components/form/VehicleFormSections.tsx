@@ -5,16 +5,10 @@ import { LookupField, InlineCreateSelect } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
+import { GRADE_OPTIONS } from '../../lib/vehicleGradeOptions';
 
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
-
-const receiveVehicleConditionOptions = [
-  { value: 'รถใหม่', label: 'รถใหม่' },
-  { value: 'รถมือสอง', label: 'รถมือสอง' },
-];
-
-const GRADE_OPTIONS = ['', 'A+', 'A', 'B', 'C'];
 
 type Props = {
   condition: string;
@@ -37,6 +31,7 @@ type Props = {
   chassisStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
   onEngineBlur?: () => void;
   engineStatus?: 'duplicate-unsold' | 'duplicate-sold' | null;
+  showAddButton?: boolean;
 };
 
 const VehicleFormSections = ({
@@ -44,7 +39,7 @@ const VehicleFormSections = ({
   brands, models, colors, storages, productTypeOptions = [],
   onOpenBrandModal, onOpenModelModal, onOpenColorModal, onOpenStorageModal,
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
-  onEngineBlur, engineStatus,
+  onEngineBlur, engineStatus, showAddButton = true,
 }: Props) => {
   const { data: sizes = [] } = usePdProductSize();
   const ccOptions = sizes.map((s: any) => ({ value: s.size_code || s.name, label: s.size_name || s.name || s.size_code }));
@@ -73,7 +68,7 @@ const VehicleFormSections = ({
           />
         </FormField>
 
-        <FormField label="รุ่นย่อย" required>
+        <FormField label="รุ่นสินค้าย่อย" required>
           <LookupField
             options={(models || []).map(m => ({ value: m.model_name, label: m.model_name }))}
             value={vehicleForm.model_desc || ''}
@@ -106,7 +101,7 @@ const VehicleFormSections = ({
           />
         </FormField>
 
-        <FormField label="สี" required>
+        <FormField label="สีรถ" required>
           <LookupField
             options={(colors || []).map(c => ({ value: c.color_name, label: c.color_name }))}
             value={vehicleForm.color || ''}
@@ -277,6 +272,7 @@ const VehicleFormSections = ({
 
       <div className="space-y-4">
         <hr className="border-gray-100" />
+        {showAddButton && (
         <div className="flex items-center justify-end gap-3 shrink-0 w-full">
         {editingVehicleId && (
           <Button variant="outline" size="lg" onClick={onCancelEditVehicle} className="min-w-[140px]">
@@ -294,6 +290,7 @@ const VehicleFormSections = ({
           {editingVehicleId ? 'บันทึกการแก้ไข' : 'เพิ่มรถลงรายการ'}
         </Button>
         </div>
+        )}
       </div>
       </div>
     </div>

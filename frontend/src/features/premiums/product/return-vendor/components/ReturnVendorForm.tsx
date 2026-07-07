@@ -4,6 +4,7 @@ import { StickyFormHeader, BodyText, DashboardMainTable, ScrollToTop } from '@/f
 import { FormSection, FormField, LookupField, InputField, StepFormLayout } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
 import ReturnVendorSidebar from './ReturnVendorSidebar';
+import type { ReturnVendorFormData } from '@/regionAPI/pr/pr_product_return_vendor/constants';
 
 export interface ReturnVendorItem {
     id: number;
@@ -17,8 +18,8 @@ export interface ReturnVendorItem {
 }
 
 interface ReturnVendorFormProps {
-    form: Record<string, unknown>;
-    setForm: (form: Record<string, unknown>) => void;
+    form: ReturnVendorFormData;
+    setForm: (form: ReturnVendorFormData | ((prev: ReturnVendorFormData) => ReturnVendorFormData)) => void;
     activeTab: 'info' | 'items';
     setActiveTab: (tab: 'info' | 'items') => void;
     items: ReturnVendorItem[];
@@ -65,26 +66,9 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
     editingId,
     records,
 }) => {
-    const f = form as {
-        docNo: string;
-        branch: string;
-        employee: string;
-        supplierCode: string;
-        supplierName: string;
-        returnDate: string;
-        invoiceNo: string;
-        invoiceRef: string;
-        invoiceDate: string;
-        poCode: string;
-        debitNoteNo: string;
-        debitNoteDate: string;
-        vatRate: number;
-        dueDate: string;
-        vatType: 'include' | 'exclude';
-        remark: string;
-    };
+    const f = form;
 
-    const patch = (partial: Partial<typeof f>) => setForm({ ...form, ...partial });
+    const patch = (partial: Partial<ReturnVendorFormData>) => setForm({ ...form, ...partial });
 
     const sidebarForm = {
         docNo: f.docNo,

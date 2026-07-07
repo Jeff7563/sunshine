@@ -25,7 +25,7 @@ const getOptions = (): SweetAlertOptions => ({
   cancelButtonText: 'ยกเลิก',
   reverseButtons: true,
   customClass: {
-    container: 'z-[10001]',
+    container: 'z-[100200]',
     popup: 'rounded-[24px] border-none shadow-2xl font-sans',
     title: 'text-[20px] font-bold text-slate-800',
     htmlContainer: 'text-[14px] text-slate-600',

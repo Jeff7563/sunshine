@@ -138,7 +138,6 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         setStatusText('กำลังโหลด AI Model...');
                     }
                 },
-                // @ts-expect-error tesseract.js worker options include langPath
                 langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
             });
 
@@ -638,7 +637,6 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     const repairWorker = await Tesseract.createWorker('tha', 1, {
                         corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core.wasm.js',
                         workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
-                        // @ts-expect-error tesseract.js worker options include langPath
                         langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
                     });
 

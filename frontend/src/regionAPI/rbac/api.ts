@@ -79,6 +79,16 @@ export const rbacAPI = {
     const res = await requestJson<ApiResponse<RbacModule> | RbacModule>(`/api/rbac/modules/${moduleId}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update module');
     return unwrapRow(res) as RbacModule;
   },
+  deleteModule: async (moduleId: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/modules/${moduleId}`, { method: 'DELETE' }, 'Failed to delete module');
+  },
+  createResource: async (payload: Record<string, unknown>): Promise<unknown> => {
+    const res = await requestJson<ApiResponse<unknown> | unknown>('/api/rbac/resources', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create resource');
+    return unwrapRow(res);
+  },
+  deleteResource: async (resourceId: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/resources/${resourceId}`, { method: 'DELETE' }, 'Failed to delete resource');
+  },
   listMenus: async (): Promise<unknown[]> => {
     const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/menus', { method: 'GET' }, 'Failed to fetch menus');
     return unwrapRows(res);

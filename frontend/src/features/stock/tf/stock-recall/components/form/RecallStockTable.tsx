@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FaCheck } from 'react-icons/fa6';
-import { TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, TbChecklist, TbClockBolt } from 'react-icons/tb';
+import { TbSortAscending, TbSortDescending, TbArrowsSort, TbChecklist, TbClockBolt, TbFolder, TbTrash } from 'react-icons/tb';
 import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
 import { Pagination } from '@/features/stock/components';
+import { StockFilterPanel } from '@/features/stock/components/dashboard';
 import type { RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
 import type { StockStatus } from '@/regionAPI/st/st_stock_shared/types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-
+import { BodyText } from '@/components/data-display/Typography';
+import {
+  buildRecallStatusFilterOptions,
+  matchesRecallFieldFilters,
+  matchesRecallWarehouseFilters,
+  recallStockStatusLabel,
+} from '../../lib/recallStockStatus';
 interface SelectionSummary {
   count: number;
   avgAging: number;
@@ -20,8 +26,6 @@ interface RecallStockTableProps {
   selectedIds: Set<number>;
   setSelectedIds: React.Dispatch<React.SetStateAction<Set<number>>>;
   selectionSummary: SelectionSummary | null;
-  whFilter: string;
-  setWhFilter: (val: string) => void;
   vehicleSearch: string;
   setVehicleSearch: (val: string) => void;
   agingSort: 'asc' | 'desc' | 'none';
@@ -33,6 +37,7 @@ interface RecallStockTableProps {
   vehiclePageSize: number;
   setVehiclePageSize: (size: number) => void;
   onConfirmSelection: () => void;
+  onRemoveManualVehicle?: (id: number) => void;
   isReadOnly?: boolean;
 }
 
@@ -43,14 +48,19 @@ const agingBadge = (days: number) => {
 };
 
 const statusBadge = (status: StockStatus) => {
+  const label = recallStockStatusLabel(status);
   const styles: Record<string, string> = {
-    'พร้อมขาย': 'bg-primary-50 text-primary-600 border-primary-100',
-    'รับเทิร์น': 'bg-primary-50 text-primary-600 border-primary-100',
-    'ประมูล': 'bg-purple-50 text-purple-600 border-purple-100',
-    'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
-    'รถคืน': 'bg-red-50 text-red-500 border-red-100',
+    'พร้อมขาย': 'bg-emerald-50 text-emerald-700 border-emerald-100',
+    'เทิร์น': 'bg-amber-50 text-amber-700 border-amber-100',
+    'ยึด': 'bg-red-50 text-red-600 border-red-100',
+    'จองแล้ว': 'bg-blue-50 text-blue-600 border-blue-100',
+    'ขายแล้ว': 'bg-slate-50 text-slate-500 border-slate-200',
   };
-  return <BodyText as="span" className={`px-4 py-1.5 rounded text-sm font-medium border uppercase shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</BodyText>;
+  return (
+    <BodyText as="span" className={`px-3 py-1 rounded text-xs font-semibold border uppercase shadow-sm whitespace-nowrap ${styles[label] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+      {label}
+    </BodyText>
+  );
 };
 
 const conditionBadge = (condition?: string) => {
@@ -60,22 +70,28 @@ const conditionBadge = (condition?: string) => {
 };
 
 const RecallStockTable = ({
-  vehicles, filteredVehicles, paginatedVehicles,
+  vehicles, filteredVehicles, paginatedVehicles: _paginatedVehicles,
   selectedIds, setSelectedIds, selectionSummary,
-  whFilter, setWhFilter, vehicleSearch, setVehicleSearch,
+  vehicleSearch, setVehicleSearch,
   agingSort, setAgingSort, dateSort, setDateSort,
   vehiclePage, setVehiclePage, vehiclePageSize, setVehiclePageSize,
   onConfirmSelection,
+  onRemoveManualVehicle,
   isReadOnly = false,
 }: RecallStockTableProps) => {
+  const [selectedBrandFilters, setSelectedBrandFilters] = useState<string[]>([]);
+  const [selectedModelFilters, setSelectedModelFilters] = useState<string[]>([]);
+  const [selectedColorFilters, setSelectedColorFilters] = useState<string[]>([]);
+  const [selectedStatusFilters, setSelectedStatusFilters] = useState<string[]>([]);
+  const [selectedWarehouseFilters, setSelectedWarehouseFilters] = useState<string[]>([]);
   const ALL_COLUMNS = [
     { key: 'chassis_no', header: 'เลขตัวถัง' },
     { key: 'engine_no', header: 'เลขเครื่อง' },
     { key: 'license_plate', header: 'เลขทะเบียน' },
     { key: 'brand_name', header: 'ยี่ห้อ' },
-    { key: 'model_name', header: 'รุ่น' },
-    { key: 'color_name', header: 'สี' },
-    { key: 'warehouse_id', header: 'คลัง' },
+    { key: 'model_name', header: 'รุ่นสินค้าย่อย' },
+    { key: 'color_name', header: 'สีรถ' },
+    { key: 'warehouse_id', header: 'คลังสินค้า' },
     { key: 'aging_days', header: 'จำนวนวันที่รถอยู่สต็อก' },
     { key: 'stock_status', header: 'สถานะ' },
     { key: 'status_date', header: 'วันที่ปิด/วันที่โอน' },
@@ -84,69 +100,194 @@ const RecallStockTable = ({
 
   const isColVisible = (key: string) => visibleCols.includes(key);
 
+  const filterSource = useMemo(() => vehicles.filter((v) => !v.is_manual), [vehicles]);
+
+  const brandOptions = useMemo(() => {
+    const names = Array.from(new Set(filterSource.map((v) => v.brand_name).filter((n) => n && n !== '-' && n !== 'Unknown')));
+    return names.sort().map((n) => ({ value: n, label: n }));
+  }, [filterSource]);
+
+  const modelOptions = useMemo(() => {
+    const names = Array.from(new Set(filterSource.map((v) => v.model_name).filter((n) => n && n !== '-' && n !== 'Unknown')));
+    return names.sort().map((n) => ({ value: n, label: n }));
+  }, [filterSource]);
+
+  const colorOptions = useMemo(() => {
+    const names = Array.from(new Set(filterSource.map((v) => v.color_name).filter((n) => n && n !== '-')));
+    return names.sort().map((n) => ({ value: n, label: n }));
+  }, [filterSource]);
+
+  const warehouseOptions = useMemo(() => {
+    const ids = Array.from(new Set(filterSource.map((v) => v.warehouse_id).filter((id) => id && id !== '-')));
+    return ids.map((id) => ({
+      value: id,
+      label: `${id} - ${filterSource.find((v) => v.warehouse_id === id)?.warehouse_name ?? id}`,
+    }));
+  }, [filterSource]);
+
+  const statusOptions = useMemo(
+    () => buildRecallStatusFilterOptions(filterSource),
+    [filterSource],
+  );
+
+  const tableFilteredVehicles = useMemo(
+    () =>
+      filteredVehicles.filter(
+        (v) =>
+          matchesRecallFieldFilters(v.brand_name, selectedBrandFilters) &&
+          matchesRecallFieldFilters(v.model_name, selectedModelFilters) &&
+          matchesRecallFieldFilters(v.color_name, selectedColorFilters) &&
+          matchesRecallFieldFilters(v.stock_status, selectedStatusFilters) &&
+          matchesRecallWarehouseFilters(v.warehouse_id, selectedWarehouseFilters),
+      ),
+    [filteredVehicles, selectedBrandFilters, selectedModelFilters, selectedColorFilters, selectedStatusFilters, selectedWarehouseFilters],
+  );
+
+  const paginated = tableFilteredVehicles.slice(
+    (vehiclePage - 1) * vehiclePageSize,
+    vehiclePage * vehiclePageSize,
+  );
+
+  const handleResetFilters = () => {
+    setVehicleSearch('');
+    setSelectedBrandFilters([]);
+    setSelectedModelFilters([]);
+    setSelectedColorFilters([]);
+    setSelectedStatusFilters([]);
+    setSelectedWarehouseFilters([]);
+    setVehiclePage(1);
+  };
+
   return (
     <div className="space-y-4 group/table relative">
-      {/* Table Header / Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-100 mb-2">
-        <SectionTitle as="h3" className="text-zinc-800 font-semibold text-base uppercase shrink-0 tracking-wider">รายการรถในสต็อก</SectionTitle>
-        <div className="flex items-center gap-3 flex-wrap">
-
-          <select value={whFilter} onChange={e => setWhFilter(e.target.value)} className="bg-zinc-50 border border-zinc-200 text-zinc-700 rounded-lg px-3 py-1.5 text-sm font-normal outline-none focus:bg-white focus:border-primary-500 transition-all cursor-pointer min-w-[150px]">
-            <option value="all">ทั้งหมดทุกคลัง</option>
-            {Array.from(new Set(vehicles.map(v => v.warehouse_id))).map(id => (
-              <option key={id} value={id}>{id} - {vehicles.find(v => v.warehouse_id === id)?.warehouse_name}</option>
-            ))}
-          </select>
-          <div className="relative w-full sm:w-64">
-            <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
-            <input type="text" placeholder="ค้นหาเลขตัวถัง, ทะเบียน..." value={vehicleSearch} onChange={e => setVehicleSearch(e.target.value)} className="w-full bg-zinc-50 border border-zinc-200 text-zinc-800 placeholder-zinc-400 rounded-lg pl-9 pr-3 py-1.5 text-sm outline-none focus:bg-white focus:border-primary-500 transition-all" />
+      <StockFilterPanel
+        variant="bar"
+        dropdownId="recall-stock-table-filter"
+        searchTerm={vehicleSearch}
+        onSearchChange={(v) => {
+          setVehicleSearch(v);
+          setVehiclePage(1);
+        }}
+        searchPlaceholder="ค้นหาเลขตัวถัง, ทะเบียน..."
+        dateFrom=""
+        dateTo=""
+        onDateFromChange={() => {}}
+        onDateToChange={() => {}}
+        showDateInToolbar={false}
+        checkboxSections={[
+          {
+            key: 'brand',
+            label: 'ยี่ห้อ',
+            options: brandOptions,
+            selected: selectedBrandFilters,
+            onChange: (next) => {
+              setSelectedBrandFilters(next);
+              setVehiclePage(1);
+            },
+            alwaysShow: true,
+          },
+          {
+            key: 'model',
+            label: 'รุ่นสินค้าย่อย',
+            options: modelOptions,
+            selected: selectedModelFilters,
+            onChange: (next) => {
+              setSelectedModelFilters(next);
+              setVehiclePage(1);
+            },
+            alwaysShow: true,
+          },
+          {
+            key: 'color',
+            label: 'สีรถ',
+            options: colorOptions,
+            selected: selectedColorFilters,
+            onChange: (next) => {
+              setSelectedColorFilters(next);
+              setVehiclePage(1);
+            },
+            alwaysShow: true,
+          },
+          {
+            key: 'stock_status',
+            label: 'สถานะรถ',
+            options: statusOptions,
+            selected: selectedStatusFilters,
+            onChange: (next) => {
+              setSelectedStatusFilters(next);
+              setVehiclePage(1);
+            },
+            alwaysShow: true,
+          },
+          {
+            key: 'warehouse',
+            label: 'คลัง',
+            options: warehouseOptions,
+            selected: selectedWarehouseFilters,
+            onChange: (next) => {
+              setSelectedWarehouseFilters(next);
+              setVehiclePage(1);
+            },
+            alwaysShow: true,
+          },
+        ]}
+        onReset={handleResetFilters}
+        extraActions={
+          <div className="shrink-0">
+            <ColumnVisibilitySelector
+              columns={ALL_COLUMNS}
+              visibleKeys={visibleCols}
+              onChange={setVisibleCols}
+              hideIcon={true}
+              layout="triple"
+            />
           </div>
-          <ColumnVisibilitySelector
-            columns={ALL_COLUMNS}
-            visibleKeys={visibleCols}
-            onChange={setVisibleCols}
-            hideIcon={true}
-          />
+        }
+      />
+
+      {selectionSummary && !isReadOnly && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-200 rounded-xl shadow-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary-50 border border-primary-100 text-sm">
+              <TbChecklist className="text-primary-600 shrink-0" size={16} />
+              <span className="text-slate-600">เลือกแล้ว</span>
+              <span className="font-bold text-primary-700 tabular-nums">{selectionSummary.count} คัน</span>
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+              <TbClockBolt className="text-slate-500 shrink-0" size={16} />
+              <span className="text-slate-600">เฉลี่ยค้าง</span>
+              <span className="font-bold text-slate-800 tabular-nums">{selectionSummary.avgAging} วัน</span>
+            </span>
+            {selectionSummary.warehouses.length > 0 && (
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm min-w-0">
+                <TbFolder className="text-slate-500 shrink-0" size={16} />
+                <span className="text-slate-600 shrink-0">คลัง</span>
+                <span className="font-semibold text-slate-800 truncate max-w-[180px]" title={selectionSummary.warehouses.join(', ')}>
+                  {selectionSummary.warehouses.join(', ')}
+                </span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+            >
+              ล้างการเลือก
+            </button>
+            <button
+              type="button"
+              onClick={onConfirmSelection}
+              className="px-5 py-2 text-sm font-semibold text-primary-text bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors"
+            >
+              ยืนยันรายการ
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="overflow-x-auto relative border border-zinc-200 rounded-xl bg-white">
-        {/* Selection Summary Bar */}
-        {selectionSummary && !isReadOnly && (
-          <div className="sticky bottom-0 left-0 right-0 bg-primary-600 text-primary-text px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
-            <div className="flex items-center gap-8">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-white/20 rounded-xl"><TbChecklist size={22} /></div>
-                <div>
-                  <BodyText as="p" className="text-[10px] font-medium uppercase opacity-70 tracking-widest leading-none">Selected</BodyText>
-                  <BodyText as="p" className="text-xl font-medium leading-none mt-1.5">{selectionSummary.count} คัน</BodyText>
-                </div>
-              </div>
-              <div className="w-[1px] h-10 bg-white/20" />
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-white/20 rounded-xl"><TbClockBolt size={22} /></div>
-                <div>
-                  <BodyText as="p" className="text-[10px] font-medium uppercase opacity-70 tracking-widest leading-none">Avg Aging</BodyText>
-                  <BodyText as="p" className="text-xl font-medium leading-none mt-1.5">{selectionSummary.avgAging} วัน</BodyText>
-                </div>
-              </div>
-              <div className="w-[1px] h-10 bg-white/20" />
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-white/20 rounded-xl"><TbFolder size={22} /></div>
-                <div>
-                  <BodyText as="p" className="text-[10px] font-medium uppercase opacity-70 tracking-widest leading-none">Warehouses</BodyText>
-                  <BodyText as="p" className="text-xl font-medium leading-none mt-1.5 truncate max-w-[200px]">{selectionSummary.warehouses.join(', ')}</BodyText>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <button onClick={() => setSelectedIds(new Set())} className="px-6 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-sm font-semibold transition-all active:scale-95">ล้างข้อมูล</button>
-              <button onClick={onConfirmSelection} className="px-10 py-3 bg-white text-primary-600 rounded-2xl text-sm font-semibold hover:bg-primary-50 transition-all shadow-xl active:scale-95 uppercase tracking-tight">ยืนยันรายการ</button>
-            </div>
-          </div>
-        )}
-
-        {/* Table */}
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-zinc-50 border-b border-zinc-200 text-xs font-semibold text-zinc-500 uppercase tracking-wide">
@@ -182,9 +323,13 @@ const RecallStockTable = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 uppercase tracking-tight">
-            {filteredVehicles.length === 0 ? (
-              <tr><td colSpan={visibleCols.length + 1} className="px-4 py-16 text-center text-zinc-400 font-semibold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
-            ) : paginatedVehicles.map(v => {
+            {tableFilteredVehicles.length === 0 ? (
+              <tr>
+                <td colSpan={visibleCols.length + 1} className="px-4 py-12 text-center text-zinc-400 font-medium">
+                  ไม่พบรถในคลัง
+                </td>
+              </tr>
+            ) : paginated.map(v => {
               const isSelected = selectedIds.has(v.id);
               return (
                 <tr key={v.id} className={`transition-all border-b border-zinc-100 last:border-0 ${isSelected ? 'bg-primary-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-primary-50/20'}`}
@@ -203,7 +348,18 @@ const RecallStockTable = ({
                       {isSelected && <FaCheck size={8} />}
                     </div>
                   </td>
-                  {isColVisible('chassis_no') && <td className="px-4 py-3 font-semibold text-primary-600 tracking-tight text-xs tabular-nums border-r border-zinc-100">{v.chassis_no}</td>}
+                  {isColVisible('chassis_no') && (
+                    <td className="px-4 py-3 font-semibold text-primary-600 tracking-tight text-xs tabular-nums border-r border-zinc-100">
+                      <div className="flex items-center gap-2">
+                        {v.chassis_no}
+                        {v.is_manual && (
+                          <BodyText as="span" className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                            นอกระบบ
+                          </BodyText>
+                        )}
+                      </div>
+                    </td>
+                  )}
                   {isColVisible('engine_no') && <td className="px-4 py-3 font-semibold text-zinc-600 text-xs tabular-nums border-r border-zinc-100">{v.engine_no}</td>}
                   {isColVisible('license_plate') && <td className="px-4 py-3 font-semibold text-zinc-700 text-xs border-r border-zinc-100">{v.license_plate || '-'}</td>}
                   {isColVisible('brand_name') && (
@@ -219,7 +375,23 @@ const RecallStockTable = ({
                   {isColVisible('warehouse_id') && <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums border-r border-zinc-100">{v.warehouse_id}</td>}
                   {isColVisible('aging_days') && <td className="px-4 py-3 text-center border-r border-zinc-100">{agingBadge(v.aging_days)}</td>}
                   {isColVisible('stock_status') && <td className="px-4 py-3 text-center border-r border-zinc-100">{statusBadge(v.stock_status)}</td>}
-                  {isColVisible('status_date') && <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums">{v.status_date || '-'}</td>}
+                  {isColVisible('status_date') && (
+                    <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums">
+                      <div className="flex items-center justify-center gap-2">
+                        {v.status_date || '-'}
+                        {v.is_manual && !isReadOnly && onRemoveManualVehicle && (
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); onRemoveManualVehicle(v.id); }}
+                            className="p-1 text-red-500 hover:bg-red-50 rounded"
+                            title="ลบรายการนอกระบบ"
+                          >
+                            <TbTrash size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -229,20 +401,15 @@ const RecallStockTable = ({
 
       <Pagination
         currentPage={vehiclePage}
-        totalItems={filteredVehicles.length}
+        totalItems={tableFilteredVehicles.length}
         pageSize={vehiclePageSize}
         onPageChange={setVehiclePage}
-        onPageSizeChange={size => { setVehiclePageSize(size); setVehiclePage(1); }}
+        onPageSizeChange={(size) => {
+          setVehiclePageSize(size);
+          setVehiclePage(1);
+        }}
       />
 
-      <div className="bg-slate-50/50 px-10 py-5 border-t border-slate-100 flex items-center justify-between">
-        <BodyText as="span" className="text-sm font-medium text-slate-500 uppercase tracking-widest leading-none">Total: {filteredVehicles.length} Vehicles</BodyText>
-        {whFilter !== 'all' && (
-          <button onClick={() => setWhFilter('all')} className="text-sm font-semibold text-primary-500 hover:text-primary-700 uppercase underline underline-offset-8 transition-colors">
-            Clear Warehouse Filter
-          </button>
-        )}
-      </div>
     </div>
   );
 };

@@ -54,7 +54,7 @@ const CostInformationForm = ({
   return (
     <div className={`flex flex-col gap-3 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={4}>
-        <FormField label="เลขใบรับสินค้า" required>
+        <FormField label="เลขที่ใบสินค้ารับรถ" required>
           <StockReadonlyLookup
             value={formData.receive_ref_no || ''}
             placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
@@ -63,7 +63,7 @@ const CostInformationForm = ({
           />
         </FormField>
 
-        <FormField label="เลขที่ต้นทุน">
+        <FormField label="เลขที่ต้นทุนรถ">
           <input
             type="text"
             readOnly
@@ -73,7 +73,7 @@ const CostInformationForm = ({
           />
         </FormField>
 
-        <FormField label="วันที่บันทึกรับต้นทุน" required>
+        <FormField label="วันที่บันทึกรับต้นทุนรถ" required>
           <DatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData((p) => ({ ...p, record_date: val }))}

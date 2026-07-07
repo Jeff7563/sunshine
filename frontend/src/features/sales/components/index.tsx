@@ -160,8 +160,8 @@ const Page = () => {
 
   const handleCreateRole = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/roles', {
+    void rbacAPI
+      .createRole({
         role_code: newRole.role_code,
         role_name: newRole.role_name,
         description: newRole.description,
@@ -171,29 +171,29 @@ const Page = () => {
         setNewRole({ role_code: '', role_name: '', description: '' });
         await fetchRoles();
       })
-      .catch((err) => console.error('Failed to create role:', err));
+      .catch((err: unknown) => console.error('Failed to create role:', err));
   };
   const handleDeleteRole = (roleId: number) => {
-    void api
-      .delete(`/api/rbac/roles/${roleId}`)
+    void rbacAPI
+      .deleteRole(roleId)
       .then(fetchRoles)
-      .catch((err) => console.error('Failed to delete role:', err));
+      .catch((err: unknown) => console.error('Failed to delete role:', err));
   };
 
   const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
-    void api
-      .post(`/api/rbac/users/${userId}/roles`, { role_codes: roleCodes })
+    void rbacAPI
+      .updateUserRoles(userId, { role_codes: roleCodes })
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
       })
-      .catch((err) => console.error('Failed to update user roles:', err));
+      .catch((err: unknown) => console.error('Failed to update user roles:', err));
   };
 
   const handleCreateModule = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/modules', newModule)
+    void rbacAPI
+      .createModule(newModule)
       .then(async () => {
         setNewModule({
           module_code: '',
@@ -205,19 +205,19 @@ const Page = () => {
         });
         await fetchModules();
       })
-      .catch((err) => console.error('Failed to create module:', err));
+      .catch((err: unknown) => console.error('Failed to create module:', err));
   };
   const handleDeleteModule = (moduleId: number) => {
-    void api
-      .delete(`/api/rbac/modules/${moduleId}`)
+    void rbacAPI
+      .deleteModule(moduleId)
       .then(fetchModules)
-      .catch((err) => console.error('Failed to delete module:', err));
+      .catch((err: unknown) => console.error('Failed to delete module:', err));
   };
 
   const handleCreateResource = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/resources', {
+    void rbacAPI
+      .createResource({
         ...newResource,
         is_active: true,
       })
@@ -235,19 +235,19 @@ const Page = () => {
         });
         await fetchResources();
       })
-      .catch((err) => console.error('Failed to create resource:', err));
+      .catch((err: unknown) => console.error('Failed to create resource:', err));
   };
   const handleDeleteResource = (resourceId: number) => {
-    void api
-      .delete(`/api/rbac/resources/${resourceId}`)
+    void rbacAPI
+      .deleteResource(resourceId)
       .then(fetchResources)
-      .catch((err) => console.error('Failed to delete resource:', err));
+      .catch((err: unknown) => console.error('Failed to delete resource:', err));
   };
 
   const handleCreateAction = (e: React.FormEvent) => {
     e.preventDefault();
-    void api
-      .post('/api/rbac/actions', {
+    void rbacAPI
+      .createAction({
         ...newAction,
         is_active: true,
       })
@@ -255,13 +255,13 @@ const Page = () => {
         setNewAction({ action_code: '', action_name: '', description: '' });
         await fetchActions();
       })
-      .catch((err) => console.error('Failed to create action:', err));
+      .catch((err: unknown) => console.error('Failed to create action:', err));
   };
   const handleDeleteAction = (actionId: number) => {
-    void api
-      .delete(`/api/rbac/actions/${actionId}`)
+    void rbacAPI
+      .deleteAction(actionId)
       .then(fetchActions)
-      .catch((err) => console.error('Failed to delete action:', err));
+      .catch((err: unknown) => console.error('Failed to delete action:', err));
   };
 
   const handleMatrixUpdate = () => {
@@ -283,7 +283,7 @@ const Page = () => {
               handleSaveUserRoles={handleSaveUserRoles}
               actions={actions}
               resources={resources}
-              api={api}
+              api={rbacAPI}
             />
           )}
 

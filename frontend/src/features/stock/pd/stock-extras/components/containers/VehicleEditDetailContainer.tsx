@@ -14,21 +14,20 @@ import {
   FormSection,
   FormField
 } from '@/components';
-import StockStickyFormHeader from '@/features/stock/components/StockStickyFormHeader';
-import { ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
+import { StockStickyFormHeader, ContractPreviewModal, AuditLogTimeline, RecordCreatorInfo } from '@/features/stock/components';
 import { TbClockBolt } from 'react-icons/tb';
 
-import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
+import { trackChanges, createAuditEntry, getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import type {
   VehicleEditDetailFormData,
   BrandItem,
   ModelItem,
-  ColorItem
+  StockColorItem
 } from '@/regionAPI/st/st_stock_extras/types';
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
-import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
+import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_motorcycles';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
 import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
 
@@ -97,7 +96,7 @@ const VehicleEditDetailContainer = () => {
     ];
 
     const changes = originalData
-      ? trackChanges(originalData, formData, trackedFields)
+      ? trackChanges(originalData as unknown as Record<string, unknown>, formData as unknown as Record<string, unknown>, trackedFields)
       : [];
 
     const auditLog = createAuditEntry({
@@ -268,7 +267,10 @@ const VehicleEditDetailContainer = () => {
 
         <div className="p-6 lg:p-8 space-y-6">
           {activeTab === 'history' ? (
-            <AuditLogTimeline logs={[]} flat={true} />
+            <AuditLogTimeline
+              logs={formData.chassis_no ? getAuditLogs().filter((log) => log.ref_no === formData.chassis_no) : []}
+              flat={true}
+            />
           ) : (
             <>
              <div className="bg-slate-50 rounded-2xl border border-slate-100 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -329,7 +331,7 @@ const VehicleEditDetailContainer = () => {
                   onClick={() => setModal('brand', true)}
                 />
                 <LookupField
-                  label="รุ่นย่อย"
+                  label="รุ่นสินค้าย่อย"
                   value={formData.model}
                   onClick={() => setModal('model', true)}
                 />
@@ -339,7 +341,7 @@ const VehicleEditDetailContainer = () => {
                   onClick={() => setModal('type', true)}
                 />
                 <LookupField
-                  label="สี"
+                  label="สีรถ"
                   value={formData.color}
                   onClick={() => setModal('color', true)}
                 />
@@ -443,22 +445,12 @@ const VehicleEditDetailContainer = () => {
                 </FormField>
               </FormSection>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 border border-slate-200">
-                    {userName.charAt(0)}
-                  </div>
-                  <div>
-                    <p className="text-slate-800">บันทึกโดย: <span className="font-bold text-primary-600">{userName}</span></p>
-                    <p>เวลา: {recordDateDisplay}</p>
-                  </div>
-                </div>
-              </div>
-
             </>
           )}
         </div>
       </div>
+      
+      <RecordCreatorInfo creatorName={userName} createdDate={recordDateDisplay} />
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
           data={vehicles.map(v => ({ ...v, brand: v.brand_name, contract_no: v.contract_no || '-' }))}
@@ -501,8 +493,8 @@ const VehicleEditDetailContainer = () => {
           }}
           onClose={() => setModal('chassis', false)}
         />
-        <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
-        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_name === formData.brand)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
+        <LookupModal open={modals.brand} title="เลือกยี่ห้อ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
+        <LookupModal open={modals.model} title="เลือกรุ่นสินค้าย่อย" data={models.filter(m => !formData.brand || m.brand_id === brands.find(b => b.brand_name === formData.brand)?.brand_id)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่นสินค้าย่อย' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
         <LookupModal
           open={modals.type}
           title="เลือกแบบรถ (Type)"
@@ -517,7 +509,7 @@ const VehicleEditDetailContainer = () => {
           onSelect={(v: any) => { setFormData(p => ({ ...p, type_code: v.name })); setModal('type', false); }}
           onClose={() => setModal('type', false)}
         />
-        <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
+        <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: StockColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
 
         <ContractPreviewModal
           open={modals.contract}

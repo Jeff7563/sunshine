@@ -3,6 +3,8 @@ import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight, FaCar } from 'react-icons
 import type { ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { DashboardMainTable, type ColumnDefinition } from '@/components';
+import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
+import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
 
 type Props = {
   vehicleList: ReceiveVehicleItem[];
@@ -39,18 +41,111 @@ const VehicleListTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
+  const defaultVisibleColumns = {
     index: true, brand: true, model: true, color: true, chassis_no: true, engine_no: true, engine_size: true,
     invoice: true, tax_invoice: true, invoice_date: true, invoice_issuer: true, year: true, location: true, mileage: true, condition: true, status: true, aging_days: true, receive_condition: true, current_status: true, price: true, actions: true
+  };
+
+  const [rememberPreference, setRememberPreference] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem('stock:receive:rememberPreference');
+        return saved ? JSON.parse(saved) : true;
+      } catch {
+        return true;
+      }
+    }
+    return true;
   });
-  const [isColumnDropdownOpen, setIsColumnDropdownOpen] = useState(false);
+
+  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const remember = window.localStorage.getItem('stock:receive:rememberPreference');
+        const shouldRemember = remember ? JSON.parse(remember) : true;
+        if (shouldRemember) {
+          const saved = window.localStorage.getItem('stock:receive:visibleColumns');
+          if (saved) {
+            return { ...defaultVisibleColumns, ...JSON.parse(saved) };
+          }
+        }
+      } catch (e) {
+        console.error('Error loading visibleColumns from localStorage', e);
+      }
+    }
+    return defaultVisibleColumns;
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTaxInvoice, setSelectedTaxInvoice] = useState('');
+  
+  const [columnOrder, setColumnOrder] = useState<string[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const remember = window.localStorage.getItem('stock:receive:rememberPreference');
+        const shouldRemember = remember ? JSON.parse(remember) : true;
+        if (shouldRemember) {
+          const saved = window.localStorage.getItem('stock:receive:columnOrder');
+          if (saved) {
+            return JSON.parse(saved);
+          }
+        }
+      } catch (e) {
+        console.error('Error loading columnOrder from localStorage', e);
+      }
+    }
+    return [];
+  });
+
+  // Handle rememberPreference side effects
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('stock:receive:rememberPreference', JSON.stringify(rememberPreference));
+        if (!rememberPreference) {
+          window.localStorage.removeItem('stock:receive:visibleColumns');
+          window.localStorage.removeItem('stock:receive:columnOrder');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, [rememberPreference]);
+
+  // Persist visibleColumns changes
+  useEffect(() => {
+    if (rememberPreference && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('stock:receive:visibleColumns', JSON.stringify(visibleColumns));
+      } catch (e) {
+        console.error('Error saving visibleColumns to localStorage', e);
+      }
+    }
+  }, [visibleColumns, rememberPreference]);
+
+  // Persist columnOrder changes
+  useEffect(() => {
+    if (rememberPreference && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('stock:receive:columnOrder', JSON.stringify(columnOrder));
+      } catch (e) {
+        console.error('Error saving columnOrder to localStorage', e);
+      }
+    }
+  }, [columnOrder, rememberPreference]);
 
   // Extract unique tax invoice numbers
   const uniqueTaxInvoices = Array.from(
     new Set(vehicleList.map(v => v.tax_invoice_no).filter(Boolean))
   ) as string[];
+
+  const taxInvoiceOptions = [
+    { value: '', label: 'ทั้งหมด (ทุกใบกำกับภาษี)' },
+    ...uniqueTaxInvoices.map((inv) => ({
+      value: inv,
+      label: `ใบกำกับภาษี: ${inv}`,
+    })),
+  ];
 
   const filteredVehicles = vehicleList.filter(v => {
     // 1. Filter by Tax Invoice Dropdown
@@ -99,7 +194,7 @@ const VehicleListTable = ({
     },
     {
       id: 'model',
-      header: 'รุ่น',
+      header: 'รุ่นสินค้าย่อย',
       accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{item.model_desc} {item.sub_model}</BodyText>,
     },
     {
@@ -256,24 +351,36 @@ const VehicleListTable = ({
 
   const columns = allColumns.filter(col => visibleColumns[col.id!]);
 
+  // Sort columns according to columnOrder if populated
+  const orderedColumns = [...columns].sort((a, b) => {
+    const aId = a.id as string;
+    const bId = b.id as string;
+    const aIndex = columnOrder.indexOf(aId);
+    const bIndex = columnOrder.indexOf(bId);
+    if (aIndex === -1 && bIndex === -1) return 0;
+    if (aIndex === -1) return 1;
+    if (bIndex === -1) return -1;
+    return aIndex - bIndex;
+  });
+
   return (
-    <div className="flex flex-col gap-4 mt-6">
-      <div className="flex justify-between items-center relative gap-3">
+    <div className={`flex flex-col gap-4 mt-6 ${isModal ? 'flex-1 min-h-0' : ''}`}>
+      <div className="flex justify-between items-center relative gap-3 shrink-0">
         <div className="flex items-center gap-3 flex-1 max-w-2xl">
           {uniqueTaxInvoices.length > 0 && (
-            <select
-              value={selectedTaxInvoice}
-              onChange={(e) => {
-                setSelectedTaxInvoice(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 min-w-[200px] text-slate-700 font-medium shadow-sm"
-            >
-              <option value="">ทั้งหมด (ทุกใบกำกับภาษี)</option>
-              {uniqueTaxInvoices.map((inv) => (
-                <option key={inv} value={inv}>ใบกำกับภาษี: {inv}</option>
-              ))}
-            </select>
+            <div className="min-w-[220px]">
+              <InlineCreateSelect
+                options={taxInvoiceOptions}
+                value={selectedTaxInvoice}
+                onChange={(val) => {
+                  setSelectedTaxInvoice(val || '');
+                  setCurrentPage(1);
+                }}
+                noCreate={true}
+                placeholder="ค้นหาใบกำกับภาษี..."
+                triggerClassName="!h-[38px] !py-0 !text-sm border border-slate-200 rounded-lg shadow-sm font-medium text-slate-700 bg-white focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-500"
+              />
+            </div>
           )}
           <input
             type="text"
@@ -283,31 +390,30 @@ const VehicleListTable = ({
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400 shadow-sm"
+            className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-slate-400 shadow-sm h-[38px]"
           />
         </div>
         <div>
-          <button 
-            onClick={() => setIsColumnDropdownOpen(!isColumnDropdownOpen)}
-            className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
-          >
-            เลือกคอลัมน์ที่ต้องการแสดง
-          </button>
-          {isColumnDropdownOpen && (
-          <div className="absolute top-full mt-2 right-0 bg-white border border-slate-200 shadow-xl rounded-xl p-4 z-50 w-64 grid grid-cols-2 gap-2">
-            {allColumns.map(col => col.id && (
-              <label key={col.id} className="flex items-center gap-2 text-sm cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  className="rounded text-primary-500 focus:ring-primary-500"
-                  checked={visibleColumns[col.id]}
-                  onChange={() => setVisibleColumns(prev => ({ ...prev, [col.id!]: !prev[col.id!] }))}
-                />
-                <span className="truncate">{col.header as string}</span>
-              </label>
-            ))}
-          </div>
-        )}
+          <ColumnVisibilitySelector
+            columns={allColumns.map(col => ({ key: col.id as string, header: col.header }))}
+            visibleKeys={allColumns.filter(col => visibleColumns[col.id!]).map(col => col.id as string)}
+            onChange={(keys) => {
+              const nextVisible: Record<string, boolean> = {};
+              allColumns.forEach(col => {
+                if (col.id) {
+                  nextVisible[col.id] = keys.includes(col.id as string);
+                }
+              });
+              setVisibleColumns(nextVisible);
+            }}
+            layout="triple"
+            buttonClassName="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm h-[38px]"
+            rememberOptions={{
+              enabled: rememberPreference,
+              onChange: (next) => setRememberPreference(next),
+              label: 'จำค่า',
+            }}
+          />
         </div>
       </div>
 
@@ -315,11 +421,13 @@ const VehicleListTable = ({
         title={isModal ? '' : `รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
         icon={isModal ? (undefined as any) : FaCar}
         isWhiteHeader={true}
-        columns={columns}
+        columns={orderedColumns}
         data={currentItems}
         emptyMessage="ยังไม่มีข้อมูลรถในรายการ"
         rowClassName={(item: ReceiveVehicleItem) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
-        containerClassName={isModal ? 'bg-transparent' : 'bg-white rounded-xl border border-slate-200 shadow-sm'}
+        containerClassName={isModal ? 'bg-transparent flex-1 flex flex-col min-h-0' : 'bg-white rounded-xl border border-slate-200 shadow-sm'}
+        enableColumnReorder={true}
+        onColumnOrderChange={(newOrder) => setColumnOrder(newOrder)}
       />
 
       {/* Pagination Footer */}

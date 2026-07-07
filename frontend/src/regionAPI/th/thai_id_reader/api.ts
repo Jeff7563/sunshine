@@ -54,7 +54,7 @@ const normalizeDate = (value: unknown): string => {
     return `${toGregorianYear(year || '')}-${month || ''}-${day || ''}`;
   }
 
-  const m = text.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  const m = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (!m) return text;
 
   const day = (m[1] ?? '').padStart(2, '0');

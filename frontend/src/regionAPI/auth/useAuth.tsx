@@ -3,7 +3,8 @@ import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/typ
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
-import { getBypassAccount, isAuthBypassEnabled, getBypassModules } from '@/features/auth/authBypass';
+import { getBypassAccount, isAuthBypassEnabled, getBypassModules, isFullAccessEnabled } from '@/features/auth/authBypass';
+import { clearForbiddenPaths } from '@/features/auth/utils/statusRedirect';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const bypassAuth = isAuthBypassEnabled();
+  const fullAccess = isFullAccessEnabled();
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
@@ -45,6 +47,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem('primaryColor');
     setToken(null);
     clearSessionState();
+    clearForbiddenPaths();
   };
 
   useEffect(() => {
@@ -61,6 +64,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadAccount = async () => {
       if (bypassAuth) {
+        localStorage.removeItem('auth_token');
         const bypassAccount = getBypassAccount();
         setToken(null);
         setAccount(bypassAccount);
@@ -84,7 +88,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (loadedAccount) {
           setAccount(loadedAccount);
-          setModules(session.modules || []);
+          setModules(fullAccess ? getBypassModules() : session.modules || []);
           setRoleCodes(session.roleCodes || []);
           setRequiresCompanySelection(false);
         } else {
@@ -124,7 +128,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       setAccount(loggedInAccount);
-      setModules(sessionModules || []);
+      setModules(fullAccess ? getBypassModules() : sessionModules || []);
       setRoleCodes(sessionRoles || []);
       return { success: true };
     } catch (error: unknown) {
@@ -137,7 +141,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     if (bypassAuth) {
-      clearAuthState();
+      const bypassAccount = getBypassAccount();
+      setAccount(bypassAccount);
+      setModules(getBypassModules());
+      setRoleCodes(bypassAccount.role_codes || []);
       return;
     }
 
@@ -158,9 +165,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         authRegionAPI.getAccessibleSession(),
       ]);
       setAccount(loadedAccount);
-      setModules(session.modules || []);
+      setModules(fullAccess ? getBypassModules() : session.modules || []);
       setRoleCodes(session.roleCodes || []);
       setRequiresCompanySelection(false);
+      clearForbiddenPaths();
     } catch (error) {
       console.error('Failed to refresh user:', error);
       if (error instanceof Error && /Company ID is required/i.test(error.message)) {
@@ -170,7 +178,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
-    if (bypassAuth) return true;
+    if (fullAccess) return true;
     if (modules.length === 0) return false;
 
     const findByPath = (items: UserModule[]): UserModule | undefined => {
@@ -189,7 +197,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return Boolean(targetModule.permissions[action]);
   };
 
-  const isAdmin = (): boolean => (bypassAuth ? true : hasAdminRole(roleCodes));
+  const isAdmin = (): boolean => (fullAccess ? true : hasAdminRole(roleCodes));
 
   const value: AuthContextType = {
     account,

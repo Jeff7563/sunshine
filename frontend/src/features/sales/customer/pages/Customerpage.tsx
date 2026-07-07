@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { useCustomer } from '@/regionAPI/sl/sl_sales_customer/hooks/Usecustomer';
 import { useCustomerForm } from '@/regionAPI/sl/sl_sales_customer/hooks/useCustomerForm';
@@ -29,8 +30,9 @@ const CustomerPage = () => {
     resetForm, openNew, openEdit, handleSubmit, handleImageUpload
   } = useCustomerForm(filteredItems, addItem, updateItem);
 
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
-    usePagination(filteredItems);
+  const [pageSize, setPageSize] = useState(10);
+  const { currentPage, pagedItems: paginatedItems, totalItems, setCurrentPage } =
+    usePagination({ items: filteredItems, pageSize });
 
   const inquiryRows = filteredItems.map((item) => ({
     ...item,

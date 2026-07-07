@@ -1,5 +1,5 @@
 import { SectionTitle } from '@/components';
-import { TbUser, TbHome, TbAddressBook, TbTools, TbFileText } from 'react-icons/tb';
+import { TbUser, TbHome, TbTools, TbFileText } from 'react-icons/tb';
 import CustomerModal from '../../pages/CustomerModal'; 
 import { ProfileTab } from './ProfileTab';
 import { AddressTab } from './AddressTab';

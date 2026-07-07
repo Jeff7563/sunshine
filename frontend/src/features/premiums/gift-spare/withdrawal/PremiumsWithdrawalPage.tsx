@@ -4,7 +4,6 @@
  */
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { TbClipboardList, TbPrinter, TbEdit } from 'react-icons/tb';
@@ -25,8 +24,6 @@ import { useVatConfig } from '@/regionAPI/vat';
 const WITHDRAWAL_RECORDS: Array<{ docNo: string; date: string; customer: string; total: number; status: string }> = [];
 
 const BRANCHES: Array<{ code: string; name: string }> = [];
-
-const CUSTOMERS: Array<{ code: string; name: string; phone: string }> = [];
 
 const VEHICLES: Array<{ tankNo: string; model: string }> = [];
 
@@ -114,7 +111,6 @@ type LookupState = {
 };
 
 const PremiumsWithdrawalPage = () => {
-    const navigate = useNavigate();
     const { data: vatConfigs } = useVatConfig();
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [activeTab, setActiveTab] = useState<'form' | 'items'>('form');

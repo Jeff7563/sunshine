@@ -3,7 +3,8 @@ import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCredi
 import { Alert } from '@/utils/alerts/sweetalert';
 import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
 
-type CreditRequestTab = 'product' | 'accessories' | 'attachments' | 'guarantor';
+type CreditRequestTab = 'priceCalculation' | 'accessories' | 'attachments' | 'guarantor';
+
 
 const roundValue = (value: number, roundType: RoundType | ''): number => {
   if (!roundType || roundType === 'none') return value;
@@ -15,7 +16,7 @@ let _gid = 1;
 let _cid = 1;
 
 export const useCreditRequestForm = () => {
-  const [activeTab, setActiveTab] = useState<CreditRequestTab>('product');
+  const [activeTab, setActiveTab] = useState<CreditRequestTab>('priceCalculation');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [showBranchLookup, setShowBranchLookup] = useState(false);
@@ -42,7 +43,7 @@ export const useCreditRequestForm = () => {
           setCollaterals([]);
           setIsTransactionActive(false);
           setEditingId(null);
-          setActiveTab('product');
+          setActiveTab('priceCalculation');
         }
       });
     } else {
@@ -86,6 +87,7 @@ export const useCreditRequestForm = () => {
     tradeIn: false,
     booking: false,
     company: false,
+    helpDownPaymentApprover: false,
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) =>
     setModals((prev) => ({ ...prev, [key]: open }));
@@ -142,8 +144,8 @@ export const useCreditRequestForm = () => {
     const principalBeforeVat = cashBeforeVat - downBeforeVat;
     const principalWithVat = cashWithVat - downWithVat;
 
-    const months = Number(formData.installmentMonths) || Number(formData.installmentTerms) || 0;
-    const terms = Number(formData.installmentTerms) || months;
+    const months = Number(formData.installmentMonths) || 0;
+    const terms = months;
     const hireRate = Number(formData.hirePurchaseInterestRate) || 0;
 
     const totalInterest = principalBeforeVat * (hireRate / 100) * months;

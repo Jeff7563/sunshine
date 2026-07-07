@@ -1,6 +1,6 @@
 import React from 'react';
-import { TbTruckReturn, TbPlus, TbDownload, TbFileText, TbEdit, TbX, TbSearch } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, ScrollToTop, SummaryCard } from '@/features/premiums/components';
+import { TbTruckReturn, TbDownload, TbFileText, TbEdit } from 'react-icons/tb';
+import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 
 interface CreditNoteListProps {

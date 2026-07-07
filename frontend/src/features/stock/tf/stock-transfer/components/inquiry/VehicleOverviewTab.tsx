@@ -3,325 +3,327 @@ import {
   TbBuildingWarehouse,
   TbEye,
   TbEyeOff,
-  TbEngine,
-  TbPalette,
-  TbGauge,
-  TbKey,
-  TbCalendar,
-  TbFileInvoice,
   TbCreditCard,
   TbMapPin,
   TbInfoCircle,
   TbListDetails,
   TbArrowsTransferDown,
-  TbUserCircle
+  TbHistory
 } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { formatDateCE } from '@/features/stock/utils/formatDate';
+import type {
+  VehicleLifecycleMetrics,
+  VehicleLifecycleSnapshot,
+  VehicleLifecycleStep,
+} from '../../lib/vehicleLifecycleTypes';
 
 interface VehicleOverviewTabProps {
-  vehicleInfo: any;
-  transferHistory: any[];
+  vehicleInfo: VehicleLifecycleSnapshot;
+  steps: VehicleLifecycleStep[];
+  metrics: VehicleLifecycleMetrics;
   showCost: boolean;
   setShowCost: (value: boolean) => void;
 }
 
-const getStepperSteps = (status: string) => {
-  const steps = [
-    { key: 'receive', label: 'รับเข้าสต็อก', desc: 'รับเข้าระบบสำเร็จ' },
-    { key: 'transfer_wh', label: 'โอนย้ายคลัง', desc: 'จัดเก็บในคลังสินค้า' },
-    { key: 'transfer_br', label: 'โอนย้ายสาขา', desc: 'เคลื่อนย้ายระหว่างสาขา' },
-    { key: 'sale', label: 'จำหน่าย / ส่งมอบ', desc: 'ทำสัญญา/ขายแล้ว' }
-  ];
-
-  let activeIndex = 0;
-  if (status === 'พร้อมขาย') activeIndex = 1;
-  else if (status === 'จองแล้ว') activeIndex = 2;
-  else if (status === 'ขายแล้ว') activeIndex = 3;
-
-  return { steps, activeIndex };
-};
-
 const VehicleOverviewTab: React.FC<VehicleOverviewTabProps> = ({
   vehicleInfo,
-  transferHistory,
+  steps,
+  metrics,
   showCost,
   setShowCost
 }) => {
-  const technicalSpecs = [
-    { label: 'หมายเลขเครื่องยนต์', value: vehicleInfo.engine_no, icon: <TbEngine size={14} /> },
-    { label: 'ขนาดกระบอกสูบ', value: vehicleInfo.engine_size ? `${vehicleInfo.engine_size} CC` : '-', icon: <TbGauge size={14} /> },
-    { label: 'ปีผลิตสินค้า (Model Year)', value: vehicleInfo.manufacture_year || '-', icon: <TbCalendar size={14} /> },
-    { label: 'เลขไมล์ปัจจุบัน', value: vehicleInfo.mileage !== undefined ? `${vehicleInfo.mileage.toLocaleString()} กม.` : '-', icon: <TbGauge size={14} /> },
-    { label: 'เฉดสีรถสินค้า (Color)', value: vehicleInfo.color_name, icon: <TbPalette size={14} />, colSpan: 2 },
-    { label: 'หมายเลขกุญแจรถ', value: vehicleInfo.key_no || '-', icon: <TbKey size={14} /> },
-    { label: 'สภาพตัวรถ (Condition)', value: vehicleInfo.condition || '-', icon: <TbInfoCircle size={14} /> },
+  const progressIndex = (() => {
+    const currentIndex = steps.findIndex((step) => step.status === 'current' || step.status === 'rejected');
+    if (currentIndex >= 0) return currentIndex;
+    const completedSteps = [...steps]
+      .map((step, index) => ({ step, index }))
+      .filter(({ step }) => step.status === 'completed');
+    const lastCompletedIndex = completedSteps.length > 0
+      ? completedSteps[completedSteps.length - 1]?.index
+      : undefined;
+    return lastCompletedIndex ?? 0;
+  })();
+
+  const compactInfoSections = [
+    {
+      title: 'ข้อมูลหลัก',
+      icon: <TbInfoCircle size={14} className="text-slate-500" />,
+      rows: [
+        { label: 'หมายเลขตัวถัง', value: vehicleInfo.chassis_no || '-' },
+        { label: 'เลขที่สัญญา', value: vehicleInfo.contract_no || '-' },
+        { label: 'ป้ายทะเบียน', value: vehicleInfo.license_plate || '-' },
+        { label: 'เอกสารรับเข้า', value: vehicleInfo.receive_id || vehicleInfo.ref_no || '-' },
+      ],
+    },
+    {
+      title: 'ข้อมูลเทคนิค',
+      icon: <TbListDetails size={14} className="text-slate-500" />,
+      rows: [
+        { label: 'เครื่องยนต์', value: vehicleInfo.engine_no || '-' },
+        { label: 'CC', value: vehicleInfo.engine_size ? `${vehicleInfo.engine_size} CC` : '-' },
+        { label: 'ปีผลิต', value: vehicleInfo.manufacture_year || '-' },
+        { label: 'เลขไมล์', value: vehicleInfo.mileage !== undefined ? `${vehicleInfo.mileage.toLocaleString()} กม.` : '-' },
+        { label: 'สีรถ', value: vehicleInfo.color_name || '-' },
+        { label: 'เลขกุญแจ', value: vehicleInfo.key_no || '-' },
+      ],
+    },
+    {
+      title: 'สถานะล่าสุด',
+      icon: <TbMapPin size={14} className="text-slate-500" />,
+      rows: [
+        { label: 'Stock Status', value: vehicleInfo.stock_status || '-' },
+        { label: 'สถานะการโอน', value: vehicleInfo.transfer_status_label || '-' },
+        { label: 'สถานะการอนุมัติ', value: vehicleInfo.approval_status_label || '-' },
+        { label: 'กิจกรรมล่าสุด', value: vehicleInfo.lifecycle_status_label || '-' },
+      ],
+    },
+    {
+      title: 'ตำแหน่งปัจจุบัน',
+      icon: <TbBuildingWarehouse size={14} className="text-slate-500" />,
+      rows: [
+        { label: 'สาขา', value: vehicleInfo.branch_name || '-' },
+        { label: 'คลัง', value: vehicleInfo.warehouse_name || '-' },
+        { label: 'วันที่รับเข้า', value: vehicleInfo.receive_date ? formatDateCE(vehicleInfo.receive_date) : '-' },
+        { label: 'เคลื่อนไหวล่าสุด', value: vehicleInfo.last_activity_date ? formatDateCE(vehicleInfo.last_activity_date) : '-' },
+      ],
+    },
   ];
 
-  const receivingDetails = [
-    { label: 'วันที่รับเข้า', value: vehicleInfo.receive_date || '-' },
-    { label: 'ผู้ทำรายการรับ', value: vehicleInfo.created_by || '-' },
-    { label: 'เลขที่เอกสารรับเข้า', value: vehicleInfo.ref_no || '-' },
-  ];
-
-  const identifiers = [
-    { label: 'หมายเลขตัวถัง', value: vehicleInfo.chassis_no, highlight: false },
-    { label: 'เลขที่สัญญาขาย', value: vehicleInfo.contract_no || '-', highlight: true },
-    { label: 'ป้ายทะเบียนรถ', value: vehicleInfo.license_plate || '-', highlight: false },
+  const lifecycleStats = [
+    {
+      label: 'เหตุการณ์ทั้งหมด',
+      value: `${metrics.eventCount}`,
+      suffix: 'รายการ',
+      icon: <TbHistory size={14} className="text-indigo-500" />,
+    },
+    {
+      label: 'โอนสำเร็จ',
+      value: `${metrics.completedTransferCount}`,
+      suffix: 'ครั้ง',
+      icon: <TbArrowsTransferDown size={14} className="text-emerald-500" />,
+    },
+    {
+      label: 'รอดำเนินการ',
+      value: `${metrics.pendingTransferCount}`,
+      suffix: 'รายการ',
+      icon: <TbInfoCircle size={14} className="text-amber-500" />,
+    },
+    {
+      label: 'ปฏิเสธ/ยกเลิก',
+      value: `${metrics.rejectionCount}`,
+      suffix: 'รายการ',
+      icon: <TbCreditCard size={14} className="text-rose-500" />,
+    },
   ];
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Top Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-6 border-b border-slate-100 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-        <div className="px-1">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TbArrowsTransferDown size={14} className="text-gray-400" /> 
-            <BodyText className="text-gray-500 text-xs font-medium uppercase tracking-wider">
-              จำนวนครั้งที่โอนย้าย
-            </BodyText>
-          </div>
-          <BodyText className="text-base font-bold text-gray-800 tracking-tight">
-            {transferHistory.length}{' '}
-            <BodyText as="span" className="text-xs font-normal text-gray-500">ครั้ง</BodyText>
-          </BodyText>
-        </div>
+    <div className="space-y-4 animate-fadeIn">
+      <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+        <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="min-w-0">
+                <BodyText className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  {vehicleInfo.brand_name}
+                </BodyText>
+                <SectionTitle as="h2" className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                  {vehicleInfo.model_name}
+                </SectionTitle>
+                <BodyText className="mt-1 text-sm text-slate-500">
+                  {vehicleInfo.sub_model || '-'}
+                </BodyText>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                  vehicleInfo.stock_status === 'พร้อมขาย'
+                    ? 'border-emerald-100 bg-emerald-50 text-emerald-700'
+                    : vehicleInfo.stock_status === 'จองแล้ว'
+                      ? 'border-amber-100 bg-amber-50 text-amber-700'
+                      : 'border-slate-200 bg-slate-100 text-slate-700'
+                }`}>
+                  <span className={`inline-block h-2 w-2 rounded-full ${
+                    vehicleInfo.stock_status === 'พร้อมขาย'
+                      ? 'bg-emerald-500'
+                      : vehicleInfo.stock_status === 'จองแล้ว'
+                        ? 'bg-amber-500'
+                        : 'bg-slate-500'
+                  }`} />
+                  {vehicleInfo.stock_status || '-'}
+                </span>
+                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                  {vehicleInfo.approval_status_label || '-'}
+                </span>
+              </div>
+            </div>
 
-        <div className="px-1 md:pl-6 pt-4 md:pt-0">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TbInfoCircle size={14} className="text-emerald-500" />
-            <BodyText className="text-gray-500 text-xs font-medium uppercase tracking-wider">Stock Status</BodyText>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
+                <BodyText className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  ตัวถัง
+                </BodyText>
+                <BodyText className="mt-1 break-all font-semibold text-slate-900">
+                  {vehicleInfo.chassis_no}
+                </BodyText>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
+                <BodyText className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  เอกสารล่าสุด
+                </BodyText>
+                <BodyText className="mt-1 font-semibold text-slate-900">
+                  {vehicleInfo.transfer_no || vehicleInfo.receive_id || vehicleInfo.ref_no || '-'}
+                </BodyText>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
+                <BodyText className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  สาขาปัจจุบัน
+                </BodyText>
+                <BodyText className="mt-1 font-semibold text-slate-900">
+                  {vehicleInfo.branch_name || '-'}
+                </BodyText>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2">
+                <BodyText className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  คลังปัจจุบัน
+                </BodyText>
+                <BodyText className="mt-1 font-semibold text-slate-900">
+                  {vehicleInfo.warehouse_name || '-'}
+                </BodyText>
+              </div>
+            </div>
           </div>
-          <BodyText className="text-base font-bold text-gray-850 tracking-tight flex items-center gap-2">
-            <span className={`inline-block w-2.5 h-2.5 rounded-full ${
-              vehicleInfo.stock_status === 'พร้อมขาย' ? 'bg-emerald-500 animate-pulse' :
-              vehicleInfo.stock_status === 'จองแล้ว' ? 'bg-amber-500' : 'bg-indigo-500'
-            }`} />
-            {vehicleInfo.stock_status || vehicleInfo.status || '-'}
-          </BodyText>
-        </div>
 
-        <div className="px-1 md:pl-6 pt-4 md:pt-0">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TbArrowsTransferDown size={14} className="text-indigo-500" />
-            <BodyText className="text-gray-500 text-xs font-medium uppercase tracking-wider">Transfer Status</BodyText>
+          <div className="grid grid-cols-2 gap-2">
+            {lifecycleStats.map((stat) => (
+              <div key={stat.label} className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5">
+                  {stat.icon}
+                  <BodyText className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    {stat.label}
+                  </BodyText>
+                </div>
+                <BodyText className="text-lg font-bold tracking-tight text-slate-900">
+                  {stat.value}
+                  <BodyText as="span" className="ml-1 text-[11px] font-medium text-slate-400">
+                    {stat.suffix}
+                  </BodyText>
+                </BodyText>
+              </div>
+            ))}
           </div>
-          <BodyText className="text-base font-bold text-gray-850 truncate">
-            {vehicleInfo.transfer_status || 'พร้อมโอน'}
-          </BodyText>
-        </div>
-
-        <div className="px-1 md:pl-6 pt-4 md:pt-0">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TbCreditCard size={14} className="text-blue-500" />
-            <BodyText className="text-gray-500 text-xs font-medium uppercase tracking-wider">Sales Status</BodyText>
-          </div>
-          <BodyText className="text-base font-bold text-gray-850 truncate">
-            {vehicleInfo.sales_status || '-'}
-          </BodyText>
         </div>
       </div>
 
-      {/* Location Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-6 border-b border-slate-100 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-        <div className="px-1">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TbBuildingWarehouse size={14} className="text-indigo-500" />
-            <BodyText className="text-gray-500 text-xs font-medium uppercase tracking-wider">คลังสินค้าปัจจุบัน</BodyText>
-          </div>
-          <BodyText className="text-base font-bold text-gray-850 truncate" title={vehicleInfo.warehouse_name}>
-            {vehicleInfo.warehouse_name || '-'}
-          </BodyText>
+      <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+        <div className="mb-3 flex items-center gap-2">
+          <TbMapPin size={15} className="text-slate-500" />
+          <SectionTitle as="h3" className="text-sm font-bold uppercase tracking-wide text-slate-800">
+            สถานะเส้นทางและการดำเนินงาน
+          </SectionTitle>
         </div>
 
-        <div className="px-1 md:pl-6 pt-4 md:pt-0">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TbUserCircle size={14} className="text-blue-500" />
-            <BodyText className="text-gray-500 text-xs font-medium uppercase tracking-wider">สาขาปัจจุบัน</BodyText>
+        <div className="relative flex w-full items-start justify-between gap-2 px-1 py-1 md:px-3">
+          <div className="absolute left-[28px] right-[28px] top-[15px] h-0.5 bg-slate-100 md:left-[56px] md:right-[56px]">
+            <div
+              className="h-full bg-slate-950 transition-all duration-500"
+              style={{ width: steps.length > 1 ? `${(progressIndex / (steps.length - 1)) * 100}%` : '0%' }}
+            />
           </div>
-          <BodyText className="text-base font-bold text-gray-850 truncate" title={vehicleInfo.branch_name}>
-            {vehicleInfo.branch_name || '-'}
-          </BodyText>
-        </div>
-      </div>
 
-      {/* Stepper Status */}
-      <div className="space-y-4">
-        <SectionTitle as="h3" className="text-gray-800 font-bold text-sm uppercase tracking-wide flex items-center gap-2">
-          <TbMapPin size={16} className="text-gray-800" />
-          <span>สถานะเส้นทางและการดำเนินงานรถ</span>
-        </SectionTitle>
-        
-        <div className="relative flex justify-between items-start w-full px-6 py-2">
-          {(() => {
-            const { steps, activeIndex } = getStepperSteps(vehicleInfo.stock_status || vehicleInfo.status);
+          {steps.map((step, idx) => {
+            const isCompleted = step.status === 'completed';
+            const isActive = step.status === 'current';
+            const isRejected = step.status === 'rejected';
+
             return (
-              <>
-                <div className="absolute left-[72px] right-[72px] top-[24px] h-0.5 bg-slate-100 z-0">
-                  <div 
-                    className="h-full bg-slate-950 transition-all duration-500" 
-                    style={{ width: `${(activeIndex / (steps.length - 1)) * 100}%` }}
-                  />
+              <div key={step.key} className="relative z-10 flex max-w-[132px] flex-1 flex-col items-center">
+                <div
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-all duration-300 ${
+                    isRejected
+                      ? 'border-rose-600 bg-rose-600 text-white ring-2 ring-rose-50'
+                      : isCompleted || isActive
+                        ? 'border-slate-950 bg-slate-950 text-white shadow-md'
+                        : 'border-slate-200 bg-white text-slate-400'
+                  } ${isActive ? 'ring-2 ring-slate-100' : ''}`}
+                >
+                  {idx + 1}
                 </div>
-                
-                {steps.map((step, idx) => {
-                  const isCompleted = idx <= activeIndex;
-                  const isActive = idx === activeIndex;
-                  return (
-                    <div key={step.key} className="flex flex-col items-center relative z-10 w-24">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-all duration-300 ${
-                        isCompleted 
-                          ? 'bg-slate-950 border-slate-950 text-white shadow-md' 
-                          : 'bg-white border-slate-200 text-slate-400'
-                      } ${isActive ? 'ring-4 ring-slate-100' : ''}`}>
-                        {idx + 1}
-                      </div>
-                      <BodyText className={`text-xs font-medium mt-2.5 text-center leading-tight ${isCompleted ? 'text-gray-800' : 'text-gray-400'}`}>
-                        {step.label}
-                      </BodyText>
-                      <BodyText className="text-xs text-gray-500 font-normal text-center mt-1">
-                        {step.desc}
-                      </BodyText>
-                    </div>
-                  );
-                })}
-              </>
+                <BodyText
+                  className={`mt-2 text-center text-[11px] font-medium leading-tight ${
+                    isCompleted || isActive || isRejected ? 'text-gray-800' : 'text-gray-400'
+                  }`}
+                >
+                  {step.label}
+                </BodyText>
+                <BodyText className="mt-0.5 text-center text-[10px] font-normal leading-tight text-gray-500">
+                  {step.description}
+                </BodyText>
+              </div>
             );
-          })()}
+          })}
         </div>
       </div>
 
-      {/* Main Specifications Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-6 border-t border-slate-100 items-start">
-        {/* Specifications List (Left Column) */}
-        <div className="lg:col-span-2 space-y-6">
-          <div>
-            <SectionTitle as="h3" className="text-gray-800 font-bold text-sm uppercase tracking-wide flex items-center gap-2 mb-4">
-              <TbListDetails size={16} className="text-gray-800" />
-              <span>ข้อมูลจำเพาะทางเทคนิค (Technical Specs)</span>
-            </SectionTitle>
-            
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-              {technicalSpecs.map((item, idx) => (
-                <div key={idx} className={`space-y-1 ${item.colSpan ? 'col-span-2' : ''}`}>
-                  <BodyText className="text-xs font-medium text-gray-500 uppercase tracking-wide flex items-center gap-1.5">
-                    <span className="text-gray-400">{item.icon}</span>
-                    {item.label}
-                  </BodyText>
-                  <BodyText className="text-sm font-semibold text-gray-800 border-b border-slate-100 pb-1.5 mt-0.5">
-                    {item.value}
-                  </BodyText>
-                </div>
-              ))}
+      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid gap-4 md:grid-cols-2">
+          {compactInfoSections.map((section) => (
+            <div key={section.title} className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+              <div className="mb-3 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                {section.icon}
+                <SectionTitle as="h3" className="text-sm font-bold text-slate-800">
+                  {section.title}
+                </SectionTitle>
+              </div>
+              <div className="space-y-2.5">
+                {section.rows.map((row) => (
+                  <div key={`${section.title}-${row.label}`} className="flex items-start justify-between gap-3 border-b border-dashed border-slate-100 pb-2 last:border-b-0 last:pb-0">
+                    <BodyText className="text-[11px] font-medium text-slate-500">
+                      {row.label}
+                    </BodyText>
+                    <BodyText className="max-w-[65%] text-right text-sm font-semibold text-slate-900">
+                      {row.value}
+                    </BodyText>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* Receiving details */}
-          <div className="pt-4 border-t border-slate-100">
-            <SectionTitle as="h3" className="text-gray-800 font-bold text-sm uppercase tracking-wide flex items-center gap-2 mb-4">
-              <TbFileInvoice size={16} className="text-gray-800" />
-              <span>ข้อมูลการรับรถเข้าคลัง</span>
-            </SectionTitle>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-              {receivingDetails.map((item, idx) => (
-                <div key={idx} className="space-y-1">
-                  <BodyText className="text-xs font-medium text-gray-500 uppercase tracking-wide block">{item.label}</BodyText>
-                  <BodyText className="text-sm font-semibold text-gray-800 border-b border-slate-100 pb-1.5 mt-0.5 block">{item.value}</BodyText>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Costing & Prices (Right Column) */}
-        <div className="space-y-6 lg:border-l lg:border-slate-100 lg:pl-8">
-          {/* Vehicle Brand/Model Header */}
-          <div className="flex flex-col items-center text-center pb-5 border-b border-slate-100">
-            <div className="w-14 h-14 bg-slate-950 text-white rounded-2xl flex items-center justify-center mb-3 shadow-md shadow-slate-200">
-              <TbBuildingWarehouse size={28} />
-            </div>
-            <BodyText className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-0.5">
-              {vehicleInfo.brand_name}
-            </BodyText>
-            <SectionTitle as="h3" className="text-lg font-bold text-gray-800 tracking-tight">
-              {vehicleInfo.model_name}
-            </SectionTitle>
-            {vehicleInfo.sub_model && (
-              <BodyText className="text-xs text-gray-500 font-medium mt-0.5">
-                รุ่นย่อย: {vehicleInfo.sub_model}
-              </BodyText>
-            )}
-          </div>
-
-          {/* Important Identifiers */}
-          <div className="space-y-4">
-            <SectionTitle as="h4" className="text-xs font-bold uppercase tracking-wider text-gray-550 flex items-center gap-1.5">
-              <TbInfoCircle size={14} className="text-gray-400" /> ข้อมูลสำคัญระบุรถ
-            </SectionTitle>
-            <div className="space-y-3.5">
-              {identifiers.map((row, idx) => (
-                <div key={idx} className="space-y-1.5">
-                  <BodyText className="text-xs font-medium text-gray-500">{row.label}</BodyText>
-                  <BodyText className={`text-sm font-semibold px-3.5 py-2.5 rounded-xl border ${
-                    row.highlight 
-                      ? 'text-primary-600 bg-primary-50/55 border-primary-100' 
-                      : 'text-gray-800 bg-slate-50 border-slate-200'
-                  }`}>{row.value}</BodyText>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Finance & Prices (Togglable) */}
-          <div className="pt-4 border-t border-slate-100 space-y-4">
-            <div className="flex justify-between items-center">
-              <SectionTitle as="h4" className="text-xs font-bold uppercase tracking-wider text-gray-550 flex items-center gap-1.5">
-                <TbCreditCard size={14} className="text-gray-400" /> ข้อมูลต้นทุนและราคาขาย
+        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div className="flex items-center gap-2">
+              <TbCreditCard size={14} className="text-slate-500" />
+              <SectionTitle as="h3" className="text-sm font-bold text-slate-800">
+                ต้นทุนและราคาขาย
               </SectionTitle>
-              <button 
-                type="button"
-                onClick={() => setShowCost(!showCost)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 shadow-sm cursor-pointer"
-                title={showCost ? "ซ่อนต้นทุน" : "แสดงต้นทุน"}
-              >
-                {showCost ? <TbEyeOff size={16} /> : <TbEye size={16} />}
-              </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowCost(!showCost)}
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-600"
+              title={showCost ? 'ซ่อนต้นทุน' : 'แสดงต้นทุน'}
+            >
+              {showCost ? <TbEyeOff size={15} /> : <TbEye size={15} />}
+            </button>
+          </div>
 
-            <div className="space-y-3">
-              <div className="flex justify-between items-center text-xs">
-                <BodyText className="text-gray-550 font-medium">ราคาขายแนะนำ (รวม VAT)</BodyText>
-                <BodyText className="text-gray-900 font-bold text-sm">
-                  {vehicleInfo.sale_price_vat ? `${vehicleInfo.sale_price_vat.toLocaleString('th-TH')} บาท` : '-'}
+          <div className="space-y-2.5">
+            {[
+              { label: 'ราคาขายแนะนำ (รวม VAT)', value: vehicleInfo.sale_price_vat ? `${vehicleInfo.sale_price_vat.toLocaleString('th-TH')} บาท` : '-' },
+              { label: 'ราคาต้นทุน (ไม่รวม VAT)', value: showCost ? (vehicleInfo.cost_price ? `${vehicleInfo.cost_price.toLocaleString('th-TH')} บาท` : '-') : '•••••• บาท' },
+              { label: 'ภาษีมูลค่าเพิ่ม (VAT 7%)', value: showCost ? (vehicleInfo.vat_amount ? `${vehicleInfo.vat_amount.toLocaleString('th-TH')} บาท` : '-') : '•••••• บาท' },
+              { label: 'ต้นทุนรวม (สุทธิ)', value: showCost ? (vehicleInfo.total_cost ? `${vehicleInfo.total_cost.toLocaleString('th-TH')} บาท` : '-') : '•••••• บาท' },
+            ].map((row) => (
+              <div key={row.label} className="flex items-start justify-between gap-3 border-b border-dashed border-slate-100 pb-2 last:border-b-0 last:pb-0">
+                <BodyText className="text-[11px] font-medium text-slate-500">
+                  {row.label}
+                </BodyText>
+                <BodyText className="text-right text-sm font-semibold text-slate-900">
+                  {row.value}
                 </BodyText>
               </div>
-              
-              <div className="flex justify-between items-center text-xs">
-                <BodyText className="text-gray-550 font-medium">ราคาต้นทุน (ไม่รวม VAT)</BodyText>
-                <BodyText className="text-gray-800 font-medium tabular-nums">
-                  {showCost 
-                    ? vehicleInfo.cost_price ? `${vehicleInfo.cost_price.toLocaleString('th-TH')} บาท` : '-' 
-                    : '•••••• บาท'}
-                </BodyText>
-              </div>
-
-              <div className="flex justify-between items-center text-xs">
-                <BodyText className="text-gray-550 font-medium">ภาษีมูลค่าเพิ่ม (VAT 7%)</BodyText>
-                <BodyText className="text-gray-800 font-medium tabular-nums">
-                  {showCost 
-                    ? vehicleInfo.vat_amount ? `${vehicleInfo.vat_amount.toLocaleString('th-TH')} บาท` : '-' 
-                    : '•••••• บาท'}
-                </BodyText>
-              </div>
-
-              <div className="flex justify-between items-center text-xs pt-2 border-t border-dashed border-slate-100">
-                <BodyText className="text-gray-900 font-semibold">ต้นทุนรวม (สุทธิ)</BodyText>
-                <BodyText className="text-gray-900 font-bold text-sm tabular-nums">
-                  {showCost 
-                    ? vehicleInfo.total_cost ? `${vehicleInfo.total_cost.toLocaleString('th-TH')} บาท` : '-' 
-                    : '•••••• บาท'}
-                </BodyText>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

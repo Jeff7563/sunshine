@@ -1,43 +1,36 @@
-import { FormField, DatePicker, FormSection } from '@/components';
-import { LookupInput } from '@/features/stock/components/FormElements';
+import { FormField, DatePicker, FormSection, LookupField } from '@/components';
 import type { TransferReceivingFormData } from '@/regionAPI/st/st_stock_transfer/types';
-import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 
 interface ReceivingHeaderFormProps {
   formData: TransferReceivingFormData;
-  handleInputChange: (key: keyof TransferReceivingFormData, value: any) => void;
-  setModal: (key: string, value: boolean) => void;
-  activeBranches: BranchItem[];
-  activeWarehouses: WarehouseItem[];
+  handleInputChange: (key: keyof TransferReceivingFormData, value: unknown) => void;
+  canEditReceiveDate?: boolean;
+  onOpenTransferLookup: () => void;
 }
 
 const ReceivingHeaderForm = ({
   formData,
   handleInputChange,
-  setModal,
-  activeBranches,
-  activeWarehouses,
+  canEditReceiveDate = true,
+  onOpenTransferLookup,
 }: ReceivingHeaderFormProps) => {
-  const dispatchBranchName = activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? '';
-  const receiveBranchName = activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? '';
-  const toWarehouseName = activeWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? '';
-
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <div className="relative z-10 space-y-6 pt-2">
-        <FormSection title="บันทึกรับเข้าสินค้าจากการโอนย้าย" cols={4} showDivider={false}>
-          <LookupInput
+        <FormSection title="บันทึกรับจากโอนย้าย" cols={4} showDivider={false}>
+          <LookupField
             label="เลขที่ใบโอนย้าย"
             value={formData.transfer_no}
-            onClick={() => setModal('transferNo', true)}
+            onClick={onOpenTransferLookup}
             placeholder="คลิกเพื่อเลือก..."
-            className="bg-primary-50/50 border-primary-200 text-primary-700"
+            customClass="bg-primary-50/50 border-primary-200"
           />
 
           <FormField label="วันที่รับโอนย้าย" required>
             <DatePicker
               value={formData.receive_date}
               onChange={(val: string) => handleInputChange('receive_date', val)}
+              disabled={!canEditReceiveDate}
             />
           </FormField>
 
@@ -49,51 +42,34 @@ const ReceivingHeaderForm = ({
             />
           </FormField>
 
-          <LookupInput
-            label="สาขาที่รับโอน (ต้นทาง)"
-            value={dispatchBranchName}
-            onClick={() => setModal('dispatchBranch', true)}
-            placeholder="สาขาที่รับโอน..."
-          />
+          <FormField label="พนักงานที่โอน">
+            <input
+              type="text"
+              readOnly
+              value={formData.sender_staff_id}
+              placeholder="จะโหลดจากใบโอนย้าย"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm font-normal cursor-default select-none"
+            />
+          </FormField>
 
-          <LookupInput
-            label="สาขาที่โอนไป (ปลายทาง)"
-            value={receiveBranchName}
-            onClick={() => setModal('receiveBranch', true)}
-            placeholder="สาขาที่โอนไป..."
-          />
-
-          <LookupInput
-            label="โอนเข้าคลัง"
-            value={toWarehouseName}
-            onClick={() => setModal('warehouse', true)}
-            placeholder="เลือกคลังรับเข้า..."
-            className="text-primary-600"
-          />
-
-          <LookupInput
-            label="พนักงานที่โอน"
-            value={formData.sender_staff_id}
-            onClick={() => setModal('sender', true)}
-            placeholder="เจ้าหน้าที่ต้นทาง..."
-          />
-
-          <LookupInput
-            label="พนักงานที่รับโอน "
-            value={formData.receiver_staff_id}
-            onClick={() => setModal('receiver', true)}
-            placeholder="เจ้าหน้าที่ปลายทาง..."
-            className="text-primary-600"
-          />
+          <FormField label="พนักงานที่รับโอน">
+            <input
+              type="text"
+              readOnly
+              value={formData.receiver_staff_id}
+              placeholder="ดึงจาก token login"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm font-normal cursor-default select-none"
+            />
+          </FormField>
         </FormSection>
 
         <FormSection title="หมายเหตุ" cols={1}>
-          <FormField label="รายละเอียดการตรวจรับ">
+          <FormField label="รายละเอียดจากใบโอนย้าย">
             <textarea
-              value={formData.remark}
-              onChange={e => handleInputChange('remark', e.target.value)}
-              className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[100px] shadow-sm"
-              placeholder="ระบุรายละเอียดการตรวจรับเพิ่มเติม..."
+              value={formData.remark || ''}
+              onChange={(e) => handleInputChange('remark', e.target.value)}
+              className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-normal text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[100px]"
+              placeholder="รายละเอียดเพิ่มเติมจากใบโอนย้าย"
             />
           </FormField>
         </FormSection>

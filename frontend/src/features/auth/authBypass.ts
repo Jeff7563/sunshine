@@ -6,42 +6,33 @@ const toBoolean = (value: unknown): boolean => {
   return normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on';
 };
 
-let devBypassForced = false;
-let customBypassModules: UserModule[] | null = null;
-let customBypassAccount: Account | null = null;
-
-/**
- * เปิด dev bypass จาก import './bypass' ใน main.tsx
- * ไม่ต้องตั้ง VITE_AUTH_BYPASS แยก
- */
-export const enableDevBypass = (options?: {
-  account?: Account;
-  modules?: UserModule[];
-}): void => {
-  devBypassForced = true;
-  customBypassAccount = options?.account ?? null;
-  customBypassModules = options?.modules ?? null;
-};
-
 /**
  * ⚠️  AUTH BYPASS - DEV ONLY
  *
- * เปิดใช้เมื่อ:
- * - import './bypass' ใน main.tsx (enableDevBypass)
- * - หรือ DEV mode + VITE_AUTH_BYPASS=true
+ * เปิดใช้ dev auth bypass เมื่อ DEV mode + VITE_AUTH_BYPASS=true
  *
  * วิธีปิด:
- * 1. comment import './bypass' ใน main.tsx
+ * 1. ลบ VITE_AUTH_BYPASS จาก .env.development
  * 2. หรือ set VITE_AUTH_BYPASS=false
+ * 3. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
  */
+
+/** Mock login + mock modules (ไม่ใช้ token จริง) */
 export const isAuthBypassEnabled = (): boolean => {
   const env = (import.meta as { env?: { DEV?: boolean; VITE_AUTH_BYPASS?: string } }).env;
-  if (!env?.DEV) return false;
-  return devBypassForced || toBoolean(env?.VITE_AUTH_BYPASS);
+  return Boolean(env?.DEV) && toBoolean(env?.VITE_AUTH_BYPASS);
 };
 
-export const getBypassAccount = (): Account =>
-  customBypassAccount ?? {
+/** เปิดสิทธิ์เข้าทุกหน้าใน dev โดยยังใช้ login/backend จริง */
+export const isOpenAllPermissionsEnabled = (): boolean => {
+  const env = (import.meta as { env?: { DEV?: boolean; VITE_OPEN_ALL_PERMISSIONS?: string } }).env;
+  return Boolean(env?.DEV) && toBoolean(env?.VITE_OPEN_ALL_PERMISSIONS);
+};
+
+export const isFullAccessEnabled = (): boolean =>
+  isAuthBypassEnabled() || isOpenAllPermissionsEnabled();
+
+export const getBypassAccount = (): Account => ({
   acc_id: 1,
   ukh_id: 1,
   dep_id: 1,
@@ -51,7 +42,7 @@ export const getBypassAccount = (): Account =>
   nickname: 'Bypass',
   department: 'Development',
   role_codes: ['SUPER_ADMIN'],
-};
+});
 
 const defaultBypassPermissions = {
   view: true,
@@ -62,8 +53,7 @@ const defaultBypassPermissions = {
   print: true,
 };
 
-export const getBypassModules = (): UserModule[] =>
-  customBypassModules ?? [
+export const getBypassModules = (): UserModule[] => [
   {
     id: 1,
     name: 'Dashboard',
@@ -134,7 +124,7 @@ export const getBypassModules = (): UserModule[] =>
     children: [
       { id: 400, name: 'แดชบอร์ด', code: 'STOCK_DASHBOARD', path: '/stock/dashboard', icon: 'TbLayoutGrid', order_num: 1, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 401, name: 'รับรถเข้าคลัง', code: 'STOCK_RECEIVE', path: '/stock/receive', icon: 'TbLayoutGrid', order_num: 2, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
-      { id: 402, name: 'บันทึกต้นทุน', code: 'STOCK_COST', path: '/stock/cost', icon: 'TbLayoutGrid', order_num: 3, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+      { id: 402, name: 'บันทึกต้นทุนสินค้ารับรถ', code: 'STOCK_COST', path: '/stock/cost', icon: 'TbLayoutGrid', order_num: 1, parent_id: 401, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 403, name: 'ส่งซ่อมรถ', code: 'STOCK_REPAIR', path: '/stock/repair', icon: 'TbLayoutGrid', order_num: 4, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 404, name: 'โอนย้ายรถ', code: 'STOCK_TRANSFER', path: '/stock/transfer', icon: 'TbLayoutGrid', order_num: 5, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 405, name: 'แก้ไขข้อมูลรถ', code: 'STOCK_VEHICLE_EDIT', path: '/stock/vehicle-edit/detail', icon: 'TbLayoutGrid', order_num: 6, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
@@ -158,7 +148,30 @@ export const getBypassModules = (): UserModule[] =>
     is_active: true,
     permissions: defaultBypassPermissions,
     children: [
-      { id: 501, name: 'รับชำระเงิน', code: 'FINANCE_PAYMENT', path: '/finance/payment', icon: 'TbLayoutGrid', order_num: 1, parent_id: 5, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+      {
+        id: 501,
+        name: 'บันทึกการรับชำระ',
+        code: 'FINANCE_PAYMENT_RECORD',
+        path: '#',
+        icon: 'TbLayoutGrid',
+        order_num: 1,
+        parent_id: 5,
+        module_level: 2,
+        show_in_navbar: true,
+        is_active: true,
+        permissions: defaultBypassPermissions,
+        children: [
+          { id: 50101, name: 'บันทึกยอดยกมาเครื่อง Cashier', code: 'FINANCE_CASHIER_OPEN', path: '/finance/cashier-opening-balance', icon: 'TbLayoutGrid', order_num: 1, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50102, name: 'บันทึกการรับชำระ', code: 'FINANCE_PAYMENT', path: '/finance/payment', icon: 'TbLayoutGrid', order_num: 2, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50103, name: 'บันทึกใบแจ้งหนี้ค่างวด Bill Collector', code: 'FINANCE_BC_INVOICE', path: '/finance/bill-collector-invoice', icon: 'TbLayoutGrid', order_num: 3, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50104, name: 'บันทึกการรับชำระเงินตาม Bill Collector', code: 'FINANCE_BC_PAYMENT', path: '/finance/bill-collector-payment', icon: 'TbLayoutGrid', order_num: 4, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50105, name: 'บันทึกปิดรอบเงินเพื่อ Pay In', code: 'FINANCE_PAY_IN', path: '/finance/pay-in-close', icon: 'TbLayoutGrid', order_num: 5, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50106, name: 'ยกเลิกการรับค่างวด/ตัดสด', code: 'FINANCE_CANCEL_INST', path: '/finance/cancel-installment', icon: 'TbLayoutGrid', order_num: 6, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50107, name: 'ปรับปรุงงวดที่ขาด', code: 'FINANCE_ADJ_MISS', path: '/finance/adjust-missing-installment', icon: 'TbLayoutGrid', order_num: 8, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50108, name: 'ปรับปรุงเช็คผ่าน กรณีมาจากการโอนข้อมูล', code: 'FINANCE_ADJ_CHEQUE', path: '/finance/adjust-cleared-cheque', icon: 'TbLayoutGrid', order_num: 9, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+          { id: 50109, name: 'พิมพ์ซ้ำเอกสารการรับเงิน', code: 'FINANCE_REPRINT', path: '/finance/reprint-receipt', icon: 'TbLayoutGrid', order_num: 10, parent_id: 501, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+        ],
+      },
     ],
   },
   {

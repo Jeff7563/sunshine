@@ -114,13 +114,13 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
                                     </div>
                                 </td>
                                 <td className="px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-7 font-semibold text-primary-600 text-base">
-                                    {type === 'non-moving' ? record.lastActive : 
-                                     type === 'stock-balance' ? (record.id % 2 === 0 ? 'DP / เครื่องสำรองไฟ' : 'DP / -') :
+                                    {type === 'non-moving' ? record.lastActive :
+                                     type === 'stock-balance' ? (Number(record.id) % 2 === 0 ? 'DP / เครื่องสำรองไฟ' : 'DP / -') :
                                      record.target}
                                 </td>
                                 <td className="px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-7 text-sm font-semibold text-gray-500 leading-relaxed max-w-xs">
-                                    {type === 'non-moving' ? record.location : 
-                                     type === 'stock-balance' ? (record.id % 2 === 0 ? 'กล่อง' : 'ก้อน') :
+                                    {type === 'non-moving' ? record.location :
+                                     type === 'stock-balance' ? (Number(record.id) % 2 === 0 ? 'กล่อง' : 'ก้อน') :
                                      record.details}
                                 </td>
                                 <td className="px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-7 text-right">

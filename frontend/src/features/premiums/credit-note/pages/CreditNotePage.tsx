@@ -4,18 +4,14 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbList, TbTruckReturn, TbPrinter } from 'react-icons/tb';
+import { TbTruckReturn, TbPrinter } from 'react-icons/tb';
 
 // Components
-import {
-    PageTitle, BodyText
-} from '@/features/premiums/components';
 import { ScrollToTop, StepFormLayout } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
 // Removed usePresence and ActiveUserPresence imports
 import CreditNoteList from '../components/CreditNoteList';
 import CreditNoteForm from '../components/CreditNoteForm';
-import CreditNoteSidebar from '../components/CreditNoteSidebar';
 import { useVatConfig } from '@/regionAPI/vat';
 
 import CreditNoteItemsTable, { CreditNoteItem } from '../components/CreditNoteItemsTable';
@@ -45,7 +41,6 @@ const INITIAL_FORM = {
 };
 
 export default function CreditNotePage() {
-    const currentUser = (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
     // API Data
     const { data: vatConfigs } = useVatConfig();
 

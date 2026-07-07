@@ -14,7 +14,7 @@ const mapVehicle = (vehicle: MasterVehicle): InquiryByReceivingDateResultItem =>
   model: vehicle.model_name,
   style: vehicle.sub_model || vehicle.type_code || '',
   color: vehicle.color_name,
-  cc: String(vehicle.engine_size ?? ''),
+  cc: Number(vehicle.engine_size ?? 0),
   status: vehicle.condition === 'ใหม่' ? 'N' : 'O',
   chassisNo: vehicle.chassis_no,
   engineNo: vehicle.engine_no,

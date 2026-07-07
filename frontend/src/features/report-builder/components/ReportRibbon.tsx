@@ -12,7 +12,6 @@ import {
   LuFilePlus2 as FilePlus2,
   LuHash as Hash,
   LuImages as Images,
-  LuImagePlus as Image,
   LuLayers as Layers,
   LuLayoutGrid as LayoutGrid,
   LuMagnet as Magnet,
@@ -37,12 +36,12 @@ import {
 import { PAGE_FORMAT_OPTIONS } from '../pages/builderOptions';
 import type { NumericEditableField, RibbonAction } from '../pages/builderTypes';
 import * as Tabs from '@radix-ui/react-tabs';
-import RibbonIconButton, { ribbonIconGridStyle, type RibbonDensity } from './RibbonIconButton';
-import SelectionTextControls from './SelectionTextControls';
+import RibbonIconButton, { ribbonIconGridStyle, type RibbonDensity } from './ribbon/RibbonIconButton';
+import SelectionTextControls from './selection/SelectionTextControls';
 
-const ImageLibraryModal = lazy(() => import('./ImageLibraryModal'));
-const SelectionTableControls = lazy(() => import('./SelectionTableControls'));
-const TableInsertDropdown = lazy(() => import('./TableInsertDropdown'));
+const ImageLibraryModal = lazy(() => import('./media/ImageLibraryModal'));
+const SelectionTableControls = lazy(() => import('./selection/SelectionTableControls'));
+const TableInsertDropdown = lazy(() => import('./table/TableInsertDropdown'));
 
 const FONT_SIZE_OPTIONS = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 48, 72];
 
@@ -342,7 +341,7 @@ const ReportRibbon = ({
         </div>
         <div style={{ marginTop: 8 }}>
           <Suspense fallback={<div style={{ fontSize: 11, color: '#526075', padding: '4px 0' }}>Loading table tools...</div>}>
-            <TableInsertDropdown onInsertTable={(rows, columns) => addTable(rows, columns)} />
+            <TableInsertDropdown onInsertTable={(rows: number, columns: number) => addTable(rows, columns)} />
           </Suspense>
         </div>
       </div>

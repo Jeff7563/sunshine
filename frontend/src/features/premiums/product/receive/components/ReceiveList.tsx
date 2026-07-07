@@ -33,7 +33,6 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
     records,
     search,
     setSearch,
-    setView,
     onExport,
     onEdit,
     onDelete,

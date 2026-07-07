@@ -1,14 +1,36 @@
 import { PageTitle } from '@/components';
 import React from 'react';
 import { getSafeStorageItem } from '@/utils/ui/theme';
-import { rbacAPI } from '@/regionAPI/rbac/api';
+import { MapPin } from 'lucide-react';
+import type { PresenceUser } from '@/regionAPI/presence/hook';
+import type { HeroStatTile } from '../hooks/useDashboardData';
+import HeroOnlinePresence from './HeroOnlinePresence';
+type HeroSectionProps = {
+  companyLabel: string;
+  branchLabel: string;
+  displayName: string;
+  isHqView: boolean;
+  statTiles: HeroStatTile[];
+  onlineUsers?: PresenceUser[];
+  myPresenceId?: string;
+  myUserCode?: string;
+  loading?: boolean;
+};
 
-const HeroSection: React.FC = () => {
+const HeroSection: React.FC<HeroSectionProps> = ({
+  companyLabel,
+  branchLabel,
+  displayName,
+  isHqView,
+  statTiles,
+  onlineUsers = [],
+  myPresenceId = '',
+  myUserCode = '',
+  loading,
+}) => {
   const [brandColor, setBrandColor] = React.useState('#f97316');
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
-  const [browserTitle, setBrowserTitle] = React.useState('UIUKH');
-  const [totalUsers, setTotalUsers] = React.useState<number | null>(null);
-  const [activeUsers, setActiveUsers] = React.useState<number | null>(null);
+  const [browserTitle, setBrowserTitle] = React.useState(companyLabel);
 
   React.useEffect(() => {
     const savedColor = getSafeStorageItem('primaryColor');
@@ -18,17 +40,17 @@ const HeroSection: React.FC = () => {
     if (savedColor) setBrandColor(savedColor);
     if (savedLogo) setLogoUrl(savedLogo);
     if (savedTitle) setBrowserTitle(savedTitle);
+    else setBrowserTitle(companyLabel);
+  }, [companyLabel]);
 
-    rbacAPI.listUsers().then((users: any[]) => {
-      setTotalUsers(users.length);
-      setActiveUsers(users.filter((u: any) => u.is_active).length);
-    }).catch(() => {});
-  }, []);
+  const statValue = (value: number | null | undefined) => {
+    if (loading) return '…';
+    if (value === null || value === undefined) return '—';
+    return String(value);
+  };
 
   return (
-    <section id="hero" className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-20 pb-28 md:pt-32 md:pb-40 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
-      
-      {/* Style block สำหรับการรันไฟวิ่งสั้นๆ ตามแนวเส้น Y และ X ของตาราง */}
+    <section id="hero" className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
       <style>{`
         @keyframes grid-run-h {
           0% { left: -20%; opacity: 0; }
@@ -44,288 +66,108 @@ const HeroSection: React.FC = () => {
         }
       `}</style>
 
-      {/* Background Grid Pattern (ตารางกริดด้านหลัง) */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e7eb_1px,transparent_1px),linear-gradient(to_bottom,#e5e7eb_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e7eb_1px,transparent_1px),linear-gradient(to_bottom,#e5e7eb_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50" />
 
-      {/* Grid Scan Lines - ขีดไฟเลเซอร์สั้นๆ วิ่งตามแนวเส้นตารางนอนและตั้งจริงช้าๆ ความเร็วสลับกัน */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]">
-        
-        {/* === แนวนอน (Horizontal Lines) === */}
-        {/* Y = 4rem = 64px */}
-        <div 
+        <div
           className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_14s_infinite_linear]"
-          style={{
-            top: '4rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`,
-            animationDelay: '3s'
-          }}
+          style={{ top: '8rem', background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`, animationDelay: '3s' }}
         />
-
-        {/* Y = 8rem = 128px */}
-        <div 
-          className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_16s_infinite_linear]"
-          style={{
-            top: '8rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`
-          }}
-        />
-        
-        {/* Y = 12rem = 192px */}
-        <div 
-          className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_10s_infinite_linear]"
-          style={{
-            top: '12rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`,
-            animationDelay: '7s'
-          }}
-        />
-
-        {/* Y = 16rem = 256px */}
-        <div 
-          className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_12s_infinite_linear]"
-          style={{
-            top: '16rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`,
-            animationDelay: '5s'
-          }}
-        />
-
-        {/* Y = 20rem = 320px */}
-        <div 
-          className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_18s_infinite_linear]"
-          style={{
-            top: '20rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`,
-            animationDelay: '1s'
-          }}
-        />
-
-        {/* Y = 24rem = 384px */}
-        <div 
-          className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_20s_infinite_linear]"
-          style={{
-            top: '24rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`,
-            animationDelay: '10s'
-          }}
-        />
-
-        {/* Y = 28rem = 448px */}
-        <div 
-          className="absolute h-[1.5px] w-[180px] blur-[0.5px] animate-[grid-run-h_13s_infinite_linear]"
-          style={{
-            top: '28rem',
-            background: `linear-gradient(to right, transparent, ${brandColor}, transparent)`,
-            animationDelay: '11s'
-          }}
-        />
-
-        {/* === แนวตั้ง (Vertical Lines) === */}
-        {/* X = 4rem = 64px */}
-        <div 
+        <div
           className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_15s_infinite_linear]"
-          style={{
-            left: '4rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '5s'
-          }}
-        />
-
-        {/* X = 12rem = 192px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_18s_infinite_linear]"
-          style={{
-            left: '12rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '2s'
-          }}
-        />
-
-        {/* X = 20rem = 320px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_14s_infinite_linear]"
-          style={{
-            left: '20rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '8s'
-          }}
-        />
-
-        {/* X = 28rem = 448px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_14s_infinite_linear]"
-          style={{
-            left: '28rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '7s'
-          }}
-        />
-
-        {/* X = 36rem = 576px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_21s_infinite_linear]"
-          style={{
-            left: '36rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '2s'
-          }}
-        />
-
-        {/* X = 44rem = 704px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_22s_infinite_linear]"
-          style={{
-            left: '44rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '11s'
-          }}
-        />
-
-        {/* X = 52rem = 832px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_19s_infinite_linear]"
-          style={{
-            left: '52rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '6s'
-          }}
-        />
-
-        {/* X = 60rem = 960px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_15s_infinite_linear]"
-          style={{
-            left: '60rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '4s'
-          }}
-        />
-
-        {/* X = 68rem = 1088px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_13s_infinite_linear]"
-          style={{
-            left: '68rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '8s'
-          }}
-        />
-
-        {/* X = 76rem = 1216px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_25s_infinite_linear]"
-          style={{
-            left: '76rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '9s'
-          }}
-        />
-
-        {/* X = 84rem = 1344px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_20s_infinite_linear]"
-          style={{
-            left: '84rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '11s'
-          }}
-        />
-
-        {/* X = 92rem = 1472px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_17s_infinite_linear]"
-          style={{
-            left: '92rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '13s'
-          }}
-        />
-
-        {/* X = 100rem = 1600px */}
-        <div 
-          className="absolute w-[1.5px] h-[180px] blur-[0.5px] animate-[grid-run-v_15s_infinite_linear]"
-          style={{
-            left: '100rem',
-            background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`,
-            animationDelay: '5s'
-          }}
+          style={{ left: '12rem', background: `linear-gradient(to bottom, transparent, ${brandColor}, transparent)`, animationDelay: '5s' }}
         />
       </div>
 
       <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-          {/* Hero Left: Content */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start">
-            <div className="w-fit">
-              <PageTitle className="flex flex-col items-center lg:items-start text-zinc-900">
-                <span className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-wide text-zinc-800 mb-[-2px] sm:mb-[-4px] lg:mb-[-8px] z-10 w-full lg:w-auto text-left lg:ml-1">
-                  ยินดีต้อนรับเข้าสู่ระบบ
+            <div className="w-fit scale-100 sm:scale-110 lg:scale-[1.15] lg:ml-2 origin-center lg:origin-left transition-transform duration-500">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                  <MapPin className="w-3 h-3" />
+                  {isHqView ? `มุมมอง ${branchLabel}` : branchLabel}
                 </span>
-                <span 
-                  className="text-5xl sm:text-6xl lg:text-[7.5rem] font-black tracking-normal leading-[0.9] text-transparent bg-clip-text transition-all duration-500"
-                  style={{
-                    backgroundImage: `linear-gradient(to right, #18181b, #3f3f46, ${brandColor})`
-                  }}
+              </div>
+
+              <PageTitle className="flex flex-col items-center lg:items-start text-zinc-900">
+                <span className="text-lg sm:text-xl font-medium tracking-wide text-zinc-600 mb-1 z-10 w-full lg:w-auto text-left">
+                  สวัสดี, {displayName}
+                </span>
+                <span
+                  className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[0.95] text-transparent bg-clip-text transition-all duration-500"
+                  style={{ backgroundImage: `linear-gradient(to right, #18181b, #3f3f46, ${brandColor})` }}
                 >
                   {browserTitle}
                 </span>
+                <span className="text-sm sm:text-base text-zinc-400 font-normal mt-3 max-w-md">
+                  ยินดีต้อนรับกลับ — เราเตรียมงานและเมนูที่เหมาะกับคุณไว้ให้แล้ว เริ่มต้นได้เลยเมื่อพร้อม
+                </span>
               </PageTitle>
 
-              {/* Real-time Stats */}
-              <div className="grid grid-cols-3 gap-4 pt-10 mt-6 border-t border-zinc-200/80 w-full">
-                <div className="flex flex-col items-center text-center">
-                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
-                  <p className="text-xs text-zinc-500">รถพร้อมขายทั้งหมด</p>
-                </div>
-                <div className="flex flex-col items-center text-center">
-                  <p
-                    className="text-2xl sm:text-3xl font-extrabold mb-1 transition-colors duration-500"
-                    style={{ color: brandColor }}
+              <div
+                className={`grid gap-4 pt-8 mt-6 border-t border-zinc-200/80 w-full ${
+                  statTiles.length <= 2
+                    ? 'grid-cols-2'
+                    : statTiles.length === 3
+                      ? 'grid-cols-3'
+                      : 'grid-cols-2 sm:grid-cols-4'
+                }`}
+              >
+                {statTiles.map((tile) => (
+                  <div
+                    key={tile.key}
+                    className="flex flex-col items-center sm:items-start text-center sm:text-left"
                   >
-                    0
-                  </p>
-                  <p className="text-xs text-zinc-500">รายการรอโอนย้าย</p>
-                </div>
-                <div className="flex flex-col items-center text-center">
-                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">
-                    {totalUsers ?? '—'}
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    ผู้ใช้งานทั้งหมด
-                    {activeUsers !== null && (
-                      <span className="ml-1" style={{ color: brandColor }}>({activeUsers} active)</span>
+                    {tile.online ? (
+                      <div className="flex flex-col items-center sm:items-start gap-2 mb-1 w-full">
+                        <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap">
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                            <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900">
+                              {statValue(tile.value)}
+                            </p>
+                          </div>
+                          {onlineUsers.length > 0 && (
+                            <HeroOnlinePresence
+                              users={onlineUsers}
+                              myId={myPresenceId}
+                              myCode={myUserCode}
+                              myDisplayName={displayName}
+                              brandColor={brandColor}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    ) : (                      <p
+                        className={`text-2xl sm:text-3xl font-extrabold mb-1 transition-colors duration-500 ${
+                          tile.accent ? '' : 'text-zinc-900'
+                        }`}
+                        style={tile.accent ? { color: brandColor } : undefined}
+                      >
+                        {statValue(tile.value)}
+                      </p>
                     )}
-                  </p>
-                </div>
+                    <p className="text-xs text-zinc-500">{tile.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-
-          {/* Hero Right: Brand/Logo (Borderless & Glow-free clean representation) */}
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[300px]">
-            {/* Floating Logo Area (No cards, no color background circles) */}
-            <div className="relative z-10 flex flex-col items-center justify-center p-6 transition-all duration-500 hover:scale-105 select-none">
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[260px]">
+            <div className="relative z-10 flex flex-col items-center justify-center p-6 transition-all duration-500 select-none origin-center scale-100 sm:scale-110 lg:scale-[1.2] hover:scale-105">
               {logoUrl ? (
-                <img 
-                  src={logoUrl} 
-                  alt="Brand Logo" 
-                  className="w-full max-w-[320px] object-contain max-h-[160px]" 
-                />
+                <img src={logoUrl} alt="Brand Logo" className="w-full max-w-[300px] object-contain max-h-[150px]" />
               ) : (
-                <div 
-                  className="w-48 h-48 rounded-[2rem] flex items-center justify-center font-black text-white text-8xl transition-all duration-500"
-                  style={{ 
-                    backgroundColor: brandColor,
-                    boxShadow: `0 20px 40px -10px ${brandColor}40`
-                  }}
+                <div
+                  className="w-40 h-40 rounded-[2rem] flex items-center justify-center font-black text-white text-7xl transition-all duration-500"
+                  style={{ backgroundColor: brandColor }}
                 >
                   {browserTitle.charAt(0)}
                 </div>
               )}
             </div>
           </div>
-
         </div>
       </div>
     </section>

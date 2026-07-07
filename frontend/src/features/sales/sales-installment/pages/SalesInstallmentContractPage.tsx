@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { Alert } from '@/utils/alerts/sweetalert';
-import { TbFileText, TbX, TbPlus } from 'react-icons/tb';
+import { TbFileText } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment/hooks/useSalesInstallmentContract';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 
-import { StepFormLayout, Button } from '@/components';
+import { StepFormLayout } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';

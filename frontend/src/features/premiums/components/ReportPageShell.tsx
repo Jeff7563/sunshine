@@ -19,7 +19,7 @@ type ReportPageShellProps = {
     filters: ReactNode;
     optionsPanel: ReactNode;
     results?: ReactNode;
-    scrollRef: RefObject<HTMLDivElement | null>;
+    scrollRef: RefObject<HTMLDivElement>;
     footer?: ReactNode;
 };
 

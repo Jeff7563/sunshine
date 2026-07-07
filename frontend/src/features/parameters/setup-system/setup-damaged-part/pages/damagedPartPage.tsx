@@ -33,7 +33,7 @@ const getItemCategoryOptions = () => [
   { label: "ของแถม", value: "freebie" as ItemCategoryType },
 ];
 
-const damagedPartPage = () => {
+const DamagedPartPage = () => {
   const {
     editingId,
     searchTerm,
@@ -196,4 +196,4 @@ const damagedPartPage = () => {
   );
 };
 
-export default damagedPartPage;
+export default DamagedPartPage;

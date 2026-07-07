@@ -43,9 +43,8 @@ export const requestJson = async <T>(
     clearTimeout(timeoutId);
   } catch (error) {
     clearTimeout(timeoutId);
-    // if (requestOptions.redirectOnError !== false) {
-    //   redirectToOffline(endpoint);
-    // }
+    // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
+    redirectToOffline(endpoint);
     throw error;
   }
 
@@ -66,9 +65,10 @@ export const requestJson = async <T>(
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
-    // if (requestOptions.redirectOnError !== false) {
-    //   redirectToStatusPage(res.status, endpoint);
-    // }
+    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (408/429/5xx) → เด้ง /status/:code
+    if (requestOptions.redirectOnError !== false) {
+      redirectToStatusPage(res.status, endpoint);
+    }
     throw new Error(errorMessage);
   }
 
