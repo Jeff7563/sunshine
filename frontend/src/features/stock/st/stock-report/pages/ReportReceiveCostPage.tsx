@@ -139,7 +139,7 @@ const ReportReceiveCostPage = () => {
     setModals((p) => ({ ...p, [key]: val }));
 
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
+    return items.filter((item: StockReceiveItem) => {
       if (filters.date_from && item.receive_date < filters.date_from)
         return false;
       if (filters.date_to && item.receive_date > filters.date_to) return false;
@@ -711,7 +711,7 @@ const ReportReceiveCostPage = () => {
           ]}
           data={Array.from(
             new Map(
-              items.map((i) => [
+              items.map((i: StockReceiveItem) => [
                 i.supplier_id,
                 { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
               ]),
