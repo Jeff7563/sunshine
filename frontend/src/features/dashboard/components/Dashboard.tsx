@@ -66,7 +66,7 @@ const Dashboard = () => {
         />
       </DashboardReveal>
 
-      <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pb-16">
+      <section className="w-full pb-16">
         <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 space-y-16">
           <DashboardReveal revealed={revealed} shouldAnimate={shouldAnimate} delayMs={150}>
             <DashboardMyModules
@@ -85,7 +85,7 @@ const Dashboard = () => {
 
       {moduleGroups.length > 0 && (
         <DashboardReveal revealed={revealed} shouldAnimate={shouldAnimate} delayMs={180}>
-          <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-4 pb-24 border-t border-zinc-100">
+          <section className="w-full pt-4 pb-24 border-t border-zinc-100">
           <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
             <div className="mb-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div>
@@ -142,7 +142,7 @@ const Dashboard = () => {
       )}
 
       <DashboardReveal revealed={revealed} shouldAnimate={shouldAnimate} delayMs={450}>
-        <section className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-16 pb-6 border-t border-zinc-100 overflow-hidden">
+        <section className="w-full pt-16 pb-6 border-t border-zinc-100 overflow-hidden">
         <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 mb-10">
           <div className="text-center">
             <p className="text-xs font-medium text-zinc-600 mb-3">เทคโนโลยี</p>
