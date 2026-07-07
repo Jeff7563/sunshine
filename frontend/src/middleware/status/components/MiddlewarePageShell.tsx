@@ -1,5 +1,6 @@
 import { Globe } from 'lucide-react';
-import { StatusLocaleProvider, useStatusLocale } from '../hooks/useStatusLocale';
+import { StatusLocaleProvider } from '../hooks/StatusLocaleProvider';
+import { useStatusLocale } from '../hooks/useStatusLocale';
 import { mwUI } from '../ui';
 
 interface MiddlewarePageShellProps {

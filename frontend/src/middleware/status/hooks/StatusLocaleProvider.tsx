@@ -1,19 +1,10 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { useState, useCallback, type ReactNode } from 'react';
 import type { StatusLocale } from '../types/httpStatus';
-
-const STORAGE_KEY = 'middleware-http-status-locale';
-
-interface StatusLocaleContextValue {
-  locale: StatusLocale;
-  setLocale: (locale: StatusLocale) => void;
-  toggleLocale: () => void;
-}
-
-const StatusLocaleContext = createContext<StatusLocaleContextValue | null>(null);
+import { StatusLocaleContext, STATUS_LOCALE_STORAGE_KEY } from './statusLocaleContext';
 
 function readStoredLocale(): StatusLocale {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(STATUS_LOCALE_STORAGE_KEY);
     if (stored === 'en' || stored === 'th') return stored;
   } catch {
     // ignore
@@ -27,7 +18,7 @@ export function StatusLocaleProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((next: StatusLocale) => {
     setLocaleState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(STATUS_LOCALE_STORAGE_KEY, next);
     } catch {
       // ignore
     }
@@ -42,12 +33,4 @@ export function StatusLocaleProvider({ children }: { children: ReactNode }) {
       {children}
     </StatusLocaleContext.Provider>
   );
-}
-
-export function useStatusLocale(): StatusLocaleContextValue {
-  const ctx = useContext(StatusLocaleContext);
-  if (!ctx) {
-    throw new Error('useStatusLocale must be used within StatusLocaleProvider');
-  }
-  return ctx;
 }
