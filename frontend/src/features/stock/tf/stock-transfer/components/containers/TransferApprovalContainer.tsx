@@ -1,12 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
+import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
 import { Alert } from '@/utils/alerts/sweetalert';
-import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import type { TransferApprovalItem } from '@/regionAPI/st/st_stock_transfer/types';
 import TransferApprovalView from '../dashboard/TransferApprovalView';
+import type { RejectReasonSelection } from '../form/TransferApprovalRejectModal';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -16,7 +17,19 @@ const emptyForm = {
   from_branch_id: 0, to_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', from_warehouse_id: 0,
   vehicles: [], created_by: '', created_date: today,
-} as unknown as TransferApprovalItem;
+} as unknown as StockTransferItem;
+
+const buildApprovedVehicles = (vehicles: TransferVehicle[] = []) =>
+  vehicles.map((vehicle) => ({ ...vehicle, approved_status: 'Approved' as const }));
+
+const resolveBranchName = (
+  branches: Array<{ id?: number; branch_id?: number; branch_name?: string }>,
+  branchId?: number,
+  fallbackName?: string,
+) =>
+  branches.find(
+    (branch) => Number(branch.id || branch.branch_id || 0) === Number(branchId || 0),
+  )?.branch_name || fallbackName || '-';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -35,119 +48,244 @@ export default function TransferApprovalContainer() {
   const userName = account
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
+  const rememberPreferences = useRememberPreference('stock.transfer.approval.remember');
 
   const { items: branches } = useSetupBranch();
   const { items: warehouses } = useSetupWarehouse();
   const { items: savedItems, updateItem, approveItem } = useStStockTransfer();
-  const [formData, setFormData] = useState<any>({ ...emptyForm });
-  const [vehicles, setVehicles] = useState<any[]>([]);
+  const [formData, setFormData] = useState<StockTransferItem>({ ...emptyForm } as StockTransferItem);
+  const [vehicles, setVehicles] = useState<TransferVehicle[]>([]);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const [voidModalOpen, setVoidModalOpen] = useState(false);
-  const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
-  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>(['row_number', 'brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no']);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [itemToApprove, setItemToApprove] = useState<{ item: any; vehicles: any[] }>({ item: null, vehicles: [] });
+  const [detailMode, setDetailMode] = useState<'view' | 'approve' | 'reject'>('view');
+  const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorageState<string[]>(
+    'stock.transfer.approval.detailColumns',
+    ['row_number', 'brand', 'model_desc', 'type_code', 'engine_size', 'chassis_no', 'engine_no', 'transfer_status'],
+    { enabled: rememberPreferences.enabled },
+  );
+  const [searchTerm, setSearchTerm, resetSearchTerm] = useLocalStorageState('stock.transfer.approval.searchTerm', '', { enabled: rememberPreferences.enabled });
+  const [dateFrom, setDateFrom, resetDateFrom] = useLocalStorageState('stock.transfer.approval.dateFrom', '', { enabled: rememberPreferences.enabled });
+  const [dateTo, setDateTo, resetDateTo] = useLocalStorageState('stock.transfer.approval.dateTo', '', { enabled: rememberPreferences.enabled });
+  const [statusFilters, setStatusFilters, resetStatusFilters] = useLocalStorageState<string[]>('stock.transfer.approval.statusFilters', [], { enabled: rememberPreferences.enabled });
+  const [fromBranchFilters, setFromBranchFilters, resetFromBranchFilters] = useLocalStorageState<string[]>('stock.transfer.approval.fromBranchFilters', [], { enabled: rememberPreferences.enabled });
+  const [toBranchFilters, setToBranchFilters, resetToBranchFilters] = useLocalStorageState<string[]>('stock.transfer.approval.toBranchFilters', [], { enabled: rememberPreferences.enabled });
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [batchPreviewItems, setBatchPreviewItems] = useState<StockTransferItem[]>([]);
+  const [rejectPreviewItems, setRejectPreviewItems] = useState<StockTransferItem[]>([]);
+  const [rejectReasonOverrides, setRejectReasonOverrides] = useState<Record<number, RejectReasonSelection>>({});
+  const [batchRejectEditingItemId, setBatchRejectEditingItemId] = useState<number | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status !== 'pending');
-  const approvedToday = historyApprovals.filter(i => i.status === 'approved' && i.created_date === today).length;
-  const rejectedToday = historyApprovals.filter(i => i.status === 'cancelled' && i.created_date === today).length;
+  const approvedToday = historyApprovals.filter(i => i.status === 'approved').length;
+  const rejectedToday = historyApprovals.filter(i => i.status === 'cancelled').length;
+
+  const selectedPendingItems = useMemo(
+    () => pendingApprovals.filter((item) => selectedIds.has(item.id)),
+    [pendingApprovals, selectedIds],
+  );
+
+  const activeMetricStatus = useMemo(() => {
+    if (statusFilters.length === 0) return 'all';
+    return statusFilters.length === 1 ? (statusFilters[0] || 'all') : '';
+  }, [statusFilters]);
 
   const tableData = useMemo(() => {
-    const base = statusFilter === 'all'
-      ? [...pendingApprovals, ...historyApprovals]
-      : statusFilter === 'pending'
-        ? pendingApprovals
-        : historyApprovals.filter(i => statusFilter === 'approved' ? i.status === 'approved' : i.status === 'cancelled');
-
-    return base.filter(i => {
-      const matchSearch = i.transfer_no.toLowerCase().includes(searchTerm.toLowerCase());
+    return savedItems.filter((i) => {
+      const fromBranchName = resolveBranchName(branches, i.from_branch_id, i.from_branch_name);
+      const toBranchName = resolveBranchName(branches, i.to_branch_id, i.to_branch_name);
+      const term = searchTerm.trim().toLowerCase();
+      const matchSearch =
+        !term ||
+        i.transfer_no.toLowerCase().includes(term) ||
+        (i.transfer_staff_id || '').toLowerCase().includes(term) ||
+        fromBranchName.toLowerCase().includes(term) ||
+        toBranchName.toLowerCase().includes(term);
       const matchDateFrom = dateFrom ? i.transfer_date >= dateFrom : true;
       const matchDateTo = dateTo ? i.transfer_date <= dateTo : true;
-      return matchSearch && matchDateFrom && matchDateTo;
-    });
-  }, [pendingApprovals, historyApprovals, statusFilter, searchTerm, dateFrom, dateTo]);
+      const matchStatus = statusFilters.length === 0 || statusFilters.includes(i.status);
+      const matchFromBranch = fromBranchFilters.length === 0 || fromBranchFilters.includes(fromBranchName);
+      const matchToBranch = toBranchFilters.length === 0 || toBranchFilters.includes(toBranchName);
 
-  const filteredVehicles = useMemo(() => {
-    let result = vehicles;
-    if (vehicleFilters.searchTerm) {
-      const term = vehicleFilters.searchTerm.toLowerCase();
-      result = result.filter(v =>
-        v.brand?.toLowerCase().includes(term) ||
-        v.model_desc?.toLowerCase().includes(term) ||
-        v.chassis_no?.toLowerCase().includes(term) ||
-        v.engine_no?.toLowerCase().includes(term),
+      return (
+        matchSearch &&
+        matchDateFrom &&
+        matchDateTo &&
+        matchStatus &&
+        matchFromBranch &&
+        matchToBranch
       );
-    }
-    if (vehicleFilters.numericFilters) {
-      Object.entries(vehicleFilters.numericFilters).forEach(([key, filter]) => {
-        result = result.filter(v => {
-          let val = 0;
-          if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
-          else if (key === 'year') val = v.manufacture_year ? Number(v.manufacture_year) : 0;
+    });
+  }, [savedItems, searchTerm, dateFrom, dateTo, statusFilters, fromBranchFilters, toBranchFilters, branches]);
 
-          if (filter.operator === 'gt') return val > filter.value;
-          if (filter.operator === 'lt') return val < filter.value;
-          if (filter.operator === 'eq') return val === filter.value;
-          return true;
-        });
-      });
-    }
-    return result;
-  }, [vehicles, vehicleFilters]);
-
-  const handleSelect = (item: any) => {
+  const openDetails = (item: StockTransferItem, mode: 'view' | 'approve' | 'reject' = 'view') => {
     setFormData(item);
     setVehicles(item.vehicles || []);
+    setDetailMode(mode);
     setDetailsModalOpen(true);
   };
 
-  const executeApprove = (itemToApproveObj: any, itemVehicles: any[]) => {
-    setItemToApprove({ item: itemToApproveObj, vehicles: itemVehicles });
-    setTimeout(() => {
-      document.getElementById('notifysave-submit-btn-approve')?.click();
-    }, 100);
-  };
-
-  const performActualApprove = () => {
-    const { item, vehicles: itemVehicles } = itemToApprove;
-    if (!item) return;
-    const autoApprovedVehicles = itemVehicles.map(v => ({ ...v, approved_status: 'Approved' }));
-    approveItem(item.id, userName, autoApprovedVehicles);
-    Alert.success('อนุมัติสำเร็จ');
+  const closeDetails = () => {
     setDetailsModalOpen(false);
+    setDetailMode('view');
+    setBatchRejectEditingItemId(null);
   };
 
-  const handleBeforeApproveSubmit = () => {
-    const { item, vehicles: itemVehicles } = itemToApprove;
-    if (!item) return false;
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      const next = new Set(
+        [...prev].filter((id) => pendingApprovals.some((item) => item.id === id)),
+      );
+      if (next.size === prev.size && [...next].every((id) => prev.has(id))) {
+        return prev;
+      }
+      return next;
+    });
+  }, [pendingApprovals]);
 
-    const fromBranchName = branches.find(b => b.id === item.from_branch_id || (b as { branch_id?: number }).branch_id === item.from_branch_id)?.branch_name || '-';
-    const toBranchName = branches.find(b => b.id === item.to_branch_id || (b as { branch_id?: number }).branch_id === item.to_branch_id)?.branch_name || '-';
-    const fromWarehouseName = warehouses.find(w => w.id === item.from_warehouse_id)?.warehouse_name || '-';
-    const toWarehouseName = warehouses.find(w => w.id === item.to_warehouse_id)?.warehouse_name || '-';
+  const openApprovePreview = (items: StockTransferItem[]) => {
+    if (items.length === 0) return;
 
-    return {
-      'เลขที่ใบโอนย้าย': item.transfer_no || '-',
-      'วันที่โอนย้าย': item.transfer_date || '-',
-      'ต้นทาง (สาขา / คลัง)': `${fromBranchName} / ${fromWarehouseName}`,
-      'ปลายทาง (สาขา / คลัง)': `${toBranchName} / ${toWarehouseName}`,
-      'ผู้ทำรายการ': item.sender_staff_id || item.created_by || '-',
-      vehicleList: itemVehicles.map(v => ({
-        ...v,
-        remark: '✅ อนุมัติโอนย้าย',
-      })),
-    };
-  };
-
-  const handleReject = (itemToReject?: any) => {
-    if (itemToReject && itemToReject.id) {
-      setFormData(itemToReject);
+    if (items.length === 1) {
+      openDetails(items[0]!, 'approve');
+      return;
     }
-    setVoidModalOpen(true);
+
+    setBatchPreviewItems(items);
+  };
+
+  const handleApproveItem = (item: StockTransferItem) => {
+    openApprovePreview([item]);
+  };
+
+  const handleApproveSelected = () => {
+    openApprovePreview(selectedPendingItems);
+  };
+
+  const handleReject = (itemsOrItem?: StockTransferItem[] | StockTransferItem) => {
+    const items = Array.isArray(itemsOrItem)
+      ? itemsOrItem
+      : itemsOrItem
+        ? [itemsOrItem]
+        : selectedPendingItems;
+
+    if (items.length === 0) return;
+    if (items.length === 1) {
+      openDetails(items[0]!, 'reject');
+      return;
+    }
+    setRejectReasonOverrides({});
+    setBatchRejectEditingItemId(null);
+    setRejectPreviewItems(items);
+  };
+
+  const handleEditBatchRejectItemReason = (item: StockTransferItem) => {
+    setBatchRejectEditingItemId(item.id);
+    openDetails(item, 'reject');
+  };
+
+  const handleSaveBatchRejectItemReason = (selection: RejectReasonSelection) => {
+    setRejectReasonOverrides((prev) => ({
+      ...prev,
+      [formData.id]: selection,
+    }));
+    closeDetails();
+  };
+
+  const handleApproveSubmit = async (items: StockTransferItem[]) => {
+    if (items.length === 0) return;
+
+    const approveConfirm = await Alert.confirm(
+      items.length === 1
+        ? 'ยืนยันอนุมัติรายการนี้?'
+        : `ยืนยันอนุมัติ ${items.length} ใบ?`,
+      items.length === 1
+        ? `เลขที่เอกสาร ${items[0]?.transfer_no || '-'} จะถูกอนุมัติ`
+        : 'รายการโอนย้ายที่เลือกทั้งหมดจะถูกอนุมัติ',
+    );
+    if (!approveConfirm.isConfirmed) return;
+
+    setIsSubmitting(true);
+    try {
+      for (const item of items) {
+        await approveItem(item.id, userName, buildApprovedVehicles(item.vehicles || []));
+      }
+
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        items.forEach((item) => next.delete(item.id));
+        return next;
+      });
+      setBatchPreviewItems([]);
+      setRejectPreviewItems([]);
+      closeDetails();
+      Alert.success(
+        items.length === 1
+          ? 'อนุมัติรายการโอนย้ายเรียบร้อย'
+          : `อนุมัติรายการโอนย้าย ${items.length} ใบเรียบร้อย`,
+      );
+    } catch (error) {
+      console.error(error);
+      Alert.error('ไม่สามารถอนุมัติรายการโอนย้ายได้');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRejectSubmit = async (
+    items: StockTransferItem[],
+    defaultReason: RejectReasonSelection | null,
+    overrides: Record<number, RejectReasonSelection> = {},
+  ) => {
+    if (items.length === 0) return;
+
+    const rejectConfirm = await Alert.confirm(
+      items.length === 1
+        ? 'ยืนยันปฏิเสธรายการนี้?'
+        : `ยืนยันปฏิเสธ ${items.length} ใบ?`,
+      items.length === 1
+        ? `เลขที่เอกสาร ${items[0]?.transfer_no || '-'} จะถูกปฏิเสธ`
+        : 'รายการโอนย้ายที่เลือกทั้งหมดจะถูกปฏิเสธ',
+      'warning',
+    );
+    if (!rejectConfirm.isConfirmed) return;
+
+    setIsSubmitting(true);
+    try {
+      for (const item of items) {
+        const reasonLabel = overrides[item.id]?.reasonLabel || defaultReason?.reasonLabel || '';
+        if (!reasonLabel) {
+          throw new Error(`missing reject reason for item ${item.id}`);
+        }
+        await updateItem(item.id, {
+          status: 'cancelled',
+          remark: reasonLabel,
+          approver_id: userName,
+          approved_date: new Date().toISOString(),
+        });
+      }
+
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        items.forEach((item) => next.delete(item.id));
+        return next;
+      });
+      setRejectReasonOverrides({});
+      setBatchRejectEditingItemId(null);
+      setRejectPreviewItems([]);
+      setBatchPreviewItems([]);
+      closeDetails();
+      Alert.info(
+        items.length === 1
+          ? 'ปฏิเสธรายการโอนย้ายเรียบร้อย'
+          : `ปฏิเสธรายการโอนย้าย ${items.length} ใบเรียบร้อย`,
+      );
+    } catch (error) {
+      console.error(error);
+      Alert.error('ไม่สามารถปฏิเสธรายการโอนย้ายได้');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -156,49 +294,78 @@ export default function TransferApprovalContainer() {
       warehouses={warehouses}
       savedItems={savedItems}
       pendingApprovals={pendingApprovals}
-      historyApprovals={historyApprovals}
       tableData={tableData}
       approvedToday={approvedToday}
       rejectedToday={rejectedToday}
+      rememberPreferences={rememberPreferences}
       searchTerm={searchTerm}
-      statusFilter={statusFilter}
       dateFrom={dateFrom}
       dateTo={dateTo}
+      statusFilters={statusFilters}
+      fromBranchFilters={fromBranchFilters}
+      toBranchFilters={toBranchFilters}
+      activeMetricStatus={activeMetricStatus}
       formData={formData}
       vehicles={vehicles}
-      filteredVehicles={filteredVehicles}
-      vehicleFilters={vehicleFilters}
       visibleColumnKeys={visibleColumnKeys}
+      selectedIds={selectedIds}
+      selectedPendingItems={selectedPendingItems}
       detailsModalOpen={detailsModalOpen}
-      voidModalOpen={voidModalOpen}
+      detailMode={detailMode}
+      batchPreviewItems={batchPreviewItems}
+      rejectPreviewItems={rejectPreviewItems}
+      rejectReasonOverrides={rejectReasonOverrides}
+      activeSingleRejectReasonId={
+        batchRejectEditingItemId && rejectReasonOverrides[batchRejectEditingItemId]
+          ? rejectReasonOverrides[batchRejectEditingItemId]!.reasonId
+          : ''
+      }
+      isEditingBatchRejectReason={batchRejectEditingItemId !== null}
+      isSubmitting={isSubmitting}
       userName={userName}
       formatMetaDate={formatMetaDate}
       onRefresh={() => window.location.reload()}
-      onSearchChange={(c) => {
-        if (c.searchTerm !== undefined) setSearchTerm(c.searchTerm);
-        if (c.status !== undefined) setStatusFilter(c.status);
-        if (c.dateFrom !== undefined) setDateFrom(c.dateFrom);
-        if (c.dateTo !== undefined) setDateTo(c.dateTo);
+      onSearchChange={setSearchTerm}
+      onDateFromChange={setDateFrom}
+      onDateToChange={setDateTo}
+      onStatusFiltersChange={setStatusFilters}
+      onFromBranchFiltersChange={setFromBranchFilters}
+      onToBranchFiltersChange={setToBranchFilters}
+      onResetFilters={() => {
+        resetSearchTerm();
+        resetDateFrom();
+        resetDateTo();
+        resetStatusFilters();
+        resetFromBranchFilters();
+        resetToBranchFilters();
       }}
-      onResetFilters={() => { setSearchTerm(''); setStatusFilter('all'); setDateFrom(''); setDateTo(''); }}
-      onStatusFilterChange={setStatusFilter}
-      onViewDetails={handleSelect}
-      onDirectApprove={(item) => executeApprove(item, item.vehicles || [])}
+      onStatusFilterChange={(status) => setStatusFilters(status === 'all' ? [] : [status])}
+      onSelectedIdsChange={setSelectedIds}
+      onViewDetails={(item) => openDetails(item, 'view')}
+      onDirectApprove={handleApproveItem}
+      onApproveSelected={handleApproveSelected}
       onReject={handleReject}
-      onApprove={() => executeApprove(formData, vehicles)}
-      onCloseDetails={() => setDetailsModalOpen(false)}
-      onVehicleFilterChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
-      onVehicleFilterReset={() => setVehicleFilters({})}
+      onApprove={() => handleApproveSubmit([formData])}
+      onOpenApproveDetails={() => setDetailMode('approve')}
+      onOpenRejectDetails={() => setDetailMode('reject')}
+      onCloseDetails={closeDetails}
+      onEditBatchRejectItemReason={handleEditBatchRejectItemReason}
+      onSaveSingleRejectReason={handleSaveBatchRejectItemReason}
       onVisibleColumnKeysChange={setVisibleColumnKeys}
-      onVoidClose={() => setVoidModalOpen(false)}
-      onVoidConfirm={(reason) => {
-        updateItem(formData.id, { status: 'cancelled', remark: reason, approver_id: userName, approved_date: new Date().toISOString() });
-        Alert.info('ปฏิเสธ/ตีกลับแก้ไขรายการแล้ว');
-        setDetailsModalOpen(false);
-        setVoidModalOpen(false);
+      onCloseBatchPreview={() => setBatchPreviewItems([])}
+      onConfirmBatchApprove={() => handleApproveSubmit(batchPreviewItems)}
+      onCloseRejectPreview={() => {
+        setRejectPreviewItems([]);
+        setRejectReasonOverrides({});
+        setBatchRejectEditingItemId(null);
       }}
-      onBeforeApproveSubmit={handleBeforeApproveSubmit}
-      onPerformApprove={performActualApprove}
+      onConfirmReject={(selection) =>
+        handleRejectSubmit(
+          rejectPreviewItems.length > 0 ? rejectPreviewItems : [formData],
+          selection,
+          rejectReasonOverrides,
+        )
+      }
     />
   );
 }

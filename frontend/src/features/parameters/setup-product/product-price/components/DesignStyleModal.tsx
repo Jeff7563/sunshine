@@ -1,3 +1,13 @@
+/**
+ * Modal: สร้างแบบ/ดีไซน์สินค้าใหม่ (inline จากฟอร์มราคา)
+ *
+ * หน้าที่:
+ * - รับชื่อเริ่มต้นแล้วบันทึกแบบใหม่
+ *
+ * เชื่อมกับ:
+ * - เปิดจาก: pages/PriceSetup.tsx (เมื่อผู้ใช้พิมพ์ชื่อแบบใหม่ใน ProductIdentityFields)
+ * - API: usePdProductDesignStyle → createDesignStyle
+ */
 import { useState, useEffect } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import FormInput from "@/components/setup/FormInput";
@@ -48,7 +58,7 @@ export const DesignStyleModal = ({
         remark: form.remark,
         is_active: form.is_active,
       });
-      Alert.success("สำเร็จ", `เพิ่มสไตล์ "${form.name}" เรียบร้อยแล้ว`);
+      Alert.success("สำเร็จ", `เพิ่มแบบ "${form.name}" เรียบร้อยแล้ว`);
       onSuccess(res.id);
       onClose();
     } catch {
@@ -62,14 +72,14 @@ export const DesignStyleModal = ({
 
   return (
     <ModalFrame
-      title="เพิ่มดีไซน์สไตล์ใหม่"
+      title="เพิ่มแบบใหม่"
       maxWidth="md"
       onClose={onClose}
     >
       <div className="w-full max-w-md mx-auto space-y-5">
         <FormInput
-          label="ชื่อแบบสินค้า"
-          placeholder="กรอกชื่อ"
+          label="แบบ"
+          placeholder="กรอกชื่อแบบ"
           value={form.name}
           onChange={(v) => setForm((p) => ({ ...p, name: v as string }))}
           required

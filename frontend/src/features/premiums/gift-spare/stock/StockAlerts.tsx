@@ -221,10 +221,10 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                         <button
                             type="button"
                             onClick={() => {
-                                if (inactiveAlerts.length > 0) {
-                                    inactiveAlerts.length > PREVIEW_LIMIT
-                                        ? openModal('inactive')
-                                        : onManageItem(inactiveAlerts[0]!);
+                                if (inactiveAlerts.length > PREVIEW_LIMIT) {
+                                    openModal('inactive');
+                                } else if (inactiveAlerts.length > 0) {
+                                    onManageItem(inactiveAlerts[0]!);
                                 }
                             }}
                             disabled={inactiveAlerts.length === 0}

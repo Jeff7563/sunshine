@@ -1,8 +1,8 @@
 import { SectionTitle } from '@/components';
-import { FormField as Field, InputField, LookupField } from '@/components/forms';
+import { FormField as Field, InputField } from '@/components/forms';
 import { TbPlus, TbTrash } from 'react-icons/tb';
 
-export const ContactTab = ({ formState, setModalOpen, readOnly }: any) => {
+export const ContactTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (

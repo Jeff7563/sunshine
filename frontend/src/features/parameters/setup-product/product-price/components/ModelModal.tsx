@@ -1,3 +1,13 @@
+/**
+ * Modal: สร้างรุ่นสินค้าใหม่ (inline จากฟอร์มราคา)
+ *
+ * หน้าที่:
+ * - รับชื่อเริ่มต้น + brandId แล้วบันทึกรุ่นใหม่ภายใต้ยี่ห้อที่เลือก
+ *
+ * เชื่อมกับ:
+ * - เปิดจาก: pages/PriceSetup.tsx (เมื่อผู้ใช้พิมพ์ชื่อรุ่นใหม่ใน ProductIdentityFields)
+ * - API: usePdProductModel → createModel
+ */
 import { useState, useEffect } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import FormInput from "@/components/setup/FormInput";
@@ -71,8 +81,8 @@ export const ModelModal = ({
     >
       <div className="w-full max-w-md mx-auto space-y-5">
         <FormInput
-          label="ชื่อรุ่น"
-          placeholder="กรอกชื่อ"
+          label="รุ่น"
+          placeholder="กรอกชื่อรุ่น"
           value={form.name}
           onChange={(v) => setForm((p) => ({ ...p, name: v as string }))}
           required

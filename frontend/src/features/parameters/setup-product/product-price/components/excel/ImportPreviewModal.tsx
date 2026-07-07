@@ -1,3 +1,14 @@
+/**
+ * Modal: ตรวจสอบข้อมูลก่อนนำเข้า Excel
+ *
+ * หน้าที่:
+ * - แสดงแถวที่ parse ได้แยกตาม sheet (เงินสด/เงินผ่อน)
+ * - ลบแถว, แจ้ง error, ยืนยันส่งนำเข้า
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (หลัง parse ไฟล์ Excel)
+ * - Types: PdProductPriceImportPreviewSheet จาก pd_product_price
+ */
 import { createPortal } from "react-dom";
 import { TbAlertTriangle, TbTrash, TbX } from "react-icons/tb";
 import type { PdProductPriceImportPreviewSheet } from "@/regionAPI/pd/pd_product_price";

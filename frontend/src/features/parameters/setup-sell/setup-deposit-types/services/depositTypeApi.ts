@@ -1,4 +1,4 @@
-﻿import type { DepositTypeFormData, DepositTypeResult } from '../types';
+import type { DepositTypeFormData, DepositTypeResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const DEPOSIT_TYPE_ENDPOINT = `${API_URL}/setup-sell/deposit-types`;
 

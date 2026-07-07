@@ -3,7 +3,7 @@ export { StockLayout } from './layout';
 export { default as StockDashboardPage } from './stock-dashboard/pages/StockDashboardPage';
 export { VehicleEditDetailPage, VehicleEditChassisPage, StockExtrasHubPage } from './pd/stock-extras';
 export { StockReceivePage, RetroactiveTaxInvoicePage, ReceiveHistoryPage } from './pd/stock-receive';
-export { StockCostPage, CostHistoryPage } from './pd/stock-cost';
+export { StockCostPage } from './pd/stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './st/stock-repair';
 export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage, TransferInquiryPage } from './tf/stock-transfer';
 export { default as VehicleShiftPage } from './tf/stock-transfer/pages/VehicleShiftPage';

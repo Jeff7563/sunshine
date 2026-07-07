@@ -7,12 +7,12 @@ export const FINANCE_TEMPLATE_SHEET_NAME = "ขายผ่อน";
 export const CASH_TEMPLATE_TITLE = "ตารางราคาเงินสด เริ่มใช้ 32 พฤษภาคม 2670";
 export const FINANCE_TEMPLATE_TITLE = "ตารางยอดจัด เริ่มใช้ 32 พฤษภาคม 2670";
 
-export const CASH_TEMPLATE_HEADERS = ["ยี่ห้อ", "ชื่อรุ่น", "รุ่น/แบบ", "สดทันที"] as const;
+export const CASH_TEMPLATE_HEADERS = ["ยี่ห้อ", "รุ่น", "แบบ", "สดทันที"] as const;
 
 export const FINANCE_HEADERS = [
   "ยี่ห้อ",
-  "ชื่อรุ่น",
-  "รุ่น/แบบ",
+  "รุ่น",
+  "แบบ",
   "ยอดจัด",
   "ดาวน์",
   "ดาวน์จริง",

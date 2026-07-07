@@ -65,7 +65,12 @@ export const healthAPI = {
   },
 
   getDbHealth: async (): Promise<DbHealthStatus | undefined> => {
-    const res = await requestJson<ApiResponse<DbHealthStatus> | DbHealthStatus>('/api/health/db', { method: 'GET' }, 'Failed to fetch database health');
+    const res = await requestJson<ApiResponse<DbHealthStatus> | DbHealthStatus>(
+      '/api/health/db',
+      { method: 'GET' },
+      'Failed to fetch database health',
+      { redirectOnError: false },
+    );
     return unwrapRow(res);
   },
 

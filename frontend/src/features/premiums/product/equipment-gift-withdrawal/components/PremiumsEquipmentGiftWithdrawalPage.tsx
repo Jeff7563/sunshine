@@ -362,7 +362,7 @@ const PremiumsEquipmentGiftWithdrawalPage = () => {
                 data={(apiBranches || []).map(b => ({
                     code: b.branch_code || '-',
                     name: b.branch_name || '-',
-                    location: b.province_name || '-',
+                    location: '-',
                     _original: b,
                 }))}
                 onSelect={row => {

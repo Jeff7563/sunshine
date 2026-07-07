@@ -20,13 +20,11 @@ export type StockDashboardCase = {
 
 export interface StockDashboardFilters {
   searchTerm: string;
-  branch: string;
-  documentType: string;
-  status: string;
   dateFrom: string;
   dateTo: string;
-  vehicleType: string;
-  vehicleCondition: string;
-  source: string;
-  openForSale: string;
+  branches: string[];
+  documentTypes: string[];
+  statuses: string[];
+  vehicleTypes: string[];
+  vehicleConditions: string[];
 }

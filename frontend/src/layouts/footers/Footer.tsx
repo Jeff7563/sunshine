@@ -86,7 +86,7 @@ const Footer: React.FC = () => {
               ระบบสารสนเทศเพื่อการจัดการทรัพยากรองค์กร (ERP) โซลูชันควบคุมสต็อกสินค้า การเงิน และการจัดจำหน่ายยานยนต์อย่างมืออาชีพ
             </BodyText>
 
-            <div className="flex items-center gap-2 bg-zinc-950/40 w-fit px-3 py-1.5 rounded-lg border border-zinc-800">
+            <div className="flex items-center gap-2 w-fit">
               <TbShieldCheck size={14} className="text-emerald-500 shrink-0" />
               <BodyText as="span" className="text-[10px] text-zinc-500 font-bold">ความปลอดภัย SSL 256-Bit</BodyText>
             </div>

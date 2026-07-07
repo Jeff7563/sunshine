@@ -1,4 +1,4 @@
-﻿import type { NationalityFormData, NationalityResult } from '../types';
+import type { NationalityFormData, NationalityResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const NATIONALITY_ENDPOINT = `${API_URL}/setup-sell/nationalities`;
 

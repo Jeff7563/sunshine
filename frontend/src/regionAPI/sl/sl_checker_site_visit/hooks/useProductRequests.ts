@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { checkerStore } from '../store';
-import type { ProductSalesRequest } from './types';
+import type { ProductSalesRequest } from '../types';
 
 export function useProductRequests() {
   const requests = useSyncExternalStore(

@@ -1,5 +1,4 @@
-import api from '@/regionAPI/http';
-import type { BranchItem, BranchFormData } from '../types';
+import type { BranchItem, BranchFormData } from '@/regionAPI/og/og_branch/types';
 const USE_UI_DATA = false; // Temporary hardcode for dev, or use env
 const uiDelay = () => new Promise(resolve => setTimeout(resolve, 300));
 

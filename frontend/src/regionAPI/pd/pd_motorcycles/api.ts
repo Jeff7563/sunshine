@@ -44,6 +44,7 @@ const apiRequest = async <T = any>(
     }
 
     if (!response.ok) {
+      redirectToStatusPage(response.status, endpoint);
       const errorPayload = await response.json().catch(() => null as any);
       const message =
         errorPayload?.message ||

@@ -8,7 +8,6 @@
  * 4. รองรับรายงานวิเคราะห์เชิงลึก เช่น สินค้าไม่เคลื่อนไหว (Non-moving) และผลการใช้โปรโมชัน (Promotion Performance)
  * 5. จัดการการส่งผ่าน Props และ Configuration ไปยังคอมโพเนนต์รายงานที่เกี่ยวข้อง
  */
-import PremiumReportPage from './PremiumReportPage';
 import ReceiveReport from './receive/ReceiveReportPage';
 import StockBalanceReport from './stock-balance/StockBalanceReportPage';
 import MovementReport from './movement/MovementReportPage';
@@ -20,25 +19,6 @@ import GiveawaySalesReport from './giveaway-sales/GiveawaySalesReportPage';
 import ReturnExchangeReport from './return-exchange/ReturnExchangeReportPage';
 import AdjustmentReport from './adjustment/AdjustmentReportPage';
 import PromotionPerformanceReport from './promotion-performance/PromotionPerformanceReportPage';
-import { findPremiumReportByPath } from './reportDefinitions';
-
-const getReportConfig = (path: string) => {
-    const report = findPremiumReportByPath(path);
-
-    if (!report) {
-        return {
-            title: 'รายงาน',
-            description: 'ไม่พบการกำหนดค่ารายงาน',
-            type: 'general' as const,
-        };
-    }
-
-    return {
-        title: report.title,
-        description: report.description,
-        type: report.type,
-    };
-};
 
 // --- 1. รายงานการรับเข้า (Goods Receiving Report) ---
 export const ReceiveReportPage = () => (

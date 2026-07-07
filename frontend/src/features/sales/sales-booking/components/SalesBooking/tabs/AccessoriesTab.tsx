@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { SectionTitle } from '@/components';
 import { TbPlus, TbTrash, TbGift, TbBox } from 'react-icons/tb';
 import Button from '@/components/forms/Button';
@@ -6,7 +5,7 @@ import InputField from '@/components/forms/InputField';
 import { FormSection } from '@/components/forms';
 
 export const AccessoriesTab = ({
-  formData, set, removeAccessory, setModal,
+  formData, set, setModal,
   giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
 }: any) => {
   const accessories = formData.accessories || [];

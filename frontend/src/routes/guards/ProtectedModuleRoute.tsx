@@ -1,18 +1,25 @@
-import { SectionTitle } from '@/components';
 import type { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { isFullAccessEnabled } from '@/features/auth/authBypass';
+import { isAuthBypassEnabled } from '@/features/auth/authBypass';
+import { evaluateRouteAccess } from '@/features/auth/utils/modulePath';
+import ForbiddenRedirect from '@/features/auth/components/ForbiddenRedirect';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
 }
 
 /**
- * ป้องกันเส้นทางตามสิทธิ์โมดูล
+ * ป้องกันเส้นทางตามสิทธิ์โมดูล (view บน path ปัจจุบัน)
+ * - ยังไม่ล็อกอิน → /login
+ * - ไม่มีสิทธิ์ view → /status/403 (replace history)
+ *
+ * ใช้ evaluateRouteAccess เป็นแหล่งความจริงเดียวกับ RoutePermissionGuard เดิม
+ * (allowlist เช่น /dashboard, /ceo, /system-status ต้องไม่โดนเช็คเป็น 403)
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
-  const { isAuthenticated, loading, modules, requiresCompanySelection } = useAuth();
+  const { pathname } = useLocation();
+  const { isAuthenticated, loading, modules, isAdmin, requiresCompanySelection } = useAuth();
 
   if (loading) {
     return null;
@@ -22,17 +29,12 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
     return <Navigate to="/login" replace />;
   }
 
-  const hasModuleAccess = isFullAccessEnabled() || modules.length > 0 || requiresCompanySelection;
+  if (isAuthBypassEnabled() || isAdmin()) {
+    return <>{children}</>;
+  }
 
-  if (!hasModuleAccess) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center space-y-2">
-          <SectionTitle className="text-2xl font-bold text-slate-800">ไม่มีสิทธิ์เข้าถึง</SectionTitle>
-          <p className="text-slate-500">คุณไม่มีสิทธิ์เข้าถึงโมดูลนี้ กรุณาติดต่อผู้ดูแลระบบ</p>
-        </div>
-      </div>
-    );
+  if (evaluateRouteAccess(modules, pathname) === 'forbidden') {
+    return <ForbiddenRedirect from={pathname} />;
   }
 
   return <>{children}</>;

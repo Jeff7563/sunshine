@@ -4,6 +4,6 @@
 
 import type { PdLookupItem, PdNameOnlyUpsertPayload } from '../pd_shared';
 
-export interface PdProductGradeRecord extends PdLookupItem {}
+export type PdProductGradeRecord = PdLookupItem;
 
-export interface PdProductGradeUpsertPayload extends PdNameOnlyUpsertPayload {}
+export type PdProductGradeUpsertPayload = PdNameOnlyUpsertPayload;

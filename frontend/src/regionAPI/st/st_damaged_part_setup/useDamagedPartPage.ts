@@ -16,36 +16,9 @@ const INITIAL_FORM: DamagedPartFormData = {
   is_active: true,
 };
 
-const MOCK_INITIAL_DATA: DamagedPartItem[] = [
-  {
-    damaged_part_id: 1,
-    item_category: 'vehicle',
-    code: 'V-DAM-001',
-    name: 'รอยขนข้างถัง',
-    remarks: 'รอยขนขนาดเล็ก',
-    is_active: true,
-  },
-  {
-    damaged_part_id: 2,
-    item_category: 'spare_part',
-    code: 'SP-DAM-001',
-    name: 'กระจกหักซ้าย',
-    remarks: 'กระจกมองข้างหัก',
-    is_active: true,
-  },
-  {
-    damaged_part_id: 3,
-    item_category: 'freebie',
-    code: 'FB-DAM-001',
-    name: 'แพ็คเกจหายไป',
-    remarks: 'อุปกรณ์แถมไม่ครบ',
-    is_active: false,
-  },
-];
-
 export function useDamagedPartPage() {
   return useSetupCrud<DamagedPartItem, DamagedPartFormData>({
-    initialData: MOCK_INITIAL_DATA,
+    initialData: [],
     initialForm: INITIAL_FORM,
     idField: 'damaged_part_id',
     searchFields: ['code', 'name', 'remarks', 'item_category'],

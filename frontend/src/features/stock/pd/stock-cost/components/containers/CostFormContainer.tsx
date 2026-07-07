@@ -11,13 +11,14 @@ import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { showVehicleConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
-import { TbCurrencyBaht, TbUser } from 'react-icons/tb';
+import { TbCurrencyBaht } from 'react-icons/tb';
 import { ScrollToTop, StepFormLayout, InquiryButton } from '@/components';
 import {
   StockStickyFormHeader,
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
+  RecordCreatorInfo,
 } from '@/features/stock/components';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import type { StockCostItem, StockCostFormData, CostVehicleItem } from '@/regionAPI/st/st_stock_cost/types';
@@ -61,7 +62,7 @@ export default function CostFormContainer() {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
 
-  const { items, deleteItem, requestCancel } = useStStockCost();
+  const { items, addItem, updateItem, requestCancel, fetchItems } = useStStockCost();
   const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStStockReceive();
   const { data: employees, fetchUsers } = useSystemUsers();
@@ -70,7 +71,8 @@ export default function CostFormContainer() {
 
   useEffect(() => {
     fetchUsers();
-  }, [fetchUsers]);
+    fetchItems();
+  }, [fetchUsers, fetchItems]);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -179,11 +181,6 @@ export default function CostFormContainer() {
     setIsFormOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณต้องการลบรายการต้นทุนนี้หรือไม่?');
-    if (result.isConfirmed) deleteItem(id);
-  };
-
   const creditorOptions = Array.from(
     new Map(
       [
@@ -221,26 +218,26 @@ export default function CostFormContainer() {
     }));
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<boolean> => {
     if (!formData.receive_ref_no || !formData.branch_id) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่อ้างอิงใบรับและสาขา');
-      return;
+      return false;
     }
 
     const activeVehicles = vehicleList.filter((v) => (v as CostVehicleItem & { _isSelected?: boolean })._isSelected !== false);
     if (activeVehicles.length === 0) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกอย่างน้อย 1 คันเพื่อบันทึกต้นทุน');
-      return;
+      return false;
     }
 
     const branchName = branches.find((b) => b.id === formData.branch_id)?.branch_name || '-';
 
     const headerFields = [
-      { label: 'เลขที่ต้นทุน (CST)', value: formData.cost_code || '-' },
+      { label: 'เลขที่ต้นทุนรถ (CST)', value: formData.cost_code || '-' },
       { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
       { label: 'วันที่บันทึกรับต้นทุน', value: formData.record_date || '-' },
       { label: 'สาขาที่บันทึก', value: branchName },
-      { label: 'ผู้จำหน่าย/เจ้าหนี้', value: formData.creditor_name || '-' },
+      { label: 'เจ้าหนี้', value: formData.creditor_name || '-' },
       { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },
       { label: 'ใบกำกับภาษี / วันที่', value: `${formData.tax_invoice_no || '-'} (${formData.tax_invoice_date || '-'})` },
       { label: 'ต้นทุนก่อนภาษีรวม', value: `${amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
@@ -273,11 +270,17 @@ export default function CostFormContainer() {
       headerTitle: 'บันทึกข้อมูลเอกสารต้นทุนมอเตอร์ไซค์',
     })) as { isConfirmed?: boolean } | undefined;
 
-    if (!confirmResult?.isConfirmed) return;
+    if (!confirmResult?.isConfirmed) return false;
+
+    if (editingId) {
+      await updateItem(editingId, formData, activeVehicles);
+    } else {
+      await addItem(formData, activeVehicles);
+    }
 
     resetForm();
     setIsFormOpen(false);
-    Alert.success('บันทึกข้อมูลสำเร็จ');
+    return true;
   };
 
   const presenceUserName = account
@@ -312,7 +315,7 @@ export default function CostFormContainer() {
       setIsFormOpen(false);
       resetForm();
     },
-    backUrl: '/stock/cost/history',
+    backUrl: '/stock/receive/history',
   });
 
   const handleNew = (isQuickAction = false) => {
@@ -338,7 +341,7 @@ export default function CostFormContainer() {
     }
   };
 
-  const handleSaveRedirect = () => {
+  const handleSaveRedirect = async () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเอกสารอ้างอิงและสาขา');
       return;
@@ -347,8 +350,10 @@ export default function CostFormContainer() {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'ต้องมีรายการรถอย่างน้อย 1 รายการ');
       return;
     }
-    handleSave();
-    navigate('/stock/cost/history');
+    const saved = await handleSave();
+    if (saved) {
+      navigate('/stock/receive/history');
+    }
   };
 
   const handleOpenVoidModal = (id: number) => {
@@ -401,7 +406,7 @@ export default function CostFormContainer() {
       <StepFormLayout
         header={
           <StockStickyFormHeader topOffset="top-0"
-            title="บันทึกต้นทุนสินค้ารับ"
+            title="บันทึกต้นทุนสินค้ารับรถ"
             icon={TbCurrencyBaht}
             onBack={handleGoBack}
             onCancel={handleGoBack}
@@ -413,10 +418,10 @@ export default function CostFormContainer() {
                     onCancel: handleGoBack,
                     onSubmit: handleSaveRedirect,
                     onBeforeSubmit: () => ({
-                      'เลขที่บันทึกต้นทุน': formData.cost_code || 'รายการใหม่',
+                      'เลขที่ต้นทุนรถ': formData.cost_code || 'รายการใหม่',
                       'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',
                       'วันที่บันทึก': formData.record_date || '-',
-                      'ผู้จำหน่าย (เจ้าหนี้)': formData.creditor_name || '-',
+                      'เจ้าหนี้': formData.creditor_name || '-',
                       'พนักงานผู้รับรถ': (() => {
                         const emp = uiEmployees?.find((e) => e.user_id === Number(formData.receiver_id));
                         const name = emp ? `${emp.first_name ?? ''} ${emp.last_name ?? ''}`.trim() : '';
@@ -443,7 +448,7 @@ export default function CostFormContainer() {
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
             docNo={formData.cost_code || '--'}
-            docLabel="Cost ID"
+            docLabel="เลขที่ต้นทุนรถ"
             saveLabel="บันทึกข้อมูล"
             newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers}
@@ -451,8 +456,8 @@ export default function CostFormContainer() {
               <InquiryButton
                 title="สอบถามเอกสารต้นทุน"
                 columns={[
-                  { key: 'cost_code', label: 'เลขที่ต้นทุน' },
-                  { key: 'receive_ref_no', label: 'เลขใบรับ' },
+                  { key: 'cost_code', label: 'เลขที่ต้นทุนรถ' },
+                  { key: 'receive_ref_no', label: 'เลขที่ใบสินค้ารับรถ' },
                   { key: 'creditor_name', label: 'ผู้จำหน่าย' },
                   { key: 'delivery_no', label: 'เลขใบส่ง' },
                   { key: 'chassis_list', label: 'เลขตัวถัง' },
@@ -483,7 +488,7 @@ export default function CostFormContainer() {
               <CostInformationForm
                 formData={formData}
                 setFormData={setFormData}
-                branches={branches as Record<string, unknown>[]}
+                branches={branches as unknown as Record<string, unknown>[]}
                 uiEmployees={uiEmployees as unknown as Record<string, unknown>[]}
                 creditorOptions={creditorOptions as Record<string, unknown>[]}
                 openReceiveModal={() => setModalOpen('receive', true)}
@@ -510,21 +515,10 @@ export default function CostFormContainer() {
           </div>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex items-center justify-between mt-6">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center text-primary-600 border border-primary-100">
-              <TbUser size={24} />
-            </div>
-            <div>
-              <div className="text-sm text-gray-500 font-medium">ผู้ทำรายการ (พนักงานที่ล็อกอิน)</div>
-              <div className="text-base font-bold text-gray-900">{formData.created_by || userName || '-'}</div>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-sm text-gray-500 font-medium">วัน-เวลาที่บันทึกข้อมูล</div>
-            <div className="text-base font-semibold text-gray-900">{formatMetaDate(formData.created_date) || '-'}</div>
-          </div>
-        </div>
+        <RecordCreatorInfo 
+          creatorName={formData.created_by || userName || '-'} 
+          createdDate={formatMetaDate(formData.created_date) || '-'} 
+        />
       </StepFormLayout>
 
       <CostLookupModals

@@ -1,4 +1,4 @@
-﻿import type { DocumentAttachmentFormData, DocumentAttachmentResult } from '../types';
+import type { DocumentAttachmentFormData, DocumentAttachmentResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const ENDPOINT = `${API_URL}/setup-sell/document-attachments`;
 

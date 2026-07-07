@@ -2,7 +2,6 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
-  PageHeader,
   ScrollToTop,
   StepFormLayout,
   Button,
@@ -14,11 +13,10 @@ import {
   SectionTitle,
   FormSection,
 } from '@/components';
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
   TbFilter,
@@ -32,10 +30,11 @@ import {
   TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
-import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
-import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
+import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
+import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
+import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -76,10 +75,12 @@ const ReportReceiveSummaryPage = () => {
     setCurrentPage,
     setPageSize,
   } = usePagination(processedData);
-  const { items } = useStStockReceive();
+  const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
+  const { data: productTypes } = usePdProductTypeVehicle();
+  const typeCodeOptions = models.map((m) => ({ code: `M-${m.model_id}`, name: m.model_name }));
 
   const [filters, setFilters] = useState({
     date_from: "",
@@ -99,8 +100,6 @@ const ReportReceiveSummaryPage = () => {
     engine_size_min: "0",
     color: "",
     color_name: "",
-    storage_status: "",
-    storage_status_name: "",
     warehouse_id: "",
     warehouse_name: "",
   });
@@ -130,7 +129,6 @@ const ReportReceiveSummaryPage = () => {
     type_code: false,
     model: false,
     color: false,
-    storage_status: false,
     warehouse: false,
   });
   const setModal = (key: keyof typeof modals, val: boolean) =>
@@ -144,6 +142,16 @@ const ReportReceiveSummaryPage = () => {
       if (
         filters.creditor_code &&
         !item.supplier_id?.includes(filters.creditor_code)
+      )
+        return false;
+      if (
+        filters.receive_status &&
+        String(item.branch_id) !== filters.receive_status
+      )
+        return false;
+      if (
+        filters.warehouse_id &&
+        String(item.warehouse_id) !== filters.warehouse_id
       )
         return false;
       return true;
@@ -173,6 +181,19 @@ const ReportReceiveSummaryPage = () => {
         if (
           filters.color &&
           !v.color?.toLowerCase().includes(filters.color.toLowerCase())
+        )
+          return false;
+        if (
+          filters.product_type &&
+          v.product_type !== filters.product_type
+        )
+          return false;
+        if (filters.type_code && v.type_code !== filters.type_code)
+          return false;
+        if (
+          filters.engine_size_min &&
+          Number.parseFloat(filters.engine_size_min) > 0 &&
+          Number(v.engine_size) < Number.parseFloat(filters.engine_size_min)
         )
           return false;
         if (stockStatus === "new" && v.condition !== "รถใหม่") return false;
@@ -208,9 +229,14 @@ const ReportReceiveSummaryPage = () => {
     filters.date_from,
     filters.date_to,
     filters.creditor_code,
+    filters.receive_status,
+    filters.warehouse_id,
     filters.brand,
     filters.model,
     filters.color,
+    filters.product_type,
+    filters.type_code,
+    filters.engine_size_min,
     stockStatus,
   ]);
 
@@ -236,8 +262,6 @@ const ReportReceiveSummaryPage = () => {
       engine_size_min: "0",
       color: "",
       color_name: "",
-      storage_status: "",
-      storage_status_name: "",
       warehouse_id: "",
       warehouse_name: "",
     });
@@ -349,13 +373,13 @@ const ReportReceiveSummaryPage = () => {
                     onClick={() => setModal("receive_status", true)}
                   />
                   <LookupField
-                    label="เจ้าหนี้ / ผู้จำหน่าย"
+                    label="เจ้าหนี้"
                     value={filters.creditor_name}
                     onClick={() => setModal("creditor", true)}
                   />
 
                   <LookupField
-                    label="ยี่ห้อรถ"
+                    label="ยี่ห้อ"
                     value={filters.brand_name}
                     onClick={() => setModal("brand", true)}
                   />
@@ -370,13 +394,13 @@ const ReportReceiveSummaryPage = () => {
                     onClick={() => setModal("type_code", true)}
                   />
                   <LookupField
-                    label="รุ่นรถ"
+                    label="รุ่นสินค้าย่อย"
                     value={filters.model_name}
                     onClick={() => setModal("model", true)}
                   />
 
                   <InputField
-                    label="ขนาดเครื่องยนต์ (>= CC)"
+                    label="ขนาดกระบอกสูบ (ซีซี)"
                     value={
                       filters.engine_size_min === "0"
                         ? ""
@@ -396,11 +420,6 @@ const ReportReceiveSummaryPage = () => {
                     onClick={() => setModal("color", true)}
                   />
                   <LookupField
-                    label="สถานที่เก็บรถ"
-                    value={filters.storage_status_name}
-                    onClick={() => setModal("storage_status", true)}
-                  />
-                  <LookupField
                     label="คลังรถยนต์"
                     value={filters.warehouse_name}
                     onClick={() => setModal("warehouse", true)}
@@ -412,7 +431,7 @@ const ReportReceiveSummaryPage = () => {
                   <div className="flex flex-wrap items-center gap-8">
                     {/* Stock Status Selector */}
                     <SegmentedControl
-                      label="สภาพรถยนต์"
+                      label="สภาพรถ"
                       value={stockStatus}
                       onChange={(val) => setStockStatus(val)}
                       options={[
@@ -474,7 +493,7 @@ const ReportReceiveSummaryPage = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
-                      จำนวนเจ้าหนี้ / ผู้แทนจำหน่าย
+                      จำนวนเจ้าหนี้
                     </div>
                     <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
                       {processedData.length}{" "}
@@ -557,7 +576,7 @@ const ReportReceiveSummaryPage = () => {
                       ),
                     },
                     {
-                      header: "ชื่อเจ้าหนี้ / ผู้จำหน่าย",
+                      header: "ชื่อเจ้าหนี้",
                       key: "creditor_name",
                       render: (row) => (
                         <BodyText
@@ -733,7 +752,7 @@ const ReportReceiveSummaryPage = () => {
             { key: "code", label: "รหัส" },
             { key: "name", label: "ประเภท" },
           ]}
-          data={[]}
+          data={productTypes}
           onClose={() => setModal("product_type", false)}
           onSelect={(t: any) => {
             setFilters((p) => ({
@@ -751,7 +770,7 @@ const ReportReceiveSummaryPage = () => {
             { key: "code", label: "รหัส" },
             { key: "name", label: "ชื่อแบบ" },
           ]}
-          data={[]}
+          data={typeCodeOptions}
           onClose={() => setModal("type_code", false)}
           onSelect={(t: any) => {
             setFilters((p) => ({
@@ -764,7 +783,7 @@ const ReportReceiveSummaryPage = () => {
         />
         <LookupModal
           open={modals.model}
-          title="เลือกรุ่น"
+          title="เลือกรุ่นสินค้าย่อย"
           columns={[
             { key: "model_code", label: "รหัส" },
             { key: "model_name", label: "ชื่อรุ่น" },
@@ -798,24 +817,6 @@ const ReportReceiveSummaryPage = () => {
               color_name: String(c.color_name || c.coler_name),
             }));
             setModal("color", false);
-          }}
-        />
-        <LookupModal
-          open={modals.storage_status}
-          title="เลือกสถานที่เก็บ"
-          columns={[
-            { key: "code", label: "รหัส" },
-            { key: "name", label: "สถานะ" },
-          ]}
-          data={[]}
-          onClose={() => setModal("storage_status", false)}
-          onSelect={(s: any) => {
-            setFilters((p) => ({
-              ...p,
-              storage_status: String(s.code),
-              storage_status_name: String(s.name),
-            }));
-            setModal("storage_status", false);
           }}
         />
         <LookupModal

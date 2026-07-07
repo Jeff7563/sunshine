@@ -16,6 +16,8 @@ export interface RecallVehicle {
   status: string;
   status_date: string;
   condition?: string;
+  /** เลขถังที่คีย์เอง ไม่อยู่ใน master */
+  is_manual?: boolean;
 }
 
 export interface RecallFormData {
@@ -40,6 +42,8 @@ export interface RecallHistoryItem {
   total_vehicles: number;
   status: 'pending' | 'completed' | 'cancelled' | 'hq_requested' | 'branch_acknowledged';
   remark?: string;
+  /** วันที่ดำเนินการเสร็จ (ปิดงาน HQ) */
+  processed_date?: string;
   vehicles?: RecallVehicle[];
   cancelled_by?: string;
   cancelled_date?: string;

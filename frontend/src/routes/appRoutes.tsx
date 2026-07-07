@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { AuthenticatedLayout, ProtectedModuleRoute } from '@/routes/guards';
+import { AuthenticatedLayout } from '@/routes/guards';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
@@ -36,7 +36,6 @@ const CompanyLicensePage = lazy(() => import('@/features/rbac/company-license'))
 const StockLayout = lazy(() => import('@/features/stock').then(m => ({ default: m.StockLayout })));
 const StockReceivePage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockReceivePage })));
 const StockCostPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockCostPage })));
-const CostHistoryPage = lazy(() => import('@/features/stock').then(m => ({ default: m.CostHistoryPage })));
 const StockRepairPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockRepairPage })));
 const RepairHistoryPage = lazy(() => import('@/features/stock').then(m => ({ default: m.RepairHistoryPage })));
 const StockTransferPage = lazy(() => import('@/features/stock').then(m => ({ default: m.StockTransferPage })));
@@ -250,6 +249,7 @@ const VehicleSourcePage = lazy(() => import('@/features/parameters/setup-product
 const SalesTypePage = lazy(() => import('@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage'));
 const BranchProductPage = lazy(() => import('@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage'));
 const DamagedPartPage = lazy(() => import('@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage'));
+const OfficeSupplyTypePage = lazy(() => import('@/features/parameters/setup-system/setup-office-supply-type').then(m => ({ default: m.OfficeSupplyTypePage })));
 const ReturnTypePage = lazy(() => import('@/features/parameters/setup-gift/return-type/pages/ReturnTypePage'));
 const ProductGroupPage = lazy(() => import('@/features/parameters/setup-product/pd_product_type_vehicle'));
 const TransferStatusPage = lazy(() => import('@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage'));
@@ -263,6 +263,10 @@ const FreebieGroupPage = lazy(() => import('@/features/parameters/setup-gift/fre
 const PartGroup = lazy(() => import('@/features/parameters/setup-gift/part-group').then(m => ({ default: m.PartGroup })));
 
 const AppRoutes = () => {
+  const statusPagesDisabled =
+    String((import.meta as { env?: { VITE_DISABLE_HTTP_STATUS_PAGES?: string } }).env?.VITE_DISABLE_HTTP_STATUS_PAGES || '')
+      .toLowerCase() === 'true';
+
   return (
     <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>Loading...</div>}>
       <Routes>
@@ -279,7 +283,7 @@ const AppRoutes = () => {
         <Route path="/middleware/http-status/:code" element={<HttpStatusDetailPage />} />
 
         {/* Runtime status pages (real app usage) */}
-        <Route path="/status/:code" element={<HttpStatusRuntimePage />} />
+        {!statusPagesDisabled && <Route path="/status/:code" element={<HttpStatusRuntimePage />} />}
 
         <Route
           path="/system-monitor"
@@ -315,21 +319,13 @@ const AppRoutes = () => {
           {/* Motorcycles */}
           <Route
             path="motorcycles"
-            element={
-              <ProtectedModuleRoute>
-                <MotorcycleList />
-              </ProtectedModuleRoute>
-            }
+            element={<MotorcycleList />}
           />
 
           {/* Parameters & System Configuration */}
           <Route
             path="parameters"
-            element={
-              <ProtectedModuleRoute>
-                <ParametersPage />
-              </ProtectedModuleRoute>
-            }
+            element={<ParametersPage />}
           >
             <Route index element={<Navigate to="/parameters/setup-product/product-type" replace />} />
             <Route path="setup-product/product-type" element={<ProductSetup />} />
@@ -413,7 +409,9 @@ const AppRoutes = () => {
             <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
             <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
             <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
-            <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+            <Route path="setup-system/setup-office-supply-type" element={<OfficeSupplyTypePage />} />
+            <Route path="setup-product/pd_product_type_vehicle" element={<ProductGroupPage />} />
+            <Route path="setup-product/product-group" element={<Navigate to="/parameters/setup-product/pd_product_type_vehicle" replace />} />
             <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
             <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
             <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
@@ -428,11 +426,7 @@ const AppRoutes = () => {
           {/* Stock Management */}
           <Route
             path="stock"
-            element={
-              <ProtectedModuleRoute>
-                <StockLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<StockLayout />}
           >
             <Route index element={<Navigate to="/stock/dashboard" replace />} />
             <Route path="dashboard" element={<StockDashboardPage />} />
@@ -440,7 +434,6 @@ const AppRoutes = () => {
             <Route path="receive/history" element={<ReceiveHistoryPage />} />
             <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
             <Route path="cost" element={<StockCostPage />} />
-            <Route path="cost/history" element={<CostHistoryPage />} />
             <Route path="repair" element={<StockRepairPage />} />
             <Route path="repair/history" element={<RepairHistoryPage />} />
             <Route path="transfer" element={<StockTransferPage />} />
@@ -477,11 +470,7 @@ const AppRoutes = () => {
           {/* Sales Management */}
           <Route
             path="sales"
-            element={
-              <ProtectedModuleRoute>
-                <SalesLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<SalesLayout />}
           >
             <Route index element={<Navigate to="/sales/booking" replace />} />
             <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
@@ -572,11 +561,7 @@ const AppRoutes = () => {
           {/* Finance Management */}
           <Route
             path="finance"
-            element={
-              <ProtectedModuleRoute>
-                <FinanceLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<FinanceLayout />}
           >
             <Route index element={<Navigate to="/finance/payment" replace />} />
             <Route path="payment" element={<FinancePaymentPage />} />
@@ -602,19 +587,11 @@ const AppRoutes = () => {
           {/* Inquiry */}
           <Route
             path="inquiry-dashboard"
-            element={
-              <ProtectedModuleRoute>
-                <InquiryDashboard />
-              </ProtectedModuleRoute>
-            }
+            element={<InquiryDashboard />}
           />
           <Route
             path="inquiry"
-            element={
-              <ProtectedModuleRoute>
-                <TabNavigation />
-              </ProtectedModuleRoute>
-            }
+            element={<TabNavigation />}
           >
             <Route index element={<InquiryByConditionsPage />} />
             <Route path="by-receiving-date" element={<InquiryByReceivingDatePage />} />
@@ -626,11 +603,7 @@ const AppRoutes = () => {
           {/* Premiums Section */}
           <Route
             path="premiums"
-            element={
-              <ProtectedModuleRoute>
-                <PremiumsLayout />
-              </ProtectedModuleRoute>
-            }
+            element={<PremiumsLayout />}
           >
             <Route index element={<GiftSpareStockPage />} />
             <Route path="receive" element={<PremiumsReceivePage />} />
@@ -690,19 +663,24 @@ const AppRoutes = () => {
           </Route>
 
           {/* RBAC Workspace Routes */}
-          <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="set-template" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="menu-management" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="rbac/menus" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="accounts" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="route-policies" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-          <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+          <Route path="permissions" element={<RBACWorkspace />} />
+          <Route path="set-template" element={<RBACWorkspace />} />
+          <Route path="menu-management" element={<RBACWorkspace />} />
+          <Route path="rbac/menus" element={<RBACWorkspace />} />
+          <Route path="accounts" element={<RBACWorkspace />} />
+          <Route path="route-policies" element={<RBACWorkspace />} />
+          <Route path="system-operations" element={<RBACWorkspace />} />
+          <Route path="rbac" element={<RBACWorkspace />} />
+          <Route path="rbac/api-tools" element={<RBACWorkspace />} />
+
+          <Route path="*" element={<Navigate to="/status/404" replace />} />
         </Route>
 
-        {/* 404 Route */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Unknown app routes */}
+        <Route
+          path="*"
+          element={<Navigate to={statusPagesDisabled ? "/dashboard" : "/status/404"} replace />}
+        />
       </Routes>
     </Suspense>
   );

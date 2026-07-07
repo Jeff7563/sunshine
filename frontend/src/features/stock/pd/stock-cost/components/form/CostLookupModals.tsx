@@ -34,7 +34,7 @@ const CostLookupModals = ({
         columns={[
           { key: 'receive_id', label: 'เลขที่รับ', width: '160px' },
           { key: 'receive_date', label: 'วันที่รับ', width: '120px' },
-          { key: 'creditor_name', label: 'เจ้าหนี้ / ผู้จำหน่าย' },
+          { key: 'creditor_name', label: 'เจ้าหนี้' },
           { key: 'delivery_no', label: 'เลขใบส่งของ', width: '130px' },
           { key: 'status', label: 'สถานะ', width: '110px' },
         ]}

@@ -11,7 +11,7 @@ export interface SalesAccessoryItem {
   code: string;
   name: string;
   is_gift: 'Y' | 'N' | 'A';
-  gift_type: string;
+  gift_type?: string;
   quantity: number;
   unit_price: number;
   discount?: number;

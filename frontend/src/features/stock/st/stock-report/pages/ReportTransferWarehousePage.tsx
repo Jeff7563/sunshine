@@ -2,7 +2,6 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import { usePresence } from '@/regionAPI/presence/hook';
 import {
   LookupModal,
-  PageHeader,
   ScrollToTop,
   StepFormLayout,
   Button,
@@ -13,11 +12,10 @@ import {
   SectionTitle,
   FormSection,
 } from '@/components';
-import StockStickyFormHeader from "../../../components/StockStickyFormHeader";
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
-import { FaArrowLeft } from 'react-icons/fa6';
 import {
   TbChartBar,
   TbFilter,
@@ -31,8 +29,8 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch';
+import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { DashboardMainTable } from '@/components/data-display';
 
@@ -75,7 +73,7 @@ const ReportTransferWarehousePage = () => {
   >([]);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const { items } = useStStockTransfer();
+  const { items } = useStockTransfer();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
 
@@ -202,7 +200,10 @@ const ReportTransferWarehousePage = () => {
   const completedCount = processedData.filter(
     (v) => v.status === "completed",
   ).length;
-  const pendingCount = processedData.length - completedCount;
+  const cancelledCount = processedData.filter(
+    (v) => v.status === "cancelled",
+  ).length;
+  const pendingCount = processedData.length - completedCount - cancelledCount;
 
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -542,16 +543,27 @@ const ReportTransferWarehousePage = () => {
                     {
                       header: "สถานะ",
                       align: "center",
-                      render: (row) =>
-                        row.status === "completed" ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">
-                            โอนแล้ว
+                      render: (row) => {
+                        const statusStyles: Record<string, string> = {
+                          completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                          received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+                          approved: 'bg-blue-50 text-blue-700 border-blue-100',
+                          pending: 'bg-amber-50 text-amber-700 border-amber-100',
+                          cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
+                        };
+                        const statusLabels: Record<string, string> = {
+                          completed: 'โอนแล้ว',
+                          received: 'รับแล้ว',
+                          approved: 'อนุมัติแล้ว',
+                          pending: 'รอโอน',
+                          cancelled: 'ยกเลิก',
+                        };
+                        return (
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.status] || statusStyles.pending}`}>
+                            {statusLabels[row.status] || row.status}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100 uppercase tracking-wider">
-                            รอโอน
-                          </span>
-                        ),
+                        );
+                      },
                     },
                   ]}
                   pagination={{
@@ -637,7 +649,7 @@ const ReportTransferWarehousePage = () => {
           data={warehouses.filter(
             (w) =>
               !filters.from_branch_id ||
-              w.branch_id === Number(filters.from_branch_id),
+              w.og_branch_id === Number(filters.from_branch_id),
           )}
           onClose={() => setModal("from_warehouse", false)}
           onSelect={(w: any) => {

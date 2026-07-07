@@ -27,7 +27,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
       setField('engineNo', match.engine_no || '');
       setField('brand', match.brand_name || '');
       setField('model', match.model_name || '');
-      setField('variant', match.variant || match.sub_model || '');
+      setField('variant', match.sub_model || '');
       setField('subModel', match.sub_model || '');
       setField('color', match.color_name || '');
       setField('licensePlate', match.license_plate || '');

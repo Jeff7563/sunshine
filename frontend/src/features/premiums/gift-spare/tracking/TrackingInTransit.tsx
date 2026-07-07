@@ -5,15 +5,18 @@ import React from 'react';
 import { TbTruckDelivery, TbDownload } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/features/premiums/components';
 
+export interface TrackingInTransitRow {
+    id?: string | number;
+    transfer_code: string;
+    transfer_date: string;
+    transfer_type: string;
+    from_name: string;
+    to_name: string;
+    qty: number;
+}
+
 interface TrackingInTransitProps {
-    rows: Array<{
-        transfer_code: string;
-        transfer_date: string;
-        transfer_type: string;
-        from_name: string;
-        to_name: string;
-        qty: number;
-    }>;
+    rows: TrackingInTransitRow[];
     search: string;
     setSearch: (val: string) => void;
     onExport: () => void;
@@ -29,7 +32,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
     );
 
     return (
-        <DashboardMainTable
+        <DashboardMainTable<TrackingInTransitRow>
             title="รายการสินค้าระหว่างทาง"
             subtitle="IN-TRANSIT & TRANSFER TRACKING"
             icon={TbTruckDelivery}

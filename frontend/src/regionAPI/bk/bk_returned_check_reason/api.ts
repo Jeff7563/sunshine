@@ -9,15 +9,25 @@ interface BackendReturnedCheckReason {
   Description?: string;
   Remarks?: string;
   IsActive?: boolean;
+  returned_check_reason_id?: number;
+  id?: number;
+  returned_check_code?: string;
+  description?: string;
+  remarks?: string | null;
+  is_active?: boolean;
 }
 
+const noRedirect = { redirectOnError: false as const };
+
+const ENDPOINT = '/api/bk-returned-check-reason';
+
 const mapToReturnedCheckReason = (item: BackendReturnedCheckReason): BkReturnedCheckReason => ({
-  returned_check_reason_id: item.ReturnedCheckReasonId ?? item.Id ?? 0,
-  id: item.Id ?? 0,
-  returned_check_code: item.ReturnedCheckCode ?? '',
-  description: item.Description ?? '',
-  remarks: item.Remarks,
-  is_active: item.IsActive ?? false,
+  returned_check_reason_id: item.returned_check_reason_id ?? item.ReturnedCheckReasonId ?? item.id ?? item.Id ?? 0,
+  id: item.id ?? item.Id ?? item.returned_check_reason_id ?? item.ReturnedCheckReasonId ?? 0,
+  returned_check_code: item.returned_check_code ?? item.ReturnedCheckCode ?? '',
+  description: item.description ?? item.Description ?? '',
+  remarks: item.remarks ?? item.Remarks,
+  is_active: item.is_active ?? item.IsActive ?? false,
 });
 
 const mapToBackendPayload = (data: BkReturnedCheckReasonFormData) => ({
@@ -27,14 +37,13 @@ const mapToBackendPayload = (data: BkReturnedCheckReasonFormData) => ({
   is_active: data.is_active,
 });
 
-const ENDPOINT = '/parameters/returned-check-reasons';
-
 export const bkReturnedCheckReasonAPI = {
   getAll: async (): Promise<BkReturnedCheckReason[]> => {
     const res = await requestJson<ApiResponse<BackendReturnedCheckReason[]> | BackendReturnedCheckReason[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch returned check reasons',
+      noRedirect,
     );
     return unwrapRows(res).map(mapToReturnedCheckReason);
   },
@@ -44,6 +53,7 @@ export const bkReturnedCheckReasonAPI = {
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(mapToBackendPayload(data)) },
       'Failed to create returned check reason',
+      noRedirect,
     );
     const row = unwrapRow(res);
     if (!row) throw new Error('Failed to create returned check reason');
@@ -55,6 +65,7 @@ export const bkReturnedCheckReasonAPI = {
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(mapToBackendPayload(data)) },
       'Failed to update returned check reason',
+      noRedirect,
     );
     const row = unwrapRow(res);
     if (!row) throw new Error('Failed to update returned check reason');
@@ -66,6 +77,7 @@ export const bkReturnedCheckReasonAPI = {
       `${ENDPOINT}/${id}`,
       { method: 'DELETE' },
       'Failed to delete returned check reason',
+      noRedirect,
     );
   },
 };

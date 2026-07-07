@@ -2,8 +2,9 @@ import { useState, useEffect, useContext, createContext } from 'react';
 import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
-import { setAuthTokenResolver } from '@/regionAPI/shared';
+import { setAuthTokenResolver, setRoleCodesResolver } from '@/regionAPI/shared';
 import { getBypassAccount, isAuthBypassEnabled, getBypassModules, isFullAccessEnabled } from '@/features/auth/authBypass';
+import { clearForbiddenPaths } from '@/features/auth/utils/statusRedirect';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -23,22 +24,6 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
-
-const injectSalesBypass = (modules: UserModule[]): UserModule[] => {
-  const allBypass = getBypassModules();
-  const salesBypass = allBypass.find(m => m.code === 'SALES');
-  if (salesBypass) {
-    const existingSalesIndex = modules.findIndex(m => m.code === 'SALES');
-    const newModules = [...modules];
-    if (existingSalesIndex >= 0) {
-      newModules[existingSalesIndex] = salesBypass;
-    } else {
-      newModules.push(salesBypass);
-    }
-    return newModules;
-  }
-  return modules;
-};
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const bypassAuth = isAuthBypassEnabled();
@@ -62,12 +47,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem('primaryColor');
     setToken(null);
     clearSessionState();
+    clearForbiddenPaths();
   };
 
   useEffect(() => {
     setAuthTokenResolver(() => token);
     return () => setAuthTokenResolver(null);
   }, [token]);
+
+  // sync roleCodes ปัจจุบันเข้า resolver ใน regionAPI/shared/config
+  // เพื่อให้ axios interceptor (middleware/http) เช็คสิทธิ์ dev/devops ได้ตอน error
+  useEffect(() => {
+    setRoleCodesResolver(() => roleCodes);
+    return () => setRoleCodesResolver(null);
+  }, [roleCodes]);
 
   useEffect(() => {
     const handleClearAuth = () => clearAuthState();
@@ -182,6 +175,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setModules(fullAccess ? getBypassModules() : session.modules || []);
       setRoleCodes(session.roleCodes || []);
       setRequiresCompanySelection(false);
+      clearForbiddenPaths();
     } catch (error) {
       console.error('Failed to refresh user:', error);
       if (error instanceof Error && /Company ID is required/i.test(error.message)) {

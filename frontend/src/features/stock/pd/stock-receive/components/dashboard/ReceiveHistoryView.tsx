@@ -1,318 +1,388 @@
-import React from 'react';
-import { FaPencil } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbFileDescription, TbBan, TbSearch, TbCalendarSearch, TbRefresh } from 'react-icons/tb';
-import { DashboardMainTable, StatusBadge } from '@/components';
-import { FilterPanel } from '@/components/dashboard/FilterPanel';
-import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { VoidModal } from '@/features/stock/components';
-import { formatDateBuddhist as formatDate } from '@/utils/core/format';
+import React, { useMemo } from 'react';
+import { TbBan, TbSearch, TbRefresh, TbTruckDelivery } from 'react-icons/tb';
+import {
+  StockFilterPanel,
+  StockColumnPicker,
+  StockHistoryTable,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import ReceiveCancelModal from '../modals/ReceiveCancelModal';
+import { formatDate } from '@/utils/core/format';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
-import type { SalesDashboardFilters } from '@/regionAPI/sl/sl_sales_dashboard/types';
-import type { DateFilterValue } from '@/components/data-display';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
+import type { ReceiveHistoryFilters, ReceiveHistoryRow, FilterOptionItem } from '../../lib/receiveHistoryUtils';
+
+const ALL_COLUMN_KEYS = [
+  'receive_id',
+  'receive_date',
+  'chassis_no',
+  'brand',
+  'model_desc',
+  'sub_model',
+  'color',
+  'delivery_no',
+  'creditor_name',
+  'condition',
+  'vehicle_source',
+  'source_from',
+  'status',
+  'tools',
+];
+
+const DEFAULT_VISIBLE_KEYS = [
+  'receive_id',
+  'receive_date',
+  'chassis_no',
+  'brand',
+  'model_desc',
+  'sub_model',
+  'color',
+  'creditor_name',
+  'status',
+  'tools',
+];
 
 export interface ReceiveHistoryViewProps {
-  items: StockReceiveItem[];
-  filteredItems: StockReceiveItem[];
-  paginatedItems: StockReceiveItem[];
-  totalVehicles: number;
-  searchTerm: string;
-  statusFilter: 'all' | 'received' | 'pending' | 'cancelled';
-  dateFilterVal: DateFilterValue;
-  filters: SalesDashboardFilters;
+  stats: {
+    totalVehicles: number;
+    totalBills: number;
+  };
+  filteredRows: ReceiveHistoryRow[];
+  paginatedRows: ReceiveHistoryRow[];
+  filters: ReceiveHistoryFilters;
+  filterOptions: {
+    brandOptions: string[];
+    sourceOptions: FilterOptionItem[];
+    categoryOptions: FilterOptionItem[];
+    conditionOptions: string[];
+  };
+  sortKey: string | null;
+  sortDirection: 'asc' | 'desc';
+  onSortChange: (key: string) => void;
   currentPage: number;
   pageSize: number;
   voidModalOpen: boolean;
   itemToVoid: StockReceiveItem | null;
+  rememberPreferences: RememberPreferenceState;
   userName: string;
   statusBadge: (item: StockReceiveItem) => React.ReactNode;
   onRefresh: () => void;
-  onStatusFilterChange: (status: 'all' | 'received' | 'pending' | 'cancelled') => void;
-  onFilterChange: (changes: Partial<SalesDashboardFilters>) => void;
+  onFilterChange: (changes: Partial<ReceiveHistoryFilters>) => void;
   onResetFilters: () => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
-  onRowClick: (item: StockReceiveItem) => void;
-  onEdit: (item: StockReceiveItem) => void;
+  onRowClick: (row: ReceiveHistoryRow) => void;
+  onView: (item: StockReceiveItem) => void;
   onCancelClick: (e: React.MouseEvent, item: StockReceiveItem) => void;
   onVoidClose: () => void;
   onVoidConfirm: (reason: string) => void;
 }
 
 export default function ReceiveHistoryView({
-  items,
-  filteredItems,
-  paginatedItems,
-  totalVehicles,
-  statusFilter,
+  stats,
+  filteredRows,
+  paginatedRows,
   filters,
+  filterOptions,
+  sortKey,
+  sortDirection,
+  onSortChange,
   currentPage,
   pageSize,
   voidModalOpen,
   itemToVoid,
+  rememberPreferences,
   userName,
   statusBadge,
   onRefresh,
-  onStatusFilterChange,
   onFilterChange,
   onResetFilters,
   onPageChange,
   onPageSizeChange,
   onRowClick,
-  onEdit,
+  onView,
   onCancelClick,
   onVoidClose,
   onVoidConfirm,
 }: ReceiveHistoryViewProps) {
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'receive_id',
+        header: 'เลขที่ใบรับรถ',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText
+            as="span"
+            className={`text-sm font-medium whitespace-nowrap ${row.receiveItem.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}
+          >
+            {row.receiveItem.receive_id || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'receive_date',
+        header: 'วันที่รับ',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 tabular-nums whitespace-nowrap">
+            {formatDate(row.receiveItem.receive_date)}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm font-medium text-slate-800 uppercase whitespace-nowrap">
+            {row.vehicle.chassis_no || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'brand',
+        header: 'ยี่ห้อ',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.brand || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'model_desc',
+        header: 'รุ่นสินค้าย่อย',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.model_desc || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'sub_model',
+        header: 'รุ่นสินค้าย่อย',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.sub_model || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'color',
+        header: 'สีรถ',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.vehicle.color || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'delivery_no',
+        header: 'เลขที่ใบส่งสินค้า',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">{row.receiveItem.delivery_no || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'creditor_name',
+        header: 'ผู้จำหน่าย',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-950 truncate max-w-[200px]" title={row.receiveItem.creditor_name}>
+            {row.receiveItem.creditor_name || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'condition',
+        header: 'สภาพรถ',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
+            {row.receiveItem.condition || row.vehicle.condition || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'vehicle_source',
+        header: 'แหล่งที่มา',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
+            {row.vehicle.vehicle_source || row.receiveItem.vehicle_source || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'source_from',
+        header: 'หมวด',
+        render: (row: ReceiveHistoryRow) => (
+          <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
+            {row.vehicle.source_from || row.receiveItem.source_from || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        render: (row: ReceiveHistoryRow) => statusBadge(row.receiveItem),
+      },
+      {
+        key: 'tools',
+        header: 'เครื่องมือ',
+        render: (row: ReceiveHistoryRow) => {
+          const item = row.receiveItem;
+          return (
+            <div className="flex justify-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onView(item);
+                }}
+                className="w-9 h-9 rounded-lg flex items-center justify-center border bg-slate-800 border-slate-800 text-white hover:bg-slate-700 transition-all"
+                title="ดูรายละเอียด"
+              >
+                <TbSearch className="w-4 h-4" />
+              </button>
+              {item.status !== 'cancelled' && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCancelClick(e, item);
+                  }}
+                  className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500 transition-all"
+                  title="ยกเลิกรายการ"
+                >
+                  <TbBan className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          );
+        },
+      },
+    ],
+    [onView, onCancelClick, statusBadge],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.receive.history.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
+
+  const checkboxSections = [
+    {
+      key: 'conditions',
+      label: 'ประเภทรถ',
+      options: filterOptions.conditionOptions,
+      selected: filters.conditions,
+      onChange: (conditions: string[]) => onFilterChange({ conditions }),
+      alwaysShow: true,
+    },
+    {
+      key: 'brands',
+      label: 'ยี่ห้อ',
+      options: filterOptions.brandOptions,
+      selected: filters.brands,
+      onChange: (brands: string[]) => onFilterChange({ brands }),
+      alwaysShow: true,
+    },
+    {
+      key: 'sources',
+      label: 'แหล่งที่มา',
+      options: filterOptions.sourceOptions,
+      selected: filters.sources,
+      onChange: (sources: string[]) => onFilterChange({ sources }),
+      alwaysShow: true,
+    },
+    {
+      key: 'categories',
+      label: 'หมวด',
+      options: filterOptions.categoryOptions,
+      selected: filters.categories,
+      onChange: (categories: string[]) => onFilterChange({ categories }),
+      alwaysShow: true,
+    },
+  ];
+
   return (
-    <div className="space-y-6 p-8 relative min-h-0 bg-white">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">
-              ประวัติการรับสินค้าเข้าสต็อก
-            </SectionTitle>
-            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">
-              Stock Receive
-            </BodyText>
-          </div>
+    <div className="space-y-4 p-6 md:p-8 relative min-h-0 bg-white">
+      <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div className="shrink-0 min-w-0">
+          <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">
+            ประวัติการรับเข้าสต็อก
+          </SectionTitle>
           <BodyText as="p" className="mt-1 text-sm text-gray-500">
-            ตรวจสอบและกรองบิลรับรถเข้าสต็อกทั้งหมด
+            {filteredRows.length.toLocaleString('th-TH')} คัน · {stats.totalBills.toLocaleString('th-TH')} ใบ
           </BodyText>
         </div>
-        <div className="flex items-center">
+
+        <div className="flex flex-wrap items-center gap-2 xl:justify-end min-w-0">
+          <StockFilterPanel
+            variant="inline"
+            showDateInToolbar
+            dropdownId="receive-history-filter-dropdown"
+            searchTerm={filters.searchTerm}
+            onSearchChange={(v) => onFilterChange({ searchTerm: v })}
+            dateFrom={filters.dateFrom}
+            dateTo={filters.dateTo}
+            onDateFromChange={(v) => onFilterChange({ dateFrom: v })}
+            onDateToChange={(v) => onFilterChange({ dateTo: v })}
+            onReset={onResetFilters}
+            checkboxSections={checkboxSections}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
+          />
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition shrink-0 h-[38px]"
           >
             <TbRefresh className="h-4 w-4" />
-            รีเฟรชข้อมูล
+            รีเฟรช
           </button>
         </div>
       </header>
 
-      <section aria-labelledby="stock-dashboard-summary-heading" className="space-y-4">
-        <SectionTitle as="h2" id="stock-dashboard-summary-heading" className="sr-only">
-          Stock dashboard summary
-        </SectionTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          <div
-            onClick={() => onStatusFilterChange('all')}
-            className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
-          >
-            <MetricCard
-              icon={<TbBuildingWarehouse size={20} />}
-              title="รถใหม่ในสต็อก"
-              value={`${totalVehicles} คัน`}
-              trend="ตรวจสอบความถูกต้องและสภาพรถ"
-              trendUp={true}
-            />
-          </div>
-          <div
-            onClick={() => onStatusFilterChange('all')}
-            className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
-          >
-            <MetricCard
-              icon={<TbFileDescription size={20} />}
-              title="บิลรับรถทั้งหมด"
-              value={`${items.length} รายการ`}
-              trend="รออนุมัติหรือตรวจสอบ"
-              trendUp={false}
-            />
-          </div>
-          <div
-            onClick={() => onStatusFilterChange('received')}
-            className={`cursor-pointer transition-all ${statusFilter === 'received' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
-          >
-            <MetricCard
-              icon={<TbCalendarSearch size={20} />}
-              title="ยืนยันการรับแล้ว"
-              value={`${items.filter((i) => i.status === 'received').length} รายการ`}
-              trend="นำเข้าสต็อกเรียบร้อย"
-              trendUp={true}
-            />
-          </div>
-          <div
-            onClick={() => onStatusFilterChange('cancelled')}
-            className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
-          >
-            <MetricCard
-              icon={<TbBan size={20} />}
-              title="ยกเลิกรายการ"
-              value={`${items.filter((i) => i.status === 'cancelled').length} รายการ`}
-              trend="รายการที่ไม่ใช้งาน"
-              trendUp={false}
-            />
-          </div>
-        </div>
-      </section>
+      <StockHistoryTable
+        title="รายการรับรถ"
+        subtitle={`${filteredRows.length} คัน`}
+        icon={TbTruckDelivery}
+        data={paginatedRows}
+        visibleColumns={visibleColumns}
+        onColumnOrderChange={handleColumnOrderChange}
+        onRowClick={onRowClick}
+        controlledSort={{
+          sortKey,
+          sortDirection: sortKey ? sortDirection : null,
+          onSortChange,
+        }}
+        rowClassName={(row: ReceiveHistoryRow) =>
+          row.receiveItem.status === 'cancelled' ? 'bg-red-50/20 opacity-70' : ''
+        }
+        pagination={{
+          currentPage,
+          totalItems: filteredRows.length,
+          pageSize,
+          onPageChange,
+          onPageSizeChange: (s) => {
+            onPageSizeChange(s);
+            onPageChange(1);
+          },
+        }}
+      />
 
-      <div className="flex flex-col gap-4">
-        <FilterPanel
-          filters={filters}
-          onChange={onFilterChange}
-          onReset={onResetFilters}
-          hideSource={true}
-          hideOpenForSale={true}
-          customDocumentOptions={['ใบรับรถเข้าสต็อก', 'อื่นๆ']}
-        />
-
-        <div className="w-full">
-          <section aria-labelledby="stock-dashboard-table-heading">
-            <SectionTitle as="h2" id="stock-dashboard-table-heading" className="sr-only">
-              Stock dashboard table
-            </SectionTitle>
-            <DashboardMainTable
-              title="รายการประวัติรับรถ"
-              subtitle={`Total: ${items.length} Receipts | ${totalVehicles} Vehicles`}
-              icon={TbFileDescription}
-              isWhiteHeader={true}
-              data={paginatedItems}
-              onRowClick={onRowClick}
-              rowClassName={(item: StockReceiveItem) =>
-                item.status === 'cancelled' ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' : ''
-              }
-              columns={[
-                {
-                  header: 'เลขที่รับ',
-                  key: 'receive_id',
-                  width: '15%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-                  render: (item) => (
-                    <BodyText
-                      as="span"
-                      className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}
-                    >
-                      {item.receive_id}
-                    </BodyText>
-                  ),
-                },
-                {
-                  header: 'วันที่รับ',
-                  key: 'receive_date',
-                  width: '15%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-                  render: (item) => (
-                    <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">
-                      {formatDate(item.receive_date)}
-                    </BodyText>
-                  ),
-                },
-                {
-                  header: 'เลขที่ใบส่งสินค้า',
-                  key: 'delivery_no',
-                  width: '15%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-                  render: (item) => (
-                    <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">
-                      {item.delivery_no || '-'}
-                    </BodyText>
-                  ),
-                },
-                {
-                  header: 'ผู้จำหน่าย',
-                  width: '25%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-                  render: (item) => (
-                    <BodyText
-                      as="span"
-                      className="text-sm font-medium text-gray-950 uppercase truncate max-w-[300px]"
-                      title={item.creditor_name}
-                    >
-                      {item.creditor_name}
-                    </BodyText>
-                  ),
-                },
-                {
-                  header: 'จำนวนรถ',
-                  align: 'center',
-                  width: '10%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-                  render: (item) => (
-                    <BodyText
-                      as="span"
-                      className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap"
-                    >
-                      {(item.vehicles || []).length} คัน
-                    </BodyText>
-                  ),
-                },
-                {
-                  header: 'สถานะ',
-                  align: 'center',
-                  width: '10%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
-                  render: (item) => statusBadge(item),
-                },
-                {
-                  header: 'เครื่องมือ',
-                  align: 'center',
-                  width: '10%',
-                  headerClassName:
-                    'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
-                  render: (item) => (
-                    <div className="flex justify-center gap-2 transition-all">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onEdit(item);
-                        }}
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
-                          item.status === 'pending'
-                            ? 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
-                            : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-700 hover:border-slate-700 shadow-md'
-                        }`}
-                        title={item.status === 'pending' ? 'แก้ไขรายการ' : 'ดูรายละเอียด (บันทึกแล้ว)'}
-                      >
-                        {item.status === 'pending' ? (
-                          <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                        ) : (
-                          <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
-                        )}
-                      </button>
-
-                      {item.status !== 'cancelled' && (
-                        <button
-                          onClick={(e) => onCancelClick(e, item)}
-                          className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn"
-                          title="ยกเลิกรายการ"
-                        >
-                          <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />
-                        </button>
-                      )}
-                    </div>
-                  ),
-                },
-              ]}
-              pagination={{
-                currentPage,
-                totalItems: filteredItems.length,
-                pageSize,
-                onPageChange,
-                onPageSizeChange: (s) => {
-                  onPageSizeChange(s);
-                  onPageChange(1);
-                },
-              }}
-            />
-          </section>
-        </div>
-      </div>
-
-      <VoidModal
+      <ReceiveCancelModal
         open={voidModalOpen}
         onClose={onVoidClose}
         onConfirm={onVoidConfirm}
-        docNo={itemToVoid?.receive_id || '-'}
-        docType="ใบรับรถเข้าสต็อก"
-        title="ยกเลิกใบรับสินค้า"
+        item={itemToVoid}
         requestedBy={userName}
         voidDate={formatDate(new Date().toISOString())}
       />

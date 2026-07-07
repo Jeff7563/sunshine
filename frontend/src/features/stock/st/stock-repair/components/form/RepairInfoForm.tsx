@@ -1,4 +1,4 @@
-import { FormField, FormSection } from '@/components';
+import { FormField, FormSection, Button } from '@/components';
 import { DatePicker } from '@/components/forms';
 import {
   STOCK_INPUT_CLASS,
@@ -10,6 +10,7 @@ import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { FaCheck } from 'react-icons/fa6';
+import { TbPlus } from 'react-icons/tb';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 interface RepairInfoFormProps {
@@ -18,6 +19,7 @@ interface RepairInfoFormProps {
   branches: BranchItem[];
   setChassisModalOpen: (open: boolean) => void;
   isReadOnly?: boolean;
+  onAddLine?: () => void;
 }
 
 const RepairInfoForm = ({
@@ -26,12 +28,13 @@ const RepairInfoForm = ({
   branches,
   setChassisModalOpen,
   isReadOnly = false,
+  onAddLine,
 }: RepairInfoFormProps) => {
   const { data: grades } = usePdProductGrade();
   const { account } = useAuth();
 
   const currentBranch = branches.find(
-    (b) => b.id === formData.branch_id || b.branch_id === formData.branch_id,
+    (b) => b.id === formData.branch_id,
   );
   const branchValue = currentBranch
     ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
@@ -104,7 +107,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="รุ่นย่อย">
+        <FormField label="รุ่นสินค้าย่อย">
           <input
             type="text"
             value={formData.model_desc || ''}
@@ -126,7 +129,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="สี">
+        <FormField label="สีรถ">
           <input
             type="text"
             value={formData.color || ''}
@@ -148,7 +151,7 @@ const RepairInfoForm = ({
           />
         </FormField>
 
-        <FormField label="ประเภทรถ">
+        <FormField label="สภาพรถ">
           <div className="flex items-center gap-4 h-[38px]">
             <label className="flex items-center gap-2 cursor-pointer">
               <div className={`w-5 h-5 flex items-center justify-center rounded-md border-2 transition-colors ${
@@ -247,6 +250,14 @@ const RepairInfoForm = ({
             </label>
           </div>
         </FormField>
+
+        {onAddLine && !isReadOnly ? (
+          <div className="col-span-2 flex items-end justify-end">
+            <Button variant="dark" size="lg" icon={TbPlus} onClick={onAddLine}>
+              เพิ่มรายการ
+            </Button>
+          </div>
+        ) : null}
       </FormSection>
     </div>
   );

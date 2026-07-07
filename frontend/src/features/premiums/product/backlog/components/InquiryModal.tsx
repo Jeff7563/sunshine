@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbSearch } from 'react-icons/tb';
-import { SectionTitle, BodyText, ModalFrame } from '@/features/premiums/components';
+import { ModalFrame } from '@/features/premiums/components';
 
 interface InquiryModalProps {
     onClose: () => void;
@@ -21,13 +21,10 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
 }) => {
     return (
         <ModalFrame
-            isOpen={true}
             onClose={onClose}
             title="สอบถามใบจ่ายค้างของแถม"
             subtitle="กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ"
-            icon={TbSearch}
-            maxWidth="max-w-5xl"
-            padding="p-0"
+            maxWidth="5xl"
         >
             <div className="p-0 bg-white text-left">
                 {/* Search Row */}

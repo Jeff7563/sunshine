@@ -1,4 +1,4 @@
-﻿import type { ExpenseEntryFormData, ExpenseEntryResult } from '../types';
+import type { ExpenseEntryFormData, ExpenseEntryResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const EXPENSE_ENTRY_ENDPOINT = `${API_URL}/setup-sell/expense-entries`;
 

@@ -6,42 +6,21 @@ const toBoolean = (value: unknown): boolean => {
   return normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on';
 };
 
-let devBypassForced = false;
-let customBypassModules: UserModule[] | null = null;
-let customBypassAccount: Account | null = null;
-
-/**
- * เปิด dev bypass จาก import './bypass' ใน main.tsx
- * ไม่ต้องตั้ง VITE_AUTH_BYPASS แยก
- */
-export const enableDevBypass = (options?: {
-  account?: Account;
-  modules?: UserModule[];
-}): void => {
-  devBypassForced = true;
-  customBypassAccount = options?.account ?? null;
-  customBypassModules = options?.modules ?? null;
-};
-
 /**
  * ⚠️  AUTH BYPASS - DEV ONLY
  *
- * เปิดใช้เมื่อ:
- * - import './bypass' ใน main.tsx (enableDevBypass)
- * - หรือ DEV mode + VITE_AUTH_BYPASS=true
- * เปิดสิทธิ์เข้าทุกหน้า (login จริง) เมื่อ DEV mode + VITE_OPEN_ALL_PERMISSIONS=true
+ * เปิดใช้ dev auth bypass เมื่อ DEV mode + VITE_AUTH_BYPASS=true
  *
  * วิธีปิด:
- * 1. comment import './bypass' ใน main.tsx
- * 2. หรือ ลบ/set VITE_AUTH_BYPASS=false ใน .env.development
+ * 1. ลบ VITE_AUTH_BYPASS จาก .env.development
+ * 2. หรือ set VITE_AUTH_BYPASS=false
  * 3. สำคัญ: ต้องปิด bypass ตอน production และตอนทดสอบกับ backend จริง
  */
 
 /** Mock login + mock modules (ไม่ใช้ token จริง) */
 export const isAuthBypassEnabled = (): boolean => {
   const env = (import.meta as { env?: { DEV?: boolean; VITE_AUTH_BYPASS?: string } }).env;
-  if (!env?.DEV) return false;
-  return devBypassForced || toBoolean(env?.VITE_AUTH_BYPASS);
+  return Boolean(env?.DEV) && toBoolean(env?.VITE_AUTH_BYPASS);
 };
 
 /** เปิดสิทธิ์เข้าทุกหน้าใน dev โดยยังใช้ login/backend จริง */
@@ -53,8 +32,7 @@ export const isOpenAllPermissionsEnabled = (): boolean => {
 export const isFullAccessEnabled = (): boolean =>
   isAuthBypassEnabled() || isOpenAllPermissionsEnabled();
 
-export const getBypassAccount = (): Account =>
-  customBypassAccount ?? {
+export const getBypassAccount = (): Account => ({
   acc_id: 1,
   ukh_id: 1,
   dep_id: 1,
@@ -64,7 +42,7 @@ export const getBypassAccount = (): Account =>
   nickname: 'Bypass',
   department: 'Development',
   role_codes: ['SUPER_ADMIN'],
-};
+});
 
 const defaultBypassPermissions = {
   view: true,
@@ -75,8 +53,7 @@ const defaultBypassPermissions = {
   print: true,
 };
 
-export const getBypassModules = (): UserModule[] =>
-  customBypassModules ?? [
+export const getBypassModules = (): UserModule[] => [
   {
     id: 1,
     name: 'Dashboard',
@@ -147,7 +124,7 @@ export const getBypassModules = (): UserModule[] =>
     children: [
       { id: 400, name: 'แดชบอร์ด', code: 'STOCK_DASHBOARD', path: '/stock/dashboard', icon: 'TbLayoutGrid', order_num: 1, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 401, name: 'รับรถเข้าคลัง', code: 'STOCK_RECEIVE', path: '/stock/receive', icon: 'TbLayoutGrid', order_num: 2, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
-      { id: 402, name: 'บันทึกต้นทุน', code: 'STOCK_COST', path: '/stock/cost', icon: 'TbLayoutGrid', order_num: 3, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
+      { id: 402, name: 'บันทึกต้นทุนสินค้ารับรถ', code: 'STOCK_COST', path: '/stock/cost', icon: 'TbLayoutGrid', order_num: 1, parent_id: 401, module_level: 3, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 403, name: 'ส่งซ่อมรถ', code: 'STOCK_REPAIR', path: '/stock/repair', icon: 'TbLayoutGrid', order_num: 4, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 404, name: 'โอนย้ายรถ', code: 'STOCK_TRANSFER', path: '/stock/transfer', icon: 'TbLayoutGrid', order_num: 5, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },
       { id: 405, name: 'แก้ไขข้อมูลรถ', code: 'STOCK_VEHICLE_EDIT', path: '/stock/vehicle-edit/detail', icon: 'TbLayoutGrid', order_num: 6, parent_id: 4, module_level: 2, show_in_navbar: true, is_active: true, permissions: defaultBypassPermissions },

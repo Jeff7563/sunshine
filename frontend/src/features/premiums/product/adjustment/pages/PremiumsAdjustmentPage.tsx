@@ -89,7 +89,14 @@ const PremiumsAdjustmentPage = () => {
 
             {/* ส่วนของหน้าต่าง Popup (Modals) */}
             {showInquiryModal && (
-                <InquiryModal onClose={() => setShowInquiryModal(false)} />
+                <InquiryModal
+                    onClose={() => setShowInquiryModal(false)}
+                    records={records}
+                    onSelect={(record) => {
+                        handleEdit(record);
+                        setShowInquiryModal(false);
+                    }}
+                />
             )}
         </>
     );

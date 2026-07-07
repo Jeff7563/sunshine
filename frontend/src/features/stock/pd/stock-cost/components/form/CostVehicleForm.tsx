@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { TbSearch, TbMotorbike, TbInfoCircle } from 'react-icons/tb';
 import { FaCheck } from 'react-icons/fa6';
-import { DataGrid } from '@/components';
+import { DataGrid, ColumnVisibilitySelector } from '@/components';
 import type { DataGridColumn } from '@/components/data-display/DataGrid';
 import type { CostVehicleItem } from '@/regionAPI/st/st_stock_cost/types';
 import { BodyText } from '@/components/data-display/Typography';
@@ -47,19 +47,20 @@ const CostVehicleForm = ({
     : 'bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isColumnSelectOpen, setIsColumnSelectOpen] = useState(false);
 
-  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
-    brand: true,
-    model: true,
-    color: true,
-    chassis: true,
-    engine: true,
-    year: true,
-    cost: true,
-    vat: true,
-    total: true,
-  });
+  const toggleableColumnKeys = [
+    'brand',
+    'model_desc',
+    'color',
+    'chassis_no',
+    'engine_no',
+    'manufacture_year',
+    'cost_price',
+    'vat',
+    'total',
+  ] as const;
+
+  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>([...toggleableColumnKeys]);
 
   // 1. Calculate stats based on _isSelected !== false
   const selectedCount = useMemo(() => {
@@ -159,13 +160,13 @@ const CostVehicleForm = ({
       render: (row) => <BodyText as="span" className="font-semibold text-gray-905 uppercase">{row.brand || '-'}</BodyText>
     },
     {
-      header: 'รุ่น',
+      header: 'รุ่นสินค้าย่อย',
       key: 'model_desc',
       sortable: true,
       render: (row) => <BodyText className="text-gray-800 uppercase truncate max-w-[150px] font-medium">{row.model_desc || (row as any).model || '-'}</BodyText>
     },
     {
-      header: 'สี',
+      header: 'สีรถ',
       key: 'color',
       sortable: true,
       render: (row) => (
@@ -255,18 +256,22 @@ const CostVehicleForm = ({
     }
   ];
 
-  const activeColumns = columns.filter(col => {
-    if (col.key === 'cost_price') return visibleColumns.cost;
-    if (col.key === 'brand') return visibleColumns.brand;
-    if (col.key === 'model_desc') return visibleColumns.model;
-    if (col.key === 'color') return visibleColumns.color;
-    if (col.key === 'chassis_no') return visibleColumns.chassis;
-    if (col.key === 'engine_no') return visibleColumns.engine;
-    if (col.key === 'manufacture_year') return visibleColumns.year;
-    if (col.key === 'vat') return visibleColumns.vat;
-    if (col.key === 'total') return visibleColumns.total;
-    return true; // Checkbox and Index are always visible
+  const activeColumns = columns.filter((col) => {
+    if (!col.key) return true;
+    return visibleColumnKeys.includes(col.key as string);
   });
+
+  const columnPickerOptions = [
+    { key: 'brand', header: 'ยี่ห้อ' },
+    { key: 'model_desc', header: 'รุ่นสินค้าย่อย' },
+    { key: 'color', header: 'สีรถ' },
+    { key: 'chassis_no', header: 'เลขตัวถัง' },
+    { key: 'engine_no', header: 'เลขเครื่อง' },
+    { key: 'manufacture_year', header: 'ปีผลิต/จดทะเบียน' },
+    { key: 'cost_price', header: 'ราคาก่อนภาษี' },
+    { key: 'vat', header: 'ภาษี' },
+    { key: 'total', header: 'รวมสุทธิ' },
+  ];
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -313,40 +318,12 @@ const CostVehicleForm = ({
             </button>
           </div>
 
-          {/* Column Visibility Filter */}
-          <div className="relative inline-block text-left">
-            <button 
-              type="button"
-              onClick={() => setIsColumnSelectOpen(!isColumnSelectOpen)}
-              className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-medium text-gray-700 hover:bg-gray-100 transition-all shadow-sm"
-            >
-              เลือกคอลัมน์
-            </button>
-            {isColumnSelectOpen && (
-              <div className="absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none z-[100]">
-                <div className="p-2 space-y-1 max-h-60 overflow-y-auto">
-                  {Object.keys(visibleColumns).map((key) => {
-                    const labelMap: Record<string, string> = {
-                      brand: 'ยี่ห้อ', model: 'รุ่น', color: 'สี', chassis: 'เลขตัวถัง',
-                      engine: 'เลขเครื่อง', year: 'ปีผลิต/จดทะเบียน', cost: 'ราคาก่อนภาษี',
-                      vat: 'ภาษี', total: 'รวมสุทธิ'
-                    };
-                    return (
-                      <label key={key} className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={visibleColumns[key]}
-                          onChange={(e) => setVisibleColumns(prev => ({ ...prev, [key]: e.target.checked }))}
-                          className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                        />
-                        {labelMap[key]}
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
+          <ColumnVisibilitySelector
+            columns={columnPickerOptions}
+            visibleKeys={visibleColumnKeys}
+            onChange={setVisibleColumnKeys}
+            layout="triple"
+          />
 
           {/* Search Box */}
           <div className="relative">

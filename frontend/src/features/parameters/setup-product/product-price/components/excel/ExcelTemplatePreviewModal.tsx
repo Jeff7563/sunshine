@@ -1,3 +1,14 @@
+/**
+ * Modal: ตัวอย่าง template Excel ก่อนดาวน์โหลด
+ *
+ * หน้าที่:
+ * - แสดงตัวอย่าง sheet เงินสด / เงินผ่อน ตามโหมดที่เลือก
+ * - ปุ่มดาวน์โหลดไฟล์ .xlsx จริง
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (ปุ่มดาวน์โหลด template)
+ * - Template: @/regionAPI/pd/pd_product_price/utils/excelTemplates
+ */
 import { createPortal } from "react-dom";
 import { TbX } from "react-icons/tb";
 import type { TemplateDownloadMode } from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
@@ -173,10 +184,10 @@ const ExcelTemplatePreviewModal = ({
         <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/80">
           <div>
             <h3 className="text-xl font-bold text-gray-800">
-              Excel Template Preview
+              ตัวอย่าง Excel 
             </h3>
             <p className="text-sm text-gray-500 mt-1">
-              ตรวจสอบรูปแบบไฟล์ก่อนดาวน์โหลด
+              ตัวอย่างการป้อนข้อมูลใน Excel
             </p>
           </div>
           <button

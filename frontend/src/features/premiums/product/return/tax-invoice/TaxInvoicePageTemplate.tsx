@@ -2,13 +2,13 @@
  * หน้า "ออกใบกำกับภาษี (ตัดสต็อก)" (Tax Invoice Page)
  * ทำหน้าที่จัดการการออกใบกำกับภาษีและตัดสต็อกสินค้า
  */
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbFileText, TbPlus, TbDownload, TbFileInvoice, TbPrinter } from 'react-icons/tb';
+import { TbPlus, TbDownload, TbFileInvoice, TbPrinter } from 'react-icons/tb';
 
 // Components
 import {
-    SectionTitle, BodyText, PageTitle
+    BodyText, PageTitle
 } from '@/features/premiums/components';
 import { ScrollToTop, StepFormLayout } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
@@ -109,6 +109,7 @@ export default function TaxInvoicePageTemplate() {
         setEditingId(doc.id);
         // Map back to form structure - keeping existing data as requested
         setForm({
+            ...INITIAL_TAX_INVOICE_FORM,
             docNo: doc.docNo,
             date: doc.date,
             time: '08:00', // Mock time as it's not in doc
@@ -153,7 +154,7 @@ export default function TaxInvoicePageTemplate() {
                     totalAmount,
                     vatAmount,
                     status: 'draft',
-                    createdDate: new Date().toISOString().split('T')[0],
+                    createdDate: new Date().toISOString().split('T')[0] ?? '',
                     createdBy: 'User',
                     invoiceItems: items,
                 };
@@ -182,22 +183,6 @@ export default function TaxInvoicePageTemplate() {
             if (res.isConfirmed) {
                 setDocuments(documents.filter(d => d.id !== id));
                 Swal.fire('ลบแล้ว', 'ลบข้อมูลเรียบร้อยแล้ว', 'success');
-            }
-        });
-    };
-
-    const handleCancelEntry = () => {
-        Swal.fire({
-            title: 'ยืนยันการยกเลิก',
-            text: 'ข้อมูลที่ยังไม่บันทึกจะหายไป',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
-            confirmButtonText: 'ยกเลิก',
-            cancelButtonText: 'กลับ',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                setView('list');
             }
         });
     };

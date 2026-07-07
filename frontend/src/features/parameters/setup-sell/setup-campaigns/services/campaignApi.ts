@@ -1,4 +1,4 @@
-﻿import type { CampaignFormData, CampaignResult } from '../types';
+import type { CampaignFormData, CampaignResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const CAMPAIGN_ENDPOINT = `${API_URL}/setup-sell/campaigns`;
 

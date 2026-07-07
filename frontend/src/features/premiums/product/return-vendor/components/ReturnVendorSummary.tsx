@@ -1,18 +1,12 @@
 import React, { useState } from 'react';
 import { TbTruckReturn, TbDownload } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop, FeatureCard } from '@/features/premiums/components';
+import type { ReturnVendorInquiryRecord } from '@/regionAPI/pr/pr_product_return_vendor/constants';
 
 interface ReturnVendorSummaryProps {
     onNew: () => void;
-    onEdit: (record: unknown) => void;
-    records: Array<{
-        id: number;
-        docNo: string;
-        date: string;
-        vendor: string;
-        total: number;
-        status: string;
-    }>;
+    onEdit: (record: ReturnVendorInquiryRecord) => void;
+    records: ReturnVendorInquiryRecord[];
     search: string;
     setSearch: (val: string) => void;
 }

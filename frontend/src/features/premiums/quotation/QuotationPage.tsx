@@ -49,11 +49,6 @@ const INITIAL_FORM = {
     vatType: 'include' as 'include' | 'exclude',
 };
 
-const MOCK_BRANCHES: string[] = [];
-const MOCK_STAFF: Array<{ code: string; name: string }> = [];
-const MOCK_CUSTOMERS: Array<{ code: string; name: string }> = [];
-const MOCK_PRODUCTS: Record<string, string> = {};
-
 export default function QuotationPage() {
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [activeStep, setActiveStep] = useState<'header' | 'items'>('header');
@@ -82,27 +77,15 @@ export default function QuotationPage() {
 
     // ─── lookup helpers ───────────────────────────────────────────────────────
     const lookupBranch = () => {
-        void Swal.fire({
-            title: 'เลือกสาขา',
-            html: MOCK_BRANCHES.map((b, i) => `<button class="swal2-confirm swal2-styled" style="margin:4px;font-size:13px" onclick="Swal.clickConfirm()" data-idx="${i}">${b}</button>`).join(''),
-            showConfirmButton: false,
-            showCancelButton: true,
-            cancelButtonText: 'ยกเลิก',
-        }).then(() => {});
-        // simplified — just pick first for demo
-        setForm(prev => ({ ...prev, branch: MOCK_BRANCHES[0] || '' }));
+        void Swal.fire('ยังไม่มีข้อมูล', 'กรุณาเชื่อมต่อ API สาขา', 'info');
     };
 
     const lookupStaff = () => {
-        const staff = MOCK_STAFF[0];
-        if (!staff) return;
-        setForm(prev => ({ ...prev, staffCode: staff.code, staffName: staff.name }));
+        void Swal.fire('ยังไม่มีข้อมูล', 'กรุณาเชื่อมต่อ API พนักงาน', 'info');
     };
 
     const lookupCustomer = () => {
-        const cust = MOCK_CUSTOMERS[0];
-        if (!cust) return;
-        setForm(prev => ({ ...prev, customerCode: cust.code, customerName: cust.name }));
+        void Swal.fire('ยังไม่มีข้อมูล', 'กรุณาเชื่อมต่อ API ลูกค้า', 'info');
     };
 
     // ─── computed totals ──────────────────────────────────────────────────────
@@ -232,8 +215,7 @@ export default function QuotationPage() {
     };
 
     const handleProductCodeChange = (code: string) => {
-        const name = MOCK_PRODUCTS[code] || '';
-        setItemForm(f => ({ ...f, productCode: code, productName: name }));
+        setItemForm(f => ({ ...f, productCode: code }));
     };
 
     // ─── step items ───────────────────────────────────────────────────────────

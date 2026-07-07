@@ -25,6 +25,11 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: {
       'no-restricted-syntax': [
         'error',
         {
@@ -34,11 +39,6 @@ export default tseslint.config(
             'features modules must not re-export types/hooks/utils/store — import from @/regionAPI instead.',
         },
       ],
-    },
-  },
-  {
-    files: ['src/features/**/*.{ts,tsx}'],
-    rules: {
       'no-restricted-imports': [
         'error',
         {

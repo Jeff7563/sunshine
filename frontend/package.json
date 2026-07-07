@@ -9,9 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "mock-backend": "node mock-backend.js",
-    "type-check": "tsc --noEmit",
-    "type-watch": "tsc --noEmit --watch",
+    "check": "tsc --noEmit",
+    "watch": "tsc --noEmit --watch",
     "check:utf8": "node ../scripts/check-utf8.mjs"
   },
   "dependencies": {

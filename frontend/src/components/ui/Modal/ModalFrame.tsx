@@ -18,6 +18,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';
+import { TbMaximize, TbMinimize } from 'react-icons/tb';
 import { PageTitle, BodyText } from '@/components/data-display/Typography';
 
 export interface ModalFrameProps {
@@ -28,10 +29,12 @@ export interface ModalFrameProps {
     subtitle?: string;
     headerContent?: ReactNode;
     footerContent?: ReactNode;
+    flexBody?: boolean;
 }
 
-const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent }: ModalFrameProps) => {
+const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent, flexBody = false }: ModalFrameProps) => {
     const [mounted, setMounted] = useState(false);
+    const [isFullscreen, setIsFullscreen] = useState(false);
 
     // ── ล็อก scroll ของ body เมื่อ Modal เปิด และปลดล็อกเมื่อปิด ──────────
     useEffect(() => {
@@ -60,13 +63,17 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, head
     if (!mounted) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4">
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-3 sm:p-4'}`}>
             <div className="absolute inset-0 z-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
             <section
-                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-primary-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200`}
+                className={`relative z-10 w-full bg-white border border-primary-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col animate-in fade-in zoom-in duration-200 ${
+                    isFullscreen
+                        ? 'h-full max-h-none max-w-none rounded-none'
+                        : `${maxWidthClass} rounded-2xl max-h-[90vh]`
+                }`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-primary-100 flex items-center justify-between gap-3 bg-gradient-to-r from-primary-50 via-white to-slate-50 rounded-t-2xl">
+                <header className={`shrink-0 px-5 sm:px-6 py-4 border-b border-primary-100 flex items-center justify-between gap-3 bg-gradient-to-r from-primary-50 via-white to-slate-50 ${isFullscreen ? '' : 'rounded-t-2xl'}`}>
                     <div className="flex-1 flex items-center gap-6">
                         <div>
                             <PageTitle as="h3" className="text-lg font-semibold text-slate-900 leading-tight">{title}</PageTitle>
@@ -78,20 +85,30 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, head
                             </div>
                         )}
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="w-9 h-9 shrink-0 rounded-lg hover:bg-primary-100 text-slate-500 hover:text-primary-700 flex items-center justify-center transition-all"
-                        aria-label="Close modal"
-                    >
-                        <FaTimes className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setIsFullscreen((prev) => !prev)}
+                            className="w-9 h-9 rounded-lg hover:bg-primary-100 text-slate-500 hover:text-primary-700 flex items-center justify-center transition-all"
+                            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                        >
+                            {isFullscreen ? <TbMinimize className="w-4 h-4" /> : <TbMaximize className="w-4 h-4" />}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="w-9 h-9 rounded-lg hover:bg-primary-100 text-slate-500 hover:text-primary-700 flex items-center justify-center transition-all"
+                            aria-label="Close modal"
+                        >
+                            <FaTimes className="w-4 h-4" />
+                        </button>
+                    </div>
                 </header>
-                <div className={`flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 ${!footerContent ? 'rounded-b-2xl' : ''}`}>
+                <div className={`flex-1 overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-white to-slate-50/40 ${!footerContent && !isFullscreen ? 'rounded-b-2xl' : ''} ${flexBody ? 'flex flex-col' : ''}`}>
                     {children}
                 </div>
                 {footerContent && (
-                    <footer className="shrink-0 px-5 sm:px-6 py-4 border-t border-primary-100 bg-slate-50 rounded-b-2xl flex items-center justify-end gap-3">
+                    <footer className={`shrink-0 px-5 sm:px-6 py-4 border-t border-primary-100 bg-slate-50 flex items-center justify-end gap-3 ${isFullscreen ? '' : 'rounded-b-2xl'}`}>
                         {footerContent}
                     </footer>
                 )}

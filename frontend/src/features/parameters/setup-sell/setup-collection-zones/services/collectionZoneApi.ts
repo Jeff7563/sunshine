@@ -1,4 +1,4 @@
-﻿import type { CollectionZoneFormData, CollectionZoneResult } from '../types';
+import type { CollectionZoneFormData, CollectionZoneResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const COLLECTION_ZONE_ENDPOINT = `${API_URL}/setup-sell/collection-zones`;
 

@@ -1,4 +1,4 @@
-﻿import type { OtherWorkFormData, OtherWorkResult } from '../types';
+import type { OtherWorkFormData, OtherWorkResult } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const OTHER_WORK_ENDPOINT = `${API_URL}/setup-sell/other-work`;
 

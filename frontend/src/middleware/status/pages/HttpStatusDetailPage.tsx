@@ -6,12 +6,14 @@ import { StatusBadge } from '../components/StatusBadge';
 import { StatusFlagBadge } from '../components/StatusFlagBadge';
 import { HttpResponsePreview } from '../components/HttpResponsePreview';
 import { useStatusLocale } from '../hooks/useStatusLocale';
+import { useStatusDiagnosticsAccess } from '../hooks/useStatusDiagnosticsAccess';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 
 function HttpStatusDetailContent() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const { locale } = useStatusLocale();
+  const canViewDiagnostics = useStatusDiagnosticsAccess();
 
   const statusCode = Number(code);
   const status = Number.isFinite(statusCode) ? getStatusByCode(statusCode) : undefined;
@@ -91,7 +93,7 @@ function HttpStatusDetailContent() {
         </a>
       </div>
 
-      <HttpResponsePreview status={status} />
+      <HttpResponsePreview status={status} showTechnicalDetails={canViewDiagnostics} />
 
       <div className="rounded-2xl border border-sub-border bg-white p-5 shadow-sm">
         <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-sub">

@@ -1,7 +1,7 @@
 import React from 'react';
 import { TbUser, TbSearch, TbCheck } from 'react-icons/tb';
 
-import { BodyText, ModalFrame, SectionTitle } from '@/features/premiums/components';
+import { ModalFrame } from '@/features/premiums/components';
 
 interface EmployeeSelectModalProps {
     onClose: () => void;
@@ -18,12 +18,10 @@ export const EmployeeSelectModal: React.FC<EmployeeSelectModalProps> = ({
 }) => {
     return (
         <ModalFrame
-            isOpen={true}
             onClose={onClose}
             title="เลือกพนักงาน"
             subtitle="Authorized Personnel Selection"
-            icon={TbUser}
-            maxWidth="max-w-lg"
+            maxWidth="lg"
         >
             <div className="space-y-6">
                 <div className="relative group">

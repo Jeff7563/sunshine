@@ -1,7 +1,6 @@
 /**
  * ส่วนแสดงผล: รายการสินค้าในใบกำกับภาษี (Tax Invoice Items View)
  */
-import React from 'react';
 import { TbPlus, TbEdit, TbX, TbFileText } from 'react-icons/tb';
 import { TaxInvoiceLineItem } from '@/regionAPI/pr/pr_product_return_tax_invoice/types';
 import { DashboardMainTable } from '@/features/premiums/components';
@@ -21,9 +20,6 @@ export default function TaxInvoiceItemsView({
   onEditItem,
   readOnly = false,
 }: TaxInvoiceItemsViewProps) {
-  const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
-  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
-
   return (
     <div className="w-full space-y-8">
       <DashboardMainTable

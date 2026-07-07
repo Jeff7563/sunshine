@@ -1,4 +1,4 @@
-import type { LookupColumn } from '../components';
+import type { LookupColumn } from '@/components/forms';
 
 export const VEHICLE_LOOKUP_COLUMNS: LookupColumn[] = [
   { key: 'chassisNo', label: 'เลขตัวถัง' },

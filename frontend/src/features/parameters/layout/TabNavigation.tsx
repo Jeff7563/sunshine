@@ -261,6 +261,10 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-system/setup-damaged-part",
         label: "ของเสื่อม/อาการชำรุด",
       },
+      {
+        path: "/parameters/setup-system/setup-office-supply-type",
+        label: "ประเภทของใช้สำนักงาน",
+      },
       { path: "/parameters/setup-rejection-reasons", label: "เหตุผล" },
     ],
   },
@@ -291,7 +295,7 @@ const parametersMenuItems: SubNavbarItem[] = [
       },
       {
         path: "/parameters/setup-all-status/backorder-premium-status",
-        label: "สถานะของแถมที่ค้างจ่าย",
+        label: "สถานะของแถม",
       },
       {
         path: "/parameters/setup-all-status/master-promotion-status",

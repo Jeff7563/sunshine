@@ -3,14 +3,13 @@
  */
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { TbFileInvoice, TbFileText, TbPlus, TbAlertTriangle, TbPrinter, TbEdit } from 'react-icons/tb';
+import { TbFileInvoice, TbPlus, TbAlertTriangle, TbPrinter, TbEdit } from 'react-icons/tb';
 
 // V4 Standard Components
-import { 
-    LookupModal, 
+import {
+    LookupModal,
     BodyText,
-    PageTitle,
-    type LookupColumn 
+    type LookupColumn
 } from '@/features/premiums/components';
 import { ScrollToTop, StepFormLayout } from '@/components/layout';
 import { StickyFormHeader } from '@/features/premiums/components';
@@ -30,11 +29,6 @@ import {
     type ReturnRecord,
     type ReturnFormType,
 } from '@/regionAPI/pr/pr_product_return/constants';
-// Mock data removed - use API instead
-
-const MOCK_BRANCHES: any[] = [];
-
-const MOCK_CUSTOMERS: any[] = [];
 
 interface ReturnPageTemplateProps {
     mode?: 'entry' | 'approve';
@@ -52,7 +46,7 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
     const [entryTab, setEntryTab] = useState<'info' | 'items'>('info');
     const [search, setSearch] = useState('');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
-    const [editingId, setEditingId] = useState<number | null>(null);
+    const [, setEditingId] = useState<number | null>(null);
 
     const [records] = useState<ReturnRecord[]>(RETURN_RECORDS_UI_ONLY);
     const [form, setForm] = useState<ReturnFormType>({ ...INITIAL_FORM });
@@ -251,9 +245,9 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                             form={form}
                             setForm={patch => setForm(f => ({ ...f, ...patch }))}
                             vatConfigs={vatConfigs}
-                            onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }], MOCK_BRANCHES, row => setForm(f => ({ ...f, branchCode: row.code })))}
+                            onLookupBranch={() => openLookup('เลือกสาขา', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสาขา' }], [], row => setForm(f => ({ ...f, branchCode: row.code })))}
                             onLookupStaff={() => { fetchUsers(); openLookup('เลือกพนักงาน', [{ key: 'username', label: 'รหัสพนักงาน' }, { key: 'first_name', label: 'ชื่อ' }, { key: 'last_name', label: 'นามสกุล' }, { key: 'branch_name', label: 'สาขา' }], systemUsers, row => setForm(f => ({ ...f, staffCode: row.username }))); }}
-                            onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], MOCK_CUSTOMERS, row => setForm(f => ({ ...f, customerCode: row.code, customerName: row.name, salesLevel: row.level || '0' })))}
+                            onLookupCustomer={() => openLookup('เลือกลูกค้า', [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อลูกค้า' }], [], row => setForm(f => ({ ...f, customerCode: row.code, customerName: row.name, salesLevel: row.level || '0' })))}
                             onLookupInvoice={() => openLookup('เลือกใบกำกับเดิม', [{ key: 'invoiceNo', label: 'เลขที่ใบกำกับ' }], [], row => setForm(f => ({ ...f, taxInvoiceNo: row.invoiceNo })))}
                         />
                     ) : (

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { AssignableStaff, RiskLevel } from './types';
+import type { AssignableStaff, RiskLevel } from '../types';
 
 export function useStaffAssignment(riskLevel: RiskLevel | null) {
   const eligibleStaff = useMemo<AssignableStaff[]>(() => {

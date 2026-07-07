@@ -7,7 +7,6 @@ import type {
   ContractVatScheduleItem,
   ContractOutstandingDetail,
   PaymentTaxInvoiceLine,
-  PaymentLine,
 } from './type'
 
 export const MOCK_CUSTOMERS = [

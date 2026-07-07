@@ -1,7 +1,7 @@
 import { 
   TbClipboardList, TbCircleCheck, TbCircleX 
 } from 'react-icons/tb';
-import type { CaseStatus } from './types';
+import type { CaseStatus } from '../types';
 
 export type FilterStatus = 'all' | 'pending_visit' | 'visit_approved' | 'visit_rejected';
 

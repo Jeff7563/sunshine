@@ -15,7 +15,16 @@ export * from './st_spare_part_stock_balance';
 export * from './st_spare_part_stock_movement';
 export * from './st_accessory_stock_balance';
 export * from './st_accessory_stock_movement';
-export * from './st_stock_shared';
+// Note: AuditFieldChange and AuditActionLog are intentionally excluded here
+// to avoid barrel conflict with regionAPI/audit module.
+// Import them directly from '@/regionAPI/st/st_stock_shared/types' or '@/utils/audit/auditLogger'.
+export type {
+  StockStatus, VehicleCondition, TaxInvoiceType,
+  ChassisEditLog, StockCancelLog, RecallHeader,
+  TransferApprovalItem, TransferApprovalVehicle,
+  MasterVehicle, BranchItem, BranchFormData,
+  WarehouseItem, WarehouseFormData,
+} from './st_stock_shared';
 export * from './st_stock_recall';
 export * from './st_stock_vehicle';
 export * from './st_stock_receive';

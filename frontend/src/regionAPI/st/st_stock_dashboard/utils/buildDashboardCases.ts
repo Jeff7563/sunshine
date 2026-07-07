@@ -21,7 +21,7 @@ export function buildDashboardCases(
         chassisNo: v.chassis_no,
         licensePlate: v.license_plate,
         status: r.status === 'received' ? 'completed' : (r.status as StockDashboardCase['status']),
-        vehicleType: 'new',
+        vehicleType: r.condition === 'มือสอง' ? 'used' : 'new',
         vehicleCondition: r.condition === 'รถใหม่' ? 'new' : 'old',
         destinationWarehouse: r.warehouse_name,
       });
@@ -39,7 +39,7 @@ export function buildDashboardCases(
         chassisNo: v.chassis_no,
         licensePlate: (v as { license_plate?: string }).license_plate,
         status: t.status === 'completed' ? 'completed' : 'in_progress',
-        vehicleType: 'new',
+        vehicleType: v.condition === 'มือสอง' ? 'used' : 'new',
         vehicleCondition: v.condition === 'รถใหม่' ? 'new' : 'old',
         sourceWarehouse: t.from_warehouse_name,
         destinationWarehouse: t.to_warehouse_name,
@@ -57,7 +57,7 @@ export function buildDashboardCases(
       chassisNo: rp.chassis_no,
       licensePlate: rp.license_plate,
       status: rp.current_status === 'completed' ? 'completed' : 'pending',
-      vehicleType: 'new',
+      vehicleType: rp.condition === 'มือสอง' ? 'used' : 'new',
       vehicleCondition: rp.condition === 'รถใหม่' ? 'new' : 'old',
     });
   });
@@ -67,10 +67,7 @@ export function buildDashboardCases(
 
 export function filterDashboardCases(
   cases: StockDashboardCase[],
-  filters: Pick<
-    StockDashboardFilters,
-    'searchTerm' | 'branch' | 'documentType' | 'status' | 'vehicleType' | 'vehicleCondition' | 'dateFrom' | 'dateTo'
-  >,
+  filters: StockDashboardFilters,
 ): StockDashboardCase[] {
   return cases.filter((c) => {
     if (filters.searchTerm) {
@@ -80,13 +77,21 @@ export function filterDashboardCases(
       const license = c.licensePlate?.toLowerCase() || '';
       if (!docNo.includes(q) && !chassis.includes(q) && !license.includes(q)) return false;
     }
-    if (filters.branch !== 'all' && c.branch !== filters.branch) return false;
-    if (filters.documentType !== 'all' && c.documentType !== filters.documentType) return false;
-    if (filters.status !== 'all' && c.status !== filters.status) return false;
-    if (filters.vehicleType !== 'all' && c.vehicleType !== filters.vehicleType) return false;
-    if (filters.vehicleCondition !== 'all' && c.vehicleCondition !== filters.vehicleCondition) return false;
+    if (filters.branches.length > 0 && !filters.branches.includes(c.branch)) return false;
+    if (filters.documentTypes.length > 0 && !filters.documentTypes.includes(c.documentType)) return false;
+    if (filters.statuses.length > 0 && !filters.statuses.includes(c.status)) return false;
+    if (filters.vehicleTypes.length > 0 && !filters.vehicleTypes.includes(c.vehicleType)) return false;
+    if (filters.vehicleConditions.length > 0 && !filters.vehicleConditions.includes(c.vehicleCondition)) return false;
     if (filters.dateFrom && c.date < filters.dateFrom) return false;
     if (filters.dateTo && c.date > filters.dateTo) return false;
     return true;
   });
+}
+
+export function collectStockDashboardBranchOptions(cases: StockDashboardCase[]): string[] {
+  const branches = new Set<string>();
+  cases.forEach((c) => {
+    if (c.branch) branches.add(c.branch);
+  });
+  return Array.from(branches).sort((a, b) => a.localeCompare(b, 'th'));
 }

@@ -27,7 +27,6 @@ export const requestJson = async <T>(
   let res: Response;
   
   // ตั้งค่า timeout 15000ms (15 วินาที) สำหรับทุกการเรียก API
-  // หากเป็นเครื่อง local ที่ปิด backend หรือเน็ตเวิร์กช้า/เข้าไม่ถึง จะตัดทันทีและเข้า fallback mock
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
@@ -53,11 +52,19 @@ export const requestJson = async <T>(
     const errorBodyText = await res.clone().text().catch(() => '');
     const errorMessage = await parseError(res, fallbackMessage);
 
-    captureApiError({
+    // ไม่เก็บ request body ของ auth endpoint เพราะอาจมี password ปนอยู่
+    const requestBody =
+      !isAuthEndpoint(endpoint) && typeof options.body === 'string'
+        ? options.body.slice(0, 2000)
+        : undefined;
+
+    const errorId = captureApiError({
       endpoint,
+      method: (options.method || 'GET').toUpperCase(),
       status: res.status,
       message: errorMessage,
       body: errorBodyText.slice(0, 2000),
+      requestBody,
       timestamp: Date.now(),
     });
 
@@ -66,9 +73,9 @@ export const requestJson = async <T>(
     if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
-    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (403/404/408/429/5xx) → เด้ง /status/:code
+    // error ที่ผู้ใช้ควรเห็นเป็นหน้าเต็ม (408/429/5xx) → เด้ง /status/:code
     if (requestOptions.redirectOnError !== false) {
-      redirectToStatusPage(res.status, endpoint);
+      redirectToStatusPage(res.status, endpoint, errorId);
     }
     throw new Error(errorMessage);
   }

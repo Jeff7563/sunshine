@@ -20,7 +20,7 @@ import { useCashSalesForm } from '@/regionAPI/sl/sl_cash_sales/hooks/useCashSale
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor } from '@/regionAPI/pd';
 
-export default function CashSalesForm({}: { setViewMode?: (mode: string) => void }) {
+export default function CashSalesForm() {
   const navigate = useNavigate();
   const formStateFull = useCashSalesForm();
   const {

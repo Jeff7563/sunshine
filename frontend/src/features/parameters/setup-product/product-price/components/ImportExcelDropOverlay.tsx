@@ -1,3 +1,13 @@
+/**
+ * Component: Overlay drag-and-drop นำเข้า Excel ทั้งหน้า
+ *
+ * หน้าที่:
+ * - แสดง overlay เมื่อลากไฟล์ Excel เข้ามาในหน้า PriceSetup
+ * - ส่งไฟล์ให้ parent ประมวลผล (parse + preview)
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (onFileDropped → handleImportFile)
+ */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TbUpload } from "react-icons/tb";

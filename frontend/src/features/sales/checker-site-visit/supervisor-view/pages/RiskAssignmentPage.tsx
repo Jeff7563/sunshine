@@ -17,7 +17,7 @@ import {
   TbShieldCheck,
   TbShieldExclamation,
 } from "react-icons/tb";
-import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import type { RiskLevel, ProductSalesRequest, SiteVisitTask } from '@/regionAPI/sl/sl_checker_site_visit/types';
 import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
 
 import {
@@ -70,6 +70,7 @@ export default function RiskAssignmentPage() {
     }
 
     try {
+      const assignedDate = new Date().toISOString().slice(0, 10);
       const list = checkerStore.getRequests();
       const updated = list.map((r) =>
         r.id === request.id
@@ -79,24 +80,21 @@ export default function RiskAssignmentPage() {
               riskLevel,
               assignedTo: assignId,
               assignedToName: assignName,
-              assignedDate: new Date().toISOString().split("T")[0],
+              assignedDate,
             }
           : r,
       );
       checkerStore.setRequests(updated);
 
-      const tasks = checkerStore.getTasks();
-      checkerStore.setTasks([
-        ...tasks,
-        {
-          ...request,
-          status: "pending_visit",
-          riskLevel,
-          assignedTo: assignId,
-          assignedToName: assignName,
-          assignedDate: new Date().toISOString().split("T")[0],
-        },
-      ]);
+      const newTask: SiteVisitTask = {
+        ...request,
+        status: "pending_visit",
+        riskLevel,
+        assignedTo: assignId,
+        assignedToName: assignName,
+        assignedDate,
+      };
+      checkerStore.setTasks([...checkerStore.getTasks(), newTask]);
     } catch (e) {
       console.error("Failed to assign task", e);
     }

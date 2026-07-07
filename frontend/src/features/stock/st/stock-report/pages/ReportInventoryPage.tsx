@@ -17,7 +17,9 @@ import {
 } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useMotorcycleCategories } from '@/regionAPI/pd/pd_motorcycles';
+import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
+import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -33,6 +35,9 @@ interface InventoryVehicle {
   brand: string;
   model_desc: string;
   color: string;
+  product_type?: string;
+  type_code?: string;
+  engine_size?: number;
   warehouse_id: string;
   warehouse_name: string;
   stock_status: string;
@@ -63,8 +68,10 @@ const ReportInventoryPage = () => {
   const { items } = useStStockReceive();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
+  const { data: productTypes } = usePdProductTypeVehicle();
+  const typeCodeOptions = models.map((m) => ({ code: `M-${m.model_id}`, name: m.model_name }));
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters, resetFilters] = useLocalStorageState('stock.report.inventory.filters', {
     date_as_of: new Date().toISOString().split('T')[0] || '',
     brand: '', brand_name: '',
     model: '', model_name: '',
@@ -72,7 +79,6 @@ const ReportInventoryPage = () => {
     warehouse_id: '', warehouse_name: '',
     color: '', color_name: '',
     engine_size_min: '0',
-    storage_status: '', storage_status_name: '',
     product_type: '', product_type_name: '',
     creditor_code: '', creditor_name: '',
   });
@@ -94,7 +100,7 @@ const ReportInventoryPage = () => {
 
   const [modals, setModals] = useState({
     brand: false, model: false, type_code: false, warehouse: false,
-    color: false, storage_status: false, product_type: false, creditor: false
+    color: false, product_type: false, creditor: false
   });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
@@ -119,6 +125,9 @@ const ReportInventoryPage = () => {
         if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
         if (filters.creditor_code && !v.creditor_code?.includes(filters.creditor_code)) return false;
         if (filters.warehouse_id && v.warehouse_id !== filters.warehouse_id) return false;
+        if (filters.product_type && v.product_type !== filters.product_type) return false;
+        if (filters.type_code && v.type_code !== filters.type_code) return false;
+        if (filters.engine_size_min && Number.parseFloat(filters.engine_size_min) > 0 && Number(v.engine_size) < Number.parseFloat(filters.engine_size_min)) return false;
         return true;
       })
       .sort((a, b) => {
@@ -128,7 +137,7 @@ const ReportInventoryPage = () => {
         const bm = `${b.brand} ${b.model_desc} ${b.color}`;
         return am.localeCompare(bm);
       });
-  }, [items, filters.date_as_of, filters.brand, filters.model, filters.color, filters.creditor_code, filters.warehouse_id, sortOrder]);
+  }, [items, filters.date_as_of, filters.brand, filters.model, filters.color, filters.creditor_code, filters.warehouse_id, filters.product_type, filters.type_code, filters.engine_size_min, sortOrder]);
 
   const {
     currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
@@ -136,18 +145,7 @@ const ReportInventoryPage = () => {
   } = usePagination(processedData);
 
   const handleResetFilters = () => {
-    setFilters({
-      date_as_of: new Date().toISOString().split('T')[0] || '',
-      brand: '', brand_name: '',
-      model: '', model_name: '',
-      type_code: '', type_code_name: '',
-      warehouse_id: '', warehouse_name: '',
-      color: '', color_name: '',
-      engine_size_min: '0',
-      storage_status: '', storage_status_name: '',
-      product_type: '', product_type_name: '',
-      creditor_code: '', creditor_name: '',
-    });
+    resetFilters();
     setSortOrder('by_model_type_color');
     setStockStatus('all');
     setProcessedData([]);
@@ -237,22 +235,20 @@ const ReportInventoryPage = () => {
               {/* Lookup Parameters Grid */}
               <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
                 <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val || '' }))} />
-                <LookupField label="ยี่ห้อรถ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
-                <LookupField label="รุ่นรถ" value={filters.model_name} onClick={() => setModal('model', true)} />
+                <LookupField label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
+                <LookupField label="รุ่นสินค้าย่อย" value={filters.model_name} onClick={() => setModal('model', true)} />
                 <LookupField label="แบบรถ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
 
                 <LookupField label="คลังสินค้าที่เก็บ" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
                 <LookupField label="สีรถ" value={filters.color_name} onClick={() => setModal('color', true)} />
                 <InputField 
-                  label="ขนาดเครื่องยนต์ (>= CC)" 
+                  label="ขนาดกระบอกสูบ (ซีซี)"
                   value={filters.engine_size_min === '0' ? '' : filters.engine_size_min} 
                   onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} 
                   placeholder="เช่น 110"
                 />
-                <LookupField label="สถานที่เก็บรถ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
-
                 <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
-                <LookupField label="เจ้าหนี้ / ผู้จำหน่าย" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
+                <LookupField label="เจ้าหนี้" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
               </FormSection>
 
               {/* Segmented Options */}
@@ -273,7 +269,7 @@ const ReportInventoryPage = () => {
 
                   {/* Stock Status Selector */}
                   <SegmentedControl
-                    label="สภาพรถยนต์"
+                    label="สภาพรถ"
                     value={stockStatus}
                     onChange={(val) => setStockStatus(val as StockStatusFilter)}
                     options={[
@@ -432,12 +428,11 @@ const ReportInventoryPage = () => {
 
       {/* Lookup Modals */}
       <LookupModal open={modals.brand} title="เลือกยี่ห้อ" columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} data={brands} onClose={() => setModal('brand', false)} onSelect={(b: any) => { setFilters(p => ({ ...p, brand: String(b.brand_id), brand_name: String(b.brand_name) })); setModal('brand', false); }} />
-      <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
-      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]} data={[]} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
+      <LookupModal open={modals.model} title="เลือกรุ่นสินค้าย่อย" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]} data={models.filter(m => !filters.brand || m.brand_id === Number(filters.brand))} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters(p => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
+      <LookupModal open={modals.type_code} title="เลือกแบบ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]} data={typeCodeOptions} onClose={() => setModal('type_code', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) })); setModal('type_code', false); }} />
       <LookupModal open={modals.warehouse} title="เลือกคลังที่เก็บ" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('warehouse', false)} onSelect={(w: any) => { setFilters(p => ({ ...p, warehouse_id: String(w.warehouse_id), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
       <LookupModal open={modals.color} title="เลือกสี" columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]} data={colors} onClose={() => setModal('color', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, color: String(c.color_id || c.coler_id), color_name: String(c.color_name || c.coler_name) })); setModal('color', false); }} />
-      <LookupModal open={modals.storage_status} title="เลือกสถานที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
-      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
+      <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={productTypes} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
       <LookupModal open={modals.creditor} title="เลือกเจ้าหนี้" columns={[{ key: 'supplier_id', label: 'รหัส' }, { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, creditor_code: String(c.supplier_id), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
 
       <ScrollToTop containerRef={scrollRef} />
