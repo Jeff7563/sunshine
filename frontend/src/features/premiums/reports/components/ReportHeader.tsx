@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbFileAnalytics, TbLockOpen } from 'react-icons/tb';
-import { FaFilePdf, FaFileExcel } from 'react-icons/fa';
+import { FaFilePdf, FaFileExcel } from 'react-icons/fa';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 

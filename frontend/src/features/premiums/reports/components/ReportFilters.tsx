@@ -3,7 +3,7 @@
  * สำหรับใช้งานในรายงานย่อยหรือแม่แบบรายงานพรีเมียมทั่วไป
  */
 import React from 'react';
-import { TbFilter, TbSearch, TbCalendar, TbBox } from 'react-icons/tb';
+import { TbFilter, TbSearch, TbCalendar, TbBox } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 

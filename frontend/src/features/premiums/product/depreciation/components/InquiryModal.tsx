@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbSearch, TbX } from 'react-icons/tb';
+import { TbSearch, TbX } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface DepreciationProduct {
