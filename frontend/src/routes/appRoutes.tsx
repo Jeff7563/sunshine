@@ -224,6 +224,7 @@ import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/O
 
 import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
 import FinanceRoutePlaceholderPage from '@/features/finance/pages/FinanceRoutePlaceholderPage';
+const CancelInstallmentPage = lazy(() => import('@/features/finance/cancel-installment/pages/CancelInstallmentPage'));
 
 const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
 const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
@@ -565,6 +566,7 @@ const AppRoutes = () => {
           >
             <Route index element={<Navigate to="/finance/payment" replace />} />
             <Route path="payment" element={<FinancePaymentPage />} />
+            <Route path="cancel-installment" element={<CancelInstallmentPage />} />
             <Route path="cashier-opening-balance" element={<FinanceRoutePlaceholderPage />} />
             <Route path="bill-collector-invoice" element={<FinanceRoutePlaceholderPage />} />
             <Route path="bill-collector-payment" element={<FinanceRoutePlaceholderPage />} />
