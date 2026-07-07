@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { LookupModal } from '@/features/stock/components'
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch'
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import {
   BANK_OPTIONS,
   MOCK_CUSTOMERS,
