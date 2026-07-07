@@ -1,3 +1,13 @@
+/**
+ * Component: Select dropdown แบบ native <select> สำหรับฟอร์ม section
+ *
+ * หน้าที่:
+ * - แสดง label + select พร้อม placeholder (ใช้กับ options แบบง่าย)
+ *
+ * เชื่อมกับ:
+ * - ใช้ใน section ต่างๆ ที่ยังไม่ได้เปลี่ยนเป็น InlineCreateSelect
+ * - Layout: sectionLayout.ts (SECTION_SELECT_CLS)
+ */
 export const SECTION_SELECT_CLS =
   "w-full h-[42px] rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white";
 

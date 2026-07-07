@@ -1,3 +1,15 @@
+/**
+ * Component: ฟิลด์ยี่ห้อ / รุ่น / แบบ (ใช้ร่วมแท็บเงินสดและเงินผ่อน)
+ *
+ * หน้าที่:
+ * - InlineCreateSelect สำหรับเลือกหรือสร้างยี่ห้อ, รุ่น, แบบ
+ * - Helper parsePriceField, formatPriceWithDecimal สำหรับฟิลด์ราคา
+ *
+ * เชื่อมกับ:
+ * - ใช้ใน: CashPriceSection, FinancePriceSection, InstallmentCalculatorModal
+ * - Master data: pd_product_brand, pd_product_submodel, pd_product_design_style
+ * - Modal สร้างใหม่: BrandModal, ModelModal, DesignStyleModal (เปิดจาก PriceSetup)
+ */
 import { InlineCreateSelect } from "@/components/forms";
 
 export interface SelectOption {

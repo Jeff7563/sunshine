@@ -1,3 +1,14 @@
+/**
+ * Helper: สร้างข้อมูล preview สำหรับ SweetAlert ยืนยันก่อนบันทึก
+ *
+ * หน้าที่:
+ * - แปลง form data เป็น label อ่านง่าย (ยี่ห้อ, รุ่น, ราคา, งวด ฯลฯ)
+ * - แยก preview ตามแท็บ cash / finance
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (ก่อน save / submit approval)
+ * - Form: PdProductPriceFormData จาก useProductPricePage
+ */
 import type { PdProductPriceFormData } from "@/regionAPI/pd/pd_product_price";
 
 type Option = { value: number; label: string };

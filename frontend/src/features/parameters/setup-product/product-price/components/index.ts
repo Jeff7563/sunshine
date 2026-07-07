@@ -1,3 +1,10 @@
+/**
+ * Barrel export: components ของ feature ตั้งราคามาตรฐาน
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx
+ * - Re-export จาก: index.ts (feature root)
+ */
 export { BrandModal } from "./BrandModal";
 export { ModelModal } from "./ModelModal";
 export { DesignStyleModal } from "./DesignStyleModal";

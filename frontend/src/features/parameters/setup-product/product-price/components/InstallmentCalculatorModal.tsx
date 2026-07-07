@@ -1,3 +1,18 @@
+/**
+ * Component: Popup คำนวณค่างวดรถ
+ *
+ * หน้าที่:
+ * - เลือกยี่ห้อ/รุ่น/แบบ → ดึงยอดจัดจาก priceRecords ที่ตรงกัน
+ * - กรอก %ดาวน์หรือยอดดาวน์, เลือกงวดและดอกเบี้ย → คำนวณค่างวด (financeCalc)
+ * - แก้ไขดาวน์ปัดเศษได้หลังคำนวณ
+ * - ปุ่ม "นำเข้าฟอร์ม" ส่งข้อมูลรถ + ค่างวดกลับไปยังฟอร์มตั้งราคามาตรฐาน
+ *
+ * เชื่อมกับ:
+ * - เปิดจาก: components/sections/FinancePriceSection.tsx (ปุ่ม "คำนวณค่างวดรถ")
+ * - Callback: onApplyToForm → applyFinanceFromCalculator ใน useProductPricePage
+ * - Options: รับ downPercentOptions / interestOptions / installmentOptions จาก FinancePriceSection
+ * - สูตร: @/regionAPI/pd/pd_product_price/financeCalc (calcInstallmentPreview, recalcFromRoundedDown)
+ */
 import { useEffect, useMemo, useState } from "react";
 import { TbCalculator } from "react-icons/tb";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
@@ -6,19 +21,18 @@ import type { PdProductPriceRecord } from "@/regionAPI/pd/pd_product_price";
 import {
   calcDownPaymentExact,
   calcInstallmentPreview,
+  recalcFromRoundedDown,
+  type InstallmentCalculatorApplyPayload,
   type InstallmentPreviewResult,
 } from "@/regionAPI/pd/pd_product_price/financeCalc";
-import {
-  FINANCE_DOWN_PERCENT_OPTIONS,
-  FINANCE_INSTALLMENT_OPTIONS,
-  FINANCE_INTEREST_RATE_OPTIONS,
-} from "@/regionAPI/pd/pd_product_price/financeSelectOptions";
+import type { FinanceSelectOption } from "@/regionAPI/pd/pd_product_price/financeFieldOptionsApi";
+import { withCurrentOption } from "@/regionAPI/pd/pd_product_price/financeSelectOptions";
+import { InlineCreateSelect } from "@/components/forms";
 import {
   formatPriceWithDecimal,
   parsePriceField,
-  type SelectOption,
+  type ProductIdentityFieldsProps,
 } from "./sections/ProductIdentityFields";
-import SectionFormSelect from "./sections/SectionFormSelect";
 import {
   FIELD_GROUP,
   FIELD_GROUP_TITLE,
@@ -31,115 +45,25 @@ export interface InstallmentCalculatorPrefill {
   design_style_id: number | null;
 }
 
-// TODO: ลบ mock เมื่อมีข้อมูลจริง — ตั้งเป็น false เพื่อปิด
-const USE_INSTALLMENT_CALC_MOCK = true;
-
-const MOCK_BRAND_ID = 9001;
-const MOCK_MODEL_ID = 9002;
-const MOCK_DESIGN_ID = 9003;
-
-const MOCK_BRAND_OPTIONS: SelectOption[] = [
-  { value: MOCK_BRAND_ID, label: "Yamaha (mock)" },
-  { value: 9004, label: "Honda (mock)" },
-];
-
-const MOCK_SUBMODEL_OPTIONS: SelectOption[] = [
-  { value: MOCK_MODEL_ID, label: "แกรน (Grand Filano)" },
-  { value: 9005, label: "NMAX" },
-  { value: 9006, label: "PCX 160" },
-];
-
-const MOCK_DESIGN_OPTIONS: SelectOption[] = [
-  { value: MOCK_DESIGN_ID, label: "มาตรฐาน" },
-  { value: 9007, label: "ABS" },
-];
-
-const MOCK_PRICE_RECORDS: PdProductPriceRecord[] = [
-  {
-    price_id: 90001,
-    brand_id: MOCK_BRAND_ID,
-    model_id: MOCK_MODEL_ID,
-    design_style_id: MOCK_DESIGN_ID,
-    retail_price_inc_vat: 46000,
-    remark: "mock yamaha grand",
-    is_active: true,
-    approval_status: "approved",
-    finance: {
-      brand_id: MOCK_BRAND_ID,
-      model_id: MOCK_MODEL_ID,
-      design_style_id: MOCK_DESIGN_ID,
-      finance_amount: 46000,
-      down_payment: null,
-      down_percent: null,
-      finance_after_down: null,
-      interest_rate: null,
-      installment_count: null,
-      installment_amount: null,
-      theft_insurance: null,
-    },
-  },
-  {
-    price_id: 90002,
-    brand_id: MOCK_BRAND_ID,
-    model_id: 9005,
-    design_style_id: MOCK_DESIGN_ID,
-    retail_price_inc_vat: 89900,
-    remark: "mock yamaha nmax",
-    is_active: true,
-    approval_status: "approved",
-    finance: {
-      brand_id: MOCK_BRAND_ID,
-      model_id: 9005,
-      design_style_id: MOCK_DESIGN_ID,
-      finance_amount: 89900,
-      down_payment: null,
-      down_percent: null,
-      finance_after_down: null,
-      interest_rate: null,
-      installment_count: null,
-      installment_amount: null,
-      theft_insurance: null,
-    },
-  },
-  {
-    price_id: 90003,
-    brand_id: 9004,
-    model_id: 9006,
-    design_style_id: 9007,
-    retail_price_inc_vat: 99900,
-    remark: "mock honda pcx",
-    is_active: true,
-    approval_status: "approved",
-    finance: {
-      brand_id: 9004,
-      model_id: 9006,
-      design_style_id: 9007,
-      finance_amount: 99900,
-      down_payment: null,
-      down_percent: null,
-      finance_after_down: null,
-      interest_rate: null,
-      installment_count: null,
-      installment_amount: null,
-      theft_insurance: null,
-    },
-  },
-];
-
-const MOCK_PREFILL: InstallmentCalculatorPrefill = {
-  brand_id: MOCK_BRAND_ID,
-  model_id: MOCK_MODEL_ID,
-  design_style_id: MOCK_DESIGN_ID,
-};
-
-interface InstallmentCalculatorModalProps {
+interface InstallmentCalculatorModalProps
+  extends Omit<
+    ProductIdentityFieldsProps,
+    | "brandId"
+    | "modelId"
+    | "designStyleId"
+    | "onBrandChange"
+    | "onModelChange"
+    | "onDesignChange"
+  > {
   isOpen: boolean;
   onClose: () => void;
   priceRecords: PdProductPriceRecord[];
-  brandOptions: SelectOption[];
-  submodelOptions: SelectOption[];
-  designOptions: SelectOption[];
+  downPercentOptions: FinanceSelectOption[];
+  interestOptions: FinanceSelectOption[];
+  installmentOptions: FinanceSelectOption[];
+  optionsLoading?: boolean;
   prefill?: InstallmentCalculatorPrefill;
+  onApplyToForm?: (payload: InstallmentCalculatorApplyPayload) => void;
 }
 
 const InstallmentCalculatorModal = ({
@@ -149,28 +73,17 @@ const InstallmentCalculatorModal = ({
   brandOptions,
   submodelOptions,
   designOptions,
+  downPercentOptions: downPercentBase,
+  interestOptions: interestBase,
+  installmentOptions: installmentBase,
+  optionsLoading = false,
+  onTriggerCreateBrand,
+  onTriggerCreateModel,
+  onTriggerCreateDesign,
+  onModelWithoutBrand,
   prefill,
+  onApplyToForm,
 }: InstallmentCalculatorModalProps) => {
-  const resolvedBrandOptions = USE_INSTALLMENT_CALC_MOCK
-    ? [...MOCK_BRAND_OPTIONS, ...brandOptions]
-    : brandOptions;
-  const resolvedSubmodelOptions = USE_INSTALLMENT_CALC_MOCK
-    ? [...MOCK_SUBMODEL_OPTIONS, ...submodelOptions]
-    : submodelOptions;
-  const resolvedDesignOptions = USE_INSTALLMENT_CALC_MOCK
-    ? [...MOCK_DESIGN_OPTIONS, ...designOptions]
-    : designOptions;
-  const resolvedPriceRecords = USE_INSTALLMENT_CALC_MOCK
-    ? [...MOCK_PRICE_RECORDS, ...priceRecords]
-    : priceRecords;
-  const resolvedPrefill =
-    USE_INSTALLMENT_CALC_MOCK &&
-    (prefill?.brand_id == null ||
-      prefill?.model_id == null ||
-      prefill?.design_style_id == null)
-      ? MOCK_PREFILL
-      : prefill;
-
   const [brandId, setBrandId] = useState<number | null>(null);
   const [modelId, setModelId] = useState<number | null>(null);
   const [designStyleId, setDesignStyleId] = useState<number | null>(null);
@@ -179,27 +92,29 @@ const InstallmentCalculatorModal = ({
   const [installmentCount, setInstallmentCount] = useState<number | null>(null);
   const [interestRate, setInterestRate] = useState<number | null>(null);
   const [result, setResult] = useState<InstallmentPreviewResult | null>(null);
+  const [roundedDownInput, setRoundedDownInput] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
-    setBrandId(resolvedPrefill?.brand_id ?? null);
-    setModelId(resolvedPrefill?.model_id ?? null);
-    setDesignStyleId(resolvedPrefill?.design_style_id ?? null);
+    setBrandId(prefill?.brand_id ?? null);
+    setModelId(prefill?.model_id ?? null);
+    setDesignStyleId(prefill?.design_style_id ?? null);
     setDownPercent(null);
     setDownPayment(null);
     setInstallmentCount(null);
     setInterestRate(null);
     setResult(null);
+    setRoundedDownInput("");
   }, [
     isOpen,
-    resolvedPrefill?.brand_id,
-    resolvedPrefill?.model_id,
-    resolvedPrefill?.design_style_id,
+    prefill?.brand_id,
+    prefill?.model_id,
+    prefill?.design_style_id,
   ]);
 
   const vehiclePrice = useMemo(() => {
     if (brandId == null || modelId == null || designStyleId == null) return null;
-    const match = resolvedPriceRecords.find(
+    const match = priceRecords.find(
       (r) =>
         r.brand_id === brandId &&
         r.model_id === modelId &&
@@ -208,9 +123,46 @@ const InstallmentCalculatorModal = ({
         r.is_active !== false,
     );
     return match?.finance?.finance_amount ?? null;
-  }, [resolvedPriceRecords, brandId, modelId, designStyleId]);
+  }, [priceRecords, brandId, modelId, designStyleId]);
 
-  const clearResult = () => setResult(null);
+  const matchedPriceRecord = useMemo(() => {
+    if (brandId == null || modelId == null || designStyleId == null) return null;
+    return (
+      priceRecords.find(
+        (r) =>
+          r.brand_id === brandId &&
+          r.model_id === modelId &&
+          r.design_style_id === designStyleId &&
+          r.is_active !== false,
+      ) ?? null
+    );
+  }, [priceRecords, brandId, modelId, designStyleId]);
+
+  const clearResult = () => {
+    setResult(null);
+    setRoundedDownInput("");
+  };
+
+  const applyRoundedDown = (rounded: number) => {
+    if (
+      !result ||
+      vehiclePrice == null ||
+      installmentCount == null ||
+      interestRate == null ||
+      result.downPaymentExact == null
+    ) {
+      return;
+    }
+    setResult(
+      recalcFromRoundedDown({
+        vehiclePrice,
+        downPaymentExact: result.downPaymentExact,
+        downPaymentRounded: rounded,
+        interestRate,
+        installmentCount,
+      }),
+    );
+  };
 
   const handleBrandChange = (val: number | null) => {
     setBrandId(val);
@@ -265,6 +217,35 @@ const InstallmentCalculatorModal = ({
       setDownPayment(preview.downPaymentExact);
     }
     setResult(preview);
+    setRoundedDownInput(
+      preview.downPaymentRounded != null
+        ? String(preview.downPaymentRounded)
+        : "",
+    );
+  };
+
+  const handleRoundedDownChange = (raw: string) => {
+    setRoundedDownInput(raw);
+    if (raw === "") return;
+    const rounded = parsePriceField(raw);
+    if (rounded == null) return;
+    applyRoundedDown(rounded);
+  };
+
+  const handleRoundedDownBlur = () => {
+    if (roundedDownInput === "") {
+      if (result?.downPaymentRounded != null) {
+        setRoundedDownInput(String(result.downPaymentRounded));
+      }
+      return;
+    }
+    const rounded = parsePriceField(roundedDownInput);
+    if (rounded != null) {
+      applyRoundedDown(rounded);
+      setRoundedDownInput(String(rounded));
+    } else if (result?.downPaymentRounded != null) {
+      setRoundedDownInput(String(result.downPaymentRounded));
+    }
   };
 
   const canCalculate =
@@ -273,20 +254,81 @@ const InstallmentCalculatorModal = ({
     interestRate != null &&
     (downPercent != null || downPayment != null);
 
-  const installmentOptions = FINANCE_INSTALLMENT_OPTIONS.map((n) => ({
-    value: n,
-    label: `${n} เดือน`,
-  }));
+  const canApplyToForm =
+    result != null &&
+    onApplyToForm != null &&
+    brandId != null &&
+    modelId != null &&
+    designStyleId != null &&
+    vehiclePrice != null &&
+    interestRate != null &&
+    installmentCount != null &&
+    result.downPaymentRounded != null &&
+    result.financeAfterDown != null &&
+    result.installmentAmount != null;
 
-  const interestOptions = FINANCE_INTEREST_RATE_OPTIONS.map((o) => ({
-    value: o.value,
-    label: o.label,
-  }));
+  const handleApplyToForm = () => {
+    if (!canApplyToForm || !result) return;
 
-  const downPercentOptions = FINANCE_DOWN_PERCENT_OPTIONS.map((o) => ({
-    value: o.value,
-    label: o.label,
-  }));
+    const inferredDownPercent =
+      downPercent ??
+      (result.downPaymentExact != null && vehiclePrice! > 0
+        ? Math.round((result.downPaymentExact / vehiclePrice!) * 10000) / 100
+        : null);
+
+    const brandOption = brandOptions.find((o) => o.value === brandId);
+    const modelOption = submodelOptions.find((o) => o.value === modelId);
+    const designOption = designOptions.find((o) => o.value === designStyleId);
+
+    if (!brandOption || !modelOption || !designOption) return;
+
+    const cashPrice =
+      matchedPriceRecord?.cash?.cash_price ??
+      matchedPriceRecord?.retail_price_inc_vat ??
+      null;
+    const remark =
+      matchedPriceRecord?.cash?.remark ?? matchedPriceRecord?.remark ?? "";
+
+    onApplyToForm!({
+      brand_id: brandId!,
+      model_id: modelId!,
+      design_style_id: designStyleId!,
+      finance_amount: vehiclePrice!,
+      down_percent: inferredDownPercent,
+      down_payment: result.downPaymentRounded!,
+      finance_after_down: result.financeAfterDown!,
+      interest_rate: interestRate!,
+      installment_count: installmentCount!,
+      installment_amount: result.installmentAmount!,
+      cash_price: cashPrice,
+      remark,
+    });
+    onClose();
+  };
+
+  const downPercentOptions = useMemo(
+    () => withCurrentOption(downPercentBase, downPercent, (v) => `${v}%`),
+    [downPercentBase, downPercent],
+  );
+
+  const interestOptions = useMemo(
+    () => withCurrentOption(interestBase, interestRate, (v) => `${v}%`),
+    [interestBase, interestRate],
+  );
+
+  const installmentOptions = useMemo(
+    () =>
+      withCurrentOption(
+        installmentBase.map((opt) =>
+          opt.label.includes("เดือน")
+            ? opt
+            : { ...opt, label: `${opt.value} เดือน` },
+        ),
+        installmentCount,
+        (v) => `${v} เดือน`,
+      ),
+    [installmentBase, installmentCount],
+  );
 
   const identityReady =
     brandId != null && modelId != null && designStyleId != null;
@@ -297,7 +339,7 @@ const InstallmentCalculatorModal = ({
     <ModalFrame
       title="คำนวณค่างวดรถ"
       subtitle="เลือกยี่ห้อ รุ่น และแบบ เพื่อคำนวณเงินดาวน์และค่างวด"
-      maxWidth="2xl"
+      maxWidth="4xl"
       onClose={onClose}
       footerContent={
         <>
@@ -308,6 +350,16 @@ const InstallmentCalculatorModal = ({
           >
             ปิด
           </button>
+          {result && onApplyToForm && (
+            <button
+              type="button"
+              onClick={handleApplyToForm}
+              disabled={!canApplyToForm}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary-700 bg-primary-50 border border-primary-200 rounded-lg hover:bg-primary-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              นำเข้าฟอร์ม
+            </button>
+          )}
           <button
             type="button"
             onClick={handleCalculate}
@@ -324,28 +376,37 @@ const InstallmentCalculatorModal = ({
         <div className={FIELD_GROUP}>
           <p className={FIELD_GROUP_TITLE}>ข้อมูลรถ</p>
           <div className={SECTION_GRID}>
-            <SectionFormSelect
+            <InlineCreateSelect
               label="ยี่ห้อ"
-              placeholder="เลือกยี่ห้อ..."
+              placeholder="ค้นหาหรือเลือกยี่ห้อ..."
+              options={brandOptions}
               value={brandId}
-              options={resolvedBrandOptions}
-              onChange={handleBrandChange}
+              onChange={(val) => handleBrandChange(val as number)}
+              onTriggerCreate={onTriggerCreateBrand}
               required
             />
-            <SectionFormSelect
+            <InlineCreateSelect
               label="รุ่น"
-              placeholder="เลือกรุ่น..."
+              placeholder="ค้นหาหรือเลือกรุ่น..."
+              options={submodelOptions}
               value={modelId}
-              options={resolvedSubmodelOptions}
-              onChange={handleModelChange}
+              onChange={(val) => handleModelChange(val as number)}
+              onTriggerCreate={(name) => {
+                if (!brandId) {
+                  onModelWithoutBrand?.();
+                  return;
+                }
+                onTriggerCreateModel(name);
+              }}
               required
             />
-            <SectionFormSelect
+            <InlineCreateSelect
               label="แบบ"
-              placeholder="เลือกแบบ..."
+              placeholder="ค้นหาหรือเลือกแบบ..."
+              options={designOptions}
               value={designStyleId}
-              options={resolvedDesignOptions}
-              onChange={handleDesignChange}
+              onChange={(val) => handleDesignChange(val as number)}
+              onTriggerCreate={onTriggerCreateDesign}
               required
             />
             <FormInput
@@ -367,12 +428,16 @@ const InstallmentCalculatorModal = ({
         <div className={FIELD_GROUP}>
           <p className={FIELD_GROUP_TITLE}>การคำนวณ</p>
           <div className={SECTION_GRID}>
-            <SectionFormSelect
+            <InlineCreateSelect
               label="เงินดาวน์ (%)"
-              placeholder="เลือก %ดาวน์..."
-              value={downPercent}
+              placeholder={
+                optionsLoading ? "กำลังโหลด..." : "ค้นหาหรือเลือก %ดาวน์..."
+              }
               options={downPercentOptions}
-              onChange={handleDownPercentChange}
+              value={downPercent}
+              onChange={(val) => handleDownPercentChange(val as number)}
+              disabled={optionsLoading}
+              noCreate
             />
             <FormInput
               label="เงินดาวน์ (บาท)"
@@ -381,26 +446,34 @@ const InstallmentCalculatorModal = ({
               value={downPayment ?? ""}
               onChange={handleDownPaymentChange}
             />
-            <SectionFormSelect
+            <InlineCreateSelect
               label="งวดผ่อนชำระ (เดือน)"
-              placeholder="เลือกจำนวนงวด..."
-              value={installmentCount}
+              placeholder={
+                optionsLoading ? "กำลังโหลด..." : "เลือกจำนวนงวด..."
+              }
               options={installmentOptions}
+              value={installmentCount}
               onChange={(val) => {
-                setInstallmentCount(val);
+                setInstallmentCount(val as number);
                 clearResult();
               }}
+              disabled={optionsLoading}
+              noCreate
               required
             />
-            <SectionFormSelect
+            <InlineCreateSelect
               label="ดอกเบี้ย"
-              placeholder="เลือกดอกเบี้ย..."
-              value={interestRate}
+              placeholder={
+                optionsLoading ? "กำลังโหลด..." : "ค้นหาหรือเลือกดอกเบี้ย..."
+              }
               options={interestOptions}
+              value={interestRate}
               onChange={(val) => {
-                setInterestRate(val);
+                setInterestRate(val as number);
                 clearResult();
               }}
+              disabled={optionsLoading}
+              noCreate
               required
             />
           </div>
@@ -408,18 +481,46 @@ const InstallmentCalculatorModal = ({
 
         {result && (
           <div className={FIELD_GROUP}>
-            <p className={FIELD_GROUP_TITLE}>ผลการคำนวณค่างวดต่อเดือน</p>
+            <p className={FIELD_GROUP_TITLE}>ผลการคำนวณ</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+              <ResultCard
+                label="ดาวน์ (ไม่ปัดเศษ)"
+                value={result.downPaymentExact}
+              />
+              <div className="rounded-lg border border-gray-100 bg-white p-3 space-y-1.5">
+                <label className="block text-xs font-medium text-gray-500">
+                  ดาวน์ (ปัดเศษ)
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={roundedDownInput}
+                  onChange={(e) => handleRoundedDownChange(e.target.value)}
+                  onBlur={handleRoundedDownBlur}
+                  className="w-full h-[42px] rounded-lg border border-gray-200 px-3 text-sm font-semibold tabular-nums text-gray-800 focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white"
+                />
+              </div>
+              <ResultCard
+                label="ยอดจัดหลังดาวน์"
+                value={result.financeAfterDown}
+              />
+              <ResultCard
+                label="ดอกเบี้ยทำสัญญา"
+                value={result.contractInterest}
+              />
+            </div>
             <div className="rounded-lg border border-primary-200 bg-primary-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <p className="text-sm font-medium text-primary-700">
                   ค่างวดต่อเดือน
                 </p>
                 <p className="text-xs text-primary-600/80 mt-0.5">
-                  จำนวนเงินที่ต้องผ่อนชำระในแต่ละเดือน
+                  (ยอดจัดหลังดาวน์ + ดอกเบี้ยทำสัญญา) ÷ จำนวนงวด (ไม่ปัดเศษ)
                 </p>
               </div>
               <p className="text-2xl font-bold tabular-nums text-primary-800">
-                {formatPriceWithDecimal(result.installmentAmount) || "-"}
+                {formatAmountRaw(result.installmentAmount)}
                 <span className="text-sm font-medium text-primary-600 ml-1">
                   บาท
                 </span>
@@ -431,5 +532,29 @@ const InstallmentCalculatorModal = ({
     </ModalFrame>
   );
 };
+
+function ResultCard({
+  label,
+  value,
+}: {
+  label: string;
+  value: number | null;
+}) {
+  return (
+    <div className="rounded-lg border border-gray-100 bg-white p-3">
+      <p className="text-xs font-medium text-gray-500 mb-1">{label}</p>
+      <p className="text-lg font-semibold tabular-nums text-gray-800">
+        {formatAmountRaw(value)}
+      </p>
+    </div>
+  );
+}
+
+function formatAmountRaw(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return "-";
+  return value.toLocaleString("th-TH", {
+    maximumFractionDigits: 10,
+  });
+}
 
 export default InstallmentCalculatorModal;

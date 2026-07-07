@@ -1,3 +1,15 @@
+/**
+ * Component: แท็บเงินสด — ฟอร์มตั้งราคามาตรฐาน
+ *
+ * หน้าที่:
+ * - แสดงฟิลด์ยี่ห้อ/รุ่น/แบบ, ราคาสด, หมายเหตุ
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (แท็บ "เงินสด" ใน LineTabs)
+ * - Parent ส่ง: cash, onCashFieldChange, identity options + create callbacks
+ * - ลูก: ProductIdentityFields
+ * - API: @/regionAPI/pd/pd_product_price (PdProductPriceCashSection)
+ */
 import FormInput from "@/components/setup/FormInput";
 import type { PdProductPriceCashSection } from "@/regionAPI/pd/pd_product_price";
 import ProductIdentityFields, {

@@ -1,27 +1,38 @@
-import { useState } from "react";
+/**
+ * Component: แท็บเงินผ่อน — ฟอร์มตั้งราคามาตรฐาน
+ *
+ * หน้าที่:
+ * - แสดงฟิลด์ยี่ห้อ/รุ่น/แบบ, ยอดจัด, %ดาวน์, ดอกเบี้ย, จำนวนงวด, ค่างวด
+ * - เปิด InstallmentCalculatorModal สำหรับคำนวณค่างวดแล้วนำผลกลับเข้าฟอร์ม
+ * - ดึงตัวเลือก %ดาวน์ / ดอกเบี้ย / งวด จาก useFinanceFieldOptions (API)
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (แท็บ "เงินผ่อน" ใน LineTabs)
+ * - Parent ส่ง: finance, onFinanceFieldChange, applyFinanceFromCalculator, priceRecords, identity options
+ * - ลูก: InstallmentCalculatorModal, ProductIdentityFields
+ * - API/Logic: @/regionAPI/pd/pd_product_price (useFinanceFieldOptions, financeCalc, useProductPricePage)
+ */
+import { useMemo, useState } from "react";
 import { TbCalculator } from "react-icons/tb";
 import FormInput from "@/components/setup/FormInput";
 import type {
   PdProductPriceFinanceSection,
   PdProductPriceRecord,
 } from "@/regionAPI/pd/pd_product_price";
+import type { InstallmentCalculatorApplyPayload } from "@/regionAPI/pd/pd_product_price/financeCalc";
+import { useFinanceFieldOptions } from "@/regionAPI/pd/pd_product_price/useFinanceFieldOptions";
+import { InlineCreateSelect } from "@/components/forms";
 import ProductIdentityFields, {
   formatPriceWithDecimal,
   parsePriceField,
   type ProductIdentityFieldsProps,
 } from "./ProductIdentityFields";
-import SectionFormSelect from "./SectionFormSelect";
 import {
   FIELD_GROUP,
   FIELD_GROUP_TITLE,
   SECTION_GRID,
   SECTION_WRAP,
 } from "./sectionLayout";
-import {
-  FINANCE_INTEREST_RATE_OPTIONS,
-  withCurrentOption,
-  withCurrentInstallmentOption,
-} from "@/regionAPI/pd/pd_product_price/financeSelectOptions";
 import InstallmentCalculatorModal from "../InstallmentCalculatorModal";
 
 interface FinancePriceSectionProps
@@ -34,25 +45,52 @@ interface FinancePriceSectionProps
     field: K,
     value: PdProductPriceFinanceSection[K],
   ) => void;
+  onApplyFromCalculator?: (payload: InstallmentCalculatorApplyPayload) => void;
   priceRecords: PdProductPriceRecord[];
 }
 
 const FinancePriceSection = ({
   finance,
   onFinanceFieldChange,
+  onApplyFromCalculator,
   priceRecords,
   ...identityProps
 }: FinancePriceSectionProps) => {
   const [calcOpen, setCalcOpen] = useState(false);
+  const {
+    loading: financeOptionsLoading,
+    getDownPercentOptions,
+    getInterestOptions,
+    getInstallmentOptions,
+  } = useFinanceFieldOptions();
 
-  const interestOptions = withCurrentOption(
-    FINANCE_INTEREST_RATE_OPTIONS,
-    finance.interest_rate,
-    (v) => `${v}%`,
+  const downPercentOptions = useMemo(
+    () => getDownPercentOptions(finance.down_percent),
+    [getDownPercentOptions, finance.down_percent],
   );
-  const installmentOptions = withCurrentInstallmentOption(
-    finance.installment_count,
-  ).map((n) => ({ value: n, label: `${n} งวด` }));
+  const interestOptions = useMemo(
+    () => getInterestOptions(finance.interest_rate),
+    [getInterestOptions, finance.interest_rate],
+  );
+  const installmentOptions = useMemo(
+    () => getInstallmentOptions(finance.installment_count, "งวด"),
+    [getInstallmentOptions, finance.installment_count],
+  );
+
+  const financeSelectProps = useMemo(
+    () => ({
+      downPercentOptions,
+      interestOptions,
+      installmentOptions,
+      optionsLoading: financeOptionsLoading,
+    }),
+    [
+      downPercentOptions,
+      interestOptions,
+      installmentOptions,
+      financeOptionsLoading,
+    ],
+  );
 
   return (
     <div className={SECTION_WRAP}>
@@ -95,14 +133,20 @@ const FinancePriceSection = ({
             }
             required
           />
-          <FormInput
+          <InlineCreateSelect
             label="%ดาวน์"
-            type="number"
-            placeholder="0.00"
-            value={finance.down_percent ?? ""}
-            onChange={(v) =>
-              onFinanceFieldChange("down_percent", parsePriceField(v))
+            placeholder={
+              financeOptionsLoading
+                ? "กำลังโหลด..."
+                : "ค้นหาหรือเลือก %ดาวน์..."
             }
+            options={downPercentOptions}
+            value={finance.down_percent}
+            onChange={(val) =>
+              onFinanceFieldChange("down_percent", val as number)
+            }
+            disabled={financeOptionsLoading}
+            noCreate
           />
           <FormInput
             label="ดาวน์"
@@ -126,19 +170,35 @@ const FinancePriceSection = ({
       <div className={FIELD_GROUP}>
         <p className={FIELD_GROUP_TITLE}>ค่างวด</p>
         <div className={SECTION_GRID}>
-          <SectionFormSelect
+          <InlineCreateSelect
             label="ดอกเบี้ย"
-            placeholder="เลือกดอกเบี้ย..."
-            value={finance.interest_rate}
+            placeholder={
+              financeOptionsLoading
+                ? "กำลังโหลด..."
+                : "ค้นหาหรือเลือกดอกเบี้ย..."
+            }
             options={interestOptions}
-            onChange={(val) => onFinanceFieldChange("interest_rate", val)}
+            value={finance.interest_rate}
+            onChange={(val) =>
+              onFinanceFieldChange("interest_rate", val as number)
+            }
+            disabled={financeOptionsLoading}
+            noCreate
           />
-          <SectionFormSelect
+          <InlineCreateSelect
             label="จำนวนงวด"
-            placeholder="เลือกจำนวนงวด..."
-            value={finance.installment_count}
+            placeholder={
+              financeOptionsLoading
+                ? "กำลังโหลด..."
+                : "ค้นหาหรือเลือกจำนวนงวด..."
+            }
             options={installmentOptions}
-            onChange={(val) => onFinanceFieldChange("installment_count", val)}
+            value={finance.installment_count}
+            onChange={(val) =>
+              onFinanceFieldChange("installment_count", val as number)
+            }
+            disabled={financeOptionsLoading}
+            noCreate
             required
           />
           <FormInput
@@ -156,14 +216,14 @@ const FinancePriceSection = ({
         isOpen={calcOpen}
         onClose={() => setCalcOpen(false)}
         priceRecords={priceRecords}
-        brandOptions={identityProps.brandOptions}
-        submodelOptions={identityProps.submodelOptions}
-        designOptions={identityProps.designOptions}
+        {...identityProps}
+        {...financeSelectProps}
         prefill={{
           brand_id: finance.brand_id,
           model_id: finance.model_id,
           design_style_id: finance.design_style_id,
         }}
+        onApplyToForm={onApplyFromCalculator}
       />
     </div>
   );

@@ -1,3 +1,13 @@
+/**
+ * Modal: สร้างยี่ห้อสินค้าใหม่ (inline จากฟอร์มราคา)
+ *
+ * หน้าที่:
+ * - รับชื่อเริ่มต้นจาก InlineCreateSelect แล้วบันทึกยี่ห้อใหม่
+ *
+ * เชื่อมกับ:
+ * - เปิดจาก: pages/PriceSetup.tsx (เมื่อผู้ใช้พิมพ์ชื่อยี่ห้อใหม่ใน ProductIdentityFields)
+ * - API: usePdProductBrand → createBrand
+ */
 import { useState, useEffect } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import FormInput from "@/components/setup/FormInput";

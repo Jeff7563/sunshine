@@ -1,3 +1,15 @@
+/**
+ * Component: แท็บประกัน — ฟอร์มตั้งราคามาตรฐาน
+ *
+ * หน้าที่:
+ * - แสดงฟิลด์ผู้จ่ายทะเบียน, ค่าจดทะเบียน, ประกันขโมย 1 ปี
+ * - สร้างประเภทประกันใหม่ผ่าน InlineCreateSelect
+ *
+ * เชื่อมกับ:
+ * - หน้า: pages/PriceSetup.tsx (แสดงใต้แท็บเงินสด/เงินผ่อน — ใช้ร่วมทุกแท็บ)
+ * - Parent ส่ง: insurance, onInsuranceFieldChange, insuranceTypeOptions
+ * - API: @/regionAPI/pd/pd_product_price, useInsInsuranceTypes (ใน PriceSetup)
+ */
 import { SectionTitle } from "@/components";
 import FormInput from "@/components/setup/FormInput";
 import type {

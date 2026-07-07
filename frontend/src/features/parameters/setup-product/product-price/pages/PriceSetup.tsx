@@ -1,3 +1,17 @@
+/**
+ * Page: ตั้งค่าราคามาตรฐานสินค้า
+ *
+ * หน้าที่:
+ * - แสดงตารางรายการราคา + ฟอร์มเพิ่ม/แก้ไข (แท็บ เงินสด / เงินผ่อน / ประกัน)
+ * - นำเข้า/ดาวน์โหลด Excel template, drag-drop ไฟล์
+ * - เปิด modal สร้างยี่ห้อ/รุ่น/แบบ inline จากฟอร์ม
+ * - บันทึกฉบับร่าง / ส่งขออนุมัติ CEO
+ *
+ * เชื่อมกับ:
+ * - Route: /parameters/setup-product/price
+ * - RegionAPI: useProductPricePage, pd_product_price (api, financeCalc)
+ * - Components: CashPriceSection, FinancePriceSection, InsuranceSection, modals, excel
+ */
 import { useState, useMemo, useRef } from "react";
 import { FaMoneyBillWave } from "react-icons/fa6";
 import { TbUpload, TbDownload } from "react-icons/tb";
@@ -79,6 +93,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     updateField,
     updateCashField,
     updateFinanceField,
+    applyFinanceFromCalculator,
     updateInsuranceField,
     currentPage,
     setCurrentPage,
@@ -732,6 +747,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
             <FinancePriceSection
               finance={formData.finance}
               onFinanceFieldChange={updateFinanceField}
+              onApplyFromCalculator={applyFinanceFromCalculator}
               priceRecords={apiData}
               {...sectionHandlers("finance")}
             />

@@ -1,3 +1,13 @@
+/**
+ * Modal: สร้างแบบ/ดีไซน์สินค้าใหม่ (inline จากฟอร์มราคา)
+ *
+ * หน้าที่:
+ * - รับชื่อเริ่มต้นแล้วบันทึกแบบใหม่
+ *
+ * เชื่อมกับ:
+ * - เปิดจาก: pages/PriceSetup.tsx (เมื่อผู้ใช้พิมพ์ชื่อแบบใหม่ใน ProductIdentityFields)
+ * - API: usePdProductDesignStyle → createDesignStyle
+ */
 import { useState, useEffect } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import FormInput from "@/components/setup/FormInput";

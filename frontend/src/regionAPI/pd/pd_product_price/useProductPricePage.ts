@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { filterItems } from '@/utils/core/filterUtils';
 import { usePdProductPrice } from './hook';
-import { calcFinanceDerived } from './financeCalc';
+import {
+  calcFinanceDerived,
+  type InstallmentCalculatorApplyPayload,
+} from './financeCalc';
 import type {
   PdProductPriceApprovalStatus,
   PdProductPriceCashSection,
@@ -234,6 +237,34 @@ export function useProductPricePage() {
     if (submitError) setSubmitError(null);
   };
 
+  const applyFinanceFromCalculator = (data: InstallmentCalculatorApplyPayload) => {
+    setFormData((prev) => ({
+      ...prev,
+      cash: {
+        ...prev.cash,
+        brand_id: data.brand_id,
+        model_id: data.model_id,
+        design_style_id: data.design_style_id,
+        cash_price: data.cash_price,
+        remark: data.remark,
+      },
+      finance: {
+        ...prev.finance,
+        brand_id: data.brand_id,
+        model_id: data.model_id,
+        design_style_id: data.design_style_id,
+        finance_amount: data.finance_amount,
+        down_percent: data.down_percent,
+        down_payment: data.down_payment,
+        finance_after_down: data.finance_after_down,
+        interest_rate: data.interest_rate,
+        installment_count: data.installment_count,
+        installment_amount: data.installment_amount,
+      },
+    }));
+    if (submitError) setSubmitError(null);
+  };
+
   const updateInsuranceField = <K extends keyof PdProductPriceInsuranceSection>(
     field: K,
     value: PdProductPriceInsuranceSection[K],
@@ -300,6 +331,7 @@ export function useProductPricePage() {
     updateField,
     updateCashField,
     updateFinanceField,
+    applyFinanceFromCalculator,
     updateInsuranceField,
     currentPage,
     setCurrentPage,

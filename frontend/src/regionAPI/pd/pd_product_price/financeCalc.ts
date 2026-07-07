@@ -2,29 +2,25 @@ import type { PdProductPriceFinanceSection } from './types';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** ปัดขึ้นทุก 100 บาท (เช่น 6470 → 6500) */
-export const ceilToHundred = (n: number) => Math.ceil(n / 100) * 100;
+/**
+ * ปัดใกล้สุดหลักร้อย (หลักหน่วยของสิบ ≥ 5 ปัดขึ้น, < 5 ปัดลง)
+ * ตัวอย่าง: 3550 → 3600, 3015 → 3000, 4680 → 4700
+ */
+export const roundDownPayment = (n: number) => Math.round(n / 100) * 100;
 
 /**
- * สูตร: ยอดจัด - %ดาวน์ = ดาวน์
- * โดย %ดาวน์ = ส่วนที่เหลือหลังหักเปอร์เซ็นต์ดาวน์ = ยอดจัด × (100 - %) / 100
- * ดังนั้น ดาวน์ = ยอดจัด - [ยอดจัด × (100 - %) / 100]
- * ตัวอย่าง: 64700 - (64700 × 90/100) = 64700 - 58230 = 6470
+ * สูตร 1: ยอดจัด × %ดาวน์ = ดาวน์ (ไม่ปัดเศษ)
+ * ตัวอย่าง: 64700 × 10% = 6470
  */
 export const calcDownPaymentExact = (
   financeAmount: number,
   downPercent: number,
-): number => {
-  const portionAfterDownPercent = round2(
-    financeAmount * ((100 - downPercent) / 100),
-  );
-  return round2(financeAmount - portionAfterDownPercent);
-};
+): number => round2(financeAmount * (downPercent / 100));
 
 /**
- * สูตร flat interest:
+ * สูตร 3–4 (flat interest):
  * ดอกเบี้ยทำสัญญา = ยอดจัดหลังดาวน์ × (อัตรา/100) × จำนวนงวด
- * ค่างวดต่อเดือน = ดอกเบี้ยทำสัญญา / จำนวนงวด (ไม่ปัดเศษ)
+ * ค่างวดต่อเดือน = (ยอดจัดหลังดาวน์ + ดอกเบี้ยทำสัญญา) / จำนวนงวด (ไม่ปัดเศษ)
  */
 const calcFlatInterest = (
   financeAfterDown: number,
@@ -32,14 +28,18 @@ const calcFlatInterest = (
   ratePercent: number,
 ): { contractInterest: number; installmentAmount: number } | null => {
   if (financeAfterDown <= 0 || installments <= 0) return null;
-
   const contractInterest =
     financeAfterDown * (ratePercent / 100) * installments;
-  const installmentAmount = contractInterest / installments;
+  const installmentAmount =
+    (financeAfterDown + contractInterest) / installments;
 
   return { contractInterest, installmentAmount };
 };
 
+/**
+ * คำนวณฟิลด์อนุพันธ์ในฟอร์มเงินผ่อน
+ * สูตร 2: ยอดจัด − ดาวน์(ปัดเศษ) = ยอดจัดหลังดาวน์
+ */
 export const calcFinanceDerived = (
   finance: PdProductPriceFinanceSection,
 ): PdProductPriceFinanceSection => {
@@ -50,10 +50,8 @@ export const calcFinanceDerived = (
   let financeAfterDown: number | null = null;
 
   if (financeAmount != null && downPercent != null) {
-    // ยอดจัด - %ดาวน์ = ดาวน์ (ปกติ) → ปัดขึ้น 100
     const exactDown = calcDownPaymentExact(financeAmount, downPercent);
-    downPayment = ceilToHundred(exactDown);
-    // ยอดจัด - ดาวน์ปัดเศษ = ยอดจัดหลังดาวน์
+    downPayment = roundDownPayment(exactDown);
     financeAfterDown = Math.max(financeAmount - downPayment, 0);
   } else if (financeAmount != null) {
     financeAfterDown = financeAmount;
@@ -76,7 +74,7 @@ export const calcFinanceDerived = (
 export interface InstallmentPreviewInput {
   vehiclePrice: number | null;
   downPercent: number | null;
-  /** ดาวน์ปกติ — จากสูตร ยอดจัด - %ดาวน์ หรือกรอกเอง */
+  /** ดาวน์ (ไม่ปัด) — จาก ยอดจัด × % หรือกรอกเอง */
   downPayment: number | null;
   interestRate: number | null;
   installmentCount: number | null;
@@ -89,6 +87,33 @@ export interface InstallmentPreviewResult {
   contractInterest: number | null;
   installmentAmount: number | null;
 }
+
+/** คำนวณใหม่จากดาวน์ปัดเศษที่แก้ไข — ดาวน์ไม่ปัดคงเดิม */
+export const recalcFromRoundedDown = (input: {
+  vehiclePrice: number;
+  downPaymentExact: number;
+  downPaymentRounded: number;
+  interestRate: number;
+  installmentCount: number;
+}): InstallmentPreviewResult => {
+  const financeAfterDown = Math.max(
+    input.vehiclePrice - input.downPaymentRounded,
+    0,
+  );
+  const flat = calcFlatInterest(
+    financeAfterDown,
+    input.installmentCount,
+    input.interestRate,
+  );
+
+  return {
+    downPaymentExact: input.downPaymentExact,
+    downPaymentRounded: input.downPaymentRounded,
+    financeAfterDown,
+    contractInterest: flat?.contractInterest ?? null,
+    installmentAmount: flat?.installmentAmount ?? null,
+  };
+};
 
 /** คำนวณค่างวดสำหรับ popup — รองรับดาวน์แบบ % หรือกรอกยอดเอง */
 export const calcInstallmentPreview = (
@@ -108,28 +133,34 @@ export const calcInstallmentPreview = (
   if (vehiclePrice == null) return empty;
 
   if (downPercent != null) {
-    // ยอดจัด - %ดาวน์ = ดาวน์
     downPaymentExact = calcDownPaymentExact(vehiclePrice, downPercent);
   }
 
   if (downPaymentExact == null) return empty;
 
-  const downPaymentRounded = ceilToHundred(downPaymentExact);
-  // ยอดจัด - ดาวน์ปัดเศษ = ยอดจัดหลังดาวน์
-  const financeAfterDown = Math.max(vehiclePrice - downPaymentRounded, 0);
+  const downPaymentRounded = roundDownPayment(downPaymentExact);
 
-  const installments = installmentCount ?? 0;
-  const flat = calcFlatInterest(
-    financeAfterDown,
-    installments,
-    interestRate ?? 0,
-  );
-
-  return {
+  return recalcFromRoundedDown({
+    vehiclePrice,
     downPaymentExact,
     downPaymentRounded,
-    financeAfterDown,
-    contractInterest: flat?.contractInterest ?? null,
-    installmentAmount: flat?.installmentAmount ?? null,
-  };
+    interestRate: interestRate ?? 0,
+    installmentCount: installmentCount ?? 0,
+  });
 };
+
+/** ข้อมูลจากเครื่องคำนวณค่างวด → นำเข้าฟอร์มตั้งราคามาตรฐาน */
+export interface InstallmentCalculatorApplyPayload {
+  brand_id: number;
+  model_id: number;
+  design_style_id: number;
+  finance_amount: number;
+  down_percent: number | null;
+  down_payment: number;
+  finance_after_down: number;
+  interest_rate: number;
+  installment_count: number;
+  installment_amount: number;
+  cash_price: number | null;
+  remark: string;
+}
