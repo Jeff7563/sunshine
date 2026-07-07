@@ -27,11 +27,14 @@
     /* Allow CSS imports */
     "allowJs": true,
     "checkJs": false,
+    "types": ["vitest/globals"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@test/*": ["./test/*"]
     }
   },
   "include": [
-    "src"
+    "src",
+    "test"
   ]
 }
