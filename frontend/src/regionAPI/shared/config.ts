@@ -29,7 +29,7 @@ const resolveBackendURL = (): string => {
   // This preserves auth cookies for browser requests.
   if (isDev) {
     return '';
-  }
+  } 
 
   if (!envURL) {
     throw new Error('Missing VITE_BACKEND_URL in frontend .env');

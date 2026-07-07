@@ -50,6 +50,10 @@ pipeline {
             }
         }
 
+        // NOTE: type-check / lint / unit tests รันอยู่ใน frontend.dockerfile
+        // (สเตจ Build Docker Image) เพราะ Jenkins agent ตัวนี้ไม่มี npm ติดตั้ง
+        // ถ้า tsc หรือ vitest ล้ม image จะ build ไม่ผ่าน → pipeline ล้มเอง
+
         stage('Sync To APP_PATH') {
             steps {
                 sh '''
@@ -77,7 +81,12 @@ pipeline {
                             --exclude "@tmp" \
                             "${WORKSPACE}/" "${APP_PATH}/"
                     else
-                        echo "[WARN] rsync not found, fallback to cp -R"
+                        echo "[WARN] rsync not found, fallback to cp (with pre-clean)"
+                        # จำลอง rsync --delete: ลบของเดิมใน APP_PATH ให้หมดก่อน (กันขยะสะสม)
+                        # เก็บ .env ไว้ (ไฟล์เดียวที่ไม่ได้มาจาก git)
+                        find "${APP_PATH}" -mindepth 1 -maxdepth 1 \
+                            ! -name ".env" -exec rm -rf {} + || true
+                        # copy โค้ดใหม่ทั้งหมดลงไป (รวมไฟล์ซ่อน ยกเว้น .git)
                         cp -R "${WORKSPACE}/." "${APP_PATH}/"
                         rm -rf "${APP_PATH}/.git" "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
                     fi

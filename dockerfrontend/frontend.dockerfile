@@ -18,6 +18,17 @@ ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 ARG VITE_GOOGLE_MAPS_API_KEY
 ENV VITE_GOOGLE_MAPS_API_KEY=${VITE_GOOGLE_MAPS_API_KEY}
 
+# ---------------------------------------------------------
+# CI gate: ตรวจก่อน build — ถ้าอันไหนล้ม image จะ build ไม่ผ่าน (pipeline ล้มเอง)
+# รันที่นี่เพราะ Jenkins agent ไม่มี npm; node อยู่ใน image นี้อยู่แล้ว
+# ---------------------------------------------------------
+# type-check (blocking) — ประตูความถูกต้องหลักของโปรเจกต์
+RUN npm run check
+# lint — report-only: ยังมี backlog เดิม ไม่บล็อก build
+RUN npm run lint || true
+# unit tests (blocking) — vitest + junit/coverage
+RUN npm run test:coverage
+
 # สั่ง Build โค้ด
 RUN npm run build
 

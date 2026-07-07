@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useStVehicleStockMovement } from '@/regionAPI/st/st_vehicle_stock_movement/hook';
+// ปิดไว้: st_vehicle_stock_movement ยังไม่พร้อมบน backend (relation does not exist)
+// import { useStVehicleStockMovement } from '@/regionAPI/st/st_vehicle_stock_movement/hook';
 import { useStStockReceive } from '../st_stock_receive/hook';
 import { useStStockTransfer } from '../st_stock_transfer/hook';
 import { useStStockRepair } from '../st_stock_repair/hook';
@@ -18,7 +19,11 @@ export const DEFAULT_STOCK_DASHBOARD_FILTERS: StockDashboardFilters = {
 };
 
 export const useStStockDashboard = () => {
-  const { loading: loadingMovements, loadData: fetchMovements } = useStVehicleStockMovement();
+  // NOTE: ตาราง st_vehicle_stock_movement ยังไม่พร้อมใช้งานบน backend (relation
+  // does not exist → 500 → เด้ง /status/500). movements ไม่ได้ถูกใช้สร้าง cases
+  // อยู่แล้ว จึงปิด fetch ไว้ก่อน — เปิดคืนโดยเอา comment ออกเมื่อ backend พร้อม.
+  // const { loading: loadingMovements, loadData: fetchMovements } = useStVehicleStockMovement();
+  const loadingMovements = false;
   const { allItems: receives, fetchItems: fetchReceives } = useStStockReceive();
   const { items: transfers, fetchItems: fetchTransfers } = useStStockTransfer();
   const { allItems: repairs, fetchItems: fetchRepairs } = useStStockRepair();
@@ -26,11 +31,11 @@ export const useStStockDashboard = () => {
   const [filters, setFilters] = useState<StockDashboardFilters>(DEFAULT_STOCK_DASHBOARD_FILTERS);
 
   useEffect(() => {
-    fetchMovements();
+    // fetchMovements(); // ปิดไว้: st_vehicle_stock_movement ยังไม่พร้อม
     fetchReceives();
     fetchTransfers();
     fetchRepairs();
-  }, [fetchMovements, fetchReceives, fetchTransfers, fetchRepairs]);
+  }, [fetchReceives, fetchTransfers, fetchRepairs]);
 
   const cases = useMemo(
     () => buildDashboardCases(receives, transfers, repairs),
@@ -62,7 +67,7 @@ export const useStStockDashboard = () => {
   };
 
   const refresh = () => {
-    fetchMovements();
+    // fetchMovements(); // ปิดไว้: st_vehicle_stock_movement ยังไม่พร้อม
     fetchReceives();
     fetchTransfers();
     fetchRepairs();
