@@ -43,11 +43,14 @@ export const shouldShowStatusPage = (status: number | undefined): boolean =>
 
 /**
  * เด้งไปหน้า /status/:code ถ้า status เข้าเกณฑ์และยังไม่อยู่หน้า status
+ * @param errorId id จาก captureApiError (ถ้ามี) — ผูก diagnostics ให้ตรงกับ request
+ *   ที่พาไปหน้านี้จริง ๆ ไม่ใช่ error ล่าสุดที่บังเอิญถูก capture ทับก่อนหน้านี้
  * @returns true ถ้าได้สั่ง redirect (caller อาจข้าม logic อื่นต่อได้)
  */
 export const redirectToStatusPage = (
   status: number | undefined,
   requestUrl?: string,
+  errorId?: string,
 ): boolean => {
   if (typeof window === 'undefined') return false;
   if (isStatusPagesDisabled()) return false;
@@ -56,7 +59,8 @@ export const redirectToStatusPage = (
 
   const from = encodeURIComponent(window.location.pathname + window.location.search);
   const url = encodeURIComponent(requestUrl || '');
-  window.location.assign(toAppPath(`/status/${status}?from=${from}&url=${url}`));
+  const errIdParam = errorId ? `&errId=${encodeURIComponent(errorId)}` : '';
+  window.location.assign(toAppPath(`/status/${status}?from=${from}&url=${url}${errIdParam}`));
   return true;
 };
 

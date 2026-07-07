@@ -8,6 +8,19 @@ export const setAuthTokenResolver = (resolver: AuthTokenResolver | null): void =
   authTokenResolver = resolver;
 };
 
+// เหมือน authTokenResolver ด้านบน แต่เก็บ roleCodes แทน token —
+// ให้โค้ดนอก React (เช่น axios interceptor ใน middleware/http) เช็คสิทธิ์ dev/devops ได้
+// โดยไม่ต้องพึ่ง useAuth() ซึ่งเรียกได้แค่ใน component
+type RoleCodesResolver = () => string[];
+
+let roleCodesResolver: RoleCodesResolver | null = null;
+
+export const setRoleCodesResolver = (resolver: RoleCodesResolver | null): void => {
+  roleCodesResolver = resolver;
+};
+
+export const getResolvedRoleCodes = (): string[] => roleCodesResolver?.() ?? [];
+
 const resolveBackendURL = (): string => {
   const isDev = Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
   const envURL = (import.meta as { env?: { VITE_BACKEND_URL?: string } }).env?.VITE_BACKEND_URL;
