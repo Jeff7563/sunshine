@@ -2,7 +2,6 @@ import { PageTitle } from '@/components';
 import { useState, useEffect, useRef, type FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { isAuthBypassEnabled } from '@/features/auth/authBypass';
 import { authRegionAPI } from '../../../regionAPI/auth';
 import type { UserCompanyDto } from '../../../regionAPI/auth/types';
 import { FaEye, FaEyeSlash, FaSpinner, FaChevronDown, FaMagnifyingGlass } from 'react-icons/fa6';
@@ -26,17 +25,10 @@ const Login = () => {
 
   useOnClickOutside(companyDropdownRef, () => setIsCompanyOpen(false));
 
-  const { login, isAuthenticated, loading: authLoading } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const bypassAuth = isAuthBypassEnabled();
   const [userCompanies, setUserCompanies] = useState<UserCompanyDto[]>([]);
   const [loadingCompanies, setLoadingCompanies] = useState(false);
-
-  useEffect(() => {
-    if (!authLoading && bypassAuth && isAuthenticated) {
-      navigate('/dashboard', { replace: true });
-    }
-  }, [authLoading, bypassAuth, isAuthenticated, navigate]);
 
   const handleUsernameBlur = async () => {
     if (!username.trim()) {

@@ -552,9 +552,6 @@ const mapLog = (item: any) => ({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AuditLogsPage() {
   const [isLive, setIsLive] = useState(true);
-  const { data: actionLogs, isLoading } = useActionLogs(undefined, { refetchInterval: isLive ? 30_000 : false });
-  const modulesList = useMemo(() => [...new Set((actionLogs??[]).map((l:any)=>l.module_name).filter(Boolean))].sort(), [actionLogs]);
-  const logs = useMemo(() => (actionLogs??[]).map(mapLog), [actionLogs]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<ActionTab>('All');
@@ -573,6 +570,18 @@ export default function AuditLogsPage() {
   const [tEnd, setTEnd] = useState<Date|null>(initEnd());
   const [dpStep, setDpStep] = useState('start');
   const [viewDate, setViewDate] = useState(()=>{const d=initStart();return new Date(d.getFullYear(),d.getMonth(),1);});
+
+  // ส่งช่วงวันที่ที่เลือก → backend เพื่อดึง log ตามช่วงจริง (ไม่ใช่แค่ 500 อันล่าสุด)
+  // ทำให้ date picker เลือกช่วงเก่าได้ข้อมูลจริง แทนที่จะกรองแค่ฝั่ง client
+  const apiFilters = useMemo(() => {
+    const f: { limit?: number; start_date?: string; end_date?: string } = { limit: 2000 };
+    if (startDate) { const s = new Date(startDate); s.setHours(0,0,0,0); f.start_date = s.toISOString(); }
+    if (endDate)   { const e = new Date(endDate);   e.setHours(23,59,59,999); f.end_date = e.toISOString(); }
+    return f;
+  }, [startDate, endDate]);
+  const { data: actionLogs, isLoading } = useActionLogs(apiFilters, { refetchInterval: isLive ? 30_000 : false });
+  const modulesList = useMemo(() => [...new Set((actionLogs??[]).map((l:any)=>l.module_name).filter(Boolean))].sort(), [actionLogs]);
+  const logs = useMemo(() => (actionLogs??[]).map(mapLog), [actionLogs]);
 
   useEffect(()=>{
     const t=new Date(),s=new Date(t),e=new Date(t);
