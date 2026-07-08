@@ -29,7 +29,11 @@
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" \"http://10.10.10.70/api/auth/companies-by-username?username=67165\" --max-time 10)",
       "Bash(curl -s -w \"\\\\nHTTP %{http_code}\\\\n\" \"http://10.10.10.70/api/og-vendor-company\" --max-time 10)",
       "Bash(curl -s -o /dev/null -w \"og_vendor_company: HTTP %{http_code}\\\\n\" \"http://10.10.10.70/api/og_vendor_company\" --max-time 10)",
-      "Bash(curl -s -o /dev/null -w \"og-vendor-company/all: HTTP %{http_code}\\\\n\" \"http://10.10.10.70/api/og-vendor-company/all\" --max-time 10)"
+      "Bash(curl -s -o /dev/null -w \"og-vendor-company/all: HTTP %{http_code}\\\\n\" \"http://10.10.10.70/api/og-vendor-company/all\" --max-time 10)",
+      "Bash(git check-ignore *)",
+      "Bash(git rm *)",
+      "Bash(grep -oE \"\\\\[?[0-9]{3}[,\\)]\" test/regionAPI/shared/requestJson.test.ts)",
+      "Bash(curl -s -o /dev/null -w \"og_vendor_company: %{http_code}\\\\n\" \"http://10.10.10.70/api/og_vendor_company\" --max-time 10)"
     ]
   }
 }

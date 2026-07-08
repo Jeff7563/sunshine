@@ -25,7 +25,7 @@ import type {
 } from '../type'
 import { createEmptyPaymentForm, createEmptyPaymentLine } from '../type'
 
-export type PaymentViewMode = 'dashboard' | 'form'
+export type PaymentViewMode = 'dashboard' | 'form' | 'deposit_form' | 'other_debtor_form'
 
 export const usePaymentForm = () => {
   const { account } = useAuth()

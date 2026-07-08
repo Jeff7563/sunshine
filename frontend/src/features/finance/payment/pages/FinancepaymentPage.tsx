@@ -2,11 +2,13 @@ import { useEffect } from 'react'
 import { usePaymentForm } from '../hooks/usePaymentForm'
 import { PaymentForm } from '../components/PaymentForm/PaymentForm'
 import { PaymentDashboard } from '../components/PaymentForm/PaymentDashboard'
+import { DepositForm } from '../components/PaymentForm/DepositForm'
+import { OtherDebtorForm } from '../components/PaymentForm/OtherDebtorForm'
 import { generatePaymentRefNo, generateReceiptNo } from '../constants'
 
 const FinancePaymentPage = () => {
   const formState = usePaymentForm()
-  const { viewMode, items, formData, setPatch } = formState
+  const { viewMode, items, formData, setPatch, setViewMode } = formState
 
   useEffect(() => {
     if (viewMode === 'form' && !formData.payment_ref_no) {
@@ -19,6 +21,14 @@ const FinancePaymentPage = () => {
 
   if (viewMode === 'form') {
     return <PaymentForm formState={formState} />
+  }
+
+  if (viewMode === 'deposit_form') {
+    return <DepositForm onBack={() => setViewMode('dashboard')} />
+  }
+
+  if (viewMode === 'other_debtor_form') {
+    return <OtherDebtorForm onBack={() => setViewMode('dashboard')} />
   }
 
   return <PaymentDashboard formState={formState} />

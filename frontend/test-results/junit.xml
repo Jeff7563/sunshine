@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="500" failures="0" errors="0" time="18.974">
-    <testsuite name="test/middleware/http/interceptors.test.ts" timestamp="2026-07-07T07:41:51.430Z" hostname="Bestlang" tests="3" failures="0" errors="0" skipped="0" time="0.0074232">
-        <testcase classname="test/middleware/http/interceptors.test.ts" name="http response interceptor &gt; redirect ไปหน้า status ตาม code เมื่อ backend ตอบ 500 (เคส /api/og_main_company)" time="0.003611">
+<testsuites name="vitest tests" tests="527" failures="0" errors="0" time="9.121">
+    <testsuite name="test/middleware/http/interceptors.test.ts" timestamp="2026-07-07T09:13:56.741Z" hostname="Bestlang" tests="3" failures="0" errors="0" skipped="0" time="0.0065611">
+        <testcase classname="test/middleware/http/interceptors.test.ts" name="http response interceptor &gt; redirect ไปหน้า status ตาม code เมื่อ backend ตอบ 500 (เคส /api/og_main_company)" time="0.0029423">
         </testcase>
-        <testcase classname="test/middleware/http/interceptors.test.ts" name="http response interceptor &gt; redirect offline เมื่อไม่มี response (network error)" time="0.0005259">
+        <testcase classname="test/middleware/http/interceptors.test.ts" name="http response interceptor &gt; redirect offline เมื่อไม่มี response (network error)" time="0.0005427">
         </testcase>
-        <testcase classname="test/middleware/http/interceptors.test.ts" name="http response interceptor &gt; เคลียร์ session เมื่อ 401 บน auth endpoint" time="0.0003331">
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/accintra/api.gen.test.ts" timestamp="2026-07-07T07:41:51.431Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="0" time="0.0428761">
-        <testcase classname="test/regionAPI/accintra/api.gen.test.ts" name="accintraAPI (smoke) &gt; listIntraUsers → resolves against /api/accintra/sync-users" time="0.0373477">
+        <testcase classname="test/middleware/http/interceptors.test.ts" name="http response interceptor &gt; เคลียร์ session เมื่อ 401 บน auth endpoint" time="0.0004708">
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/health/api.gen.test.ts" timestamp="2026-07-07T07:41:51.432Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="1" time="0.0522956">
-        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; getRootHealth → resolves against /health" time="0.0376056">
+    <testsuite name="test/regionAPI/accintra/api.gen.test.ts" timestamp="2026-07-07T09:13:56.742Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="0" time="0.0330131">
+        <testcase classname="test/regionAPI/accintra/api.gen.test.ts" name="accintraAPI (smoke) &gt; listIntraUsers → resolves against /api/accintra/sync-users" time="0.0285731">
         </testcase>
-        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; getDbHealth → resolves against /api/health/db" time="0.0038559">
+    </testsuite>
+    <testsuite name="test/regionAPI/health/api.gen.test.ts" timestamp="2026-07-07T09:13:56.743Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="1" time="0.0496815">
+        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; getRootHealth → resolves against /health" time="0.0344699">
         </testcase>
-        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; getThaiReaderHealth → resolves against /api/thai-id/health" time="0.0029335">
+        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; getDbHealth → resolves against /api/health/db" time="0.0044632">
         </testcase>
-        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; readThaiIdCard → resolves against /api/thai-id/read-card" time="0.0024122">
+        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; getThaiReaderHealth → resolves against /api/thai-id/health" time="0.0038021">
+        </testcase>
+        <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; readThaiIdCard → resolves against /api/thai-id/read-card" time="0.0029651">
         </testcase>
         <testcase classname="test/regionAPI/health/api.gen.test.ts" name="healthAPI (smoke) &gt; postThaiIdWebhook (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/og/api.gen.test.ts" timestamp="2026-07-07T07:41:51.434Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0396652">
-        <testcase classname="test/regionAPI/og/api.gen.test.ts" name="ogAPI (smoke) &gt; listCompanies → resolves against /api/og_main_company" time="0.0331712">
+    <testsuite name="test/regionAPI/presence/api.gen.test.ts" timestamp="2026-07-07T09:13:56.744Z" hostname="Bestlang" tests="3" failures="0" errors="0" skipped="2" time="0.0319093">
+        <testcase classname="test/regionAPI/presence/api.gen.test.ts" name="presenceAPI (smoke) &gt; getGlobalActive → resolves against /api/presence/global" time="0.0274961">
+        </testcase>
+        <testcase classname="test/regionAPI/presence/api.gen.test.ts" name="presenceAPI (smoke) &gt; heartbeat (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/presence/api.gen.test.ts" name="presenceAPI (smoke) &gt; leave (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/og/api.gen.test.ts" timestamp="2026-07-07T09:13:56.745Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0356387">
+        <testcase classname="test/regionAPI/og/api.gen.test.ts" name="ogAPI (smoke) &gt; listCompanies → resolves against /api/og_main_company" time="0.0314486">
         </testcase>
         <testcase classname="test/regionAPI/og/api.gen.test.ts" name="ogAPI (smoke) &gt; createCompany (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -38,24 +48,24 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/rbac/api.gen.test.ts" timestamp="2026-07-07T07:41:51.435Z" hostname="Bestlang" tests="42" failures="0" errors="0" skipped="33" time="0.0824742">
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listRoles → resolves against /api/rbac/roles" time="0.042553">
+    <testsuite name="test/regionAPI/rbac/api.gen.test.ts" timestamp="2026-07-07T09:13:56.746Z" hostname="Bestlang" tests="42" failures="0" errors="0" skipped="33" time="0.0673387">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listRoles → resolves against /api/rbac/roles" time="0.038617">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listMatrix → resolves against /api/rbac/matrix" time="0.0040658">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listMatrix → resolves against /api/rbac/matrix" time="0.0043244">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listModules → resolves against /api/rbac/modules" time="0.0028002">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listModules → resolves against /api/rbac/modules" time="0.0034649">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listResources → resolves against /api/rbac/resources" time="0.0026136">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listResources → resolves against /api/rbac/resources" time="0.0018444">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listMenus → resolves against /api/rbac/menus" time="0.0028282">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listMenus → resolves against /api/rbac/menus" time="0.0038989">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; getMyMenus → resolves against /api/rbac/my-menus" time="0.0029654">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; getMyMenus → resolves against /api/rbac/my-menus" time="0.0045839">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listUsers → resolves against /api/rbac/users" time="0.0026151">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listUsers → resolves against /api/rbac/users" time="0.0023751">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listActions → resolves against /api/rbac/actions" time="0.0040098">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listActions → resolves against /api/rbac/actions" time="0.0016734">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listTemplates → resolves against /api/rbac/templates" time="0.0114607">
+        <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; listTemplates → resolves against /api/rbac/templates" time="0.0019506">
         </testcase>
         <testcase classname="test/regionAPI/rbac/api.gen.test.ts" name="rbacAPI (smoke) &gt; createRole (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -157,237 +167,309 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/presence/api.gen.test.ts" timestamp="2026-07-07T07:41:51.446Z" hostname="Bestlang" tests="3" failures="0" errors="0" skipped="2" time="0.0377898">
-        <testcase classname="test/regionAPI/presence/api.gen.test.ts" name="presenceAPI (smoke) &gt; getGlobalActive → resolves against /api/presence/global" time="0.0326871">
+    <testsuite name="test/regionAPI/shared/apiResponse.test.ts" timestamp="2026-07-07T09:13:56.752Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="0" time="0.0045577">
+        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRows &gt; คืน data array เมื่อ response เป็น envelope { data: [...] }" time="0.0012852">
         </testcase>
-        <testcase classname="test/regionAPI/presence/api.gen.test.ts" name="presenceAPI (smoke) &gt; heartbeat (needs args) → add hand-written test" time="0">
-            <skipped/>
+        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRows &gt; คืน array ตรงๆ เมื่อ backend ส่ง array มาโดยไม่มี envelope" time="0.0001831">
         </testcase>
-        <testcase classname="test/regionAPI/presence/api.gen.test.ts" name="presenceAPI (smoke) &gt; leave (needs args) → add hand-written test" time="0">
-            <skipped/>
+        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRows &gt; คืน [] เมื่อ data เป็น null/undefined (กัน crash หน้า list)" time="0.0001821">
         </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/shared/apiResponse.test.ts" timestamp="2026-07-07T07:41:51.447Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="0" time="0.0054771">
-        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRows &gt; คืน data array เมื่อ response เป็น envelope { data: [...] }" time="0.0016291">
+        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRow &gt; คืน data เมื่อเป็น envelope { data: {...} }" time="0.0001525">
         </testcase>
-        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRows &gt; คืน array ตรงๆ เมื่อ backend ส่ง array มาโดยไม่มี envelope" time="0.0002345">
-        </testcase>
-        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRows &gt; คืน [] เมื่อ data เป็น null/undefined (กัน crash หน้า list)" time="0.0001412">
-        </testcase>
-        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRow &gt; คืน data เมื่อเป็น envelope { data: {...} }" time="0.0001735">
-        </testcase>
-        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRow &gt; คืน object ตรงๆ เมื่อไม่มี envelope" time="0.0001008">
+        <testcase classname="test/regionAPI/shared/apiResponse.test.ts" name="unwrapRow &gt; คืน object ตรงๆ เมื่อไม่มี envelope" time="0.0001379">
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/shared/requestJson.test.ts" timestamp="2026-07-07T07:41:51.448Z" hostname="Bestlang" tests="18" failures="0" errors="0" skipped="0" time="0.135464">
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 200 → คืน JSON body" time="0.0342878">
+    <testsuite name="test/regionAPI/shared/requestJson.test.ts" timestamp="2026-07-07T09:13:56.754Z" hostname="Bestlang" tests="20" failures="0" errors="0" skipped="0" time="0.1622375">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 200 → คืน JSON body" time="0.0262947">
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 201 (POST created) → คืน JSON body" time="0.0040362">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 201 (POST created) → คืน JSON body" time="0.004273">
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 204 No Content → คืน undefined ไม่ throw" time="0.0023587">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 204 No Content → คืน undefined ไม่ throw" time="0.0107119">
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 200 แต่ body ว่าง (content-length: 0) → คืน undefined ไม่ throw" time="0.0025945">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 2xx สำเร็จ &gt; 200 แต่ body ว่าง (content-length: 0) → คืน undefined ไม่ throw" time="0.0069231">
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 3xx redirect (fetch ตามให้อัตโนมัติ) &gt; 302 → 200 → คืน body ปลายทาง ไม่เด้ง status" time="0.005796">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 3xx redirect (fetch ตามให้อัตโนมัติ) &gt; 302 → 200 → คืน body ปลายทาง ไม่เด้ง status" time="0.0119344">
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 400 → throw + เด้ง /status ตาม code" time="0.0275437">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 400 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0215088">
             <system-err>
 [API Error] {
-  id: [32m&apos;86e6a8f1-638d-490b-a7ea-70b2d70c062e&apos;[39m,
+  id: [32m&apos;92805f96-06f3-4fd7-94df-40dbf5c1ae37&apos;[39m,
   endpoint: [32m&apos;/api/err&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m400[39m,
   message: [32m&apos;Bad Request&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Bad Request&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093783[39m
+  timestamp: [33m1783415628884[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 401 → throw + เด้ง /status ตาม code" time="0.0048076">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 401 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0093285">
             <system-err>
 [API Error] {
-  id: [32m&apos;60100292-e759-42dd-a44b-2fcfb4e3e453&apos;[39m,
+  id: [32m&apos;dfbe2f82-d730-48ff-9063-d0bf8fe5c888&apos;[39m,
   endpoint: [32m&apos;/api/err&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m401[39m,
   message: [32m&apos;Unauthorized&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Unauthorized&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093811[39m
+  timestamp: [33m1783415628898[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 403 → throw + เด้ง /status ตาม code" time="0.004447">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 403 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0133661">
             <system-err>
 [API Error] {
-  id: [32m&apos;1ecbcc5a-1d06-450f-a2af-1f9656aa07be&apos;[39m,
+  id: [32m&apos;2bd22722-c51d-45f0-8732-286349b8ba96&apos;[39m,
   endpoint: [32m&apos;/api/err&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m403[39m,
   message: [32m&apos;Forbidden&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Forbidden&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093815[39m
+  timestamp: [33m1783415628911[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 404 → throw + เด้ง /status ตาม code" time="0.003402">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 404 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0050371">
             <system-err>
 [API Error] {
-  id: [32m&apos;9012091a-00fe-40bd-b5d8-f678f07a9518&apos;[39m,
+  id: [32m&apos;e3e8ed23-93a3-4967-894e-c57a882cbdad&apos;[39m,
   endpoint: [32m&apos;/api/err&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m404[39m,
   message: [32m&apos;Not Found&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Not Found&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093819[39m
+  timestamp: [33m1783415628917[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 409 → throw + เด้ง /status ตาม code" time="0.0030134">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 409 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0044593">
             <system-err>
 [API Error] {
-  id: [32m&apos;73d4a5f4-427b-4437-bf17-cf5200f429b4&apos;[39m,
+  id: [32m&apos;6e825578-29b6-46db-aad6-ff53ef15aded&apos;[39m,
   endpoint: [32m&apos;/api/err&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m409[39m,
   message: [32m&apos;Conflict&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Conflict&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093822[39m
+  timestamp: [33m1783415628922[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 422 → throw + เด้ง /status ตาม code" time="0.0028753">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 422 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0068617">
             <system-err>
 [API Error] {
-  id: [32m&apos;5819869d-5228-4eb6-a55b-8040f73538cf&apos;[39m,
+  id: [32m&apos;e5742c5d-a891-412b-b7bc-4895aa266fbb&apos;[39m,
   endpoint: [32m&apos;/api/err&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m422[39m,
   message: [32m&apos;Unprocessable&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Unprocessable&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093825[39m
+  timestamp: [33m1783415628929[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error &gt; 401 บน non-auth endpoint → throw แต่ไม่เคลียร์ session (จัดการ per-page)" time="0.0067538">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ) &gt; 401 บน non-auth endpoint → throw แต่ไม่เคลียร์ session (จัดการ per-page)" time="0.00318">
             <system-err>
 [API Error] {
-  id: [32m&apos;23a5f606-c92e-486a-978f-252de4dbb8ee&apos;[39m,
+  id: [32m&apos;7f7964e4-9ce3-490d-812d-5c2479ee8212&apos;[39m,
   endpoint: [32m&apos;/api/profile&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m401[39m,
   message: [32m&apos;fail&apos;[39m,
   body: [32m&apos;{}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093831[39m
+  timestamp: [33m1783415628932[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 5xx server error &gt; 500 → throw + เด้ง /status ตาม code" time="0.0097528">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; 408 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0025825">
             <system-err>
 [API Error] {
-  id: [32m&apos;853282c4-f2af-4c1b-99e4-fe3d9e0728c1&apos;[39m,
+  id: [32m&apos;e3f1ec6d-aa64-4328-abdd-9bfe34bc5067&apos;[39m,
+  endpoint: [32m&apos;/api/boom&apos;[39m,
+  method: [32m&apos;GET&apos;[39m,
+  status: [33m408[39m,
+  message: [32m&apos;x&apos;[39m,
+  body: [32m&apos;{&quot;message&quot;:&quot;x&quot;}&apos;[39m,
+  requestBody: [90mundefined[39m,
+  timestamp: [33m1783415628935[39m
+}
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; 429 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0037842">
+            <system-err>
+[API Error] {
+  id: [32m&apos;abdb1f62-8b71-4e27-9eaf-41ccf591c383&apos;[39m,
+  endpoint: [32m&apos;/api/boom&apos;[39m,
+  method: [32m&apos;GET&apos;[39m,
+  status: [33m429[39m,
+  message: [32m&apos;x&apos;[39m,
+  body: [32m&apos;{&quot;message&quot;:&quot;x&quot;}&apos;[39m,
+  requestBody: [90mundefined[39m,
+  timestamp: [33m1783415628939[39m
+}
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; 500 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0091595">
+            <system-err>
+[API Error] {
+  id: [32m&apos;301a4fdd-fa85-4017-85b8-eb14fe3bfc19&apos;[39m,
   endpoint: [32m&apos;/api/boom&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m500[39m,
   message: [32m&apos;x&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;x&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093842[39m
+  timestamp: [33m1783415628942[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 5xx server error &gt; 502 → throw + เด้ง /status ตาม code" time="0.0047733">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; 502 → throw + ส่ง status เข้า redirectToStatusPage" time="0.003182">
             <system-err>
 [API Error] {
-  id: [32m&apos;8db60747-061d-4a41-9fe3-dca7392e9d38&apos;[39m,
+  id: [32m&apos;9d5ac07a-9d18-471f-9357-848fbf54dbad&apos;[39m,
   endpoint: [32m&apos;/api/boom&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m502[39m,
   message: [32m&apos;x&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;x&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093847[39m
+  timestamp: [33m1783415628952[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 5xx server error &gt; 503 → throw + เด้ง /status ตาม code" time="0.0024545">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; 503 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0024775">
             <system-err>
 [API Error] {
-  id: [32m&apos;541107da-7be2-4c39-be9f-a6643b237df2&apos;[39m,
+  id: [32m&apos;b4ccd034-f5f9-4628-85b0-f1e04895b3a9&apos;[39m,
   endpoint: [32m&apos;/api/boom&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m503[39m,
   message: [32m&apos;x&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;x&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093849[39m
+  timestamp: [33m1783415628954[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 5xx server error &gt; 504 → throw + เด้ง /status ตาม code" time="0.0026893">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; 504 → throw + ส่ง status เข้า redirectToStatusPage" time="0.0034031">
             <system-err>
 [API Error] {
-  id: [32m&apos;fd8b0376-1c9d-4269-9401-2ffb9091f9aa&apos;[39m,
+  id: [32m&apos;bbeccf10-8924-44b0-9d67-b348b9eda057&apos;[39m,
   endpoint: [32m&apos;/api/boom&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m504[39m,
   message: [32m&apos;x&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;x&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093852[39m
+  timestamp: [33m1783415628958[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 5xx server error &gt; เด้งหน้า /status ตาม code เมื่อ backend ตอบ 500 (เคส /api/og_main_company)" time="0.0035176">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; เด้งหน้า /status ตาม code เมื่อ backend ตอบ 500 (เคส /api/og_main_company)" time="0.0045393">
             <system-err>
 [API Error] {
-  id: [32m&apos;2ef2f2e3-6112-4ecc-96ce-10361b012424&apos;[39m,
+  id: [32m&apos;51a8a2cb-5c3b-4c33-9548-71dd3dd86394&apos;[39m,
   endpoint: [32m&apos;/api/og_main_company&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m500[39m,
   message: [32m&apos;Internal Server Error&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;Internal Server Error&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093855[39m
+  timestamp: [33m1783415628962[39m
 }
 
             </system-err>
         </testcase>
-        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 5xx server error &gt; ไม่เด้งหน้า status เมื่อส่ง redirectOnError: false (ให้ component จัดการเอง)" time="0.0042353">
+        <testcase classname="test/regionAPI/shared/requestJson.test.ts" name="requestJson — 408/429/5xx server error → throw + ส่ง status &gt; ไม่เด้งหน้า status เมื่อส่ง redirectOnError: false (ให้ component จัดการเอง)" time="0.0020784">
             <system-err>
 [API Error] {
-  id: [32m&apos;bf7127c3-e158-42a2-baba-f049f87ba69d&apos;[39m,
+  id: [32m&apos;38594b90-ed25-4c3e-8190-bfcb15674758&apos;[39m,
   endpoint: [32m&apos;/api/silent&apos;[39m,
   method: [32m&apos;GET&apos;[39m,
   status: [33m500[39m,
   message: [32m&apos;boom&apos;[39m,
   body: [32m&apos;{&quot;message&quot;:&quot;boom&quot;}&apos;[39m,
   requestBody: [90mundefined[39m,
-  timestamp: [33m1783410093860[39m
+  timestamp: [33m1783415628965[39m
 }
 
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/th/api.gen.test.ts" timestamp="2026-07-07T07:41:51.454Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0399658">
-        <testcase classname="test/regionAPI/th/api.gen.test.ts" name="thGeographyAPI (smoke) &gt; listGeographies → resolves against /api/th/geographies" time="0.034323">
+    <testsuite name="test/regionAPI/shared/statusRedirect.test.ts" timestamp="2026-07-07T09:13:56.760Z" hostname="Bestlang" tests="25" failures="0" errors="0" skipped="0" time="0.0098952">
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 408 → เด้ง (true)" time="0.0019608">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 429 → เด้ง (true)" time="0.0002913">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 500 → เด้ง (true)" time="0.0001714">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 501 → เด้ง (true)" time="0.0001611">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 502 → เด้ง (true)" time="0.0001815">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 503 → เด้ง (true)" time="0.0001538">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 504 → เด้ง (true)" time="0.0001415">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 599 → เด้ง (true)" time="0.0001105">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 200 → ไม่เด้ง (false)" time="0.000189">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 201 → ไม่เด้ง (false)" time="0.0001532">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 204 → ไม่เด้ง (false)" time="0.0001144">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 301 → ไม่เด้ง (false)" time="0.0001007">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 302 → ไม่เด้ง (false)" time="0.0001261">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 400 → ไม่เด้ง (false)" time="0.0000875">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 401 → ไม่เด้ง (false)" time="0.0000927">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 402 → ไม่เด้ง (false)" time="0.000101">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 403 → ไม่เด้ง (false)" time="0.0000901">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 404 → ไม่เด้ง (false)" time="0.0000807">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 405 → ไม่เด้ง (false)" time="0.0000641">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 409 → ไม่เด้ง (false)" time="0.0000577">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 410 → ไม่เด้ง (false)" time="0.0000874">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 418 → ไม่เด้ง (false)" time="0.0001206">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; 422 → ไม่เด้ง (false)" time="0.0000815">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; undefined → ไม่เด้ง (false)" time="0.000162">
+        </testcase>
+        <testcase classname="test/regionAPI/shared/statusRedirect.test.ts" name="shouldShowStatusPage — code ไหนเด้งหน้า status เต็มหน้า &gt; เขตแดน 4xx/5xx: 499 ไม่เด้ง, 500 เด้ง" time="0.0001402">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/th/api.gen.test.ts" timestamp="2026-07-07T09:13:56.764Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0316149">
+        <testcase classname="test/regionAPI/th/api.gen.test.ts" name="thGeographyAPI (smoke) &gt; listGeographies → resolves against /api/th/geographies" time="0.0273916">
         </testcase>
         <testcase classname="test/regionAPI/th/api.gen.test.ts" name="thGeographyAPI (smoke) &gt; listProvinces (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -402,8 +484,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ac/users/api.gen.test.ts" timestamp="2026-07-07T07:41:51.456Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="5" time="0.0364354">
-        <testcase classname="test/regionAPI/ac/users/api.gen.test.ts" name="systemUserAPI (smoke) &gt; listUsers → resolves against /api/rbac/users" time="0.0308592">
+    <testsuite name="test/regionAPI/ac/users/api.gen.test.ts" timestamp="2026-07-07T09:13:56.765Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="5" time="0.03862">
+        <testcase classname="test/regionAPI/ac/users/api.gen.test.ts" name="systemUserAPI (smoke) &gt; listUsers → resolves against /api/rbac/users" time="0.0328578">
         </testcase>
         <testcase classname="test/regionAPI/ac/users/api.gen.test.ts" name="systemUserAPI (smoke) &gt; toggleStatus (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -421,7 +503,7 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/audit/audit_action_log/api.gen.test.ts" timestamp="2026-07-07T07:41:51.457Z" hostname="Bestlang" tests="2" failures="0" errors="0" skipped="2" time="0">
+    <testsuite name="test/regionAPI/audit/audit_action_log/api.gen.test.ts" timestamp="2026-07-07T09:13:56.766Z" hostname="Bestlang" tests="2" failures="0" errors="0" skipped="2" time="0">
         <testcase classname="test/regionAPI/audit/audit_action_log/api.gen.test.ts" name="auditActionLogAPI (smoke) &gt; createActionLog (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
@@ -429,7 +511,7 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/audit/audit_login_history/api.gen.test.ts" timestamp="2026-07-07T07:41:51.458Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
+    <testsuite name="test/regionAPI/audit/audit_login_history/api.gen.test.ts" timestamp="2026-07-07T09:13:56.766Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
         <testcase classname="test/regionAPI/audit/audit_login_history/api.gen.test.ts" name="auditLoginHistoryAPI (smoke) &gt; getLoginHistorySummary (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
@@ -443,10 +525,10 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.459Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0551778">
-        <testcase classname="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" name="BkBankCompanyAPI (smoke) &gt; listBkBankCompany → resolves against /api/bk-bank-company" time="0.0442426">
+    <testsuite name="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.767Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0394148">
+        <testcase classname="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" name="BkBankCompanyAPI (smoke) &gt; listBkBankCompany → resolves against /api/bk-bank-company" time="0.0304755">
         </testcase>
-        <testcase classname="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" name="BkBankCompanyAPI (smoke) &gt; listActiveBkBankCompany → resolves against /api/bk-bank-company/active" time="0.0038945">
+        <testcase classname="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" name="BkBankCompanyAPI (smoke) &gt; listActiveBkBankCompany → resolves against /api/bk-bank-company/active" time="0.003793">
         </testcase>
         <testcase classname="test/regionAPI/bk/bk_bank_company/api.gen.test.ts" name="BkBankCompanyAPI (smoke) &gt; createBkBankCompany (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -461,8 +543,12 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/bk/bk_cashier_register/api.gen.test.ts" timestamp="2026-07-07T07:41:51.461Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0386304">
-        <testcase classname="test/regionAPI/bk/bk_cashier_register/api.gen.test.ts" name="bkCashierRegisterAPI (smoke) &gt; getCashierRegisters → resolves against /parameters/cashier-registers" time="0.0332432">
+    <testsuite name="test/regionAPI/bk/bk_bank_payment_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.769Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="0" time="0.0333903">
+        <testcase classname="test/regionAPI/bk/bk_bank_payment_types/api.gen.test.ts" name="bkBankPaymentTypeAPI (smoke) &gt; listBkBankPaymentType → resolves against /api/payment_types" time="0.0291758">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/bk/bk_cashier_register/api.gen.test.ts" timestamp="2026-07-07T09:13:56.769Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.037926">
+        <testcase classname="test/regionAPI/bk/bk_cashier_register/api.gen.test.ts" name="bkCashierRegisterAPI (smoke) &gt; getCashierRegisters → resolves against /parameters/cashier-registers" time="0.0334904">
         </testcase>
         <testcase classname="test/regionAPI/bk/bk_cashier_register/api.gen.test.ts" name="bkCashierRegisterAPI (smoke) &gt; createCashierRegister (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -474,14 +560,10 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/bk/bk_bank_payment_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.463Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="0" time="0.0375092">
-        <testcase classname="test/regionAPI/bk/bk_bank_payment_types/api.gen.test.ts" name="bkBankPaymentTypeAPI (smoke) &gt; listBkBankPaymentType → resolves against /api/payment_types" time="0.0324174">
+    <testsuite name="test/regionAPI/bk/bk_passbook/api.gen.test.ts" timestamp="2026-07-07T09:13:56.770Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.041687">
+        <testcase classname="test/regionAPI/bk/bk_passbook/api.gen.test.ts" name="BkPassbookAPI (smoke) &gt; listBkPassbook → resolves against /api/bk-passbook" time="0.0324461">
         </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/bk/bk_passbook/api.gen.test.ts" timestamp="2026-07-07T07:41:51.463Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0486394">
-        <testcase classname="test/regionAPI/bk/bk_passbook/api.gen.test.ts" name="BkPassbookAPI (smoke) &gt; listBkPassbook → resolves against /api/bk-passbook" time="0.0396942">
-        </testcase>
-        <testcase classname="test/regionAPI/bk/bk_passbook/api.gen.test.ts" name="BkPassbookAPI (smoke) &gt; listActiveBkPassbook → resolves against /api/bk-passbook/active" time="0.0033253">
+        <testcase classname="test/regionAPI/bk/bk_passbook/api.gen.test.ts" name="BkPassbookAPI (smoke) &gt; listActiveBkPassbook → resolves against /api/bk-passbook/active" time="0.0040338">
         </testcase>
         <testcase classname="test/regionAPI/bk/bk_passbook/api.gen.test.ts" name="BkPassbookAPI (smoke) &gt; createBkPassbook (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -496,8 +578,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/bk/bk_returned_check_reason/api.gen.test.ts" timestamp="2026-07-07T07:41:51.465Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0411981">
-        <testcase classname="test/regionAPI/bk/bk_returned_check_reason/api.gen.test.ts" name="bkReturnedCheckReasonAPI (smoke) &gt; getAll → resolves against /api/bk-returned-check-reason" time="0.0349617">
+    <testsuite name="test/regionAPI/bk/bk_returned_check_reason/api.gen.test.ts" timestamp="2026-07-07T09:13:56.771Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0328166">
+        <testcase classname="test/regionAPI/bk/bk_returned_check_reason/api.gen.test.ts" name="bkReturnedCheckReasonAPI (smoke) &gt; getAll → resolves against /api/bk-returned-check-reason" time="0.0287039">
         </testcase>
         <testcase classname="test/regionAPI/bk/bk_returned_check_reason/api.gen.test.ts" name="bkReturnedCheckReasonAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -509,8 +591,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_activity/api.gen.test.ts" timestamp="2026-07-07T07:41:51.466Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0378139">
-        <testcase classname="test/regionAPI/ctm/ctm_activity/api.gen.test.ts" name="ctmActivityAPI (smoke) &gt; listActivities → resolves against /api/ctm/customer-activities" time="0.0324709">
+    <testsuite name="test/regionAPI/ctm/ctm_activity/api.gen.test.ts" timestamp="2026-07-07T09:13:56.772Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0321319">
+        <testcase classname="test/regionAPI/ctm/ctm_activity/api.gen.test.ts" name="ctmActivityAPI (smoke) &gt; listActivities → resolves against /api/ctm/customer-activities" time="0.0284532">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_activity/api.gen.test.ts" name="ctmActivityAPI (smoke) &gt; createActivity (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -522,8 +604,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_address_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.467Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0458243">
-        <testcase classname="test/regionAPI/ctm/ctm_address_type/api.gen.test.ts" name="ctmAddressTypeAPI (smoke) &gt; listAddressTypes → resolves against /api/ctm/customer-address-types" time="0.0393963">
+    <testsuite name="test/regionAPI/ctm/ctm_address_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.772Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0352831">
+        <testcase classname="test/regionAPI/ctm/ctm_address_type/api.gen.test.ts" name="ctmAddressTypeAPI (smoke) &gt; listAddressTypes → resolves against /api/ctm/customer-address-types" time="0.0307398">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_address_type/api.gen.test.ts" name="ctmAddressTypeAPI (smoke) &gt; createAddressType (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -535,8 +617,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_age_range/api.gen.test.ts" timestamp="2026-07-07T07:41:51.468Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.041032">
-        <testcase classname="test/regionAPI/ctm/ctm_age_range/api.gen.test.ts" name="ctmAgeRangeAPI (smoke) &gt; listAgeRanges → resolves against /api/ctm/customer-age-ranges" time="0.0354214">
+    <testsuite name="test/regionAPI/ctm/ctm_age_range/api.gen.test.ts" timestamp="2026-07-07T09:13:56.773Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0347138">
+        <testcase classname="test/regionAPI/ctm/ctm_age_range/api.gen.test.ts" name="ctmAgeRangeAPI (smoke) &gt; listAgeRanges → resolves against /api/ctm/customer-age-ranges" time="0.0304221">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_age_range/api.gen.test.ts" name="ctmAgeRangeAPI (smoke) &gt; createAgeRange (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -548,21 +630,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" timestamp="2026-07-07T07:41:51.470Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0421542">
-        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; listCollaterals → resolves against /api/ctm/customer-collaterals" time="0.0362461">
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; createCollateral (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; updateCollateral (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; deleteCollateral (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_card_citizen_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.472Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0426328">
-        <testcase classname="test/regionAPI/ctm/ctm_card_citizen_type/api.gen.test.ts" name="ctmCardCitizenTypeAPI (smoke) &gt; listCardCitizenTypes → resolves against /api/ctm/citizen-card-types" time="0.0364071">
+    <testsuite name="test/regionAPI/ctm/ctm_card_citizen_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.774Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0302985">
+        <testcase classname="test/regionAPI/ctm/ctm_card_citizen_type/api.gen.test.ts" name="ctmCardCitizenTypeAPI (smoke) &gt; listCardCitizenTypes → resolves against /api/ctm/citizen-card-types" time="0.0264373">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_card_citizen_type/api.gen.test.ts" name="ctmCardCitizenTypeAPI (smoke) &gt; createCardCitizenType (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -574,21 +643,21 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_career/api.gen.test.ts" timestamp="2026-07-07T07:41:51.473Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0414526">
-        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; listCareers → resolves against /api/ctm/customer-careers" time="0.0363127">
+    <testsuite name="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" timestamp="2026-07-07T09:13:56.775Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0375569">
+        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; listCollaterals → resolves against /api/ctm/customer-collaterals" time="0.0327016">
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; createCareer (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; createCollateral (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; updateCareer (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; updateCollateral (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; deleteCareer (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_collateral/api.gen.test.ts" name="ctmCollateralAPI (smoke) &gt; deleteCollateral (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_country_customer/api.gen.test.ts" timestamp="2026-07-07T07:41:51.474Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0416188">
-        <testcase classname="test/regionAPI/ctm/ctm_country_customer/api.gen.test.ts" name="ctmCountryAPI (smoke) &gt; listCountries → resolves against /api/ctm/customer-countries" time="0.0351896">
+    <testsuite name="test/regionAPI/ctm/ctm_country_customer/api.gen.test.ts" timestamp="2026-07-07T09:13:56.776Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0400655">
+        <testcase classname="test/regionAPI/ctm/ctm_country_customer/api.gen.test.ts" name="ctmCountryAPI (smoke) &gt; listCountries → resolves against /api/ctm/customer-countries" time="0.034968">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_country_customer/api.gen.test.ts" name="ctmCountryAPI (smoke) &gt; createCountry (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -600,7 +669,20 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_customers/api.gen.test.ts" timestamp="2026-07-07T07:41:51.475Z" hostname="Bestlang" tests="10" failures="0" errors="0" skipped="10" time="0">
+    <testsuite name="test/regionAPI/ctm/ctm_career/api.gen.test.ts" timestamp="2026-07-07T09:13:56.776Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0317548">
+        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; listCareers → resolves against /api/ctm/customer-careers" time="0.0277032">
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; createCareer (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; updateCareer (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_career/api.gen.test.ts" name="ctmCareerAPI (smoke) &gt; deleteCareer (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/ctm/ctm_customers/api.gen.test.ts" timestamp="2026-07-07T09:13:56.778Z" hostname="Bestlang" tests="10" failures="0" errors="0" skipped="10" time="0">
         <testcase classname="test/regionAPI/ctm/ctm_customers/api.gen.test.ts" name="ctmCustomersAPI (smoke) &gt; listCustomers (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
@@ -632,21 +714,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" timestamp="2026-07-07T07:41:51.478Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0398435">
-        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; listComplimentaryItems → resolves against /api/ctm/customer-complimentary-items" time="0.0343922">
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; createComplimentaryItem (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; updateComplimentaryItem (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; deleteComplimentaryItem (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_education/api.gen.test.ts" timestamp="2026-07-07T07:41:51.479Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0397963">
-        <testcase classname="test/regionAPI/ctm/ctm_education/api.gen.test.ts" name="ctmEducationAPI (smoke) &gt; listEducations → resolves against /api/ctm/customer-educations" time="0.0333529">
+    <testsuite name="test/regionAPI/ctm/ctm_education/api.gen.test.ts" timestamp="2026-07-07T09:13:56.781Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0309903">
+        <testcase classname="test/regionAPI/ctm/ctm_education/api.gen.test.ts" name="ctmEducationAPI (smoke) &gt; listEducations → resolves against /api/ctm/customer-educations" time="0.0269423">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_education/api.gen.test.ts" name="ctmEducationAPI (smoke) &gt; createEducation (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -658,34 +727,21 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_group/api.gen.test.ts" timestamp="2026-07-07T07:41:51.480Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0386949">
-        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; listGroups → resolves against /api/ctm/customer-groups" time="0.0332363">
+    <testsuite name="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" timestamp="2026-07-07T09:13:56.781Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0375084">
+        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; listComplimentaryItems → resolves against /api/ctm/customer-complimentary-items" time="0.0330034">
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; createGroup (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; createComplimentaryItem (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; updateGroup (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; updateComplimentaryItem (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; deleteGroup (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.481Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0458266">
-        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; listIdentificationCardTypes → resolves against /api/ctm/customer-identification-card-types" time="0.0400028">
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; createIdentificationCardType (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; updateIdentificationCardType (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; deleteIdentificationCardType (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_complimentary_item/api.gen.test.ts" name="ctmComplimentaryItemAPI (smoke) &gt; deleteComplimentaryItem (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_grade/api.gen.test.ts" timestamp="2026-07-07T07:41:51.482Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0400909">
-        <testcase classname="test/regionAPI/ctm/ctm_grade/api.gen.test.ts" name="ctmGradeAPI (smoke) &gt; listGrades → resolves against /api/ctm/customer-grades" time="0.0345056">
+    <testsuite name="test/regionAPI/ctm/ctm_grade/api.gen.test.ts" timestamp="2026-07-07T09:13:56.782Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0321969">
+        <testcase classname="test/regionAPI/ctm/ctm_grade/api.gen.test.ts" name="ctmGradeAPI (smoke) &gt; listGrades → resolves against /api/ctm/customer-grades" time="0.0281045">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_grade/api.gen.test.ts" name="ctmGradeAPI (smoke) &gt; createGrade (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -697,34 +753,21 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" timestamp="2026-07-07T07:41:51.484Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0483772">
-        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; listNationalities → resolves against /api/ctm/customer-nationalities" time="0.04059">
+    <testsuite name="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.782Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.032873">
+        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; listIdentificationCardTypes → resolves against /api/ctm/customer-identification-card-types" time="0.028048">
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; createNationality (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; createIdentificationCardType (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; updateNationality (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; updateIdentificationCardType (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; deleteNationality (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" timestamp="2026-07-07T07:41:51.485Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0419587">
-        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; listIncomeRanges → resolves against /api/ctm/customer-income-ranges" time="0.0363502">
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; createIncomeRange (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; updateIncomeRange (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; deleteIncomeRange (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_identification_card_type/api.gen.test.ts" name="ctmIdentificationCardTypeAPI (smoke) &gt; deleteIdentificationCardType (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_marital_status/api.gen.test.ts" timestamp="2026-07-07T07:41:51.486Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0350314">
-        <testcase classname="test/regionAPI/ctm/ctm_marital_status/api.gen.test.ts" name="ctmMaritalStatusAPI (smoke) &gt; listMaritalStatuses → resolves against /api/ctm/customer-marital-statuses" time="0.0296639">
+    <testsuite name="test/regionAPI/ctm/ctm_marital_status/api.gen.test.ts" timestamp="2026-07-07T09:13:56.783Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0315014">
+        <testcase classname="test/regionAPI/ctm/ctm_marital_status/api.gen.test.ts" name="ctmMaritalStatusAPI (smoke) &gt; listMaritalStatuses → resolves against /api/ctm/customer-marital-statuses" time="0.0273477">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_marital_status/api.gen.test.ts" name="ctmMaritalStatusAPI (smoke) &gt; createMaritalStatus (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -736,8 +779,34 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_occupation_group/api.gen.test.ts" timestamp="2026-07-07T07:41:51.487Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0417454">
-        <testcase classname="test/regionAPI/ctm/ctm_occupation_group/api.gen.test.ts" name="ctmOccupationGroupAPI (smoke) &gt; listOccupationGroups → resolves against /api/ctm/customer-occupation-groups" time="0.0359338">
+    <testsuite name="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" timestamp="2026-07-07T09:13:56.784Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0326713">
+        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; listNationalities → resolves against /api/ctm/customer-nationalities" time="0.0275457">
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; createNationality (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; updateNationality (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_nationality/api.gen.test.ts" name="ctmNationalityAPI (smoke) &gt; deleteNationality (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/ctm/ctm_group/api.gen.test.ts" timestamp="2026-07-07T09:13:56.784Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0360504">
+        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; listGroups → resolves against /api/ctm/customer-groups" time="0.0316886">
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; createGroup (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; updateGroup (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/ctm/ctm_group/api.gen.test.ts" name="ctmGroupAPI (smoke) &gt; deleteGroup (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/ctm/ctm_occupation_group/api.gen.test.ts" timestamp="2026-07-07T09:13:56.785Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.034994">
+        <testcase classname="test/regionAPI/ctm/ctm_occupation_group/api.gen.test.ts" name="ctmOccupationGroupAPI (smoke) &gt; listOccupationGroups → resolves against /api/ctm/customer-occupation-groups" time="0.0305496">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_occupation_group/api.gen.test.ts" name="ctmOccupationGroupAPI (smoke) &gt; createOccupationGroup (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -749,8 +818,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_party_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.489Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0373225">
-        <testcase classname="test/regionAPI/ctm/ctm_party_type/api.gen.test.ts" name="ctmPartyTypeAPI (smoke) &gt; listPartyTypes → resolves against /api/ctm/party-types" time="0.0321297">
+    <testsuite name="test/regionAPI/ctm/ctm_party_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.786Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0351871">
+        <testcase classname="test/regionAPI/ctm/ctm_party_type/api.gen.test.ts" name="ctmPartyTypeAPI (smoke) &gt; listPartyTypes → resolves against /api/ctm/party-types" time="0.0309135">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_party_type/api.gen.test.ts" name="ctmPartyTypeAPI (smoke) &gt; createPartyType (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -762,21 +831,21 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" timestamp="2026-07-07T07:41:51.490Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0431372">
-        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; listPrefixes → resolves against /api/ctm/name-prefixes" time="0.037274">
+    <testsuite name="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" timestamp="2026-07-07T09:13:56.787Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0318249">
+        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; listIncomeRanges → resolves against /api/ctm/customer-income-ranges" time="0.0279446">
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; createPrefix (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; createIncomeRange (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; updatePrefix (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; updateIncomeRange (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; deletePrefix (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_income_range/api.gen.test.ts" name="ctmIncomeRangeAPI (smoke) &gt; deleteIncomeRange (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/ctm/ctm_residential_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.491Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0405974">
-        <testcase classname="test/regionAPI/ctm/ctm_residential_type/api.gen.test.ts" name="ctmResidentialTypeAPI (smoke) &gt; listResidentialTypes → resolves against /api/ctm/customer-residential-types" time="0.0351199">
+    <testsuite name="test/regionAPI/ctm/ctm_residential_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.788Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0345077">
+        <testcase classname="test/regionAPI/ctm/ctm_residential_type/api.gen.test.ts" name="ctmResidentialTypeAPI (smoke) &gt; listResidentialTypes → resolves against /api/ctm/customer-residential-types" time="0.0293108">
         </testcase>
         <testcase classname="test/regionAPI/ctm/ctm_residential_type/api.gen.test.ts" name="ctmResidentialTypeAPI (smoke) &gt; createResidentialType (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -788,178 +857,34 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/og/og_branch/api.gen.test.ts" timestamp="2026-07-07T07:41:51.493Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="5" time="0">
-        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
+    <testsuite name="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.789Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.034236">
+        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; list → resolves against /api/doc/contract-status-types" time="0.0297946">
+        </testcase>
+        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/og/og_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.494Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0491219">
-        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; list → resolves against /api/og-company" time="0.0426384">
+    <testsuite name="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" timestamp="2026-07-07T09:13:56.790Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0378709">
+        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; listPrefixes → resolves against /api/ctm/name-prefixes" time="0.032615">
         </testcase>
-        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; createPrefix (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; updatePrefix (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_main_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.495Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0418694">
-        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; listSetupCompany → resolves against /api/og_main_company/all" time="0.0358347">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; createSetupCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; updateSetupCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; deleteSetupCompany (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/ctm/ctm_prefix/api.gen.test.ts" name="ctmPrefixAPI (smoke) &gt; deletePrefix (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/og/og_main_company/api.test.ts" timestamp="2026-07-07T07:41:51.497Z" hostname="Bestlang" tests="3" failures="0" errors="0" skipped="0" time="0.0659945">
-        <testcase classname="test/regionAPI/og/og_main_company/api.test.ts" name="companySetupAPI.listSetupCompany (ผ่าน MSW) &gt; ดึง list จาก /api/og_main_company/all และ map เป็น record" time="0.0495745">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_main_company/api.test.ts" name="companySetupAPI.listSetupCompany (ผ่าน MSW) &gt; map null/undefined จาก backend เป็น &quot;&quot; ไม่ crash (regression: og_main_company คอลัมน์ NULL)" time="0.0044734">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_main_company/api.test.ts" name="companySetupAPI.createSetupCompany (ผ่าน MSW) &gt; POST /api/og_main_company พร้อม map payload → snake_case" time="0.0049824">
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" timestamp="2026-07-07T07:41:51.498Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0494894">
-        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; getAll → resolves against /og-creditor-profile" time="0.0376794">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_org_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.499Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0375234">
-        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; list → resolves against /api/og-org-types" time="0.0320952">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.500Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0385012">
-        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; listSetupFinanceCompany → resolves against /api/og-setup-finance-company" time="0.0332324">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; createSetupFinanceCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; updateSetupFinanceCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; deleteSetupFinanceCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.501Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0488015">
-        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; listPrefixesCompany → resolves against /api/og-prefixes-company" time="0.0427469">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; createPrefixesCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; updatePrefixesCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; deletePrefixesCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_province/api.gen.test.ts" timestamp="2026-07-07T07:41:51.503Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="1" time="0">
-        <testcase classname="test/regionAPI/og/og_province/api.gen.test.ts" name="ogProvinceAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_vendor_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.503Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0382273">
-        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; listVendorCompany → resolves against /api/og-vendor-company" time="0.0325413">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; createVendorCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; updateVendorCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; deleteVendorCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" timestamp="2026-07-07T07:41:51.504Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0421651">
-        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; listSetInsurverseCompany → resolves against /api/og-set-insurverse-company" time="0.0357112">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; createSetInsurverseCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; updateSetInsurverseCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; deleteSetInsurverseCompany (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.506Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0423775">
-        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; list → resolves against /api/og-vendor-payment-types" time="0.0365762">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_wherework/api.gen.test.ts" timestamp="2026-07-07T07:41:51.507Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="1" time="0">
-        <testcase classname="test/regionAPI/og/og_wherework/api.gen.test.ts" name="ogWhereworkAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_vendor_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.507Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0378937">
-        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; list → resolves against /api/og-vendor-types" time="0.0320628">
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/og/og_zone/api.gen.test.ts" timestamp="2026-07-07T07:41:51.509Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="1" time="0">
-        <testcase classname="test/regionAPI/og/og_zone/api.gen.test.ts" name="ogZoneAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_credit_request/api.gen.test.ts" timestamp="2026-07-07T07:41:51.509Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0454421">
-        <testcase classname="test/regionAPI/doc/doc_credit_request/api.gen.test.ts" name="docCreditRequestAPI (smoke) &gt; list → resolves against /api/doc/credit-requests" time="0.0394416">
+    <testsuite name="test/regionAPI/doc/doc_credit_request/api.gen.test.ts" timestamp="2026-07-07T09:13:56.791Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0306932">
+        <testcase classname="test/regionAPI/doc/doc_credit_request/api.gen.test.ts" name="docCreditRequestAPI (smoke) &gt; list → resolves against /api/doc/credit-requests" time="0.0263398">
         </testcase>
         <testcase classname="test/regionAPI/doc/doc_credit_request/api.gen.test.ts" name="docCreditRequestAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -974,21 +899,22 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.511Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0365722">
-        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; list → resolves against /api/doc/contract-status-types" time="0.0315901">
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+    <testsuite name="test/regionAPI/doc/doc_img/api.gen.test.ts" timestamp="2026-07-07T09:13:56.792Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
+        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; listImages (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; getImage (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/doc/doc_contract_status_types/api.gen.test.ts" name="docContractStatusTypeAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; createImage (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; deleteImage (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_purchase_request/api.gen.test.ts" timestamp="2026-07-07T07:41:51.512Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0443335">
-        <testcase classname="test/regionAPI/doc/doc_purchase_request/api.gen.test.ts" name="docPurchaseRequestAPI (smoke) &gt; list → resolves against /api/doc/purchase-requests" time="0.0387254">
+    <testsuite name="test/regionAPI/doc/doc_purchase_request/api.gen.test.ts" timestamp="2026-07-07T09:13:56.793Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0355601">
+        <testcase classname="test/regionAPI/doc/doc_purchase_request/api.gen.test.ts" name="docPurchaseRequestAPI (smoke) &gt; list → resolves against /api/doc/purchase-requests" time="0.0309626">
         </testcase>
         <testcase classname="test/regionAPI/doc/doc_purchase_request/api.gen.test.ts" name="docPurchaseRequestAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1003,35 +929,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_img/api.gen.test.ts" timestamp="2026-07-07T07:41:51.513Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
-        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; listImages (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; getImage (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; createImage (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_img/api.gen.test.ts" name="docImageAPI (smoke) &gt; deleteImage (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_purposes/api.gen.test.ts" timestamp="2026-07-07T07:41:51.514Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0394395">
-        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; list → resolves against /api/doc/purposes" time="0.0339254">
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_quotation/api.gen.test.ts" timestamp="2026-07-07T07:41:51.516Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0416736">
-        <testcase classname="test/regionAPI/doc/doc_quotation/api.gen.test.ts" name="docQuotationAPI (smoke) &gt; list → resolves against /api/doc/quotations" time="0.0362923">
+    <testsuite name="test/regionAPI/doc/doc_quotation/api.gen.test.ts" timestamp="2026-07-07T09:13:56.794Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0375673">
+        <testcase classname="test/regionAPI/doc/doc_quotation/api.gen.test.ts" name="docQuotationAPI (smoke) &gt; list → resolves against /api/doc/quotations" time="0.0329015">
         </testcase>
         <testcase classname="test/regionAPI/doc/doc_quotation/api.gen.test.ts" name="docQuotationAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1046,8 +945,50 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/doc/doc_set_document_prefixes/api.gen.test.ts" timestamp="2026-07-07T07:41:51.518Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0452916">
-        <testcase classname="test/regionAPI/doc/doc_set_document_prefixes/api.gen.test.ts" name="docSetDocumentPrefixAPI (smoke) &gt; list → resolves against /api/doc/document-prefixes" time="0.0391301">
+    <testsuite name="test/regionAPI/doc/doc_purposes/api.gen.test.ts" timestamp="2026-07-07T09:13:56.795Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0314731">
+        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; list → resolves against /api/doc/purposes" time="0.0272998">
+        </testcase>
+        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/doc/doc_purposes/api.gen.test.ts" name="docPurposeAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" timestamp="2026-07-07T09:13:56.796Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0363621">
+        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; listBrands → resolves against /api/pd/pd_product_setup_brand/brands" time="0.0312082">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; getBrandById (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; createBrand (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; updateBrand (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; deleteBrand (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_color/api.gen.test.ts" timestamp="2026-07-07T09:13:56.797Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0351069">
+        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; listColors → resolves against /api/pd/pd_product_setup_color/colors" time="0.0302794">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; createColor (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; updateColor (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; deleteColor (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/doc/doc_set_document_prefixes/api.gen.test.ts" timestamp="2026-07-07T09:13:56.797Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0322676">
+        <testcase classname="test/regionAPI/doc/doc_set_document_prefixes/api.gen.test.ts" name="docSetDocumentPrefixAPI (smoke) &gt; list → resolves against /api/doc/document-prefixes" time="0.0282024">
         </testcase>
         <testcase classname="test/regionAPI/doc/doc_set_document_prefixes/api.gen.test.ts" name="docSetDocumentPrefixAPI (smoke) &gt; getByPurpose (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1062,21 +1003,231 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pr/gift_backlog/api.gen.test.ts" timestamp="2026-07-07T07:41:51.520Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="1" time="0.0487504">
-        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getAll → resolves against /premiums/gift-spare/backlog" time="0.0350528">
+    <testsuite name="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" timestamp="2026-07-07T09:13:56.799Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0303299">
+        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; listConditions → resolves against /api/pd/pd_product_setup_condition/conditions" time="0.0265931">
         </testcase>
-        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getInquiryRecords → resolves against ${BACKLOG_ENDPOINT}/inquiry" time="0.003086">
+        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; createCondition (needs args) → add hand-written test" time="0">
+            <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getEmployees → resolves against /master/employees" time="0.0025428">
+        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; updateCondition (needs args) → add hand-written test" time="0">
+            <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getBacklogItems → resolves against ${BACKLOG_ENDPOINT}/items" time="0.0025582">
+        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; deleteCondition (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.799Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0322435">
+        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; listConsumables → resolves against /api/pd-product-consumable-types" time="0.0282321">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; createConsumable (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; updateConsumable (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; deleteConsumable (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" timestamp="2026-07-07T09:13:56.800Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0314567">
+        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; listDesignStyles → resolves against /api/pd/pd_product_setup_design_style/design-styles" time="0.0272074">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; createDesignStyle (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; updateDesignStyle (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; deleteDesignStyle (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.800Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0370774">
+        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; listDiscontinuedTypes → resolves against /api/pd-product-discontinued-types" time="0.0324698">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; createDiscontinuedType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; updateDiscontinuedType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; deleteDiscontinuedType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" timestamp="2026-07-07T09:13:56.801Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0343131">
+        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; listGrades → resolves against /api/pd/pd_product_setup_grade/grades" time="0.0304851">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; createGrade (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; updateGrade (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; deleteGrade (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_model/api.gen.test.ts" timestamp="2026-07-07T09:13:56.801Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
+        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; listModels (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; createModel (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; updateModel (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; deleteModel (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_price/api.gen.test.ts" timestamp="2026-07-07T09:13:56.802Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0378801">
+        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; listPrices → resolves against /api/pd/pd_product_setup_price/prices" time="0.0316161">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; createPrice (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; updatePrice (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; deletePrice (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" timestamp="2026-07-07T09:13:56.802Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0390616">
+        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; listSegments → resolves against /api/pd/pd_product_setup_segment/segments" time="0.0321167">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; createSegment (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; updateSegment (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; deleteSegment (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_style/api.gen.test.ts" timestamp="2026-07-07T09:13:56.803Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0356889">
+        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; listStyles → resolves against /api/pd-product-styles" time="0.0313191">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; createStyle (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; updateStyle (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; deleteStyle (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_status/api.gen.test.ts" timestamp="2026-07-07T09:13:56.804Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0308026">
+        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; listStatuses → resolves against /api/pd/pd_product_setup_status/statuses" time="0.0266508">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; createStatus (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; updateStatus (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; deleteStatus (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.805Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0363207">
+        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; listSubTypes → resolves against /api/pd/pd_product_setup_sub_type/sub-types" time="0.0318233">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; createSubType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; updateSubType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; deleteSubType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" timestamp="2026-07-07T09:13:56.806Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
+        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; listSubmodels (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; createSubmodel (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; updateSubmodel (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; deleteSubmodel (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.807Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0353497">
+        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; listProductTypes → resolves against /api/pd/pd_product_setup_product_type/product-types" time="0.0308578">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; createProductType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; updateProductType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; deleteProductType (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_size/api.gen.test.ts" timestamp="2026-07-07T09:13:56.807Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0310028">
+        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; listSizes → resolves against /api/pd/pd_product_setup_size/sizes" time="0.0269824">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; createSize (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; updateSize (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; deleteSize (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" timestamp="2026-07-07T09:13:56.808Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0334023">
+        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; list → resolves against /api/pd/pd_product_type_vehicle/types" time="0.0292749">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" timestamp="2026-07-07T09:13:56.809Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0339375">
+        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; list → resolves against /api/pd/pd_product_vehicle_source/sources" time="0.0297614">
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/pr/gift_backlog/api.gen.test.ts" timestamp="2026-07-07T09:13:56.809Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="1" time="0.047656">
+        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getAll → resolves against /premiums/gift-spare/backlog" time="0.0343659">
+        </testcase>
+        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getInquiryRecords → resolves against ${BACKLOG_ENDPOINT}/inquiry" time="0.0038641">
+        </testcase>
+        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getEmployees → resolves against /master/employees" time="0.0031824">
+        </testcase>
+        <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; getBacklogItems → resolves against ${BACKLOG_ENDPOINT}/items" time="0.0023421">
         </testcase>
         <testcase classname="test/regionAPI/pr/gift_backlog/api.gen.test.ts" name="prGiftBacklogAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pr/pr_freebie/api.gen.test.ts" timestamp="2026-07-07T07:41:51.521Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="5" time="0.0369252">
-        <testcase classname="test/regionAPI/pr/pr_freebie/api.gen.test.ts" name="prFreebieAPI (smoke) &gt; listActivePrFreebie → resolves against /api/pr-freebie/active" time="0.0325914">
+    <testsuite name="test/regionAPI/pr/pr_freebie/api.gen.test.ts" timestamp="2026-07-07T09:13:56.811Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="5" time="0.0379882">
+        <testcase classname="test/regionAPI/pr/pr_freebie/api.gen.test.ts" name="prFreebieAPI (smoke) &gt; listActivePrFreebie → resolves against /api/pr-freebie/active" time="0.0334272">
         </testcase>
         <testcase classname="test/regionAPI/pr/pr_freebie/api.gen.test.ts" name="prFreebieAPI (smoke) &gt; listPrFreebie (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1094,8 +1245,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pr/pr_promotion/api.gen.test.ts" timestamp="2026-07-07T07:41:51.523Z" hostname="Bestlang" tests="7" failures="0" errors="0" skipped="6" time="0.0422449">
-        <testcase classname="test/regionAPI/pr/pr_promotion/api.gen.test.ts" name="prPromotionAPI (smoke) &gt; listActivePromotions → resolves against /api/pr-promotion/active" time="0.0358243">
+    <testsuite name="test/regionAPI/pr/pr_promotion/api.gen.test.ts" timestamp="2026-07-07T09:13:56.812Z" hostname="Bestlang" tests="7" failures="0" errors="0" skipped="6" time="0.0342358">
+        <testcase classname="test/regionAPI/pr/pr_promotion/api.gen.test.ts" name="prPromotionAPI (smoke) &gt; listActivePromotions → resolves against /api/pr-promotion/active" time="0.0304818">
         </testcase>
         <testcase classname="test/regionAPI/pr/pr_promotion/api.gen.test.ts" name="prPromotionAPI (smoke) &gt; listPromotions (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1116,10 +1267,10 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" timestamp="2026-07-07T07:41:51.525Z" hostname="Bestlang" tests="8" failures="0" errors="0" skipped="6" time="0.0476951">
-        <testcase classname="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" name="motorcycleAPI (smoke) &gt; listAll → resolves against /api/qrmc/motorcycles/all" time="0.0389845">
+    <testsuite name="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" timestamp="2026-07-07T09:13:56.812Z" hostname="Bestlang" tests="8" failures="0" errors="0" skipped="6" time="0.0334907">
+        <testcase classname="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" name="motorcycleAPI (smoke) &gt; listAll → resolves against /api/qrmc/motorcycles/all" time="0.0263101">
         </testcase>
-        <testcase classname="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" name="motorcycleAPI (smoke) &gt; getApproveStatuses → resolves against /api/qrmc/motorcycles/approve-statuses" time="0.0031424">
+        <testcase classname="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" name="motorcycleAPI (smoke) &gt; getApproveStatuses → resolves against /api/qrmc/motorcycles/approve-statuses" time="0.0029971">
         </testcase>
         <testcase classname="test/regionAPI/qrmc/motorcycle/api.gen.test.ts" name="motorcycleAPI (smoke) &gt; listPaged (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1140,8 +1291,21 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/qrmc/type_of_repair/api.gen.test.ts" timestamp="2026-07-07T07:41:51.527Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0421269">
-        <testcase classname="test/regionAPI/qrmc/type_of_repair/api.gen.test.ts" name="typeOfRepairAPI (smoke) &gt; listAll → resolves against /api/qrmc/type-of-repairs" time="0.0367684">
+    <testsuite name="test/regionAPI/qrmc/price/api.gen.test.ts" timestamp="2026-07-07T09:13:56.813Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0356225">
+        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; listAll → resolves against /api/qrmc/prices" time="0.0310232">
+        </testcase>
+        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; remove (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/qrmc/type_of_repair/api.gen.test.ts" timestamp="2026-07-07T09:13:56.814Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0313628">
+        <testcase classname="test/regionAPI/qrmc/type_of_repair/api.gen.test.ts" name="typeOfRepairAPI (smoke) &gt; listAll → resolves against /api/qrmc/type-of-repairs" time="0.0273743">
         </testcase>
         <testcase classname="test/regionAPI/qrmc/type_of_repair/api.gen.test.ts" name="typeOfRepairAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1156,262 +1320,180 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/qrmc/price/api.gen.test.ts" timestamp="2026-07-07T07:41:51.528Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0400785">
-        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; listAll → resolves against /api/qrmc/prices" time="0.0347303">
-        </testcase>
-        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
+    <testsuite name="test/regionAPI/og/og_branch/api.gen.test.ts" timestamp="2026-07-07T09:13:56.815Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="5" time="0">
+        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; getById (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/qrmc/price/api.gen.test.ts" name="priceAPI (smoke) &gt; remove (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" timestamp="2026-07-07T07:41:51.529Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0428228">
-        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; listConditions → resolves against /api/pd/pd_product_setup_condition/conditions" time="0.0374116">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; createCondition (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; updateCondition (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_condition/api.gen.test.ts" name="pdProductConditionAPI (smoke) &gt; deleteCondition (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_branch/api.gen.test.ts" name="ogBranchAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_color/api.gen.test.ts" timestamp="2026-07-07T07:41:51.530Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0390936">
-        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; listColors → resolves against /api/pd/pd_product_setup_color/colors" time="0.0333001">
+    <testsuite name="test/regionAPI/og/og_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.815Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0338081">
+        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; list → resolves against /api/og-company" time="0.0286874">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; createColor (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; updateColor (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_color/api.gen.test.ts" name="pdProductColorAPI (smoke) &gt; deleteColor (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" timestamp="2026-07-07T07:41:51.531Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0396908">
-        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; listBrands → resolves against /api/pd/pd_product_setup_brand/brands" time="0.0345297">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; getBrandById (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; createBrand (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; updateBrand (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_brand/api.gen.test.ts" name="pdProductBrandAPI (smoke) &gt; deleteBrand (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_company/api.gen.test.ts" name="ogCompanyAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.533Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0424662">
-        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; listConsumables → resolves against /api/pd-product-consumable-types" time="0.0357995">
+    <testsuite name="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" timestamp="2026-07-07T09:13:56.817Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0324917">
+        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; getAll → resolves against /og-creditor-profile" time="0.0277305">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; createConsumable (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; updateConsumable (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_consumable_types/api.gen.test.ts" name="pdProductConsumableTypesAPI (smoke) &gt; deleteConsumable (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" timestamp="2026-07-07T07:41:51.534Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0412474">
-        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; listDesignStyles → resolves against /api/pd/pd_product_setup_design_style/design-styles" time="0.0356944">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; createDesignStyle (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; updateDesignStyle (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_design_style/api.gen.test.ts" name="pdProductDesignStyleAPI (smoke) &gt; deleteDesignStyle (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_creditor_profile/api.gen.test.ts" name="ogCreditorProfileAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" timestamp="2026-07-07T07:41:51.535Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0411536">
-        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; listGrades → resolves against /api/pd/pd_product_setup_grade/grades" time="0.0352337">
+    <testsuite name="test/regionAPI/og/og_main_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.817Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0345064">
+        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; listSetupCompany → resolves against /api/og_main_company/all" time="0.0301856">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; createGrade (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; createSetupCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; updateGrade (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; updateSetupCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_grade/api.gen.test.ts" name="pdProductGradeAPI (smoke) &gt; deleteGrade (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.537Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.042237">
-        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; listDiscontinuedTypes → resolves against /api/pd-product-discontinued-types" time="0.0356585">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; createDiscontinuedType (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; updateDiscontinuedType (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_discontinued_types/api.gen.test.ts" name="pdProductDiscontinuedTypesAPI (smoke) &gt; deleteDiscontinuedType (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_main_company/api.gen.test.ts" name="companySetupAPI (smoke) &gt; deleteSetupCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_model/api.gen.test.ts" timestamp="2026-07-07T07:41:51.538Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
-        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; listModels (needs args) → add hand-written test" time="0">
+    <testsuite name="test/regionAPI/og/og_main_company/api.test.ts" timestamp="2026-07-07T09:13:56.818Z" hostname="Bestlang" tests="3" failures="0" errors="0" skipped="0" time="0.0433717">
+        <testcase classname="test/regionAPI/og/og_main_company/api.test.ts" name="companySetupAPI.listSetupCompany (ผ่าน MSW) &gt; ดึง list จาก /api/og_main_company/all และ map เป็น record" time="0.0302524">
+        </testcase>
+        <testcase classname="test/regionAPI/og/og_main_company/api.test.ts" name="companySetupAPI.listSetupCompany (ผ่าน MSW) &gt; map null/undefined จาก backend เป็น &quot;&quot; ไม่ crash (regression: og_main_company คอลัมน์ NULL)" time="0.0040754">
+        </testcase>
+        <testcase classname="test/regionAPI/og/og_main_company/api.test.ts" name="companySetupAPI.createSetupCompany (ผ่าน MSW) &gt; POST /api/og_main_company พร้อม map payload → snake_case" time="0.0044714">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/og/og_org_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.819Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0330625">
+        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; list → resolves against /api/og-org-types" time="0.0288037">
+        </testcase>
+        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; createModel (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; updateModel (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_model/api.gen.test.ts" name="pdProductModelAPI (smoke) &gt; deleteModel (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_org_types/api.gen.test.ts" name="ogOrgTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_price/api.gen.test.ts" timestamp="2026-07-07T07:41:51.539Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0429976">
-        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; listPrices → resolves against /api/pd/pd_product_setup_price/prices" time="0.037367">
+    <testsuite name="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.819Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0343457">
+        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; listPrefixesCompany → resolves against /api/og-prefixes-company" time="0.0294971">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; createPrice (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; createPrefixesCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; updatePrice (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; updatePrefixesCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_price/api.gen.test.ts" name="pdProductPriceAPI (smoke) &gt; deletePrice (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" timestamp="2026-07-07T07:41:51.540Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0400505">
-        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; listSegments → resolves against /api/pd/pd_product_setup_segment/segments" time="0.0347692">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; createSegment (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; updateSegment (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_setup_segment/api.gen.test.ts" name="pdProductSegmentAPI (smoke) &gt; deleteSegment (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_prefixes_company/api.gen.test.ts" name="ogPrefixesCompanyAPI (smoke) &gt; deletePrefixesCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_size/api.gen.test.ts" timestamp="2026-07-07T07:41:51.542Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0374875">
-        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; listSizes → resolves against /api/pd/pd_product_setup_size/sizes" time="0.0323237">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; createSize (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; updateSize (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_size/api.gen.test.ts" name="pdProductSizeAPI (smoke) &gt; deleteSize (needs args) → add hand-written test" time="0">
+    <testsuite name="test/regionAPI/og/og_province/api.gen.test.ts" timestamp="2026-07-07T09:13:56.820Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="1" time="0">
+        <testcase classname="test/regionAPI/og/og_province/api.gen.test.ts" name="ogProvinceAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_status/api.gen.test.ts" timestamp="2026-07-07T07:41:51.543Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0434152">
-        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; listStatuses → resolves against /api/pd/pd_product_setup_status/statuses" time="0.0380054">
+    <testsuite name="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.820Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0321343">
+        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; listSetupFinanceCompany → resolves against /api/og-setup-finance-company" time="0.0279194">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; createStatus (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; createSetupFinanceCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; updateStatus (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; updateSetupFinanceCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_status/api.gen.test.ts" name="pdProductStatusAPI (smoke) &gt; deleteStatus (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_style/api.gen.test.ts" timestamp="2026-07-07T07:41:51.544Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0416413">
-        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; listStyles → resolves against /api/pd-product-styles" time="0.0348227">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; createStyle (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; updateStyle (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_style/api.gen.test.ts" name="pdProductStyleAPI (smoke) &gt; deleteStyle (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_setup_finance_company/api.gen.test.ts" name="financeCompanySetupAPI (smoke) &gt; deleteSetupFinanceCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" timestamp="2026-07-07T07:41:51.546Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="4" time="0">
-        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; listSubmodels (needs args) → add hand-written test" time="0">
+    <testsuite name="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.820Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0305868">
+        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; listSetInsurverseCompany → resolves against /api/og-set-insurverse-company" time="0.0263781">
+        </testcase>
+        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; createSetInsurverseCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; createSubmodel (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; updateSetInsurverseCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; updateSubmodel (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_submodel/api.gen.test.ts" name="pdProductSubmodelAPI (smoke) &gt; deleteSubmodel (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.547Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0414221">
-        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; listSubTypes → resolves against /api/pd/pd_product_setup_sub_type/sub-types" time="0.0357178">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; createSubType (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; updateSubType (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_sub_types/api.gen.test.ts" name="pdProductSubTypesAPI (smoke) &gt; deleteSubType (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_set_insurverse_company/api.gen.test.ts" name="insurverseCompanyAPI (smoke) &gt; deleteSetInsurverseCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" timestamp="2026-07-07T07:41:51.549Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0392459">
-        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; list → resolves against /api/pd/pd_product_type_vehicle/types" time="0.033925">
+    <testsuite name="test/regionAPI/og/og_vendor_company/api.gen.test.ts" timestamp="2026-07-07T09:13:56.821Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0357164">
+        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; listVendorCompany → resolves against /api/og-vendor-company" time="0.0304429">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; createVendorCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; updateVendorCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_type_vehicle/api.gen.test.ts" name="pdProductTypeVehicleAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" timestamp="2026-07-07T07:41:51.550Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0389066">
-        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; list → resolves against /api/pd/pd_product_vehicle_source/sources" time="0.0334805">
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_vehicle_source/api.gen.test.ts" name="pdVehicleSourceAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_vendor_company/api.gen.test.ts" name="vendorCompanyAPI (smoke) &gt; deleteVendorCompany (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/pd/pd_product_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.551Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.040158">
-        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; listProductTypes → resolves against /api/pd/pd_product_setup_product_type/product-types" time="0.0344311">
+    <testsuite name="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.821Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0317382">
+        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; list → resolves against /api/og-vendor-payment-types" time="0.0272724">
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; createProductType (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; updateProductType (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/pd/pd_product_type/api.gen.test.ts" name="pdProductTypeAPI (smoke) &gt; deleteProductType (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/og/og_vendor_payment_types/api.gen.test.ts" name="ogVendorPaymentTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/rbac/menu_management/api.gen.test.ts" timestamp="2026-07-07T07:41:51.552Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0540527">
-        <testcase classname="test/regionAPI/rbac/menu_management/api.gen.test.ts" name="menuManagementApi (smoke) &gt; getModules → resolves against /api/rbac/modules" time="0.0440839">
+    <testsuite name="test/regionAPI/og/og_vendor_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.822Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.034651">
+        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; list → resolves against /api/og-vendor-types" time="0.0298195">
         </testcase>
-        <testcase classname="test/regionAPI/rbac/menu_management/api.gen.test.ts" name="menuManagementApi (smoke) &gt; getAllMenus → resolves against /api/rbac/menus" time="0.0037257">
+        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/og/og_vendor_types/api.gen.test.ts" name="ogVendorTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/og/og_wherework/api.gen.test.ts" timestamp="2026-07-07T09:13:56.823Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="1" time="0">
+        <testcase classname="test/regionAPI/og/og_wherework/api.gen.test.ts" name="ogWhereworkAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/og/og_zone/api.gen.test.ts" timestamp="2026-07-07T09:13:56.823Z" hostname="Bestlang" tests="1" failures="0" errors="0" skipped="1" time="0">
+        <testcase classname="test/regionAPI/og/og_zone/api.gen.test.ts" name="ogZoneAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/rbac/menu_management/api.gen.test.ts" timestamp="2026-07-07T09:13:56.824Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0424123">
+        <testcase classname="test/regionAPI/rbac/menu_management/api.gen.test.ts" name="menuManagementApi (smoke) &gt; getModules → resolves against /api/rbac/modules" time="0.0333017">
+        </testcase>
+        <testcase classname="test/regionAPI/rbac/menu_management/api.gen.test.ts" name="menuManagementApi (smoke) &gt; getAllMenus → resolves against /api/rbac/menus" time="0.0042791">
         </testcase>
         <testcase classname="test/regionAPI/rbac/menu_management/api.gen.test.ts" name="menuManagementApi (smoke) &gt; createMenu (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1426,8 +1508,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_activity/api.gen.test.ts" timestamp="2026-07-07T07:41:51.554Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0387352">
-        <testcase classname="test/regionAPI/sl/sl_activity/api.gen.test.ts" name="slActivityAPI (smoke) &gt; list → resolves against /api/sl/sl_activity" time="0.0336702">
+    <testsuite name="test/regionAPI/sl/sl_activity/api.gen.test.ts" timestamp="2026-07-07T09:13:56.824Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.036101">
+        <testcase classname="test/regionAPI/sl/sl_activity/api.gen.test.ts" name="slActivityAPI (smoke) &gt; list → resolves against /api/sl/sl_activity" time="0.0317527">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_activity/api.gen.test.ts" name="slActivityAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1439,8 +1521,40 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/rpt/rpt_templates/api.gen.test.ts" timestamp="2026-07-07T07:41:51.555Z" hostname="Bestlang" tests="9" failures="0" errors="0" skipped="8" time="0.0415277">
-        <testcase classname="test/regionAPI/rpt/rpt_templates/api.gen.test.ts" name="rptFoldersAPI (smoke) &gt; list → resolves against /api/rpt/folders" time="0.0360467">
+    <testsuite name="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" timestamp="2026-07-07T09:13:56.825Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0351727">
+        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; getAll → resolves against /setup-sell/collection-zones" time="0.0303421">
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/sl/sl_booking_refund_parameters/api.gen.test.ts" timestamp="2026-07-07T09:13:56.825Z" hostname="Bestlang" tests="2" failures="0" errors="0" skipped="0" time="0.0437973">
+        <testcase classname="test/regionAPI/sl/sl_booking_refund_parameters/api.gen.test.ts" name="slBookingRefundParametersAPI (smoke) &gt; getAll → resolves against /parameters/booking-refund-parameters" time="0.0347037">
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_booking_refund_parameters/api.gen.test.ts" name="slBookingRefundParametersAPI (smoke) &gt; resetDefaults → resolves against ${ENDPOINT}/reset-defaults" time="0.0048378">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/sl/sl_campaign/api.gen.test.ts" timestamp="2026-07-07T09:13:56.826Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0332843">
+        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; getAll → resolves against /setup-sell/campaigns" time="0.0288446">
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/rpt/rpt_templates/api.gen.test.ts" timestamp="2026-07-07T09:13:56.826Z" hostname="Bestlang" tests="9" failures="0" errors="0" skipped="8" time="0.0374328">
+        <testcase classname="test/regionAPI/rpt/rpt_templates/api.gen.test.ts" name="rptFoldersAPI (smoke) &gt; list → resolves against /api/rpt/folders" time="0.0323196">
         </testcase>
         <testcase classname="test/regionAPI/rpt/rpt_templates/api.gen.test.ts" name="rptFoldersAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1467,40 +1581,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_booking_refund_parameters/api.gen.test.ts" timestamp="2026-07-07T07:41:51.558Z" hostname="Bestlang" tests="2" failures="0" errors="0" skipped="0" time="0.0447932">
-        <testcase classname="test/regionAPI/sl/sl_booking_refund_parameters/api.gen.test.ts" name="slBookingRefundParametersAPI (smoke) &gt; getAll → resolves against /parameters/booking-refund-parameters" time="0.0367823">
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_booking_refund_parameters/api.gen.test.ts" name="slBookingRefundParametersAPI (smoke) &gt; resetDefaults → resolves against ${ENDPOINT}/reset-defaults" time="0.0028333">
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_campaign/api.gen.test.ts" timestamp="2026-07-07T07:41:51.558Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0397027">
-        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; getAll → resolves against /setup-sell/campaigns" time="0.0346609">
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_campaign/api.gen.test.ts" name="slCampaignAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" timestamp="2026-07-07T07:41:51.559Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0489364">
-        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; getAll → resolves against /setup-sell/collection-zones" time="0.0392889">
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_collection_zone/api.gen.test.ts" name="slCollectionZoneAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_commission/api.gen.test.ts" timestamp="2026-07-07T07:41:51.561Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0403034">
-        <testcase classname="test/regionAPI/sl/sl_commission/api.gen.test.ts" name="slCommissionAPI (smoke) &gt; list → resolves against /api/sl/sl_commission" time="0.0346873">
+    <testsuite name="test/regionAPI/sl/sl_commission/api.gen.test.ts" timestamp="2026-07-07T09:13:56.828Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0328134">
+        <testcase classname="test/regionAPI/sl/sl_commission/api.gen.test.ts" name="slCommissionAPI (smoke) &gt; list → resolves against /api/sl/sl_commission" time="0.0281151">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_commission/api.gen.test.ts" name="slCommissionAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1512,34 +1594,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" timestamp="2026-07-07T07:41:51.562Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0390982">
-        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; getAll → resolves against /setup-sell/document-attachments" time="0.0331261">
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" timestamp="2026-07-07T07:41:51.567Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0447051">
-        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; list → resolves against /api/sl/sl_down_payment" time="0.0384748">
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_deposit_type/api.gen.test.ts" timestamp="2026-07-07T07:41:51.568Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0371604">
-        <testcase classname="test/regionAPI/sl/sl_deposit_type/api.gen.test.ts" name="slDepositTypeAPI (smoke) &gt; getAll → resolves against /setup-sell/deposit-types" time="0.0321504">
+    <testsuite name="test/regionAPI/sl/sl_deposit_type/api.gen.test.ts" timestamp="2026-07-07T09:13:56.828Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0337201">
+        <testcase classname="test/regionAPI/sl/sl_deposit_type/api.gen.test.ts" name="slDepositTypeAPI (smoke) &gt; getAll → resolves against /setup-sell/deposit-types" time="0.0291941">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_deposit_type/api.gen.test.ts" name="slDepositTypeAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1551,8 +1607,34 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_expense_entry/api.gen.test.ts" timestamp="2026-07-07T07:41:51.569Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0414369">
-        <testcase classname="test/regionAPI/sl/sl_expense_entry/api.gen.test.ts" name="slExpenseEntryAPI (smoke) &gt; getAll → resolves against /setup-sell/expense-entries" time="0.0358757">
+    <testsuite name="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" timestamp="2026-07-07T09:13:56.829Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0324617">
+        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; getAll → resolves against /setup-sell/document-attachments" time="0.0280025">
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_document_attachment/api.gen.test.ts" name="slDocumentAttachmentAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" timestamp="2026-07-07T09:13:56.830Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0368185">
+        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; list → resolves against /api/sl/sl_down_payment" time="0.0319408">
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_down_payment/api.gen.test.ts" name="slDownPaymentAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/sl/sl_expense_entry/api.gen.test.ts" timestamp="2026-07-07T09:13:56.830Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0354378">
+        <testcase classname="test/regionAPI/sl/sl_expense_entry/api.gen.test.ts" name="slExpenseEntryAPI (smoke) &gt; getAll → resolves against /setup-sell/expense-entries" time="0.0314588">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_expense_entry/api.gen.test.ts" name="slExpenseEntryAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1564,8 +1646,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_other_work/api.gen.test.ts" timestamp="2026-07-07T07:41:51.571Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0414933">
-        <testcase classname="test/regionAPI/sl/sl_other_work/api.gen.test.ts" name="slOtherWorkAPI (smoke) &gt; getAll → resolves against /setup-sell/other-work" time="0.0356899">
+    <testsuite name="test/regionAPI/sl/sl_other_work/api.gen.test.ts" timestamp="2026-07-07T09:13:56.831Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0381604">
+        <testcase classname="test/regionAPI/sl/sl_other_work/api.gen.test.ts" name="slOtherWorkAPI (smoke) &gt; getAll → resolves against /setup-sell/other-work" time="0.0339248">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_other_work/api.gen.test.ts" name="slOtherWorkAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1577,8 +1659,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_interest_rates/api.gen.test.ts" timestamp="2026-07-07T07:41:51.572Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.044526">
-        <testcase classname="test/regionAPI/sl/sl_interest_rates/api.gen.test.ts" name="slInterestRateAPI (smoke) &gt; listRates → resolves against /api/sl/interest-rates" time="0.0380328">
+    <testsuite name="test/regionAPI/sl/sl_interest_rates/api.gen.test.ts" timestamp="2026-07-07T09:13:56.831Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0339724">
+        <testcase classname="test/regionAPI/sl/sl_interest_rates/api.gen.test.ts" name="slInterestRateAPI (smoke) &gt; listRates → resolves against /api/sl/interest-rates" time="0.0297823">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_interest_rates/api.gen.test.ts" name="slInterestRateAPI (smoke) &gt; getRate (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1593,8 +1675,21 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_penalty_rates/api.gen.test.ts" timestamp="2026-07-07T07:41:51.573Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0401467">
-        <testcase classname="test/regionAPI/sl/sl_penalty_rates/api.gen.test.ts" name="slPenaltyRateAPI (smoke) &gt; listRates → resolves against /api/sl/penalty-rates" time="0.0349684">
+    <testsuite name="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" timestamp="2026-07-07T09:13:56.832Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0380999">
+        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; getAll → resolves against /parameters/rejection-reasons" time="0.0331875">
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/sl/sl_penalty_rates/api.gen.test.ts" timestamp="2026-07-07T09:13:56.833Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="4" time="0.0313407">
+        <testcase classname="test/regionAPI/sl/sl_penalty_rates/api.gen.test.ts" name="slPenaltyRateAPI (smoke) &gt; listRates → resolves against /api/sl/penalty-rates" time="0.0271054">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_penalty_rates/api.gen.test.ts" name="slPenaltyRateAPI (smoke) &gt; getRate (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1609,20 +1704,7 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" timestamp="2026-07-07T07:41:51.575Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0477566">
-        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; getAll → resolves against /parameters/rejection-reasons" time="0.0419604">
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/sl/sl_rejection_reason/api.gen.test.ts" name="slRejectionReasonAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_sales_booking/api.gen.test.ts" timestamp="2026-07-07T07:41:51.576Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="6" time="0">
+    <testsuite name="test/regionAPI/sl/sl_sales_booking/api.gen.test.ts" timestamp="2026-07-07T09:13:56.833Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="6" time="0">
         <testcase classname="test/regionAPI/sl/sl_sales_booking/api.gen.test.ts" name="salesBookingAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
@@ -1642,8 +1724,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/sl/sl_types_sell/api.gen.test.ts" timestamp="2026-07-07T07:41:51.578Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0416733">
-        <testcase classname="test/regionAPI/sl/sl_types_sell/api.gen.test.ts" name="slTypesSellAPI (smoke) &gt; list → resolves against /api/sl/sl_types_sell" time="0.0361143">
+    <testsuite name="test/regionAPI/sl/sl_types_sell/api.gen.test.ts" timestamp="2026-07-07T09:13:56.834Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0335765">
+        <testcase classname="test/regionAPI/sl/sl_types_sell/api.gen.test.ts" name="slTypesSellAPI (smoke) &gt; list → resolves against /api/sl/sl_types_sell" time="0.0294113">
         </testcase>
         <testcase classname="test/regionAPI/sl/sl_types_sell/api.gen.test.ts" name="slTypesSellAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1655,34 +1737,8 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/st/st_warehouses/api.gen.test.ts" timestamp="2026-07-07T07:41:51.580Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0373977">
-        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; list → resolves against /api/st-warehouses" time="0.0323986">
-        </testcase>
-        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.581Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0369658">
-        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; list → resolves against /api/st-warehouse-types" time="0.0315472">
-        </testcase>
-        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-    </testsuite>
-    <testsuite name="test/regionAPI/st/st_tf_status_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.582Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0427635">
-        <testcase classname="test/regionAPI/st/st_tf_status_types/api.gen.test.ts" name="stTfStatusTypesAPI (smoke) &gt; list → resolves against /api/st-tf-status-types" time="0.0364793">
+    <testsuite name="test/regionAPI/st/st_tf_status_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.835Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0300844">
+        <testcase classname="test/regionAPI/st/st_tf_status_types/api.gen.test.ts" name="stTfStatusTypesAPI (smoke) &gt; list → resolves against /api/st-tf-status-types" time="0.0258378">
         </testcase>
         <testcase classname="test/regionAPI/st/st_tf_status_types/api.gen.test.ts" name="stTfStatusTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1694,26 +1750,34 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/vat/vat_config/api.gen.test.ts" timestamp="2026-07-07T07:41:51.583Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0526714">
-        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; listVatConfig → resolves against /api/vat-config" time="0.0433377">
+    <testsuite name="test/regionAPI/st/st_warehouses/api.gen.test.ts" timestamp="2026-07-07T09:13:56.835Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0330548">
+        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; list → resolves against /api/st-warehouses" time="0.0290728">
         </testcase>
-        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; listActiveVatConfig → resolves against /api/vat-config/active" time="0.0035421">
-        </testcase>
-        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; createVatConfig (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; updateVatConfig (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
-        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; deleteVatConfig (needs args) → add hand-written test" time="0">
-            <skipped/>
-        </testcase>
-        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; restoreVatConfig (needs args) → add hand-written test" time="0">
+        <testcase classname="test/regionAPI/st/st_warehouses/api.gen.test.ts" name="stWarehousesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/vat/vat_types/api.gen.test.ts" timestamp="2026-07-07T07:41:51.585Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0395248">
-        <testcase classname="test/regionAPI/vat/vat_types/api.gen.test.ts" name="vatTypesAPI (smoke) &gt; listVatTypes → resolves against /api/vat-types" time="0.0338386">
+    <testsuite name="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.836Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.030472">
+        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; list → resolves against /api/st-warehouse-types" time="0.0263648">
+        </testcase>
+        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; create (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; update (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/st/st_warehouse_types/api.gen.test.ts" name="stWarehouseTypesAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/vat/vat_types/api.gen.test.ts" timestamp="2026-07-07T09:13:56.836Z" hostname="Bestlang" tests="4" failures="0" errors="0" skipped="3" time="0.0350638">
+        <testcase classname="test/regionAPI/vat/vat_types/api.gen.test.ts" name="vatTypesAPI (smoke) &gt; listVatTypes → resolves against /api/vat-types" time="0.0311672">
         </testcase>
         <testcase classname="test/regionAPI/vat/vat_types/api.gen.test.ts" name="vatTypesAPI (smoke) &gt; createVatType (needs args) → add hand-written test" time="0">
             <skipped/>
@@ -1725,7 +1789,7 @@
             <skipped/>
         </testcase>
     </testsuite>
-    <testsuite name="test/regionAPI/wbst/web_setting/api.gen.test.ts" timestamp="2026-07-07T07:41:51.586Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="5" time="0">
+    <testsuite name="test/regionAPI/wbst/web_setting/api.gen.test.ts" timestamp="2026-07-07T09:13:56.837Z" hostname="Bestlang" tests="5" failures="0" errors="0" skipped="5" time="0">
         <testcase classname="test/regionAPI/wbst/web_setting/api.gen.test.ts" name="webSettingAPI (smoke) &gt; list (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
@@ -1739,6 +1803,24 @@
             <skipped/>
         </testcase>
         <testcase classname="test/regionAPI/wbst/web_setting/api.gen.test.ts" name="webSettingAPI (smoke) &gt; delete (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+    <testsuite name="test/regionAPI/vat/vat_config/api.gen.test.ts" timestamp="2026-07-07T09:13:56.838Z" hostname="Bestlang" tests="6" failures="0" errors="0" skipped="4" time="0.0372358">
+        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; listVatConfig → resolves against /api/vat-config" time="0.0288096">
+        </testcase>
+        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; listActiveVatConfig → resolves against /api/vat-config/active" time="0.003718">
+        </testcase>
+        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; createVatConfig (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; updateVatConfig (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; deleteVatConfig (needs args) → add hand-written test" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/regionAPI/vat/vat_config/api.gen.test.ts" name="vatConfigAPI (smoke) &gt; restoreVatConfig (needs args) → add hand-written test" time="0">
             <skipped/>
         </testcase>
     </testsuite>
