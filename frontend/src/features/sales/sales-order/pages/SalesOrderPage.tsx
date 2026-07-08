@@ -18,9 +18,8 @@ import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht } from 'react-icons/tb';
+import { TbReceipt2 } from 'react-icons/tb';
 import { InquiryButton } from '@/components/forms';
 import { createPortal } from 'react-dom';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -36,8 +35,6 @@ const SalesOrderPage = () => {
   } = useSalesOrder();
 
   const {
-    activeTab,
-    setActiveTab,
     editingId,
     modals,
     setModal,
@@ -84,13 +81,11 @@ const SalesOrderPage = () => {
         .then((r) => {
           if (r.isConfirmed) {
             resetAndGoForm();
-            setActiveTab('customer');
           }
         });
       return;
     }
     resetAndGoForm();
-    setActiveTab('customer');
     setIsTransactionActive(true);
   };
 
@@ -193,22 +188,6 @@ const SalesOrderPage = () => {
 
   const hasCustomer = !!(formData as any).customerId || !!(formData as any).customer_id;
 
-  const tabs = [
-    { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
-    { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
-    { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
-    { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
-    { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 }
-  ];
-
-  const stepItems = tabs.map(t => ({
-    id: t.id,
-    title: t.label,
-    subtitle: '',
-    isActive: activeTab === t.id,
-    onClick: () => setActiveTab(t.id as any)
-  }));
-
   return (
     <StepFormLayout
       header={
@@ -237,19 +216,8 @@ const SalesOrderPage = () => {
       }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
-          <div className="flex-1 min-w-0">
-            <LineTabs
-              tabs={stepItems.map(s => ({
-                id: s.id,
-                label: s.title,
-              }))}
-              activeTab={activeTab}
-              onChange={(id) => setActiveTab(id as any)}
-              className="!z-10 !static !border-none !px-0 !pt-0"
-            />
-          </div>
-          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
+          <div className="flex items-center gap-3 py-2 shrink-0">
             <InquiryButton
               title="สอบถามใบสั่งขาย"
               columns={[
@@ -289,8 +257,6 @@ const SalesOrderPage = () => {
             handleSave={handleSave}
             handleEdit={handleNew}
             setViewMode={() => {}}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
             inquiryRows={[]}
             selectedOrderId={editingId}
             activeBranches={activeBranches}

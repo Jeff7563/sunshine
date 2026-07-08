@@ -4,57 +4,46 @@ import { PricingTab } from './SalesOrder/tabs/PricingTab';
 import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
 import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
 
-
 export const SalesOrderForm = ({
   formData, setField, accessories,
-  activeTab, 
   activeBranches, setModal, hasCustomer,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
   newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
   setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen, onNewCustomerClick
 }: any) => {
+  const tabProps = {
+    formData,
+    setField,
+    activeBranches,
+    setModal,
+    hasCustomer,
+    setCustomerDetailOpen,
+    setChassisDetailOpen,
+    navigate,
+    newAcc,
+    setNewAcc,
+    addAccessory,
+    removeAccessory,
+    accessoryTotal,
+    giftTotal,
+    giftVat,
+    nonGiftTotal,
+    paidOnBehalf,
+    totalWithGift,
+    setPricingDetailOpen,
+    paymentItems,
+    setCashPaymentRowIdx,
+    setCashPaymentOpen,
+    onNewCustomerClick,
+  };
 
   return (
-    <div className="space-y-4">
-      {activeTab === 'customer' && (
-        <CustomerTab
-          formData={formData} setField={setField} activeBranches={activeBranches} 
-          setModal={setModal} hasCustomer={hasCustomer}
-          setCustomerDetailOpen={setCustomerDetailOpen} setChassisDetailOpen={setChassisDetailOpen} 
-          navigate={navigate}
-          onNewCustomerClick={onNewCustomerClick}
-        />
-      )}
-
-      {activeTab === 'accessories' && (
-        <AccessoriesTab
-          formData={formData} setField={setField}
-          accessories={accessories} newAcc={newAcc} setNewAcc={setNewAcc}
-          addAccessory={addAccessory} removeAccessory={removeAccessory}
-          accessoryTotal={accessoryTotal} giftTotal={giftTotal} giftVat={giftVat} 
-          nonGiftTotal={nonGiftTotal} paidOnBehalf={paidOnBehalf} totalWithGift={totalWithGift}
-        />
-      )}
-
-      {activeTab === 'pricing' && (
-        <PricingTab
-          formData={formData} setField={setField} setModal={setModal}
-          accessoryTotal={accessoryTotal} setPricingDetailOpen={setPricingDetailOpen}
-        />
-      )}
-
-      {activeTab === 'insurance' && (
-        <InsuranceTab
-          formData={formData} setField={setField}
-        />
-      )}
-
-      {activeTab === 'payment' && (
-        <PaymentTab
-          formData={formData} setField={setField} 
-          paymentItems={paymentItems} setCashPaymentRowIdx={setCashPaymentRowIdx} setCashPaymentOpen={setCashPaymentOpen}
-        />
-      )}
+    <div className="space-y-8">
+      <CustomerTab {...tabProps} />
+      <AccessoriesTab {...tabProps} accessories={accessories} />
+      <PricingTab {...tabProps} />
+      <InsuranceTab {...tabProps} />
+      <PaymentTab {...tabProps} />
     </div>
   );
 };
