@@ -225,6 +225,7 @@ import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/O
 import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
 import FinanceRoutePlaceholderPage from '@/features/finance/pages/FinanceRoutePlaceholderPage';
 const CancelInstallmentPage = lazy(() => import('@/features/finance/cancel-installment/pages/CancelInstallmentPage'));
+const OutstandingContractPage = lazy(() => import('@/features/finance/inquiry/outstanding-contract/pages/OutstandingContractPage'));
 
 const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
 const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
@@ -578,7 +579,7 @@ const AppRoutes = () => {
             <Route path="adjust-missing-installment" element={<FinanceRoutePlaceholderPage />} />
             <Route path="adjust-cleared-cheque" element={<FinanceRoutePlaceholderPage />} />
             <Route path="reprint-receipt" element={<FinanceRoutePlaceholderPage />} />
-            <Route path="inquiry/outstanding-contract" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="inquiry/outstanding-contract" element={<OutstandingContractPage />} />
             <Route path="inquiry/payment-status" element={<FinanceRoutePlaceholderPage />} />
             <Route path="inquiry/email-status" element={<FinanceRoutePlaceholderPage />} />
             <Route path="reports/payment" element={<FinanceRoutePlaceholderPage />} />
