@@ -21,6 +21,91 @@ const timeAgo = (s: string) => {
   return `${Math.floor(diff / 86400)} วันที่แล้ว`;
 };
 
+// ─── DateRangePanel (shared) ───────────────────────────────────────────────────
+// dropdown เลือกช่วงวันที่ ใช้ร่วมกันทั้งตัวกรองหน้าหลักและ modal ส่งออก
+// จัดการ draft state (tStart/tEnd/viewDate) ในตัวเอง แล้วคืนค่าผ่าน onApply
+const RANGE_PRESETS = ['วันนี้','เมื่อวาน','7 วันล่าสุด','30 วันล่าสุด','90 วันล่าสุด','เดือนนี้','ไตรมาสนี้'];
+
+const presetRange = (p: string): [Date, Date] => {
+  const t = new Date(); t.setHours(0,0,0,0);
+  let s = new Date(t), e = new Date(t);
+  if(p==='เมื่อวาน'){s.setDate(t.getDate()-1);e.setDate(t.getDate()-1);}
+  else if(p==='7 วันล่าสุด') s.setDate(t.getDate()-6);
+  else if(p==='30 วันล่าสุด') s.setDate(t.getDate()-29);
+  else if(p==='90 วันล่าสุด') s.setDate(t.getDate()-89);
+  else if(p==='เดือนนี้'){s=new Date(t.getFullYear(),t.getMonth(),1);e=new Date(t.getFullYear(),t.getMonth()+1,0);}
+  else if(p==='ไตรมาสนี้'){const q=Math.floor(t.getMonth()/3);s=new Date(t.getFullYear(),q*3,1);e=new Date(t.getFullYear(),(q+1)*3,0);}
+  return [s, e];
+};
+
+interface DateRangePanelProps {
+  initialStart: Date | null;
+  initialEnd: Date | null;
+  radioName: string;
+  panelClassName: string;      // ตำแหน่ง + ความกว้าง เช่น 'right-0 w-[320px] sm:w-[600px]'
+  sidebarClassName?: string;   // 'flex' | 'hidden sm:flex'
+  onApply: (start: Date, end: Date) => void;
+  onCancel: () => void;
+}
+
+const DateRangePanel = ({ initialStart, initialEnd, radioName, panelClassName, sidebarClassName='flex', onApply, onCancel }: DateRangePanelProps) => {
+  const [tStart, setTStart] = useState<Date|null>(initialStart);
+  const [tEnd, setTEnd] = useState<Date|null>(initialEnd);
+  const [step, setStep] = useState('start');
+  const [viewDate, setViewDate] = useState(()=>{ const d=initialStart ?? new Date(); return new Date(d.getFullYear(),d.getMonth(),1); });
+
+  const clickDay = (yr:number,mo:number,d:number) => {
+    const c=new Date(yr,mo,d);
+    if(step==='start'||!tStart){setTStart(c);setTEnd(null);setStep('end');}
+    else{if(c<tStart){setTStart(c);setTEnd(null);}else{setTEnd(c);setStep('start');}}
+  };
+  const applyPreset = (p:string) => { const [s,e]=presetRange(p); setTStart(s);setTEnd(e);setViewDate(new Date(s.getFullYear(),s.getMonth(),1));setStep('start'); };
+  const renderMonth = (vd:Date,isR:boolean) => {
+    const rawM=vd.getMonth()+(isR?1:0),yr=rawM>11?vd.getFullYear()+1:vd.getFullYear(),mo=rawM>11?0:rawM;
+    const dim=new Date(yr,mo+1,0).getDate(),sd=new Date(yr,mo,1).getDay();
+    return (
+      <div className={`flex-1 ${isR?'hidden sm:block':''}`}>
+        <div className="flex justify-between items-center mb-4">
+          {!isR?<ChevronLeft className="w-4 h-4 text-zinc-400 cursor-pointer" onClick={()=>setViewDate(new Date(vd.getFullYear(),vd.getMonth()-1,1))}/>:<div className="w-4"/>}
+          <span className="text-sm font-medium">{MONTH_FULL[mo]} {yr}</span>
+          {isR?<ChevronRight className="w-4 h-4 text-zinc-400 cursor-pointer" onClick={()=>setViewDate(new Date(vd.getFullYear(),vd.getMonth()+1,1))}/>:<div className="w-4"/>}
+        </div>
+        <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2 text-zinc-500"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
+        <div className="grid grid-cols-7 gap-1 text-center text-sm">
+          {Array.from({length:sd},(_,i)=><div key={`e${i}`}/>)}
+          {Array.from({length:dim},(_,i)=>i+1).map(day=>{
+            const cur=new Date(yr,mo,day);
+            let isSel=false,isS=false,isE=false;
+            if(tStart&&tEnd){isSel=cur>=tStart&&cur<=tEnd;isS=cur.getTime()===tStart.getTime();isE=cur.getTime()===tEnd.getTime();}
+            else if(tStart){isSel=isS=isE=cur.getTime()===tStart.getTime();}
+            const cls=(isS||isE)?'bg-primary-600 text-white font-medium rounded shadow-sm':isSel?'bg-primary-50 text-primary-700':'text-zinc-700 hover:bg-zinc-100 cursor-pointer rounded';
+            return <div key={day} className={`py-1 ${cls}`} onClick={()=>clickDay(yr,mo,day)}>{day}</div>;
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={`absolute top-full mt-2 bg-white border border-zinc-200 rounded-lg shadow-xl z-50 flex overflow-hidden ${panelClassName}`}>
+      <div className={`w-40 border-r border-zinc-200 p-2 ${sidebarClassName} flex-col gap-1 bg-zinc-50`}>
+        {RANGE_PRESETS.map(p=><label key={p} className="flex items-center gap-2 p-2 hover:bg-zinc-200 rounded cursor-pointer text-sm" onClick={()=>applyPreset(p)}><input type="radio" name={radioName} className="accent-blue-600"/><span className="text-zinc-700">{p}</span></label>)}
+        <label className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer text-sm border border-primary-200"><input type="radio" name={radioName} defaultChecked className="accent-blue-600"/><span className="text-primary-700 font-medium">กำหนดเอง</span></label>
+      </div>
+      <div className="flex-1 p-4 bg-white flex flex-col">
+        <div className="flex gap-6 flex-1">{renderMonth(viewDate,false)}{renderMonth(viewDate,true)}</div>
+        <div className="mt-4 pt-4 border-t border-zinc-200 flex justify-between items-center">
+          <span className="text-xs text-zinc-500 hidden sm:block">{tStart?fmtDate(tStart):'วันเริ่มต้น'} - {tEnd?fmtDate(tEnd):'วันสิ้นสุด'}</span>
+          <div className="flex gap-2 w-full sm:w-auto justify-end">
+            <button onClick={onCancel} className="px-3 py-1.5 text-sm border border-zinc-300 rounded hover:bg-zinc-50 font-medium">ยกเลิก</button>
+            <button onClick={()=>{ if(tStart) onApply(tStart, tEnd||tStart); }} className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 font-medium shadow-sm">อัปเดต</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ─── Typography ───────────────────────────────────────────────────────────────
 const Typo = ({ v = 'body', w = 'regular', color = 'text-zinc-900', className = '', children }: any) => {
   const vs: any = { h1:'text-2xl sm:text-3xl', h2:'text-lg sm:text-xl', h3:'text-base font-semibold', body:'text-sm', caption:'text-xs', mono:'font-mono text-xs' };
@@ -370,11 +455,9 @@ const PayloadInspectionModal = ({ log, onClose }: any) => {
 // ─── AuditLogExportModal ──────────────────────────────────────────────────────
 const AuditLogExportModal = ({ isOpen, onClose, filteredLogs }: { isOpen: boolean; onClose: () => void; filteredLogs: any[] }) => {
   const [showDP, setShowDP] = useState(false);
-  const [tStart, setTStart] = useState<Date|null>(()=>{ const d=new Date(); d.setDate(d.getDate()-29); d.setHours(0,0,0,0); return d; });
-  const [tEnd, setTEnd] = useState<Date|null>(new Date());
+  const [rangeStart, setRangeStart] = useState<Date|null>(()=>{ const d=new Date(); d.setDate(d.getDate()-29); d.setHours(0,0,0,0); return d; });
+  const [rangeEnd, setRangeEnd] = useState<Date|null>(new Date());
   const [rangeText, setRangeText] = useState(()=>`${fmtDate(new Date(new Date().setDate(new Date().getDate()-29)))} - ${fmtDate(new Date())}`);
-  const [step, setStep] = useState('start');
-  const [viewDate, setViewDate] = useState(()=>{ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),1); });
   const [tab, setTab] = useState('system');
   const [pres, setPres] = useState('lifetime');
   const [gran, setGran] = useState('summarized');
@@ -388,50 +471,6 @@ const AuditLogExportModal = ({ isOpen, onClose, filteredLogs }: { isOpen: boolea
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a'); a.href=url; a.download=`audit_logs_${Date.now()}.csv`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); onClose();
-  };
-
-  const clickDay = (yr:number,mo:number,d:number) => {
-    const c=new Date(yr,mo,d);
-    if(step==='start'||!tStart){setTStart(c);setTEnd(null);setStep('end');}
-    else{if(c<tStart){setTStart(c);setTEnd(null);}else{setTEnd(c);setStep('start');}}
-  };
-
-  const preset = (p:string) => {
-    const t=new Date(); t.setHours(0,0,0,0);
-    let s=new Date(t),e=new Date(t);
-    if(p==='เมื่อวาน'){s.setDate(t.getDate()-1);e.setDate(t.getDate()-1);}
-    else if(p==='7 วันล่าสุด') s.setDate(t.getDate()-6);
-    else if(p==='30 วันล่าสุด') s.setDate(t.getDate()-29);
-    else if(p==='90 วันล่าสุด') s.setDate(t.getDate()-89);
-    else if(p==='เดือนนี้'){s=new Date(t.getFullYear(),t.getMonth(),1);e=new Date(t.getFullYear(),t.getMonth()+1,0);}
-    else if(p==='ไตรมาสนี้'){const q=Math.floor(t.getMonth()/3);s=new Date(t.getFullYear(),q*3,1);e=new Date(t.getFullYear(),(q+1)*3,0);}
-    setTStart(s);setTEnd(e);setViewDate(new Date(s.getFullYear(),s.getMonth(),1));setStep('start');
-  };
-
-  const renderMonth = (vd:Date,isR:boolean) => {
-    const rawM=vd.getMonth()+(isR?1:0),yr=rawM>11?vd.getFullYear()+1:vd.getFullYear(),mo=rawM>11?0:rawM;
-    const dim=new Date(yr,mo+1,0).getDate(),sd=new Date(yr,mo,1).getDay();
-    return (
-      <div className={`flex-1 ${isR?'hidden sm:block':''}`}>
-        <div className="flex justify-between items-center mb-4">
-          {!isR?<button type="button" className="text-zinc-400 hover:text-zinc-900" onClick={()=>setViewDate(new Date(vd.getFullYear(),vd.getMonth()-1,1))}><ChevronDown className="w-4 h-4 rotate-90"/></button>:<div className="w-4"/>}
-          <span className="text-sm font-medium">{MONTH_FULL[mo]} {yr}</span>
-          {isR?<button type="button" className="text-zinc-400 hover:text-zinc-900" onClick={()=>setViewDate(new Date(vd.getFullYear(),vd.getMonth()+1,1))}><ChevronDown className="w-4 h-4 -rotate-90"/></button>:<div className="w-4"/>}
-        </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2 text-zinc-500"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
-        <div className="grid grid-cols-7 gap-1 text-center text-sm">
-          {Array.from({length:sd},(_,i)=><div key={`e${i}`}/>)}
-          {Array.from({length:dim},(_,i)=>i+1).map(day=>{
-            const cur=new Date(yr,mo,day);
-            let isSel=false,isS=false,isE=false;
-            if(tStart&&tEnd){isSel=cur>=tStart&&cur<=tEnd;isS=cur.getTime()===tStart.getTime();isE=cur.getTime()===tEnd.getTime();}
-            else if(tStart){isSel=isS=isE=cur.getTime()===tStart.getTime();}
-            const cls=(isS||isE)?'bg-primary-600 text-white font-medium rounded shadow-sm':isSel?'bg-primary-50 text-primary-700':'text-zinc-700 hover:bg-zinc-100 cursor-pointer rounded';
-            return <div key={day} className={`py-1 ${cls}`} onClick={()=>clickDay(yr,mo,day)}>{day}</div>;
-          })}
-        </div>
-      </div>
-    );
   };
 
   const Radio = ({val,cur,set,label,desc}:{val:string;cur:string;set:(v:string)=>void;label:string;desc:string}) => (
@@ -468,24 +507,15 @@ const AuditLogExportModal = ({ isOpen, onClose, filteredLogs }: { isOpen: boolea
                 <ChevronDown className="w-4 h-4 text-zinc-400"/>
               </div>
               {showDP&&(
-                <div className="absolute top-full left-0 mt-2 bg-white border border-zinc-200 rounded-lg shadow-xl w-[600px] z-50 flex overflow-hidden">
-                  <div className="w-40 border-r border-zinc-200 p-2 flex flex-col gap-1 bg-zinc-50">
-                    {['วันนี้','เมื่อวาน','7 วันล่าสุด','30 วันล่าสุด','90 วันล่าสุด','เดือนนี้','ไตรมาสนี้'].map(p=>(
-                      <label key={p} className="flex items-center gap-2 p-2 hover:bg-zinc-200 rounded cursor-pointer text-sm" onClick={()=>preset(p)}><input type="radio" name="ep" className="accent-blue-600"/><span className="text-zinc-700">{p}</span></label>
-                    ))}
-                    <label className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer text-sm border border-primary-200"><input type="radio" name="ep" defaultChecked className="accent-blue-600"/><span className="text-primary-700 font-medium">กำหนดเอง</span></label>
-                  </div>
-                  <div className="flex-1 p-4 bg-white flex flex-col">
-                    <div className="flex gap-6 flex-1">{renderMonth(viewDate,false)}{renderMonth(viewDate,true)}</div>
-                    <div className="mt-4 pt-4 border-t border-zinc-200 flex justify-between items-center">
-                      <span className="text-xs text-zinc-500">{tStart?fmtDate(tStart):'วันเริ่มต้น'} - {tEnd?fmtDate(tEnd):'วันสิ้นสุด'}</span>
-                      <div className="flex gap-2">
-                        <button onClick={()=>setShowDP(false)} className="px-3 py-1.5 text-sm border border-zinc-300 rounded hover:bg-zinc-50 font-medium">ยกเลิก</button>
-                        <button onClick={()=>{setRangeText(`${fmtDate(tStart!)} - ${fmtDate(tEnd||tStart!)}`);setShowDP(false);}} className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 font-medium shadow-sm">อัปเดต</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <DateRangePanel
+                  initialStart={rangeStart}
+                  initialEnd={rangeEnd}
+                  radioName="ep"
+                  panelClassName="left-0 w-[600px]"
+                  sidebarClassName="flex"
+                  onCancel={()=>setShowDP(false)}
+                  onApply={(s,e)=>{ setRangeStart(s); setRangeEnd(e); setRangeText(`${fmtDate(s)} - ${fmtDate(e)}`); setShowDP(false); }}
+                />
               )}
             </div>
             <div className="space-y-2">
@@ -566,10 +596,6 @@ export default function AuditLogsPage() {
   const [dpText, setDpText] = useState('7 วันล่าสุด');
   const [startDate, setStartDate] = useState<Date|null>(initStart());
   const [endDate, setEndDate] = useState<Date|null>(initEnd());
-  const [tStart, setTStart] = useState<Date|null>(initStart());
-  const [tEnd, setTEnd] = useState<Date|null>(initEnd());
-  const [dpStep, setDpStep] = useState('start');
-  const [viewDate, setViewDate] = useState(()=>{const d=initStart();return new Date(d.getFullYear(),d.getMonth(),1);});
 
   // ส่งช่วงวันที่ที่เลือก → backend เพื่อดึง log ตามช่วงจริง (ไม่ใช่แค่ 500 อันล่าสุด)
   // ทำให้ date picker เลือกช่วงเก่าได้ข้อมูลจริง แทนที่จะกรองแค่ฝั่ง client
@@ -589,7 +615,7 @@ export default function AuditLogsPage() {
     else if(timeframe==='day'){setDpText('30 วันล่าสุด');s.setDate(t.getDate()-29);}
     else if(timeframe==='month'){setDpText('12 เดือนล่าสุด');s.setMonth(t.getMonth()-11);s.setDate(1);}
     else{setDpText('7 วันล่าสุด');s.setDate(t.getDate()-6);}
-    setTStart(s);setTEnd(e);setStartDate(s);setEndDate(e);setViewDate(new Date(s.getFullYear(),s.getMonth(),1));
+    setStartDate(s);setEndDate(e);
     setBarLabel(timeframe==='realtime'?'วันนี้ (Live)':null);
   },[timeframe]);
 
@@ -614,10 +640,6 @@ export default function AuditLogsPage() {
   useEffect(()=>{setPage(1);},[activeTab,filterModule,searchTerm,startDate,endDate,barLabel]);
   const totalPages=Math.ceil(filtered.length/perPage);
   const paginated=filtered.slice((page-1)*perPage,page*perPage);
-
-  const clickDay=(yr:number,mo:number,d:number)=>{const c=new Date(yr,mo,d);if(dpStep==='start'||!tStart){setTStart(c);setTEnd(null);setDpStep('end');}else{if(c<tStart){setTStart(c);setTEnd(null);}else{setTEnd(c);setDpStep('start');}};};
-  const applyPreset=(p:string)=>{const t=new Date();t.setHours(0,0,0,0);let s=new Date(t),e=new Date(t);if(p==='เมื่อวาน'){s.setDate(t.getDate()-1);e.setDate(t.getDate()-1);}else if(p==='7 วันล่าสุด')s.setDate(t.getDate()-6);else if(p==='30 วันล่าสุด')s.setDate(t.getDate()-29);else if(p==='90 วันล่าสุด')s.setDate(t.getDate()-89);else if(p==='เดือนนี้'){s=new Date(t.getFullYear(),t.getMonth(),1);e=new Date(t.getFullYear(),t.getMonth()+1,0);}else if(p==='ไตรมาสนี้'){const q=Math.floor(t.getMonth()/3);s=new Date(t.getFullYear(),q*3,1);e=new Date(t.getFullYear(),(q+1)*3,0);}setTStart(s);setTEnd(e);setViewDate(new Date(s.getFullYear(),s.getMonth(),1));setDpStep('start');};
-  const renderMonth=(vd:Date,isR:boolean)=>{const rawM=vd.getMonth()+(isR?1:0),yr=rawM>11?vd.getFullYear()+1:vd.getFullYear(),mo=rawM>11?0:rawM,dim=new Date(yr,mo+1,0).getDate(),sd=new Date(yr,mo,1).getDay();return(<div className={`flex-1 ${isR?'hidden sm:block':''}`}><div className="flex justify-between items-center mb-4">{!isR?<ChevronLeft className="w-4 h-4 text-zinc-400 cursor-pointer" onClick={()=>setViewDate(new Date(vd.getFullYear(),vd.getMonth()-1,1))}/>:<div className="w-4"/>}<span className="text-sm font-medium">{MONTH_FULL[mo]} {yr}</span>{isR?<ChevronRight className="w-4 h-4 text-zinc-400 cursor-pointer" onClick={()=>setViewDate(new Date(vd.getFullYear(),vd.getMonth()+1,1))}/>:<div className="w-4"/>}</div><div className="grid grid-cols-7 gap-1 text-center text-xs mb-2 text-zinc-500"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div><div className="grid grid-cols-7 gap-1 text-center text-sm">{Array.from({length:sd},(_,i)=><div key={`e${i}`}/>)}{Array.from({length:dim},(_,i)=>i+1).map(day=>{const cur=new Date(yr,mo,day);let isSel=false,isS=false,isE=false;if(tStart&&tEnd){isSel=cur>=tStart&&cur<=tEnd;isS=cur.getTime()===tStart.getTime();isE=cur.getTime()===tEnd.getTime();}else if(tStart){isSel=isS=isE=cur.getTime()===tStart.getTime();}const cls=(isS||isE)?'bg-primary-600 text-white font-medium rounded shadow-sm':isSel?'bg-primary-50 text-primary-700':'text-zinc-700 hover:bg-zinc-100 cursor-pointer rounded';return <div key={day} className={`py-1 ${cls}`} onClick={()=>clickDay(yr,mo,day)}>{day}</div>;})}</div></div>);};
 
   const tabIcon=(t:ActionTab)=>({All:<BarChart3 className="w-3 h-3"/>,CREATE:<PlusCircle className="w-3 h-3"/>,UPDATE:<RefreshCw className="w-3 h-3"/>,DELETE:<Trash2 className="w-3 h-3"/>}[t]);
   const tabLabel=(t:ActionTab)=>({All:'ภาพรวม',CREATE:'สร้าง',UPDATE:'แก้ไข',DELETE:'ลบ'}[t]);
@@ -668,22 +690,15 @@ export default function AuditLogsPage() {
                   {barLabel&&<span className="hidden sm:inline-flex items-center text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-md border border-primary-200">กรองตาม: {barLabel}<button onClick={()=>setBarLabel(null)} className="ml-1 text-primary-400 hover:text-primary-600 rounded-full p-0.5"><X className="w-3 h-3"/></button></span>}
                   <div className="w-full sm:w-64 bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm" onClick={()=>setShowDP(!showDP)}><span className="text-zinc-900 truncate">{dpText}</span><ChevronDown className="w-4 h-4 text-zinc-400 flex-shrink-0"/></div>
                   {showDP&&(
-                    <div className="absolute top-full right-0 mt-2 bg-white border border-zinc-200 rounded-lg shadow-xl w-[320px] sm:w-[600px] z-50 flex overflow-hidden">
-                      <div className="w-40 border-r border-zinc-200 p-2 hidden sm:flex flex-col gap-1 bg-zinc-50">
-                        {['วันนี้','เมื่อวาน','7 วันล่าสุด','30 วันล่าสุด','90 วันล่าสุด','เดือนนี้','ไตรมาสนี้'].map(p=><label key={p} className="flex items-center gap-2 p-2 hover:bg-zinc-200 rounded cursor-pointer text-sm" onClick={()=>applyPreset(p)}><input type="radio" name="mdp" className="accent-blue-600"/><span className="text-zinc-700">{p}</span></label>)}
-                        <label className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer text-sm border border-primary-200"><input type="radio" name="mdp" defaultChecked className="accent-blue-600"/><span className="text-primary-700 font-medium">กำหนดเอง</span></label>
-                      </div>
-                      <div className="flex-1 p-4 bg-white flex flex-col">
-                        <div className="flex gap-6 flex-1">{renderMonth(viewDate,false)}{renderMonth(viewDate,true)}</div>
-                        <div className="mt-4 pt-4 border-t border-zinc-200 flex justify-between items-center">
-                          <span className="text-xs text-zinc-500 hidden sm:block">{tStart?fmtDate(tStart):'วันเริ่มต้น'} - {tEnd?fmtDate(tEnd):'วันสิ้นสุด'}</span>
-                          <div className="flex gap-2 w-full sm:w-auto justify-end">
-                            <button onClick={()=>setShowDP(false)} className="px-3 py-1.5 text-sm border border-zinc-300 rounded hover:bg-zinc-50 font-medium">ยกเลิก</button>
-                            <button onClick={()=>{setDpText(`${fmtDate(tStart!)} - ${fmtDate(tEnd||tStart!)}`);setStartDate(tStart);setEndDate(tEnd||tStart);setShowDP(false);}} className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700 font-medium shadow-sm">อัปเดต</button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <DateRangePanel
+                      initialStart={startDate}
+                      initialEnd={endDate}
+                      radioName="mdp"
+                      panelClassName="right-0 w-[320px] sm:w-[600px]"
+                      sidebarClassName="hidden sm:flex"
+                      onCancel={()=>setShowDP(false)}
+                      onApply={(s,e)=>{ setDpText(`${fmtDate(s)} - ${fmtDate(e)}`); setStartDate(s); setEndDate(e); setShowDP(false); }}
+                    />
                   )}
                 </div>
               </div>
