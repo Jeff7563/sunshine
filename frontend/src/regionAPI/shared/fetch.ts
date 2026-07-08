@@ -18,6 +18,39 @@ export interface RequestJsonOptions {
 const isAuthEndpoint = (endpoint: string): boolean =>
   endpoint.startsWith('/api/auth');
 
+const resolveAuthFallbackBaseUrl = (): string | null => {
+  const envURL = (import.meta as { env?: { VITE_BACKEND_URL?: string } }).env?.VITE_BACKEND_URL?.trim();
+  if (!envURL) return null;
+
+  try {
+    const parsed = new URL(envURL);
+    if (parsed.port) return null;
+    parsed.port = '8099';
+    return parsed.toString().replace(/\/$/, '');
+  } catch {
+    return null;
+  }
+};
+
+const authFallbackBaseUrl = resolveAuthFallbackBaseUrl();
+
+const fetchWithBase = async (
+  baseUrl: string,
+  endpoint: string,
+  options: RequestInit,
+  controller: AbortController,
+): Promise<Response> => {
+  return fetch(`${baseUrl}${endpoint}`, {
+    ...options,
+    signal: controller.signal,
+    credentials: 'include',
+    headers: {
+      ...getHeaders(),
+      ...(options.headers || {}),
+    },
+  });
+};
+
 export const requestJson = async <T>(
   endpoint: string,
   options: RequestInit,
@@ -30,22 +63,36 @@ export const requestJson = async <T>(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
+  const shouldRetryAuth503 =
+    isAuthEndpoint(endpoint) &&
+    Boolean(authFallbackBaseUrl) &&
+    API_URL !== authFallbackBaseUrl;
+
   try {
-    res = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      signal: controller.signal,
-      credentials: 'include',
-      headers: {
-        ...getHeaders(),
-        ...(options.headers || {}),
-      },
-    });
+    res = await fetchWithBase(API_URL, endpoint, options, controller);
+
+    // กรณี gateway / reverse proxy ตอบ 503 ให้ลองยิง backend ตรง :8099 อัตโนมัติ 1 ครั้ง
+    if (res.status === 503 && shouldRetryAuth503 && authFallbackBaseUrl) {
+      res = await fetchWithBase(authFallbackBaseUrl, endpoint, options, controller);
+    }
     clearTimeout(timeoutId);
   } catch (error) {
-    clearTimeout(timeoutId);
-    // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
-    redirectToOffline(endpoint);
-    throw error;
+    if (shouldRetryAuth503 && authFallbackBaseUrl) {
+      try {
+        res = await fetchWithBase(authFallbackBaseUrl, endpoint, options, controller);
+        clearTimeout(timeoutId);
+      } catch {
+        clearTimeout(timeoutId);
+        // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
+        redirectToOffline(endpoint);
+        throw error;
+      }
+    } else {
+      clearTimeout(timeoutId);
+      // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
+      redirectToOffline(endpoint);
+      throw error;
+    }
   }
 
   if (!res.ok) {
