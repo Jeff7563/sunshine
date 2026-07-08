@@ -12,7 +12,7 @@ import { useStatusDiagnosticsAccess } from '../hooks/useStatusDiagnosticsAccess'
 import { useStatusBackNavigation } from '../hooks/useStatusBackNavigation';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 import { mwUI } from '../ui';
-import { getLastApiError } from '@/regionAPI/shared/apiErrorCapture';
+import { getApiErrorById } from '@/regionAPI/shared/apiErrorCapture';
 import { enableSessionStatusBypass } from '@/regionAPI/shared/statusRedirect';
 
 function useQuery() {
@@ -34,7 +34,8 @@ function RuntimeStatusContent() {
 
   const from = q.get('from') || '';
   const reqUrl = q.get('url') || '';
-  const lastApiError = getLastApiError();
+  // ผูกด้วย errId เฉพาะของ redirect ครั้งนี้ กัน error ของ request อื่นที่พังพร้อมกันมาแทน
+  const lastApiError = getApiErrorById(q.get('errId'));
 
   const handleTempBypass = () => {
     enableSessionStatusBypass();
@@ -224,45 +225,6 @@ function RuntimeStatusContent() {
 
         {canViewDiagnostics ? <HttpResponseTechnicalBlock status={status} /> : null}
 
-        {canRetry && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
-                isTeapot
-                  ? `${TEAPOT_ACCENT.badge} ${TEAPOT_ACCENT.badgeText} hover:bg-amber-500/30`
-                  : 'border-primary-500/60 bg-primary-500 text-primary-text hover:bg-primary-600 shadow-sm'
-              }`}
-            >
-              <RefreshCcw className="h-4 w-4" />
-              {locale === 'th' ? 'ลองใหม่' : 'Retry'}
-            </button>
-          </div>
-        )}
-
-        {/* [ชั่วคราว] ปุ่ม bypass สำหรับ dev ที่ติดหน้า status ระหว่างแก้งาน — ปิดเองเมื่อรีเฟรชหน้า */}
-        <div className="rounded-xl border border-dashed border-amber-400 bg-amber-50 p-4">
-          <p className="text-xs font-semibold text-amber-800">
-            {locale === 'th'
-              ? 'สำหรับนักพัฒนา: bypass ชั่วคราว'
-              : 'For developers: temporary bypass'}
-          </p>
-          <p className="mt-1 text-xs text-amber-700">
-            {locale === 'th'
-              ? 'กดปุ่มนี้เพื่อข้ามการเด้งมาหน้านี้ชั่วคราว จะมีผลจนกว่าจะรีเฟรชหน้า (F5) เท่านั้น ไม่ใช่การแก้ปัญหาถาวร'
-              : 'Click to temporarily skip this redirect. Effective only until the page is refreshed (F5) — not a permanent fix.'}
-          </p>
-          <button
-            type="button"
-            onClick={handleTempBypass}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-500 bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-200"
-          >
-            <ShieldOff className="h-4 w-4" />
-            {locale === 'th' ? 'Bypass ชั่วคราว (จนกว่าจะรีเฟรชหน้า)' : 'Temporary bypass (until page refresh)'}
-          </button>
-        </div>
-
         {canViewDiagnostics && (from || reqUrl) && (
           <div className={`${mwUI.card.base} ${mwUI.card.pad4}`}>
             <p className={mwUI.text.microTitle}>
@@ -286,6 +248,10 @@ function RuntimeStatusContent() {
               {lastApiError && (
                 <>
                   <p className="pt-2">
+                    <span className="text-sub">method:</span>{' '}
+                    <span className="font-mono">{lastApiError.method}</span>
+                  </p>
+                  <p>
                     <span className="text-sub">message:</span>{' '}
                     <span className="font-mono text-red-700">{lastApiError.message}</span>
                   </p>
@@ -294,6 +260,18 @@ function RuntimeStatusContent() {
                       {lastApiError.body}
                     </pre>
                   )}
+                  {lastApiError.requestBody && (
+                    <>
+                      <p className="pt-2">
+                        <span className="text-sub">
+                          {locale === 'th' ? 'ข้อมูลที่ส่งไป (request payload):' : 'request payload:'}
+                        </span>
+                      </p>
+                      <pre className="mt-1 max-h-40 overflow-auto rounded-lg bg-neutralTrue-100 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
+                        {lastApiError.requestBody}
+                      </pre>
+                    </>
+                  )}
                 </>
               )}
             </div>
@@ -301,14 +279,41 @@ function RuntimeStatusContent() {
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={goBack}
-        className={mwUI.button.ghost}
-      >
-        <ArrowLeft className="h-4 w-4" />
-        {locale === 'th' ? 'กลับหน้าก่อนหน้า' : 'Go back'}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={goBack}
+          className={mwUI.button.ghost}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {locale === 'th' ? 'กลับหน้าก่อนหน้า' : 'Go back'}
+        </button>
+
+        {canRetry && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
+              isTeapot
+                ? `${TEAPOT_ACCENT.badge} ${TEAPOT_ACCENT.badgeText} hover:bg-amber-500/30`
+                : 'border-primary-500/60 bg-primary-500 text-primary-text hover:bg-primary-600 shadow-sm'
+            }`}
+          >
+            <RefreshCcw className="h-4 w-4" />
+            {locale === 'th' ? 'ลองใหม่' : 'Retry'}
+          </button>
+        )}
+
+        {/* [ชั่วคราว] ปุ่ม bypass สำหรับ dev ที่ติดหน้า status ระหว่างแก้งาน — ปิดเองเมื่อรีเฟรชหน้า */}
+        <button
+          type="button"
+          onClick={handleTempBypass}
+          className="ml-auto inline-flex items-center gap-2 rounded-xl border border-amber-500 bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-200"
+        >
+          <ShieldOff className="h-4 w-4" />
+          {locale === 'th' ? 'Bypass ชั่วคราว (จนกว่าจะรีเฟรชหน้า)' : 'Temporary bypass (until page refresh)'}
+        </button>
+      </div>
     </div>
   );
 }
