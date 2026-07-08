@@ -7,8 +7,8 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useGlobalPresence } from '@/regionAPI/presence/hook';
-import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
-import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
+import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
+import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { filterReceiveHistoryRows } from '../../lib/receiveFilters';
 import {
   flattenReceiveToRows,
@@ -242,3 +242,4 @@ export default function ReceiveHistoryContainer() {
     </>
   );
 }
+

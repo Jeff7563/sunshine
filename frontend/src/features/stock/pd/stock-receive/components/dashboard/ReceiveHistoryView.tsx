@@ -10,7 +10,7 @@ import ReceiveCancelModal from '../modals/ReceiveCancelModal';
 import { formatDate } from '@/utils/core/format';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
+import type { RememberPreferenceState } from '@/regionAPI/shared/useLocalStorageState';
 import type { ReceiveHistoryFilters, ReceiveHistoryRow, FilterOptionItem } from '../../lib/receiveHistoryUtils';
 
 const ALL_COLUMN_KEYS = [
@@ -389,3 +389,4 @@ export default function ReceiveHistoryView({
     </div>
   );
 }
+

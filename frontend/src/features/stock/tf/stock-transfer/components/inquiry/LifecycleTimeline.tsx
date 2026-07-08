@@ -13,7 +13,7 @@ import {
 } from 'react-icons/tb';
 import { Button } from '@/components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import type {
   VehicleLifecycleEvent,
   VehicleLifecycleEventKind,
@@ -511,4 +511,5 @@ const LifecycleTimeline: React.FC<LifecycleTimelineProps> = ({ events }) => {
 };
 
 export default LifecycleTimeline;
+
 

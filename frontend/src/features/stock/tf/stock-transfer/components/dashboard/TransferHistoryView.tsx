@@ -13,9 +13,9 @@ import {
 } from 'react-icons/tb';
 import { Button, DashboardMainTable, StatusBadge } from '@/components';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import { formatDate } from '@/features/stock/utils/formatDate';
+import { formatDate } from '@/regionAPI/shared/formatDate';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
+import type { RememberPreferenceState } from '@/regionAPI/shared/useLocalStorageState';
 import {
   StockColumnPicker,
   StockFilterPanel,
@@ -680,3 +680,4 @@ export default function TransferHistoryView({
     </div>
   );
 }
+

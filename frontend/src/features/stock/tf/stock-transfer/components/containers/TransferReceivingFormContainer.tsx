@@ -16,8 +16,8 @@ import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransfer
 import ReceivingHeaderForm from '../form/ReceivingHeaderForm';
 import TransferReceivingLookupModal, { type TransferReceivingLookupItem } from '../form/TransferReceivingLookupModal';
 import { BodyText } from '@/components/data-display/Typography';
-import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
-import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
+import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
+import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
 import { formatDate } from '@/utils/core/format';
 import {
@@ -779,3 +779,4 @@ const TransferReceivingFormContainer = () => {
 };
 
 export default TransferReceivingFormContainer;
+

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TbBan, TbSearch } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
-import { formatDateTimeCE } from '@/features/stock/utils/formatDate';
+import { formatDateTimeCE } from '@/regionAPI/shared/formatDate';
 import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/hook';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 
@@ -190,3 +190,4 @@ export default function RepairCancelModal({
     </DetailModalShell>
   );
 }
+

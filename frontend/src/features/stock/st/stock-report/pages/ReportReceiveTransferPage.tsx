@@ -32,7 +32,7 @@ import {
 import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
+import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -666,3 +666,4 @@ const ReportReceiveTransferPage = () => {
 };
 
 export default ReportReceiveTransferPage;
+
