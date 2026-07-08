@@ -1,43 +1,29 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import { useSalesOrder } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder';
-import { useSalesOrderForm } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm';
-import SalesOrderForm from '../components/SalesOrderForm';
-import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
-const emptyAccessory = {
-  code: '',
-  name: '',
-  is_gift: 'N' as const,
-  quantity: 1,
-  unit_price: 0,
-  discount: 0,
-  source: 'internal' as const,
-};
-import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
-import { Alert } from '@/utils/alerts/sweetalert';
-import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht } from 'react-icons/tb';
-import { InquiryButton } from '@/components/forms';
-import { createPortal } from 'react-dom';
-import { ModalFrame } from '@/components/ui/Modal';
-import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+import { useSalesOrder } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
+import { useSalesOrderForm } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm";
+import SalesOrderForm from "../components/SalesOrderForm";
+import { OrderLookupModals } from "../components/SalesOrder/OrderLookupModals";
+
+import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
+import { useLeaveConfirmation } from "@/regionAPI/hooks/useLeaveConfirmation";
+import { StepFormLayout, Button } from "@/components";
+import { SalesStickyFormHeader } from "@/features/sales/components";
+import { Alert } from "@/utils/alerts/sweetalert";
+import { TbReceipt2 } from "react-icons/tb";
+import { InquiryButton } from "@/components/forms";
+import { createPortal } from "react-dom";
+import { ModalFrame } from "@/components/ui/Modal";
+import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage";
+import SalesOrderConfirmModal from "../components/SalesOrder/SalesOrderConfirmModal";
+import type { SalesOrderConfirmData } from "../components/SalesOrder/SalesOrderConfirmModal";
 
 const SalesOrderPage = () => {
   const navigate = useNavigate();
-  const {
-    formData,
-    setField,
-    resetForm,
-    items,
-  } = useSalesOrder();
+  const { formData, setField, resetForm, items } = useSalesOrder();
 
   const {
-    activeTab,
-    setActiveTab,
     editingId,
     modals,
     setModal,
@@ -61,16 +47,30 @@ const SalesOrderPage = () => {
       setIsTransactionActive(false);
       resetAndGoForm();
     },
-    backUrl: '/sales/order'
+    backUrl: "/sales/order",
   });
+  const emptyAccessory = {
+    code: "",
+    name: "",
+    is_gift: "N" as const,
+    quantity: 1,
+    unit_price: 0,
+    discount: 0,
+    source: "internal" as const,
+  };
 
   const [newAcc, setNewAcc] = React.useState({ ...emptyAccessory });
-  const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = React.useState(false);
-  
+  const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] =
+    React.useState(false);
+
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
 
-  const fireOnTop = (title: string, text: string, icon: 'warning' | 'success') => Swal.fire({ title, text, icon });
+  const fireOnTop = (
+    title: string,
+    text: string,
+    icon: "warning" | "success",
+  ) => Swal.fire({ title, text, icon });
 
   const resetAndGoForm = () => {
     resetForm();
@@ -80,134 +80,199 @@ const SalesOrderPage = () => {
 
   const handleNew = () => {
     if (isTransactionActive || editingId) {
-      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด', 'warning')
-        .then((r) => {
-          if (r.isConfirmed) {
-            resetAndGoForm();
-            setActiveTab('customer');
-          }
-        });
+      Alert.confirm(
+        "ยกเลิกรายการ?",
+        "คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด",
+        "warning",
+      ).then((r) => {
+        if (r.isConfirmed) {
+          resetAndGoForm();
+        }
+      });
       return;
     }
     resetAndGoForm();
-    setActiveTab('customer');
     setIsTransactionActive(true);
   };
 
-  const handleSave = async () => {
-    if (!formData.contractDate) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณาระบุวันทำสัญญา', 'warning'); return; }
-    if (!formData.firstName || !formData.lastName) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return; }
-    
-    const { showSalesConfirmAlert } = await import('@/utils/alerts/salesConfirmAlert');
+  const accessories = formData.accessories ?? [];
+  const paymentItems = formData.paymentItems ?? [];
+  const giftTotal = accessories
+    .filter((a: any) => a.is_gift === "Y")
+    .reduce(
+      (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
+      0,
+    );
+  const giftVat = giftTotal * 0.07;
+  const nonGiftTotal = accessories
+    .filter((a: any) => a.is_gift !== "Y")
+    .reduce(
+      (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
+      0,
+    );
+  const totalWithGift = giftTotal + giftVat;
+  const paidOnBehalf = accessories
+    .filter((a: any) => a.source === "external")
+    .reduce(
+      (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
+      0,
+    );
+  const accessoryTotal = accessories.reduce(
+    (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
+    0,
+  );
+
+  const buildSalesOrderConfirmData = (): SalesOrderConfirmData => {
+    const branchName =
+      activeBranches.find((b: any) => b.id === formData.branch_id)?.branch_name ?? "-";
 
     const headerFields = [
-      { label: 'สาขา', value: '-' },
-      { label: 'วันที่ทำสัญญา', value: formData.contractDate || '-' },
-      { label: 'พนักงานขาย', value: formData.salespersonName || formData.salespersonId || '-' },
-      { label: 'อ้างอิงใบจอง', value: formData.bookingNo || '-' },
-      { label: 'ชื่อ-นามสกุลลูกค้า', value: `${formData.firstName || ''} ${formData.lastName || ''}` },
-      { label: 'เบอร์โทรศัพท์', value: formData.customerPhone || '-' },
-      { label: 'เลขตัวถัง', value: formData.chassisNo || '-' },
-      { label: 'ประเภทการขาย', value: formData.paymentMethod || '-' }
+      { label: "สาขา", value: branchName },
+      { label: "วันที่ทำสัญญา", value: formData.contractDate || "-" },
+      {
+        label: "พนักงานขาย",
+        value: formData.salespersonName || formData.salespersonId || "-",
+      },
+      { label: "อ้างอิงใบจอง", value: formData.bookingNo || "-" },
+      {
+        label: "ชื่อ-นามสกุลลูกค้า",
+        value: `${formData.firstName || ""} ${formData.lastName || ""}`.trim() || "-",
+      },
+      { label: "เบอร์โทรศัพท์", value: formData.customerPhone || "-" },
+      { label: "เลขตัวถัง", value: formData.chassisNo || "-" },
+      { label: "ประเภทการขาย", value: formData.paymentMethod || "-" },
     ];
 
     const tables = [];
     if (formData.accessories && formData.accessories.length > 0) {
       tables.push({
-        title: 'รายการอุปกรณ์/ของแถม',
+        title: "รายการอุปกรณ์/ของแถม",
         columns: [
-          { header: 'ชื่ออุปกรณ์', accessor: 'name' },
-          { header: 'ประเภท', accessor: 'is_gift_text' },
-          { header: 'จำนวน', accessor: 'quantity', align: 'right' as const },
-          { header: 'ราคารวม', accessor: 'total_price', align: 'right' as const }
+          { header: "ชื่ออุปกรณ์", accessor: "name" },
+          { header: "ประเภท", accessor: "is_gift_text" },
+          { header: "จำนวน", accessor: "quantity", align: "right" as const },
+          {
+            header: "ราคารวม",
+            accessor: "total_price",
+            align: "right" as const,
+          },
         ],
         data: formData.accessories.map((a: any) => ({
           ...a,
-          is_gift_text: a.is_gift === 'Y' ? 'ของแถม' : 'ซื้อเพิ่ม',
-          total_price: ((a.unit_price || 0) * (a.quantity || 1) - (a.discount || 0)).toLocaleString('th-TH')
-        }))
+          is_gift_text: a.is_gift === "Y" ? "ของแถม" : "ซื้อเพิ่ม",
+          total_price: (
+            (a.unit_price || 0) * (a.quantity || 1) -
+            (a.discount || 0)
+          ).toLocaleString("th-TH"),
+        })),
       });
     }
 
     const summaryItems = [
-      { label: 'มูลค่าของแถม', value: giftTotal },
-      { label: 'ยอดรวมอุปกรณ์ (ซื้อเพิ่ม)', value: nonGiftTotal },
-      { label: 'ยอดรวมทั้งสิ้น', value: accessoryTotal, isTotal: true, colorClass: 'text-primary-600' }
+      { label: "มูลค่าของแถม", value: giftTotal },
+      { label: "ยอดรวมอุปกรณ์ (ซื้อเพิ่ม)", value: nonGiftTotal },
+      {
+        label: "ยอดรวมทั้งสิ้น",
+        value: accessoryTotal,
+        isTotal: true,
+        colorClass: "text-primary-600",
+      },
     ];
 
-    const result = await showSalesConfirmAlert({
-      title: 'ยืนยันบันทึกใบสั่งขาย',
-      headerTitle: 'ข้อมูลใบสั่งขาย',
+    return {
+      title: "ยืนยันบันทึกใบสั่งขาย",
+      headerTitle: "ข้อมูลใบสั่งขาย",
       headerFields,
       tables,
       summaryItems,
-      note: 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและการสั่งซื้อก่อนยืนยันบันทึก'
-    });
-
-    if ((result as any).isConfirmed) {
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายเรียบร้อย', 'success');
-      resetAndGoForm();
-      navigate('/sales/order');
-    }
+      note: "กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและการสั่งซื้อก่อนยืนยันบันทึก",
+    };
   };
 
-  const addAccessory = (source: 'internal' | 'external') => {
-    if (!newAcc.code || !newAcc.name) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning'); return; }
-    setField('accessories', [...(formData.accessories ?? []), { ...newAcc, id: Date.now(), source }]);
+  const handleBeforeSubmit = () => {
+    if (!formData.contractDate) {
+      fireOnTop("ข้อมูลไม่ครบ", "กรุณาระบุวันทำสัญญา", "warning");
+      return false;
+    }
+    if (!formData.firstName || !formData.lastName) {
+      fireOnTop("ข้อมูลไม่ครบ", "กรุณากรอกชื่อ-นามสกุลลูกค้า", "warning");
+      return false;
+    }
+    return buildSalesOrderConfirmData();
+  };
+
+  const handleConfirmSave = () => {
+    fireOnTop("สำเร็จ", "บันทึกรายการขายเรียบร้อย", "success");
+    resetAndGoForm();
+    navigate("/sales/order");
+  };
+
+  const addAccessory = (source: "internal" | "external") => {
+    if (!newAcc.code || !newAcc.name) {
+      fireOnTop("ข้อมูลไม่ครบ", "กรุณากรอกรหัสและชื่ออุปกรณ์", "warning");
+      return;
+    }
+    setField("accessories", [
+      ...(formData.accessories ?? []),
+      { ...newAcc, id: Date.now(), source },
+    ]);
     setNewAcc({ ...emptyAccessory });
   };
 
   const removeAccessory = (id: number) =>
-    setField('accessories', (formData.accessories ?? []).filter((a: any) => a.id !== id));
-
-  // Calculated values
-  const accessories = formData.accessories ?? [];
-  const paymentItems = formData.paymentItems ?? [];
-  const giftTotal = accessories.filter((a: any) => a.is_gift === 'Y').reduce((sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount), 0);
-  const giftVat = giftTotal * 0.07;
-  const nonGiftTotal = accessories.filter((a: any) => a.is_gift !== 'Y').reduce((sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount), 0);
-  const totalWithGift = giftTotal + giftVat;
-  const paidOnBehalf = accessories.filter((a: any) => a.source === 'external').reduce((sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount), 0);
-  const accessoryTotal = accessories.reduce((sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount), 0);
+    setField(
+      "accessories",
+      (formData.accessories ?? []).filter((a: any) => a.id !== id),
+    );
 
   const branchLookupData = activeBranches.map((b: any) => ({
-    id: b.id, branch_code: b.branch_code ?? `BR-${b.id}`, branch_name: b.branch_name,
+    id: b.id,
+    branch_code: b.branch_code ?? `BR-${b.id}`,
+    branch_name: b.branch_name,
   }));
 
   const makeLookup = (key: string) =>
-    Array.from(new Set((items as any[]).map((i: any) => i[key]).filter(Boolean))).map((v) => ({ [key]: v }));
+    Array.from(
+      new Set((items as any[]).map((i: any) => i[key]).filter(Boolean)),
+    ).map((v) => ({ [key]: v }));
 
-  const bookingLookupData = makeLookup('bookingNo').map(v => ({ bookingNo: v.bookingNo }));
-  const quotationLookupData = makeLookup('quotationNo').map(v => ({ quotationNo: v.quotationNo }));
-  const chassisLookupData = makeLookup('chassisNo').map(v => ({ chassisNo: v.chassisNo }));
-  const paymentMethodLookupData = makeLookup('paymentMethod').map(v => ({ paymentMethod: v.paymentMethod }));
-  const salespersonLookupData = makeLookup('salespersonId').map(v => ({ salespersonId: v.salespersonId }));
-  const salesActivityLookupData = makeLookup('salesActivity').map(v => ({ salesActivity: v.salesActivity }));
-  const referrerLookupData = makeLookup('referrer').map(v => ({ referrer: v.referrer }));
-  const prefixLookupData = makeLookup('prefix').map(v => ({ prefix: v.prefix }));
+  const bookingLookupData = makeLookup("bookingNo").map((v) => ({
+    bookingNo: v.bookingNo,
+  }));
+  const quotationLookupData = makeLookup("quotationNo").map((v) => ({
+    quotationNo: v.quotationNo,
+  }));
+  const chassisLookupData = makeLookup("chassisNo").map((v) => ({
+    chassisNo: v.chassisNo,
+  }));
+  const paymentMethodLookupData = makeLookup("paymentMethod").map((v) => ({
+    paymentMethod: v.paymentMethod,
+  }));
+  const salespersonLookupData = makeLookup("salespersonId").map((v) => ({
+    salespersonId: v.salespersonId,
+  }));
+  const salesActivityLookupData = makeLookup("salesActivity").map((v) => ({
+    salesActivity: v.salesActivity,
+  }));
+  const referrerLookupData = makeLookup("referrer").map((v) => ({
+    referrer: v.referrer,
+  }));
+  const prefixLookupData = makeLookup("prefix").map((v) => ({
+    prefix: v.prefix,
+  }));
   const customerLookupData = Array.from(
-    new Map((items as any[]).filter((i: any) => i.customerCode || i.customerName)
-      .map((i: any) => [i.customerCode, { customerCode: i.customerCode, customerName: i.customerName }])
-    ).values()
+    new Map(
+      (items as any[])
+        .filter((i: any) => i.customerCode || i.customerName)
+        .map((i: any) => [
+          i.customerCode,
+          { customerCode: i.customerCode, customerName: i.customerName },
+        ]),
+    ).values(),
   );
 
-  const hasCustomer = !!(formData as any).customerId || !!(formData as any).customer_id;
-
-  const tabs = [
-    { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
-    { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
-    { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
-    { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
-    { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 }
-  ];
-
-  const stepItems = tabs.map(t => ({
-    id: t.id,
-    title: t.label,
-    subtitle: '',
-    isActive: activeTab === t.id,
-    onClick: () => setActiveTab(t.id as any)
-  }));
+  const hasCustomer =
+    !!(formData as any).customerId || !!(formData as any).customer_id;
 
   return (
     <StepFormLayout
@@ -216,47 +281,46 @@ const SalesOrderPage = () => {
           title="บันทึกใบสั่งขาย"
           icon={TbReceipt2}
           onBack={handleGoBack}
-          onInquiry={() => navigate('/sales/order/dashboard')}
+          onInquiry={() => navigate("/sales/order/dashboard")}
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
           notifySave={{
-            triggerId: 'btn-sales-order-save',
+            triggerId: "btn-sales-order-save",
             editingId,
             onCancel: handleGoBack,
-            onSubmit: handleSave,
+            onSubmit: handleConfirmSave,
+            onBeforeSubmit: handleBeforeSubmit,
+            ConfirmModalComponent: SalesOrderConfirmModal,
           }}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
-          docNo={formData.saleDocumentNo || '--'}
+          docNo={formData.saleDocumentNo || "--"}
           docLabel="เลขที่เอกสาร"
-          recorderName={'-'}
-          recordDate={formData.booking_date || '-'}
+          recorderName={"-"}
+          recordDate={formData.booking_date || "-"}
           leftActions={null}
         />
       }
     >
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
-          <div className="flex-1 min-w-0">
-            <LineTabs
-              tabs={stepItems.map(s => ({
-                id: s.id,
-                label: s.title,
-              }))}
-              activeTab={activeTab}
-              onChange={(id) => setActiveTab(id as any)}
-              className="!z-10 !static !border-none !px-0 !pt-0"
-            />
-          </div>
-          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
+        <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
+          <div className="flex items-center gap-3 py-2 shrink-0">
             <InquiryButton
               title="สอบถามใบสั่งขาย"
               columns={[
-                { key: 'saleDocumentNo', label: 'เลขที่เอกสาร', width: '180px' },
-                { key: 'contract_date_display', label: 'วันทำสัญญา', width: '140px' },
-                { key: 'full_name', label: 'ชื่อลูกค้า' },
-                { key: 'productCode', label: 'รหัสสินค้า' },
+                {
+                  key: "saleDocumentNo",
+                  label: "เลขที่เอกสาร",
+                  width: "180px",
+                },
+                {
+                  key: "contract_date_display",
+                  label: "วันทำสัญญา",
+                  width: "140px",
+                },
+                { key: "full_name", label: "ชื่อลูกค้า" },
+                { key: "productCode", label: "รหัสสินค้า" },
               ]}
               data={[]}
               selectedRowId={editingId}
@@ -274,7 +338,7 @@ const SalesOrderPage = () => {
               )}
             />
             <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic whitespace-nowrap">
-              {editingId ? `Edit / ${formData.saleDocumentNo}` : 'New Record'}
+              {editingId ? `Edit / ${formData.saleDocumentNo}` : "New Record"}
             </span>
           </div>
         </div>
@@ -286,11 +350,9 @@ const SalesOrderPage = () => {
             accessories={accessories}
             editingId={editingId}
             handleNew={handleNew}
-            handleSave={handleSave}
+            handleSave={handleConfirmSave}
             handleEdit={handleNew}
             setViewMode={() => {}}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
             inquiryRows={[]}
             selectedOrderId={editingId}
             activeBranches={activeBranches}
@@ -319,30 +381,44 @@ const SalesOrderPage = () => {
       </div>
 
       <OrderLookupModals
-        modals={modals} setModal={setModal} formData={formData} setField={setField}
-        branchLookupData={branchLookupData} customerLookupData={customerLookupData}
-        bookingLookupData={bookingLookupData} quotationLookupData={quotationLookupData}
-        chassisLookupData={chassisLookupData} paymentMethodLookupData={paymentMethodLookupData}
-        salespersonLookupData={salespersonLookupData} salesActivityLookupData={salesActivityLookupData}
-        referrerLookupData={referrerLookupData} prefixLookupData={prefixLookupData}
-        customerDetailOpen={customerDetailOpen} setCustomerDetailOpen={setCustomerDetailOpen}
-        chassisDetailOpen={chassisDetailOpen} setChassisDetailOpen={setChassisDetailOpen}
-        pricingDetailOpen={pricingDetailOpen} setPricingDetailOpen={setPricingDetailOpen}
-        cashPaymentOpen={cashPaymentOpen} setCashPaymentOpen={setCashPaymentOpen}
-        cashPaymentRowIdx={cashPaymentRowIdx} paymentItems={paymentItems}
+        modals={modals}
+        setModal={setModal}
+        formData={formData}
+        setField={setField}
+        branchLookupData={branchLookupData}
+        customerLookupData={customerLookupData}
+        bookingLookupData={bookingLookupData}
+        quotationLookupData={quotationLookupData}
+        chassisLookupData={chassisLookupData}
+        paymentMethodLookupData={paymentMethodLookupData}
+        salespersonLookupData={salespersonLookupData}
+        salesActivityLookupData={salesActivityLookupData}
+        referrerLookupData={referrerLookupData}
+        prefixLookupData={prefixLookupData}
+        customerDetailOpen={customerDetailOpen}
+        setCustomerDetailOpen={setCustomerDetailOpen}
+        chassisDetailOpen={chassisDetailOpen}
+        setChassisDetailOpen={setChassisDetailOpen}
+        pricingDetailOpen={pricingDetailOpen}
+        setPricingDetailOpen={setPricingDetailOpen}
+        cashPaymentOpen={cashPaymentOpen}
+        setCashPaymentOpen={setCashPaymentOpen}
+        cashPaymentRowIdx={cashPaymentRowIdx}
+        paymentItems={paymentItems}
       />
 
-      {isNewCustomerModalOpen && createPortal(
-        <ModalFrame
-          title="บันทึกโปรไฟล์ลูกค้าใหม่"
-          subtitle="กรอกข้อมูลลูกค้าใหม่ เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับมายังหน้าขาย"
-          maxWidth="full"
-          onClose={() => setIsNewCustomerModalOpen(false)}
-        >
-          <CustomerProfilePage isModal={true} />
-        </ModalFrame>,
-        document.body
-      )}
+      {isNewCustomerModalOpen &&
+        createPortal(
+          <ModalFrame
+            title="บันทึกโปรไฟล์ลูกค้าใหม่"
+            subtitle="กรอกข้อมูลลูกค้าใหม่ เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับมายังหน้าขาย"
+            maxWidth="full"
+            onClose={() => setIsNewCustomerModalOpen(false)}
+          >
+            <CustomerProfilePage isModal={true} />
+          </ModalFrame>,
+          document.body,
+        )}
     </StepFormLayout>
   );
 };

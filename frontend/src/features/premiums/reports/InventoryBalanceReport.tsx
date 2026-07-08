@@ -61,4 +61,4 @@ const InventoryBalanceReport = () => {
 };
 
 export default InventoryBalanceReport;
-
+

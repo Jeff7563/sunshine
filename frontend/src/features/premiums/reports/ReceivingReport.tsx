@@ -47,4 +47,4 @@ const ReceivingReport = () => {
     );
 };
 
-export default ReceivingReport;
+export default ReceivingReport;

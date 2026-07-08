@@ -6,6 +6,7 @@ import {
   requiredEmail,
   requiredPhoneNumber,
 } from './fields';
+import { requiredText } from './fields';
 
 export const companyProfileSchema = z.object({
   company_name: z.string().min(1, 'กรุณาระบุชื่อบริษัท'),
@@ -94,3 +95,8 @@ export const vendorCompanySchema = z.object({
   is_active: z.boolean(),
 });
 export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
+
+export const companyPrefixSchema = z.object({
+  prefix_name: requiredText('กรุณาระบุชื่อคำนำหน้า'),
+});
+export type CompanyPrefixFormData = z.infer<typeof companyPrefixSchema>;

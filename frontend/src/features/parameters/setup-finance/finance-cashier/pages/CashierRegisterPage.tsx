@@ -127,7 +127,7 @@ const CashierRegisterPage = () => {
             onChange={(v) => updateField("register_name", v as string)}
           />
         </div>
-        <div className="mt-4 flex justify-between items-center border-t pt-4 px-4 pb-4">
+        <div className="mt-4 flex justify-between items-center ">
           <IsActive
             value={!!formData.is_active}
             onChange={(v) => updateField("is_active", v)}
