@@ -105,13 +105,21 @@ const Login = () => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
+    // บังคับเลือกบริษัทก่อนเข้าสู่ระบบ — กันเข้าระบบโดยไม่ระบุบริษัท
+    if (selectedCompanyId === '') {
+      toast.error('กรุณาเลือกบริษัท', {
+        description: 'ต้องเลือกบริษัท / สาขา ก่อนเข้าสู่ระบบ',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
       const result = await login({
         username,
         password,
-        company_os_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
+        company_os_id: selectedCompanyId,
       });
       if (result.success) {
         if (selectedCompany) {
@@ -293,7 +301,7 @@ const Login = () => {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || selectedCompanyId === ''}
                 className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-black text-base font-semibold text-white shadow-[0_10px_18px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
