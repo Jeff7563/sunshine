@@ -266,7 +266,7 @@ export const generatePaymentRefNo = (existingCodes: string[]) => {
   const mm = String(now.getMonth() + 1).padStart(2, '0')
   const prefix = `11BT-${yy}${mm}`
   const used = new Set(existingCodes.filter(Boolean))
-  let seq = existingCodes
+  const seq = existingCodes
     .map((code) => {
       const match = code.match(new RegExp(`^${prefix}(\\d{5})$`))
       return match ? Number(match[1]) : 0
@@ -288,7 +288,7 @@ export const generateReceiptNo = (branchCode: string, existingCodes: string[]) =
   const bc = (branchCode || '11').slice(0, 2).toUpperCase()
   const prefix = `${bc}BL-${yy}${mm}`
   const used = new Set(existingCodes.filter(Boolean))
-  let seq = existingCodes
+  const seq = existingCodes
     .map((code) => {
       const match = code.match(new RegExp(`^${prefix}(\\d{5})$`))
       return match ? Number(match[1]) : 0

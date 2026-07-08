@@ -12,6 +12,7 @@ import { useReportOutput } from '@/regionAPI/report-builder/pageHooks/useReportO
 import { useReportViewData } from '@/regionAPI/report-builder/pageHooks/useReportViewData';
 import { useReportZoom } from '@/regionAPI/report-builder/pageHooks/useReportZoom';
 import { useReportBuilderStore } from '@/regionAPI/report-builder/pageHooks/store/useReportBuilderStore';
+import { DEFAULT_REPORT_SETTINGS, type ReportDocumentSchema } from '@/regionAPI/report-builder/types/schema';
 
 
 const ReportBuilderPage = () => {
@@ -119,12 +120,17 @@ const ReportBuilderPage = () => {
     selectedLayerId,
   });
 
-  if (!activePage || !settings || !guides) {
-    return null;
-  }
+  const safeSettings = settings ?? DEFAULT_REPORT_SETTINGS;
+  const activeSchema: ReportDocumentSchema = activePage?.schema ?? {
+    version: 1,
+    settings: safeSettings,
+    layers: [],
+    elements: [],
+    guides: { vertical: [], horizontal: [] },
+  };
 
   const { handleExportPdf, handlePrint, isExportingPdf } = useReportOutput({
-    activeSchema: activePage.schema,
+    activeSchema,
     exportPagesForPdf,
   });
 
@@ -175,7 +181,7 @@ const ReportBuilderPage = () => {
   } = useReportElementActions({
     activePageIndex,
     pageCount: pages.length,
-    settings,
+    settings: safeSettings,
     selectedElement,
     addText,
     duplicateSelectedElement,
@@ -183,6 +189,10 @@ const ReportBuilderPage = () => {
     setSelectedElementId,
     updateSelectedElement,
   });
+
+  if (!activePage || !settings || !guides) {
+    return null;
+  }
 
   const applyColumnGuides = () => {
     const columns = Number(columnCountInput);
