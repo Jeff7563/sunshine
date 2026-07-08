@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { TbBuildingWarehouse } from "react-icons/tb";
 import { FaWarehouse } from "react-icons/fa6";
 
@@ -28,14 +28,21 @@ const WarehouseSetup = () => {
   const { data: branches } = useOgBranch();
   const { data: warehouseTypes } = useStWarehouseTypes();
 
-  const branchFromToken = (): Pick<
-    typeof EMPTY_WAREHOUSE_FORM,
-    "og_branch_id" | "branch_code" | "branch_name"
-  > => ({
-    og_branch_id: account?.branch_id ?? null,
-    branch_code: account?.branch_code ?? "",
-    branch_name: account?.branch_name ?? "",
-  });
+  const branchFromToken = useMemo<
+    Pick<typeof EMPTY_WAREHOUSE_FORM, "og_branch_id" | "branch_code" | "branch_name">
+  >(
+    () => ({
+      og_branch_id: account?.branch_id ?? null,
+      branch_code: account?.branch_code ?? "",
+      branch_name: account?.branch_name ?? "",
+    }),
+    [account?.branch_id, account?.branch_code, account?.branch_name],
+  );
+
+  const initialForm = useMemo(
+    () => ({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken }),
+    [branchFromToken],
+  );
 
   const {
     editingId,
@@ -49,13 +56,13 @@ const WarehouseSetup = () => {
     handleDelete,
     resetToBranchForm,
     loading,
-  } = useWarehousePage({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken() });
+  } = useWarehousePage(initialForm);
 
   useEffect(() => {
     if (!editingId && account?.branch_id) {
-      resetToBranchForm({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken() });
+      resetToBranchForm(initialForm);
     }
-  }, [account?.branch_id, editingId, resetToBranchForm]);
+  }, [account?.branch_id, editingId, resetToBranchForm, initialForm]);
 
   const warehouseTypeOptions = warehouseTypes
     .filter(t => t.is_active)
@@ -115,7 +122,7 @@ const WarehouseSetup = () => {
   };
 
   const resetForm = () => {
-    resetToBranchForm({ ...EMPTY_WAREHOUSE_FORM, ...branchFromToken() });
+    resetToBranchForm(initialForm);
   };
 
   return (

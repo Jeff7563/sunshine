@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
@@ -106,10 +106,10 @@ export function useWarehousePage(initialForm: WarehouseFormState = EMPTY_WAREHOU
     await crud.handleDelete(id);
   };
 
-  const resetToBranchForm = (form: WarehouseFormState) => {
+  const resetToBranchForm = useCallback((form: WarehouseFormState) => {
     crud.resetForm();
     crud.setFormData(form);
-  };
+  }, [crud.resetForm, crud.setFormData]);
 
   return {
     ...crud,

@@ -4,6 +4,7 @@ import { FaListUl } from "react-icons/fa6";
 import { LookupInput } from '@/components';
 import type { LookupColumn } from '@/components/forms/LookupModal';
 import SearchFilter from "@/components/setup/SearchFilter";
+import DatePicker from '@/components/forms/DatePicker';
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
@@ -167,18 +168,16 @@ const CampaignsPage = () => {
             onChange={(value) => updateField("campaign_name", String(value))}
             required
           />
-          <FormInput
+          <DatePicker
             label="เวลาที่เริ่ม"
-            type="time"
             value={formData.start_time}
-            onChange={(value) => updateField("start_time", String(value))}
+            onChange={(value) => updateField("start_time", value)}
             required
           />
-          <FormInput
+          <DatePicker
             label="เวลาที่สิ้นสุด"
-            type="time"
             value={formData.end_time}
-            onChange={(value) => updateField("end_time", String(value))}
+            onChange={(value) => updateField("end_time", value)}
             required
           />
           <FormInput

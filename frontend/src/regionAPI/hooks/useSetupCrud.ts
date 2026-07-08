@@ -2,7 +2,7 @@
 
 // Generic CRUD Hook สำหรับหน้า setup ทั้งหมดใน parameters โดยรวม logic ที่ซ้ำกันทุกหน้าไว้ในที่เดียว (ถ้ามีการเชื่อม API จริงๆ หน้านี้ก็ไม่จำเป็นต้องใช้)
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { filterItems } from '@/utils/core/filterUtils';
 import { usePagination } from '@/components/pagination';
@@ -97,7 +97,7 @@ export function useSetupCrud<T extends object, F extends object>({
 
   // ── ฟังก์ชันจัดการ ────────────────────────────────────────────────────────────
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     if (validate) {
       const error = validate(formData);
       if (error) {
@@ -131,15 +131,15 @@ export function useSetupCrud<T extends object, F extends object>({
     } catch (e) {
       Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้');
     }
-  };
+  }, [validate, formData, onSave, editingId, items, entityLabel, toItem]);
 
-  const handleEdit = (item: T) => {
+  const handleEdit = useCallback((item: T) => {
     setEditingId(getId(item));
     setFormData(toFormData(item));
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, [toFormData]);
 
-  const handleDelete = (id: number) => {
+  const handleDelete = useCallback((id: number) => {
     Alert.confirmDelete(deleteConfirmText, 'ยืนยันการลบ').then(async (result) => {
       if (result.isConfirmed) {
         try {
@@ -154,17 +154,17 @@ export function useSetupCrud<T extends object, F extends object>({
         }
       }
     });
-  };
+  }, [deleteConfirmText, onDelete]);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData(initialForm);
     setEditingId(null);
-  };
+  }, [initialForm]);
 
   /** ตั้งค่าฟิลด์เดียวในฟอร์ม — ช่วยลด inline arrow function ในแต่ละ input */
-  const updateField = <K extends keyof F>(key: K, value: F[K]) => {
+  const updateField = useCallback(<K extends keyof F>(key: K, value: F[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-  };
+  }, []);
 
   return {
     items,
