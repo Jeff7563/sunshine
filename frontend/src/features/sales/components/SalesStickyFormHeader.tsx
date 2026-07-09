@@ -14,9 +14,11 @@ import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 import { usePresence } from '@/regionAPI/presence/hook';
 import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
+import { CustomizableToolsDropdown, type ToolCatalogItem, type ToolDefinition } from '@/components';
 
 /** @deprecated Use NotifySaveHeaderConfig from @/components/notifysave/NotifySave */
 export type SalesNotifySaveConfig = NotifySaveHeaderConfig;
+export type { ToolCatalogItem, ToolDefinition };
 
 interface SalesStickyFormHeaderProps {
   title: string;
@@ -40,6 +42,12 @@ interface SalesStickyFormHeaderProps {
   newLabel?: string;
   newIcon?: IconType;
   extraActions?: React.ReactNode;
+  /** รายการเครื่องมือที่หน้านี้ใช้งานได้จริง (พิมพ์ ฯลฯ) — ผู้ใช้เลือกเองได้ว่าจะปักหมุดตัวไหนไว้ในปุ่ม dropdown */
+  toolsCatalog?: ToolCatalogItem[];
+  /** รายการเครื่องมือ "ทั้งหมดในโมดูล" ไว้ให้เลือกในหน้าต่างจัดการ — ถ้าไม่ส่งมาจะเห็นได้แค่ toolsCatalog ของหน้านี้ */
+  toolsFullCatalog?: ToolDefinition[];
+  /** คีย์เฉพาะหน้า/เอกสาร ใช้แยกการตั้งค่าเครื่องมือของผู้ใช้แต่ละหน้าออกจากกัน (จำเป็นเมื่อส่ง toolsCatalog) */
+  toolsScope?: string;
   leftActions?: React.ReactNode;
   sticky?: boolean;
   fullWidth?: boolean;
@@ -69,6 +77,9 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   newLabel = 'เริ่มรายการใหม่',
   newIcon = TbPlus,
   extraActions,
+  toolsCatalog,
+  toolsFullCatalog,
+  toolsScope,
   leftActions,
   sticky = true,
   fullWidth = false,
@@ -162,6 +173,23 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
 
           {leftActions}
 
+          {onVoid && !isNew && (
+            <Button
+              variant="danger"
+              onClick={onVoid}
+            >
+              {voidLabel}
+            </Button>
+          )}
+
+          {((toolsCatalog && toolsCatalog.length > 0) || (toolsFullCatalog && toolsFullCatalog.length > 0)) && (
+            <CustomizableToolsDropdown
+              catalog={toolsCatalog ?? []}
+              fullCatalog={toolsFullCatalog}
+              scope={toolsScope ?? title}
+            />
+          )}
+
           {onCancel && (
             <Button
               variant="dark-danger"
@@ -169,15 +197,6 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               icon={TbX}
             >
               ยกเลิก
-            </Button>
-          )}
-
-          {onVoid && !isNew && (
-            <Button
-              variant="danger"
-              onClick={onVoid}
-            >
-              {voidLabel}
             </Button>
           )}
 

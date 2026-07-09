@@ -17,10 +17,10 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
-import StockHeaderToolsDropdown, { type StockHeaderToolItem } from './StockHeaderToolsDropdown';
+import { CustomizableToolsDropdown, type ToolCatalogItem, type ToolDefinition } from '@/components';
 
 export type StockNotifySaveConfig = NotifySaveHeaderConfig;
-export type { StockHeaderToolItem };
+export type { ToolCatalogItem, ToolDefinition };
 
 interface StickyFormHeaderProps {
   title: string;
@@ -44,8 +44,12 @@ interface StickyFormHeaderProps {
   newLabel?: string;
   newIcon?: IconType;
   extraActions?: React.ReactNode;
-  /** รายการเครื่องมือ (พิมพ์ ฯลฯ) — แสดงเป็นปุ่ม dropdown */
-  toolItems?: StockHeaderToolItem[];
+  /** รายการเครื่องมือที่หน้านี้ใช้งานได้จริง (พิมพ์ ฯลฯ) — ผู้ใช้เลือกเองได้ว่าจะปักหมุดตัวไหนไว้ในปุ่ม dropdown */
+  toolsCatalog?: ToolCatalogItem[];
+  /** รายการเครื่องมือ "ทั้งหมดในโมดูล" ไว้ให้เลือกในหน้าต่างจัดการ — ถ้าไม่ส่งมาจะเห็นได้แค่ toolsCatalog ของหน้านี้ */
+  toolsFullCatalog?: ToolDefinition[];
+  /** คีย์เฉพาะหน้า/เอกสาร ใช้แยกการตั้งค่าเครื่องมือของผู้ใช้แต่ละหน้าออกจากกัน (จำเป็นเมื่อส่ง toolsCatalog) */
+  toolsScope?: string;
   leftActions?: React.ReactNode;
   topOffset?: string;
   sticky?: boolean;
@@ -76,7 +80,9 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   newLabel = 'เริ่มรายการใหม่',
   newIcon = TbPlus,
   extraActions,
-  toolItems,
+  toolsCatalog,
+  toolsFullCatalog,
+  toolsScope,
   leftActions,
   sticky = true,
   fullWidth = false,
@@ -162,17 +168,6 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Left actions (custom, e.g. InquiryButton) */}
         {leftActions}
 
-        {/* Cancel button */}
-        {onCancel && (
-          <Button
-            variant="dark-danger"
-            onClick={onCancel}
-            icon={TbX}
-          >
-            ยกเลิก
-          </Button>
-        )}
-
         {/* Void / Close button */}
         {onVoid && !isNew && (
           <Button
@@ -184,8 +179,23 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         )}
 
         {/* Tools dropdown */}
-        {toolItems && toolItems.length > 0 && (
-          <StockHeaderToolsDropdown items={toolItems} />
+        {((toolsCatalog && toolsCatalog.length > 0) || (toolsFullCatalog && toolsFullCatalog.length > 0)) && (
+          <CustomizableToolsDropdown
+            catalog={toolsCatalog ?? []}
+            fullCatalog={toolsFullCatalog}
+            scope={toolsScope ?? title}
+          />
+        )}
+
+        {/* Cancel button */}
+        {onCancel && (
+          <Button
+            variant="dark-danger"
+            onClick={onCancel}
+            icon={TbX}
+          >
+            ยกเลิก
+          </Button>
         )}
 
         {/* Extra actions */}
