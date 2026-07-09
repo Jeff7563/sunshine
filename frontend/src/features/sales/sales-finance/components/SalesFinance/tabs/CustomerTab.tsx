@@ -1,9 +1,19 @@
 import DatePicker from "@/components/forms/DatePicker";
-import { FormField as Field, InputField, LookupField } from '@/components/forms';
+import { FormField as Field } from '@/components';
+import { LookupField } from '../../../../../stock/components';
+import { InputField, LookupField as FormLookupField } from '@/components/forms';
 import { TbUser, TbCar } from 'react-icons/tb';
 import { inputCls } from '../../../../components/SalesUI';
 
-export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any) => {
+export const CustomerTab = ({
+  formData,
+  setField,
+  setModalOpen,
+  activeBranches,
+  hasCustomer,
+  navigate,
+  onNewCustomerClick,
+}: any) => {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
       {/* Col 1: ข้อมูลเอกสาร */}
@@ -11,9 +21,9 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
         <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ข้อมูลเอกสาร</h4>
 
         <Field label="ทำสัญญาขายที่สาขา">
-          <LookupField
+          <FormLookupField
             label=""
-            value={branches?.find((b: any) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
+            value={activeBranches?.find((b: any) => b.id === formData.branch_id)?.branch_name ?? ''}
             placeholder="เลือกสาขา"
             onClick={() => setModalOpen('branchModalOpen', true)}
           />
@@ -22,7 +32,7 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
           <DatePicker value={formData.contractDate ?? ''} onChange={(val) => setField('contractDate', val)} />
         </Field>
         <Field label="เลขที่ใบจอง">
-          <LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setModalOpen('bookingModalOpen', true)} />
+          <FormLookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setModalOpen('bookingModalOpen', true)} />
         </Field>
         <Field label="เลขที่สัญญา">
           <InputField hideLabel value={formData.saleDocumentNo ?? ''} onChange={(e) => setField('saleDocumentNo', e.target.value)} />
@@ -30,8 +40,8 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
         <Field label="เลขที่ใบอนุมัติ">
           <InputField hideLabel value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
         </Field>
-        <Field label="รหัสลูกค้า">
-          <LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกรหัสลูกค้า" onClick={() => setModalOpen('customerModalOpen', true)} />
+        <Field label="เลขที่ใบเสนอราคา">
+          <FormLookupField label="" value={formData.quotationNo ?? ''} placeholder="เลือกใบเสนอราคา" onClick={() => setModalOpen('quotationModalOpen', true)} />
         </Field>
       </div>
 
@@ -40,26 +50,61 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
         <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ข้อมูลลูกค้า</h4>
 
         <Field
-          label="คำนำหน้า"
+          label="รหัสลูกค้า"
           labelRight={
             <button
               type="button"
-              onClick={() => setModalOpen('customerDetailModalOpen', true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600 text-[10px] font-semibold hover:bg-indigo-100 transition-colors"
+              onClick={onNewCustomerClick || (() => navigate('/parameters/setup-sell/customer-profile'))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-green-200 bg-green-50 text-green-600 text-[10px] font-semibold hover:bg-green-100 transition-colors"
             >
               <TbUser className="w-3 h-3" />
-              รายละเอียดลูกค้า
+              จัดการข้อมูลลูกค้า
             </button>
           }
         >
-          <LookupField label="" value={formData.prefix ?? ''} placeholder="คำนำหน้า" onClick={() => setModalOpen('prefixModalOpen', true)} />
+          <LookupField
+            value={(formData as any).customerId ?? (formData as any).customer_id ?? ''}
+            placeholder="เลือกลูกค้า"
+            onClick={() => setModalOpen('customerModalOpen', true)}
+          />
         </Field>
-        <Field label="ชื่อจริง" required>
-          <InputField hideLabel type="text" placeholder="ชื่อจริง" value={formData.firstName ?? ''} onChange={(e) => setField('firstName', e.target.value)} />
-        </Field>
-        <Field label="นามสกุล" required>
-          <InputField hideLabel type="text" placeholder="นามสกุล" value={formData.lastName ?? ''} onChange={(e) => setField('lastName', e.target.value)} />
-        </Field>
+        <div className="flex items-center gap-2">
+          <Field label="คำนำหน้า">
+            <InputField
+              hideLabel
+              type="text"
+              value={formData.prefix ?? ''}
+              disabled
+              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+            />
+          </Field>
+          <Field label="ชื่อจริง" required>
+            <InputField
+              hideLabel
+              type="text"
+              disabled
+              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+              value={hasCustomer ? (formData.firstName ?? '') : ''}
+            />
+          </Field>
+          <Field label="นามสกุล" required>
+            <InputField
+              hideLabel
+              type="text"
+              disabled
+              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+              value={hasCustomer ? (formData.lastName ?? '') : ''}
+            />
+          </Field>
+        </div>
+        <button
+          type="button"
+          onClick={() => setModalOpen('customerDetailModalOpen', true)}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600 text-[10px] font-semibold hover:bg-indigo-100 transition-colors"
+        >
+          <TbUser className="w-3 h-3" />
+          รายละเอียดลูกค้า
+        </button>
       </div>
 
       {/* Col 3: ตัวเลือกการขาย + ข้อมูลรถ */}
@@ -69,7 +114,7 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
         <Field label="รูปแบบการป้อนจำนวนเงิน">
           <div className="flex items-center gap-6 h-[42px]">
             {['include', 'exclude'].map((v) => (
-              <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer font-medium">
                 <input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => setField('vatType', v as 'include' | 'exclude')} className="accent-gray-800" />
                 {v === 'include' ? 'รวม VAT' : 'แยก VAT'}
               </label>
@@ -86,7 +131,7 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
         <h4 className="text-sm font-bold text-gray-700 border-b pb-2 pt-2">ข้อมูลรถ</h4>
 
         <Field label="เลขตัวถัง">
-          <LookupField label="" value={formData.chassisNo ?? ''} placeholder="เลือกเลขตัวถัง" onClick={() => setModalOpen('chassisModalOpen', true)} />
+          <FormLookupField label="" value={formData.chassisNo ?? ''} placeholder="เลือกเลขตัวถัง" onClick={() => setModalOpen('chassisModalOpen', true)} />
         </Field>
         <Field
           label="ทะเบียน"
@@ -101,17 +146,16 @@ export const CustomerTab = ({ formData, setField, setModalOpen, branches }: any)
             </button>
           }
         >
-          <LookupField
-            label=""
+          <InputField
+            hideLabel
+            type="text"
             value={formData.licensePlate ?? ''}
-            onChange={(e: any) => setField('licensePlate', e.target.value)}
-            placeholder="ทะเบียนรถ"
-            readOnly={false}
-            onClick={() => setModalOpen('licensePlateModalOpen', true)}
+            disabled
+            placeholder="ดึงจากเลขตัวถัง"
           />
         </Field>
         <Field label="รหัสคลังสินค้า">
-          <LookupField label="" value={(formData as any).warehouse_code ?? ''} placeholder="เลือกคลังสินค้า" onClick={() => { }} />
+          <FormLookupField label="" value={(formData as any).warehouse_code ?? ''} placeholder="เลือกคลังสินค้า" onClick={() => { }} />
         </Field>
       </div>
     </div>

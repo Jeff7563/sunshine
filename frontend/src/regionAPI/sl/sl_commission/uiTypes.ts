@@ -22,7 +22,7 @@ export interface CommissionFormData {
 export const COMMISSION_INITIAL_FORM: CommissionFormData = {
   brand_id: 0,
   model_id: 0,
-  commission_amount: 0,
+  commission_amount: '',
   remark: '',
   is_active: true,
 };

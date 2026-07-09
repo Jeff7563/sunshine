@@ -60,12 +60,24 @@ export const PaymentTab = ({
                         onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, hasTax: e.target.checked } : item))} />
                     </td>
                     <td className="px-3 py-2 w-36">
-                      <input type="text" min={0} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" value={row.amount}
-                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, amount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))} />
+                      <input
+                        type="text"
+                        min={0}
+                        placeholder="0.00"
+                        className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal placeholder:text-gray-300"
+                        value={row.amount === 0 ? '' : row.amount}
+                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, amount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))}
+                      />
                     </td>
                     <td className="px-3 py-2 w-36">
-                      <input type="text" min={0} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" value={row.discount}
-                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))} />
+                      <input
+                        type="text"
+                        min={0}
+                        placeholder="0.00"
+                        className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal placeholder:text-gray-300"
+                        value={row.discount === 0 ? '' : row.discount}
+                        onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))}
+                      />
                     </td>
                     <td className="px-3 py-2 text-center w-12">
                       <button type="button"

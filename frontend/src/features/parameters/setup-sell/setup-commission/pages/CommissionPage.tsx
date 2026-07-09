@@ -3,13 +3,13 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import { LookupInput, DashboardMainTable } from "@/components";
 import IsActive from "@/components/setup/IsActive";
-import { useCommissionPage } from '@/regionAPI/sl/sl_commission/useCommissionPage';
+import { useCommissionPage } from "@/regionAPI/sl/sl_commission/useCommissionPage";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import type { CommissionItem } from '@/regionAPI/sl/sl_commission/uiTypes';
+import type { CommissionItem } from "@/regionAPI/sl/sl_commission/uiTypes";
 import type { ColumnDefinition } from "@/components";
 
 type BrandLookupItem = {
@@ -40,7 +40,6 @@ const getModelDisplay = (modelId: number) => {
 };
 
 const CommissionPage = () => {
-
   const {
     editingId,
     searchTerm,
@@ -127,104 +126,101 @@ const CommissionPage = () => {
         icon={FaMoneyBillWave}
       />
 
-
       <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <LookupInput
-              label="ยี่ห้อรถ"
-              placeholder="เลือกยี่ห้อ..."
-              value={formData.brand_id ? String(formData.brand_id) : ""}
-              displayValue={getBrandDisplay(formData.brand_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
-              }}
-              onSelect={(item) =>
-                updateField(
-                  "brand_id",
-                  Number((item as BrandLookupItem).brand_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "Brand ID", width: "30%" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-              ]}
-              lookupData={
-                (brandLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
-              }
-              lookupTitle="เลือกยี่ห้อรถ"
-              required
-            />
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <LookupInput
+            label="ยี่ห้อรถ"
+            placeholder="เลือกยี่ห้อ..."
+            value={formData.brand_id ? String(formData.brand_id) : ""}
+            displayValue={getBrandDisplay(formData.brand_id)}
+            onChange={(value) => {
+              const parsed = Number(value);
+              updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+            }}
+            onSelect={(item) =>
+              updateField(
+                "brand_id",
+                Number((item as BrandLookupItem).brand_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "brand_id", label: "Brand ID", width: "30%" },
+              { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
+            ]}
+            lookupData={(
+              brandLookupData as unknown as Record<string, unknown>[]
+            ).filter((item: any) => item.is_active !== false)}
+            lookupTitle="เลือกยี่ห้อรถ"
+            required
+          />
 
-            <LookupInput
-              label="รุ่นรถ"
-              placeholder="เลือกรุ่น..."
-              value={formData.model_id ? String(formData.model_id) : ""}
-              displayValue={getModelDisplay(formData.model_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
-              }}
-              onSelect={(item) =>
-                updateField(
-                  "model_id",
-                  Number((item as ModelLookupItem).model_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "model_id", label: "Model ID", width: "30%" },
-                { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
-              ]}
-              lookupData={
-                (modelLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
-              }
-              lookupTitle="เลือกรุ่นรถ"
-              required
-            />
+          <LookupInput
+            label="รุ่นรถ"
+            placeholder="เลือกรุ่น..."
+            value={formData.model_id ? String(formData.model_id) : ""}
+            displayValue={getModelDisplay(formData.model_id)}
+            onChange={(value) => {
+              const parsed = Number(value);
+              updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
+            }}
+            onSelect={(item) =>
+              updateField(
+                "model_id",
+                Number((item as ModelLookupItem).model_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "model_id", label: "Model ID", width: "30%" },
+              { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
+            ]}
+            lookupData={(
+              modelLookupData as unknown as Record<string, unknown>[]
+            ).filter((item: any) => item.is_active !== false)}
+            lookupTitle="เลือกรุ่นรถ"
+            required
+          />
 
+          <FormInput
+            label="ค่าคอมมิชชัน"
+            placeholder="เช่น 5000"
+            value={formData.commission_amount}
+            onChange={(v) =>
+              updateField(
+                "commission_amount",
+                typeof v === "number" ? v : Number(v) || 0,
+              )
+            }
+            type="number"
+            required
+          />
+
+          <div>
             <FormInput
-              label="ค่าคอมมิชชัน"
-              placeholder="เช่น 5000"
-              value={formData.commission_amount}
-              onChange={(v) =>
-                updateField(
-                  "commission_amount",
-                  typeof v === "number" ? v : Number(v) || 0,
-                )
-              }
-              type="number"
-              required
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับค่าคอมมิชชันนี้..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
             />
-
-            <div className="md:col-span-2">
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับค่าคอมมิชชันนี้..."
-                value={formData.remark}
-                type="textarea"
-                rows={2}
-                onChange={(v) => updateField("remark", v as string)}
-              />
-            </div>
-
-            <div className="mt-4">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
           </div>
 
-          <NotifySave
-            editingId={editingId}
-            onCancel={handleCancelForm}
-            onSubmit={handleSubmit}
-            formData={formData}/>
-        </FormSection>
+          <div className="mt-4">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
 
+        <NotifySave
+          editingId={editingId}
+          onCancel={handleCancelForm}
+          onSubmit={handleSubmit}
+          formData={formData}
+        />
+      </FormSection>
 
       <DashboardMainTable<CommissionItem>
         title="รายการข้อมูลที่บันทึกแล้ว"
