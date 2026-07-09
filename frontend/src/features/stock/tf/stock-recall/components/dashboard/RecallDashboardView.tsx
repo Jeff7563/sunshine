@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { TbBan, TbSearch, TbRefresh, TbArrowBackUp } from 'react-icons/tb';
 import { ScrollToTop } from '@/components';
-import { VoidModal, ActionSpeedDial } from '@/features/stock/components';
+import { VoidModal } from '@/features/stock/components';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -348,7 +348,6 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
         voidDate={today}
       />
       <ScrollToTop containerRef={scrollRef} />
-      <ActionSpeedDial onAction={() => {}} />
     </div>
   );
 };

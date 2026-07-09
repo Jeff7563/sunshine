@@ -2,14 +2,13 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbArrowBackUp, TbBan, TbClockBolt, TbPlus } from 'react-icons/tb';
 import { LookupModal, ScrollToTop, StepFormLayout } from '@/components';
-import { StockStickyFormHeader, AuditLogTimeline, VoidModal, ActionSpeedDial, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import { StockStickyFormHeader, AuditLogTimeline, VoidModal, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { getAuditLogs } from '@/utils/audit/auditLogger';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
 import RecallStockTable from './RecallStockTable';
 import RecallManualVehicleModal, { type ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
 import type { RecallFormData, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
-import { Alert } from '@/utils/alerts/sweetalert';
 interface RecallFormViewProps {
   form: RecallFormData;
   setForm: React.Dispatch<React.SetStateAction<RecallFormData>>;
@@ -283,7 +282,6 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
         voidDate={new Date().toISOString().split('T')[0] ?? ''} 
       />
       <ScrollToTop containerRef={scrollRef} />
-      <ActionSpeedDial onAction={(action) => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />
     </div>
   );
 };

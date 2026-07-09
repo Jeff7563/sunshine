@@ -11,14 +11,14 @@ import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { showVehicleConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
-import { TbCurrencyBaht } from 'react-icons/tb';
+import { TbCurrencyBaht, TbFileInvoice } from 'react-icons/tb';
 import { ScrollToTop, StepFormLayout, InquiryButton } from '@/components';
 import {
   StockStickyFormHeader,
-  ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
   RecordCreatorInfo,
+  STOCK_TOOLS_CATALOG,
 } from '@/features/stock/components';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import type { StockCostItem, StockCostFormData, CostVehicleItem } from '@/regionAPI/st/st_stock_cost/types';
@@ -452,6 +452,17 @@ export default function CostFormContainer() {
             saveLabel="บันทึกข้อมูล"
             newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers}
+            toolsScope="stock-cost"
+            toolsFullCatalog={STOCK_TOOLS_CATALOG}
+            toolsCatalog={[
+              {
+                id: 'receipt',
+                label: 'ใบรับสินค้า',
+                icon: TbFileInvoice,
+                onClick: () =>
+                  Alert.info('กำลังเตรียมใบรับสินค้า...', 'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด'),
+              },
+            ]}
             leftActions={
               <InquiryButton
                 title="สอบถามเอกสารต้นทุน"
@@ -568,17 +579,6 @@ export default function CostFormContainer() {
       />
 
       <ScrollToTop />
-      <ActionSpeedDial
-        actions={['receipt']}
-        onAction={(action) => {
-          if (action === 'receipt') {
-            Alert.info(
-              'กำลังเตรียมใบรับสินค้า...',
-              'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด',
-            );
-          }
-        }}
-      />
     </div>
   );
 }

@@ -3,15 +3,15 @@ import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/compo
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { TbTools } from 'react-icons/tb';
+import { TbTools, TbPrinter, TbFileExport } from 'react-icons/tb';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import {
   StockStickyFormHeader,
-  ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
   RecordCreatorInfo,
+  STOCK_TOOLS_CATALOG,
 } from '@/features/stock/components';
 import type {
   StockRepairItem,
@@ -423,6 +423,22 @@ const StockRepairPage = () => {
             saveLabel="บันทึกงานซ่อม"
             newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers} myPresenceId={presenceMyId}
+            toolsScope="stock-repair"
+            toolsFullCatalog={STOCK_TOOLS_CATALOG}
+            toolsCatalog={[
+              {
+                id: 'print-form',
+                label: 'พิมพ์ Form',
+                icon: TbPrinter,
+                onClick: () => Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+              },
+              {
+                id: 'export-excel',
+                label: 'Export to Excel',
+                icon: TbFileExport,
+                onClick: () => Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel'),
+              },
+            ]}
             leftActions={
               <InquiryButton
                 title="สอบถามรายการซ่อม"
@@ -609,17 +625,6 @@ const StockRepairPage = () => {
       />
 
       <ScrollToTop />
-      <ActionSpeedDial
-        actions={['export_excel', 'print_form']}
-        onAction={(action) => {
-          if (action === 'print_form') {
-            Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
-          }
-          if (action === 'export_excel') {
-            Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
-          }
-        }}
-      />
     </div>
   );
 };
