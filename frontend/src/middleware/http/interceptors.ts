@@ -3,7 +3,6 @@ import { logger } from '@/utils/audit/logger';
 import { clearAuthSession } from '@/regionAPI/shared/authSession';
 import { getHeaders, getResolvedRoleCodes } from '@/regionAPI/shared/config';
 import { redirectToOffline, redirectToStatusPage } from '@/regionAPI/shared/statusRedirect';
-import { isAuthBypassEnabled } from '@/features/auth/authBypass';
 import { hasDevRole } from '@/regionAPI/auth/roleCodes';
 
 const isAuthEndpoint = (url?: string): boolean => {
@@ -11,12 +10,9 @@ const isAuthEndpoint = (url?: string): boolean => {
   return url.startsWith('/api/auth') || url.includes('/api/auth/');
 };
 
-// เฉพาะสิทธิ์ dev/devops (หรือ auth bypass ตอน dev) เท่านั้นที่เห็น error log ใน console —
+// เฉพาะสิทธิ์ dev/devops เท่านั้นที่เห็น error log ใน console —
 // user ทั่วไปยังโดน redirect ไปหน้า /status/:code เหมือนเดิม แค่ไม่เห็น log ทางเทคนิคนี้
-const shouldLogToConsole = (): boolean => {
-  if (isAuthBypassEnabled()) return true;
-  return hasDevRole(getResolvedRoleCodes());
-};
+const shouldLogToConsole = (): boolean => hasDevRole(getResolvedRoleCodes());
 
 export function attachHttpInterceptors(http: AxiosInstance): void {
   http.interceptors.request.use(

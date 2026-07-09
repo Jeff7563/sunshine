@@ -39,10 +39,33 @@ export function HttpResponseTechnicalBlock({ status }: HttpResponseTechnicalBloc
       : `<!-- ${status.name} -->`;
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(statusLine);
+    const markCopied = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    };
+    // navigator.clipboard ใช้ได้เฉพาะ secure context (https/localhost)
+    // หน้านี้มักถูกเปิดผ่าน http (เช่น 10.10.10.70) ที่ clipboard API เป็น undefined
+    // จึง fallback ไป execCommand('copy') ผ่าน textarea ชั่วคราว
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(statusLine);
+        markCopied();
+        return;
+      } catch {
+        // ตกไปใช้ fallback ด้านล่าง
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = statusLine;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) markCopied();
     } catch {
       // ignore
     }

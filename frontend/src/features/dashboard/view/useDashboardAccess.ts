@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { collectModulesWithPath } from '@/features/auth/utils/modulePath';
+import { collectModulesWithPath } from '@/regionAPI/shared/modulePath';
 import type { UserModule } from '@/regionAPI/auth/types';
 import {
   DASHBOARD_MODULES,
@@ -147,3 +147,4 @@ export function useDashboardAccess() {
     accessibleMenuCount: accessibleMenuEntries.length,
   };
 }
+

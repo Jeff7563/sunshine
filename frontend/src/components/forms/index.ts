@@ -15,7 +15,6 @@ export type { LookupColumn } from './LookupModal';
 export { default as SearchBar } from './SearchBar';
 export { default as SegmentedControl } from './SegmentedControl';
 export { default as InquiryButton } from './InquiryButton';
-export { default as TransferVehicleSelection } from './TransferVehicleSelection';
 export { default as DatePicker } from './DatePicker';
 export * from './id-scanner';
 export * from './ThailandAddressSelector';

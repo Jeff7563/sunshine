@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TbArrowsTransferDown, TbRefresh } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import {
   StockColumnPicker,
   StockFilterPanel,
   StockHistoryTable,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
-import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
+import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import type { TransferHistoryRecord } from '../../lib/vehicleLifecycleTypes';
 
 interface TransferHistoryTabProps {
@@ -368,3 +368,4 @@ const TransferHistoryTab: React.FC<TransferHistoryTabProps> = ({
 };
 
 export default TransferHistoryTab;
+

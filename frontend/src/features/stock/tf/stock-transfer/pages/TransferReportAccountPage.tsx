@@ -30,7 +30,7 @@ import {
 } from "react-icons/tb";
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
 import { useVehicleMaster } from "@/regionAPI/st/st_stock_vehicle/hook";
-import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
+import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";
 import { usePagination } from "@/regionAPI/hooks/usePagination";
@@ -661,3 +661,4 @@ const TransferReportAccountPage = () => {
 };
 
 export default TransferReportAccountPage;
+

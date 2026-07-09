@@ -8,7 +8,7 @@ import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { Button, StatusBadge } from '@/components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import ReceiveViewModal from '@/features/stock/pd/stock-receive/components/modals/ReceiveViewModal';
 import CostInformationForm from '@/features/stock/pd/stock-cost/components/form/CostInformationForm';
 import CostVehicleForm from '@/features/stock/pd/stock-cost/components/form/CostVehicleForm';
@@ -491,3 +491,4 @@ export default function LifecycleDetailModal({
 
   return <GenericLifecycleDetailModal event={event} open={open} onClose={onClose} />;
 }
+

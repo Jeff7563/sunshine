@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { LookupField, FormField, DatePicker, FormSection } from '@/components';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import type { TransferBranchFormData } from '@/regionAPI/st/st_stock_transfer/types';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 
@@ -218,3 +218,4 @@ const TransferHeaderForm = ({
 };
 
 export default TransferHeaderForm;
+

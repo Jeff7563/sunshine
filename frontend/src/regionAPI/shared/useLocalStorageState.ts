@@ -17,10 +17,6 @@ const cloneValue = <T,>(value: T): T => {
   return JSON.parse(JSON.stringify(value)) as T;
 };
 
-/**
- * Small localStorage-backed state helper for stock pages.
- * Keeps user filter/column preferences across reloads.
- */
 export function useRememberPreference(preferenceKey: string, defaultEnabled = true): RememberPreferenceState {
   const [enabled, setEnabledState] = useState<boolean>(() => {
     if (typeof window === 'undefined') {

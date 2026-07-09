@@ -66,16 +66,8 @@ export const redirectToStatusPage = (
 
 /**
  * เด้งไปหน้า /status/503 เมื่อเชื่อมต่อ backend ไม่ได้ (network error / ไม่มี response)
+ * เป็น alias ของ redirectToStatusPage(503) — 503 ผ่านเกณฑ์ shouldShowStatusPage อยู่แล้ว
  * @returns true ถ้าได้สั่ง redirect
  */
-export const redirectToOffline = (requestUrl?: string): boolean => {
-  if (typeof window === 'undefined') return false;
-  if (isStatusPagesDisabled()) return false;
-  if (isSessionBypassed) return false;
-  if (isAlreadyOnStatusPage()) return false;
-
-  const from = encodeURIComponent(window.location.pathname + window.location.search);
-  const url = encodeURIComponent(requestUrl || '');
-  window.location.assign(toAppPath(`/status/503?from=${from}&url=${url}`));
-  return true;
-};
+export const redirectToOffline = (requestUrl?: string): boolean =>
+  redirectToStatusPage(503, requestUrl);

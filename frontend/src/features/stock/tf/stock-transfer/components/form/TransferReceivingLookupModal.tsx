@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import { TbChecklist, TbChevronLeft, TbChevronRight, TbFileDescription, TbFilter, TbMotorbike, TbSearch, TbX } from 'react-icons/tb';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import InlineCreateSelect, { type SelectOption } from '@/components/forms/InlineCreateSelect';
 
 export type TransferReceivingLookupItem = StockTransferItem & {
@@ -509,3 +509,4 @@ export default function TransferReceivingLookupModal({
     document.body,
   );
 }
+

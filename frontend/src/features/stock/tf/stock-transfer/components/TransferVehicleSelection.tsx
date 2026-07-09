@@ -6,8 +6,8 @@ import {
   StockFilterPanel,
   StockColumnPicker,
   StockHistoryTable,
-  useStockTableColumns,
 } from '@/features/stock/components/dashboard';
+import { useStockTableColumns } from '@/regionAPI/hooks';
 
 interface Vehicle {
   id: number;

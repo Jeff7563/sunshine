@@ -1,1 +1,1 @@
-export { default as AgeRangesPage } from './pages/AgeRanges';
+export { default as AgeRangesPage } from './pages/AgeRangesPage';

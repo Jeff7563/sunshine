@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
+import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
@@ -369,3 +369,4 @@ export default function TransferApprovalContainer() {
     />
   );
 }
+

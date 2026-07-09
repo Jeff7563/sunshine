@@ -12,8 +12,8 @@ import {
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useStockBranchScope } from '@/features/stock/hooks/useStockBranchScope';
-import { useLocalStorageState, useRememberPreference } from '@/features/stock/hooks/useLocalStorageState';
+import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
+import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
 import { formatDate } from '../../../utils/formatDate';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
@@ -472,3 +472,4 @@ const RepairHistoryPage = () => {
 };
 
 export default RepairHistoryPage;
+

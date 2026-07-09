@@ -1,6 +1,6 @@
 import { FormField as Field, InputField, LookupField } from '@/components/forms'
 import DatePicker from '@/components/forms/DatePicker'
-import type { PaymentFormState } from '../../hooks/usePaymentForm'
+import type { PaymentFormState } from '../../view/usePaymentForm'
 
 export const TopSection = ({ formState }: { formState: PaymentFormState }) => {
   const { formData, setField, setModalOpen } = formState

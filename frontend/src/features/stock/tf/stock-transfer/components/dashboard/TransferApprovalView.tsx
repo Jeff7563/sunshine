@@ -6,7 +6,7 @@ import type { ColumnDefinition } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
+import type { RememberPreferenceState } from '@/regionAPI/shared/useLocalStorageState';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -1314,3 +1314,4 @@ export default function TransferApprovalView({
     </div>
   );
 }
+

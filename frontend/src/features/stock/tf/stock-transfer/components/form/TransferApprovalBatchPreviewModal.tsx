@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { TbChecks, TbChevronRight, TbMotorbike } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import ApprovalReviewHeader from './ApprovalReviewHeader';
 
@@ -255,3 +255,4 @@ export default function TransferApprovalBatchPreviewModal({
     </DetailModalShell>
   );
 }
+

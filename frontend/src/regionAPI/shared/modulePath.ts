@@ -1,6 +1,6 @@
 import type { UserModule } from '@/regionAPI/auth/types';
-import { isPathMarkedForbidden } from './statusRedirect';
 import { isSessionStatusBypassed } from '@/regionAPI/shared/statusRedirect';
+import { isPathMarkedForbidden } from '@/regionAPI/shared/forbiddenPaths';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -20,7 +20,6 @@ export function collectModulesWithPath(modules: UserModule[]): UserModule[] {
   return result;
 }
 
-/** Longest-prefix match of pathname against menu paths in the user's accessible tree. */
 export function resolveModuleForPath(modules: UserModule[], pathname: string): UserModule | undefined {
   let best: UserModule | undefined;
   let bestLen = -1;
@@ -70,17 +69,11 @@ export function hasModulePermission(
     return deeper ? Boolean(deeper.permissions[action]) : false;
   }
 
-  // ไม่มีเมนูลูกตรง path นี้ (ไม่ว่าจะมีเมนูพี่น้องอื่นในโมดูลเดียวกันหรือไม่) → fallback ไปใช้สิทธิ์ของโมดูลแม่
-  // เช่น /stock/receive/history ไม่มี row เมนูแยก แต่ user มีสิทธิ์ view /stock/receive อยู่แล้ว ก็ควรเข้าได้
   return Boolean(mod.permissions[action]);
 }
 
 export type RouteAccessDecision = 'allow' | 'forbidden' | 'defer';
 
-/**
- * แยก 403 (ไม่มีสิทธิ์) กับ defer (ให้ route / 404 จัดการ)
- * - defer: path ไม่อยู่ในโมดูลของ user → อาจเป็น URL ไม่มีจริง
- */
 export function evaluateRouteAccess(
   modules: UserModule[],
   pathname: string,
@@ -100,7 +93,6 @@ export function evaluateRouteAccess(
   return 'defer';
 }
 
-/** Paths that every authenticated user may open without a matching menu entry. */
 export const ROUTE_ALLOWLIST_PREFIXES = [
   '/dashboard',
   '/ceo',

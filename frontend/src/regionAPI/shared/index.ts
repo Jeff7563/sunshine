@@ -6,6 +6,7 @@ export * from './config';
 export * from './fetch';
 export * from './authSession';
 export * from './statusRedirect';
+export * from './forbiddenPaths';
 export * from './apiResponse';
 export * from './apiErrorCapture';
 export { default as http } from '@/middleware/http';

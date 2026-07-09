@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LayoutGrid, Search, ChevronRight, Check, X, Trash2 } from 'lucide-react';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
-import type { AccessibleMenuEntry } from '../hooks/useDashboardAccess';
+import type { AccessibleMenuEntry } from '../view/useDashboardAccess';
 
 type Mode = 'browse' | 'pick';
 

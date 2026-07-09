@@ -1,8 +1,7 @@
-import type { ReportElement, ReportPageSettings, ReportTextListType } from '@/regionAPI/report-builder/types/schema';
+import type { ReportElement, ReportPageSettings, ReportTextListType, NumericEditableField } from '@/regionAPI/report-builder/types/schema';
 import { CURRENT_DATE_TOKEN, CURRENT_TIME_TOKEN, sortTextLines } from '../utils/textFormatting';
 import { normalizeTableCellData, normalizeTableLayout, parseTsvToTableData } from '../utils/tableUtils';
 import { cellsToBeRemovedHaveContent, getTableValidationMessage } from '../utils/tableValidation';
-import type { NumericEditableField } from '@/features/report-builder/pages/builderTypes';
 
 /**
  * Show a warning toast message

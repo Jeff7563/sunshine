@@ -17,7 +17,7 @@ import {
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
+import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import type { Account } from '@/regionAPI/auth/types';
@@ -399,3 +399,4 @@ const ReportInTransitPage = () => {
 };
 
 export default ReportInTransitPage;
+

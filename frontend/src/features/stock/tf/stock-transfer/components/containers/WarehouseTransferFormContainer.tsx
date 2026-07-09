@@ -18,7 +18,7 @@ import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
 import TransferDashboardTab from '../dashboard/TransferDashboardTab';
-import TransferVehicleSelection from '@/components/forms/TransferVehicleSelection';
+import TransferVehicleSelection from '../TransferVehicleSelection';
 import TransferWarehouseConfirmModal from '../form/TransferWarehouseConfirmModal';
 import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';

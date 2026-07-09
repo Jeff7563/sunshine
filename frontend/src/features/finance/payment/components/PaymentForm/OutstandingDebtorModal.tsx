@@ -3,7 +3,7 @@ import { TbFolder, TbSearch, TbX } from 'react-icons/tb'
 import { LookupField, SectionTitle } from '@/components'
 import { BodyText } from '@/components/data-display/Typography'
 import { formatMoney } from '../../constants'
-import type { PaymentFormState } from '../../hooks/usePaymentForm'
+import type { PaymentFormState } from '../../view/usePaymentForm'
 import type { OutstandingDebtItem } from '../../type'
 
 interface OutstandingDebtorModalProps {
