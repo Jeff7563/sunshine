@@ -12,8 +12,8 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
     ((res as ApiResponse<T>)?.data ?? res) as T;
 
 export const stVehicleStockBalanceAPI = {
-    list: async (): Promise<StVehicleStockBalance[]> => {
-        const res = await requestJson<ApiResponse<StVehicleStockBalance[]> | StVehicleStockBalance[]>(
+    list: async (): Promise<VehicleStockBalance[]> => {
+        const res = await requestJson<ApiResponse<VehicleStockBalance[]> | VehicleStockBalance[]>(
             '/api/st/vehicle-stock-balances',
             { method: 'GET' },
             'Failed to fetch vehicle stock balances'

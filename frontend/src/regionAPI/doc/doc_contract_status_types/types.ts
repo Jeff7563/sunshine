@@ -3,7 +3,7 @@ export interface DocContractStatusTypeRecord {
   code: string;
   name: string;
   remark?: string;
-  is_active: boolean;
+  is_active?: boolean;
 }
 
 export type DocContractStatusType = DocContractStatusTypeRecord;

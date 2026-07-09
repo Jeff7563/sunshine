@@ -47,7 +47,7 @@ const TransferDashboardTab = () => {
       return {
         id: s.st_vehicle_stock_balance_id,
         branch_id: branch?.id || 0,
-        branch_name: branch?.branch_name || 'ไม่ระบุสาขา',
+        og_branch_name: branch?.og_branch_name || 'ไม่ระบุสาขา',
         warehouse_id: warehouse?.id || 0,
         warehouse_name: warehouse?.warehouse_name || 'ไม่ระบุคลัง',
         brand: brand?.name || 'Unknown',
@@ -134,7 +134,7 @@ const TransferDashboardTab = () => {
               >
                 <option value="all">-- ทุกสาขา --</option>
                 {activeBranches.map(b => (
-                  <option key={b.id} value={b.id}>{b.branch_name}</option>
+                  <option key={b.id} value={b.id}>{b.og_branch_name}</option>
                 ))}
               </select>
             </div>

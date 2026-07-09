@@ -22,7 +22,7 @@ const branchLabel = (branches: BranchItem[], id: number | undefined) => {
   if (!id) return '';
   const b = branches.find((x) => x.id === id);
   if (!b) return '';
-  return b.branch_code ? `${b.branch_code} - ${b.branch_name}` : b.branch_name;
+  return b.og_branch_code ? `${b.og_branch_code} - ${b.og_branch_name}` : b.og_branch_name;
 };
 
 const warehouseLabel = (warehouses: WarehouseItem[], id: number | undefined) => {

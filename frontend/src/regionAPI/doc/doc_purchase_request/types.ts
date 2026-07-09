@@ -82,3 +82,5 @@ export interface CreatePurchaseRequestItemInputRecord {
 export type CreatePurchaseRequestItemInput = CreatePurchaseRequestItemInputRecord;
 
 
+
+export type DocPurchaseRequestCreatePayload = CreatePurchaseRequestInput;

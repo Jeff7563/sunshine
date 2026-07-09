@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { docPurchaseRequestAPI } from './api';
-import type { DocPurchaseUpsertPayload, DocPurchaseRequestItemRecord } from './types';
+import type { DocPurchaseUpsertPayload, DocPurchaseRequestCreatePayload } from './types';
 
 export const useDocPurchaseRequests = () => {
   const [data, setData] = useState<DocPurchaseUpsertPayload[]>([]);

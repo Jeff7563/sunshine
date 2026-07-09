@@ -1,5 +1,6 @@
 export interface BkBankCompanyRecord {
-  bk_bank_company_id: number;
+  id?: number;
+  bk_bank_company_id?: number;
   bank_company_code: string;
   bank_company_name: string;
   description: string;
@@ -22,7 +23,7 @@ export interface BkBankCompanyListQuery {
 }
 
 export interface BkBankCompanyResponse {
-  bk_bank_company_id: number;
+  bk_bank_company_id?: number;
   bank_company_code: string;
   bank_company_name: string;
   description: string;
@@ -30,3 +31,6 @@ export interface BkBankCompanyResponse {
 }
 
 
+
+export type BankItem = BkBankCompanyRecord;
+export type BankFormData = BkBankCompanyUpsertUpsertPayload;

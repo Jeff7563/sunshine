@@ -98,10 +98,9 @@ export function useDownPaymentPage() {
     entityLabel: 'การตั้งค่าเงินดาวน์',
     onSave: async (form, id) => {
       const payload = {
-        brand_id: form.brand_id,
-        model_id: form.model_id,
+        pd_product_brand_id: form.brand_id,
+        pd_product_model_id: form.model_id,
         min_down_payment: Number(form.min_down_payment),
-        setup_category: form.setup_category,
         condition_type: form.condition_type,
         remark: form.remark,
         is_active: form.is_active,
@@ -153,12 +152,12 @@ export function useDownPaymentPage() {
         data.map((d) => ({
           id: d.id,
           down_payment_id: d.id,
-          pd_product_brand_id: d.pd_product_brand_id,
+          brand_id: d.pd_product_brand_id,
           brand_name: brandData.find((b) => b.id === d.pd_product_brand_id)?.name,
-          pd_product_model_id: d.pd_product_model_id,
+          model_id: d.pd_product_model_id,
           model_name: allModels.find((m) => m.id === d.pd_product_model_id)?.name,
           min_down_payment: d.min_down_payment,
-          condition_type: (d.condition_type as DownPaymentSetupCategory) || 'event',
+          setup_category: (d.condition_type as DownPaymentSetupCategory) || 'event',
           setup_category_th: getSetupCategoryDisplay(d.condition_type || 'event'),
           condition_type: d.condition_type as DownPaymentFormData['condition_type'],
           condition_type_th: getConditionDisplay(d.condition_type),

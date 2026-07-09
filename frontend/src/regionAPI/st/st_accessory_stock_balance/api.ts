@@ -1,6 +1,5 @@
 import { AccessoryStockBalanceRecord } from '@/regionAPI/st/st_accessory_stock_balance/types';
 import { requestJson } from '../../shared';
-import type { AccessoryStockBalance } from './types';
 
 interface ApiResponse<T> {
     success?: boolean;

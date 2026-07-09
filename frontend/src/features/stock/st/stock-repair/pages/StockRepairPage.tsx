@@ -245,7 +245,7 @@ const StockRepairPage = () => {
     try {
       const activeLines = repairLines.filter((l) => (l as { _isSelected?: boolean })._isSelected !== false);
       const branchName =
-        branches.find((b) => b.id === formData.branch_id)?.branch_name || 'ไม่ระบุ';
+        branches.find((b) => b.id === formData.branch_id)?.og_branch_name || 'ไม่ระบุ';
 
       (await showRepairConfirmAlert({
         formData,

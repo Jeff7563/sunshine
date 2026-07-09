@@ -336,7 +336,7 @@ const SetupCompanyPage = () => {
 
         <div>
           <IsActive
-            value={formData.is_active}
+            value={formData.is_active ?? false}
             onChange={(v) => updateField("is_active", v)}
           />
         </div>

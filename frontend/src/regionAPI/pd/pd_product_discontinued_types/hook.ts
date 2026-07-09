@@ -1,11 +1,9 @@
-import { ProductDiscontinuedTypesUpsertPayload } from '@/regionAPI/pd/pd_product_discontinued_types/types';
-import { ProductDiscontinuedTypesRecord } from '@/regionAPI/pd/pd_product_discontinued_types/types';
 import { useEffect, useState } from 'react';
 import { pdProductDiscontinuedTypesAPI } from './api';
 import type { ProductDiscontinuedTypeRecord, ProductDiscontinuedTypeUpsertPayload } from './types';
 
 export const usePdProductDiscontinuedTypes = () => {
-  const [data, setData] = useState<ProductDiscontinuedTypesRecord[]>([]);
+  const [data, setData] = useState<ProductDiscontinuedTypeRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +23,7 @@ export const usePdProductDiscontinuedTypes = () => {
     }
   };
 
-  const createDiscontinuedType = async (payload: ProductDiscontinuedTypesUpsertPayload) => {
+  const createDiscontinuedType = async (payload: ProductDiscontinuedTypeUpsertPayload) => {
     setError(null);
     try {
       const result = await pdProductDiscontinuedTypesAPI.createDiscontinuedType(payload);
@@ -38,7 +36,7 @@ export const usePdProductDiscontinuedTypes = () => {
     }
   };
 
-  const updateDiscontinuedType = async (id: number, payload: ProductDiscontinuedTypesUpsertPayload) => {
+  const updateDiscontinuedType = async (id: number, payload: ProductDiscontinuedTypeUpsertPayload) => {
     setError(null);
     try {
       await pdProductDiscontinuedTypesAPI.updateDiscontinuedType(id, payload);

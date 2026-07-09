@@ -26,7 +26,7 @@ interface BackendOgSetupFinanceCompany {
 const toOgSetupFinanceCompanyRecord = (
   item: BackendOgSetupFinanceCompany
 ): OgSetupFinanceCompanyRecord => ({
-  og_setup_finance_company_id: item.OgSetupFinanceCompanyId,
+  og_financial_company_id: item.OgSetupFinanceCompanyId,
   company_code: item.OgCompanyCode ?? '',
   company_name: item.OgCompanyName ?? '',
   address_line1: item.OgAddressLine1 ?? '',

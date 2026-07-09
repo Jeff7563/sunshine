@@ -36,7 +36,7 @@ export function useVatTypesPage() {
     }),
     toItem: (form, id) => ({
       id,
-      code: toUpsertPayload(form).code ?? null,
+      code: toUpsertPayload(form).code ?? undefined,
       name: toUpsertPayload(form).name,
       is_active: form.is_active,
     }),

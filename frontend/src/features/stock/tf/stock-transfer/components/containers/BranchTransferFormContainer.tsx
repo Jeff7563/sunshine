@@ -46,7 +46,7 @@ const RECALL_LOOKUP_COLUMNS = [
   { key: 'status', label: 'สถานะ' },
 ];
 
-const filterWarehousesByBranch = (warehouses: WarehouseRecord[], branchId: number) =>
+const filterWarehousesByBranch = <T extends WarehouseRecord>(warehouses: T[], branchId: number) =>
   warehouses.filter((w) => w.is_active && (branchId === 0 || w.og_branch_id === branchId));
 
 const today = new Date().toISOString().split('T')[0] ?? '';
@@ -79,7 +79,8 @@ const BranchTransferFormContainer = () => {
   const account = auth?.account;
   const userName = getStockLoginUserDisplay(account ?? null);
   const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
+  const { items: warehousesRaw } = useSetupWarehouse();
+  const warehouses = warehousesRaw.map((w) => ({ ...w, id: w.st_warehouses_id }));
   const { items: savedItems, addItem, updateItem } = useStStockTransfer();
   const { items: recallItems } = useStStockRecall();
   const { vehicles } = useVehicleMaster();
@@ -93,11 +94,11 @@ const BranchTransferFormContainer = () => {
         transfer_date: item.transfer_date,
         from_branch_name:
           item.from_branch_name ||
-          branches.find((b) => b.id === item.from_branch_id)?.branch_name ||
+          branches.find((b) => b.id === item.from_branch_id)?.og_branch_name ||
           '-',
         to_branch_name:
           item.to_branch_name ||
-          branches.find((b) => b.id === item.to_branch_id)?.branch_name ||
+          branches.find((b) => b.id === item.to_branch_id)?.og_branch_name ||
           '-',
         status: item.status,
       }));
@@ -366,8 +367,8 @@ const BranchTransferFormContainer = () => {
   const hasSoldVehicle = allVehicles.some((v) => !!(v as { contract_no?: string }).contract_no);
   const isLocked = isCancelled || formData.status === 'completed' || hasSoldVehicle;
 
-  const fromBranchName = branches.find(b => b.id === formData.from_branch_id)?.branch_name || '-';
-  const toBranchName = branches.find(b => b.id === formData.to_branch_id)?.branch_name || '-';
+  const fromBranchName = branches.find(b => b.id === formData.from_branch_id)?.og_branch_name || '-';
+  const toBranchName = branches.find(b => b.id === formData.to_branch_id)?.og_branch_name || '-';
   const warehouseIdsInList = new Set(
     allVehicles
       .map((v) => Number((v as { warehouse_id?: number }).warehouse_id || v.from_warehouse_id))
@@ -601,8 +602,8 @@ const BranchTransferFormContainer = () => {
               warehouses={warehouses || []}
               fromWarehouseName={fromWarehouseName}
               toWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.to_warehouse_id))?.warehouse_name}
-              fromBranchName={branches.find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
-              toBranchName={branches.find(b => Number(b.id) === Number(formData.to_branch_id))?.branch_name}
+              fromBranchName={branches.find(b => Number(b.id) === Number(formData.from_branch_id))?.og_branch_name}
+              toBranchName={branches.find(b => Number(b.id) === Number(formData.to_branch_id))?.og_branch_name}
               onRemoveRecall={handleRemoveRecall}
               onRemoveAdded={handleRemoveAdded}
               onOpenAddVehicle={isLocked ? undefined : openAddVehicleModal}
@@ -645,7 +646,7 @@ const BranchTransferFormContainer = () => {
         allVehicles={mappedVehicles}
         selectedVehicleIds={addedVehicles.map(v => v.id as number | string)}
         onVehiclesSelected={handleVehiclesSelected}
-        fromBranchName={branches.find(b => b.id === formData.from_branch_id)?.branch_name}
+        fromBranchName={branches.find(b => b.id === formData.from_branch_id)?.og_branch_name}
         recallChassis={recallVehicles.map((v) => v.chassis_no || '').filter(Boolean)}
         addedChassis={addedVehicles.map((v) => v.chassis_no || '').filter(Boolean)}
       />

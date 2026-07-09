@@ -83,7 +83,7 @@ const TransferWarehouseConfirmModal: React.FC<ConfirmModalProps> = ({
 
   const { formData, vehicles, branches, warehouses, userName } = data;
 
-  const fromBranchName = branches?.find(b => b.st_warehouses_id === formData.from_branch_id)?.branch_name || '-';
+  const fromBranchName = branches?.find(b => b.og_branch_id === formData.from_branch_id)?.og_branch_name || '-';
   const fromWarehouseName = warehouses?.find(w => w.st_warehouses_id === formData.from_warehouse_id)?.warehouse_name || '-';
   const toWarehouseName = warehouses?.find(w => w.st_warehouses_id === formData.to_warehouse_id)?.warehouse_name || '-';
 

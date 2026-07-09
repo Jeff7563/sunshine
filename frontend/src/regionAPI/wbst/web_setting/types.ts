@@ -74,3 +74,5 @@ export interface UpdateWebSettingUpsertPayload {
 
 export type UpdateWebSettingRequest = UpdateWebSettingUpsertPayload;
 
+
+export type WebSettingListParams = WebSettingListQuery;

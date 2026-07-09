@@ -17,3 +17,5 @@ export interface OgProvinceResponse {
   province_name: string;
 }
 
+
+export type OgProvinceListParams = OgProvinceListQuery;

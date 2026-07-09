@@ -8,21 +8,6 @@ export interface LoginCredentials {
   company_os_id?: number;
 }
 
-export interface UserCompanyDto {
-  company_os_id: number;
-  company_os_name: string;
-  company_name?: string;
-  company_color?: string | null;
-  company_logo?: string | null;
-  company_login_image?: string | null;
-  font_family?: string | null;
-  font_size?: string | null;
-  font_weight?: string | null;
-  company_favicon?: string | null;
-  copyright_text?: string | null;
-  company_text_color?: string | null;
-}
-
 export interface UserModule {
   id: number;
   group_id?: number | null;
@@ -45,17 +30,6 @@ export interface UserModule {
     print: boolean;
   };
   children?: UserModule[];
-}
-
-export interface AccessibleMenuItem {
-  menu_code: string;
-  menu_name: string;
-  route_path?: string | null;
-  permissions: string[];
-  parent_menu_code?: string | null;
-  module_name?: string | null;
-  sort_order?: number | null;
-  icon?: string | null;
 }
 
 export interface Account {
@@ -276,8 +250,3 @@ export interface AuthAccountRecord {
 }
 
 export type AuthAccount = AuthAccountRecord;
-
-
-export type Account = any;
-export type UserModule = any;
-export type RbacPermissionTemplate = any;

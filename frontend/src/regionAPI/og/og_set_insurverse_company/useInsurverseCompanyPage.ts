@@ -6,7 +6,6 @@ import { insuranceCompanySchema, validateForm } from '@/utils/schemas';
 import { useInsurverseCompany } from './hook';
 import { INITIAL_FORM, SEARCH_FIELDS } from './constants';
 import type {
-  OgSetInsurverseCompany,
   OgSetInsurverseCompanyRecord,
 } from './types';
 import { useInsInsuranceTypes } from '@/regionAPI/ins/ins_insurance_types/hook';

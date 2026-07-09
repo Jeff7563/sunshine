@@ -338,14 +338,16 @@ export interface CreatePermissionUpsertPayload {
 export type CreatePermissionRequest = CreatePermissionUpsertPayload;
 
 export interface MatrixGrantRecord {
-  ac_resources_id: number;
+  ac_resources_id?: number;
+  resource_id?: number;
   action_id: number;
 }
 
 export type MatrixGrant = MatrixGrantRecord;
 
 export interface SaveMatrixUpsertPayload {
-  ac_roles_id: number;
+  ac_roles_id?: number;
+  role_id?: number;
   grants: MatrixGrant[];
 }
 
@@ -366,8 +368,10 @@ export interface MatrixResponse {
 }
 
 export interface UserPermissionModelRecord {
-  ac_users_id: number;
-  ac_resources_id: number;
+  ac_users_id?: number;
+  user_id?: number;
+  ac_resources_id?: number;
+  resource_id?: number;
   action_id: number;
   is_active: boolean;
 }
@@ -467,8 +471,10 @@ export interface AssignMenuPermissionUpsertPayload {
 export type AssignMenuPermissionRequest = AssignMenuPermissionUpsertPayload;
 
 export interface AssignMenuPermissionsUpsertPayload {
-  ac_resources_id: number;
-  permissions: MenuPermissionAssignment[];
+  ac_resources_id?: number;
+  menu_id?: number;
+  role_ids?: number[];
+  permissions?: MenuPermissionAssignment[];
 }
 
 export type AssignMenuPermissionsRequest = AssignMenuPermissionsUpsertPayload;
@@ -513,7 +519,8 @@ export interface MyMenusResponse {
 }
 
 export interface AssignUserCompaniesUpsertPayload {
-  ac_users_id: number;
+  ac_users_id?: number;
+  user_id?: number;
   company_os_ids: number[];
 }
 

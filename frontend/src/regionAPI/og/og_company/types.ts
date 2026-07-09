@@ -1,12 +1,13 @@
 export interface OgCompanyRecord {
-  company_os_id: number;
+  id?: number;
+  company_os_id?: number;
   prefix_id?: number;
   company_os_name: string;
-  address_line: string;
-  phone_number: string;
-  tax_id: string;
-  email: string;
-  is_active: boolean;
+  address_line?: string;
+  phone_number?: string;
+  tax_id?: string;
+  email?: string;
+  is_active?: boolean;
 }
 
 export type OgCompany = OgCompanyRecord;
@@ -25,7 +26,7 @@ export interface OgCompanyUpsertUpsertPayload {
 export type OgCompanyUpsertRequest = OgCompanyUpsertUpsertPayload;
 
 export interface OgCompanyResponse {
-  company_os_id: number;
+  company_os_id?: number;
   prefix_id?: number;
   company_os_name: string;
   address_line: string;

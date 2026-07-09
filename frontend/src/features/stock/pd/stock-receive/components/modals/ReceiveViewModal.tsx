@@ -106,10 +106,10 @@ export default function ReceiveViewModal({ open, item, onClose, onEdit }: Receiv
     () =>
       warehouses
         .map((w) => ({
-          id: w.id,
+          id: w.st_warehouses_id,
           warehouse_code: w.warehouse_code,
           warehouse_name: w.warehouse_name,
-          branch_id: branches.find((b) => b.og_branch_code === w.branch_code)?.og_branch_id,
+          branch_id: branches.find((b) => b.og_branch_code === w.branch_code)?.og_branch_id ?? 0,
           is_active: w.is_active,
         }))
         .filter((w) => w.is_active && (!formData?.branch_id || w.branch_id === formData.branch_id)),

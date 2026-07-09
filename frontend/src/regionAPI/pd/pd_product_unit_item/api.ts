@@ -4,7 +4,7 @@ import { ProductUnitItemRecord } from '@/regionAPI/pd/pd_product_unit_item/types
 
 import { requestJson } from '../../shared';
 import type { PdApiResponse } from '../pd_shared';
-import type { ProductUnitItem, ProductUnitItemUpsertPayload } from './types';
+import type { ProductUnitItemUpsertPayload } from './types';
 
 const unwrap = <T>(res: PdApiResponse<T> | T): T =>
     ((res as PdApiResponse<T>)?.data ?? res) as T;

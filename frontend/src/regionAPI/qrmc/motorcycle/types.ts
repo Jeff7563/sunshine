@@ -88,9 +88,9 @@ export type DuplicateInfo = DuplicateInfoRecord;
 
 export interface ImportResultRecord {
   message: string;
-  count: usize;
+  count: number;
   duplicates: DuplicateInfo[];
-  total_processed: usize;
+  total_processed: number;
 }
 
 export type ImportResult = ImportResultRecord;
@@ -158,3 +158,25 @@ export interface UpdateStatusBodyRecord {
 
 export type UpdateStatusBody = UpdateStatusBodyRecord;
 
+
+export interface MotorcycleListParams {
+  page: number;
+  limit?: number;
+  search?: string;
+  sortBy?: string;
+  sortDir?: string;
+  duplicatesOnly?: boolean;
+  status_motorcycle_approve?: string;
+  brand?: string;
+  grade?: string;
+  model?: string;
+  color?: string;
+}
+
+export interface PaginatedMotorcycles {
+  data: MotorcycleRecord[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}

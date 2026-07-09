@@ -1,4 +1,3 @@
-import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { useEffect } from 'react';
 import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';

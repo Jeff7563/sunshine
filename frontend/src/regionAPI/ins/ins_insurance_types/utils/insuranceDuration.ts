@@ -1,6 +1,5 @@
 import { OgSetInsurverseCompanyUpsertPayload } from '@/regionAPI/og/og_set_insurverse_company/types';
 // คำนวณและ sync วันเปิดใช้ / วันหมดอายุ / ระยะเวลาประกัน — ใช้ในฟอร์มและตาราง InsuranceTypesPage
-import type { OgSetInsurverseCompany } from "@/regionAPI/og/og_set_insurverse_company/types";
 
 const parseISODate = (value: string) => {
   const parts = value.split("-").map(Number);

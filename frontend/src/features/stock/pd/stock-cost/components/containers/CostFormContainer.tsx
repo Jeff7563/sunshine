@@ -230,7 +230,7 @@ export default function CostFormContainer() {
       return false;
     }
 
-    const branchName = branches.find((b) => b.id === formData.branch_id)?.branch_name || '-';
+    const branchName = branches.find((b) => b.id === formData.branch_id)?.og_branch_name || '-';
 
     const headerFields = [
       { label: 'เลขที่ต้นทุนรถ (CST)', value: formData.cost_code || '-' },

@@ -1,4 +1,5 @@
 export interface VatTypesRecord {
+  is_active?: boolean;
   id: number;
   name: string;
   code?: string;

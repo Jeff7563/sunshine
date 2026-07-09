@@ -1,4 +1,5 @@
 export interface OgSetInsurverseCompanyRecord {
+  id?: number;
   ins_insurance_types_id?: any; // auto-injected
   insurance_type_code?: any; // auto-injected
   pd_product_brand_id?: any; // auto-injected
@@ -12,6 +13,7 @@ export interface OgSetInsurverseCompanyRecord {
   insurance_duration_days?: number;
   brand_id?: number;
   submodel_id?: number;
+  insurance_type_name?: string;
   og_insurverse_company_id: number;
   insurverse_company_code: string;
   prefix_id?: number;
@@ -34,6 +36,15 @@ export interface OgSetInsurverseCompanyRecord {
 export type OgSetInsurverseCompany = OgSetInsurverseCompanyRecord;
 
 export interface OgSetInsurverseCompanyUpsertPayload {
+  submodel_id?: number;
+  activation_date?: string;
+  expiry_date?: string;
+  insurance_is_active?: boolean;
+  pd_product_brand_id?: number;
+  pd_product_sub_model_id?: number;
+  ins_insurance_types_id?: number;
+  insurance_type_code?: string;
+  insurance_type_name?: string;
   brand_id?: number;
   insurance_type_id?: number;
   insurance_activation_date?: string;

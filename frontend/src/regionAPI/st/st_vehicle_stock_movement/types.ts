@@ -23,11 +23,11 @@ export interface ReceiveVehicleItemRecord {
   engine_number?: string;
 }
 
-export type ReceiveVehicleItem = ReceiveVehicleItemRecord;
+export type StVehicleMovementReceiveItem = ReceiveVehicleItemRecord;
 
 export interface ReceiveVehiclesUpsertPayload {
   warehouse_id: number;
-  items: ReceiveVehicleItem[];
+  items: StVehicleMovementReceiveItem[];
 }
 
 export type ReceiveVehiclesRequest = ReceiveVehiclesUpsertPayload;

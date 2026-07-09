@@ -50,7 +50,11 @@
       "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/fix_audit_ts.py\")",
       "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/gen_sql_sync.py\")",
       "Bash(ls _*.sql)",
-      "Bash(rm -f _audit_standardize_all.sql)"
+      "Bash(rm -f _audit_standardize_all.sql)",
+      "Bash(cd frontend *)"
+    ],
+    "additionalDirectories": [
+      "\\tmp"
     ]
   }
 }

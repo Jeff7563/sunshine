@@ -59,7 +59,7 @@ const CompanyLicensePage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["License_Key", "company_name", "phone_number", "tax_id"],
+        searchFields: ["license_key", "company_os_name", "phone_number", "tax_id"],
       }),
     [items, searchTerm],
   );

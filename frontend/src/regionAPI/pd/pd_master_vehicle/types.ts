@@ -38,3 +38,6 @@ export interface VehicleResponse {
   updated_at?: string;
 }
 
+
+export type PdMasterVehicle = VehicleRecord;
+export type CreateVehicleRequest = VehicleUpsertUpsertPayload;

@@ -54,7 +54,8 @@ const WarehouseTransferFormContainer = () => {
     : 'User';
 
   const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
+  const { items: warehousesRaw } = useSetupWarehouse();
+  const warehouses = warehousesRaw.map((w) => ({ ...w, id: w.st_warehouses_id }));
   const { items: savedItems, addItem } = useStStockTransfer();
   const { data: stockBalances, loadData: fetchStock } = useStVehicleStockBalance();
   const { data: brands } = usePdProductBrand();
@@ -76,7 +77,7 @@ const WarehouseTransferFormContainer = () => {
 
   const _fd = typeof formData !== 'undefined' ? formData : null;
   const _presenceDocId = _fd
-    ? (_fd.transfer_no || (_fd as { receive_id?: string }).receive_id || (_fd as { recall_no?: string }).recall_no || (_fd as { id?: string }).st_warehouses_id || 'new-document')
+    ? (_fd.transfer_no || (_fd as { receive_id?: string }).receive_id || (_fd as { recall_no?: string }).recall_no || (_fd as { id?: string }).id || 'new-document')
     : 'new-document';
 
   const { users: activeUsers, myId: presenceMyId } = usePresence(
@@ -290,8 +291,8 @@ const WarehouseTransferFormContainer = () => {
                   warehouses={warehouses}
                   fromWarehouseName={warehouses.find(w => Number(w.st_warehouses_id) === Number(formData.from_warehouse_id))?.warehouse_name}
                   toWarehouseName={warehouses.find(w => Number(w.st_warehouses_id) === Number(formData.to_warehouse_id))?.warehouse_name}
-                  fromBranchName={(branches || []).find(b => Number(b.st_warehouses_id) === Number(formData.from_branch_id))?.branch_name}
-                  toBranchName={(branches || []).find(b => Number(b.st_warehouses_id) === Number(formData.from_branch_id))?.branch_name}
+                  fromBranchName={(branches || []).find(b => Number(b.og_branch_id) === Number(formData.from_branch_id))?.og_branch_name}
+                  toBranchName={(branches || []).find(b => Number(b.og_branch_id) === Number(formData.from_branch_id))?.og_branch_name}
                   isReadOnly={false}
                 />
               </div>

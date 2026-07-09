@@ -63,7 +63,7 @@ export const useCreditApprovalForm = () => {
   const filteredRows = useMemo(() => {
     return allRows.filter((row) => {
       if (filters.branchCode && row.branchCode !== filters.branchCode) return false;
-      if (filters.customerCode && row.raw?.customerCode !== filters.customerCode) return false;
+      if (filters.customerCode && row.raw?.customer_code !== filters.customerCode) return false;
       if (filters.creditRequestNo && row.creditRequestNo !== filters.creditRequestNo) return false;
       if (filters.requestDate && row.requestDate?.split('T')[0] !== filters.requestDate) return false;
       if (!matchesStatusFilter(row.status, statusFilter)) return false;
@@ -74,7 +74,7 @@ export const useCreditApprovalForm = () => {
   const customerLookupData = useMemo(() => {
     const map = new Map<string, string>();
     allRows.forEach((r) => {
-      const code = r.raw?.customerCode;
+      const code = r.raw?.customer_code;
       if (code) map.set(code, r.customerName);
     });
     return Array.from(map.entries()).map(([code, name]) => ({ code, name }));

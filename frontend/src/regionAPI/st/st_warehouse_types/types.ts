@@ -1,6 +1,7 @@
 export interface WarehouseTypeRecord {
+  id?: number;
   st_warehouses_id?: any; // auto-injected
-  st_warehouse_types_id: number;
+  st_warehouse_types_id?: number;
   type_code: string;
   type_name: string;
   is_active: boolean;

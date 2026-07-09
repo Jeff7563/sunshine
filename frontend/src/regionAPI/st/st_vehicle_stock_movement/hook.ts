@@ -3,7 +3,7 @@ import { stVehicleStockMovementAPI } from './api';
 import type { VehicleStockMovement, ReceiveVehiclesRequest, TransferVehicleRequest } from './types';
 
 export const useStVehicleStockMovement = () => {
-    const [data, setData] = useState<StVehicleStockMovement[]>([]);
+    const [data, setData] = useState<VehicleStockMovement[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

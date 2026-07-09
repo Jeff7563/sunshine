@@ -3,7 +3,7 @@ export interface OgVendorCompanyRecord {
   prefix_id?: number;
   bank_id?: number;
   vendor_id: number;
-  vendor_code: string;
+  vendor_code?: string;
   og_prefixes_company_id?: number;
   vendor_name: string;
   address: string;
@@ -31,6 +31,8 @@ export type OgVendorCompany = OgVendorCompanyRecord;
 
 export interface OgVendorCompanyUpsertUpsertPayload {
   vendor_company_types_id?: any; // auto-injected
+  prefix_id?: number;
+  bank_id?: number;
   og_prefixes_company_id?: number;
   vendor_name: string;
   address?: string;
@@ -58,7 +60,7 @@ export type OgVendorCompanyUpsertRequest = OgVendorCompanyUpsertUpsertPayload;
 
 export interface OgVendorCompanyResponse {
   vendor_id: number;
-  vendor_code: string;
+  vendor_code?: string;
   og_prefixes_company_id?: number;
   vendor_name: string;
   address: string;

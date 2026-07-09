@@ -57,12 +57,12 @@ const CompanyPrefixPage = ({ hideTable = false, hideForm = false }: CompanyPrefi
       render: (item) => (
         <span
           className={
-            (item.is_active ?? item.isActive !== false)
+            (item.is_active ?? item.is_active !== false)
               ? "text-green-600"
               : "text-red-600"
           }
         >
-          {(item.is_active ?? item.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
+          {(item.is_active ?? item.is_active !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
         </span>
       ),
     },
@@ -191,8 +191,8 @@ const CompanyPrefixPage = ({ hideTable = false, hideForm = false }: CompanyPrefi
                 </div>
                 <div>
                     <label className="text-sm text-slate-500">สถานะ</label>
-                    <p className={(detailItem.is_active ?? detailItem.isActive !== false) ? "text-green-600" : "text-red-600"}>
-                        {(detailItem.is_active ?? detailItem.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
+                    <p className={(detailItem.is_active ?? detailItem.is_active !== false) ? "text-green-600" : "text-red-600"}>
+                        {(detailItem.is_active ?? detailItem.is_active !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
                     </p>
                 </div>
             </div>

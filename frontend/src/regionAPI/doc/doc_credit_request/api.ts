@@ -2,8 +2,7 @@ import { DocCreditUpsertPayload } from '@/regionAPI/doc/doc_credit_request/types
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
-  DocCreditRequest,
-  DocCreditRequestCollateral,
+  DocCreditRequestCreatePayload,
   DocCreditRequestUpdateStatusPayload,
 } from './types';
 

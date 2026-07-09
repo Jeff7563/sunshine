@@ -40,7 +40,7 @@ const VehicleShiftFormContainer = () => {
   const { data: warehouses = [] } = useStWarehouses();
 
   const branchLookupData = useMemo(
-    () => branches.map(b => ({ code: String(b.id), name: b.branch_name })),
+    () => branches.map(b => ({ code: String(b.id), name: b.og_branch_name })),
     [branches],
   );
 
@@ -290,7 +290,21 @@ const VehicleShiftFormContainer = () => {
                     v.model_desc?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                     v.color?.toLowerCase().includes(searchQuery.toLowerCase()),
                   )}
-                  columns={shiftVisibleColumns}
+                  columns={[
+                    { id: 'chassis_no', header: 'เลขตัวถัง', key: 'chassis_no', sortable: true },
+                    { id: 'model_desc', header: 'รายละเอียดรถ (ยี่ห้อ / รุ่น)', accessor: (row: { brand: string; model_desc: string }) => `${row.brand} ${row.model_desc}`, sortable: true },
+                    { id: 'color', header: 'สีรถ', key: 'color', sortable: true },
+                    {
+                      id: 'car_condition', header: 'ประเภท',
+                      accessor: (row: { brand: string; model_desc: string; car_condition: string }) => (
+                        <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                          row.car_condition === 'ใหม่' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'
+                        }`}>
+                          {row.car_condition}
+                        </span>
+                      ),
+                    },
+                  ]}
                 />
               </div>
             )}

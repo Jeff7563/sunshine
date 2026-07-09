@@ -16,7 +16,7 @@ interface BackendVatTypes {
 const toVatTypesRecord = (item: BackendVatTypes): VatTypesRecord => ({
   id: item.id ?? 0,
   name: item.name ?? '',
-  code: item.code ?? null,
+  code: item.code ?? undefined,
   is_active: item.is_active ?? true,
 });
 

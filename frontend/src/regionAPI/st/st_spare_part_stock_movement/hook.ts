@@ -3,7 +3,7 @@ import { stSparePartStockMovementAPI } from './api';
 import type { SparePartStockMovement } from './types';
 
 export const useStSparePartStockMovement = () => {
-    const [data, setData] = useState<StSparePartStockMovement[]>([]);
+    const [data, setData] = useState<SparePartStockMovement[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

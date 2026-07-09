@@ -125,7 +125,7 @@ const PassBookPage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEditWithScroll(item)}
-          onDelete={() => handleDelete(item.bk_passbook_id)}
+          onDelete={() => handleDelete(item.bk_passbook_id ?? 0)}
         />
       ),
     },

@@ -5,6 +5,7 @@ import { useOgCompany } from './hook';
 import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
 
 const INITIAL_FORM: OgCompanyUpsertUpsertPayload = {
+  company_os_name: '',
   prefix_id: undefined,
   company_name: '',
   address_line: '',
@@ -28,14 +29,14 @@ export function useCompanyPage() {
     initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'id',
-    searchFields: ['company_name', 'phone_number', 'tax_id'],
+    searchFields: ['company_os_name', 'phone_number', 'tax_id'],
     toFormData: (item) => ({
       prefix_id: item.prefix_id,
       company_os_name: item.company_os_name,
-      address_line: item.address_line,
-      phone_number: item.phone_number,
-      tax_id: item.tax_id,
-      email: item.email,
+      address_line: item.address_line ?? "",
+      phone_number: item.phone_number ?? "",
+      tax_id: item.tax_id ?? "",
+      email: item.email ?? "",
       is_active: item.is_active,
     }),
     toItem: (form, id) => ({ id, ...form }),

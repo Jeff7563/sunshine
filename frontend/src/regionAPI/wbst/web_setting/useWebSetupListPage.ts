@@ -30,7 +30,7 @@ const resolveCompanySettings = (s: WebSettingRecord): CompanyTheme => {
     || 'Kanit';
 
   return {
-    web_setting_id: s.web_setting_id,
+    id: s.web_setting_id,
     company_name: s.web_setting_name,
     browser_title,
     primary_color: s.web_setting_color || '#f97316',

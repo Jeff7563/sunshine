@@ -28,3 +28,5 @@ export interface DocPurposeResponse {
   sort_order: number;
 }
 
+
+export type DocPurposePayload = DocPurposeUpsertPayload;
