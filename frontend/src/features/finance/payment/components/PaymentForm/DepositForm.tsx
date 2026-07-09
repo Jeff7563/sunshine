@@ -18,7 +18,7 @@ interface SparePartItem {
   total: number
 }
 
-import type { PaymentViewMode } from '../../hooks/usePaymentForm'
+import type { PaymentViewMode } from '../../view/usePaymentForm'
 import { PaymentToolsButtons } from './PaymentToolsButtons'
 
 interface DepositFormProps {

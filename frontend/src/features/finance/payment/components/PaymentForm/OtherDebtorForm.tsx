@@ -8,7 +8,7 @@ import { Alert } from '@/utils/alerts/sweetalert'
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import { MOCK_CUSTOMERS } from '../../constants'
 
-import type { PaymentViewMode } from '../../hooks/usePaymentForm'
+import type { PaymentViewMode } from '../../view/usePaymentForm'
 import { PaymentToolsButtons } from './PaymentToolsButtons'
 
 interface OtherDebtorFormProps {
