@@ -1,5 +1,6 @@
 export interface BkPassbookRecord {
-  bk_passbook_id: number;
+  id?: number;
+  bk_passbook_id?: number;
   account_number: string;
   bank_code: string;
   bank_name: string;
@@ -30,7 +31,7 @@ export interface BkPassbookListQuery {
 }
 
 export interface BkPassbookResponse {
-  bk_passbook_id: number;
+  bk_passbook_id?: number;
   account_number: string;
   bank_code: string;
   bank_name: string;

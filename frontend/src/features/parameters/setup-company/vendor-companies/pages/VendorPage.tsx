@@ -28,7 +28,7 @@ import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import type {
   OgVendorCompanyRecord as VendorCompany,
-  OgCompanyUpsertUpsertPayload as VendorCompanyFormData,
+  OgVendorCompanyUpsertUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
 import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
@@ -58,17 +58,17 @@ const defaultFormData: VendorCompanyFormData = {
   address: "",
   phone_no: "",
   email: "",
-  credit_term_days: "",
+  credit_term_days: undefined,
   vendor_type: "company",
   account_code: "",
-  customer_ref_id: "",
+  customer_ref_id: undefined,
   tax_id: "",
   org_type: "head-office",
   branch_no: "",
   default_payment_method: "CASH",
   remark: "",
   is_active: true,
-  bank_id: null,
+  bank_id: undefined,
   bank_account_no: "",
   bank_account_name: "",
   bank_branch: "",

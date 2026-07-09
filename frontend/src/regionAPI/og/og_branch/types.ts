@@ -4,8 +4,8 @@ export interface OgBranchRecord {
   og_branch_code: string;
   og_branch_status: boolean;
   og_branch_province_id: number;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export type OgBranch = OgBranchRecord;
@@ -44,3 +44,21 @@ export interface UpdateOgBranchUpsertPayload {
 
 export type UpdateOgBranchRequest = UpdateOgBranchUpsertPayload;
 
+
+export type OgBranchListParams = OgBranchListQuery;
+
+export interface BranchItem {
+  id: number;
+  branch_code: string;
+  branch_name: string;
+  is_active: boolean;
+  og_branch_id?: number;
+  og_branch_code?: string;
+  og_branch_name?: string;
+}
+
+export interface BranchFormData {
+  branch_code?: string;
+  branch_name?: string;
+  is_active?: boolean;
+}

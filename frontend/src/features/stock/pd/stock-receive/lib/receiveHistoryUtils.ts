@@ -1,5 +1,3 @@
-import { PdProductTypeVehicleItemRecord } from '@/regionAPI/pd/pd_product_type_vehicle/types';
-import { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
 import type { ReceiveVehicleItem, StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { PdProductBrandRecord } from '@/regionAPI/pd/pd_product_brand/types';
 import type { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';

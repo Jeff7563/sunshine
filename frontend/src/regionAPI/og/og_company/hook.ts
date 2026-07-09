@@ -36,13 +36,13 @@ export const useOgCompany = () => {
 
 	const updateOgCompany = async (id: number, payload: OgCompanyUpsertUpsertPayload) => {
 		const updated = await ogCompanyAPI.update(id, payload);
-		setData((prev) => prev.map((item) => (item.company_os_id === og_company_id ? updated : item)));
+		setData((prev) => prev.map((item) => (item.company_os_id === id ? updated : item)));
 		return updated;
 	};
 
 	const deleteOgCompany = async (id: number) => {
 		await ogCompanyAPI.delete(id);
-		setData((prev) => prev.filter((item) => item.company_os_id !== og_company_id));
+		setData((prev) => prev.filter((item) => item.company_os_id !== id));
 	};
 
 	return {

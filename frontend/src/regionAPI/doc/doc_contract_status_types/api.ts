@@ -1,4 +1,3 @@
-import { DocContractStatusTypeUpsertUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
@@ -16,7 +15,7 @@ const toRecord = (item: BackendItem): DocContractStatusTypeRecord => ({
   code: item.code,
   name: item.name,
   remark: item.remark || '',
-  is_active: item.is_active,
+  is_active: item.is_active ?? true,
 });
 
 export const docContractStatusTypeAPI = {

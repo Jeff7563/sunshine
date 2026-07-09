@@ -1,4 +1,3 @@
-import { ProductStyleRecord } from '@/regionAPI/pd/pd_product_style/types';
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductStyleItemRecord, ProductStyleUpsertPayload } from './types';
@@ -6,8 +5,8 @@ import type { PdProductStyleItemRecord, ProductStyleUpsertPayload } from './type
 const ENDPOINT = '/api/pd-product-styles';
 
 export const pdProductStyleAPI = {
-  listStyles: async (): Promise<ProductStyleRecord[]> => {
-    const res = await requestJson<PdApiResponse<ProductStyleRecord[]> | ProductStyleRecord[]>(
+  listStyles: async (): Promise<PdProductStyleItemRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdProductStyleItemRecord[]> | PdProductStyleItemRecord[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch style',
@@ -15,8 +14,8 @@ export const pdProductStyleAPI = {
     return unwrapPdRows(res);
   },
 
-  createStyle: async (payload: ProductStyleUpsertPayload): Promise<ProductStyleRecord> => {
-    const res = await requestJson<PdApiResponse<ProductStyleRecord> | ProductStyleRecord>(
+  createStyle: async (payload: ProductStyleUpsertPayload): Promise<PdProductStyleItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductStyleItemRecord> | PdProductStyleItemRecord>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create style',
@@ -26,8 +25,8 @@ export const pdProductStyleAPI = {
     return row;
   },
 
-  updateStyle: async (id: number, payload: ProductStyleUpsertPayload): Promise<ProductStyleRecord> => {
-    const res = await requestJson<PdApiResponse<ProductStyleRecord> | ProductStyleRecord>(
+  updateStyle: async (id: number, payload: ProductStyleUpsertPayload): Promise<PdProductStyleItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductStyleItemRecord> | PdProductStyleItemRecord>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update style',

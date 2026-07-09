@@ -49,8 +49,8 @@ const filterVehicles = async (
   }
   if (params.styleId) {
     const styles = await pdProductStyleAPI.listStyles();
-    const style = styles.find((item) => item.id === params.styleId);
-    if (style) filtered = filtered.filter((item) => item.style === style.name);
+    const style = styles.find((item) => item.pd_product_style_id === params.styleId);
+    if (style) filtered = filtered.filter((item) => item.style === style.pd_product_style_name);
   }
   if (params.colorId) {
     const colors = await pdProductColorAPI.listColors();
@@ -101,8 +101,8 @@ export const inquirySellableStockApi = {
   getStyles: async () => {
     const rows = await pdProductStyleAPI.listStyles();
     return rows.map((style) => ({
-      id: style.id,
-      styleName: style.name,
+      id: style.pd_product_style_id,
+      styleName: style.pd_product_style_name,
       brand: '',
       model: '',
       details: style.remark || '',

@@ -37,13 +37,13 @@ export const useInsInsuranceTypes = () => {
 
   const updateItem = async (id: number, payload: InsInsuranceTypeUpsertUpsertPayload) => {
     const updatedItem = await apiUpdate(id, payload);
-    setData(prev => prev.map(item => item.ins_insurance_types_id === ins_insurance_types_id ? updatedItem : item));
+    setData(prev => prev.map(item => item.ins_insurance_types_id === id ? updatedItem : item));
     return updatedItem;
   };
 
   const deleteItem = async (id: number) => {
     await apiDelete(id);
-    setData(prev => prev.filter(item => item.ins_insurance_types_id !== ins_insurance_types_id));
+    setData(prev => prev.filter(item => item.ins_insurance_types_id !== id));
   };
 
   return {

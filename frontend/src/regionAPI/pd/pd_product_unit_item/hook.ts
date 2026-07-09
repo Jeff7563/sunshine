@@ -4,7 +4,7 @@ import { ProductUnitItemRecord } from '@/regionAPI/pd/pd_product_unit_item/types
 
 import { useEffect, useState, useCallback } from 'react';
 import { pdProductUnitItemAPI } from './api';
-import type { ProductUnitItem, ProductUnitItemUpsertPayload } from './types';
+import type { ProductUnitItemUpsertPayload } from './types';
 
 export const usePdProductUnitItem = () => {
     const [data, setData] = useState<ProductUnitItemRecord[]>([]);

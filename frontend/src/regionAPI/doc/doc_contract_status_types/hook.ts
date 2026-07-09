@@ -1,4 +1,3 @@
-import { DocContractStatusTypeUpsertUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import { useEffect, useState } from 'react';
 import { docContractStatusTypeAPI } from './api';
 import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';

@@ -20,7 +20,7 @@ interface BackendOgCompany {
 const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
 	company_os_id: item.OgCompanyId,
 	prefix_id: item.PrefixId ?? undefined,
-	company_name: item.OgCompanyName ?? '',
+	company_os_name: item.OgCompanyName ?? '',
 	address_line: item.OgAddressLine ?? '',
 	phone_number: item.OgPhoneNumber ?? '',
 	tax_id: item.OgTaxId ?? '',

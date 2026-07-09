@@ -74,3 +74,9 @@ export interface CreateQuotationItemInputRecord {
 
 export type CreateQuotationItemInput = CreateQuotationItemInputRecord;
 
+
+export type DocQuotationCreatePayload = CreateQuotationInput;
+export interface DocQuotationUpdateStatusPayload {
+  status: string;
+  remark?: string;
+}

@@ -273,7 +273,7 @@ const getFilterLabel = (val: DateFilterValue): string | null => {
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-function DashboardMainTable<T extends { id?: number | string }>({
+function DashboardMainTable<T extends object>({
   title,
   subtitle,
   icon,

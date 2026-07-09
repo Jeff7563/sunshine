@@ -1,12 +1,8 @@
 export interface PdProductsegmentRecord {
-  id?: number;
-  pd_product_segment_id: number;
-  pd_product_segment_code: string;
-  pd_product_segment_name: string;
-  company_os_id?: number;
-  is_active: boolean;
-  created_at?: string;
-  updated_at?: string;
+  id: number;
+  code: string;
+  name: string;
+  is_active?: boolean;
 }
 
 export type PdProductsegment = PdProductsegmentRecord;
@@ -30,3 +26,5 @@ export interface SegmentResponse {
 }
 
 
+
+export type PdProductSegmentUpsertPayload = SegmentUpsertUpsertPayload;

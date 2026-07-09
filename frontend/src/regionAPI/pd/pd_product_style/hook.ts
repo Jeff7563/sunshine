@@ -1,10 +1,9 @@
-import { ProductStyleRecord } from '@/regionAPI/pd/pd_product_style/types';
 import { useEffect, useState } from 'react';
 import { pdProductStyleAPI } from './api';
 import type { PdProductStyleItemRecord, ProductStyleUpsertPayload } from './types';
 
 export const usePdProductStyle = () => {
-  const [data, setData] = useState<ProductStyleRecord[]>([]);
+  const [data, setData] = useState<PdProductStyleItemRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

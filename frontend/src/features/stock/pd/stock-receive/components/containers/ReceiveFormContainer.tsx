@@ -73,7 +73,8 @@ export default function ReceiveFormContainer() {
 
   const { allItems, addItem, updateItem } = useStStockReceive();
   const { data: branches = [] } = useOgBranch();
-  const { data: warehouses = [] } = useStWarehouses();
+  const { data: warehousesRaw = [] } = useStWarehouses();
+  const warehouses = warehousesRaw.map((w) => ({ ...w, id: w.st_warehouses_id }));
   const { data: brands = [] } = usePdProductBrand();
   const { data: models = [] } = usePdProductModel();
   const { data: colors = [] } = usePdProductColor();

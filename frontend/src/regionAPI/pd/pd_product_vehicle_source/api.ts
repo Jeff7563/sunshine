@@ -1,4 +1,3 @@
-import { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
 // RegionAPI: API layer
 // File: pd\pd_product_vehicle_source\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.

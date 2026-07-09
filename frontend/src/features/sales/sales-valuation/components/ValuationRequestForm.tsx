@@ -43,7 +43,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
     const { data: customerRecords, refetch: fetchCustomers } = useCtmCustomers();
 
     const branches = useMemo(
-      () => branchItems.map((b) => ({ id: String(b.id), name: b.branch_name })),
+      () => branchItems.map((b) => ({ id: String(b.id), name: b.og_branch_name })),
       [branchItems],
     );
 

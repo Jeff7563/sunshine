@@ -1,4 +1,3 @@
-import { SlInterestRatesUpsertPayload } from '@/regionAPI/sl/sl_interest_rates/types';
 // RegionAPI: Hook layer
 // File: sl\sl_interest_rates\hook.ts
 
@@ -25,13 +24,13 @@ export const useSlInterestRates = () => {
     }
   };
 
-  const createRate = async (payload: SlInterestRatesUpsertPayload) => {
+  const createRate = async (payload: CreateInterestRateUpsertPayload) => {
     setError(null);
     await slInterestRateAPI.createRate(payload);
     await fetchRates();
   };
 
-  const updateRate = async (id: number, payload: SlInterestRatesUpsertPayload) => {
+  const updateRate = async (id: number, payload: CreateInterestRateUpsertPayload) => {
     setError(null);
     await slInterestRateAPI.updateRate(id, payload);
     await fetchRates();

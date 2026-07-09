@@ -15,8 +15,8 @@ export const PaymentLookupModals = ({ formState }: { formState: PaymentFormState
   const branchOptions = useMemo(
     () =>
       branches.map((b) => ({
-        code: b.branch_code || String(b.og_branch_id),
-        name: b.branch_name,
+        code: b.og_branch_code || String(b.og_branch_id),
+        name: b.og_branch_name,
         id: String(b.og_branch_id),
       })),
     [branches],

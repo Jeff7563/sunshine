@@ -1,4 +1,3 @@
-import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { useEffect, useState } from 'react';
 import { pdProductSegmentAPI } from './api';
 import type { PdProductsegmentRecord, PdProductSegmentUpsertPayload } from './types';

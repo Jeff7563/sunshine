@@ -1,6 +1,7 @@
 export interface OgSetupFinanceCompanyRecord {
+  id?: number;
   branch_no?: string;
-  og_financial_company_id: number;
+  og_financial_company_id?: number;
   company_code: string;
   prefix_id?: number;
   company_name?: string;
@@ -19,6 +20,7 @@ export interface OgSetupFinanceCompanyRecord {
 export type OgSetupFinanceCompany = OgSetupFinanceCompanyRecord;
 
 export interface OgSetupFinanceCompanyUpsertUpsertPayload {
+  branch_no?: string;
   id?: any; // auto-injected
   company_os_name?: any; // auto-injected
   company_code: string;
@@ -39,7 +41,7 @@ export interface OgSetupFinanceCompanyUpsertUpsertPayload {
 export type OgSetupFinanceCompanyUpsertRequest = OgSetupFinanceCompanyUpsertUpsertPayload;
 
 export interface OgSetupFinanceCompanyResponse {
-  og_financial_company_id: number;
+  og_financial_company_id?: number;
   company_code: string;
   prefix_id?: number;
   company_name?: string;

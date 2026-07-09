@@ -18,12 +18,12 @@ interface BackendOgMainCompany {
 
 const toOgMainCompanyRecord = (item: BackendOgMainCompany): OgMainCompanyRecord => ({
 	company_os_id: item.company_os_id,
-	company_name: item.company_os_name ?? '',
+	company_os_name: item.company_os_name ?? '',
 	address_line: item.address_line ?? '',
 	phone_number: item.phone_number ?? '',
 	tax_id: item.tax_id ?? '',
 	email: item.email ?? '',
-	License_Key: item.license_key ?? '',
+	license_key: item.license_key ?? '',
 });
 
 const toOgMainCompanyBackendPayload = (payload: OgMainCompanyUpsertUpsertPayload) => ({

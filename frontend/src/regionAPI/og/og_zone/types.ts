@@ -16,3 +16,5 @@ export interface OgZoneResponse {
   zone_name: string;
 }
 
+
+export type OgZoneListParams = OgZoneListQuery;

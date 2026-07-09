@@ -1,5 +1,6 @@
 export interface VatConfigRecord {
-  vat_config_id: number;
+  id?: number;
+  vat_config_id?: number;
   rate: number;
   is_active: boolean;
 }
@@ -18,7 +19,7 @@ export interface VatConfigListQuery {
 }
 
 export interface VatConfigResponse {
-  vat_config_id: number;
+  vat_config_id?: number;
   rate: number;
   is_active: boolean;
 }

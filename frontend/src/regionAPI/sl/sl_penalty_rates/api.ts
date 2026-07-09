@@ -1,4 +1,3 @@
-import { SlPenaltyRatesUpsertPayload } from '@/regionAPI/sl/sl_penalty_rates/types';
 // RegionAPI: API layer
 // File: sl\sl_penalty_rates\api.ts
 
@@ -25,7 +24,7 @@ export const slPenaltyRateAPI = {
     return unwrapRow(res);
   },
 
-  createRate: async (payload: SlPenaltyRatesUpsertPayload): Promise<SlPenaltyRateRecord | undefined> => {
+  createRate: async (payload: CreatePenaltyRateUpsertPayload): Promise<SlPenaltyRateRecord | undefined> => {
     const res = await requestJson<ApiResponse<SlPenaltyRateRecord> | SlPenaltyRateRecord>(
       '/api/sl/penalty-rates',
       { method: 'POST', body: JSON.stringify(payload) },
@@ -34,7 +33,7 @@ export const slPenaltyRateAPI = {
     return unwrapRow(res);
   },
 
-  updateRate: async (id: number, payload: SlPenaltyRatesUpsertPayload): Promise<SlPenaltyRateRecord | undefined> => {
+  updateRate: async (id: number, payload: CreatePenaltyRateUpsertPayload): Promise<SlPenaltyRateRecord | undefined> => {
     const res = await requestJson<ApiResponse<SlPenaltyRateRecord> | SlPenaltyRateRecord>(
       `/api/sl/penalty-rates/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

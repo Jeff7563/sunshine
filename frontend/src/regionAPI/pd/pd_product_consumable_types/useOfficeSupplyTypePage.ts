@@ -13,6 +13,7 @@ import { usePdProductConsumableTypes } from './hook';
 import type {
   OfficeSupplyTypeFormData,
   OfficeSupplyTypeItem,
+  PdProductConsumableTypesRecord,
   PdProductConsumableTypesUpsertPayload,
 } from './types';
 
@@ -29,17 +30,11 @@ const INITIAL_FORM: OfficeSupplyTypeFormData = {
   is_active: true,
 };
 
-const mapToItem = (row: {
-  id: number;
-  code?: string;
-  name: string;
-  remark?: string;
-  is_active?: boolean;
-}): OfficeSupplyTypeItem => ({
-  id: row.id,
-  code: row.code ?? '',
-  name: row.name,
-  remark: row.remark,
+const mapToItem = (row: PdProductConsumableTypesRecord): OfficeSupplyTypeItem => ({
+  id: row.pd_product_consumable_type_id,
+  code: row.pd_product_consumable_type_code ?? '',
+  name: row.pd_product_consumable_type_name,
+  remark: '',
   is_active: row.is_active,
 });
 

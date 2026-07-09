@@ -14,7 +14,7 @@ interface BackendOgPrefixesCompany {
 }
 
 const toOgPrefixesCompanyRecord = (item: BackendOgPrefixesCompany): OgPrefixesCompanyRecord => ({
-  og_prefixes_company_id: item.og_prefixes_company_id,
+  og_prefixes_company_id: item.id ?? 0,
   code_prefix: item.code_prefix ?? '',
   prefix_name: item.prefix_name ?? '',
   is_active: item.is_active ?? true,

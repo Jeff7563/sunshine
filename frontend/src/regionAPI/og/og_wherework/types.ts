@@ -15,3 +15,5 @@ export interface OgWhereworkResponse {
   wherework_name: string;
 }
 
+
+export type OgWhereworkListParams = OgWhereworkListQuery;

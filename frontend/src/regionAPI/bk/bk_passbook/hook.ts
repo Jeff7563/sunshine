@@ -35,7 +35,7 @@ export const useBkPassbook = () => {
   const updateItem = useCallback(async (id: number, payload: BkPassbookUpsertUpsertPayload) => {
     try {
       const updatedItem = await BkPassbookAPI.updateBkPassbook(id, payload);
-      setData(prev => prev.map(item => (item.bk_passbook_id === bk_passbook_id ? updatedItem : item)));
+      setData(prev => prev.map(item => (item.bk_passbook_id === id ? updatedItem : item)));
       return updatedItem;
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to update passbook'));
@@ -46,7 +46,7 @@ export const useBkPassbook = () => {
   const deleteItem = useCallback(async (id: number) => {
     try {
       await BkPassbookAPI.deleteBkPassbook(id);
-      setData(prev => prev.filter(item => item.bk_passbook_id !== bk_passbook_id));
+      setData(prev => prev.filter(item => item.bk_passbook_id !== id));
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to delete passbook'));
       throw err;

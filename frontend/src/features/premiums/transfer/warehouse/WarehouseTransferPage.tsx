@@ -541,7 +541,7 @@ const WarehouseTransferPage = () => {
                                                     type="number"
                                                     value={item.price ?? 0}
                                                     onChange={e =>
-                                                        handlePriceChange(item.st_warehouses_id, Number(e.target.value) || 0)
+                                                        handlePriceChange(item.st_warehouses_id ?? 0, Number(e.target.value) || 0)
                                                     }
                                                     aria-label={`ราคาโอน ${item.chassis_no}`}
                                                     className="text-right w-28 ml-auto"
@@ -570,7 +570,7 @@ const WarehouseTransferPage = () => {
                                                     type="button"
                                                     onClick={e => {
                                                         e.stopPropagation();
-                                                        handleRemove(item.st_warehouses_id);
+                                                        handleRemove(item.st_warehouses_id ?? 0);
                                                     }}
                                                     className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm"
                                                     aria-label={`ลบรายการ ${item.chassis_no}`}
@@ -639,7 +639,7 @@ const WarehouseTransferPage = () => {
                                             ) : (
                                                 filteredAvailableVehicles.map(v => (
                                                     <button
-                                                        key={v.st_warehouses_id}
+                                                        key={v.id}
                                                         type="button"
                                                         onClick={() => {
                                                             handleSelect(v);
