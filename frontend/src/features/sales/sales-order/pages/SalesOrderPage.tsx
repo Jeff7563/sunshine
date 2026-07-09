@@ -124,7 +124,7 @@ const SalesOrderPage = () => {
 
   const buildSalesOrderConfirmData = (): SalesOrderConfirmData => {
     const branchName =
-      activeBranches.find((b: any) => b.id === formData.branch_id)?.branch_name ?? "-";
+      activeBranches.find((b: any) => b.id === formData.branch_id)?.og_branch_name ?? "-";
 
     const headerFields = [
       { label: "สาขา", value: branchName },

@@ -74,8 +74,8 @@ export const stockOnDateApi = {
   getStyles: async () => {
     const rows = await pdProductStyleAPI.listStyles();
     return rows.map((style) => ({
-      id: style.id,
-      styleName: style.name,
+      id: style.pd_product_style_id,
+      styleName: style.pd_product_style_name,
       brand: '',
       model: '',
       details: style.remark || '',

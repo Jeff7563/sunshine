@@ -25,7 +25,7 @@ const VehicleShiftFormContainer = () => {
   const { data: warehouses = [] } = useStWarehouses();
 
   const branchLookupData = useMemo(
-    () => branches.map(b => ({ code: String(b.id), name: b.branch_name })),
+    () => branches.map(b => ({ code: String(b.id), name: b.og_branch_name })),
     [branches],
   );
 
@@ -248,7 +248,7 @@ const VehicleShiftFormContainer = () => {
                     { id: 'color', header: 'สีรถ', key: 'color', sortable: true },
                     {
                       id: 'car_condition', header: 'ประเภท',
-                      accessor: (row: { car_condition: string }) => (
+                      accessor: (row: { brand: string; model_desc: string; car_condition: string }) => (
                         <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
                           row.car_condition === 'ใหม่' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'
                         }`}>

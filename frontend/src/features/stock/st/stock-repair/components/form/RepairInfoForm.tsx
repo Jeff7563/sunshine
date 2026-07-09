@@ -37,7 +37,7 @@ const RepairInfoForm = ({
     (b) => b.id === formData.branch_id,
   );
   const branchValue = currentBranch
-    ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
+    ? `[${currentBranch.og_branch_code}] ${currentBranch.og_branch_name}`
     : account?.branch_name || formData.branch_id || '';
 
   const staffDisplay = formData.staff_id

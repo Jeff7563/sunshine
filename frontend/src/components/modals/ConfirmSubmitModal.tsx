@@ -26,7 +26,7 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
   const companyDisplayName = useMemo(() => {
     const companyFromAccount = account?.companies?.find(
       (c) => c.company_os_id === account?.company_os_id
-    )?.company_name;
+    )?.company_os_name;
 
     if (companyFromAccount) return companyFromAccount;
 

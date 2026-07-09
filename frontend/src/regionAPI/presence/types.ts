@@ -2,6 +2,9 @@ export interface HeartbeatUpsertPayload {
   page_key: string;
   status: string;
   avatar_color: string;
+  employee_code?: string;
+  display_name?: string;
+  name?: string;
 }
 
 export type HeartbeatRequest = HeartbeatUpsertPayload;
@@ -26,3 +29,6 @@ export interface PresenceUser {
 
 
 
+
+export type PresenceLeaveRequest = LeaveUpsertPayload;
+export type UserStatus = 'viewing' | 'editing' | 'saving' | 'approving';

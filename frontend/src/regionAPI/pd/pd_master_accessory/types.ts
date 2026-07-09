@@ -35,3 +35,6 @@ export interface AccessoryResponse {
   updated_at?: string;
 }
 
+
+export type PdMasterAccessory = AccessoryRecord;
+export type CreateAccessoryRequest = AccessoryUpsertUpsertPayload;

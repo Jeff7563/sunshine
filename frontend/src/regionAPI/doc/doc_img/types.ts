@@ -13,7 +13,7 @@ export type DocImage = DocImageRecord;
 export interface DocImageContentRecord {
   file_name: string;
   mime_type: string;
-  image_data: u8[];
+  image_data: number[];
 }
 
 export type DocImageContent = DocImageContentRecord;
@@ -44,3 +44,5 @@ export interface DocImageResponse {
   content_url: string;
 }
 
+
+export type CreateDocImagePayload = CreateDocImageUpsertPayload;

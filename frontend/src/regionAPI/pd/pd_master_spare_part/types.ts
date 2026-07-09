@@ -32,3 +32,6 @@ export interface SparePartResponse {
   updated_at?: string;
 }
 
+
+export type PdMasterSparePart = SparePartRecord;
+export type CreateSparePartRequest = SparePartUpsertUpsertPayload;

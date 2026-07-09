@@ -1,4 +1,5 @@
 export interface SlPenaltyRateRecord {
+  id?: number; // auto-injected
   penalty_rate_id: number;
   rate_value: number;
   effective_start_date: string;

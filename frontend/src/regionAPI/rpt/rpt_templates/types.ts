@@ -109,3 +109,10 @@ export interface UpsertTemplateUpsertPayload {
 
 export type UpsertTemplateRequest = UpsertTemplateUpsertPayload;
 
+
+export type RptFolderRecord = RptTemplateFolderRecord;
+export type RptFolderUpsertPayload = UpsertFolderUpsertPayload;
+export interface RptListQuery {
+  folderId?: number;
+  tag?: string;
+}

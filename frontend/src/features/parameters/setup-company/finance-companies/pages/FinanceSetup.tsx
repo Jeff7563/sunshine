@@ -26,7 +26,6 @@ import {
 import { useVendorCompany } from "@/regionAPI/og/og_vendor_company/hook";
 import type {
   OgSetupFinanceCompanyRecord,
-  OgCompanyUpsertUpsertPayload,
 } from "@/regionAPI";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 

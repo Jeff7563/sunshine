@@ -127,7 +127,7 @@ export default function TransferHistoryContainer() {
     return new Map(
       (branches || []).map((branch) => [
         String(branch.id ?? branch.og_branch_id ?? ''),
-        branch.branch_name ?? branch.og_branch_name ?? '',
+        branch.og_branch_name ?? branch.og_branch_name ?? '',
       ]),
     );
   }, [branches]);

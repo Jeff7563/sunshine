@@ -50,7 +50,7 @@ function PresenceAvatar({
   myDisplayName?: string;
   brandColor: string;
 }) {
-  const cfg = STATUS_CONFIG[user.status] ?? STATUS_CONFIG.viewing;
+  const cfg = STATUS_CONFIG[user.status as UserStatus] ?? STATUS_CONFIG.viewing;
   const identity = resolvePresenceIdentity(user, { isMe, myCode, myDisplayName });
 
   return (
@@ -156,7 +156,7 @@ export default function HeroOnlinePresence({
       >
         <ul className="divide-y divide-zinc-100">
           {allUsers.map((user) => {
-            const cfg = STATUS_CONFIG[user.status] ?? STATUS_CONFIG.viewing;
+            const cfg = STATUS_CONFIG[user.status as UserStatus] ?? STATUS_CONFIG.viewing;
             const isMe = isSamePresencePerson(user, { myId, myCode, myDisplayName });
             const identity = resolvePresenceIdentity(user, { isMe, myCode, myDisplayName });
             const hasDistinctCode = Boolean(identity.code && identity.code !== identity.displayName);

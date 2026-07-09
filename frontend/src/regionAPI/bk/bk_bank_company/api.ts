@@ -15,7 +15,7 @@ interface BackendBkBankCompany {
 }
 
 const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord => ({
-  bk_bank_company_id: item.bk_bank_company_id ?? 0,
+  bk_bank_company_id: item.id ?? 0,
   bank_company_code: item.bank_company_code ?? '',
   bank_company_name: item.bank_company_name ?? '',
   description: item.description ?? '',

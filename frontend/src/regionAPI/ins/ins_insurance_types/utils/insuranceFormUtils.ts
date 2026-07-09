@@ -3,7 +3,6 @@ import type { InsInsuranceTypeRecord } from "@/regionAPI/ins/ins_insurance_types
 import type {
   OgSetInsurverseCompanyRecord,
   OgSetInsurverseCompanyUpsertPayload,
-  OgSetInsurverseCompany,
 } from "@/regionAPI/og/og_set_insurverse_company/types";
 import type { PdProductBrandRecord } from "@/regionAPI/pd/pd_product_brand/types";
 import type { PdProductSubmodelRecord } from "@/regionAPI/pd/pd_product_submodel/types";
@@ -50,7 +49,7 @@ export const prepareCompanyPayload = (
   insurance_duration_days: rawForm.insurance_duration_days,
   insurance_activation_date: emptyToUndefined(rawForm.insurance_activation_date),
   insurance_expiry_date: emptyToUndefined(rawForm.insurance_expiry_date),
-  insurverse_is_active: rawForm.insurance_is_active ?? true,
+  insurverse_is_active: rawForm.insurverse_is_active ?? true,
 });
 
 // แถวจาก API → ค่าในฟอร์มตอนกดแก้ไข (handleEdit)

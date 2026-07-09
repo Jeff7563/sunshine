@@ -30,6 +30,7 @@ import type { CtmPrefixRecord } from '@/regionAPI/ctm/ctm_prefix/types';
 type CustomerRecordInput = Record<string, unknown>;
 import type {
   CompanySearchFields,
+  CtmCustomerMutationInputRecord,
   CustomerProfileForm,
   CustomerProfileItem,
   CustomerProfileTab,
@@ -162,7 +163,7 @@ export const useCustomerProfilePage = () => {
   const getByCustomerCode = useCallback(async (customerCode: string): Promise<CustomerProfileItem | null> => {
     const rows = await refetchCustomers(customerCode);
     const exact = rows.find((row) =>
-      String((row as Record<string, unknown>).customerCode ?? "").trim() === customerCode.trim()
+      String((row as unknown as Record<string, unknown>).customerCode ?? "").trim() === customerCode.trim()
     ) ?? rows[0];
     return exact ? mapRecordToProfileItem(exact as unknown as CustomerRecordInput) : null;
   }, [refetchCustomers]);
@@ -173,7 +174,7 @@ export const useCustomerProfilePage = () => {
       const lat = payload['lat'];
       const lng = payload['lng'];
       if (lat != null && lng != null) payload['gps'] = { lat, lng };
-      const row = id === null ? await createCustomer(payload) : await updateCustomer(id, payload);
+      const row = id === null ? await createCustomer(payload as unknown as CtmCustomerMutationInputRecord) : await updateCustomer(id, payload as unknown as CtmCustomerMutationInputRecord);
       return mapRecordToProfileItem(row as unknown as CustomerRecordInput);
     },
   [createCustomer, updateCustomer]);

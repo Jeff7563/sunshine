@@ -34,7 +34,7 @@ export const rbacAPI = {
   updateRole: async (id: number, payload: { role_name?: string; description?: string }): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, 'Failed to update role');
   },
-  assignRolePermissions: async (payload: RbacAssignRolePermissionsRequest): Promise<unknown> => {
+  assignRolePermissions: async (payload: AssignPermissionRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/roles/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign role permissions');
   },
 
@@ -42,18 +42,18 @@ export const rbacAPI = {
     const res = await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');
     return unwrapRow(res) || (res as any)?.data || res;
   },
-  saveMatrix: async (payload: RbacSaveMatrixRequest): Promise<unknown> => {
+  saveMatrix: async (payload: SaveMatrixRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/matrix', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save matrix');
   },
 
-  getUserPermissions: async (id: number): Promise<RbacUserPermissionModel[]> => {
-    const res = await requestJson<ApiResponse<RbacUserPermissionModel[]> | RbacUserPermissionModel[]>(`/api/rbac/user-permissions/${id}`, { method: 'GET' }, 'Failed to fetch user permissions');
+  getUserPermissions: async (id: number): Promise<UserPermissionModel[]> => {
+    const res = await requestJson<ApiResponse<UserPermissionModel[]> | UserPermissionModel[]>(`/api/rbac/user-permissions/${id}`, { method: 'GET' }, 'Failed to fetch user permissions');
     return unwrapRows(res);
   },
-  saveUserPermissionsBulk: async (payload: RbacBulkUserPermissionsRequest): Promise<unknown> => {
+  saveUserPermissionsBulk: async (payload: BulkUserPermissionsRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/user-permissions/bulk', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save user permissions');
   },
-  updateUserRoles: async (id: number, payload: RbacUpdateUserRolesRequest): Promise<unknown> => {
+  updateUserRoles: async (id: number, payload: UpdateUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${id}/roles`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to update user roles');
   },
   toggleUserStatus: async (id: number, _isActive: boolean): Promise<unknown> => {
@@ -106,7 +106,7 @@ export const rbacAPI = {
   deleteMenu: async (id: number): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/menus/${id}`, { method: 'DELETE' }, 'Failed to delete menu');
   },
-  assignMenuPermissions: async (payload: RbacAssignMenuPermissionsRequest): Promise<unknown> => {
+  assignMenuPermissions: async (payload: AssignMenuPermissionsRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/menus/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign menu permissions');
   },
   toggleMenuStatus: async (id: number): Promise<unknown> => {
@@ -117,10 +117,10 @@ export const rbacAPI = {
     const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
     return unwrapRows(res);
   },
-  assignUserRoles: async (payload: RbacAssignUserRolesRequest): Promise<unknown> => {
+  assignUserRoles: async (payload: AssignUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>('/api/rbac/users/assign-roles', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user roles');
   },
-  assignUserCompanies: async (payload: RbacAssignUserCompaniesRequest): Promise<unknown> => {
+  assignUserCompanies: async (payload: AssignUserCompaniesRequest): Promise<unknown> => {
     return await requestJson<unknown>(`/api/rbac/users/${payload.user_id}/companies`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user companies');
   },
   assignUserBranches: async (payload: { user_id: number; branch_ids: number[] }): Promise<unknown> => {

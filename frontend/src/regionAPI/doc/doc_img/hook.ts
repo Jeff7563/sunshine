@@ -25,7 +25,7 @@ export const useDocImages = (initialQuery?: DocImageListQuery) => {
     }
   };
 
-  const createItem = async (payload: CreateDocImagePayload) => {
+  const createItem = async (payload: CreateDocImageUpsertPayload) => {
     setError(null);
     try {
       await docImageAPI.createImage(payload);

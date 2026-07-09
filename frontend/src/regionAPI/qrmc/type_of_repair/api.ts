@@ -3,7 +3,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { TypeOfRepair, TypeOfRepair } from './types';
+import type { TypeOfRepair, CreateTypeOfRepair as TypeOfRepairInput } from './types';
 
 export const typeOfRepairAPI = {
   listAll: async (): Promise<TypeOfRepair[]> => {

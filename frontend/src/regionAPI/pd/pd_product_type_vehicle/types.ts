@@ -10,14 +10,12 @@ export interface PdProductTypeVehicleItemRecord {
 
 export type PdProductTypeVehicleItem = PdProductTypeVehicleItemRecord;
 
-export interface UpsertUpsertPayload {
+export interface PdProductTypeVehicleUpsertPayload {
   name: string;
   code?: string;
   remark?: string;
   is_active?: boolean;
 }
-
-export type UpsertRequest = UpsertUpsertPayload;
 
 export interface PdProductTypeVehicleResponse {
   id: number;
@@ -30,3 +28,20 @@ export interface PdProductTypeVehicleResponse {
 }
 
 
+
+export interface ProductGroupItem {
+  id: number;
+  group_id: number;
+  group_code: string;
+  group_name: string;
+  group_remark?: string;
+  isActive?: boolean;
+  is_active: boolean;
+}
+
+export interface ProductGroupFormData {
+  group_code: string;
+  group_name: string;
+  group_remark: string;
+  is_active: boolean;
+}

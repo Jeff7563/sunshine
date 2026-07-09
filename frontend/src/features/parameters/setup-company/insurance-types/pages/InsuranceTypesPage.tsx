@@ -471,7 +471,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_insurance_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_insurance_pct", v)
+              updateField("insurverse_commission_insurance_pct", Number(v))
             }
           />
           <FormInput
@@ -479,7 +479,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_compulsory_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_compulsory_pct", v)
+              updateField("insurverse_commission_compulsory_pct", Number(v))
             }
           />
           <FormInput
@@ -487,7 +487,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_insurance_sales_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_insurance_sales_pct", v)
+              updateField("insurverse_commission_insurance_sales_pct", Number(v))
             }
           />
           <FormInput
@@ -495,7 +495,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_compulsory_sales_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_compulsory_sales_pct", v)
+              updateField("insurverse_commission_compulsory_sales_pct", Number(v))
             }
           />
         </FormSectionBlock>
@@ -567,7 +567,7 @@ const InsuranceTypesPage = () => {
             disabled
           />
           <IsActive
-            value={formData.insurance_is_active ?? true}
+            value={formData.insurverse_is_active ?? true}
             onChange={(v) => updateField("insurance_is_active", v)}
           />
         </FormSectionBlock>

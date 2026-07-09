@@ -1,6 +1,6 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { DocPurchaseUpsertPayload, DocPurchaseRequestItemRecord } from './types';
+import type { DocPurchaseUpsertPayload, DocPurchaseRequestCreatePayload } from './types';
 
 const ENDPOINT = '/api/doc/purchase-requests';
 

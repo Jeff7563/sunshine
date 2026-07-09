@@ -1,4 +1,3 @@
-import { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
 // RegionAPI: Hook layer
 // File: pd\pd_product_vehicle_source\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.

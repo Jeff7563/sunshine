@@ -1,5 +1,4 @@
 import { DocCreditUpsertPayload } from '@/regionAPI/doc/doc_credit_request/types';
-import type { DocCreditRequest } from '@/regionAPI/doc/doc_credit_request/types';
 
 export type CreditStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L' | 'WLP';
 

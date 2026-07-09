@@ -100,3 +100,10 @@ export interface ThTambonItemResponse {
   zip_code: string;
 }
 
+
+export type ThProvince = ThProvinceItemRecord;
+export type ThTambon = ThTambonItemRecord;
+
+export type ThGeography = ThGeographyItemRecord;
+export type ThAmphure = ThAmphureItemRecord;
+export type ThDistrict = ThDistrictItemRecord;

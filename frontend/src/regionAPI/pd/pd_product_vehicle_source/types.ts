@@ -27,3 +27,5 @@ export interface PdVehicleSourceResponse {
 }
 
 
+
+export type PdVehicleSourceUpsertPayload = UpsertUpsertPayload;

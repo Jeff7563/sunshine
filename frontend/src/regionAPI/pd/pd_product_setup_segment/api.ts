@@ -1,4 +1,3 @@
-import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 // RegionAPI: API layer
 // File: pd\pd_product_setup_segment\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data (เกียร์รถ).

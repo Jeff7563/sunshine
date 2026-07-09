@@ -13,7 +13,7 @@ interface BackendVatConfig {
 }
 
 const toVatConfigRecord = (item: BackendVatConfig): VatConfigRecord => ({
-  vat_config_id: item.vat_config_id ?? 0,
+  vat_config_id: item.id ?? 0,
   rate: item.rate ?? 0,
   is_active: item.is_active ?? true,
 });

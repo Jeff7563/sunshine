@@ -1,4 +1,3 @@
-import { SlPenaltyRatesUpsertPayload } from '@/regionAPI/sl/sl_penalty_rates/types';
 // RegionAPI: Hook layer
 // File: sl\sl_penalty_rates\hook.ts
 
@@ -25,13 +24,13 @@ export const useSlPenaltyRates = () => {
     }
   };
 
-  const createRate = async (payload: SlPenaltyRatesUpsertPayload) => {
+  const createRate = async (payload: CreatePenaltyRateUpsertPayload) => {
     setError(null);
     await slPenaltyRateAPI.createRate(payload);
     await fetchRates();
   };
 
-  const updateRate = async (id: number, payload: SlPenaltyRatesUpsertPayload) => {
+  const updateRate = async (id: number, payload: CreatePenaltyRateUpsertPayload) => {
     setError(null);
     await slPenaltyRateAPI.updateRate(id, payload);
     await fetchRates();
