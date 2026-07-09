@@ -204,3 +204,13 @@ export const DEFAULT_REPORT_SETTINGS: ReportPageSettings = {
   format: 'A4',
   orientation: 'portrait',
 };
+
+/** ชื่อ field เชิงตัวเลขของ report element ที่แก้ค่าได้ (ตำแหน่ง/ขนาด/หมุน/เส้น/ฟอนต์) */
+export type NumericEditableField =
+  | 'x'
+  | 'y'
+  | 'width'
+  | 'height'
+  | 'rotation'
+  | 'fontSize'
+  | 'strokeWidth';

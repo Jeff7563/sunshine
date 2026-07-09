@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { redirectToStatusPage } from '../utils/statusRedirect';
+import { redirectToForbidden } from '@/regionAPI/shared/forbiddenPaths';
 
 interface ForbiddenRedirectProps {
   from: string;
@@ -8,7 +8,7 @@ interface ForbiddenRedirectProps {
 /** redirect ก่อน paint — ลดโอกาสเห็น/แก้หน้าที่ไม่มีสิทธิ์ */
 export function ForbiddenRedirect({ from }: ForbiddenRedirectProps) {
   useLayoutEffect(() => {
-    redirectToStatusPage(403, from);
+    redirectToForbidden(403, from);
   }, [from]);
 
   return null;

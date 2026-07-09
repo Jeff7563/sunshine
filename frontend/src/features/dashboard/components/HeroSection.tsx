@@ -3,7 +3,7 @@ import React from 'react';
 import { getSafeStorageItem } from '@/utils/ui/theme';
 import { MapPin } from 'lucide-react';
 import type { PresenceUser } from '@/regionAPI/presence/hook';
-import type { HeroStatTile } from '../hooks/useDashboardData';
+import type { HeroStatTile } from '../view/useDashboardData';
 import HeroOnlinePresence from './HeroOnlinePresence';
 type HeroSectionProps = {
   companyLabel: string;

@@ -37,10 +37,10 @@ export { default as CashierRegisterPage } from './setup-finance/finance-cashier/
 // Re-exports setup-scoring
 export * from './setup-scoring/setup-career';
 export * from './setup-scoring/setup-residential';
-export { default as MaritalStatusPage } from './setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
+export { default as MaritalStatusPage } from './setup-scoring/setup-marital-statuses/pages/MaritalStatusesPage';
 export { default as IncomeRangesPage } from './setup-scoring/setup-income/pages/IncomeRangesPage';
 export { default as CollateralsPage } from './setup-scoring/setup-collateral/pages/CollateralsPage';
-export { default as AgeRangesPage } from './setup-scoring/setup-age-ranges/pages/AgeRanges';
+export { default as AgeRangesPage } from './setup-scoring/setup-age-ranges/pages/AgeRangesPage';
 export { default as ActivitiesPage } from './setup-scoring/setup-activity/pages/ActivitiesPage';
 
 // Re-exports setup-sell

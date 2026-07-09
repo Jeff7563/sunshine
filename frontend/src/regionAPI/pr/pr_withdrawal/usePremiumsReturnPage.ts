@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVatConfig } from '@/regionAPI/vat';
 

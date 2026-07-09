@@ -2,7 +2,7 @@ import { TbCalendar, TbCalculator, TbHierarchy2 } from 'react-icons/tb'
 import DatePicker from '@/components/forms/DatePicker'
 import Button from '@/components/forms/Button'
 import { formatMoney } from '../../constants'
-import type { UseOutstandingContractReturn } from '../../hooks/useOutstandingContract'
+import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
 import { ReadOnlyField, ReadOnlyFieldRedLabel, SectionBlock } from '../shared'
 
 interface ContractDetailsTabProps {
