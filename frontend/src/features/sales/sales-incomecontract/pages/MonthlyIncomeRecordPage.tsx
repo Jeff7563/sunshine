@@ -1,8 +1,8 @@
 import { useIncomeContract } from '@/regionAPI/sl/sl_sales_income_contract/hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
-import { TbReceipt } from 'react-icons/tb';
+import { TbReceipt, TbPrinter } from 'react-icons/tb';
 import { StepFormLayout } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { SalesStickyFormHeader, SALES_TOOLS_CATALOG } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -16,7 +16,7 @@ const MonthlyIncomeRecordPage = () => {
     const { 
         isTransactionActive, setIsTransactionActive, form, handleNew, handleSave, handleInquiry,
         branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen,
-        inquiryOpen, setInquiryOpen, filteredInquiryData, handleSelectContract
+        inquiryOpen, setInquiryOpen, filteredInquiryData, handleSelectContract, setPrintModalOpen
     } = hookData;
 
     const { handleGoBack } = useLeaveConfirmation({
@@ -78,6 +78,16 @@ const MonthlyIncomeRecordPage = () => {
                     docNo={form.contractNo || '--'}
                     docLabel="Contract No."
                     leftActions={null}
+                    toolsScope="sales-monthly-income"
+                    toolsFullCatalog={SALES_TOOLS_CATALOG}
+                    toolsCatalog={[
+                        {
+                            id: 'print-card',
+                            label: 'พิมพ์การ์ด',
+                            icon: TbPrinter,
+                            onClick: () => setPrintModalOpen(true),
+                        },
+                    ]}
                 />
             }
         >

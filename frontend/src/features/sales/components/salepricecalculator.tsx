@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { TbCalculator,     } from 'react-icons/tb';
+import { TbCalculator, TbPrinter, TbFileInvoice } from 'react-icons/tb';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 import { LookupField, LookupModal, SegmentedControl } from '@/components/forms';
-import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
+import { SALES_TOOLS_CATALOG } from './salesToolsCatalog';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 
 // ─────────────────────────────────────────────
@@ -210,10 +210,26 @@ const SalePriceCalculator = () => {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50/50">
       
-      <StickyFormHeader 
-        title="คำนวณค่างวดและราคาขาย" 
+      <StickyFormHeader
+        title="คำนวณค่างวดและราคาขาย"
         icon={TbCalculator}
         onBack={() => globalThis.history.back()}
+        toolsScope="sales-price-calculator"
+        toolsFullCatalog={SALES_TOOLS_CATALOG}
+        toolsCatalog={[
+          {
+            id: 'print-form',
+            label: 'พิมพ์ Form',
+            icon: TbPrinter,
+            onClick: () => globalThis.print(),
+          },
+          {
+            id: 'print-estimate',
+            label: 'พิมพ์ใบประเมินราคา',
+            icon: TbFileInvoice,
+            onClick: () => globalThis.print(),
+          },
+        ]}
         extraActions={
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" size="md" onClick={handleClear}>
@@ -425,18 +441,6 @@ const SalePriceCalculator = () => {
         </div>
 
       </div>
-      
-      <ActionSpeedDial 
-        actions={['print_form', 'print_estimate']} 
-        onAction={(action) => {
-          if (action === 'print_form') {
-            globalThis.print();
-          }
-          if (action === 'print_estimate') {
-            globalThis.print();
-          }
-        }}
-      />
     </div>
   );
 };

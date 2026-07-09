@@ -4,12 +4,11 @@ import {
   TbDoorExit, TbFileInvoice, TbAlertTriangle
 } from 'react-icons/tb';
 import { StepFormLayout } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { SalesStickyFormHeader, SALES_TOOLS_CATALOG } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';
 import { InstallmentTableModal } from '../components/InstallmentTableModal';
 import { ContractDetailsModal } from '../components/ContractDetailsModal';
-import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 // DashboardMainTable import removed (unused)
 import Swal from 'sweetalert2';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -121,6 +120,16 @@ const MoveDataRecordPage: React.FC = () => {
             isNew={!contractNo}
             onBack={handleGoBack}
             docNo={contractNo || '--'}
+            toolsScope="sales-move-data"
+            toolsFullCatalog={SALES_TOOLS_CATALOG}
+            toolsCatalog={[
+              {
+                id: 'installment-table',
+                label: 'ตารางค่างวด',
+                icon: TbFileInvoice,
+                onClick: () => setIsInstallmentModalOpen(true),
+              },
+            ]}
           />
         }
       >
@@ -230,15 +239,6 @@ const MoveDataRecordPage: React.FC = () => {
           </div>
         </div>
       </StepFormLayout>
-
-      <ActionSpeedDial 
-        actions={['installment_table']} 
-        onAction={(action) => {
-          if (action === 'installment_table') {
-            setIsInstallmentModalOpen(true);
-          }
-        }}
-      />
 
       <LookupModal
         open={isContractModalOpen}
