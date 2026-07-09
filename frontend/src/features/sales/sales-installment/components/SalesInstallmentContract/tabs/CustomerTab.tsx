@@ -3,10 +3,13 @@ import { FormField as Field } from '@/components';
 import { inputCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
 import { TbUser, TbCar } from 'react-icons/tb';
+import { InputField } from '@/components/forms';
 
 export const CustomerTab = ({
-  formData, set, activeBranches, setModal
+  formData, set, activeBranches, setModal, onNewCustomerClick
 }: any) => {
+  const hasCustomer = Boolean(formData.customer_id);
+
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
       {/* Col 1: ข้อมูลเอกสาร */}
@@ -33,9 +36,6 @@ export const CustomerTab = ({
         <Field label="เลขที่ใบอนุมัติ">
           <LookupField label="" value={formData.credit_approval_no} placeholder="เลือกใบอนุมัติสินเชื่อ" onClick={() => setModal('creditApproval', true)} />
         </Field>
-        <Field label="รหัสลูกค้า">
-          <LookupField label="" value={formData.customer_id} placeholder="เลือกลูกค้า" onClick={() => setModal('customer', true)} />
-        </Field>
       </div>
 
       {/* Col 2: ข้อมูลลูกค้า */}
@@ -43,27 +43,59 @@ export const CustomerTab = ({
         <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ข้อมูลลูกค้า</h4>
 
         <Field
-          label="คำนำหน้า"
-          required
+          label="รหัสลูกค้า"
           labelRight={
             <button
               type="button"
-              onClick={() => setModal('customerDetail', true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600 text-[10px] font-semibold hover:bg-indigo-100 transition-colors"
+              onClick={onNewCustomerClick || (() => { })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-green-200 bg-green-50 text-green-600 text-[10px] font-semibold hover:bg-green-100 transition-colors"
             >
               <TbUser className="w-3 h-3" />
-              รายละเอียดลูกค้า
+              จัดการข้อมูลลูกค้า
             </button>
           }
         >
-          <LookupField label="" value={formData.prefix} placeholder="เลือกคำนำหน้า" onClick={() => setModal('prefix', true)} />
+          <LookupField label="" value={formData.customer_id} placeholder="เลือกลูกค้า" onClick={() => setModal('customer', true)} />
         </Field>
-        <Field label="ชื่อจริง" required>
-          <input type="text" value={formData.first_name} onChange={(e) => set({ first_name: e.target.value })} className={inputCls} placeholder="ชื่อจริง" />
-        </Field>
-        <Field label="นามสกุล" required>
-          <input type="text" value={formData.last_name} onChange={(e) => set({ last_name: e.target.value })} className={inputCls} placeholder="นามสกุล" />
-        </Field>
+
+        <div className="flex items-center gap-2">
+          <Field label="คำนำหน้า">
+            <InputField
+              hideLabel
+              type="text"
+              value={formData.prefix ?? ''}
+              disabled
+              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+            />
+          </Field>
+          <Field label="ชื่อจริง" required>
+            <InputField
+              hideLabel
+              type="text"
+              disabled
+              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+              value={hasCustomer ? (formData.first_name ?? '') : ''}
+            />
+          </Field>
+          <Field label="นามสกุล" required>
+            <InputField
+              hideLabel
+              type="text"
+              disabled
+              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+              value={hasCustomer ? (formData.last_name ?? '') : ''}
+            />
+          </Field>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setModal('customerDetail', true)}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600 text-[10px] font-semibold hover:bg-indigo-100 transition-colors"
+        >
+          <TbUser className="w-3 h-3" />
+          รายละเอียดลูกค้า
+        </button>
       </div>
 
       {/* Col 3: ตัวเลือกการขาย + ข้อมูลรถ */}
