@@ -1,0 +1,73 @@
+import { TbFileSearch } from 'react-icons/tb'
+import { StepFormLayout } from '@/components'
+import { SalesStickyFormHeader } from '@/features/sales/components'
+import { useAuth } from '@/regionAPI/auth/useAuth'
+import OutstandingContractTabs from '../components/OutstandingContractTabs'
+import { OutstandingContractToolsButtons } from '../components/OutstandingContractToolsButtons'
+import OutstandingBalanceTab from '../components/tabs/OutstandingBalanceTab'
+import ProductDetailsTab from '../components/tabs/ProductDetailsTab'
+import ContractDetailsTab from '../components/tabs/ContractDetailsTab'
+import PlaceholderTab from '../components/tabs/PlaceholderTab'
+import { useOutstandingContract } from '../hooks/useOutstandingContract'
+
+const OutstandingContractPage = () => {
+  const { account } = useAuth()
+  const state = useOutstandingContract()
+  const { activeTab, setActiveTab, handleSearch, handleReset, loading, filters } = state
+
+  const goBack = () => {
+    window.history.back()
+  }
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'outstanding':
+        return <OutstandingBalanceTab state={state} />
+      case 'product':
+        return <ProductDetailsTab state={state} />
+      case 'contract':
+        return <ContractDetailsTab state={state} />
+      default:
+        return <PlaceholderTab tabId={activeTab} />
+    }
+  }
+
+  const docNo = filters.contract_no || filters.customer_id || '—'
+
+  return (
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+      <StepFormLayout
+        tools={
+          <OutstandingContractToolsButtons
+            onSearch={() => void handleSearch()}
+            onReset={handleReset}
+            loading={loading}
+          />
+        }
+        header={
+          <SalesStickyFormHeader
+            title="ยอดค้างชำระ และ รายละเอียดสัญญา"
+            icon={TbFileSearch}
+            onBack={goBack}
+            onInquiry={() => void handleSearch()}
+            onNew={handleReset}
+            newLabel="ล้างข้อมูล"
+            docNo={docNo}
+            docLabel="เลขที่สัญญา / ลูกค้า"
+            recorderName={
+              [account?.acc_fname, account?.acc_lname].filter(Boolean).join(' ') || account?.acc_user || '—'
+            }
+            recordDate={new Date().toISOString().split('T')[0]}
+          />
+        }
+      >
+        <div className="flex flex-col h-full bg-white relative rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
+          <OutstandingContractTabs activeTab={activeTab} onTabChange={setActiveTab} />
+          <div className="min-h-0">{renderTabContent()}</div>
+        </div>
+      </StepFormLayout>
+    </div>
+  )
+}
+
+export default OutstandingContractPage

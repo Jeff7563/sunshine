@@ -2,16 +2,19 @@ import { useState } from 'react'
 import { MdOutlineCancel } from 'react-icons/md'
 import { StepFormLayout } from '@/components'
 import { SalesStickyFormHeader } from '@/features/sales/components'
-import { FormField as Field, InputField, LookupField } from '@/components/forms'
+import { FormField as Field, InputField, LookupModal } from '@/components/forms'
 import DatePicker from '@/components/forms/DatePicker'
+import { Alert } from '@/utils/alerts/sweetalert'
 import { CancelInstallmentToolsButtons } from '../components/CancelInstallmentToolsButtons'
 
 const CancelInstallmentPage = () => {
+  const [isInquiryOpen, setIsInquiryOpen] = useState(false)
+
   const [formData, setFormData] = useState({
     payment_ref_no: '',
-    payment_date: new Date().toISOString().split('T')[0],
+    payment_date: new Date().toISOString().split('T')[0] ?? '',
     receipt_no: '',
-    receipt_date: new Date().toISOString().split('T')[0],
+    receipt_date: new Date().toISOString().split('T')[0] ?? '',
     branch_code: '',
     branch_name: '',
     payment_method_code: '',
@@ -30,16 +33,26 @@ const CancelInstallmentPage = () => {
     window.history.back()
   }
 
+  const handleCancelPayment = async () => {
+    const result = await Alert.confirmDelete(
+      'ต้องการยกเลิกการรับชำระนี้หรือไม่?',
+      'ยืนยันการยกเลิกการรับชำระ',
+    )
+    if (result.isConfirmed) {
+      await Alert.success('ยกเลิกแล้ว', 'ยกเลิกการรับชำระเรียบร้อยแล้ว')
+    }
+  }
+
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
-        tools={<CancelInstallmentToolsButtons />}
+        tools={<CancelInstallmentToolsButtons onInquiry={() => setIsInquiryOpen(true)} onCancelPayment={handleCancelPayment} />}
         header={
           <SalesStickyFormHeader
             title="ยกเลิกการรับค่างวด/ตัดสด"
             icon={MdOutlineCancel}
             onBack={goBack}
-            onInquiry={goBack}
+            onInquiry={() => setIsInquiryOpen(true)}
             onCancel={goBack}
             newLabel="เพิ่มรายการใหม่"
             docNo={formData.payment_ref_no || 'รอสร้างอัตโนมัติ'}
@@ -74,7 +87,7 @@ const CancelInstallmentPage = () => {
                   <Field label="สาขาที่รับชำระ" className="col-span-12 md:col-span-4" required>
                     <div className="flex gap-2">
                       <div className="w-2/5">
-                        <LookupField label="" value={formData.branch_code} placeholder="รหัสสาขา" onClick={() => {}} />
+                        <InputField hideLabel value={formData.branch_code} placeholder="รหัสสาขา" onChange={(e) => setField('branch_code', e.target.value)} />
                       </div>
                       <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
                         {formData.branch_name || '—'}
@@ -84,7 +97,7 @@ const CancelInstallmentPage = () => {
                   <Field label="ชำระโดย" className="col-span-12 md:col-span-4" required>
                     <div className="flex gap-2">
                       <div className="w-2/5">
-                        <LookupField label="" value={formData.payment_method_code} placeholder="รหัส" onClick={() => {}} />
+                        <InputField hideLabel value={formData.payment_method_code} placeholder="รหัส" onChange={(e) => setField('payment_method_code', e.target.value)} />
                       </div>
                       <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
                         {formData.payment_method_name || '—'}
@@ -151,6 +164,22 @@ const CancelInstallmentPage = () => {
           </div>
 
         </div>
+
+        <LookupModal
+          open={isInquiryOpen}
+          onClose={() => setIsInquiryOpen(false)}
+          title="สอบถามข้อมูล"
+          columns={[
+            { key: 'payment_ref_no', label: 'ใบรับชั่วคราว' },
+            { key: 'receipt_no', label: 'เลขใบเสร็จ' },
+            { key: 'customer_name', label: 'ชื่อ-นามสกุล' },
+            { key: 'contract_no', label: 'เลขที่สัญญา' }
+          ]}
+          data={[]}
+          onSelect={(row) => {
+            console.log(row)
+          }}
+        />
       </StepFormLayout>
     </div>
   )

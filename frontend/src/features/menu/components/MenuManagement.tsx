@@ -1,6 +1,6 @@
 import { PageTitle, SectionTitle } from '@/components';
 import { useState, useEffect } from 'react';
-import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX } from 'react-icons/tb';
+import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX, TbSearch } from 'react-icons/tb';
 import { menuManagementApi } from '@/regionAPI/rbac/menu_management';
 import { getIconComponent } from '@/utils/ui/iconMapper';
 import type { Menu } from '@/regionAPI/rbac/menu_management/types';
@@ -38,6 +38,7 @@ const MenuManagement = () => {
   const [menus, setMenus] = useState<Menu[]>([]);
   const [modules, setModules] = useState<MenuModule[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set());
   const [showModal, setShowModal] = useState(false);
   const [showModuleModal, setShowModuleModal] = useState(false);
@@ -80,8 +81,32 @@ const MenuManagement = () => {
     }
   }, [menus.length]);
 
-  const parentMenus = menus.filter((m) => m.parent_id === null);
+  // ตอนกำลังค้นหา: กาง section ที่ยังแสดงอยู่ทั้งหมด เพื่อให้เห็นเมนูย่อยที่ match ทันที
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      const visibleIds = menus.filter((m) => m.parent_id === null).map((m) => m.id);
+      setExpandedSections(new Set(visibleIds));
+    }
+  }, [searchTerm, menus]);
+
+  const allParentMenus = menus.filter((m) => m.parent_id === null);
   const subMenuCount = menus.filter((m) => m.parent_id !== null).length;
+
+  // ค้นหา: จับ code/name/path ทั้งเมนูหลักและเมนูย่อย — ถ้าเมนูหลักหรือเมนูย่อย
+  // ตัวใดตัวหนึ่ง match ให้แสดงเมนูหลักนั้น (เพื่อเห็น context เมนูย่อยด้วย)
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const menuMatches = (m: Menu) =>
+    m.name.toLowerCase().includes(normalizedSearch) ||
+    m.code.toLowerCase().includes(normalizedSearch) ||
+    (m.path ?? '').toLowerCase().includes(normalizedSearch);
+
+  const parentMenus = !normalizedSearch
+    ? allParentMenus
+    : allParentMenus.filter(
+        (parent) =>
+          menuMatches(parent) ||
+          menus.some((m) => m.parent_id === parent.id && menuMatches(m)),
+      );
 
   // Toggle expand/collapse section
   const toggleSection = (menuId: number) => {
@@ -96,9 +121,15 @@ const MenuManagement = () => {
     });
   };
 
-  // Get sub menus
+  // Get sub menus (กรองตาม search: ถ้าเมนูหลักไม่ match เอง โชว์เฉพาะเมนูย่อยที่ match)
   const getSubMenus = (parentId: number) => {
-    return menus.filter((m) => m.parent_id === parentId).sort((a, b) => a.order_num - b.order_num);
+    const subs = menus
+      .filter((m) => m.parent_id === parentId)
+      .sort((a, b) => a.order_num - b.order_num);
+    if (!normalizedSearch) return subs;
+    const parent = menus.find((m) => m.id === parentId);
+    if (parent && menuMatches(parent)) return subs; // เมนูหลัก match → โชว์ย่อยทั้งหมด
+    return subs.filter(menuMatches);
   };
 
   const openCreateModal = () => {
@@ -311,6 +342,38 @@ const MenuManagement = () => {
           เพิ่มเมนู
         </button>
       </div>
+      </div>
+
+      {/* Search */}
+      <div className="mb-4">
+        <div className="relative">
+          <TbSearch
+            size={18}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="ค้นหาเมนู (ชื่อ / รหัส / path)"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              title="ล้างการค้นหา"
+            >
+              <TbX size={18} />
+            </button>
+          )}
+        </div>
+        {normalizedSearch && (
+          <p className="mt-1.5 text-xs text-slate-500">
+            พบ {parentMenus.length} เมนูหลักที่ตรงกับ “{searchTerm}”
+          </p>
+        )}
       </div>
 
       {/* Grouped Menu List */}
