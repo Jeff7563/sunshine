@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
-import { Button } from '@/components';
+import { Button, DataGrid } from '@/components';
 import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter, TbTrash } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 import { importFromExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
@@ -13,6 +13,11 @@ import {
   type ImportPreviewItem,
   type ImportValidationContext,
 } from '../../lib/importValidation';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import type { StockTableColumnDef } from '@/features/stock/components/dashboard';
 
 export interface BillContextInfo {
   branchName: string;
@@ -50,6 +55,9 @@ const EDITABLE_FIELDS: { key: keyof ReceiveVehicleItem; label: string; className
   { key: 'invoice_no', label: 'เลข Invoice' },
   { key: 'tax_invoice_no', label: 'เลขใบกำกับ', className: 'font-semibold text-indigo-700' },
 ];
+
+const IMPORT_PREVIEW_ALL_COLUMN_KEYS = ['index', ...EDITABLE_FIELDS.map((f) => f.key as string), 'status', 'actions'];
+const IMPORT_PREVIEW_DEFAULT_VISIBLE_KEYS = [...IMPORT_PREVIEW_ALL_COLUMN_KEYS];
 
 const ImportExcelModal = ({
   isOpen,
@@ -182,6 +190,71 @@ const ImportExcelModal = ({
     setIsDragging(false);
     onClose();
   };
+
+  const columnDefs: StockTableColumnDef<ImportPreviewItem>[] = [
+    {
+      key: 'index',
+      header: '#',
+      align: 'center',
+      width: '40px',
+      sortable: false,
+      render: (_item, index) => <span className="text-slate-400">{(index ?? 0) + 1}</span>,
+    },
+    ...EDITABLE_FIELDS.map((f) => ({
+      key: f.key as string,
+      header: f.label,
+      render: (item: ImportPreviewItem) => {
+        const cellVal = String(item[f.key] ?? '');
+        return (
+          <input
+            type="text"
+            value={cellVal}
+            onChange={(e) => handleEditCell(item.id, f.key, e.target.value)}
+            size={Math.max(cellVal.length + 1, f.label.length)}
+            className={`px-1 py-0.5 rounded border-0 hover:bg-slate-50 focus:bg-white focus:border focus:border-primary-400 focus:ring-0 outline-none bg-transparent text-xs ${f.className || ''}`}
+          />
+        );
+      },
+    })),
+    {
+      key: 'status',
+      header: 'สถานะ',
+      sortable: false,
+      render: (item) =>
+        item.importError ? (
+          <span className="text-red-600 font-bold text-[11px]">❌ {item.importError}</span>
+        ) : (
+          <span className="text-green-600 font-bold text-[11px]">✅ พร้อมนำเข้า</span>
+        ),
+    },
+    {
+      key: 'actions',
+      header: 'ลบ',
+      align: 'center',
+      width: '40px',
+      sortable: false,
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => handleDeleteRow(item.id)}
+          className="p-0.5 text-rose-500 hover:bg-rose-50 rounded transition-colors"
+          title="ลบแถว"
+        >
+          <TbTrash size={14} />
+        </button>
+      ),
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: IMPORT_PREVIEW_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: IMPORT_PREVIEW_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index', 'status', 'actions'],
+      storageKey: 'stock.receive.importExcel.columns',
+    },
+  );
 
   if (!isOpen) return null;
 
@@ -324,66 +397,20 @@ const ImportExcelModal = ({
                         ผิดพลาด {errorCount}
                       </span>
                     )}
+                    <StockColumnPicker {...columnPickerProps} />
                   </div>
                 </div>
               </div>
               <div className="flex-1 overflow-hidden bg-slate-50 p-4 flex flex-col min-h-0">
                 {displayItems.length > 0 ? (
                   <div className="bg-white border border-slate-200 rounded shadow-sm flex-1 overflow-auto text-xs relative">
-                    <table className="w-full text-left border-collapse table-auto">
-                      <thead className="sticky top-0 bg-slate-100 z-10">
-                        <tr className="text-slate-600">
-                          <th className="px-2 py-1.5 border border-slate-300 font-semibold w-8 text-center">#</th>
-                          {EDITABLE_FIELDS.map((f) => (
-                            <th key={f.key} className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">
-                              {f.label}
-                            </th>
-                          ))}
-                          <th className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">สถานะ</th>
-                          <th className="px-2 py-1.5 border border-slate-300 font-semibold w-10 text-center">ลบ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {displayItems.map((item, idx) => (
-                          <tr
-                            key={item.id}
-                            className={item.importError ? 'bg-red-50' : 'hover:bg-slate-50'}
-                          >
-                            <td className="px-2 py-1 border border-slate-300 text-slate-400 text-center">{idx + 1}</td>
-                            {EDITABLE_FIELDS.map((f) => {
-                              const cellVal = String(item[f.key] ?? '');
-                              return (
-                              <td key={f.key} className="px-1 py-0.5 border border-slate-300">
-                                <input
-                                  type="text"
-                                  value={cellVal}
-                                  onChange={(e) => handleEditCell(item.id, f.key, e.target.value)}
-                                  size={Math.max(cellVal.length + 1, f.label.length)}
-                                  className={`px-1 py-0.5 rounded border-0 hover:bg-slate-50 focus:bg-white focus:border focus:border-primary-400 focus:ring-0 outline-none bg-transparent text-xs ${f.className || ''}`}
-                                />
-                              </td>
-                            );})}
-                            <td className="px-2 py-1 border border-slate-300 whitespace-nowrap">
-                              {item.importError ? (
-                                <span className="text-red-600 font-bold text-[11px]">❌ {item.importError}</span>
-                              ) : (
-                                <span className="text-green-600 font-bold text-[11px]">✅ พร้อมนำเข้า</span>
-                              )}
-                            </td>
-                            <td className="px-1 py-1 border border-slate-300 text-center">
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteRow(item.id)}
-                                className="p-0.5 text-rose-500 hover:bg-rose-50 rounded transition-colors"
-                                title="ลบแถว"
-                              >
-                                <TbTrash size={14} />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <DataGrid<ImportPreviewItem>
+                      columns={visibleColumns}
+                      data={displayItems}
+                      enableColumnReorder
+                      onColumnOrderChange={handleColumnOrderChange}
+                      rowClassName={(item) => (item.importError ? 'bg-red-50' : '')}
+                    />
                   </div>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-2">

@@ -5,9 +5,13 @@ import {
   TbHistory,
 } from 'react-icons/tb';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
-import { Button, StatusBadge } from '@/components';
+import { Button, StatusBadge, DataGrid } from '@/components';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import ReceiveViewModal from '@/features/stock/pd/stock-receive/components/modals/ReceiveViewModal';
 import CostInformationForm from '@/features/stock/pd/stock-cost/components/form/CostInformationForm';
@@ -150,6 +154,11 @@ const GenericLifecycleDetailModal = ({
   );
 };
 
+type TransferDocumentVehicle = StockTransferItem['vehicles'][number];
+
+const TRANSFER_DOC_ALL_COLUMN_KEYS = ['chassis_no', 'vehicle_detail', 'color_engine', 'approval_status'];
+const TRANSFER_DOC_DEFAULT_VISIBLE_KEYS = [...TRANSFER_DOC_ALL_COLUMN_KEYS];
+
 interface TransferDocumentViewModalProps {
   item: StockTransferItem;
   open: boolean;
@@ -164,6 +173,53 @@ export const TransferDocumentViewModal = ({
   const { data: branches = [] } = useOgBranch();
   const { data: warehouses = [] } = useStWarehouses();
   const lifecycleStatus = mapTransferStatusToLifecycleStatus(item.status);
+
+  const columnDefs = [
+    {
+      key: 'chassis_no',
+      header: 'เลขตัวถัง',
+      render: (vehicle: TransferDocumentVehicle) => (
+        <span className="font-mono text-xs font-semibold text-slate-800">{vehicle.chassis_no}</span>
+      ),
+    },
+    {
+      key: 'vehicle_detail',
+      header: 'รายละเอียดรถ',
+      render: (vehicle: TransferDocumentVehicle) => (
+        <div>
+          <BodyText as="p" className="text-sm font-semibold text-slate-900">
+            {vehicle.brand} {vehicle.model_desc || vehicle.model_name}
+          </BodyText>
+          <BodyText as="p" className="text-xs text-slate-500">
+            {vehicle.model || '-'}
+          </BodyText>
+        </div>
+      ),
+    },
+    {
+      key: 'color_engine',
+      header: 'สี / เครื่องยนต์',
+      render: (vehicle: TransferDocumentVehicle) => (
+        <span className="text-slate-600">{vehicle.color || '-'} / {vehicle.engine_no || '-'}</span>
+      ),
+    },
+    {
+      key: 'approval_status',
+      header: 'สถานะอนุมัติ',
+      render: (vehicle: TransferDocumentVehicle) => (
+        <span className="text-slate-600">{vehicle.approved_status || vehicle.transfer_status || '-'}</span>
+      ),
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: TRANSFER_DOC_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: TRANSFER_DOC_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.transfer.lifecycleDocView.columns',
+    },
+  );
 
   if (!open) return null;
 
@@ -205,45 +261,19 @@ export const TransferDocumentViewModal = ({
         )}
 
         <div className="rounded-2xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-100 px-4 py-3">
+          <div className="border-b border-slate-100 px-4 py-3 flex items-center justify-between gap-2">
             <SectionTitle as="h4" className="text-sm font-bold text-slate-900">
               รายการรถในใบโอนย้าย ({item.vehicles.length})
             </SectionTitle>
+            <StockColumnPicker {...columnPickerProps} />
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">เลขตัวถัง</th>
-                  <th className="px-4 py-3">รายละเอียดรถ</th>
-                  <th className="px-4 py-3">สี / เครื่องยนต์</th>
-                  <th className="px-4 py-3">สถานะอนุมัติ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {item.vehicles.map((vehicle) => (
-                  <tr key={`${item.id}-${vehicle.id}`} className="border-t border-slate-100">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
-                      {vehicle.chassis_no}
-                    </td>
-                    <td className="px-4 py-3">
-                      <BodyText as="p" className="text-sm font-semibold text-slate-900">
-                        {vehicle.brand} {vehicle.model_desc || vehicle.model_name}
-                      </BodyText>
-                      <BodyText as="p" className="text-xs text-slate-500">
-                        {vehicle.model || '-'}
-                      </BodyText>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {vehicle.color || '-'} / {vehicle.engine_no || '-'}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {vehicle.approved_status || vehicle.transfer_status || '-'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataGrid<TransferDocumentVehicle>
+              columns={visibleColumns}
+              data={item.vehicles}
+              enableColumnReorder
+              onColumnOrderChange={handleColumnOrderChange}
+            />
           </div>
         </div>
 
