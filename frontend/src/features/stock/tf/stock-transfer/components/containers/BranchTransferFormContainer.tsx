@@ -1,5 +1,5 @@
 import { StepFormLayout, LookupModal, ScrollToTop, InquiryButton } from '@/components';
-import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, VoidModal } from '@/features/stock/components';
+import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, VoidModal, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
@@ -535,7 +535,9 @@ const BranchTransferFormContainer = () => {
               />
             )
           }
-          toolItems={[
+          toolsScope="stock-transfer-branch"
+          toolsFullCatalog={STOCK_TOOLS_CATALOG}
+          toolsCatalog={[
             {
               id: 'print-transfer',
               label: 'พิมพ์ใบโอนย้าย',

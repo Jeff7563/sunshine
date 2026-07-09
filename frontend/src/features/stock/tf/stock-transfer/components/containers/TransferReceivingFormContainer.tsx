@@ -1,6 +1,6 @@
 import { usePresence } from '@/regionAPI/presence/hook';
 import { InquiryButton, ScrollToTop, StepFormLayout, StatusBadge } from '@/components';
-import { StockStickyFormHeader } from '@/features/stock/components';
+import { StockStickyFormHeader, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
@@ -623,7 +623,9 @@ const TransferReceivingFormContainer = () => {
                 />
               </div>
             }
-            toolItems={[
+            toolsScope="stock-transfer-receiving"
+            toolsFullCatalog={STOCK_TOOLS_CATALOG}
+            toolsCatalog={[
               {
                 id: 'print-transfer',
                 label: 'พิมพ์ใบโอนย้าย',
