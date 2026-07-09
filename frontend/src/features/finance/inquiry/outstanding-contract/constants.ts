@@ -18,6 +18,7 @@ export const IMPLEMENTED_TABS = new Set<OutstandingContractTabId>([
   'outstanding',
   'product',
   'contract',
+  'payments',
 ]);
 
 export const formatMoney = (value: number): string =>

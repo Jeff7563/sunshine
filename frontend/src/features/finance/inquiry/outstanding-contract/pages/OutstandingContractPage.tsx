@@ -7,6 +7,7 @@ import { OutstandingContractToolsButtons } from '../components/OutstandingContra
 import OutstandingBalanceTab from '../components/tabs/OutstandingBalanceTab'
 import ProductDetailsTab from '../components/tabs/ProductDetailsTab'
 import ContractDetailsTab from '../components/tabs/ContractDetailsTab'
+import PaymentListTab from '../components/tabs/PaymentListTab'
 import PlaceholderTab from '../components/tabs/PlaceholderTab'
 import { useOutstandingContract } from '../view/useOutstandingContract'
 
@@ -27,6 +28,8 @@ const OutstandingContractPage = () => {
         return <ProductDetailsTab state={state} />
       case 'contract':
         return <ContractDetailsTab state={state} />
+      case 'payments':
+        return <PaymentListTab state={state} />
       default:
         return <PlaceholderTab tabId={activeTab} />
     }

@@ -72,15 +72,6 @@ export interface VehicleProductDetails {
   registration_renewal_date: string;
 }
 
-export interface AccessoryRow {
-  id: number;
-  code: string;
-  name: string;
-  unit_price: number;
-  quantity: number;
-  total_price: number;
-}
-
 export interface ContractDetailsData {
   as_of_date: string;
   contract_no: string;
@@ -125,6 +116,40 @@ export interface ContractDetailsData {
   remarks: string;
 }
 
+export interface AccessoryRow {
+  id: number;
+  code: string;
+  name: string;
+  unit_price: number;
+  quantity: number;
+  total_price: number;
+}
+
+export interface PaymentListRow {
+  id: number;
+  receipt_no: string;
+  receipt_date: string;
+  paid_by: string;
+  paid_for: string;
+  cheque_no: string;
+  cheque_date: string;
+  reference_no: string;
+  debtor_deduction: number;
+  discount: number;
+  penalty_paid: number;
+  penalty_discount: number;
+}
+
+export interface PaymentListSummary {
+  contract_no: string;
+  branch: string;
+  sale_price: number;
+  paid_amount: number;
+  remaining_balance: number;
+  pending_cheque: number;
+  net_after_cheque: number;
+}
+
 export interface OutstandingContractState {
   filters: OutstandingSearchFilters;
   activeTab: OutstandingContractTabId;
@@ -138,4 +163,6 @@ export interface OutstandingContractState {
   productDetails: VehicleProductDetails | null;
   accessories: AccessoryRow[];
   contractDetails: ContractDetailsData | null;
+  paymentListRows: PaymentListRow[];
+  paymentListSummary: PaymentListSummary | null;
 }

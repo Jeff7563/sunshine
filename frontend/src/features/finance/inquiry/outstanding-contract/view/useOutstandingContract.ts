@@ -8,6 +8,8 @@ import type {
   PurchaseRow,
   GuaranteeRow,
   VehicleProductDetails,
+  PaymentListRow,
+  PaymentListSummary,
 } from '../types';
 
 const EMPTY_FILTERS: OutstandingSearchFilters = {
@@ -120,6 +122,61 @@ const MOCK_CONTRACT: ContractDetailsData = {
   remarks: '',
 };
 
+const MOCK_PAYMENT_ROWS: PaymentListRow[] = [
+  {
+    id: 1,
+    receipt_no: '11RC-260601-001',
+    receipt_date: '01/06/2026',
+    paid_by: 'เงินสด',
+    paid_for: 'รับชำระค่างวด',
+    cheque_no: '',
+    cheque_date: '',
+    reference_no: '',
+    debtor_deduction: 1300,
+    discount: 0,
+    penalty_paid: 0,
+    penalty_discount: 0,
+  },
+  {
+    id: 2,
+    receipt_no: '11RC-260501-002',
+    receipt_date: '01/05/2026',
+    paid_by: 'เงินสด',
+    paid_for: 'รับชำระค่างวด',
+    cheque_no: '',
+    cheque_date: '',
+    reference_no: '',
+    debtor_deduction: 1300,
+    discount: 0,
+    penalty_paid: 0,
+    penalty_discount: 0,
+  },
+  {
+    id: 3,
+    receipt_no: '11RC-260401-003',
+    receipt_date: '01/04/2026',
+    paid_by: 'เช็ค',
+    paid_for: 'รับชำระค่างวด',
+    cheque_no: 'CHQ-001234',
+    cheque_date: '05/04/2026',
+    reference_no: 'REF-260401',
+    debtor_deduction: 1300,
+    discount: 50,
+    penalty_paid: 0,
+    penalty_discount: 0,
+  },
+];
+
+const buildPaymentSummary = (contractNo: string, branch: string): PaymentListSummary => ({
+  contract_no: contractNo,
+  branch,
+  sale_price: 46800,
+  paid_amount: 15600,
+  remaining_balance: 31200,
+  pending_cheque: 1300,
+  net_after_cheque: 29900,
+});
+
 const matchesSearch = (filters: OutstandingSearchFilters): boolean => {
   const keys = [
     filters.customer_id.trim(),
@@ -143,6 +200,8 @@ export const useOutstandingContract = () => {
   const [productDetails, setProductDetails] = useState<VehicleProductDetails | null>(null);
   const [accessories, setAccessories] = useState<AccessoryRow[]>([]);
   const [contractDetails, setContractDetails] = useState<ContractDetailsData | null>(null);
+  const [paymentListRows, setPaymentListRows] = useState<PaymentListRow[]>([]);
+  const [paymentListSummary, setPaymentListSummary] = useState<PaymentListSummary | null>(null);
 
   const setFilter = useCallback(<K extends keyof OutstandingSearchFilters>(
     key: K,
@@ -167,6 +226,8 @@ export const useOutstandingContract = () => {
       contract_no: contractNo,
       as_of_date: new Date().toISOString().split('T')[0] ?? '',
     });
+    setPaymentListRows(MOCK_PAYMENT_ROWS);
+    setPaymentListSummary(buildPaymentSummary(contractNo, MOCK_PRODUCT.branch));
   }, []);
 
   const handleSearch = useCallback(async () => {
@@ -189,6 +250,8 @@ export const useOutstandingContract = () => {
     setProductDetails(null);
     setAccessories([]);
     setContractDetails(null);
+    setPaymentListRows([]);
+    setPaymentListSummary(null);
     setActiveTab('outstanding');
   }, []);
 
@@ -209,6 +272,8 @@ export const useOutstandingContract = () => {
     productDetails,
     accessories,
     contractDetails,
+    paymentListRows,
+    paymentListSummary,
   };
 
   return {

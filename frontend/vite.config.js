@@ -4,7 +4,7 @@ import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const envDir = path.resolve(__dirname, '..')
+  const envDir = path.resolve(__dirname, '.')
   const env = loadEnv(mode, envDir, '')
   const backendURL = env.VITE_BACKEND_URL || 'http://10.10.10.70:8099'
   const intraBaseURL = env.VITE_INTRA_BASE_URL || 'https://intra.ungkuiheng.com'
