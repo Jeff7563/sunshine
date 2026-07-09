@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { FaCheck } from 'react-icons/fa6';
-import { ScrollToTop, ColumnVisibilitySelector } from '@/components';
+import { ScrollToTop } from '@/components';
 import type { ColumnDefinition } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
-import type { RememberPreferenceState } from '@/regionAPI/shared/useLocalStorageState';
+import { useLocalStorageState, type RememberPreferenceState } from '@/regionAPI/shared/useLocalStorageState';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -434,7 +434,11 @@ export default function TransferApprovalView({
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [detailColumnOrder, setDetailColumnOrder] = useState<string[]>(DETAIL_ALL_COLUMN_KEYS);
+  const [detailColumnOrder, setDetailColumnOrder] = useLocalStorageState<string[]>(
+    'stock.transfer.approval.detailColumnOrder',
+    DETAIL_ALL_COLUMN_KEYS,
+    { enabled: rememberPreferences.enabled },
+  );
   const [rejectReasonSearch, setRejectReasonSearch] = useState('');
   const [selectedRejectReasonId, setSelectedRejectReasonId] = useState('');
   const { data: rejectionReasons = [], loading: loadingRejectionReasons } = useRejectionReason();
@@ -1106,12 +1110,22 @@ export default function TransferApprovalView({
                                     setDetailColorFilters([]);
                                   }}
                                   checkboxSections={detailCheckboxSections}
+                                  rememberOptions={{
+                                    enabled: rememberPreferences.enabled,
+                                    onChange: rememberPreferences.setEnabled,
+                                    label: 'จำค่าตัวกรอง/คอลัมน์',
+                                  }}
                                   extraActions={
-                                    <ColumnVisibilitySelector
+                                    <StockColumnPicker
                                       layout="triple"
                                       columns={detailColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))}
                                       visibleKeys={visibleColumnKeys}
                                       onChange={onVisibleColumnKeysChange}
+                                      rememberOptions={{
+                                        enabled: rememberPreferences.enabled,
+                                        onChange: rememberPreferences.setEnabled,
+                                        label: 'จำค่าคอลัมน์ของหน้านี้',
+                                      }}
                                     />
                                   }
                                 />
@@ -1178,12 +1192,22 @@ export default function TransferApprovalView({
                             setDetailColorFilters([]);
                           }}
                           checkboxSections={detailCheckboxSections}
+                          rememberOptions={{
+                            enabled: rememberPreferences.enabled,
+                            onChange: rememberPreferences.setEnabled,
+                            label: 'จำค่าตัวกรอง/คอลัมน์',
+                          }}
                           extraActions={
-                            <ColumnVisibilitySelector
+                            <StockColumnPicker
                               layout="triple"
                               columns={detailColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))}
                               visibleKeys={visibleColumnKeys}
                               onChange={onVisibleColumnKeysChange}
+                              rememberOptions={{
+                                enabled: rememberPreferences.enabled,
+                                onChange: rememberPreferences.setEnabled,
+                                label: 'จำค่าคอลัมน์ของหน้านี้',
+                              }}
                             />
                           }
                         />
