@@ -7,7 +7,6 @@ import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 
 import { StepFormLayout } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
-import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 
 import { useInstallmentContractForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useInstallmentContractForm';
@@ -62,10 +61,10 @@ const SalesInstallmentContractPage = () => {
   const { data: addressTypes } = useCtmAddressType();
   const { data: freebieCatalog } = usePrFreebie();
 
-  const [activeTab, setActiveTab] = useState('customer');
+  const [, setActiveTab] = useState('customer');
 
   const formMethods = useInstallmentContractForm(
-    items, addItem, updateItem, deleteItem, completeItem, 
+    items, addItem, updateItem, deleteItem, completeItem,
     (title, text, icon) => Swal.fire({ title, text, icon }),
     Swal.fire,
     (mode) => { if (mode === 'dashboard') navigate('/sales/installment/dashboard'); },
@@ -89,22 +88,6 @@ const SalesInstallmentContractPage = () => {
     },
     backUrl: '/sales/installment/dashboard'
   });
-
-  const stepItems = [
-    { id: 'customer', title: 'ข้อมูลผู้เช่าซื้อ' },
-    { id: 'accessories', title: 'ของแถมและอุปกรณ์' },
-    { id: 'conditions', title: 'เงื่อนไขการเช่าซื้อ' },
-    { id: 'vehicle', title: 'ข้อมูลรถ' },
-    { id: 'guarantees', title: 'ผู้ค้ำ/หลักทรัพย์' },
-    { id: 'finance', title: 'ข้อมูลไฟแนนซ์' },
-    { id: 'documents', title: 'เอกสาร' },
-  ].map(t => ({
-    id: t.id,
-    title: t.title,
-    subtitle: '',
-    isActive: activeTab === t.id,
-    onClick: () => setActiveTab(t.id as any)
-  }));
 
   return (
     <div className="relative min-h-0">
@@ -135,27 +118,11 @@ const SalesInstallmentContractPage = () => {
         }
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
-            <div className="flex-1 min-w-0">
-              <LineTabs
-                tabs={stepItems.map(s => ({
-                  id: s.id,
-                  label: s.title,
-                }))}
-                activeTab={activeTab}
-                onChange={(id) => setActiveTab(id as any)}
-                className="!z-10 !static !border-none !px-0 !pt-0"
-              />
-            </div>
-          </div>
           <div className="p-6">
             <InstallmentContractForm
               {...formMethods}
               activeBranches={activeBranches}
               freebieCatalog={freebieCatalog}
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              setViewMode={() => navigate('/sales/installment/dashboard')}
             />
           </div>
         </div>

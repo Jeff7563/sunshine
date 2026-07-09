@@ -8,10 +8,10 @@ import {
   StockHistoryTable,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
-import type { RememberPreferenceState } from '@/features/stock/hooks/useLocalStorageState';
+import type { RememberPreferenceState } from '@/regionAPI/shared/useLocalStorageState';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import {
   countRecallByDoneFilter,
   recallStatusLabel,
@@ -354,3 +354,4 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
 };
 
 export default RecallDashboardView;
+

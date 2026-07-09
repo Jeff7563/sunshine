@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components/data-display/Typography';
 import { CustomerTab } from './tabs/CustomerTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { PricingTab } from './tabs/PricingTab';
@@ -6,20 +7,37 @@ import { PaymentTab } from './tabs/PaymentTab';
 
 export const SalesFinanceForm = ({
   formData, setField, setModalOpen,
-  activeTab, newAcc, setNewAcc, addAccessory, removeAccessory,
+  newAcc, setNewAcc, addAccessory, removeAccessory,
 }: any) => {
-
   const tabProps = {
-    formData, setField, setModalOpen, newAcc, setNewAcc, addAccessory, removeAccessory
+    formData, setField, setModalOpen, newAcc, setNewAcc, addAccessory, removeAccessory,
   };
 
   return (
-    <>
-      {activeTab === 'customer' && <CustomerTab {...tabProps} />}
-      {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
-      {activeTab === 'pricing' && <PricingTab {...tabProps} />}
-      {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
-      {activeTab === 'payment' && <PaymentTab {...tabProps} />}
-    </>
+    <div className="space-y-8">
+      <section className="space-y-4">
+        <SectionTitle className="px-1">ข้อมูลผู้เช่าซื้อ</SectionTitle>
+        <CustomerTab {...tabProps} />
+      </section>
+
+      <section className="space-y-4">
+        <SectionTitle className="px-1">ของแถมและอุปกรณ์</SectionTitle>
+        <AccessoriesTab {...tabProps} />
+      </section>
+
+      <section className="space-y-4">
+        <SectionTitle className="px-1">เงื่อนไขการจัดไฟแนนซ์</SectionTitle>
+        <PricingTab {...tabProps} />
+      </section>
+
+      <section className="space-y-4">
+        <SectionTitle className="px-1">กิจกรรมการขาย</SectionTitle>
+        <ActivitiesTab {...tabProps} />
+      </section>
+
+      <section className="space-y-4">
+        <PaymentTab {...tabProps} />
+      </section>
+    </div>
   );
 };

@@ -53,4 +53,4 @@ const MovementReport = () => {
     );
 };
 
-export default MovementReport;
+export default MovementReport;

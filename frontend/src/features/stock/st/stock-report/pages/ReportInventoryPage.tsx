@@ -19,7 +19,7 @@ import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
-import { useLocalStorageState } from '@/features/stock/hooks/useLocalStorageState';
+import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
@@ -441,3 +441,4 @@ const ReportInventoryPage = () => {
 };
 
 export default ReportInventoryPage;
+

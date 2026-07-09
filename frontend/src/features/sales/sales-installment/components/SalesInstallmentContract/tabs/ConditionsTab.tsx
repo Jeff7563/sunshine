@@ -4,11 +4,6 @@ import Button from '@/components/forms/Button';
 import {
   INST_INPUT as inputCls,
   INST_INPUT_RO as readOnlyCls,
-  INST_TAB_ROOT,
-  INST_SECTION_TITLE,
-  INST_GRID_2,
-  INST_FIELDSET,
-  INST_FIELDSET_LEGEND,
   INST_LOOKUP_BTN,
 } from '../installmentFormStyles';
 import { TbCalculator, TbListDetails, TbSearch } from 'react-icons/tb';
@@ -139,141 +134,136 @@ export const ConditionsTab = ({ formData, set, grandTotal, accessoryTotal, setMo
   };
 
   return (
-    <div className={INST_TAB_ROOT}>
-      <h3 className={INST_SECTION_TITLE}>เงื่อนไขการขายผ่อน</h3>
-
-      <fieldset className={INST_FIELDSET}>
-        <legend className={INST_FIELDSET_LEGEND}>ราคาขาย/เงินดาวน์</legend>
-        <div className={`mt-2 ${INST_GRID_2}`}>
-          <div className="space-y-4">
-            <UnitField
-              label="ราคาขายมาตรฐาน"
-              value={formData.vehicle_price}
-              onChange={(v) => set({ vehicle_price: v })}
-            />
-            <UnitField
-              label="ราคาขายผ่อน+อุปกรณ์"
-              value={installmentTotal}
-              onChange={(v) => set({ installment_price_with_accessories: v })}
-              unit="บาท"
-              suffix={
-                <button
-                  type="button"
-                  onClick={applyInstallmentTotal}
-                  className={INST_LOOKUP_BTN}
-                  title="คำนวณจากราคารถ+อุปกรณ์"
-                >
-                  <TbCalculator className="w-4 h-4" />
-                </button>
-              }
-            />
-            <UnitField
-              label="เงินดาวน์"
-              value={formData.down_payment}
-              onChange={(v) => set({ down_payment: v })}
-              unit="บาท"
-            />
-          </div>
-          <div className="space-y-4">
-            <UnitField
-              label="จำนวนงวดที่ผ่อน"
-              value={formData.lease_term_months}
-              onChange={(v) => set({ lease_term_months: v })}
-              unit="งวด"
-            />
-            <UnitField
-              label="ผ่อนชำระ"
-              value={formData.installment_interval_months ?? 1}
-              onChange={(v) => set({ installment_interval_months: v })}
-              unit="เดือนต่องวด"
-            />
-            <Field label="ใบกำกับเงินดาวน์">
-              <input
-                type="text"
-                value={formData.down_payment_receipt}
-                onChange={(e) => set({ down_payment_receipt: e.target.value })}
-                className={inputCls}
-              />
-            </Field>
-            <Field label="วันที่ใบกำกับ">
-              <DatePicker compact value={formData.down_payment_receipt_date} onChange={(val) => set({ down_payment_receipt_date: val })} />
-            </Field>
-          </div>
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
+          <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ราคาขาย/เงินดาวน์</h4>
+          <UnitField
+            label="ราคาขายมาตรฐาน"
+            value={formData.vehicle_price}
+            onChange={(v) => set({ vehicle_price: v })}
+          />
+          <UnitField
+            label="ราคาขายผ่อน+อุปกรณ์"
+            value={installmentTotal}
+            onChange={(v) => set({ installment_price_with_accessories: v })}
+            unit="บาท"
+            suffix={
+              <button
+                type="button"
+                onClick={applyInstallmentTotal}
+                className={INST_LOOKUP_BTN}
+                title="คำนวณจากราคารถ+อุปกรณ์"
+              >
+                <TbCalculator className="w-4 h-4" />
+              </button>
+            }
+          />
+          <UnitField
+            label="เงินดาวน์"
+            value={formData.down_payment}
+            onChange={(v) => set({ down_payment: v })}
+            unit="บาท"
+          />
         </div>
-      </fieldset>
 
-      {/* ── Section 2: สรุปคำนวณ ── */}
+        <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
+          <h4 className="text-sm font-bold text-gray-700 border-b pb-2">เงื่อนไขงวด</h4>
+          <UnitField
+            label="จำนวนงวดที่ผ่อน"
+            value={formData.lease_term_months}
+            onChange={(v) => set({ lease_term_months: v })}
+            unit="งวด"
+          />
+          <UnitField
+            label="ผ่อนชำระ"
+            value={formData.installment_interval_months ?? 1}
+            onChange={(v) => set({ installment_interval_months: v })}
+            unit="เดือนต่องวด"
+          />
+          <Field label="ใบกำกับเงินดาวน์">
+            <input
+              type="text"
+              value={formData.down_payment_receipt}
+              onChange={(e) => set({ down_payment_receipt: e.target.value })}
+              className={inputCls}
+            />
+          </Field>
+          <Field label="วันที่ใบกำกับ">
+            <DatePicker compact value={formData.down_payment_receipt_date} onChange={(val) => set({ down_payment_receipt_date: val })} />
+          </Field>
+        </div>
+
+        <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
+          <h4 className="text-sm font-bold text-gray-700 border-b pb-2">สรุปค่างวด</h4>
+          <SummaryValue
+            label="ค่างวดงวดแรก"
+            value={formData.first_monthly_payment}
+            tone="green"
+            onChange={(v) => set({ first_monthly_payment: v })}
+          />
+          <SummaryValue
+            label="งวดต่อไป"
+            value={formData.next_monthly_payment}
+            tone="green"
+            onChange={(v) => set({ next_monthly_payment: v })}
+          />
+          <SummaryValue
+            label="ราคาขายสดสุทธิ"
+            value={netCash}
+            tone="green"
+            onChange={(v) => set({ net_cash_price: v })}
+          />
+          <SummaryValue
+            label="ค่างวดสุดท้าย+ภาษี"
+            value={formData.last_monthly_payment}
+            tone="teal"
+            onChange={(v) => set({ last_monthly_payment: v })}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            icon={TbListDetails}
+            className="w-full"
+            onClick={() => {
+              set({
+                first_monthly_payment: formData.monthly_installment || formData.next_monthly_payment,
+                next_monthly_payment: formData.monthly_installment || formData.next_monthly_payment,
+                net_cash_price: netCash,
+                storefront_price_with_vat: storefrontPrice,
+                interest_amount:
+                  Math.max(0, installmentTotal - netCash - (formData.down_payment || 0)),
+              });
+            }}
+          >
+            รายละเอียด
+          </Button>
+        </div>
+      </div>
+
       <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3 sm:p-4">
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-start">
-          <div className="space-y-3">
-            <SummaryValue
-              label="ค่างวดงวดแรก"
-              value={formData.first_monthly_payment}
-              tone="green"
-              onChange={(v) => set({ first_monthly_payment: v })}
-            />
-            <SummaryValue
-              label="งวดต่อไป"
-              value={formData.next_monthly_payment}
-              tone="green"
-              onChange={(v) => set({ next_monthly_payment: v })}
-            />
-            <SummaryValue
-              label="ราคาขายสดสุทธิ"
-              value={netCash}
-              tone="green"
-              onChange={(v) => set({ net_cash_price: v })}
-            />
-          </div>
-          <div className="space-y-3">
-            <SummaryValue
-              label="ค่างวดสุดท้าย+ภาษี"
-              value={formData.last_monthly_payment}
-              tone="teal"
-              onChange={(v) => set({ last_monthly_payment: v })}
-            />
-            <SummaryValue
-              label="ราคาขายหน้าร้าน+Vat"
-              value={storefrontPrice}
-              tone="teal"
-              onChange={(v) => set({ storefront_price_with_vat: v })}
-            />
-            <SummaryValue
-              label="ดอกผลเช่าซื้อ"
-              value={formData.interest_amount}
-              tone="teal"
-              onChange={(v) => set({ interest_amount: v })}
-            />
-          </div>
-          <div className="flex md:items-start md:pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              icon={TbListDetails}
-              onClick={() => {
-                set({
-                  first_monthly_payment: formData.monthly_installment || formData.next_monthly_payment,
-                  next_monthly_payment: formData.monthly_installment || formData.next_monthly_payment,
-                  net_cash_price: netCash,
-                  storefront_price_with_vat: storefrontPrice,
-                  interest_amount:
-                    Math.max(0, installmentTotal - netCash - (formData.down_payment || 0)),
-                });
-              }}
-            >
-              รายละเอียด
-            </Button>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <SummaryValue
+            label="ราคาขายหน้าร้าน+Vat"
+            value={storefrontPrice}
+            tone="teal"
+            onChange={(v) => set({ storefront_price_with_vat: v })}
+          />
+          <SummaryValue
+            label="ดอกผลเช่าซื้อ"
+            value={formData.interest_amount}
+            tone="teal"
+            onChange={(v) => set({ interest_amount: v })}
+          />
         </div>
         <p className="mt-3 text-xs text-gray-400">
-          อุปกรณ์รวม {fmt(accessoryTotal)} บาท · ยอดผ่อน+อุปกรณ์ {fmt(installmentTotal)} บาท
+          อุปกรณ์รวม {fmt(accessoryTotal ?? 0)} บาท · ยอดผ่อน+อุปกรณ์ {fmt(installmentTotal)} บาท
         </p>
       </div>
 
-      {/* ── Section 3: เงื่อนไขเพิ่มเติม ── */}
-      <fieldset className={INST_FIELDSET}>
-        <legend className={INST_FIELDSET_LEGEND}>เงื่อนไขและอัตราดอกเบี้ย</legend>
-        <div className={`mt-2 ${INST_GRID_2}`}>
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
+          <h4 className="text-sm font-bold text-gray-700 border-b pb-2">เงื่อนไขและอัตราดอกเบี้ย (1)</h4>
           <div className="space-y-4">
             <Field label="วันดิวงวดแรก">
               <DatePicker compact value={formData.first_payment_date} onChange={(val) => set({ first_payment_date: val })} />
@@ -312,21 +302,11 @@ export const ConditionsTab = ({ formData, set, grandTotal, accessoryTotal, setMo
               onChange={(v) => set({ interest_rate: v })}
               unit="%ต่อปี"
             />
-            <LookupRow
-              label="รหัสพนักงานขาย"
-              code={formData.salesperson_code}
-              name={formData.salesperson_name}
-              onLookup={() => setModal('salesperson', true)}
-              onCodeChange={(v) => set({ salesperson_code: v })}
-            />
-            <LookupRow
-              label="กิจกรรมการขาย"
-              code={formData.sales_activity_code}
-              name={formData.sales_activity_name}
-              onLookup={() => setModal('salesActivity', true)}
-              onCodeChange={(v) => set({ sales_activity_code: v })}
-            />
           </div>
+        </div>
+
+        <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
+          <h4 className="text-sm font-bold text-gray-700 border-b pb-2">เงื่อนไขและอัตราดอกเบี้ย (2)</h4>
           <div className="space-y-4">
             <Field label="วันดิวงวดสุดท้าย">
               <DatePicker compact value={formData.last_payment_date} onChange={(val) => set({ last_payment_date: val })} />
@@ -387,6 +367,26 @@ export const ConditionsTab = ({ formData, set, grandTotal, accessoryTotal, setMo
                 <span className="text-sm text-gray-500 shrink-0">%ต่อเดือน</span>
               </div>
             </Field>
+          </div>
+        </div>
+
+        <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
+          <h4 className="text-sm font-bold text-gray-700 border-b pb-2">พนักงานขายและค่าคอม</h4>
+          <div className="space-y-4">
+            <LookupRow
+              label="รหัสพนักงานขาย"
+              code={formData.salesperson_code}
+              name={formData.salesperson_name}
+              onLookup={() => setModal('salesperson', true)}
+              onCodeChange={(v) => set({ salesperson_code: v })}
+            />
+            <LookupRow
+              label="กิจกรรมการขาย"
+              code={formData.sales_activity_code}
+              name={formData.sales_activity_name}
+              onLookup={() => setModal('salesActivity', true)}
+              onCodeChange={(v) => set({ sales_activity_code: v })}
+            />
             <UnitField
               label="ค่าคอมพนักงานขาย"
               value={formData.sales_commission}
@@ -394,7 +394,7 @@ export const ConditionsTab = ({ formData, set, grandTotal, accessoryTotal, setMo
             />
           </div>
         </div>
-      </fieldset>
+      </div>
     </div>
   );
 };

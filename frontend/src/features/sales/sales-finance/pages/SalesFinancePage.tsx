@@ -7,7 +7,6 @@ import {
 import Swal from 'sweetalert2';
 import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
-import { LineTabs } from '@/components/navigation/LineTabs';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
 import { useSalesFinanceForm } from '@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm';
@@ -20,7 +19,6 @@ export const SalesFinancePage = () => {
 		formData, setField,
 		items, setItems,
 		setViewMode,
-		activeTab, setActiveTab,
 		editingId, setEditingId,
 		newAcc, setNewAcc,
 		modalStates, setModalOpen,
@@ -62,20 +60,6 @@ export const SalesFinancePage = () => {
 		navigate('/sales/order/dashboard');
 	};
 
-
-	const stepItems = [
-		{ id: 'customer', title: 'ข้อมูลผู้เช่าซื้อ' },
-		{ id: 'accessories', title: 'ของแถมและอุปกรณ์' },
-		{ id: 'pricing', title: 'เงื่อนไขการจัดไฟแนนซ์' },
-		{ id: 'activities', title: 'กิจกรรมการขาย' },
-		{ id: 'payment', title: 'ข้อมูลการชำระเงิน' }
-	].map(t => ({
-		id: t.id,
-		title: t.title,
-		subtitle: '',
-		isActive: activeTab === t.id,
-		onClick: () => setActiveTab(t.id as any)
-	}));
 
 	const handleGoBack = () => {
 		if (isTransactionActive || editingId) {
@@ -125,25 +109,10 @@ export const SalesFinancePage = () => {
 				}
 			>
 				<div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-					<div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
-						<div className="flex-1 min-w-0">
-							<LineTabs
-								tabs={stepItems.map(s => ({
-									id: s.id,
-									label: s.title,
-								}))}
-								activeTab={activeTab}
-								onChange={(id) => setActiveTab(id as any)}
-								className="!z-10 !static !border-none !px-0 !pt-0"
-							/>
-						</div>
-					</div>
 					<div className="p-6">
 						<SalesFinanceForm
 							formData={formData} setField={setField} setModalOpen={setModalOpen}
-							activeTab={activeTab} setActiveTab={setActiveTab}
 							newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
-							handleSubmit={handleSubmit} setViewMode={() => navigate('/sales/order/dashboard')}
 						/>
 					</div>
 				</div>

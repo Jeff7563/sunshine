@@ -11,7 +11,7 @@ import {
   TbHistory
 } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import type {
   VehicleLifecycleMetrics,
   VehicleLifecycleSnapshot,
@@ -332,3 +332,4 @@ const VehicleOverviewTab: React.FC<VehicleOverviewTabProps> = ({
 };
 
 export default VehicleOverviewTab;
+

@@ -68,7 +68,12 @@ describe('requestJson — 3xx redirect (fetch ตามให้อัตโน�
   })
 })
 
-describe('requestJson — 4xx client error', () => {
+// NOTE: fetch.ts เรียก redirectToStatusPage(status, ...) ทุกครั้งที่ !res.ok
+// แต่ตัวจริงจะเด้งหน้า /status จริงเฉพาะ 408/429/5xx (ดู shouldShowStatusPage)
+// — 4xx ปกติ (400/403/404/409/422) แค่ throw ให้ component จัดการ ไม่เด้งหน้า
+// เทสชุดนี้ mock redirectToStatusPage จึงยืนยันได้แค่ "requestJson ส่ง status
+// ที่ถูกต้องเข้าไป" ส่วน "code ไหนเด้งจริง" เทสแยกที่ describe('shouldShowStatusPage')
+describe('requestJson — 4xx client error → throw (ส่ง status ให้ตัวตัดสินใจ)', () => {
   it.each([
     [400, 'Bad Request'],
     [401, 'Unauthorized'],
@@ -76,7 +81,7 @@ describe('requestJson — 4xx client error', () => {
     [404, 'Not Found'],
     [409, 'Conflict'],
     [422, 'Unprocessable'],
-  ])('%i → throw + เด้ง /status ตาม code', async (status, message) => {
+  ])('%i → throw + ส่ง status เข้า redirectToStatusPage', async (status, message) => {
     server.use(
       http.get('*/api/err', () => HttpResponse.json({ message }, { status })),
     )
@@ -91,8 +96,8 @@ describe('requestJson — 4xx client error', () => {
   })
 })
 
-describe('requestJson — 5xx server error', () => {
-  it.each([500, 502, 503, 504])('%i → throw + เด้ง /status ตาม code', async (status) => {
+describe('requestJson — 408/429/5xx server error → throw + ส่ง status', () => {
+  it.each([408, 429, 500, 502, 503, 504])('%i → throw + ส่ง status เข้า redirectToStatusPage', async (status) => {
     server.use(http.get('*/api/boom', () => HttpResponse.json({ message: 'x' }, { status })))
     await expect(requestJson('/api/boom', { method: 'GET' }, 'fail')).rejects.toThrow()
     expect(redirectToStatusPage).toHaveBeenCalledWith(status, '/api/boom', expect.anything())

@@ -6,25 +6,10 @@ import {
 } from 'react-icons/tb'
 import type { SubNavbarItem, SubNavbarChild } from '@/components/navigation/SubNavbar'
 
-/** เมนูย่อยภายใต้ "บันทึกการรับชำระ" ตามระบบเดิม */
+/** เมนูย่อยภายใต้ "บันทึกการรับชำระ" */
 export const FINANCE_PAYMENT_RECORD_CHILDREN: SubNavbarChild[] = [
-  { label: 'บันทึกยอดยกมาเครื่อง Cashier', path: '/finance/cashier-opening-balance' },
-  { label: 'บันทึกการรับชำระ', path: '/finance/payment' },
-  { label: 'บันทึกใบแจ้งหนี้ค่างวด Bill Collector', path: '/finance/bill-collector-invoice' },
-  { label: 'บันทึกการรับชำระเงินตาม Bill Collector', path: '/finance/bill-collector-payment' },
-  { label: 'บันทึกปิดรอบเงินเพื่อ Pay In', path: '/finance/pay-in-close' },
+  { label: 'บันทึกรับชำระ', path: '/finance/payment' },
   { label: 'ยกเลิกการรับค่างวด/ตัดสด', path: '/finance/cancel-installment' },
-  {
-    label: 'ระบบเช็ค',
-    children: [
-      { label: 'บันทึกเช็ค', path: '/finance/cheque/record' },
-      { label: 'เช็คคืน', path: '/finance/cheque/return' },
-      { label: 'สอบถามเช็ค', path: '/finance/cheque/inquiry' },
-    ],
-  },
-  { label: 'ปรับปรุงงวดที่ขาด', path: '/finance/adjust-missing-installment' },
-  { label: 'ปรับปรุงเช็คผ่าน กรณีมาจากการโอนข้อมูล', path: '/finance/adjust-cleared-cheque' },
-  { label: 'พิมพ์ซ้ำเอกสารการรับเงิน', path: '/finance/reprint-receipt' },
 ]
 
 /** เมนูแถบนำทางระบบการเงิน (SubNavbar) */
@@ -66,17 +51,6 @@ export const FINANCE_SUB_NAV_ITEMS: SubNavbarItem[] = [
 ]
 
 export const FINANCE_PLACEHOLDER_ROUTES = [
-  '/finance/cashier-opening-balance',
-  '/finance/bill-collector-invoice',
-  '/finance/bill-collector-payment',
-  '/finance/pay-in-close',
-  '/finance/cancel-installment',
-  '/finance/cheque/record',
-  '/finance/cheque/return',
-  '/finance/cheque/inquiry',
-  '/finance/adjust-missing-installment',
-  '/finance/adjust-cleared-cheque',
-  '/finance/reprint-receipt',
   '/finance/inquiry/outstanding-contract',
   '/finance/inquiry/payment-status',
   '/finance/inquiry/email-status',

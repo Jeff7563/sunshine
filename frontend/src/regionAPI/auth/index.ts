@@ -273,7 +273,11 @@ const getCompaniesByUsername = async (username: string): Promise<UserCompanyDto[
         {
           method: 'GET',
         },
-        'Failed to fetch user companies'
+        'Failed to fetch user companies',
+        // lookup แบบ soft: ฟังก์ชันนี้ catch แล้วคืน [] เองอยู่แล้ว
+        // จึงห้าม redirect ทั้งหน้าไป /status/:code เมื่อ backend สะดุด
+        // (ไม่งั้นหน้า login จะเด้ง 503 แทนที่จะแค่โชว์บริษัทว่าง)
+        { redirectOnError: false }
       )
     );
     return Array.isArray(payload) ? payload : [];

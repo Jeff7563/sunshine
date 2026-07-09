@@ -1,6 +1,6 @@
 import { BodyText } from '@/components/data-display/Typography';
 import { TbFileCheck, TbCalendar, TbUser, TbBuildingWarehouse, TbArrowRight, TbMapPin } from 'react-icons/tb';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import type { TransferApprovalItem } from '@/regionAPI/st/st_stock_transfer/types';
 
@@ -106,3 +106,4 @@ const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReview
 };
 
 export default ApprovalReviewHeader;
+

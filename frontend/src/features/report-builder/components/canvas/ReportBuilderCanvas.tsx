@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
 import type Konva from "konva";
 import { useReportBuilderStore } from '@/regionAPI/report-builder/pageHooks/store/useReportBuilderStore';
-import type { ReportDocumentSchema, ReportElement, ReportTableElement } from '@/regionAPI/report-builder/types/schema';
+import { DEFAULT_REPORT_SETTINGS, type ReportDocumentSchema, type ReportElement, type ReportTableElement } from '@/regionAPI/report-builder/types/schema';
 import { applyAutoFitToContents } from '@/regionAPI/report-builder/utils/tableAutoFit';
 import { clamp, snapPosition } from '@/regionAPI/report-builder/utils/canvasSnap';
 import {
@@ -205,11 +205,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   );
   const [isTableSelecting, setIsTableSelecting] = useState(false);
 
-  if (!activePage) {
-    return null;
-  }
-
-  const schema: ReportDocumentSchema = activePage.schema;
+  const schema: ReportDocumentSchema = activePage?.schema ?? {
+    version: 1,
+    settings: DEFAULT_REPORT_SETTINGS,
+    layers: [],
+    elements: [],
+    guides: { vertical: [], horizontal: [] },
+  };
   const { settings, layers, elements, guides } = schema;
 
   const visibleLayers = useMemo(() => {
@@ -1385,6 +1387,10 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       mergedCells: shiftMergedCellsForInsertedRow(element.mergedCells, safeInsertIndex),
     });
   };
+
+  if (!activePage) {
+    return null;
+  }
 
   return (
     <div

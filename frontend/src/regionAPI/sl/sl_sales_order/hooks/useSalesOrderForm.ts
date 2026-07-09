@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 export const useSalesOrderForm = () => {
   const [viewMode, setViewMode] = useState<'dashboard' | 'sales_form'>('dashboard');
-  const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'insurance' | 'payment'>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
 
@@ -33,8 +32,6 @@ export const useSalesOrderForm = () => {
   return {
     viewMode,
     setViewMode,
-    activeTab,
-    setActiveTab,
     editingId,
     setEditingId,
     modals,

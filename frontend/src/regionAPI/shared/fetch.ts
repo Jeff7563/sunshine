@@ -18,6 +18,23 @@ export interface RequestJsonOptions {
 const isAuthEndpoint = (endpoint: string): boolean =>
   endpoint.startsWith('/api/auth');
 
+const fetchWithBase = async (
+  baseUrl: string,
+  endpoint: string,
+  options: RequestInit,
+  controller: AbortController,
+): Promise<Response> => {
+  return fetch(`${baseUrl}${endpoint}`, {
+    ...options,
+    signal: controller.signal,
+    credentials: 'include',
+    headers: {
+      ...getHeaders(),
+      ...(options.headers || {}),
+    },
+  });
+};
+
 export const requestJson = async <T>(
   endpoint: string,
   options: RequestInit,
@@ -25,27 +42,19 @@ export const requestJson = async <T>(
   requestOptions: RequestJsonOptions = {},
 ): Promise<T> => {
   let res: Response;
-  
+
   // ตั้งค่า timeout 15000ms (15 วินาที) สำหรับทุกการเรียก API
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
-    res = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      signal: controller.signal,
-      credentials: 'include',
-      headers: {
-        ...getHeaders(),
-        ...(options.headers || {}),
-      },
-    });
-    clearTimeout(timeoutId);
+    res = await fetchWithBase(API_URL, endpoint, options, controller);
   } catch (error) {
-    clearTimeout(timeoutId);
     // เชื่อมต่อ backend ไม่ได้ (network error / abort) → หน้า 503
     redirectToOffline(endpoint);
     throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (!res.ok) {

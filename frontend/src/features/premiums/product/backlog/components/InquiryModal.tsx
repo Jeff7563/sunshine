@@ -106,4 +106,4 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
         </ModalFrame>
     );
 };
-
+

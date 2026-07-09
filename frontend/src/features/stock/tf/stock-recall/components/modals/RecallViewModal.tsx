@@ -7,7 +7,7 @@ import RecallFormHeader from '../form/RecallFormHeader';
 import RecallStockTable from '../form/RecallStockTable';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { formatDateCE } from '@/features/stock/utils/formatDate';
+import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import { canEditRecallItem, recallStatusBadgeType, recallStatusLabel } from '../../lib/recallHistoryUtils';
 
 interface RecallViewModalProps {
@@ -131,3 +131,4 @@ export default function RecallViewModal({ open, item, onClose, onEdit }: RecallV
     </DetailModalShell>
   );
 }
+

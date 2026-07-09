@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { isAuthBypassEnabled } from '@/features/auth/authBypass';
-import { evaluateRouteAccess } from '@/features/auth/utils/modulePath';
+import { evaluateRouteAccess } from '@/regionAPI/shared/modulePath';
 import ForbiddenRedirect from '@/features/auth/components/ForbiddenRedirect';
 
 interface ProtectedModuleRouteProps {
@@ -29,7 +28,7 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
     return <Navigate to="/login" replace />;
   }
 
-  if (isAuthBypassEnabled() || isAdmin()) {
+  if (isAdmin()) {
     return <>{children}</>;
   }
 
@@ -41,3 +40,4 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
 };
 
 export default ProtectedModuleRoute;
+

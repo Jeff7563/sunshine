@@ -2,7 +2,6 @@ import { PageTitle } from '@/components';
 import { useState, useEffect, useRef, type FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { isAuthBypassEnabled } from '@/features/auth/authBypass';
 import { authRegionAPI } from '../../../regionAPI/auth';
 import type { UserCompanyDto } from '../../../regionAPI/auth/types';
 import { FaEye, FaEyeSlash, FaSpinner, FaChevronDown, FaMagnifyingGlass } from 'react-icons/fa6';
@@ -26,17 +25,10 @@ const Login = () => {
 
   useOnClickOutside(companyDropdownRef, () => setIsCompanyOpen(false));
 
-  const { login, isAuthenticated, loading: authLoading } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const bypassAuth = isAuthBypassEnabled();
   const [userCompanies, setUserCompanies] = useState<UserCompanyDto[]>([]);
   const [loadingCompanies, setLoadingCompanies] = useState(false);
-
-  useEffect(() => {
-    if (!authLoading && bypassAuth && isAuthenticated) {
-      navigate('/dashboard', { replace: true });
-    }
-  }, [authLoading, bypassAuth, isAuthenticated, navigate]);
 
   const handleUsernameBlur = async () => {
     if (!username.trim()) {
@@ -105,13 +97,21 @@ const Login = () => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
+    // บังคับเลือกบริษัทก่อนเข้าสู่ระบบ — กันเข้าระบบโดยไม่ระบุบริษัท
+    if (selectedCompanyId === '') {
+      toast.error('กรุณาเลือกบริษัท', {
+        description: 'ต้องเลือกบริษัท / สาขา ก่อนเข้าสู่ระบบ',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
       const result = await login({
         username,
         password,
-        company_os_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
+        company_os_id: selectedCompanyId,
       });
       if (result.success) {
         if (selectedCompany) {
@@ -293,7 +293,7 @@ const Login = () => {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || selectedCompanyId === ''}
                 className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-black text-base font-semibold text-white shadow-[0_10px_18px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
