@@ -697,7 +697,11 @@ export default function ReceiveFormContainer() {
       id: w.id,
       warehouse_code: w.warehouse_code,
       warehouse_name: w.warehouse_name,
-      branch_id: branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
+      // Prefer the warehouse's own og_branch_id from the backend; fall back to
+      // matching branch_code only when it is missing.
+      branch_id:
+        w.og_branch_id ??
+        branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
       is_active: w.is_active,
     }))
     .filter((w: any) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
