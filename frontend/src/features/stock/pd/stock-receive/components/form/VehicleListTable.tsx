@@ -1,10 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight, FaCar } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
-import { DashboardMainTable, type ColumnDefinition } from '@/components';
+import { DashboardMainTable } from '@/components';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
-import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
+
+const VEHICLE_LIST_ALL_COLUMN_KEYS = [
+  'index', 'brand', 'model', 'color', 'chassis_no', 'engine_no', 'engine_size',
+  'invoice', 'tax_invoice', 'invoice_date', 'invoice_issuer', 'year', 'location',
+  'mileage', 'condition', 'status', 'aging_days', 'receive_condition', 'current_status',
+  'price', 'actions',
+];
+const VEHICLE_LIST_DEFAULT_VISIBLE_KEYS = [...VEHICLE_LIST_ALL_COLUMN_KEYS];
 
 type Props = {
   vehicleList: ReceiveVehicleItem[];
@@ -41,98 +53,10 @@ const VehicleListTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const defaultVisibleColumns = {
-    index: true, brand: true, model: true, color: true, chassis_no: true, engine_no: true, engine_size: true,
-    invoice: true, tax_invoice: true, invoice_date: true, invoice_issuer: true, year: true, location: true, mileage: true, condition: true, status: true, aging_days: true, receive_condition: true, current_status: true, price: true, actions: true
-  };
-
-  const [rememberPreference, setRememberPreference] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = window.localStorage.getItem('stock:receive:rememberPreference');
-        return saved ? JSON.parse(saved) : true;
-      } catch {
-        return true;
-      }
-    }
-    return true;
-  });
-
-  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const remember = window.localStorage.getItem('stock:receive:rememberPreference');
-        const shouldRemember = remember ? JSON.parse(remember) : true;
-        if (shouldRemember) {
-          const saved = window.localStorage.getItem('stock:receive:visibleColumns');
-          if (saved) {
-            return { ...defaultVisibleColumns, ...JSON.parse(saved) };
-          }
-        }
-      } catch (e) {
-        console.error('Error loading visibleColumns from localStorage', e);
-      }
-    }
-    return defaultVisibleColumns;
-  });
+  const rememberPreference = useRememberPreference('stock.receive.vehicleList.remember');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTaxInvoice, setSelectedTaxInvoice] = useState('');
-  
-  const [columnOrder, setColumnOrder] = useState<string[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const remember = window.localStorage.getItem('stock:receive:rememberPreference');
-        const shouldRemember = remember ? JSON.parse(remember) : true;
-        if (shouldRemember) {
-          const saved = window.localStorage.getItem('stock:receive:columnOrder');
-          if (saved) {
-            return JSON.parse(saved);
-          }
-        }
-      } catch (e) {
-        console.error('Error loading columnOrder from localStorage', e);
-      }
-    }
-    return [];
-  });
-
-  // Handle rememberPreference side effects
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem('stock:receive:rememberPreference', JSON.stringify(rememberPreference));
-        if (!rememberPreference) {
-          window.localStorage.removeItem('stock:receive:visibleColumns');
-          window.localStorage.removeItem('stock:receive:columnOrder');
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  }, [rememberPreference]);
-
-  // Persist visibleColumns changes
-  useEffect(() => {
-    if (rememberPreference && typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem('stock:receive:visibleColumns', JSON.stringify(visibleColumns));
-      } catch (e) {
-        console.error('Error saving visibleColumns to localStorage', e);
-      }
-    }
-  }, [visibleColumns, rememberPreference]);
-
-  // Persist columnOrder changes
-  useEffect(() => {
-    if (rememberPreference && typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem('stock:receive:columnOrder', JSON.stringify(columnOrder));
-      } catch (e) {
-        console.error('Error saving columnOrder to localStorage', e);
-      }
-    }
-  }, [columnOrder, rememberPreference]);
 
   // Extract unique tax invoice numbers
   const uniqueTaxInvoices = Array.from(
@@ -180,188 +104,196 @@ const VehicleListTable = ({
   const handlePrevPage = () => setCurrentPage(p => Math.max(1, p - 1));
   const handleNextPage = () => setCurrentPage(p => Math.min(totalPages, p + 1));
 
-  const allColumns: ColumnDefinition<ReceiveVehicleItem>[] = [
-    {
-      id: 'index',
-      header: 'อันดับ',
-      className: 'text-center w-12',
-      accessor: (_item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
-    },
-    {
-      id: 'brand',
-      header: 'ยี่ห้อ',
-      accessor: (item) => <BodyText as="span" className="font-medium text-slate-900 text-xs">{item.brand}</BodyText>,
-    },
-    {
-      id: 'model',
-      header: 'รุ่นสินค้าย่อย',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{item.model_desc} {item.sub_model}</BodyText>,
-    },
-    {
-      id: 'color',
-      header: 'สีรถ',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{item.color}</BodyText>,
-    },
-    {
-      id: 'chassis_no',
-      header: 'เลขถัง',
-      accessor: (item) => <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{item.chassis_no}</BodyText>,
-    },
-    {
-      id: 'engine_no',
-      header: 'เลขเครื่อง',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-500">{item.engine_no}</BodyText>,
-    },
-    {
-      id: 'engine_size',
-      header: 'CC',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{item.engine_size ? `${item.engine_size}` : '-'}</BodyText>,
-    },
-    {
-      id: 'invoice',
-      header: 'เลขที่ใบกำกับภาษี',
-      accessor: (item) => (
-        <BodyText as="span" className="px-2 py-1 bg-amber-50 text-amber-700 rounded-md text-[11px] font-medium border border-amber-200">
-          {item.invoice_no || '-'}
-        </BodyText>
-      ),
-    },
-    {
-      id: 'tax_invoice',
-      header: 'เลขที่ใบกำกับภาษี',
-      accessor: (item) => (
-        <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-medium border border-slate-200">
-          {item.tax_invoice_no || '-'}
-        </BodyText>
-      ),
-    },
-    {
-      id: 'invoice_date',
-      header: 'วันที่ใบกำกับ',
-      accessor: (item) => (
-        <BodyText as="span" className="text-[11px] font-medium text-slate-500 italic">
-          {(() => {
-            const dateStr = item.tax_invoice_date || item.invoice_date;
-            if (!dateStr) return 'วว/ดด/ปปปป';
-            const onlyDate = typeof dateStr === 'string' ? (dateStr.split('T')[0] || '') : '';
-            const parts = onlyDate.split('-');
-            if (parts.length === 3) {
-              const y = Number.parseInt(parts[0] || '0', 10);
-              const m = Number.parseInt(parts[1] || '0', 10);
-              const d = Number.parseInt(parts[2] || '0', 10);
-              return `${d}/${m}/${y + 543}`;
-            }
-            try { return new Date(dateStr).toLocaleDateString('th-TH'); } catch { return String(dateStr); }
-          })()}
-        </BodyText>
-      ),
-    },
-    {
-      id: 'invoice_issuer',
-      header: 'ผู้ออกใบกำกับ',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-600">{item.invoice_issuer_name || '-'}</BodyText>,
-    },
-    {
-      id: 'year',
-      header: 'ปีผลิต',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-indigo-600">{item.manufacture_year || '-'}</BodyText>,
-    },
-    {
-      id: 'location',
-      header: 'สถานที่เก็บ',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-medium text-slate-600 rounded-md border border-slate-200">{item.location || '-'}</BodyText>,
-    },
-    {
-      id: 'mileage',
-      header: 'เลขไมล์',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-500 tabular-nums">{item.mileage?.toLocaleString() || 0} กม.</BodyText>,
-    },
-    {
-      id: 'condition',
-      header: 'สภาพรถ',
-      className: 'text-center',
-      accessor: (item) => (
-        <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest ${getConditionClass(item.condition, defaultCondition)}`}>
-          {item.condition || defaultCondition}
-        </BodyText>
-      ),
-    },
-    {
-      id: 'status',
-      header: 'สถานะ',
-      className: 'text-center',
-      accessor: (item) => (
-        <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-medium border uppercase tracking-widest ${getStatusClass(item.stock_status)}`}>
-          {item.stock_status || 'พร้อมขาย'}
-        </BodyText>
-      ),
-    },
-    {
-      id: 'aging_days',
-      header: 'อายุสต็อก',
-      className: 'text-center',
-      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{item.aging_days || 0} วัน</BodyText>,
-    },
-    {
-      id: 'receive_condition',
-      header: 'เกรด (In)',
-      className: 'text-center',
-      accessor: (item) => (
-        <div className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-semibold justify-center min-w-[50px]">
-          <BodyText as="span" className="text-slate-600">{item.receive_condition || '-'}</BodyText>
-        </div>
-      ),
-    },
-    {
-      id: 'current_status',
-      header: 'เกรด (Out)',
-      className: 'text-center',
-      accessor: (item) => (
-        <div className="flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 text-[11px] font-semibold justify-center min-w-[50px]">
-          <BodyText as="span" className="text-indigo-600">{item.current_status || '-'}</BodyText>
-        </div>
-      ),
-    },
-    {
-      id: 'price',
-      header: 'ราคาขาย',
-      className: 'text-right font-semibold text-primary-600 text-xs tabular-nums tracking-tight',
-      accessor: (item) => ((item.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
-    },
-  ];
+  const columnDefs = useMemo(() => {
+    const cols = [
+      {
+        key: 'index',
+        header: 'อันดับ',
+        align: 'center' as const,
+        width: '48px',
+        sortable: false,
+        render: (_item: ReceiveVehicleItem, index?: number) => <span className="text-xs text-slate-400 font-semibold">{startIndex + (index ?? 0) + 1}</span>,
+      },
+      {
+        key: 'brand',
+        header: 'ยี่ห้อ',
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="font-medium text-slate-900 text-xs">{item.brand}</BodyText>,
+      },
+      {
+        key: 'model',
+        header: 'รุ่นสินค้าย่อย',
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{item.model_desc} {item.sub_model}</BodyText>,
+      },
+      {
+        key: 'color',
+        header: 'สีรถ',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{item.color}</BodyText>,
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขถัง',
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{item.chassis_no}</BodyText>,
+      },
+      {
+        key: 'engine_no',
+        header: 'เลขเครื่อง',
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-[11px] font-medium text-slate-500">{item.engine_no}</BodyText>,
+      },
+      {
+        key: 'engine_size',
+        header: 'CC',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{item.engine_size ? `${item.engine_size}` : '-'}</BodyText>,
+      },
+      {
+        key: 'invoice',
+        header: 'เลขที่ใบกำกับภาษี',
+        render: (item: ReceiveVehicleItem) => (
+          <BodyText as="span" className="px-2 py-1 bg-amber-50 text-amber-700 rounded-md text-[11px] font-medium border border-amber-200">
+            {item.invoice_no || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'tax_invoice',
+        header: 'เลขที่ใบกำกับภาษี',
+        render: (item: ReceiveVehicleItem) => (
+          <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-medium border border-slate-200">
+            {item.tax_invoice_no || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'invoice_date',
+        header: 'วันที่ใบกำกับ',
+        render: (item: ReceiveVehicleItem) => (
+          <BodyText as="span" className="text-[11px] font-medium text-slate-500 italic">
+            {(() => {
+              const dateStr = item.tax_invoice_date || item.invoice_date;
+              if (!dateStr) return 'วว/ดด/ปปปป';
+              const onlyDate = typeof dateStr === 'string' ? (dateStr.split('T')[0] || '') : '';
+              const parts = onlyDate.split('-');
+              if (parts.length === 3) {
+                const y = Number.parseInt(parts[0] || '0', 10);
+                const m = Number.parseInt(parts[1] || '0', 10);
+                const d = Number.parseInt(parts[2] || '0', 10);
+                return `${d}/${m}/${y + 543}`;
+              }
+              try { return new Date(dateStr).toLocaleDateString('th-TH'); } catch { return String(dateStr); }
+            })()}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'invoice_issuer',
+        header: 'ผู้ออกใบกำกับ',
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-[11px] font-medium text-slate-600">{item.invoice_issuer_name || '-'}</BodyText>,
+      },
+      {
+        key: 'year',
+        header: 'ปีผลิต',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-[11px] font-medium text-indigo-600">{item.manufacture_year || '-'}</BodyText>,
+      },
+      {
+        key: 'location',
+        header: 'สถานที่เก็บ',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-medium text-slate-600 rounded-md border border-slate-200">{item.location || '-'}</BodyText>,
+      },
+      {
+        key: 'mileage',
+        header: 'เลขไมล์',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-[11px] font-medium text-slate-500 tabular-nums">{item.mileage?.toLocaleString() || 0} กม.</BodyText>,
+      },
+      {
+        key: 'condition',
+        header: 'สภาพรถ',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => (
+          <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest ${getConditionClass(item.condition, defaultCondition)}`}>
+            {item.condition || defaultCondition}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => (
+          <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-medium border uppercase tracking-widest ${getStatusClass(item.stock_status)}`}>
+            {item.stock_status || 'พร้อมขาย'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'aging_days',
+        header: 'อายุสต็อก',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => <BodyText as="span" className="text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{item.aging_days || 0} วัน</BodyText>,
+      },
+      {
+        key: 'receive_condition',
+        header: 'เกรด (In)',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => (
+          <div className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-semibold justify-center min-w-[50px]">
+            <BodyText as="span" className="text-slate-600">{item.receive_condition || '-'}</BodyText>
+          </div>
+        ),
+      },
+      {
+        key: 'current_status',
+        header: 'เกรด (Out)',
+        align: 'center' as const,
+        render: (item: ReceiveVehicleItem) => (
+          <div className="flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 text-[11px] font-semibold justify-center min-w-[50px]">
+            <BodyText as="span" className="text-indigo-600">{item.current_status || '-'}</BodyText>
+          </div>
+        ),
+      },
+      {
+        key: 'price',
+        header: 'ราคาขาย',
+        align: 'right' as const,
+        render: (item: ReceiveVehicleItem) => (
+          <BodyText as="span" className="font-semibold text-primary-600 text-xs tabular-nums tracking-tight">
+            {((item.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          </BodyText>
+        ),
+      },
+    ];
 
-  if (!isReadOnly) {
-    allColumns.push({
-      id: 'actions',
-      header: 'จัดการ',
-      className: 'text-center w-16',
-      accessor: (item) => (
-        <div className="flex justify-center gap-1.5">
-          <button onClick={(e) => { e.stopPropagation(); onEditVehicle(item); }} className="w-6 h-6 flex items-center justify-center rounded-md text-indigo-500 hover:text-indigo-700 hover:bg-indigo-100 transition-all " title="แก้ไข"><FaPencil size={11} /></button>
-          <button onClick={(e) => { e.stopPropagation(); onDeleteVehicle(item.id); }} className="w-6 h-6 flex items-center justify-center rounded-md text-rose-500 hover:text-rose-700 hover:bg-rose-100 transition-all " title="ลบ"><FaTrash size={11} /></button>
-        </div>
-      ),
-    });
-  }
+    if (!isReadOnly) {
+      cols.push({
+        key: 'actions',
+        header: 'จัดการ',
+        align: 'center' as const,
+        width: '64px',
+        sortable: false,
+        render: (item: ReceiveVehicleItem) => (
+          <div className="flex justify-center gap-1.5">
+            <button onClick={(e) => { e.stopPropagation(); onEditVehicle(item); }} className="w-6 h-6 flex items-center justify-center rounded-md text-indigo-500 hover:text-indigo-700 hover:bg-indigo-100 transition-all " title="แก้ไข"><FaPencil size={11} /></button>
+            <button onClick={(e) => { e.stopPropagation(); onDeleteVehicle(item.id); }} className="w-6 h-6 flex items-center justify-center rounded-md text-rose-500 hover:text-rose-700 hover:bg-rose-100 transition-all " title="ลบ"><FaTrash size={11} /></button>
+          </div>
+        ),
+      });
+    }
 
-  const columns = allColumns.filter(col => visibleColumns[col.id!]);
+    return cols;
+  }, [startIndex, isReadOnly, defaultCondition, onEditVehicle, onDeleteVehicle]);
 
-  // Sort columns according to columnOrder if populated
-  const orderedColumns = [...columns].sort((a, b) => {
-    const aId = a.id as string;
-    const bId = b.id as string;
-    const aIndex = columnOrder.indexOf(aId);
-    const bIndex = columnOrder.indexOf(bId);
-    if (aIndex === -1 && bIndex === -1) return 0;
-    if (aIndex === -1) return 1;
-    if (bIndex === -1) return -1;
-    return aIndex - bIndex;
-  });
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: isReadOnly ? VEHICLE_LIST_ALL_COLUMN_KEYS.filter((k) => k !== 'actions') : VEHICLE_LIST_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: isReadOnly ? VEHICLE_LIST_DEFAULT_VISIBLE_KEYS.filter((k) => k !== 'actions') : VEHICLE_LIST_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.receive.vehicleList.columns',
+      persistenceEnabled: rememberPreference.enabled,
+    },
+  );
 
   return (
     <div className={`flex flex-col gap-4 mt-6 ${isModal ? 'flex-1 min-h-0' : ''}`}>
@@ -394,23 +326,13 @@ const VehicleListTable = ({
           />
         </div>
         <div>
-          <ColumnVisibilitySelector
-            columns={allColumns.map(col => ({ key: col.id as string, header: col.header }))}
-            visibleKeys={allColumns.filter(col => visibleColumns[col.id!]).map(col => col.id as string)}
-            onChange={(keys) => {
-              const nextVisible: Record<string, boolean> = {};
-              allColumns.forEach(col => {
-                if (col.id) {
-                  nextVisible[col.id] = keys.includes(col.id as string);
-                }
-              });
-              setVisibleColumns(nextVisible);
-            }}
+          <StockColumnPicker
+            {...columnPickerProps}
             layout="triple"
             buttonClassName="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm h-[38px]"
             rememberOptions={{
-              enabled: rememberPreference,
-              onChange: (next) => setRememberPreference(next),
+              enabled: rememberPreference.enabled,
+              onChange: rememberPreference.setEnabled,
               label: 'จำค่า',
             }}
           />
@@ -421,13 +343,20 @@ const VehicleListTable = ({
         title={isModal ? '' : `รายการรับรถรวม (${filteredVehicles.length} รายการ)`}
         icon={isModal ? (undefined as any) : FaCar}
         isWhiteHeader={true}
-        columns={orderedColumns}
+        columns={visibleColumns.map((col) => ({
+          header: col.header,
+          key: col.key,
+          sortable: col.sortable,
+          align: col.align,
+          width: col.width,
+          render: (item: ReceiveVehicleItem, index: number) => col.render(item, index),
+        }))}
         data={currentItems}
         emptyMessage="ยังไม่มีข้อมูลรถในรายการ"
         rowClassName={(item: ReceiveVehicleItem) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
         containerClassName={isModal ? 'bg-transparent flex-1 flex flex-col min-h-0' : 'bg-white rounded-xl border border-slate-200 shadow-sm'}
         enableColumnReorder={true}
-        onColumnOrderChange={(newOrder) => setColumnOrder(newOrder)}
+        onColumnOrderChange={handleColumnOrderChange}
       />
 
       {/* Pagination Footer */}

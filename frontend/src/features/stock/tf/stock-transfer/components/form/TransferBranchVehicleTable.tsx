@@ -8,6 +8,7 @@ import {
   StockHistoryTable,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
+import { useRememberPreference, useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import type { BranchTransferVehicleRow } from '../../lib/transferVehicleMappers';
 
 type VehicleRow = BranchTransferVehicleRow & { _isSelected: boolean };
@@ -91,12 +92,13 @@ const TransferBranchVehicleTable = ({
   onSelectedIdsChange,
   isReadOnly = false,
 }: TransferBranchVehicleTableProps) => {
-  const [internalSearch, setInternalSearch] = useState('');
-  const [brandFilters, setBrandFilters] = useState<string[]>([]);
-  const [modelFilters, setModelFilters] = useState<string[]>([]);
-  const [colorFilters, setColorFilters] = useState<string[]>([]);
-  const [warehouseFilters, setWarehouseFilters] = useState<string[]>([]);
-  const [sourceFilters, setSourceFilters] = useState<string[]>([]);
+  const rememberPreferences = useRememberPreference('stock.transfer.branchVehicle.remember');
+  const [internalSearch, setInternalSearch] = useLocalStorageState('stock.transfer.branchVehicle.search', '', { enabled: rememberPreferences.enabled });
+  const [brandFilters, setBrandFilters] = useLocalStorageState('stock.transfer.branchVehicle.brand', [] as string[], { enabled: rememberPreferences.enabled });
+  const [modelFilters, setModelFilters] = useLocalStorageState('stock.transfer.branchVehicle.model', [] as string[], { enabled: rememberPreferences.enabled });
+  const [colorFilters, setColorFilters] = useLocalStorageState('stock.transfer.branchVehicle.color', [] as string[], { enabled: rememberPreferences.enabled });
+  const [warehouseFilters, setWarehouseFilters] = useLocalStorageState('stock.transfer.branchVehicle.warehouse', [] as string[], { enabled: rememberPreferences.enabled });
+  const [sourceFilters, setSourceFilters] = useLocalStorageState('stock.transfer.branchVehicle.source', [] as string[], { enabled: rememberPreferences.enabled });
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -515,7 +517,13 @@ const TransferBranchVehicleTable = ({
 
   const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
     columnDefs,
-    { allKeys: ALL_COLUMN_KEYS, defaultVisibleKeys: DEFAULT_VISIBLE_KEYS, pinnedKeys: ['select'] },
+    {
+      allKeys: ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['select'],
+      storageKey: 'stock.transfer.branchVehicle.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
   );
 
   return (
@@ -667,7 +675,21 @@ const TransferBranchVehicleTable = ({
                 alwaysShow: true,
               },
             ]}
-            extraActions={<StockColumnPicker {...columnPickerProps} />}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
           />
         </div>
       </header>
