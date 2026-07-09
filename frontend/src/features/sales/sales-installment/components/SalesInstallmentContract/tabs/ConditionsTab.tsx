@@ -13,6 +13,11 @@ const fmt = (n: number) =>
 
 const parseNum = (raw: string) => Number(String(raw).replace(/[^0-9.]/g, '')) || 0;
 
+const numDisplay = (value: number | string) => {
+  const n = typeof value === 'number' ? value : parseNum(String(value));
+  return n === 0 ? '' : value;
+};
+
 const SummaryValue = ({
   label,
   value,
@@ -37,9 +42,10 @@ const SummaryValue = ({
       </div>
       <input
         type="text"
-        value={onChange ? display : fmt(display)}
+        value={onChange ? numDisplay(display) : display === 0 ? '' : fmt(display)}
         readOnly={!onChange}
         onChange={(e) => onChange?.(parseNum(e.target.value))}
+        placeholder={onChange ? '0.00' : undefined}
         className={`flex-1 min-w-0 px-3 py-2 text-sm font-semibold text-gray-900 text-right tabular-nums outline-none ${
           onChange ? 'bg-white focus:bg-primary-50/30' : 'bg-white cursor-default'
         }`}
@@ -100,9 +106,10 @@ const UnitField = ({
     <div className="flex items-center gap-2">
       <input
         type="text"
-        value={value}
+        value={numDisplay(value)}
         readOnly={readOnly}
         onChange={(e) => onChange?.(parseNum(e.target.value))}
+        placeholder={onChange && !readOnly ? '0.00' : undefined}
         className={readOnly ? `${readOnlyCls} flex-1` : `${inputCls} flex-1`}
       />
       {suffix}

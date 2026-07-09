@@ -8,6 +8,8 @@ import {
 
 const lookupProps = { hideLabel: true, compact: true } as const;
 
+const numDisplay = (n: number | string | undefined) => (n === 0 || n === '0' ? '' : n ?? '');
+
 export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => (
   <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
     {/* Col 1: ผู้แนะนำและวิธีคำนวณ */}
@@ -40,13 +42,13 @@ export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => 
       <h4 className="text-sm font-bold text-gray-700 border-b pb-2">การชำระเงิน</h4>
 
       <Field label="ชำระเงินดาวน์แล้ว">
-        <input type="text" value={formData.down_payment} onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
+        <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="รับชำระเงินแล้วทั้งหมด">
-        <input type="text" value={formData.down_payment} onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
+        <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="ค่าคอมบุคคลนอก">
-        <input type="text" value={formData.external_referrer_commission} onChange={(e) => set({ external_referrer_commission: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
+        <input type="text" value={numDisplay(formData.external_referrer_commission)} placeholder="0.00" onChange={(e) => set({ external_referrer_commission: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
     </div>
 
@@ -55,10 +57,10 @@ export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => 
       <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ค่าใช้จ่ายและหมายเหตุ</h4>
 
       <Field label="ค่าของแถม">
-        <input type="text" value={accessoryTotal} readOnly className={readOnlyCls} />
+        <input type="text" value={numDisplay(accessoryTotal)} readOnly className={readOnlyCls} />
       </Field>
       <Field label="ค่าใช้จ่ายอื่นๆ">
-        <input type="text" value={formData.other_expenses} onChange={(e) => set({ other_expenses: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
+        <input type="text" value={numDisplay(formData.other_expenses)} placeholder="0.00" onChange={(e) => set({ other_expenses: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="หมายเหตุ">
         <textarea value={formData.remarks} onChange={(e) => set({ remarks: e.target.value })} className={INST_TEXTAREA} placeholder="หมายเหตุเพิ่มเติม" />
