@@ -35,9 +35,16 @@ import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSe
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
-import { DashboardMainTable } from '@/components/data-display';
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
+
+const RECEIVE_SUMMARY_ALL_COLUMN_KEYS = ['index', 'creditor_code', 'creditor_name', 'count', 'total'];
+const RECEIVE_SUMMARY_DEFAULT_VISIBLE_KEYS = [...RECEIVE_SUMMARY_ALL_COLUMN_KEYS];
 
 interface ReceiveSummaryRow {
   id: number;
@@ -268,6 +275,68 @@ const ReportReceiveSummaryPage = () => {
     setStockStatus("all");
     setProcessedData([]);
   };
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '60px',
+        sortable: false,
+        render: (_row: ReceiveSummaryRow, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+            {(currentPage - 1) * pageSize + (index ?? 0) + 1}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'creditor_code',
+        header: 'รหัสเจ้าหนี้',
+        render: (row: ReceiveSummaryRow) => (
+          <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.creditor_code || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'creditor_name',
+        header: 'ชื่อเจ้าหนี้',
+        render: (row: ReceiveSummaryRow) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.creditor_name}</BodyText>
+        ),
+      },
+      {
+        key: 'count',
+        header: 'จำนวนรับเข้า (คัน)',
+        align: 'center' as const,
+        render: (row: ReceiveSummaryRow) => (
+          <BodyText as="span" className="text-slate-900 font-bold font-mono bg-zinc-50 px-3 py-1 rounded-lg border border-zinc-200/60">
+            {row.count.toLocaleString()}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'total',
+        header: 'ราคาทุนสุทธิสะสม (บาท)',
+        align: 'right' as const,
+        render: (row: ReceiveSummaryRow) => (
+          <BodyText as="span" className="text-slate-900 font-bold font-mono text-[14px]">
+            {(row.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          </BodyText>
+        ),
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: RECEIVE_SUMMARY_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: RECEIVE_SUMMARY_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.receiveSummary.columns',
+    },
+  );
 
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -543,77 +612,14 @@ const ReportReceiveSummaryPage = () => {
 
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-                <DashboardMainTable
+                <StockHistoryTable
                   title="สรุปผลการรับสินค้าแยกตามเจ้าหนี้"
                   subtitle={`ข้อมูล ณ วันที่ประมวลผล | เจ้าหนี้ ${processedData.length} ราย`}
                   icon={TbChartBar}
-                  isWhiteHeader={true}
+                  headerActions={<StockColumnPicker {...columnPickerProps} />}
                   data={paginatedResults}
-                  columns={[
-                    {
-                      header: "#",
-                      width: "60px",
-                      align: "center",
-                      render: (_, idx) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-400 font-medium font-mono text-xs"
-                        >
-                          {(currentPage - 1) * pageSize + idx + 1}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "รหัสเจ้าหนี้",
-                      key: "creditor_code",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-primary-600 font-bold tracking-wider font-mono text-sm"
-                        >
-                          {row.creditor_code || "-"}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "ชื่อเจ้าหนี้",
-                      key: "creditor_name",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.creditor_name}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "จำนวนรับเข้า (คัน)",
-                      align: "center",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-900 font-bold font-mono bg-zinc-50 px-3 py-1 rounded-lg border border-zinc-200/60"
-                        >
-                          {row.count.toLocaleString()}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "ราคาทุนสุทธิสะสม (บาท)",
-                      align: "right",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-900 font-bold font-mono text-[14px]"
-                        >
-                          {(row.total || 0).toLocaleString("th-TH", {
-                            minimumFractionDigits: 2,
-                          })}
-                        </BodyText>
-                      ),
-                    },
-                  ]}
+                  visibleColumns={visibleColumns}
+                  onColumnOrderChange={handleColumnOrderChange}
                   pagination={{
                     currentPage,
                     totalItems: totalResults,

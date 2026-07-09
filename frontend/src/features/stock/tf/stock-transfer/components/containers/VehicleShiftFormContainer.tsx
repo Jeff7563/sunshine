@@ -11,12 +11,27 @@ import {
   DashboardMainTable,
 } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+
+const VEHICLE_SHIFT_ALL_COLUMN_KEYS = ['chassis_no', 'model_desc', 'color', 'car_condition'];
+const VEHICLE_SHIFT_DEFAULT_VISIBLE_KEYS = [...VEHICLE_SHIFT_ALL_COLUMN_KEYS];
+
+interface ShiftVehicleRow {
+  chassis_no: string;
+  brand: string;
+  model_desc: string;
+  color: string;
+  car_condition: string;
+}
 
 const VehicleShiftFormContainer = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
@@ -95,6 +110,36 @@ const VehicleShiftFormContainer = () => {
   const [modals, setModals] = useState({ chassis: false, branch: false, warehouse: false, transfer: false });
   const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
   const [isTransactionActive, setIsTransactionActive] = useState(true);
+
+  const shiftColumnDefs = useMemo(
+    () => [
+      { key: 'chassis_no', header: 'เลขตัวถัง', sortable: true, render: (row: ShiftVehicleRow) => row.chassis_no },
+      { key: 'model_desc', header: 'รายละเอียดรถ (ยี่ห้อ / รุ่น)', sortable: true, render: (row: ShiftVehicleRow) => `${row.brand} ${row.model_desc}` },
+      { key: 'color', header: 'สีรถ', sortable: true, render: (row: ShiftVehicleRow) => row.color },
+      {
+        key: 'car_condition',
+        header: 'ประเภท',
+        render: (row: ShiftVehicleRow) => (
+          <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+            row.car_condition === 'ใหม่' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'
+          }`}>
+            {row.car_condition}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
+
+  const {
+    visibleColumns: shiftVisibleColumns,
+    handleColumnOrderChange: handleShiftColumnOrderChange,
+    columnPickerProps: shiftColumnPickerProps,
+  } = useStockTableColumns(shiftColumnDefs, {
+    allKeys: VEHICLE_SHIFT_ALL_COLUMN_KEYS,
+    defaultVisibleKeys: VEHICLE_SHIFT_DEFAULT_VISIBLE_KEYS,
+    storageKey: 'stock.transfer.vehicleShift.columns',
+  });
 
   const handleNew = () => {
     const startNew = () => {
@@ -235,6 +280,9 @@ const VehicleShiftFormContainer = () => {
                     onChange: setSearchQuery,
                     placeholder: 'ค้นหาเลขตัวถัง, ยี่ห้อ, สี...',
                   }}
+                  headerActions={<StockColumnPicker {...shiftColumnPickerProps} />}
+                  enableColumnReorder
+                  onColumnOrderChange={handleShiftColumnOrderChange}
                   data={transferVehicles.filter(v =>
                     !searchQuery ||
                     v.chassis_no.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -242,21 +290,7 @@ const VehicleShiftFormContainer = () => {
                     v.model_desc?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                     v.color?.toLowerCase().includes(searchQuery.toLowerCase()),
                   )}
-                  columns={[
-                    { id: 'chassis_no', header: 'เลขตัวถัง', key: 'chassis_no', sortable: true },
-                    { id: 'model_desc', header: 'รายละเอียดรถ (ยี่ห้อ / รุ่น)', accessor: (row: { brand: string; model_desc: string }) => `${row.brand} ${row.model_desc}`, sortable: true },
-                    { id: 'color', header: 'สีรถ', key: 'color', sortable: true },
-                    {
-                      id: 'car_condition', header: 'ประเภท',
-                      accessor: (row: { car_condition: string }) => (
-                        <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-                          row.car_condition === 'ใหม่' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'
-                        }`}>
-                          {row.car_condition}
-                        </span>
-                      ),
-                    },
-                  ]}
+                  columns={shiftVisibleColumns}
                 />
               </div>
             )}

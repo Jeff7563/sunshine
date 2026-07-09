@@ -32,10 +32,17 @@ import {
 import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { DashboardMainTable } from '@/components/data-display';
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
+
+const TRANSFER_WAREHOUSE_ALL_COLUMN_KEYS = ['index', 'transfer_no', 'transfer_date', 'from_warehouse_name', 'to_warehouse_name', 'brand_model', 'chassis_no', 'status'];
+const TRANSFER_WAREHOUSE_DEFAULT_VISIBLE_KEYS = [...TRANSFER_WAREHOUSE_ALL_COLUMN_KEYS];
 
 type SortOrder = "by_branch" | "by_date" | "by_brand_product" | "by_type";
 type PrintType = "horizontal" | "vertical";
@@ -204,6 +211,102 @@ const ReportTransferWarehousePage = () => {
     (v) => v.status === "cancelled",
   ).length;
   const pendingCount = processedData.length - completedCount - cancelledCount;
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '60px',
+        sortable: false,
+        render: (_row: WarehouseTransferVehicle, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+            {(currentPage - 1) * pageSize + (index ?? 0) + 1}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'transfer_no',
+        header: 'เลขที่ใบโอน',
+        render: (row: WarehouseTransferVehicle) => (
+          <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.transfer_no || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'transfer_date',
+        header: 'วันที่โอน',
+        render: (row: WarehouseTransferVehicle) => (
+          <BodyText as="span" className="text-slate-600 font-medium font-mono text-xs">{row.transfer_date}</BodyText>
+        ),
+      },
+      {
+        key: 'from_warehouse_name',
+        header: 'คลังต้นทาง',
+        render: (row: WarehouseTransferVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.from_warehouse_name}</BodyText>
+        ),
+      },
+      {
+        key: 'to_warehouse_name',
+        header: 'คลังปลายทาง',
+        render: (row: WarehouseTransferVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.to_warehouse_name}</BodyText>
+        ),
+      },
+      {
+        key: 'brand_model',
+        header: 'รถ (ยี่ห้อ/รุ่น)',
+        render: (row: WarehouseTransferVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model}</BodyText>
+        ),
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง (VIN)',
+        render: (row: WarehouseTransferVehicle) => (
+          <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-xs">{row.chassis_no}</BodyText>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        align: 'center' as const,
+        render: (row: WarehouseTransferVehicle) => {
+          const statusStyles: Record<string, string> = {
+            completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+            received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+            approved: 'bg-blue-50 text-blue-700 border-blue-100',
+            pending: 'bg-amber-50 text-amber-700 border-amber-100',
+            cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
+          };
+          const statusLabels: Record<string, string> = {
+            completed: 'โอนแล้ว',
+            received: 'รับแล้ว',
+            approved: 'อนุมัติแล้ว',
+            pending: 'รอโอน',
+            cancelled: 'ยกเลิก',
+          };
+          return (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.status] || statusStyles.pending}`}>
+              {statusLabels[row.status] || row.status}
+            </span>
+          );
+        },
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: TRANSFER_WAREHOUSE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: TRANSFER_WAREHOUSE_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.transferWarehouse.columns',
+    },
+  );
 
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -450,122 +553,14 @@ const ReportTransferWarehousePage = () => {
 
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-                <DashboardMainTable
+                <StockHistoryTable
                   title="รายการโอนย้ายระหว่างคลัง"
                   subtitle={`ข้อมูล ณ วันที่ออกรายงาน | โอนย้ายสำเร็จ ${completedCount} รายการ, รอรับ ${pendingCount} รายการ`}
                   icon={TbChartBar}
-                  isWhiteHeader={true}
+                  headerActions={<StockColumnPicker {...columnPickerProps} />}
                   data={paginatedResults}
-                  columns={[
-                    {
-                      header: "#",
-                      width: "60px",
-                      align: "center",
-                      render: (_, idx) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-400 font-medium font-mono text-xs"
-                        >
-                          {(currentPage - 1) * pageSize + idx + 1}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขที่ใบโอน",
-                      key: "transfer_no",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-primary-600 font-bold tracking-wider font-mono text-sm"
-                        >
-                          {row.transfer_no || "-"}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "วันที่โอน",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-600 font-medium font-mono text-xs"
-                        >
-                          {row.transfer_date}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "คลังต้นทาง",
-                      key: "from_warehouse_name",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-semibold text-sm"
-                        >
-                          {row.from_warehouse_name}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "คลังปลายทาง",
-                      key: "to_warehouse_name",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-semibold text-sm"
-                        >
-                          {row.to_warehouse_name}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "รถ (ยี่ห้อ/รุ่น)",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.brand} {row.model}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขตัวถัง (VIN)",
-                      key: "chassis_no",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-900 font-bold font-mono tracking-widest text-xs"
-                        >
-                          {row.chassis_no}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "สถานะ",
-                      align: "center",
-                      render: (row) => {
-                        const statusStyles: Record<string, string> = {
-                          completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                          received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                          approved: 'bg-blue-50 text-blue-700 border-blue-100',
-                          pending: 'bg-amber-50 text-amber-700 border-amber-100',
-                          cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
-                        };
-                        const statusLabels: Record<string, string> = {
-                          completed: 'โอนแล้ว',
-                          received: 'รับแล้ว',
-                          approved: 'อนุมัติแล้ว',
-                          pending: 'รอโอน',
-                          cancelled: 'ยกเลิก',
-                        };
-                        return (
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.status] || statusStyles.pending}`}>
-                            {statusLabels[row.status] || row.status}
-                          </span>
-                        );
-                      },
-                    },
-                  ]}
+                  visibleColumns={visibleColumns}
+                  onColumnOrderChange={handleColumnOrderChange}
                   pagination={{
                     currentPage,
                     totalItems: totalResults,

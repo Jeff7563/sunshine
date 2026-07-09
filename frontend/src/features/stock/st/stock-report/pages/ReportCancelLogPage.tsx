@@ -4,19 +4,26 @@ import {
   Button, DatePicker, SelectField,
   BodyText, SectionTitle,
 } from '@/components';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
-import { 
-  TbFilter, TbPlayerPlay, TbUser, 
-  TbDownload, TbRefresh, 
+import {
+  TbFilter, TbPlayerPlay, TbUser,
+  TbDownload, TbRefresh,
   TbCoins, TbChevronDown, TbChevronUp, TbHistory,
   TbArrowLeft
 } from 'react-icons/tb';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { DashboardMainTable } from '@/components/data-display';
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
+
+const CANCEL_LOG_ALL_COLUMN_KEYS = ['index', 'cancel_date', 'cancel_no', 'ref_doc', 'cancel_type', 'chassis_no', 'amount', 'remark'];
+const CANCEL_LOG_DEFAULT_VISIBLE_KEYS = [...CANCEL_LOG_ALL_COLUMN_KEYS];
 
 interface CancelLogItem {
   id: number;
@@ -122,6 +129,105 @@ const ReportCancelLogPage = () => {
       default: return 'bg-zinc-50 text-slate-700 border-zinc-100';
     }
   };
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '52px',
+        sortable: false,
+        render: (_row: CancelLogItem, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+            {(currentPage - 1) * pageSize + (index ?? 0) + 1}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'cancel_date',
+        header: 'วันที่ยกเลิก / ผู้ทำรายการ',
+        render: (row: CancelLogItem) => (
+          <div className="flex flex-col gap-0.5">
+            <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.cancel_date}</BodyText>
+            <BodyText as="span" className="text-[10px] font-bold text-slate-400 tracking-widest">BY: {row.created_by}</BodyText>
+          </div>
+        ),
+      },
+      {
+        key: 'cancel_no',
+        header: 'เลขที่เอกสารยกเลิก',
+        render: (row: CancelLogItem) => (
+          <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">
+            {row.cancel_no}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'ref_doc',
+        header: 'เอกสารอ้างอิง / วันที่',
+        render: (row: CancelLogItem) => (
+          <div className="flex flex-col gap-0.5">
+            <BodyText as="span" className="text-indigo-600 font-semibold text-sm">{row.ref_doc_no}</BodyText>
+            <BodyText as="span" className="text-[10px] font-bold text-slate-400 tracking-widest">{row.ref_doc_date}</BodyText>
+          </div>
+        ),
+      },
+      {
+        key: 'cancel_type',
+        header: 'ประเภทเอกสาร',
+        render: (row: CancelLogItem) => (
+          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getDocTypeBadgeClass(row.cancel_type)} whitespace-nowrap`}>
+            {getDocTypeLabel(row.cancel_type)}
+          </span>
+        ),
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง (VIN)',
+        render: (row: CancelLogItem) => (
+          <div className="flex flex-col gap-0.5">
+            <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-wider text-xs">{row.chassis_no}</BodyText>
+            {row.contract_no !== '-' && (
+              <BodyText as="span" className="text-[10px] font-semibold text-primary-500 uppercase tracking-widest">
+                CONTRACT: {row.contract_no}
+              </BodyText>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'amount',
+        header: 'ยอดเงิน (บาท)',
+        align: 'right' as const,
+        render: (row: CancelLogItem) => (
+          <BodyText as="span" className="text-slate-900 font-black font-mono text-sm">
+            {(row.amount || 0).toLocaleString('th-TH')}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'remark',
+        header: 'สาเหตุการยกเลิก',
+        render: (row: CancelLogItem) => (
+          <BodyText as="span" className="text-slate-500 font-medium text-xs leading-relaxed block max-w-[200px]">
+            {row.remark}
+          </BodyText>
+        ),
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: CANCEL_LOG_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: CANCEL_LOG_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.cancelLog.columns',
+    },
+  );
 
   return (
     <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
@@ -269,88 +375,14 @@ const ReportCancelLogPage = () => {
 
               {/* Data Table */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-                <DashboardMainTable
+                <StockHistoryTable
                   title="ประวัติการยกเลิกเอกสารในระบบสต็อก"
                   subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รวม ${processedData.length} รายการ`}
                   icon={TbHistory}
-                  isWhiteHeader={true}
+                  headerActions={<StockColumnPicker {...columnPickerProps} />}
                   data={paginatedLogs}
-                  columns={[
-                    {
-                      header: '#',
-                      width: '52px',
-                      align: 'center',
-                      render: (_, idx) => (
-                        <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
-                          {(currentPage - 1) * pageSize + idx + 1}
-                        </BodyText>
-                      )
-                    },
-                    {
-                      header: 'วันที่ยกเลิก / ผู้ทำรายการ',
-                      render: (row) => (
-                        <div className="flex flex-col gap-0.5">
-                          <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.cancel_date}</BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold text-slate-400 tracking-widest">BY: {row.created_by}</BodyText>
-                        </div>
-                      )
-                    },
-                    {
-                      header: 'เลขที่เอกสารยกเลิก',
-                      render: (row) => (
-                        <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">
-                          {row.cancel_no}
-                        </BodyText>
-                      )
-                    },
-                    {
-                      header: 'เอกสารอ้างอิง / วันที่',
-                      render: (row) => (
-                        <div className="flex flex-col gap-0.5">
-                          <BodyText as="span" className="text-indigo-600 font-semibold text-sm">{row.ref_doc_no}</BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold text-slate-400 tracking-widest">{row.ref_doc_date}</BodyText>
-                        </div>
-                      )
-                    },
-                    {
-                      header: 'ประเภทเอกสาร',
-                      render: (row) => (
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getDocTypeBadgeClass(row.cancel_type)} whitespace-nowrap`}>
-                          {getDocTypeLabel(row.cancel_type)}
-                        </span>
-                      )
-                    },
-                    {
-                      header: 'เลขตัวถัง (VIN)',
-                      render: (row) => (
-                        <div className="flex flex-col gap-0.5">
-                          <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-wider text-xs">{row.chassis_no}</BodyText>
-                          {row.contract_no !== '-' && (
-                            <BodyText as="span" className="text-[10px] font-semibold text-primary-500 uppercase tracking-widest">
-                              CONTRACT: {row.contract_no}
-                            </BodyText>
-                          )}
-                        </div>
-                      )
-                    },
-                    {
-                      header: 'ยอดเงิน (บาท)',
-                      align: 'right',
-                      render: (row) => (
-                        <BodyText as="span" className="text-slate-900 font-black font-mono text-sm">
-                          {(row.amount || 0).toLocaleString('th-TH')}
-                        </BodyText>
-                      )
-                    },
-                    {
-                      header: 'สาเหตุการยกเลิก',
-                      render: (row) => (
-                        <BodyText as="span" className="text-slate-500 font-medium text-xs leading-relaxed block max-w-[200px]">
-                          {row.remark}
-                        </BodyText>
-                      )
-                    }
-                  ]}
+                  visibleColumns={visibleColumns}
+                  onColumnOrderChange={handleColumnOrderChange}
                   pagination={{
                     currentPage,
                     totalItems: processedData.length,

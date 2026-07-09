@@ -34,11 +34,18 @@ import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSe
 import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
-import { DashboardMainTable } from '@/components/data-display';
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { formatDate } from "../../../utils/formatDate";
 import { StockReceiveItem } from "@/regionAPI/st/st_stock_receive/types";
+
+const RECEIVE_COST_ALL_COLUMN_KEYS = ['index', 'receive_id', 'receive_date', 'creditor_name', 'chassis_no', 'brand_model', 'cost_price'];
+const RECEIVE_COST_DEFAULT_VISIBLE_KEYS = [...RECEIVE_COST_ALL_COLUMN_KEYS];
 
 type SortOrder =
   "by_receive_chassis" | "by_date" | "by_chassis" | "by_brand_model";
@@ -254,6 +261,83 @@ const ReportReceiveCostPage = () => {
     setSourceFrc("all");
     setProcessedData([]);
   };
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '60px',
+        sortable: false,
+        render: (_row: ReceiveCostVehicle, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+            {(currentPage - 1) * pageSize + (index ?? 0) + 1}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'receive_id',
+        header: 'เลขที่รับสินค้า',
+        render: (row: ReceiveCostVehicle) => (
+          <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">
+            {row.receive_id || '-'}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'receive_date',
+        header: 'วันที่รับ',
+        render: (row: ReceiveCostVehicle) => (
+          <BodyText as="span" className="text-slate-600 font-semibold font-mono text-sm">
+            {formatDate(row.receive_date)}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'creditor_name',
+        header: 'เจ้าหนี้',
+        render: (row: ReceiveCostVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.creditor_name}</BodyText>
+        ),
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง (VIN)',
+        render: (row: ReceiveCostVehicle) => (
+          <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-xs">{row.chassis_no}</BodyText>
+        ),
+      },
+      {
+        key: 'brand_model',
+        header: 'ยี่ห้อ / รุ่นรถ',
+        render: (row: ReceiveCostVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model_desc}</BodyText>
+        ),
+      },
+      {
+        key: 'cost_price',
+        header: 'ราคาทุน (บาท)',
+        align: 'right' as const,
+        render: (row: ReceiveCostVehicle) => (
+          <BodyText as="span" className="text-slate-900 font-black font-mono text-[14px]">
+            {(row.cost_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          </BodyText>
+        ),
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: RECEIVE_COST_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: RECEIVE_COST_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.receiveCost.columns',
+    },
+  );
 
   return (
     <div className="relative min-h-0 bg-slate-50/50">
@@ -540,99 +624,14 @@ const ReportReceiveCostPage = () => {
 
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-                <DashboardMainTable
+                <StockHistoryTable
                   title="สรุปราคาทุนรับเข้าสะสม"
                   subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รายการรถยนต์รับเข้า ${processedData.length} คัน`}
                   icon={TbChartBar}
-                  isWhiteHeader={true}
+                  headerActions={<StockColumnPicker {...columnPickerProps} />}
                   data={paginatedResults}
-                  columns={[
-                    {
-                      header: "#",
-                      width: "60px",
-                      align: "center",
-                      render: (_, idx) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-400 font-medium font-mono text-xs"
-                        >
-                          {(currentPage - 1) * pageSize + idx + 1}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขที่รับสินค้า",
-                      key: "receive_id",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-primary-600 font-bold tracking-wider font-mono text-sm"
-                        >
-                          {row.receive_id || "-"}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "วันที่รับ",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-600 font-semibold font-mono text-sm"
-                        >
-                          {formatDate(row.receive_date)}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เจ้าหนี้",
-                      key: "creditor_name",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.creditor_name}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขตัวถัง (VIN)",
-                      key: "chassis_no",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-900 font-bold font-mono tracking-widest text-xs"
-                        >
-                          {row.chassis_no}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "ยี่ห้อ / รุ่นรถ",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.brand} {row.model_desc}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "ราคาทุน (บาท)",
-                      align: "right",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-900 font-black font-mono text-[14px]"
-                        >
-                          {(row.cost_price || 0).toLocaleString("th-TH", {
-                            minimumFractionDigits: 2,
-                          })}
-                        </BodyText>
-                      ),
-                    },
-                  ]}
+                  visibleColumns={visibleColumns}
+                  onColumnOrderChange={handleColumnOrderChange}
                   pagination={{
                     currentPage,
                     totalItems: totalResults,
