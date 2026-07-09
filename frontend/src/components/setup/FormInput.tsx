@@ -39,6 +39,9 @@ const FormInput = ({
   dateYearMode = 'be',
   onAdd,
 }: FormInputProps) => {
+  const displayValue =
+    type === 'number' && (value === 0 || value === '0') ? '' : (value ?? '');
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     let inputValue = e.target.value;
 
@@ -111,7 +114,7 @@ const FormInput = ({
         <input
           type={type}
           step={type === 'number' ? 'any' : undefined}
-          value={value}
+          value={displayValue}
           onChange={handleChange}
           onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
           onInput={(e) => {
