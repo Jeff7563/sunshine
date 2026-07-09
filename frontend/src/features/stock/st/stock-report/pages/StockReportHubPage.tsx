@@ -27,6 +27,14 @@ import {
   TbClockHour4,
 } from 'react-icons/tb';
 import { getCategoryBadgeStyle } from '@/utils';
+import { DataGrid } from '@/components';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const HUB_TABLE_ALL_COLUMN_KEYS = ['index', 'category', 'title', 'description', 'action'];
+const HUB_TABLE_DEFAULT_VISIBLE_KEYS = [...HUB_TABLE_ALL_COLUMN_KEYS];
 
 type ReportItem = {
   title: string;
@@ -284,6 +292,85 @@ const StockReportHubPage = () => {
 
   const hasActiveFilters = searchQuery || showOnlyExcel || showOnlyFeatured || activeTab !== 'all';
 
+  const hubColumnDefs = [
+    {
+      key: 'index',
+      header: '#',
+      align: 'center' as const,
+      width: '56px',
+      sortable: false,
+      render: (_report: (typeof filteredReports)[number], index?: number) => (
+        <span className="font-mono text-slate-400">{(index ?? 0) + 1}</span>
+      ),
+    },
+    {
+      key: 'category',
+      header: 'ระบบหลัก',
+      width: '176px',
+      render: (report: (typeof filteredReports)[number]) => {
+        const ItemIcon = report.icon;
+        return (
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
+            <ItemIcon size={12} />
+            {report.categoryLabel}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'title',
+      header: 'หัวข้อรายงาน',
+      render: (report: (typeof filteredReports)[number]) => (
+        <div className="flex items-center gap-1.5 font-bold text-slate-800">
+          {report.title}
+          {report.featured && (
+            <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-primary-500 text-primary-text font-extrabold uppercase leading-none">
+              HOT
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'รายละเอียด',
+      render: (report: (typeof filteredReports)[number]) => (
+        <span className="text-slate-500 font-medium max-w-[320px] truncate block" title={report.description}>
+          {report.description}
+        </span>
+      ),
+    },
+    {
+      key: 'action',
+      header: '',
+      align: 'center' as const,
+      width: '112px',
+      sortable: false,
+      render: (report: (typeof filteredReports)[number]) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(report.path);
+          }}
+          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all active:scale-95 shadow-sm"
+        >
+          เปิดดู
+        </button>
+      ),
+    },
+  ];
+
+  const { visibleColumns: hubVisibleColumns, handleColumnOrderChange: handleHubColumnOrderChange, columnPickerProps: hubColumnPickerProps } = useStockTableColumns(
+    hubColumnDefs,
+    {
+      allKeys: HUB_TABLE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: HUB_TABLE_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['action'],
+      storageKey: 'stock.report.hub.columns',
+    },
+  );
+
   return (
     <div className="bg-white min-h-[calc(100vh-140px)] flex flex-col gap-6 p-8 max-w-[1600px] mx-auto w-full">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
@@ -407,6 +494,8 @@ const StockReportHubPage = () => {
                 </button>
               )}
 
+              {viewMode === 'list' && <StockColumnPicker {...hubColumnPickerProps} />}
+
               <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/50 shrink-0">
                 <button
                   type="button"
@@ -516,62 +605,14 @@ const StockReportHubPage = () => {
               </div>
             ) : (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                        <th className="px-6 py-4 w-14 text-center">#</th>
-                        <th className="px-6 py-4 text-left w-44">ระบบหลัก</th>
-                        <th className="px-6 py-4 text-left">หัวข้อรายงาน</th>
-                        <th className="px-6 py-4 text-left">รายละเอียด</th>
-                        <th className="px-4 py-4 text-center w-28" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-sm text-slate-600">
-                      {filteredReports.map((report, idx) => {
-                        const ItemIcon = report.icon;
-                        const isSelected = selectedReportPath === report.uniqueId;
-                        return (
-                          <tr
-                            key={report.uniqueId}
-                            className={`transition-colors cursor-pointer ${isSelected ? 'bg-primary-50/30' : 'hover:bg-slate-50/50'}`}
-                            onClick={() => handleReportClick(report)}
-                          >
-                            <td className="px-6 py-4 text-center font-mono text-slate-400">{idx + 1}</td>
-                            <td className="px-6 py-4 text-left">
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
-                                <ItemIcon size={12} />
-                                {report.categoryLabel}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 text-left font-bold text-slate-800">
-                              <div className="flex items-center gap-1.5">
-                                {report.title}
-                                {report.featured && (
-                                  <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-primary-500 text-primary-text font-extrabold uppercase leading-none">
-                                    HOT
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 text-left text-slate-500 font-medium max-w-[320px] truncate" title={report.description}>
-                              {report.description}
-                            </td>
-                            <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                onClick={() => navigate(report.path)}
-                                className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all active:scale-95 shadow-sm"
-                              >
-                                เปิดดู
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <DataGrid
+                  columns={hubVisibleColumns}
+                  data={filteredReports.map((report) => ({ ...report, id: report.uniqueId }))}
+                  enableColumnReorder
+                  onColumnOrderChange={handleHubColumnOrderChange}
+                  onRowClick={handleReportClick}
+                  rowClassName={(report) => (selectedReportPath === report.uniqueId ? 'bg-primary-50/30' : '')}
+                />
               </div>
             )
           ) : (

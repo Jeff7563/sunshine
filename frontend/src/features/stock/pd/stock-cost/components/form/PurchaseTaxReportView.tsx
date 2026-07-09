@@ -1,7 +1,15 @@
 import { TbArrowLeft, TbDownload, TbPrinter } from 'react-icons/tb';
+import { DataGrid } from '@/components';
 import { formatDateBuddhist as formatDate } from '@/utils/core/format';
 import type { StockCostItem } from '@/regionAPI/st/st_stock_cost/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const TAX_REPORT_ALL_COLUMN_KEYS = ['index', 'tax_invoice_date', 'tax_invoice_no', 'creditor_name', 'cost_code', 'amount_before_tax', 'vat_amount', 'total_amount_inc_tax'];
+const TAX_REPORT_DEFAULT_VISIBLE_KEYS = [...TAX_REPORT_ALL_COLUMN_KEYS];
 
 interface PurchaseTaxReportViewProps {
   filters: {
@@ -27,6 +35,70 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
     globalThis.print();
   };
 
+  const columnDefs = [
+    {
+      key: 'index',
+      header: 'ลำดับ',
+      align: 'center' as const,
+      width: '48px',
+      sortable: false,
+      render: (_item: StockCostItem, index?: number) => <span className="text-xs font-semibold text-gray-300">{(index ?? 0) + 1}</span>,
+    },
+    {
+      key: 'tax_invoice_date',
+      header: 'วันที่ใบกำกับ',
+      render: (item: StockCostItem) => <span className="font-medium text-gray-600">{formatDate(item.tax_invoice_date)}</span>,
+    },
+    {
+      key: 'tax_invoice_no',
+      header: 'เลขที่ใบกำกับภาษี',
+      render: (item: StockCostItem) => (
+        <BodyText as="span" className="px-2.5 py-1 bg-accent-50 text-accent-700 rounded-lg text-xs border border-accent-100 uppercase tracking-tighter">
+          {item.tax_invoice_no}
+        </BodyText>
+      ),
+    },
+    {
+      key: 'creditor_name',
+      header: 'ผู้จำหน่าย',
+      render: (item: StockCostItem) => (
+        <div className="flex flex-col">
+          <BodyText as="span" className="font-medium text-gray-800 text-xs">{item.creditor_name}</BodyText>
+          <BodyText as="span" className="text-[10px] text-gray-400 mt-0.5">{item.supplier_id}</BodyText>
+        </div>
+      ),
+    },
+    {
+      key: 'cost_code',
+      header: 'เลขอ้างอิงต้นทุน',
+      render: (item: StockCostItem) => <BodyText as="span" className="text-blue-600 font-medium hover:underline cursor-pointer">{item.cost_code}</BodyText>,
+    },
+    {
+      key: 'amount_before_tax',
+      header: 'มูลค่าสินค้า',
+      align: 'right' as const,
+      render: (item: StockCostItem) => (
+        <span className="tabular-nums text-gray-600">{(Number(item.amount_before_tax) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+      ),
+    },
+    {
+      key: 'vat_amount',
+      header: 'ภาษีซื้อ',
+      align: 'right' as const,
+      render: (item: StockCostItem) => (
+        <span className="tabular-nums text-primary-600 font-medium">{(Number(item.vat_amount) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+      ),
+    },
+    {
+      key: 'total_amount_inc_tax',
+      header: 'ยอดรวมสุทธิ',
+      align: 'right' as const,
+      render: (item: StockCostItem) => (
+        <span className="tabular-nums font-semibold text-gray-800">{(Number(item.total_amount_inc_tax) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+      ),
+    },
+  ];
+
   const handleExportExcel = async () => {
     try {
       const { exportRawToExcel } = await import('@/regionAPI/st/st_excel_utils/utils/excelUtils');
@@ -47,6 +119,31 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
       alert('ไม่สามารถส่งออกไฟล์ Excel ได้');
     }
   };
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: TAX_REPORT_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: TAX_REPORT_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.cost.purchaseTaxReport.columns',
+    },
+  );
+
+  const summaryRow = data.length > 0 ? {
+    cost_code: (
+      <span className="uppercase tracking-[0.2em] text-[10px] text-gray-400">สรุปยอดรวมรายการ</span>
+    ),
+    amount_before_tax: (
+      <span className="tabular-nums text-gray-800">{totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+    ),
+    vat_amount: (
+      <span className="tabular-nums text-primary-600 underline decoration-double">{totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+    ),
+    total_amount_inc_tax: (
+      <span className="tabular-nums text-blue-700">{totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+    ),
+  } : undefined;
 
   return (
     <div className="flex flex-col gap-6     pb-20">
@@ -105,78 +202,20 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
         </div>
       </div>
 
-      {/* ?? Report Table */}
+      {/* Report Table */}
       <div className="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
+        <div className="flex items-center justify-end px-6 py-2 border-b border-gray-100">
+          <StockColumnPicker {...columnPickerProps} />
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
-                <th className="px-6 py-4 w-12 text-center">ลำดับ</th>
-                <th className="px-6 py-4">วันที่ใบกำกับ</th>
-                <th className="px-6 py-4">เลขที่ใบกำกับภาษี</th>
-                <th className="px-6 py-4">ผู้จำหน่าย</th>
-                <th className="px-6 py-4">เลขอ้างอิงต้นทุน</th>
-                <th className="px-6 py-4 text-right">มูลค่าสินค้า</th>
-                <th className="px-6 py-4 text-right">ภาษีซื้อ</th>
-                <th className="px-6 py-4 text-right font-semibold text-gray-800">ยอดรวมสุทธิ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {data.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-6 py-20 text-center text-gray-400 italic">
-                    -- ไม่พบข้อมูลภาษีซื้อตามเงื่อนไขที่ระบุ --
-                  </td>
-                </tr>
-              ) : (
-                data.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 text-center text-xs font-semibold text-gray-300">{idx + 1}</td>
-                    <td className="px-6 py-4 font-medium text-gray-600">{formatDate(item.tax_invoice_date)}</td>
-                    <td className="px-6 py-4">
-                      <BodyText as="span" className="px-2.5 py-1 bg-accent-50 text-accent-700 rounded-lg  text-xs border border-accent-100 uppercase tracking-tighter">
-                        {item.tax_invoice_no}
-                      </BodyText>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col">
-                        <BodyText as="span" className="font-medium text-gray-800 text-xs">{item.creditor_name}</BodyText>
-                        <BodyText as="span" className="text-[10px] text-gray-400 mt-0.5">{item.supplier_id}</BodyText>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <BodyText as="span" className="text-blue-600 font-medium hover:underline cursor-pointer">{item.cost_code}</BodyText>
-                    </td>
-                    <td className="px-6 py-4 text-right tabular-nums text-gray-600">
-                      {(Number(item.amount_before_tax) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-6 py-4 text-right tabular-nums text-primary-600 font-medium">
-                      {(Number(item.vat_amount) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-6 py-4 text-right tabular-nums font-semibold text-gray-800">
-                      {(Number(item.total_amount_inc_tax) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-            {data.length > 0 && (
-              <tfoot className="bg-gray-50/30 border-t border-gray-100 font-semibold">
-                <tr>
-                  <td colSpan={5} className="px-6 py-5 text-right uppercase tracking-[0.2em] text-[10px] text-gray-400">สรุปยอดรวมรายการ</td>
-                  <td className="px-6 py-5 text-right tabular-nums text-gray-800">
-                    {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="px-6 py-5 text-right tabular-nums text-primary-600 underline decoration-double">
-                    {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="px-6 py-5 text-right tabular-nums text-blue-700 bg-blue-50/50">
-                    {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                </tr>
-              </tfoot>
-            )}
-          </table>
+          <DataGrid<StockCostItem>
+            columns={visibleColumns}
+            data={data}
+            enableColumnReorder
+            onColumnOrderChange={handleColumnOrderChange}
+            summaryRow={summaryRow}
+            emptyMessage="-- ไม่พบข้อมูลภาษีซื้อตามเงื่อนไขที่ระบุ --"
+          />
         </div>
       </div>
     </div>
