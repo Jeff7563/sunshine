@@ -1,10 +1,10 @@
-import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
+import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { useEffect, useState } from 'react';
 import { pdProductSegmentAPI } from './api';
 import type { PdProductsegmentRecord, PdProductSegmentUpsertPayload } from './types';
 
 export const usePdProductSegment = () => {
-  const [data, setData] = useState<ProductSetupSegmentRecord[]>([]);
+  const [data, setData] = useState<PdProductsegmentRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

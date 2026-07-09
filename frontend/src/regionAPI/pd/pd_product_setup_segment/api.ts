@@ -1,4 +1,4 @@
-import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
+import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 // RegionAPI: API layer
 // File: pd\pd_product_setup_segment\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data (เกียร์รถ).
@@ -22,7 +22,7 @@ interface BackendPdProductSegment {
 
 const toPdProductSegmentRecord = (
   item: BackendPdProductSegment,
-): ProductSetupSegmentRecord => ({
+): PdProductsegmentRecord => ({
   id: item.id ?? item.Segment_id ?? 0,
   code: item.code ?? item.Segment_code ?? "",
   name: item.name ?? item.Segment_name ?? "",
@@ -30,7 +30,7 @@ const toPdProductSegmentRecord = (
 });
 
 export const pdProductSegmentAPI = {
-  listSegments: async (): Promise<ProductSetupSegmentRecord[]> => {
+  listSegments: async (): Promise<PdProductsegmentRecord[]> => {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment[]> | BackendPdProductSegment[]
     >(
@@ -43,7 +43,7 @@ export const pdProductSegmentAPI = {
 
   createSegment: async (
     payload: PdProductSegmentUpsertPayload,
-  ): Promise<ProductSetupSegmentRecord> => {
+  ): Promise<PdProductsegmentRecord> => {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(
@@ -62,7 +62,7 @@ export const pdProductSegmentAPI = {
   updateSegment: async (
     id: number,
     payload: PdProductSegmentUpsertPayload,
-  ): Promise<ProductSetupSegmentRecord> => {
+  ): Promise<PdProductsegmentRecord> => {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(

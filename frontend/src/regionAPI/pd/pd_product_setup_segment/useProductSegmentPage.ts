@@ -1,4 +1,4 @@
-import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
+import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { useEffect } from 'react';
 import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
@@ -21,7 +21,7 @@ export function useProductSegmentPage() {
   const { data, loading, error, createSegment, updateSegment, deleteSegment } =
     usePdProductSegment();
 
-  const crud = useSetupCrud<ProductSetupSegmentRecord, PdProductSegmentUpsertPayload>({
+  const crud = useSetupCrud<PdProductsegmentRecord, PdProductSegmentUpsertPayload>({
     initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'id',

@@ -1,4 +1,4 @@
-import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
+import { PdProductsegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { FaCar } from "react-icons/fa6";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -36,7 +36,7 @@ const SegmentPage = ({
     error,
   } = useProductSegmentPage();
 
-  const columns: ColumnDefinition<ProductSetupSegmentRecord>[] = [
+  const columns: ColumnDefinition<PdProductsegmentRecord>[] = [
     {
       header: "รหัสระบบเกียร์",
       key: "code",
