@@ -1,5 +1,5 @@
 import { formatMoney } from '../../constants'
-import type { UseOutstandingContractReturn } from '../../hooks/useOutstandingContract'
+import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
 import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
 import type { AccessoryRow } from '../../types'
 

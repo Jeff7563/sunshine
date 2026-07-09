@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type NumericEditableField = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'fontSize' | 'strokeWidth';
+export type { NumericEditableField } from '@/regionAPI/report-builder/types/schema';
 
 export interface RibbonAction {
   key: string;

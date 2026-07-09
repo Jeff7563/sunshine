@@ -1,24 +1,31 @@
-// RegionAPI: Type definitions
-// File: pd\pd_product_setup_segment\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-
-export interface PdProductSegmentRecord {
-  id: number;
-  code: string;
-  name: string;
-  is_active?: boolean;
-}
-
-export interface PdProductSegmentViewModel {
-  id: number;
-  Segment_id: number;
-  Segment_code: string;
-  Segment_name: string;
+export interface PdProductsegmentRecord {
+  pd_product_segment_id: number;
+  pd_product_segment_code: string;
+  pd_product_segment_name: string;
+  company_os_id?: number;
   is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface PdProductSegmentUpsertPayload {
+export type PdProductsegment = PdProductsegmentRecord;
+
+export interface SegmentUpsertUpsertPayload {
   code: string;
   name: string;
   is_active?: boolean;
 }
+
+export type SegmentUpsertRequest = SegmentUpsertUpsertPayload;
+
+export interface SegmentResponse {
+  pd_product_segment_id: number;
+  pd_product_segment_code: string;
+  pd_product_segment_name: string;
+  company_os_id?: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+

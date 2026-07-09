@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import ForbiddenRedirect from '@/features/auth/components/ForbiddenRedirect';
+import ForbiddenRedirect from '@/routes/guards/ForbiddenRedirect';
 import { getIconComponent } from '@/utils/ui/iconMapper';
 import type { UserModule } from '@/regionAPI/auth/types';
 import SubNavbar, { SubNavbarItem, SubNavbarChild } from './SubNavbar';

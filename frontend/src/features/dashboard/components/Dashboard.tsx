@@ -5,9 +5,9 @@ import { getSafeStorageItem } from '@/utils/ui/theme';
 import HeroSection from './HeroSection';
 import DashboardMyModules from './DashboardMyModules';
 import DashboardReveal from './DashboardReveal';
-import { useDashboardData } from '../hooks/useDashboardData';
-import { useDashboardFavorites } from '../hooks/useDashboardFavorites';
-import { useDashboardEntrance } from '../hooks/useDashboardEntrance';
+import { useDashboardData } from '../view/useDashboardData';
+import { useDashboardFavorites } from '../view/useDashboardFavorites';
+import { useDashboardEntrance } from '../view/useDashboardEntrance';
 
 const TECH_STACK = [
   { name: 'Rust', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-original.svg' },

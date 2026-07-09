@@ -2,11 +2,11 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
   RptFolderRecord,
-  RptFolderUpsertPayload,
+  UpsertFolderUpsertPayload,
   RptListQuery,
   RptTemplateRecord,
   RptTemplateSummary,
-  RptTemplateUpsertPayload,
+  UpsertTemplateUpsertPayload,
 } from './types';
 
 const FOLDER_ENDPOINT = '/api/rpt/folders';

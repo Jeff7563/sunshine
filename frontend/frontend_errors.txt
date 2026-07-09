@@ -1,0 +1,577 @@
+src/components/data-display/ActiveUserPresence.tsx(71,34): error TS18048: 'cfg' is possibly 'undefined'.
+src/components/data-display/ActiveUserPresence.tsx(71,163): error TS18048: 'cfg' is possibly 'undefined'.
+src/components/data-display/ActiveUserPresence.tsx(72,145): error TS18048: 'cfg' is possibly 'undefined'.
+src/components/data-display/ActiveUserPresence.tsx(83,116): error TS18048: 'cfg' is possibly 'undefined'.
+src/components/data-display/ActiveUserPresence.tsx(84,99): error TS18048: 'cfg' is possibly 'undefined'.
+src/components/modals/ConfirmSubmitModal.tsx(28,8): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/components/navigation/SidebarMenuLayout.tsx(9,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'UserModule'.
+src/features/auth/index.ts(6,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/auth/index.ts(6,24): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'LoginCredentials'.
+src/features/auth/index.ts(6,42): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'UserModule'.
+src/features/auth/index.ts(6,54): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'AccessibleSession'.
+src/features/auth/index.ts(6,73): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'AuthSession'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(65,10): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(68,39): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(73,37): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(90,88): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(91,71): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(182,84): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/components/HeroOnlinePresence.tsx(183,60): error TS18048: 'cfg' is possibly 'undefined'.
+src/features/dashboard/utils/presenceDisplay.ts(33,24): error TS2339: Property 'employee_code' does not exist on type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(34,24): error TS2339: Property 'display_name' does not exist on type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(73,26): error TS2339: Property 'display_name' does not exist on type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(117,12): error TS2339: Property 'employee_code' does not exist on type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(120,7): error TS2353: Object literal may only specify known properties, and 'display_name' does not exist in type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(120,26): error TS2339: Property 'display_name' does not exist on type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(124,25): error TS2339: Property 'display_name' does not exist on type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(130,7): error TS2353: Object literal may only specify known properties, and 'employee_code' does not exist in type 'PresenceUser'.
+src/features/dashboard/utils/presenceDisplay.ts(139,7): error TS2353: Object literal may only specify known properties, and 'employee_code' does not exist in type 'PresenceUser'.
+src/features/dashboard/utils/userActivityMatch.ts(1,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/dashboard/view/useDashboardAccess.ts(4,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'UserModule'.
+src/features/dashboard/view/useDashboardOnline.ts(4,15): error TS2305: Module '"@/regionAPI/rbac/types"' has no exported member 'RbacUser'.
+src/features/dashboard/view/useDashboardOnline.ts(50,30): error TS2339: Property 'employee_code' does not exist on type 'PresenceUser'.
+src/features/dashboard/view/useDashboardOnline.ts(51,17): error TS2339: Property 'display_name' does not exist on type 'PresenceUser'.
+src/features/parameters/setup-company/company-prefix/pages/CompanyPrefixPage.tsx(12,15): error TS2305: Module '"@/regionAPI/og/og_prefixes_company/types"' has no exported member 'CompanyPrefixItem'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(28,3): error TS2724: '"@/regionAPI"' has no exported member named 'OgMainCompanyUpsertPayload'. Did you mean 'OgCompanyUpsertPayload'?
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(61,26): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(62,33): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(135,21): error TS2339: Property 'id' does not exist on type 'OgSetupFinanceCompanyRecord'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(136,51): error TS2339: Property 'id' does not exist on type 'OgSetupFinanceCompanyRecord'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(183,31): error TS2551: Property 'License_Key' does not exist on type 'OgMainCompanyRecord'. Did you mean 'license_key'?
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(184,34): error TS2551: Property 'License_Key' does not exist on type 'OgMainCompanyRecord'. Did you mean 'license_key'?
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(184,62): error TS2551: Property 'company_name' does not exist on type 'OgMainCompanyRecord'. Did you mean 'company_os_name'?
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(188,67): error TS2551: Property 'License_Key' does not exist on type 'OgMainCompanyRecord'. Did you mean 'license_key'?
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(191,49): error TS2551: Property 'company_name' does not exist on type 'OgMainCompanyRecord'. Did you mean 'company_os_name'?
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(386,9): error TS2322: Type 'ColumnDefinition<OgSetupFinanceCompanyRecord>[]' is not assignable to type 'ColumnDefinition<{ id?: string | number | undefined; }>[]'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(387,9): error TS2322: Type 'OgSetupFinanceCompanyRecord[]' is not assignable to type '{ id?: string | number | undefined; }[]'.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(428,33): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(437,33): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(446,33): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(454,33): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(463,33): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/finance-companies/pages/FinanceSetup.tsx(471,33): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/components/CreateModals.tsx(5,15): error TS2724: '"@/regionAPI/ins/ins_insurance_types/types"' has no exported member named 'InsInsuranceTypeUpsertPayload'. Did you mean 'InsInsuranceTypeUpsertUpsertPayload'?
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(16,23): error TS2339: Property 'insurance_type_code' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(16,60): error TS2339: Property 'insurance_type_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(25,19): error TS2339: Property 'insurance_type_code' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(28,19): error TS2339: Property 'insurance_type_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(64,45): error TS2339: Property 'brand_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(65,43): error TS2339: Property 'submodel_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(75,38): error TS2559: Type 'OgSetInsurverseCompanyRecord' has no properties in common with type '{ insurance_duration_days?: number | undefined; insurance_activation_date?: string | undefined; insurance_expiry_date?: string | undefined; }'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(78,33): error TS2339: Property 'insurance_activation_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/components/InsuranceDetailModal.tsx(81,33): error TS2339: Property 'insurance_expiry_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(1,10): error TS6133: 'FaPencil' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(7,1): error TS6133: 'SearchFilter' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(23,8): error TS2724: '"@/regionAPI"' has no exported member named 'InsInsuranceTypeUpsertPayload'. Did you mean 'InsInsuranceTypeUpsertUpsertPayload'?
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(61,5): error TS6133: 'pagination' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(65,5): error TS6133: 'loading' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(69,5): error TS6133: 'searchTerm' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(70,5): error TS6133: 'setSearchTerm' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(94,26): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(96,20): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(107,20): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(165,20): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(167,36): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(195,20): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(244,54): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(245,18): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(274,9): error TS6133: 'columns' is declared but its value is never read.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(294,30): error TS2339: Property 'brand_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(295,33): error TS2339: Property 'submodel_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(302,51): error TS2559: Type 'OgSetInsurverseCompanyRecord' has no properties in common with type '{ insurance_duration_days?: number | undefined; insurance_activation_date?: string | undefined; insurance_expiry_date?: string | undefined; }'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(308,46): error TS2339: Property 'insurance_activation_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(314,46): error TS2339: Property 'insurance_expiry_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(511,28): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(548,28): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(558,28): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/features/parameters/setup-company/insurance-types/pages/InsuranceTypesPage.tsx(595,27): error TS2559: Type 'OgSetInsurverseCompanyRecord' has no properties in common with type '{ id?: string | number | undefined; }'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(67,26): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(69,20): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(79,11): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(83,16): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(84,38): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(143,35): error TS2339: Property 'id' does not exist on type 'OgCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(143,72): error TS2339: Property 'id' does not exist on type 'OgCompanyRecord'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(349,9): error TS2322: Type 'ColumnDefinition<OgCompanyRecord>[]' is not assignable to type 'ColumnDefinition<{ id?: string | number | undefined; }>[]'.
+src/features/parameters/setup-company/setup-company-profile/pages/SetupCompanyPage.tsx(350,9): error TS2322: Type 'OgCompanyRecord[]' is not assignable to type '{ id?: string | number | undefined; }[]'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(31,3): error TS2724: '"@/regionAPI"' has no exported member named 'OgVendorCompanyUpsertPayload'. Did you mean 'OgCompanyUpsertPayload'?
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(99,26): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(100,33): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(128,16): error TS2345: Argument of type 'string | number | symbol' is not assignable to parameter of type 'string'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(237,28): error TS2551: Property 'company_name' does not exist on type 'OgMainCompanyRecord'. Did you mean 'company_os_name'?
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(573,48): error TS2339: Property 'id' does not exist on type 'BkBankCompanyRecord'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(581,48): error TS2339: Property 'id' does not exist on type 'BkBankCompanyRecord'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(676,9): error TS2322: Type 'ColumnDefinition<OgVendorCompanyRecord>[]' is not assignable to type 'ColumnDefinition<{ id?: string | number | undefined; }>[]'.
+src/features/parameters/setup-company/vendor-companies/pages/VendorPage.tsx(677,9): error TS2322: Type 'OgVendorCompanyRecord[]' is not assignable to type '{ id?: string | number | undefined; }[]'.
+src/features/parameters/setup-document/pages/PrefixDocOsPage.tsx(11,43): error TS2724: '"@/regionAPI/doc/doc_set_document_prefixes"' has no exported member named 'DocSetDocumentPrefixPayload'. Did you mean 'DocSetDocumentPrefixUpsertPayload'?
+src/features/parameters/setup-document/pages/PrefixDocOsPage.tsx(12,33): error TS2305: Module '"@/regionAPI/doc/doc_purposes"' has no exported member 'DocPurposePayload'.
+src/features/parameters/setup-finance/finance-bank/pages/BankPage.tsx(11,15): error TS2305: Module '"@/regionAPI/bk/bk_bank_company/types"' has no exported member 'BankItem'.
+src/features/parameters/setup-finance/finance-passbook/pages/PassBookPage.tsx(128,45): error TS2339: Property 'id' does not exist on type 'BkPassbookRecord'.
+src/features/parameters/setup-finance/finance-passbook/pages/PassBookPage.tsx(257,9): error TS2322: Type 'ColumnDefinition<BkPassbookRecord>[]' is not assignable to type 'ColumnDefinition<{ id?: string | number | undefined; }>[]'.
+src/features/parameters/setup-finance/finance-passbook/pages/PassBookPage.tsx(258,9): error TS2322: Type 'BkPassbookRecord[]' is not assignable to type '{ id?: string | number | undefined; }[]'.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(5,1): error TS6133: 'SearchFilter' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(18,3): error TS6133: 'TABLE_ICON' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(56,3): error TS6133: 'searchTerm' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(57,3): error TS6133: 'setSearchTerm' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(60,3): error TS6133: 'pagination' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(61,3): error TS6133: 'filteredItems' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(62,3): error TS6133: 'loading' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(72,9): error TS6133: 'tabConfig' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(74,9): error TS6133: 'columns' is declared but its value is never read.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(119,49): error TS2339: Property 'id' does not exist on type 'RateRecord'.
+src/features/parameters/setup-finance/interest-rates/components/RateTabPanel.tsx(179,27): error TS2344: Type 'RateRecord' does not satisfy the constraint '{ id?: string | number | undefined; }'.
+src/features/parameters/setup-gift/vehicle-gift-setup/pages/VehicleGiftSetupWizard.tsx(165,77): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/features/parameters/setup-gift/vehicle-gift-setup/pages/VehicleGiftSetupWizard.tsx(168,38): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/features/parameters/setup-gift/vehicle-gift-setup/pages/VehicleGiftSetupWizard.tsx(174,71): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/features/parameters/setup-gift/vehicle-gift-setup/pages/VehicleGiftSetupWizard.tsx(206,57): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/features/parameters/setup-organization/branch/pages/BranchSetup.tsx(19,15): error TS2305: Module '"@/regionAPI/th/types"' has no exported member 'ThProvince'.
+src/features/parameters/setup-organization/branch/services/branchApi.ts(1,15): error TS2305: Module '"@/regionAPI/og/og_branch/types"' has no exported member 'BranchItem'.
+src/features/parameters/setup-organization/branch/services/branchApi.ts(1,27): error TS2305: Module '"@/regionAPI/og/og_branch/types"' has no exported member 'BranchFormData'.
+src/features/parameters/setup-organization/warehouse-type/pages/WarehouseTypeSetup.tsx(15,15): error TS2724: '"@/regionAPI/st/st_warehouse_types/types"' has no exported member named 'StWarehouseTypeRecord'. Did you mean 'WarehouseTypeRecord'?
+src/features/parameters/setup-organization/warehouse/pages/WarehouseSetup.tsx(16,15): error TS2724: '"@/regionAPI/st/st_warehouses/types"' has no exported member named 'StWarehouseRecord'. Did you mean 'WarehouseRecord'?
+src/features/parameters/setup-product/pd_product_type_vehicle/pages/PdProductTypeVehiclePage.tsx(12,15): error TS2305: Module '"@/regionAPI/pd/pd_product_type_vehicle/types"' has no exported member 'ProductGroupItem'.
+src/features/parameters/setup-product/product-price/pages/PriceSetup.tsx(147,33): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/features/parameters/setup-product/product-price/pages/PriceSetup.tsx(200,22): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/features/parameters/setup-product/product-price/pages/PriceSetup.tsx(201,49): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/features/parameters/setup-product/product-style/index.ts(2,15): error TS2724: '"@/regionAPI/pd/pd_product_style/types"' has no exported member named 'PdProductStyleRecord'. Did you mean 'PdProductStyleItemRecord'?
+src/features/parameters/setup-product/product-style/index.ts(2,50): error TS2724: '"@/regionAPI/pd/pd_product_style/types"' has no exported member named 'PdProductStyleUpsertPayload'. Did you mean 'ProductStyleUpsertPayload'?
+src/features/parameters/setup-product/setup-segment/pages/SegmentPage.tsx(12,15): error TS2724: '"@/regionAPI/pd/pd_product_setup_segment/types"' has no exported member named 'PdProductSegmentRecord'. Did you mean 'PdProductsegmentRecord'?
+src/features/parameters/setup-scoring/setup-activity/pages/ActivitiesPage.tsx(86,30): error TS2339: Property 'updated_at' does not exist on type 'SlActivityRecord'.
+src/features/parameters/setup-scoring/setup-activity/pages/ActivitiesPage.tsx(86,57): error TS2339: Property 'updated_at' does not exist on type 'SlActivityRecord'.
+src/features/parameters/setup-scoring/setup-activity/pages/ActivitiesPage.tsx(92,30): error TS2339: Property 'updated_by' does not exist on type 'SlActivityRecord'.
+src/features/parameters/setup-sell/customer-profile/components/modals/CustomerProfileConfirmModal.tsx(146,8): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/features/parameters/setup-system/setup-office-supply-type/index.ts(4,3): error TS2305: Module '"@/regionAPI/pd/pd_product_consumable_types"' has no exported member 'OfficeSupplyTypeFormData'.
+src/features/parameters/setup-system/setup-office-supply-type/index.ts(5,3): error TS2305: Module '"@/regionAPI/pd/pd_product_consumable_types"' has no exported member 'OfficeSupplyTypeItem'.
+src/features/parameters/setup-system/setup-office-supply-type/pages/OfficeSupplyTypePage.tsx(13,8): error TS2305: Module '"@/regionAPI/pd/pd_product_consumable_types"' has no exported member 'OfficeSupplyTypeItem'.
+src/features/parameters/setup-system/setup-vat/pages/VatTypesPage.tsx(56,18): error TS2339: Property 'is_active' does not exist on type 'VatTypesRecord'.
+src/features/parameters/setup-system/setup-vat/pages/VatTypesPage.tsx(59,17): error TS2339: Property 'is_active' does not exist on type 'VatTypesRecord'.
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(14,3): error TS2724: '"@/regionAPI/og/og_main_company/types"' has no exported member named 'OgMainCompanyUpsertPayload'. Did you mean 'OgMainCompanyUpsertUpsertPayload'?
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(62,24): error TS2820: Type '"License_Key"' is not assignable to type 'keyof OgMainCompanyRecord'. Did you mean '"license_key"'?
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(62,39): error TS2820: Type '"company_name"' is not assignable to type 'keyof OgMainCompanyRecord'. Did you mean '"company_os_name"'?
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(113,45): error TS2339: Property 'id' does not exist on type 'OgMainCompanyRecord'.
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(149,15): error TS2339: Property 'id' does not exist on type 'OgMainCompanyRecord'.
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(150,23): error TS2339: Property 'id' does not exist on type 'OgMainCompanyRecord'.
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(152,25): error TS2551: Property 'License_Key' does not exist on type 'OgMainCompanyRecord'. Did you mean 'license_key'?
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(153,26): error TS2551: Property 'company_name' does not exist on type 'OgMainCompanyRecord'. Did you mean 'company_os_name'?
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(300,9): error TS2322: Type 'ColumnDefinition<OgMainCompanyRecord>[]' is not assignable to type 'ColumnDefinition<{ id?: string | number | undefined; }>[]'.
+src/features/rbac/company-license/pages/CompanyLicensePage.tsx(301,9): error TS2322: Type 'OgMainCompanyRecord[]' is not assignable to type '{ id?: string | number | undefined; }[]'.
+src/features/rbac/components/ActionsTab.tsx(6,10): error TS2305: Module '"@/regionAPI/rbac/types"' has no exported member 'RbacAction'.
+src/features/rbac/components/MenusTab.tsx(8,15): error TS2305: Module '"@/regionAPI/rbac/types"' has no exported member 'RbacModule'.
+src/features/rbac/components/TemplatesTab.tsx(6,15): error TS2724: '"@/regionAPI/rbac/types"' has no exported member named 'RbacPermissionTemplate'. Did you mean 'PermissionTemplate'?
+src/features/sales/cash-sales/pages/CashSalesForm.tsx(154,27): error TS2339: Property 'prefix_name' does not exist on type 'CtmCustomerRecord'.
+src/features/sales/purchase-request/components/PurchaseRequestForm.tsx(278,60): error TS2339: Property 'prefix_name' does not exist on type 'CtmCustomerRecord'.
+src/features/sales/quotation/components/QuotationForm.tsx(1062,27): error TS2339: Property 'prefix_name' does not exist on type 'CtmCustomerRecord'.
+src/features/sales/sales-booking/components/SalesBooking/BookingLookupModals.tsx(47,55): error TS2551: Property 'fullName' does not exist on type 'CtmCustomerRecord'. Did you mean 'full_name'?
+src/features/sales/sales-deposit-receipt/components/DepositReceiptForm.tsx(318,31): error TS2339: Property 'prefix_name' does not exist on type 'CtmCustomerRecord'.
+src/features/sales/sales-finance/components/SalesFinance/FinanceLookupModals.tsx(23,227): error TS2339: Property 'prefix_name' does not exist on type 'CtmCustomerRecord'.
+src/features/sales/sales-installment/components/CreditRequest/CreditLookupModals.tsx(79,17): error TS2551: Property 'customerCode' does not exist on type 'CtmCustomerRecord'. Did you mean 'customer_code'?
+src/features/sales/sales-installment/components/CreditRequest/CreditLookupModals.tsx(80,18): error TS2551: Property 'fullName' does not exist on type 'CtmCustomerRecord'. Did you mean 'full_name'?
+src/features/sales/sales-installment/components/CreditRequest/CreditLookupModals.tsx(80,44): error TS2551: Property 'firstName' does not exist on type 'CtmCustomerRecord'. Did you mean 'first_name'?
+src/features/sales/sales-installment/components/CreditRequest/CreditLookupModals.tsx(80,70): error TS2551: Property 'customerCode' does not exist on type 'CtmCustomerRecord'. Did you mean 'customer_code'?
+src/features/sales/sales-installment/components/SalesInstallmentContract/InstallmentLookupModals.tsx(51,11): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/features/sales/sales-installment/components/SalesInstallmentContract/InstallmentLookupModals.tsx(200,48): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/features/sales/sales-report/components/ReportPageTemplate.tsx(11,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/sales/sales-valuation/components/ValuationRequestForm.tsx(63,19): error TS2551: Property 'customerCode' does not exist on type 'CtmCustomerRecord'. Did you mean 'customer_code'?
+src/features/sales/sales-valuation/components/ValuationRequestForm.tsx(64,20): error TS2551: Property 'fullName' does not exist on type 'CtmCustomerRecord'. Did you mean 'full_name'?
+src/features/sales/sales-valuation/components/ValuationRequestForm.tsx(64,46): error TS2551: Property 'firstName' does not exist on type 'CtmCustomerRecord'. Did you mean 'first_name'?
+src/features/sales/sales-valuation/components/ValuationRequestForm.tsx(64,72): error TS2551: Property 'customerCode' does not exist on type 'CtmCustomerRecord'. Did you mean 'customer_code'?
+src/features/stock/pd/stock-cost/components/containers/CostFormContainer.tsx(188,55): error TS2339: Property 'id' does not exist on type 'OgVendorCompanyRecord'.
+src/features/stock/pd/stock-receive/lib/receiveHistoryUtils.ts(3,15): error TS2724: '"@/regionAPI/pd/pd_product_vehicle_source/types"' has no exported member named 'PdVehicleSourceRecord'. Did you mean 'PdVehicleSourceItemRecord'?
+src/features/stock/pd/stock-receive/lib/receiveHistoryUtils.ts(4,15): error TS2724: '"@/regionAPI/pd/pd_product_type_vehicle/types"' has no exported member named 'PdProductTypeVehicleRecord'. Did you mean 'PdProductTypeVehicleItemRecord'?
+src/features/stock/st/stock-report/pages/ReportInTransitPage.tsx(23,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/st/stock-report/pages/ReportInventoryExcelPage.tsx(18,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/st/stock-report/pages/ReportReceiveExcelPage.tsx(18,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/st/stock-report/pages/ReportTransferByChassisPage.tsx(32,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/st/stock-report/pages/ReportTransferExcelPage.tsx(17,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/tf/stock-recall/components/containers/RecallFormContainer.tsx(16,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/tf/stock-recall/pages/RecallHQPage.tsx(3,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/features/stock/tf/stock-transfer/components/containers/BranchTransferFormContainer.tsx(30,15): error TS2724: '"@/regionAPI/st/st_warehouses/types"' has no exported member named 'StWarehouseRecord'. Did you mean 'WarehouseRecord'?
+src/middleware/status/hooks/useStatusDiagnosticsAccess.ts(3,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/regionAPI/auth/hook.ts(2,15): error TS2305: Module '"./types"' has no exported member 'Account'.
+src/regionAPI/auth/index.ts(7,3): error TS2305: Module '"./types"' has no exported member 'Account'.
+src/regionAPI/auth/index.ts(9,3): error TS2305: Module '"./types"' has no exported member 'BackendAccessibleMenusPayload'.
+src/regionAPI/auth/index.ts(10,3): error TS2724: '"./types"' has no exported member named 'BackendProfileResponse'. Did you mean 'ProfileResponse'?
+src/regionAPI/auth/index.ts(11,3): error TS2305: Module '"./types"' has no exported member 'AccessibleSession'.
+src/regionAPI/auth/index.ts(12,3): error TS2305: Module '"./types"' has no exported member 'ApiResponse'.
+src/regionAPI/auth/index.ts(13,3): error TS2305: Module '"./types"' has no exported member 'AuthSession'.
+src/regionAPI/auth/index.ts(14,3): error TS2305: Module '"./types"' has no exported member 'LoginCredentials'.
+src/regionAPI/auth/index.ts(15,3): error TS2305: Module '"./types"' has no exported member 'LoginPayload'.
+src/regionAPI/auth/index.ts(16,3): error TS2305: Module '"./types"' has no exported member 'UserModule'.
+src/regionAPI/auth/index.ts(168,62): error TS2339: Property 'menus' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(168,79): error TS2339: Property 'menus' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(169,44): error TS2339: Property 'role_codes' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(169,85): error TS2339: Property 'role_codes' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(213,32): error TS2339: Property 'token' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(213,56): error TS2339: Property 'uiukhtoken' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(220,24): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(222,31): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(223,33): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(224,34): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(225,34): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(226,34): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(227,36): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(228,49): error TS2339: Property 'role_codes' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(228,96): error TS2339: Property 'role_codes' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(229,48): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(229,80): error TS2339: Property 'user' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(242,38): error TS2339: Property 'modules' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(242,64): error TS2339: Property 'modules' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(243,49): error TS2339: Property 'modules' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(244,47): error TS2339: Property 'role_codes' does not exist on type '{}'.
+src/regionAPI/auth/index.ts(244,94): error TS2339: Property 'role_codes' does not exist on type '{}'.
+src/regionAPI/auth/useAuth.tsx(2,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/regionAPI/auth/useAuth.tsx(2,24): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'LoginCredentials'.
+src/regionAPI/auth/useAuth.tsx(2,42): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'UserModule'.
+src/regionAPI/auth/useDbMenu.tsx(7,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'UserModule'.
+src/regionAPI/bk/bk_bank_company/api.ts(7,36): error TS2724: '"./types"' has no exported member named 'BkBankCompanyUpsertPayload'. Did you mean 'BkBankCompanyUpsertUpsertPayload'?
+src/regionAPI/bk/bk_bank_company/api.ts(18,3): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'BkBankCompanyRecord'.
+src/regionAPI/bk/bk_bank_company/hook.ts(7,36): error TS2724: '"./types"' has no exported member named 'BkBankCompanyUpsertPayload'. Did you mean 'BkBankCompanyUpsertUpsertPayload'?
+src/regionAPI/bk/bk_bank_company/useBankCompanyPage.ts(5,15): error TS2305: Module '"./types"' has no exported member 'BankItem'.
+src/regionAPI/bk/bk_bank_company/useBankCompanyPage.ts(5,25): error TS2305: Module '"./types"' has no exported member 'BankFormData'.
+src/regionAPI/bk/bk_passbook/api.ts(7,33): error TS2724: '"./types"' has no exported member named 'BkPassbookUpsertPayload'. Did you mean 'BkPassbookUpsertUpsertPayload'?
+src/regionAPI/bk/bk_passbook/hook.ts(3,33): error TS2724: '"./types"' has no exported member named 'BkPassbookUpsertPayload'. Did you mean 'BkPassbookUpsertUpsertPayload'?
+src/regionAPI/bk/bk_passbook/hook.ts(38,46): error TS2339: Property 'id' does not exist on type 'BkPassbookRecord'.
+src/regionAPI/bk/bk_passbook/hook.ts(49,48): error TS2339: Property 'id' does not exist on type 'BkPassbookRecord'.
+src/regionAPI/bk/bk_passbook/usePassbookPage.ts(6,33): error TS2724: '"./types"' has no exported member named 'BkPassbookUpsertPayload'. Did you mean 'BkPassbookUpsertUpsertPayload'?
+src/regionAPI/bk/bk_passbook/usePassbookPage.ts(38,3): error TS2322: Type '"id"' is not assignable to type 'keyof BkPassbookRecord | undefined'.
+src/regionAPI/bk/bk_passbook/usePassbookPage.ts(50,25): error TS2741: Property 'bk_passbook_id' is missing in type '{ id: number; account_number: any; bank_code: any; bank_name: any; description: any; account_code: any; account_name: any; notes: any; is_active: any; }' but required in type 'BkPassbookRecord'.
+src/regionAPI/ctm/ctm_customers/api.ts(8,3): error TS2305: Module '"./types"' has no exported member 'CtmCustomerPhotoUploadPayload'.
+src/regionAPI/ctm/ctm_customers/api.ts(9,3): error TS2305: Module '"./types"' has no exported member 'CtmCustomerPhotoUploadResult'.
+src/regionAPI/ctm/ctm_customers/api.ts(11,3): error TS2305: Module '"./types"' has no exported member 'CtmCustomerUpsertPayload'.
+src/regionAPI/ctm/ctm_customers/hook.ts(8,3): error TS2305: Module '"./types"' has no exported member 'CtmCustomerPhotoUploadPayload'.
+src/regionAPI/ctm/ctm_customers/hook.ts(10,3): error TS2305: Module '"./types"' has no exported member 'CtmCustomerUpsertPayload'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(32,3): error TS2305: Module '"../types"' has no exported member 'CompanySearchFields'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(33,3): error TS2305: Module '"../types"' has no exported member 'CustomerProfileForm'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(34,3): error TS2305: Module '"../types"' has no exported member 'CustomerProfileItem'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(35,3): error TS2305: Module '"../types"' has no exported member 'CustomerProfileTab'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(36,3): error TS2305: Module '"../types"' has no exported member 'PersonSearchFields'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(165,15): error TS2352: Conversion of type 'CtmCustomerRecord' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(273,23): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(289,23): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(293,21): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(298,21): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(303,21): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(350,23): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(438,22): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerProfilePage.ts(446,22): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerTab.ts(3,15): error TS2305: Module '"../types"' has no exported member 'CustomerProfileForm'.
+src/regionAPI/ctm/ctm_customers/hooks/useCustomerTab.ts(3,36): error TS2305: Module '"../types"' has no exported member 'CustomerProfileItem'.
+src/regionAPI/ctm/ctm_customers/mapper.ts(5,15): error TS2305: Module '"./types"' has no exported member 'CustomerProfileForm'.
+src/regionAPI/ctm/ctm_customers/mapper.ts(5,36): error TS2305: Module '"./types"' has no exported member 'CustomerProfileItem'.
+src/regionAPI/ctm/ctm_customers/mapper.ts(5,57): error TS2305: Module '"./types"' has no exported member 'CustomerType'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(2,3): error TS2305: Module '"./types"' has no exported member 'CustomerType'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(3,3): error TS2305: Module '"./types"' has no exported member 'OrganizationType'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(4,3): error TS2305: Module '"./types"' has no exported member 'CompanyType'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(5,3): error TS2305: Module '"./types"' has no exported member 'CustomerProfileFormFields'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(6,3): error TS2305: Module '"./types"' has no exported member 'CustomerProfileForm'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(7,3): error TS2305: Module '"./types"' has no exported member 'CustomerProfileApiResponse'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(8,3): error TS2305: Module '"./types"' has no exported member 'CustomerProfile'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(9,3): error TS2305: Module '"./types"' has no exported member 'CustomerProfileItem'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(10,3): error TS2305: Module '"./types"' has no exported member 'CreditHistoryRecord'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(11,3): error TS2305: Module '"./types"' has no exported member 'CustomerProfileTab'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(12,3): error TS2305: Module '"./types"' has no exported member 'PersonSearchFields'.
+src/regionAPI/ctm/ctm_customers/uiTypes.ts(13,3): error TS2305: Module '"./types"' has no exported member 'CompanySearchFields'.
+src/regionAPI/ctm/ctm_customers/utils/addressUtils.ts(1,15): error TS2305: Module '"@/regionAPI/th/types"' has no exported member 'ThTambon'.
+src/regionAPI/doc/doc_contract_status_types/api.ts(3,44): error TS2724: '"./types"' has no exported member named 'DocContractStatusTypeUpsertPayload'. Did you mean 'DocContractStatusTypeUpsertUpsertPayload'?
+src/regionAPI/doc/doc_contract_status_types/api.ts(18,3): error TS2322: Type 'boolean | undefined' is not assignable to type 'boolean'.
+src/regionAPI/doc/doc_contract_status_types/hook.ts(3,44): error TS2724: '"./types"' has no exported member named 'DocContractStatusTypeUpsertPayload'. Did you mean 'DocContractStatusTypeUpsertUpsertPayload'?
+src/regionAPI/doc/doc_contract_status_types/useContractStatusTypePage.ts(5,44): error TS2724: '"./types"' has no exported member named 'DocContractStatusTypeUpsertPayload'. Did you mean 'DocContractStatusTypeUpsertUpsertPayload'?
+src/regionAPI/doc/doc_credit_request/api.ts(4,3): error TS2724: '"./types"' has no exported member named 'DocCreditRequestRecord'. Did you mean 'DocCreditRequest'?
+src/regionAPI/doc/doc_credit_request/api.ts(5,3): error TS2724: '"./types"' has no exported member named 'DocCreditRequestCreatePayload'. Did you mean 'DocCreditRequestCollateral'?
+src/regionAPI/doc/doc_credit_request/api.ts(6,3): error TS2305: Module '"./types"' has no exported member 'DocCreditRequestUpdateStatusPayload'.
+src/regionAPI/doc/doc_img/api.ts(7,15): error TS2724: '"./types"' has no exported member named 'CreateDocImagePayload'. Did you mean 'CreateDocImageUpsertPayload'?
+src/regionAPI/doc/doc_img/api.ts(21,3): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'DocImageRecord'.
+src/regionAPI/doc/doc_img/api.ts(34,13): error TS2551: Property 'ownerType' does not exist on type 'DocImageListQuery'. Did you mean 'owner_type'?
+src/regionAPI/doc/doc_img/api.ts(34,55): error TS2551: Property 'ownerType' does not exist on type 'DocImageListQuery'. Did you mean 'owner_type'?
+src/regionAPI/doc/doc_img/api.ts(35,13): error TS2551: Property 'ownerId' does not exist on type 'DocImageListQuery'. Did you mean 'owner_id'?
+src/regionAPI/doc/doc_img/api.ts(35,51): error TS2551: Property 'ownerId' does not exist on type 'DocImageListQuery'. Did you mean 'owner_id'?
+src/regionAPI/doc/doc_img/hook.ts(7,15): error TS2724: '"./types"' has no exported member named 'CreateDocImagePayload'. Did you mean 'CreateDocImageUpsertPayload'?
+src/regionAPI/doc/doc_img/types.ts(16,15): error TS2304: Cannot find name 'u8'.
+src/regionAPI/doc/doc_purchase_request/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'DocPurchaseRequestCreatePayload'. Did you mean 'DocPurchaseUpsertPayload'?
+src/regionAPI/doc/doc_purchase_request/api.ts(3,48): error TS2724: '"./types"' has no exported member named 'DocPurchaseRequestRecord'. Did you mean 'DocPurchaseRequestItemRecord'?
+src/regionAPI/doc/doc_purchase_request/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'DocPurchaseRequestCreatePayload'. Did you mean 'DocPurchaseUpsertPayload'?
+src/regionAPI/doc/doc_purchase_request/hook.ts(3,48): error TS2724: '"./types"' has no exported member named 'DocPurchaseRequestRecord'. Did you mean 'DocPurchaseRequestItemRecord'?
+src/regionAPI/doc/doc_purposes/api.ts(3,33): error TS2305: Module '"./types"' has no exported member 'DocPurposePayload'.
+src/regionAPI/doc/doc_purposes/hook.ts(3,33): error TS2305: Module '"./types"' has no exported member 'DocPurposePayload'.
+src/regionAPI/doc/doc_purposes/types.ts(7,15): error TS2304: Cannot find name 'i16'.
+src/regionAPI/doc/doc_purposes/types.ts(17,16): error TS2304: Cannot find name 'i16'.
+src/regionAPI/doc/doc_purposes/types.ts(28,15): error TS2304: Cannot find name 'i16'.
+src/regionAPI/doc/doc_quotation/api.ts(4,3): error TS2305: Module '"./types"' has no exported member 'DocQuotationCreatePayload'.
+src/regionAPI/doc/doc_quotation/api.ts(6,3): error TS2305: Module '"./types"' has no exported member 'DocQuotationUpdateStatusPayload'.
+src/regionAPI/doc/doc_quotation/hook.ts(4,3): error TS2305: Module '"./types"' has no exported member 'DocQuotationCreatePayload'.
+src/regionAPI/doc/doc_quotation/hook.ts(6,3): error TS2305: Module '"./types"' has no exported member 'DocQuotationUpdateStatusPayload'.
+src/regionAPI/doc/doc_quotation/hook.ts(37,37): error TS2551: Property 'quotationId' does not exist on type 'DocQuotationRecord'. Did you mean 'quotation_id'?
+src/regionAPI/doc/doc_quotation/hook.ts(43,40): error TS2551: Property 'quotationId' does not exist on type 'DocQuotationRecord'. Did you mean 'quotation_id'?
+src/regionAPI/doc/doc_set_document_prefixes/api.ts(4,43): error TS2724: '"./types"' has no exported member named 'DocSetDocumentPrefixPayload'. Did you mean 'DocSetDocumentPrefixUpsertPayload'?
+src/regionAPI/doc/doc_set_document_prefixes/hook.ts(4,43): error TS2724: '"./types"' has no exported member named 'DocSetDocumentPrefixPayload'. Did you mean 'DocSetDocumentPrefixUpsertPayload'?
+src/regionAPI/doc/doc_set_document_prefixes/usePrefixDocOsPage.ts(9,43): error TS2724: '"@/regionAPI/doc/doc_set_document_prefixes"' has no exported member named 'DocSetDocumentPrefixPayload'. Did you mean 'DocSetDocumentPrefixUpsertPayload'?
+src/regionAPI/doc/doc_set_document_prefixes/usePrefixDocOsPage.ts(10,33): error TS2305: Module '"@/regionAPI/doc/doc_purposes"' has no exported member 'DocPurposePayload'.
+src/regionAPI/index.ts(23,1): error TS2308: Module './rbac' has already exported a member named 'AssignUserBranchesRequest'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/index.ts(23,1): error TS2308: Module './rbac' has already exported a member named 'AssignUserCompaniesRequest'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/index.ts(23,1): error TS2308: Module './rbac' has already exported a member named 'AssignUserRolesRequest'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/index.ts(23,1): error TS2308: Module './rbac' has already exported a member named 'UpdateUserRolesRequest'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/ins/ins_insurance_types/api.ts(3,39): error TS2724: '"./types"' has no exported member named 'InsInsuranceTypeUpsertPayload'. Did you mean 'InsInsuranceTypeUpsertUpsertPayload'?
+src/regionAPI/ins/ins_insurance_types/hook.ts(8,39): error TS2724: '"./types"' has no exported member named 'InsInsuranceTypeUpsertPayload'. Did you mean 'InsInsuranceTypeUpsertUpsertPayload'?
+src/regionAPI/ins/ins_insurance_types/hook.ts(40,43): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/regionAPI/ins/ins_insurance_types/hook.ts(46,46): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceDuration.ts(2,15): error TS2724: '"@/regionAPI/og/og_set_insurverse_company/types"' has no exported member named 'OgSetInsurverseCompanyFormData'. Did you mean 'OgSetInsurverseCompany'?
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(5,3): error TS2724: '"@/regionAPI/og/og_set_insurverse_company/types"' has no exported member named 'OgSetInsurverseCompanyUpsertPayload'. Did you mean 'OgSetInsurverseCompanyUpsertUpsertPayload'?
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(6,3): error TS2724: '"@/regionAPI/og/og_set_insurverse_company/types"' has no exported member named 'OgSetInsurverseCompanyFormData'. Did you mean 'OgSetInsurverseCompany'?
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(63,9): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(63,21): error TS2339: Property 'insurance_type_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(64,13): error TS2339: Property 'insurance_type_code' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(65,40): error TS2339: Property 'insurance_type_code' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(69,29): error TS2339: Property 'insurance_type_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(69,63): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(71,12): error TS2339: Property 'insurance_type_code' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(73,12): error TS2339: Property 'insurance_type_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(91,20): error TS2339: Property 'brand_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(92,23): error TS2339: Property 'submodel_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(94,13): error TS2339: Property 'insurance_activation_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(94,47): error TS2339: Property 'insurance_expiry_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(96,18): error TS2339: Property 'insurance_activation_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(97,18): error TS2339: Property 'insurance_expiry_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(99,30): error TS2339: Property 'insurance_duration_days' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(100,37): error TS2339: Property 'insurance_activation_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(101,33): error TS2339: Property 'insurance_expiry_date' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(138,61): error TS2339: Property 'id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(149,47): error TS2339: Property 'id' does not exist on type 'InsInsuranceTypeRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(149,59): error TS2339: Property 'insurance_type_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(150,52): error TS2339: Property 'brand_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(151,58): error TS2339: Property 'submodel_id' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(156,14): error TS2339: Property 'insurance_type_code' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(158,14): error TS2339: Property 'insurance_type_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(159,24): error TS2339: Property 'brand_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/ins/ins_insurance_types/utils/insuranceFormUtils.ts(160,27): error TS2339: Property 'submodel_name' does not exist on type 'OgSetInsurverseCompanyRecord'.
+src/regionAPI/og/index.ts(6,32): error TS2724: '"./og_company/types"' has no exported member named 'OgCompanyUpsertPayload'. Did you mean 'OgCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_branch/api.ts(8,3): error TS2305: Module '"./types"' has no exported member 'OgBranchListParams'.
+src/regionAPI/og/og_branch/hook.ts(8,3): error TS2305: Module '"./types"' has no exported member 'OgBranchListParams'.
+src/regionAPI/og/og_branch/useBranchPage.ts(39,27): error TS2739: Type '{ og_branch_id: number; og_branch_code: string; og_branch_name: string; og_branch_status: boolean; og_branch_province_id: number; }' is missing the following properties from type 'OgBranchRecord': created_at, updated_at
+src/regionAPI/og/og_branch/useSetupBranch.ts(3,15): error TS2305: Module '"./types"' has no exported member 'BranchFormData'.
+src/regionAPI/og/og_branch/useSetupBranch.ts(3,31): error TS2305: Module '"./types"' has no exported member 'BranchItem'.
+src/regionAPI/og/og_company/api.ts(7,32): error TS2724: '"./types"' has no exported member named 'OgCompanyUpsertPayload'. Did you mean 'OgCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_company/api.ts(21,2): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'OgCompanyRecord'.
+src/regionAPI/og/og_company/hook.ts(7,32): error TS2724: '"./types"' has no exported member named 'OgCompanyUpsertPayload'. Did you mean 'OgCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_company/hook.ts(39,46): error TS2339: Property 'id' does not exist on type 'OgCompanyRecord'.
+src/regionAPI/og/og_company/hook.ts(45,48): error TS2339: Property 'id' does not exist on type 'OgCompanyRecord'.
+src/regionAPI/og/og_company/useCompanyPage.ts(5,32): error TS2724: '"./types"' has no exported member named 'OgCompanyUpsertPayload'. Did you mean 'OgCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_company/useCompanyPage.ts(30,5): error TS2322: Type '"id"' is not assignable to type 'keyof OgCompanyRecord | undefined'.
+src/regionAPI/og/og_company/useCompanyPage.ts(31,20): error TS2820: Type '"company_name"' is not assignable to type 'keyof OgCompanyRecord'. Did you mean '"company_os_name"'?
+src/regionAPI/og/og_company/useCompanyPage.ts(34,26): error TS2551: Property 'company_name' does not exist on type 'OgCompanyRecord'. Did you mean 'company_os_name'?
+src/regionAPI/og/og_main_company/api.ts(7,36): error TS2724: '"./types"' has no exported member named 'OgMainCompanyUpsertPayload'. Did you mean 'OgMainCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_main_company/api.ts(20,2): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'OgMainCompanyRecord'.
+src/regionAPI/og/og_main_company/hook.ts(7,36): error TS2724: '"./types"' has no exported member named 'OgMainCompanyUpsertPayload'. Did you mean 'OgMainCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_prefixes_company/api.ts(7,40): error TS2724: '"./types"' has no exported member named 'OgPrefixesCompanyUpsertPayload'. Did you mean 'OgPrefixesCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_prefixes_company/api.ts(17,3): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'OgPrefixesCompanyRecord'.
+src/regionAPI/og/og_prefixes_company/hook.ts(7,40): error TS2724: '"./types"' has no exported member named 'OgPrefixesCompanyUpsertPayload'. Did you mean 'OgPrefixesCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_prefixes_company/useCompanyPrefixPage.ts(6,15): error TS2305: Module '"./types"' has no exported member 'CompanyPrefixFormData'.
+src/regionAPI/og/og_prefixes_company/useCompanyPrefixPage.ts(6,38): error TS2305: Module '"./types"' has no exported member 'CompanyPrefixItem'.
+src/regionAPI/og/og_prefixes_company/useCompanyPrefixPage.ts(31,18): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/regionAPI/og/og_prefixes_company/useCompanyPrefixPage.ts(32,25): error TS2339: Property 'id' does not exist on type 'OgPrefixesCompanyRecord'.
+src/regionAPI/og/og_province/api.ts(7,15): error TS2305: Module '"./types"' has no exported member 'OgProvinceListParams'.
+src/regionAPI/og/og_province/hook.ts(7,15): error TS2305: Module '"./types"' has no exported member 'OgProvinceListParams'.
+src/regionAPI/og/og_set_insurverse_company/api.ts(7,45): error TS2724: '"./types"' has no exported member named 'OgSetInsurverseCompanyUpsertPayload'. Did you mean 'OgSetInsurverseCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_set_insurverse_company/constants.ts(1,15): error TS2724: '"@/regionAPI/ins/ins_insurance_types/types"' has no exported member named 'InsInsuranceTypeUpsertPayload'. Did you mean 'InsInsuranceTypeUpsertUpsertPayload'?
+src/regionAPI/og/og_set_insurverse_company/constants.ts(4,15): error TS2724: '"./types"' has no exported member named 'OgSetInsurverseCompanyFormData'. Did you mean 'OgSetInsurverseCompany'?
+src/regionAPI/og/og_set_insurverse_company/constants.ts(15,3): error TS2322: Type '"insurance_type_code"' is not assignable to type 'keyof OgSetInsurverseCompanyRecord'.
+src/regionAPI/og/og_set_insurverse_company/constants.ts(16,3): error TS2322: Type '"insurance_type_name"' is not assignable to type 'keyof OgSetInsurverseCompanyRecord'.
+src/regionAPI/og/og_set_insurverse_company/constants.ts(19,3): error TS2322: Type '"brand_name"' is not assignable to type 'keyof OgSetInsurverseCompanyRecord'.
+src/regionAPI/og/og_set_insurverse_company/constants.ts(20,3): error TS2322: Type '"submodel_name"' is not assignable to type 'keyof OgSetInsurverseCompanyRecord'.
+src/regionAPI/og/og_set_insurverse_company/hook.ts(7,45): error TS2724: '"./types"' has no exported member named 'OgSetInsurverseCompanyUpsertPayload'. Did you mean 'OgSetInsurverseCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage.ts(8,3): error TS2724: '"./types"' has no exported member named 'OgSetInsurverseCompanyFormData'. Did you mean 'OgSetInsurverseCompany'?
+src/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage.ts(46,5): error TS2322: Type '"id"' is not assignable to type 'keyof OgSetInsurverseCompanyRecord | undefined'.
+src/regionAPI/og/og_setup_finance_company/api.ts(7,44): error TS2724: '"./types"' has no exported member named 'OgSetupFinanceCompanyUpsertPayload'. Did you mean 'OgSetupFinanceCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_setup_finance_company/api.ts(29,3): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'OgSetupFinanceCompanyRecord'.
+src/regionAPI/og/og_setup_finance_company/hook.ts(9,3): error TS2724: '"./types"' has no exported member named 'OgSetupFinanceCompanyUpsertPayload'. Did you mean 'OgSetupFinanceCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage.ts(8,3): error TS2724: '"./types"' has no exported member named 'OgSetupFinanceCompanyUpsertPayload'. Did you mean 'OgSetupFinanceCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage.ts(71,5): error TS2322: Type '"id"' is not assignable to type 'keyof OgSetupFinanceCompanyRecord | undefined'.
+src/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage.ts(85,23): error TS2339: Property 'branch_no' does not exist on type 'OgSetupFinanceCompanyRecord'.
+src/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage.ts(89,27): error TS2741: Property 'og_financial_company_id' is missing in type '{ id: number; company_code: any; company_name: any; address_line1: any; address_line2: any; phone: any; email: any; commition_rate: any; debtor_account_code: any; tax_id: any; type_company: any; branch_no: any; fix_term_years_actual: any; fix_term_years: any; prefix_id: any; }' but required in type 'OgSetupFinanceCompanyRecord'.
+src/regionAPI/og/og_vendor_company/api.ts(7,38): error TS2724: '"./types"' has no exported member named 'OgVendorCompanyUpsertPayload'. Did you mean 'OgVendorCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_vendor_company/api.ts(48,3): error TS2322: Type 'string' is not assignable to type 'number'.
+src/regionAPI/og/og_vendor_company/hook.ts(7,38): error TS2724: '"./types"' has no exported member named 'OgVendorCompanyUpsertPayload'. Did you mean 'OgVendorCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_vendor_company/useVendorCompanyPage.ts(5,38): error TS2724: '"./types"' has no exported member named 'OgVendorCompanyUpsertPayload'. Did you mean 'OgVendorCompanyUpsertUpsertPayload'?
+src/regionAPI/og/og_vendor_company/useVendorCompanyPage.ts(90,23): error TS2339: Property 'prefix_id' does not exist on type 'OgVendorCompanyRecord'.
+src/regionAPI/og/og_vendor_company/useVendorCompanyPage.ts(105,21): error TS2339: Property 'bank_id' does not exist on type 'OgVendorCompanyRecord'.
+src/regionAPI/og/og_vendor_company/useVendorCompanyPage.ts(109,37): error TS2551: Property 'vendor_company_types_id' does not exist on type 'OgVendorCompanyRecord'. Did you mean 'og_vendor_company_types_id'?
+src/regionAPI/og/og_wherework/api.ts(7,15): error TS2305: Module '"./types"' has no exported member 'OgWhereworkListParams'.
+src/regionAPI/og/og_wherework/hook.ts(7,15): error TS2305: Module '"./types"' has no exported member 'OgWhereworkListParams'.
+src/regionAPI/og/og_zone/api.ts(7,15): error TS2305: Module '"./types"' has no exported member 'OgZoneListParams'.
+src/regionAPI/og/og_zone/hook.ts(7,15): error TS2305: Module '"./types"' has no exported member 'OgZoneListParams'.
+src/regionAPI/pd/index.ts(12,1): error TS2308: Module './pd_product_type_vehicle' has already exported a member named 'UpsertRequest'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/pd/index.ts(12,1): error TS2308: Module './pd_product_type_vehicle' has already exported a member named 'UpsertUpsertPayload'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/pd/pd_master_accessory/api.ts(2,15): error TS2305: Module '"./types"' has no exported member 'PdMasterAccessory'.
+src/regionAPI/pd/pd_master_accessory/api.ts(2,34): error TS2305: Module '"./types"' has no exported member 'CreateAccessoryRequest'.
+src/regionAPI/pd/pd_master_accessory/hook.ts(3,15): error TS2305: Module '"./types"' has no exported member 'PdMasterAccessory'.
+src/regionAPI/pd/pd_master_accessory/hook.ts(3,34): error TS2305: Module '"./types"' has no exported member 'CreateAccessoryRequest'.
+src/regionAPI/pd/pd_master_spare_part/api.ts(2,15): error TS2305: Module '"./types"' has no exported member 'PdMasterSparePart'.
+src/regionAPI/pd/pd_master_spare_part/api.ts(2,34): error TS2305: Module '"./types"' has no exported member 'CreateSparePartRequest'.
+src/regionAPI/pd/pd_master_spare_part/hook.ts(3,15): error TS2305: Module '"./types"' has no exported member 'PdMasterSparePart'.
+src/regionAPI/pd/pd_master_spare_part/hook.ts(3,34): error TS2305: Module '"./types"' has no exported member 'CreateSparePartRequest'.
+src/regionAPI/pd/pd_master_vehicle/api.ts(2,15): error TS2305: Module '"./types"' has no exported member 'PdMasterVehicle'.
+src/regionAPI/pd/pd_master_vehicle/api.ts(2,32): error TS2305: Module '"./types"' has no exported member 'CreateVehicleRequest'.
+src/regionAPI/pd/pd_master_vehicle/hook.ts(3,15): error TS2305: Module '"./types"' has no exported member 'PdMasterVehicle'.
+src/regionAPI/pd/pd_master_vehicle/hook.ts(3,32): error TS2305: Module '"./types"' has no exported member 'CreateVehicleRequest'.
+src/regionAPI/pd/pd_product_consumable_types/api.ts(9,15): error TS2305: Module '"./types"' has no exported member 'PdProductConsumableTypesRecord'.
+src/regionAPI/pd/pd_product_consumable_types/api.ts(9,47): error TS2305: Module '"./types"' has no exported member 'PdProductConsumableTypesUpsertPayload'.
+src/regionAPI/pd/pd_product_consumable_types/hook.ts(10,15): error TS2305: Module '"./types"' has no exported member 'PdProductConsumableTypesRecord'.
+src/regionAPI/pd/pd_product_consumable_types/hook.ts(10,47): error TS2305: Module '"./types"' has no exported member 'PdProductConsumableTypesUpsertPayload'.
+src/regionAPI/pd/pd_product_consumable_types/useOfficeSupplyTypePage.ts(14,3): error TS2305: Module '"./types"' has no exported member 'OfficeSupplyTypeFormData'.
+src/regionAPI/pd/pd_product_consumable_types/useOfficeSupplyTypePage.ts(15,3): error TS2305: Module '"./types"' has no exported member 'OfficeSupplyTypeItem'.
+src/regionAPI/pd/pd_product_consumable_types/useOfficeSupplyTypePage.ts(16,3): error TS2305: Module '"./types"' has no exported member 'PdProductConsumableTypesUpsertPayload'.
+src/regionAPI/pd/pd_product_discontinued_types/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductDiscontinuedTypesRecord'. Did you mean 'ProductDiscontinuedTypeRecord'?
+src/regionAPI/pd/pd_product_discontinued_types/api.ts(3,49): error TS2724: '"./types"' has no exported member named 'PdProductDiscontinuedTypesUpsertPayload'. Did you mean 'ProductDiscontinuedTypeUpsertPayload'?
+src/regionAPI/pd/pd_product_discontinued_types/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductDiscontinuedTypesRecord'. Did you mean 'ProductDiscontinuedTypeRecord'?
+src/regionAPI/pd/pd_product_discontinued_types/hook.ts(3,49): error TS2724: '"./types"' has no exported member named 'PdProductDiscontinuedTypesUpsertPayload'. Did you mean 'ProductDiscontinuedTypeUpsertPayload'?
+src/regionAPI/pd/pd_product_setup_segment/api.ts(8,3): error TS2724: '"./types"' has no exported member named 'PdProductSegmentRecord'. Did you mean 'PdProductsegmentRecord'?
+src/regionAPI/pd/pd_product_setup_segment/api.ts(9,3): error TS2305: Module '"./types"' has no exported member 'PdProductSegmentUpsertPayload'.
+src/regionAPI/pd/pd_product_setup_segment/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductSegmentRecord'. Did you mean 'PdProductsegmentRecord'?
+src/regionAPI/pd/pd_product_setup_segment/hook.ts(3,39): error TS2305: Module '"./types"' has no exported member 'PdProductSegmentUpsertPayload'.
+src/regionAPI/pd/pd_product_setup_segment/useProductSegmentPage.ts(6,15): error TS2724: '"./types"' has no exported member named 'PdProductSegmentRecord'. Did you mean 'PdProductsegmentRecord'?
+src/regionAPI/pd/pd_product_setup_segment/useProductSegmentPage.ts(6,39): error TS2305: Module '"./types"' has no exported member 'PdProductSegmentUpsertPayload'.
+src/regionAPI/pd/pd_product_style/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductStyleRecord'. Did you mean 'PdProductStyleItemRecord'?
+src/regionAPI/pd/pd_product_style/api.ts(3,37): error TS2724: '"./types"' has no exported member named 'PdProductStyleUpsertPayload'. Did you mean 'ProductStyleUpsertPayload'?
+src/regionAPI/pd/pd_product_style/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductStyleRecord'. Did you mean 'PdProductStyleItemRecord'?
+src/regionAPI/pd/pd_product_style/hook.ts(3,37): error TS2724: '"./types"' has no exported member named 'PdProductStyleUpsertPayload'. Did you mean 'ProductStyleUpsertPayload'?
+src/regionAPI/pd/pd_product_sub_types/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductSubTypesRecord'. Did you mean 'ProductSubTypeRecord'?
+src/regionAPI/pd/pd_product_sub_types/api.ts(3,40): error TS2724: '"./types"' has no exported member named 'PdProductSubTypesUpsertPayload'. Did you mean 'ProductSubTypeUpsertPayload'?
+src/regionAPI/pd/pd_product_sub_types/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'PdProductSubTypesRecord'. Did you mean 'ProductSubTypeRecord'?
+src/regionAPI/pd/pd_product_sub_types/hook.ts(3,40): error TS2724: '"./types"' has no exported member named 'PdProductSubTypesUpsertPayload'. Did you mean 'ProductSubTypeUpsertPayload'?
+src/regionAPI/pd/pd_product_type_vehicle/api.ts(7,15): error TS2724: '"./types"' has no exported member named 'PdProductTypeVehicleRecord'. Did you mean 'PdProductTypeVehicleItemRecord'?
+src/regionAPI/pd/pd_product_type_vehicle/api.ts(7,43): error TS2305: Module '"./types"' has no exported member 'PdProductTypeVehicleUpsertPayload'.
+src/regionAPI/pd/pd_product_type_vehicle/hook.ts(7,15): error TS2724: '"./types"' has no exported member named 'PdProductTypeVehicleRecord'. Did you mean 'PdProductTypeVehicleItemRecord'?
+src/regionAPI/pd/pd_product_type_vehicle/hook.ts(7,43): error TS2305: Module '"./types"' has no exported member 'PdProductTypeVehicleUpsertPayload'.
+src/regionAPI/pd/pd_product_type_vehicle/useProductTypeVehiclePage.ts(6,15): error TS2305: Module '"./types"' has no exported member 'ProductGroupFormData'.
+src/regionAPI/pd/pd_product_type_vehicle/useProductTypeVehiclePage.ts(6,37): error TS2305: Module '"./types"' has no exported member 'ProductGroupItem'.
+src/regionAPI/pd/pd_product_unit_item/api.ts(6,15): error TS2724: '"./types"' has no exported member named 'PdProductUnitItem'. Did you mean 'ProductUnitItem'?
+src/regionAPI/pd/pd_product_unit_item/api.ts(6,34): error TS2724: '"./types"' has no exported member named 'PdProductUnitItemUpsertPayload'. Did you mean 'ProductUnitItemUpsertPayload'?
+src/regionAPI/pd/pd_product_unit_item/hook.ts(6,15): error TS2724: '"./types"' has no exported member named 'PdProductUnitItem'. Did you mean 'ProductUnitItem'?
+src/regionAPI/pd/pd_product_unit_item/hook.ts(6,34): error TS2724: '"./types"' has no exported member named 'PdProductUnitItemUpsertPayload'. Did you mean 'ProductUnitItemUpsertPayload'?
+src/regionAPI/pd/pd_product_vehicle_source/api.ts(7,15): error TS2724: '"./types"' has no exported member named 'PdVehicleSourceRecord'. Did you mean 'PdVehicleSourceItemRecord'?
+src/regionAPI/pd/pd_product_vehicle_source/api.ts(7,38): error TS2305: Module '"./types"' has no exported member 'PdVehicleSourceUpsertPayload'.
+src/regionAPI/pd/pd_product_vehicle_source/hook.ts(7,15): error TS2724: '"./types"' has no exported member named 'PdVehicleSourceRecord'. Did you mean 'PdVehicleSourceItemRecord'?
+src/regionAPI/pd/pd_product_vehicle_source/hook.ts(7,38): error TS2305: Module '"./types"' has no exported member 'PdVehicleSourceUpsertPayload'.
+src/regionAPI/pr/pr_freebie/api.ts(8,32): error TS2724: '"./types"' has no exported member named 'PrFreebieUpsertPayload'. Did you mean 'PrFreebieUpsertUpsertPayload'?
+src/regionAPI/pr/pr_freebie/hook.ts(7,32): error TS2724: '"./types"' has no exported member named 'PrFreebieUpsertPayload'. Did you mean 'PrFreebieUpsertUpsertPayload'?
+src/regionAPI/pr/pr_vehicle_gift_setup/useVehicleGiftSetupPage.ts(68,52): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/regionAPI/pr/pr_vehicle_gift_setup/useVehicleGiftSetupPage.ts(180,37): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/regionAPI/presence/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'PresenceHeartbeatRequest'. Did you mean 'HeartbeatRequest'?
+src/regionAPI/presence/api.ts(3,41): error TS2305: Module '"./types"' has no exported member 'PresenceLeaveRequest'.
+src/regionAPI/presence/hook.ts(8,48): error TS2305: Module '"./types"' has no exported member 'UserStatus'.
+src/regionAPI/presence/index.ts(3,15): error TS2724: '"./types"' has no exported member named 'PresenceHeartbeatRequest'. Did you mean 'HeartbeatRequest'?
+src/regionAPI/presence/index.ts(3,41): error TS2305: Module '"./types"' has no exported member 'PresenceLeaveRequest'.
+src/regionAPI/qrmc/motorcycle/api.ts(11,3): error TS2305: Module '"./types"' has no exported member 'MotorcycleListParams'.
+src/regionAPI/qrmc/motorcycle/api.ts(12,3): error TS2305: Module '"./types"' has no exported member 'PaginatedMotorcycles'.
+src/regionAPI/qrmc/motorcycle/hook.ts(7,42): error TS2305: Module '"./types"' has no exported member 'MotorcycleListParams'.
+src/regionAPI/qrmc/motorcycle/types.ts(91,10): error TS2304: Cannot find name 'usize'.
+src/regionAPI/qrmc/motorcycle/types.ts(93,20): error TS2304: Cannot find name 'usize'.
+src/regionAPI/qrmc/type_of_repair/api.ts(6,29): error TS2724: '"./types"' has no exported member named 'TypeOfRepairInput'. Did you mean 'TypeOfRepair'?
+src/regionAPI/rbac/api.ts(8,3): error TS2724: '"./types"' has no exported member named 'RbacAssignMenuPermissionsRequest'. Did you mean 'AssignMenuPermissionsRequest'?
+src/regionAPI/rbac/api.ts(9,3): error TS2724: '"./types"' has no exported member named 'RbacAssignRolePermissionsRequest'. Did you mean 'AssignPermissionRequest'?
+src/regionAPI/rbac/api.ts(10,3): error TS2724: '"./types"' has no exported member named 'RbacAssignUserRolesRequest'. Did you mean 'AssignUserRolesRequest'?
+src/regionAPI/rbac/api.ts(11,3): error TS2724: '"./types"' has no exported member named 'RbacBulkUserPermissionsRequest'. Did you mean 'BulkUserPermissionsRequest'?
+src/regionAPI/rbac/api.ts(12,3): error TS2305: Module '"./types"' has no exported member 'RbacRole'.
+src/regionAPI/rbac/api.ts(13,3): error TS2724: '"./types"' has no exported member named 'RbacSaveMatrixRequest'. Did you mean 'SaveMatrixRequest'?
+src/regionAPI/rbac/api.ts(14,3): error TS2724: '"./types"' has no exported member named 'RbacUpdateUserRolesRequest'. Did you mean 'UpdateUserRolesRequest'?
+src/regionAPI/rbac/api.ts(15,3): error TS2724: '"./types"' has no exported member named 'RbacUserPermissionModel'. Did you mean 'UserPermissionModel'?
+src/regionAPI/rbac/api.ts(16,3): error TS2724: '"./types"' has no exported member named 'RbacAssignUserCompaniesRequest'. Did you mean 'AssignUserCompaniesRequest'?
+src/regionAPI/rbac/api.ts(17,3): error TS2305: Module '"./types"' has no exported member 'RbacUser'.
+src/regionAPI/rbac/api.ts(18,3): error TS2305: Module '"./types"' has no exported member 'RbacModule'.
+src/regionAPI/rbac/hook.ts(10,15): error TS2305: Module '"./types"' has no exported member 'RbacModule'.
+src/regionAPI/rbac/hook.ts(10,27): error TS2305: Module '"./types"' has no exported member 'RbacRole'.
+src/regionAPI/rbac/menu_management/api.ts(3,15): error TS2305: Module '"../types"' has no exported member 'RbacModule'.
+src/regionAPI/rpt/rpt_templates/api.ts(4,3): error TS2305: Module '"./types"' has no exported member 'RptFolderRecord'.
+src/regionAPI/rpt/rpt_templates/api.ts(5,3): error TS2724: '"./types"' has no exported member named 'RptFolderUpsertPayload'. Did you mean 'UpsertFolderUpsertPayload'?
+src/regionAPI/rpt/rpt_templates/api.ts(6,3): error TS2305: Module '"./types"' has no exported member 'RptListQuery'.
+src/regionAPI/rpt/rpt_templates/api.ts(9,3): error TS2724: '"./types"' has no exported member named 'RptTemplateUpsertPayload'. Did you mean 'UpsertTemplateUpsertPayload'?
+src/regionAPI/rpt/rpt_templates/hook.ts(4,3): error TS2305: Module '"./types"' has no exported member 'RptFolderRecord'.
+src/regionAPI/rpt/rpt_templates/hook.ts(5,3): error TS2724: '"./types"' has no exported member named 'RptFolderUpsertPayload'. Did you mean 'UpsertFolderUpsertPayload'?
+src/regionAPI/rpt/rpt_templates/hook.ts(6,3): error TS2305: Module '"./types"' has no exported member 'RptListQuery'.
+src/regionAPI/rpt/rpt_templates/hook.ts(9,3): error TS2724: '"./types"' has no exported member named 'RptTemplateUpsertPayload'. Did you mean 'UpsertTemplateUpsertPayload'?
+src/regionAPI/rpt/rpt_templates/types.ts(21,15): error TS2304: Cannot find name 'i16'.
+src/regionAPI/rpt/rpt_templates/types.ts(40,15): error TS2304: Cannot find name 'i16'.
+src/regionAPI/rpt/rpt_templates/types.ts(75,15): error TS2304: Cannot find name 'i16'.
+src/regionAPI/rpt/rpt_templates/types.ts(91,15): error TS2304: Cannot find name 'i16'.
+src/regionAPI/shared/modulePath.ts(1,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'UserModule'.
+src/regionAPI/sl/sl_activity/useActivityPage.ts(61,5): error TS2353: Object literal may only specify known properties, and 'company_os_id' does not exist in type 'SlActivityUpsertPayload'.
+src/regionAPI/sl/sl_commission/useCommissionPage.ts(33,21): error TS2339: Property 'brand_id' does not exist on type 'SlCommissionRecord'.
+src/regionAPI/sl/sl_commission/useCommissionPage.ts(34,21): error TS2339: Property 'model_id' does not exist on type 'SlCommissionRecord'.
+src/regionAPI/sl/sl_commission/useCommissionPage.ts(77,30): error TS2345: Argument of type '{ brand_id: number; model_id: number; commission_amount: number; remark: string; is_active: boolean; }' is not assignable to parameter of type 'SlCommissionUpsertPayload'.
+src/regionAPI/sl/sl_commission/useCommissionPage.ts(79,26): error TS2345: Argument of type '{ brand_id: number; model_id: number; commission_amount: number; remark: string; is_active: boolean; }' is not assignable to parameter of type 'SlCommissionUpsertPayload'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(110,30): error TS2345: Argument of type '{ brand_id: number; model_id: number; min_down_payment: number; setup_category: DownPaymentSetupCategory; condition_type: "used" | "brand_new"; remark: string; is_active: boolean; }' is not assignable to parameter of type 'SlDownPaymentUpsertPayload'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(112,26): error TS2345: Argument of type '{ brand_id: number; model_id: number; min_down_payment: number; setup_category: DownPaymentSetupCategory; condition_type: "used" | "brand_new"; remark: string; is_active: boolean; }' is not assignable to parameter of type 'SlDownPaymentUpsertPayload'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(156,23): error TS2339: Property 'brand_id' does not exist on type 'SlDownPaymentRecord'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(157,56): error TS2339: Property 'brand_id' does not exist on type 'SlDownPaymentRecord'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(158,23): error TS2339: Property 'model_id' does not exist on type 'SlDownPaymentRecord'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(159,56): error TS2339: Property 'model_id' does not exist on type 'SlDownPaymentRecord'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(161,30): error TS2339: Property 'setup_category' does not exist on type 'SlDownPaymentRecord'.
+src/regionAPI/sl/sl_down_payment/useDownPaymentPage.ts(162,56): error TS2339: Property 'setup_category' does not exist on type 'SlDownPaymentRecord'.
+src/regionAPI/sl/sl_interest_rates/api.ts(6,37): error TS2724: '"./types"' has no exported member named 'SlInterestRateUpsertPayload'. Did you mean 'CreateInterestRateUpsertPayload'?
+src/regionAPI/sl/sl_interest_rates/hook.ts(6,37): error TS2724: '"./types"' has no exported member named 'SlInterestRateUpsertPayload'. Did you mean 'CreateInterestRateUpsertPayload'?
+src/regionAPI/sl/sl_interest_rates/useInterestRatePage.ts(125,27): error TS2339: Property 'id' does not exist on type 'RateRecord'.
+src/regionAPI/sl/sl_penalty_rates/api.ts(6,36): error TS2724: '"./types"' has no exported member named 'SlPenaltyRateUpsertPayload'. Did you mean 'CreatePenaltyRateUpsertPayload'?
+src/regionAPI/sl/sl_penalty_rates/hook.ts(6,36): error TS2724: '"./types"' has no exported member named 'SlPenaltyRateUpsertPayload'. Did you mean 'CreatePenaltyRateUpsertPayload'?
+src/regionAPI/sl/sl_sales_installment/types/creditApprovalTabs.ts(1,15): error TS2724: '"@/regionAPI/doc/doc_credit_request/types"' has no exported member named 'DocCreditRequestRecord'. Did you mean 'DocCreditRequest'?
+src/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils.ts(1,15): error TS2724: '"@/regionAPI/doc/doc_credit_request/types"' has no exported member named 'DocCreditRequestRecord'. Did you mean 'DocCreditRequest'?
+src/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils.ts(98,48): error TS7006: Parameter 'g' implicitly has an 'any' type.
+src/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils.ts(98,51): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils.ts(104,50): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils.ts(104,53): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers.ts(103,48): error TS2551: Property 'freebie_id' does not exist on type 'PrFreebieRecord'. Did you mean 'pr_freebie_id'?
+src/regionAPI/st/index.ts(30,1): error TS2308: Module './st_vehicle_stock_movement' has already exported a member named 'ReceiveVehicleItem'. Consider explicitly re-exporting to resolve the ambiguity.
+src/regionAPI/st/st_accessory_stock_balance/api.ts(2,15): error TS2724: '"./types"' has no exported member named 'StAccessoryStockBalance'. Did you mean 'AccessoryStockBalance'?
+src/regionAPI/st/st_accessory_stock_balance/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StAccessoryStockBalance'. Did you mean 'AccessoryStockBalance'?
+src/regionAPI/st/st_accessory_stock_movement/api.ts(2,15): error TS2724: '"./types"' has no exported member named 'StAccessoryStockMovement'. Did you mean 'AccessoryStockMovement'?
+src/regionAPI/st/st_accessory_stock_movement/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StAccessoryStockMovement'. Did you mean 'AccessoryStockMovement'?
+src/regionAPI/st/st_excel_utils/utils/loginUser.ts(1,15): error TS2305: Module '"@/regionAPI/auth/types"' has no exported member 'Account'.
+src/regionAPI/st/st_spare_part_stock_balance/api.ts(2,15): error TS2724: '"./types"' has no exported member named 'StSparePartStockBalance'. Did you mean 'SparePartStockBalance'?
+src/regionAPI/st/st_spare_part_stock_balance/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StSparePartStockBalance'. Did you mean 'SparePartStockBalance'?
+src/regionAPI/st/st_spare_part_stock_movement/api.ts(2,15): error TS2724: '"./types"' has no exported member named 'StSparePartStockMovement'. Did you mean 'SparePartStockMovement'?
+src/regionAPI/st/st_spare_part_stock_movement/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StSparePartStockMovement'. Did you mean 'SparePartStockMovement'?
+src/regionAPI/st/st_stock_shared/types.ts(132,15): error TS2305: Module '"@/regionAPI/og/og_branch/types"' has no exported member 'BranchItem'.
+src/regionAPI/st/st_stock_shared/types.ts(132,27): error TS2305: Module '"@/regionAPI/og/og_branch/types"' has no exported member 'BranchFormData'.
+src/regionAPI/st/st_vehicle_stock_balance/api.ts(2,15): error TS2724: '"./types"' has no exported member named 'StVehicleStockBalance'. Did you mean 'VehicleStockBalance'?
+src/regionAPI/st/st_vehicle_stock_balance/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StVehicleStockBalance'. Did you mean 'VehicleStockBalance'?
+src/regionAPI/st/st_vehicle_stock_movement/api.ts(2,15): error TS2724: '"./types"' has no exported member named 'StVehicleStockMovement'. Did you mean 'VehicleStockMovement'?
+src/regionAPI/st/st_vehicle_stock_movement/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StVehicleStockMovement'. Did you mean 'VehicleStockMovement'?
+src/regionAPI/st/st_warehouse_types/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'StWarehouseTypeRecord'. Did you mean 'WarehouseTypeRecord'?
+src/regionAPI/st/st_warehouse_types/api.ts(3,38): error TS2724: '"./types"' has no exported member named 'StWarehouseTypeUpsertPayload'. Did you mean 'WarehouseTypeUpsertPayload'?
+src/regionAPI/st/st_warehouse_types/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StWarehouseTypeRecord'. Did you mean 'WarehouseTypeRecord'?
+src/regionAPI/st/st_warehouse_types/hook.ts(3,38): error TS2724: '"./types"' has no exported member named 'StWarehouseTypeUpsertPayload'. Did you mean 'WarehouseTypeUpsertPayload'?
+src/regionAPI/st/st_warehouse_types/useWarehouseTypePage.ts(6,15): error TS2724: '"./types"' has no exported member named 'StWarehouseTypeRecord'. Did you mean 'WarehouseTypeRecord'?
+src/regionAPI/st/st_warehouse_types/useWarehouseTypePage.ts(6,38): error TS2724: '"./types"' has no exported member named 'StWarehouseTypeUpsertPayload'. Did you mean 'WarehouseTypeUpsertPayload'?
+src/regionAPI/st/st_warehouses/api.ts(3,15): error TS2724: '"./types"' has no exported member named 'StWarehouseRecord'. Did you mean 'WarehouseRecord'?
+src/regionAPI/st/st_warehouses/api.ts(3,34): error TS2724: '"./types"' has no exported member named 'StWarehouseUpsertPayload'. Did you mean 'WarehouseUpsertPayload'?
+src/regionAPI/st/st_warehouses/hook.ts(3,15): error TS2724: '"./types"' has no exported member named 'StWarehouseRecord'. Did you mean 'WarehouseRecord'?
+src/regionAPI/st/st_warehouses/hook.ts(3,34): error TS2724: '"./types"' has no exported member named 'StWarehouseUpsertPayload'. Did you mean 'WarehouseUpsertPayload'?
+src/regionAPI/st/st_warehouses/useWarehousePage.ts(6,15): error TS2724: '"./types"' has no exported member named 'StWarehouseRecord'. Did you mean 'WarehouseRecord'?
+src/regionAPI/st/st_warehouses/useWarehousePage.ts(6,34): error TS2724: '"./types"' has no exported member named 'StWarehouseUpsertPayload'. Did you mean 'WarehouseUpsertPayload'?
+src/regionAPI/th/api.ts(6,15): error TS2305: Module '"./types"' has no exported member 'ThGeography'.
+src/regionAPI/th/api.ts(6,28): error TS2305: Module '"./types"' has no exported member 'ThProvince'.
+src/regionAPI/th/api.ts(6,40): error TS2305: Module '"./types"' has no exported member 'ThAmphure'.
+src/regionAPI/th/api.ts(6,51): error TS2305: Module '"./types"' has no exported member 'ThDistrict'.
+src/regionAPI/th/api.ts(6,63): error TS2305: Module '"./types"' has no exported member 'ThTambon'.
+src/regionAPI/th/hook.ts(7,15): error TS2305: Module '"./types"' has no exported member 'ThGeography'.
+src/regionAPI/th/hook.ts(7,28): error TS2305: Module '"./types"' has no exported member 'ThProvince'.
+src/regionAPI/th/hook.ts(7,40): error TS2305: Module '"./types"' has no exported member 'ThAmphure'.
+src/regionAPI/th/hook.ts(7,51): error TS2305: Module '"./types"' has no exported member 'ThDistrict'.
+src/regionAPI/th/hook.ts(7,63): error TS2305: Module '"./types"' has no exported member 'ThTambon'.
+src/regionAPI/vat/vat_config/api.ts(7,32): error TS2724: '"./types"' has no exported member named 'VatConfigUpsertPayload'. Did you mean 'VatConfigUpsertUpsertPayload'?
+src/regionAPI/vat/vat_config/api.ts(16,3): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'VatConfigRecord'.
+src/regionAPI/vat/vat_config/hook.ts(7,32): error TS2724: '"./types"' has no exported member named 'VatConfigUpsertPayload'. Did you mean 'VatConfigUpsertUpsertPayload'?
+src/regionAPI/vat/vat_config/useVatConfigPage.ts(5,32): error TS2724: '"./types"' has no exported member named 'VatConfigUpsertPayload'. Did you mean 'VatConfigUpsertUpsertPayload'?
+src/regionAPI/vat/vat_config/useVatConfigPage.ts(40,3): error TS2322: Type '"id"' is not assignable to type 'keyof VatConfigRecord | undefined'.
+src/regionAPI/vat/vat_config/useVatConfigPage.ts(41,18): error TS2322: Type '"id"' is not assignable to type 'keyof VatConfigRecord'.
+src/regionAPI/vat/vat_config/useVatConfigPage.ts(46,25): error TS2741: Property 'vat_config_id' is missing in type '{ id: number; rate: any; is_active: any; }' but required in type 'VatConfigRecord'.
+src/regionAPI/vat/vat_types/api.ts(19,3): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+src/regionAPI/vat/vat_types/useVatTypesPage.ts(20,3): error TS2353: Object literal may only specify known properties, and 'is_active' does not exist in type 'VatTypesUpsertPayload'.
+src/regionAPI/vat/vat_types/useVatTypesPage.ts(35,23): error TS2339: Property 'is_active' does not exist on type 'VatTypesRecord'.
+src/regionAPI/vat/vat_types/useVatTypesPage.ts(39,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+src/regionAPI/wbst/web_setting/api.ts(9,3): error TS2305: Module '"./types"' has no exported member 'WebSettingListParams'.
+src/regionAPI/wbst/web_setting/hook.ts(8,3): error TS2305: Module '"./types"' has no exported member 'WebSettingListParams'.
+src/regionAPI/wbst/web_setting/useWebSetupListPage.ts(18,49): error TS2339: Property 'id' does not exist on type 'WebSettingRecord'.
+src/regionAPI/wbst/web_setting/useWebSetupListPage.ts(33,11): error TS2339: Property 'id' does not exist on type 'WebSettingRecord'.
+src/regionAPI/wbst/web_setting/useWebSetupPage.ts(40,48): error TS2339: Property 'id' does not exist on type 'WebSettingRecord'.
+src/regionAPI/wbst/web_setting/useWebSetupPage.ts(43,58): error TS2339: Property 'id' does not exist on type 'WebSettingRecord'.
+src/regionAPI/wbst/web_setting/useWebSetupPage.ts(58,34): error TS2551: Property 'web_setting_hover_color' does not exist on type 'WebSettingRecord'. Did you mean 'web_setting_color'?
+test/regionAPI/og/og_main_company/api.test.ts(90,16): error TS2339: Property 'id' does not exist on type 'OgMainCompanyRecord'.

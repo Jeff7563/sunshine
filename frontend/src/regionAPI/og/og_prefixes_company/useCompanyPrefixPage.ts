@@ -28,8 +28,8 @@ export function useCompanyPrefixPage() {
   const items: CompanyPrefixItem[] = useMemo(
     () =>
       data.map((item) => ({
-        id: item.id ?? 0,
-        prefix_id: item.id ?? 0,
+        og_prefixes_company_id: item.og_prefixes_company_id ?? 0,
+        prefix_id: item.og_prefixes_company_id ?? 0,
         prefix_code: item.code_prefix,
         prefix_name: item.prefix_name,
         prefix_remark: '',

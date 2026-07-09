@@ -1,12 +1,13 @@
+import { ProductUnitItemRecord } from '@/regionAPI/pd/pd_product_unit_item/types';
 // RegionAPI: Hook layer
 // File: pd\pd_product_unit_item\hook.ts
 
 import { useEffect, useState, useCallback } from 'react';
 import { pdProductUnitItemAPI } from './api';
-import type { PdProductUnitItem, PdProductUnitItemUpsertPayload } from './types';
+import type { ProductUnitItem, ProductUnitItemUpsertPayload } from './types';
 
 export const usePdProductUnitItem = () => {
-    const [data, setData] = useState<PdProductUnitItem[]>([]);
+    const [data, setData] = useState<ProductUnitItemRecord[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +25,7 @@ export const usePdProductUnitItem = () => {
         }
     }, []);
 
-    const createUnitItem = useCallback(async (payload: PdProductUnitItemUpsertPayload): Promise<boolean> => {
+    const createUnitItem = useCallback(async (payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         setError(null);
         try {
             await pdProductUnitItemAPI.create(payload);
@@ -36,7 +37,7 @@ export const usePdProductUnitItem = () => {
         }
     }, [fetchUnitItems]);
 
-    const updateUnitItem = useCallback(async (id: number, payload: PdProductUnitItemUpsertPayload): Promise<boolean> => {
+    const updateUnitItem = useCallback(async (id: number, payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         setError(null);
         try {
             await pdProductUnitItemAPI.update(id, payload);

@@ -2,7 +2,7 @@ import { TbFileInvoice, TbPlus, TbTrash } from 'react-icons/tb'
 import { SectionTitle } from '@/components'
 import { BodyText } from '@/components/data-display/Typography'
 import { formatMoney } from '../../constants'
-import type { PaymentFormState } from '../../hooks/usePaymentForm'
+import type { PaymentFormState } from '../../view/usePaymentForm'
 import type { PaymentLine } from '../../type'
 
 const inputCls =

@@ -1,6 +1,6 @@
 import { requestJson } from '../shared';
 import { unwrapRows, unwrapRow, type ApiResponse } from '../og/shared';
-import type { PresenceHeartbeatRequest, PresenceLeaveRequest, PresenceUser } from './types';
+import type { HeartbeatRequest, PresenceLeaveRequest, PresenceUser } from './types';
 
 export const presenceAPI = {
   heartbeat: async (data: PresenceHeartbeatRequest): Promise<PresenceUser[]> => {

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import type { AccessibleMenuEntry } from '../hooks/useDashboardAccess';
+import type { AccessibleMenuEntry } from '../view/useDashboardAccess';
 import MenuCardSymbol from './MenuCardSymbol';
 
 const ROTATE_MS = 10_000;

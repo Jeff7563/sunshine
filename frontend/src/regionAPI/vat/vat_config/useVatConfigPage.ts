@@ -2,20 +2,20 @@ import { z } from 'zod';
 import { createSetupEntityPageHook } from '@/regionAPI/hooks/createSetupEntityPageHook';
 import { getFirstValidationError } from '@/utils/schemas';
 import { useVatConfig } from './hook';
-import type { VatConfigRecord, VatConfigUpsertPayload } from './types';
+import type { VatConfigRecord, VatConfigUpsertUpsertPayload } from './types';
 
 const vatConfigFormSchema = z.object({
   rate: z.number().min(0, 'กรุณาระบุอัตราภาษีมูลค่าเพิ่ม'),
 });
 
-const INITIAL_FORM: VatConfigUpsertPayload = {
+const INITIAL_FORM: VatConfigUpsertUpsertPayload = {
   rate: 0,
   is_active: true,
 };
 
 export const useVatConfigPage = createSetupEntityPageHook<
   VatConfigRecord,
-  VatConfigUpsertPayload
+  VatConfigUpsertUpsertPayload
 >({
   useEntityHook: () => {
     const {

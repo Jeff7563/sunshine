@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { docImageAPI } from './api';
-import type { CreateDocImagePayload, DocImageListQuery, DocImageRecord } from './types';
+import type { CreateDocImageUpsertPayload, DocImageListQuery, DocImageRecord } from './types';
 
 export const useDocImages = (initialQuery?: DocImageListQuery) => {
   const [data, setData] = useState<DocImageRecord[]>([]);

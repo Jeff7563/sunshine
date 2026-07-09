@@ -1,28 +1,28 @@
-// RegionAPI: Type definitions
-// File: pd\pd_product_consumable_types\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-// Used by: หน้าประเภทของใช้สำนักงาน
-//   @/features/parameters/setup-system/setup-office-supply-type/pages/OfficeSupplyTypePage.tsx
-
-import type { PdLookupItem, PdNameCodeUpsertPayload } from '../pd_shared';
-
-export interface PdProductConsumableTypesRecord extends PdLookupItem {
-  code?: string;
-}
-
-export type PdProductConsumableTypesUpsertPayload = PdNameCodeUpsertPayload;
-
-export interface OfficeSupplyTypeFormData {
-  code: string;
-  name: string;
-  remark: string;
+export interface ConsumableItemRecord {
+  pd_product_consumable_type_id: number;
+  pd_product_consumable_type_name: string;
+  pd_product_consumable_type_code: string;
   is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface OfficeSupplyTypeItem {
-  id: number;
-  code: string;
+export type ConsumableItem = ConsumableItemRecord;
+
+export interface ConsumableUpsertPayload {
   name: string;
-  remark?: string;
+  code?: string;
   is_active?: boolean;
 }
+
+export type ConsumableRequest = ConsumableUpsertPayload;
+
+export interface ConsumableResponse {
+  pd_product_consumable_type_id: number;
+  pd_product_consumable_type_name: string;
+  pd_product_consumable_type_code?: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+

@@ -1,9 +1,10 @@
+import { RbacPermissionTemplate } from '@/regionAPI/auth/types';
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import { auditLogger } from '@/utils/audit/auditLogger';
 import { Plus, Edit2, Trash2, X, Save, Search, ChevronDown, ChevronRight, Shield } from 'lucide-react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { rbacAPI } from '@/regionAPI/rbac/api';
-import type { RbacPermissionTemplate } from '@/regionAPI/rbac/types';
+import type { PermissionTemplate } from '@/regionAPI/rbac/types';
 import { toast } from 'sonner';
 
 interface TemplatesTabProps {

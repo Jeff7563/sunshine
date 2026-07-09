@@ -4,7 +4,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { BkPassbookRecord, BkPassbookUpsertPayload } from './types';
+import type { BkPassbookRecord, BkPassbookUpsertUpsertPayload } from './types';
 
 export const BkPassbookAPI = {
   listBkPassbook: async (): Promise<BkPassbookRecord[]> => {
@@ -28,7 +28,7 @@ export const BkPassbookAPI = {
   },
 
   createBkPassbook: async (
-    payload: BkPassbookUpsertPayload
+    payload: BkPassbookUpsertUpsertPayload
   ): Promise<BkPassbookRecord> => {
     const res = await requestJson<ApiResponse<BkPassbookRecord> | BkPassbookRecord>(
       '/api/bk-passbook',
@@ -46,7 +46,7 @@ export const BkPassbookAPI = {
 
   updateBkPassbook: async (
     id: number,
-    payload: BkPassbookUpsertPayload
+    payload: BkPassbookUpsertUpsertPayload
   ): Promise<BkPassbookRecord> => {
     const res = await requestJson<ApiResponse<BkPassbookRecord> | BkPassbookRecord>(
       `/api/bk-passbook/${id}`,

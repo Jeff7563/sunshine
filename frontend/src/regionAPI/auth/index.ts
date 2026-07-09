@@ -7,7 +7,7 @@ import type {
   Account,
   AccessibleMenuItem,
   BackendAccessibleMenusPayload,
-  BackendProfileResponse,
+  ProfileResponse,
   AccessibleSession,
   ApiResponse,
   AuthSession,

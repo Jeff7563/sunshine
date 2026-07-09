@@ -3,7 +3,7 @@ import type { InsInsuranceTypeRecord } from "@/regionAPI/ins/ins_insurance_types
 import type {
   OgSetInsurverseCompanyRecord,
   OgSetInsurverseCompanyUpsertPayload,
-  OgSetInsurverseCompanyFormData,
+  OgSetInsurverseCompany,
 } from "@/regionAPI/og/og_set_insurverse_company/types";
 import type { PdProductBrandRecord } from "@/regionAPI/pd/pd_product_brand/types";
 import type { PdProductSubmodelRecord } from "@/regionAPI/pd/pd_product_submodel/types";
@@ -19,7 +19,7 @@ const emptyToUndefined = (value: string | undefined) => value || undefined;
 
 // ฟอร์ม → payload บันทึก/แก้ไข (handleSubmit)
 export const prepareCompanyPayload = (
-  rawForm: OgSetInsurverseCompanyFormData,
+  rawForm: OgSetInsurverseCompanyUpsertPayload,
 ): OgSetInsurverseCompanyUpsertPayload => ({
   insurance_type_id: rawForm.insurance_type_id,
   insurverse_company_code: rawForm.insurverse_company_code,
@@ -57,20 +57,20 @@ export const prepareCompanyPayload = (
 export const recordToFormData = (
   item: OgSetInsurverseCompanyRecord,
   insuranceTypes: InsInsuranceTypeRecord[],
-): OgSetInsurverseCompanyFormData => {
+): OgSetInsurverseCompanyUpsertPayload => {
   const matchedType = insuranceTypes.find(
     (t) =>
-      t.id === item.insurance_type_id ||
-      (item.insurance_type_code &&
+      t.ins_insurance_types_id === item.ins_insurance_types_id ||
+      (item.ins_insurance_types_id &&
         t.insurance_type_code === item.insurance_type_code),
   );
 
   return {
-    insurance_type_id: item.insurance_type_id ?? matchedType?.id,
+    ins_insurance_types_id: item.ins_insurance_types_id ?? matchedType?.ins_insurance_types_id,
     insurance_type_code:
       item.insurance_type_code ?? matchedType?.insurance_type_code ?? "",
     insurance_type_name:
-      item.insurance_type_name ?? matchedType?.insurance_type_name ?? "",
+      item.insurance_type_code ?? matchedType?.insurance_type_code ?? "",
     insurverse_company_code: item.insurverse_company_code,
     prefix_id: item.prefix_id,
     insurverse_company_name: item.insurverse_company_name,
@@ -88,17 +88,17 @@ export const recordToFormData = (
     insurverse_commission_compulsory_sales_pct:
       item.insurverse_commission_compulsory_sales_pct,
     insurverse_remark: item.insurverse_remark ?? "",
-    brand_id: item.brand_id,
-    submodel_id: item.submodel_id,
+    pd_product_brand_id: item.pd_product_brand_id,
+    pd_product_sub_model_id: item.pd_product_sub_model_id,
     insurance_duration_days:
-      (item.insurance_activation_date && item.insurance_expiry_date
+      (item.activation_date && item.expiry_date
         ? calcInsuranceTotalDays(
-            item.insurance_activation_date,
-            item.insurance_expiry_date,
+            item.activation_date,
+            item.expiry_date,
           )
         : undefined) ?? item.insurance_duration_days,
-    insurance_activation_date: item.insurance_activation_date ?? "",
-    insurance_expiry_date: item.insurance_expiry_date ?? "",
+    activation_date: item.activation_date ?? "",
+    expiry_date: item.expiry_date ?? "",
     insurance_is_active: item.insurverse_is_active ?? true,
   };
 };
@@ -135,7 +135,7 @@ export const checkDuplicateCompanyCode = (
   excludeId: number | null,
 ) =>
   items.some(
-    (item) => item.insurverse_company_code === code && item.id !== excludeId,
+    (item) => item.insurverse_company_code === code && item.og_set_insurverse_company_id !== excludeId,
   );
 
 // เติมชื่อประเภทประกัน/ยี่ห้อ/รุ่นให้ตาราง เมื่อ API ไม่ส่ง joined fields
@@ -146,16 +146,16 @@ export const enrichCompanyRows = (
   submodels: PdProductSubmodelRecord[],
 ): OgSetInsurverseCompanyRecord[] =>
   items.map((item) => {
-    const type = insuranceTypes.find((t) => t.id === item.insurance_type_id);
-    const brand = brands.find((b) => b.id === item.brand_id);
-    const submodel = submodels.find((s) => s.id === item.submodel_id);
+    const type = insuranceTypes.find((t) => t.ins_insurance_types_id === item.ins_insurance_types_id);
+    const brand = brands.find((b) => b.id === item.pd_product_brand_id);
+    const submodel = submodels.find((s) => s.id === item.pd_product_sub_model_id);
 
     return {
       ...item,
       insurance_type_code:
         item.insurance_type_code ?? type?.insurance_type_code,
       insurance_type_name:
-        item.insurance_type_name ?? type?.insurance_type_name,
+        item.insurance_type_code ?? type?.insurance_type_code,
       brand_name: item.brand_name ?? brand?.name,
       submodel_name: item.submodel_name ?? submodel?.name,
     };

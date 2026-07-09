@@ -11,7 +11,7 @@ import { filterItems } from '@/utils/core/filterUtils';
 import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
 import type {
   OgMainCompanyRecord,
-  OgMainCompanyUpsertPayload,
+  OgMainCompanyUpsertUpsertPayload,
 } from "@/regionAPI/og/og_main_company/types";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
@@ -28,7 +28,7 @@ const generateLicenseKey = () => {
   return `ENT-${year}-${s1}-${s2}-${s3}-${s4}`;
 };
 
-const getInitialFormData = (): OgMainCompanyUpsertPayload => ({
+const getInitialFormData = (): OgMainCompanyUpsertUpsertPayload => ({
   License_Key: generateLicenseKey(),
   company_name: "",
   address_line: "",
@@ -48,7 +48,7 @@ const CompanyLicensePage = () => {
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
-    useState<OgMainCompanyUpsertPayload>(getInitialFormData);
+    useState<OgMainCompanyUpsertUpsertPayload>(getInitialFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -110,7 +110,7 @@ const CompanyLicensePage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
+          onDelete={() => handleDelete(item.og_main_company_id)}
         />
       ),
     },
@@ -146,11 +146,11 @@ const CompanyLicensePage = () => {
   };
 
   const handleEdit = (item: OgMainCompanyRecord) => {
-    if (!item.id) return;
-    setEditingId(item.id);
+    if (!item.og_main_company_id) return;
+    setEditingId(item.og_main_company_id);
     setFormData({
-      License_Key: item.License_Key,
-      company_name: item.company_name,
+      license_key: item.license_key,
+      company_os_name: item.company_os_name,
       address_line: item.address_line,
       phone_number: item.phone_number,
       tax_id: item.tax_id,

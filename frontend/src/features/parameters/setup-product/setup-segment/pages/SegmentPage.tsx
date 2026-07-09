@@ -1,3 +1,4 @@
+import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { FaCar } from "react-icons/fa6";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -9,7 +10,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import FormInput from "@/components/setup/FormInput";
 import type { ColumnDefinition } from "@/components";
 import { useProductSegmentPage } from "@/regionAPI/pd/pd_product_setup_segment/useProductSegmentPage";
-import type { PdProductSegmentRecord } from "@/regionAPI/pd/pd_product_setup_segment/types";
+import type { PdProductsegmentRecord } from "@/regionAPI/pd/pd_product_setup_segment/types";
 
 interface SegmentPageProps {
   hideTable?: boolean;
@@ -35,7 +36,7 @@ const SegmentPage = ({
     error,
   } = useProductSegmentPage();
 
-  const columns: ColumnDefinition<PdProductSegmentRecord>[] = [
+  const columns: ColumnDefinition<ProductSetupSegmentRecord>[] = [
     {
       header: "รหัสระบบเกียร์",
       key: "code",

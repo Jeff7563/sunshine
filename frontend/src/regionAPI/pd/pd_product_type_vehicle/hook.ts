@@ -1,13 +1,14 @@
+import { ProductTypeVehicleRecord } from '@/regionAPI/pd/pd_product_type_vehicle/types';
 // RegionAPI: Hook layer
 // File: pd\pd_product_type_vehicle\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 
 import { useEffect, useState } from 'react';
 import { pdProductTypeVehicleAPI } from './api';
-import type { PdProductTypeVehicleRecord, PdProductTypeVehicleUpsertPayload } from './types';
+import type { PdProductTypeVehicleItemRecord, PdProductTypeVehicleUpsertPayload } from './types';
 
 export const usePdProductTypeVehicle = () => {
-  const [data, setData] = useState<PdProductTypeVehicleRecord[]>([]);
+  const [data, setData] = useState<ProductTypeVehicleRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

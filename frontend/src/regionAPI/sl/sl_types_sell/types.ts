@@ -1,11 +1,28 @@
-import type { SlLookupItem, SlUpsertPayload } from '../sl_shared';
-
-export interface SlTypesSellRecord extends SlLookupItem {
+export interface SlTypesSellRecord {
+  id: number;
+  name: string;
+  code?: string;
   remark?: string;
   is_active: boolean;
 }
 
-export interface SlTypesSellUpsertPayload extends SlUpsertPayload {
+export type SlTypesSell = SlTypesSellRecord;
+
+export interface SlTypesSellUpsertPayload {
+  id?: number;
+  name: string;
+  code?: string;
   remark?: string;
   is_active?: boolean;
 }
+
+export type SlTypesSellRequest = SlTypesSellUpsertPayload;
+
+export interface SlTypesSellResponse {
+  id: number;
+  name: string;
+  code?: string;
+  remark?: string;
+  is_active: boolean;
+}
+

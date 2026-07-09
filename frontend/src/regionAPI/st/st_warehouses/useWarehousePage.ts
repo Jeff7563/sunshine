@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { useStWarehouses } from './hook';
-import type { StWarehouseRecord, StWarehouseUpsertPayload } from './types';
+import type { WarehouseRecord, WarehouseUpsertPayload } from './types';
 
 export interface WarehouseFormState {
   og_branch_id: number | null;
@@ -32,7 +32,7 @@ const warehouseFormSchema = z.object({
   warehouse_name: requiredText('กรุณาระบุรหัสคลังและชื่อคลังสินค้า'),
 });
 
-function toPayload(form: WarehouseFormState): StWarehouseUpsertPayload {
+function toPayload(form: WarehouseFormState): WarehouseUpsertPayload {
   return {
     warehouse_code: form.warehouse_code.trim(),
     warehouse_name: form.warehouse_name.trim(),
@@ -49,7 +49,7 @@ function toPayload(form: WarehouseFormState): StWarehouseUpsertPayload {
 export function useWarehousePage(initialForm: WarehouseFormState = EMPTY_WAREHOUSE_FORM) {
   const { data, loading, createData, updateData, deleteData } = useStWarehouses();
 
-  const crud = useSetupCrud<StWarehouseRecord, WarehouseFormState>({
+  const crud = useSetupCrud<WarehouseRecord, WarehouseFormState>({
     initialData: data,
     initialForm,
     idField: 'id',
@@ -64,7 +64,7 @@ export function useWarehousePage(initialForm: WarehouseFormState = EMPTY_WAREHOU
       warehouse_type: item.warehouse_type || '',
       is_active: item.is_active ?? true,
     }),
-    toItem: (form, id): StWarehouseRecord => {
+    toItem: (form, id): WarehouseRecord => {
       const payload = toPayload(form);
       return {
         id,

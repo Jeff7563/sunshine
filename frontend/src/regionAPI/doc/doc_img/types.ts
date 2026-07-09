@@ -1,27 +1,46 @@
-// RegionAPI: Type definitions
-// File: doc\doc_img\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-
 export interface DocImageRecord {
-  id: number;
-  fileName: string;
-  mimeType: string;
-  fileSize: number;
-  ownerType?: string | null;
-  ownerId?: string | null;
-  createdAt: string;
-  contentUrl: string;
+  doc_img_id: number;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  owner_type?: string;
+  owner_id?: string;
+  created_at: string;
 }
 
-export interface CreateDocImagePayload {
-  fileName: string;
-  mimeType: string;
-  imageBase64: string;
-  ownerType?: string;
-  ownerId?: string;
+export type DocImage = DocImageRecord;
+
+export interface DocImageContentRecord {
+  file_name: string;
+  mime_type: string;
+  image_data: u8[];
 }
+
+export type DocImageContent = DocImageContentRecord;
+
+export interface CreateDocImageUpsertPayload {
+  file_name: string;
+  mime_type: string;
+  image_base64: string;
+  owner_type?: string;
+  owner_id?: string;
+}
+
+export type CreateDocImageRequest = CreateDocImageUpsertPayload;
 
 export interface DocImageListQuery {
-  ownerType?: string;
-  ownerId?: string;
+  owner_type?: string;
+  owner_id?: string;
 }
+
+export interface DocImageResponse {
+  doc_img_id: number;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  owner_type?: string;
+  owner_id?: string;
+  created_at: string;
+  content_url: string;
+}
+

@@ -15,7 +15,7 @@ export interface CompanyTheme {
 }
 
 const resolveCompanySettings = (s: WebSettingRecord): CompanyTheme => {
-  const cacheKey = `web_setting_local_cache_${s.id}`;
+  const cacheKey = `web_setting_local_cache_${s.web_setting_id}`;
   let cached: Record<string, string> = {};
   try {
     const raw = localStorage.getItem(cacheKey);
@@ -30,7 +30,7 @@ const resolveCompanySettings = (s: WebSettingRecord): CompanyTheme => {
     || 'Kanit';
 
   return {
-    id: s.id,
+    web_setting_id: s.web_setting_id,
     company_name: s.web_setting_name,
     browser_title,
     primary_color: s.web_setting_color || '#f97316',

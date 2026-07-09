@@ -33,7 +33,24 @@
       "Bash(git check-ignore *)",
       "Bash(git rm *)",
       "Bash(grep -oE \"\\\\[?[0-9]{3}[,\\)]\" test/regionAPI/shared/requestJson.test.ts)",
-      "Bash(curl -s -o /dev/null -w \"og_vendor_company: %{http_code}\\\\n\" \"http://10.10.10.70/api/og_vendor_company\" --max-time 10)"
+      "Bash(curl -s -o /dev/null -w \"og_vendor_company: %{http_code}\\\\n\" \"http://10.10.10.70/api/og_vendor_company\" --max-time 10)",
+      "Bash(python)",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/audit.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/check_migs.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/classify.py\")",
+      "Read(//c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/**)",
+      "Bash(python classify.py)",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/gen_audit_sql.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/run_audit.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/check_missing_migs.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/run_missing.py\")",
+      "Bash(xargs -I{} sed -n '{}p;' migrations/doc/doc_quotation.sql)",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/apply_rest.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/chk_vehicle.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/fix_audit_ts.py\")",
+      "Bash(python \"/c/Users/bassi/AppData/Local/Temp/claude/c--Users-bassi-Desktop-sunshine/410134ee-90a1-46fe-bb29-292790c4fa40/scratchpad/gen_sql_sync.py\")",
+      "Bash(ls _*.sql)",
+      "Bash(rm -f _audit_standardize_all.sql)"
     ]
   }
 }

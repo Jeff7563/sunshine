@@ -64,9 +64,9 @@ const SetupCompanyPage = () => {
   const prefixOptions = useMemo(
     () =>
       safePrefixes
-        .filter((p) => p.id != null)
+        .filter((p) => p.og_prefixes_company_id != null)
         .map((p) => ({
-          value: p.id as number,
+          value: p.og_prefixes_company_id as number,
           label: `${p.code_prefix} - ${p.prefix_name}`,
         })),
     [safePrefixes],
@@ -76,12 +76,12 @@ const SetupCompanyPage = () => {
     if (!pendingPrefixSelect) return;
     const found = safePrefixes.find(
       (p) =>
-        p.id != null &&
+        p.og_prefixes_company_id != null &&
         p.code_prefix === pendingPrefixSelect.code_prefix &&
         p.prefix_name === pendingPrefixSelect.prefix_name,
     );
-    if (found?.id != null) {
-      updateField("prefix_id", found.id);
+    if (found?.og_prefixes_company_id != null) {
+      updateField("prefix_id", found.og_prefixes_company_id);
       setPendingPrefixSelect(null);
     }
   }, [pendingPrefixSelect, safePrefixes, updateField]);
@@ -140,7 +140,7 @@ const SetupCompanyPage = () => {
         render: (item) => (
           <ActionButtons
             onEdit={() => handleEditWithScroll(item)}
-            onDelete={() => (item.id !== undefined ? handleDelete(item.id) : undefined)}
+            onDelete={() => (item.company_os_id !== undefined ? handleDelete(item.company_os_id) : undefined)}
           />
         ),
       },

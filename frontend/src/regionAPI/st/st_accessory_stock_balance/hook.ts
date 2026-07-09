@@ -1,9 +1,10 @@
+import { AccessoryStockBalanceRecord } from '@/regionAPI/st/st_accessory_stock_balance/types';
 import { useState, useCallback } from 'react';
 import { stAccessoryStockBalanceAPI } from './api';
-import type { StAccessoryStockBalance } from './types';
+import type { AccessoryStockBalance } from './types';
 
 export const useStAccessoryStockBalance = () => {
-    const [data, setData] = useState<StAccessoryStockBalance[]>([]);
+    const [data, setData] = useState<AccessoryStockBalanceRecord[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

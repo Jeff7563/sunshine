@@ -63,7 +63,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                     {filteredRecords.length > 0 ? (
                         filteredRecords.map((record) => (
                             <button
-                                key={record.id}
+                                key={record.st_warehouses_id}
                                 onClick={() => onSelect(record)}
                                 className="w-full p-6 bg-white border border-slate-100 rounded-[2rem] hover:border-primary-200 hover:shadow-lg hover:shadow-primary-900/5 transition-all flex items-center justify-between group"
                             >

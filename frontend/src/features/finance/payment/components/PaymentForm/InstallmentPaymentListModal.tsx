@@ -3,7 +3,7 @@ import { TbArrowsMaximize, TbArrowsMinimize, TbCash, TbX } from 'react-icons/tb'
 import { SectionTitle } from '@/components'
 import { BodyText } from '@/components/data-display/Typography'
 import { formatMoney, getInstallmentPaymentList } from '../../constants'
-import type { PaymentFormState } from '../../hooks/usePaymentForm'
+import type { PaymentFormState } from '../../view/usePaymentForm'
 import type { InstallmentPaymentListItem } from '../../type'
 
 interface InstallmentPaymentListModalProps {

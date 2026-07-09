@@ -1,22 +1,36 @@
-// RegionAPI: Types
-// File: sl\sl_interest_rates\types.ts
-
 export interface SlInterestRateRecord {
-  id: number;
+  id?: any; // auto-injected
+  interest_rate_id: number;
   rate_value: number;
   effective_start_date: string;
-  effective_end_date?: string | null;
+  effective_end_date?: string;
   is_active: boolean;
-  company_os_id?: number | null;
-  created_at?: string;
-  updated_at?: string;
-  created_by?: string | null;
-  updated_by?: string | null;
+  created_by?: string;
+  updated_by?: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  company_os_id?: number;
 }
 
-export interface SlInterestRateUpsertPayload {
+export type SlInterestRate = SlInterestRateRecord;
+
+export interface CreateInterestRateUpsertPayload {
   rate_value: number;
   effective_start_date: string;
-  effective_end_date?: string | null;
+  effective_end_date?: string;
   is_active: boolean;
 }
+
+export type CreateInterestRateRequest = CreateInterestRateUpsertPayload;
+
+export interface UpdateInterestRateUpsertPayload {
+  rate_value?: number;
+  effective_start_date?: string;
+  effective_end_date?: string;
+  is_active?: boolean;
+}
+
+export type UpdateInterestRateRequest = UpdateInterestRateUpsertPayload;
+
+

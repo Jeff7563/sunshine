@@ -10,6 +10,7 @@ export {
 
 // โครงสร้าง lookup มาตรฐานของ backend pd_product
 export interface PdLookupItem {
+  st_warehouses_id?: any; // auto-injected
   id: number;
   name: string;
   remark?: string;

@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { companySetupAPI } from './api';
-import type { OgMainCompanyRecord, OgMainCompanyUpsertPayload } from './types';
+import type { OgMainCompanyRecord, OgMainCompanyUpsertUpsertPayload } from './types';
 
 export const useCompanySetup = () => {
   const [data, setData] = useState<OgMainCompanyRecord[]>([]);
@@ -25,7 +25,7 @@ export const useCompanySetup = () => {
     }
   };
 
-  const createCompanySetup = async (formData: OgMainCompanyUpsertPayload) => {
+  const createCompanySetup = async (formData: OgMainCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await companySetupAPI.createSetupCompany(formData);
@@ -36,7 +36,7 @@ export const useCompanySetup = () => {
     }
   };
 
-  const updateCompanySetup = async (id: number, formData: OgMainCompanyUpsertPayload) => {
+  const updateCompanySetup = async (id: number, formData: OgMainCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await companySetupAPI.updateSetupCompany(id, formData);

@@ -1,5 +1,4 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { isAuthBypassEnabled } from '@/features/auth/authBypass';
 import { hasAdminRole, hasDevRole } from '@/regionAPI/auth/roleCodes';
 import type { Account } from '@/regionAPI/auth/types';
 
@@ -25,7 +24,6 @@ export function useStatusDiagnosticsAccess(): boolean {
   const { account, roleCodes, isAdmin, loading } = useAuth();
 
   if (loading) return false;
-  if (isAuthBypassEnabled()) return true;
   // เพิ่ม hasDevRole: role DEV/DEVOPS เจอหน้า error แล้วไม่รู้สาเหตุ (department ไม่ใช่ IT
   // ตาม regex ด้านล่าง) เลยไม่เคยเห็น panel diagnostics นี้มาก่อน — ให้เห็นเฉพาะ diagnostics
   // เท่านั้น ไม่ได้แตะ isAdmin()/hasAdminRole ที่คุมสิทธิ์ admin จุดอื่นของแอป

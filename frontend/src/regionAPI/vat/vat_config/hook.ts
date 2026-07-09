@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { vatConfigAPI } from './api';
-import type { VatConfigRecord, VatConfigUpsertPayload } from './types';
+import type { VatConfigRecord, VatConfigUpsertUpsertPayload } from './types';
 
 export const useVatConfig = () => {
   const [data, setData] = useState<VatConfigRecord[]>([]);
@@ -25,7 +25,7 @@ export const useVatConfig = () => {
     }
   };
 
-  const createVatConfig = async (formData: VatConfigUpsertPayload) => {
+  const createVatConfig = async (formData: VatConfigUpsertUpsertPayload) => {
     setError(null);
     try {
       await vatConfigAPI.createVatConfig(formData);
@@ -36,7 +36,7 @@ export const useVatConfig = () => {
     }
   };
 
-  const updateVatConfig = async (id: number, formData: VatConfigUpsertPayload) => {
+  const updateVatConfig = async (id: number, formData: VatConfigUpsertUpsertPayload) => {
     setError(null);
     try {
       await vatConfigAPI.updateVatConfig(id, formData);

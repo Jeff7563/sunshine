@@ -151,7 +151,7 @@ export default function CashSalesForm() {
         ]}
         data={customers?.map(c => ({
           ...c,
-          full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`,
+          full_name: `${c.og_prefixes_company_id || ''}${c.first_name || ''} ${c.last_name || ''}`,
         })) || []}
         onSelect={(row: any) => {
           setField('customerCode', row.customer_code);

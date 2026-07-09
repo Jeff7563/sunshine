@@ -8,7 +8,7 @@ import OutstandingBalanceTab from '../components/tabs/OutstandingBalanceTab'
 import ProductDetailsTab from '../components/tabs/ProductDetailsTab'
 import ContractDetailsTab from '../components/tabs/ContractDetailsTab'
 import PlaceholderTab from '../components/tabs/PlaceholderTab'
-import { useOutstandingContract } from '../hooks/useOutstandingContract'
+import { useOutstandingContract } from '../view/useOutstandingContract'
 
 const OutstandingContractPage = () => {
   const { account } = useAuth()

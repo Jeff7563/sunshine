@@ -1,20 +1,8 @@
 import type { UserModule } from '@/regionAPI/auth/types';
 import { isSessionStatusBypassed } from '@/regionAPI/shared/statusRedirect';
+import { isPathMarkedForbidden } from '@/regionAPI/shared/forbiddenPaths';
 
 type PermissionAction = keyof UserModule['permissions'];
-
-const FORBIDDEN_PATHS_KEY = 'auth:forbidden-paths';
-
-function isPathMarkedForbidden(pathname: string): boolean {
-  try {
-    const stored = sessionStorage.getItem(FORBIDDEN_PATHS_KEY);
-    if (!stored) return false;
-    const paths = JSON.parse(stored) as string[];
-    return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  } catch {
-    return false;
-  }
-}
 
 export function collectModulesWithPath(modules: UserModule[]): UserModule[] {
   const result: UserModule[] = [];
