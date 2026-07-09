@@ -48,6 +48,18 @@ routes/ (+ routes/guards/)  →  features/*/pages, components/  →  regionAPI/{
 - **No ghost imports.** Double-check import paths character-for-character; never import something that doesn't exist yet, and watch for circular dependencies (A → B → A).
 - **Plan before large/risky edits, then pause for approval.** For nontrivial changes: (1) analyze impact first (search the codebase, identify affected pages/components), (2) post a short plan — files to touch, step order, blast radius — in plain text (no triple-backtick code fences in the plan itself) and stop there for the user to confirm, (3) only after approval, implement the plan, (4) finish with a short summary of what changed and which pages the user should manually test. Trivial/obvious fixes (e.g. a broken import, a typo) don't need this ceremony — use judgment.
 
+### Multi-file consolidation (refactors that merge duplicated code across files)
+
+- **Diff before merging.** Code that "looks similar" across files may differ in a subtle rule (a status label, a filter condition) — read the actual bodies side by side before combining them, don't merge on structural resemblance alone.
+- **Check for an existing home before creating a new util/lib file.** Grep `src/utils/` and `regionAPI/shared/` first; don't create a duplicate of something that already exists.
+- **Verify a file is actually dead before merging or deleting it.** Grep for real callers — don't infer from naming or folder structure.
+- **Cap consolidated hooks at ~3 config params.** If unifying similar state logic needs more flags than that to cover the differences, keep the files separate instead — a few duplicated lines beat an unreadable parameterized hook.
+- **Risk = blast radius × impact, not code similarity.** Pages touching financial/report numbers are high-risk even when the diff looks like pure UI scaffolding.
+- **No test runner exists, so do manual QA.** Before editing a report/number-bearing page, note what it currently outputs for at least one sample case, to compare after the change.
+- **Commit per file or per verifiable chunk**, not one large diff, so a bad piece can be reverted without losing the rest.
+- **Treat any AI-estimated duplication % or line-count projection as directional**, not a target to hit.
+- The `>3 pages → duplicate instead of editing shared code` rule above has one exception: if the duplicated code is pure UI/scaffolding with no business logic and is a verbatim copy-paste (not just similar), a shared component across more pages is allowed — but say so explicitly in the plan rather than deciding it silently.
+
 ## Thai (UTF-8) encoding
 
 Source must stay UTF-8 without BOM; `.editorconfig` and `.gitattributes` enforce `charset=utf-8` / LF repo-wide. Thai string literals that get corrupted by editor re-encoding show up as mojibake (garbled bytes, sometimes rendered as `"��..."` in `tsc` output) — these are silent data corruption, not just display glitches, and must be retyped as correct UTF-8, not cast around. Run `npm run check:utf8` (from `frontend/`) to scan for this.
