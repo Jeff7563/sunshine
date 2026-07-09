@@ -87,6 +87,6 @@ describe('companySetupAPI.createSetupCompany (ผ่าน MSW)', () => {
       phone_number: '02-000',
       email: 'a@b.c',
     })
-    expect(row.id).toBe(7)
+    expect(row.og_main_company_id).toBe(7)
   })
 })

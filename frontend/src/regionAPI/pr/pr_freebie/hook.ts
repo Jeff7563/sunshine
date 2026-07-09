@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { prFreebieAPI } from './api';
-import type { PrFreebieRecord, PrFreebieUpsertPayload } from './types';
+import type { PrFreebieRecord, PrFreebieUpsertUpsertPayload } from './types';
 
 export const usePrFreebie = () => {
   const [data, setData] = useState<PrFreebieRecord[]>([]);
@@ -27,7 +27,7 @@ export const usePrFreebie = () => {
     }
   };
 
-  const createPrFreebie = async (formData: PrFreebieUpsertPayload) => {
+  const createPrFreebie = async (formData: PrFreebieUpsertUpsertPayload) => {
     setError(null);
     try {
       await prFreebieAPI.createPrFreebie(formData);
@@ -38,7 +38,7 @@ export const usePrFreebie = () => {
     }
   };
 
-  const updatePrFreebie = async (id: number, formData: PrFreebieUpsertPayload) => {
+  const updatePrFreebie = async (id: number, formData: PrFreebieUpsertUpsertPayload) => {
     setError(null);
     try {
       await prFreebieAPI.updatePrFreebie(id, formData);

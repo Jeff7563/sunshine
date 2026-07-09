@@ -4,7 +4,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgVendorCompanyRecord, OgVendorCompanyUpsertPayload } from './types';
+import type { OgVendorCompanyRecord, OgVendorCompanyUpsertUpsertPayload } from './types';
 
 interface BackendOgVendorCompany {
 	vendor_id: number;
@@ -61,7 +61,7 @@ const toOgVendorCompanyRecord = (item: BackendOgVendorCompany): OgVendorCompanyR
 	};
 };
 
-const toOgVendorCompanyBackendPayload = (payload: OgVendorCompanyUpsertPayload) => {
+const toOgVendorCompanyBackendPayload = (payload: OgVendorCompanyUpsertUpsertPayload) => {
 	const vendorType = payload.vendor_type === 'individual' ? 'PERSON' : 'COMPANY';
 	const orgType = payload.org_type === 'branch' ? 'BRANCH' : 'HQ';
 	const paymentMethod = payload.default_payment_method || 'CASH';
@@ -100,7 +100,7 @@ export const vendorCompanyAPI = {
 		return unwrapRows(res).map(toOgVendorCompanyRecord);
 	},
 
-	createVendorCompany: async (payload: OgVendorCompanyUpsertPayload): Promise<OgVendorCompanyRecord> => {
+	createVendorCompany: async (payload: OgVendorCompanyUpsertUpsertPayload): Promise<OgVendorCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgVendorCompany> | BackendOgVendorCompany>(
 			'/api/og-vendor-company',
 			{
@@ -114,7 +114,7 @@ export const vendorCompanyAPI = {
 		return toOgVendorCompanyRecord(row);
 	},
 
-	updateVendorCompany: async (id: number, payload: OgVendorCompanyUpsertPayload): Promise<OgVendorCompanyRecord> => {
+	updateVendorCompany: async (id: number, payload: OgVendorCompanyUpsertUpsertPayload): Promise<OgVendorCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgVendorCompany> | BackendOgVendorCompany>(
 			`/api/og-vendor-company/${id}`,
 			{

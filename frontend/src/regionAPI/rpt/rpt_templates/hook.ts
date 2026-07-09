@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { rptFoldersAPI, rptTemplatesAPI } from './api';
 import type {
   RptFolderRecord,
-  RptFolderUpsertPayload,
+  UpsertFolderUpsertPayload,
   RptListQuery,
   RptTemplateRecord,
   RptTemplateSummary,
-  RptTemplateUpsertPayload,
+  UpsertTemplateUpsertPayload,
 } from './types';
 
 export const useRptFolders = () => {

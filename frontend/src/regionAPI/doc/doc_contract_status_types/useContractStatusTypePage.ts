@@ -1,8 +1,9 @@
+import { DocContractStatusTypeUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import { z } from 'zod';
 import { createSetupEntityPageHook } from '@/regionAPI/hooks/createSetupEntityPageHook';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { useDocContractStatusType } from './hook';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
 
 const contractStatusTypeFormSchema = z.object({
   code: requiredText('กรุณาระบุรหัสสถานะและคำอธิบายสถานะ'),

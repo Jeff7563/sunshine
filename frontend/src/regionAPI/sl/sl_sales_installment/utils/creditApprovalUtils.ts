@@ -1,4 +1,5 @@
-import type { DocCreditRequestRecord } from '@/regionAPI/doc/doc_credit_request/types';
+import { DocCreditRequestUpsertPayload } from '@/regionAPI/doc/doc_credit_request/types';
+import type { DocCreditRequest } from '@/regionAPI/doc/doc_credit_request/types';
 import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/sl_sales_installment/type';
 import { createEmptySalesInstallmentCreditRequestForm } from '@/regionAPI/sl/sl_sales_installment/type';
 import type { CreditRequestRow, CreditStatus } from '../types';
@@ -23,7 +24,7 @@ export const STATUS_LABEL: Record<string, string> = {
   L: 'LOCK',
 };
 
-export function mapRecordToRow(record: DocCreditRequestRecord): CreditRequestRow {
+export function mapRecordToRow(record: DocCreditRequestUpsertPayload): CreditRequestRow {
   const status = (record.approvalStatus || 'W') as CreditStatus;
   return {
     id: record.creditRequestId,
@@ -41,7 +42,7 @@ export function mapRecordToRow(record: DocCreditRequestRecord): CreditRequestRow
   };
 }
 
-export function mapRecordToForm(record: DocCreditRequestRecord): SalesInstallmentCreditRequestFormData {
+export function mapRecordToForm(record: DocCreditRequestUpsertPayload): SalesInstallmentCreditRequestFormData {
   const base = createEmptySalesInstallmentCreditRequestForm();
   return {
     ...base,

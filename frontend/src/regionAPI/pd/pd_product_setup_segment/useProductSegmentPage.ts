@@ -1,9 +1,10 @@
+import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { useEffect } from 'react';
 import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { usePdProductSegment } from './hook';
-import type { PdProductSegmentRecord, PdProductSegmentUpsertPayload } from './types';
+import type { PdProductsegmentRecord, PdProductSegmentUpsertPayload } from './types';
 
 const productSegmentFormSchema = z.object({
   code: requiredText('รหัสและชื่อระบบเกียร์จำเป็นต้องกรอก'),
@@ -20,7 +21,7 @@ export function useProductSegmentPage() {
   const { data, loading, error, createSegment, updateSegment, deleteSegment } =
     usePdProductSegment();
 
-  const crud = useSetupCrud<PdProductSegmentRecord, PdProductSegmentUpsertPayload>({
+  const crud = useSetupCrud<ProductSetupSegmentRecord, PdProductSegmentUpsertPayload>({
     initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'id',

@@ -1,13 +1,28 @@
-// RegionAPI: Type definitions
-// File: qrmc/type_of_repair/types.ts
-
-export interface TypeOfRepair {
+export interface TypeOfRepairRecord {
   type_of_repair_id: number;
   type_of_repair_code: string;
   type_of_repair_name: string;
 }
 
-export interface TypeOfRepairInput {
+export type TypeOfRepair = TypeOfRepairRecord;
+
+export interface CreateTypeOfRepairRecord {
   type_of_repair_code: string;
   type_of_repair_name: string;
 }
+
+export type CreateTypeOfRepair = CreateTypeOfRepairRecord;
+
+export interface UpdateTypeOfRepairRecord {
+  type_of_repair_code?: string;
+  type_of_repair_name?: string;
+}
+
+export type UpdateTypeOfRepair = UpdateTypeOfRepairRecord;
+
+export interface TypeOfRepairResponse {
+  type_of_repair_id: number;
+  type_of_repair_code: string;
+  type_of_repair_name: string;
+}
+

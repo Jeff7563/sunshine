@@ -1,7 +1,7 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import { getThaiNowParts } from '@/utils/core/format';
-import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from './types';
+import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from './types';
 
 export const generateDocNo = (existingCodes: string[], branchCode: string, docCode: string): string => {
   const { buddhistYear, month, day } = getThaiNowParts();
@@ -57,7 +57,7 @@ export const docSetDocumentPrefixAPI = {
     return unwrapRows(res).map(toRecord);
   },
 
-  create: async (payload: DocSetDocumentPrefixPayload): Promise<DocSetDocumentPrefixRecord> => {
+  create: async (payload: DocSetDocumentPrefixUpsertPayload): Promise<DocSetDocumentPrefixRecord> => {
     const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
       '/api/doc/document-prefixes',
       { method: 'POST', body: JSON.stringify(payload) },
@@ -68,7 +68,7 @@ export const docSetDocumentPrefixAPI = {
     return toRecord(row);
   },
 
-  update: async (id: number, payload: DocSetDocumentPrefixPayload): Promise<DocSetDocumentPrefixRecord> => {
+  update: async (id: number, payload: DocSetDocumentPrefixUpsertPayload): Promise<DocSetDocumentPrefixRecord> => {
     const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
       `/api/doc/document-prefixes/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

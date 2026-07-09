@@ -1,6 +1,7 @@
+import { DocContractStatusTypeUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
 
 interface BackendItem {
   id: number;

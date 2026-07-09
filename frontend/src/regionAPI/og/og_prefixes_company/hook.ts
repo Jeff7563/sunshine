@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { ogPrefixesCompanyAPI } from './api';
-import type { OgPrefixesCompanyRecord, OgPrefixesCompanyUpsertPayload } from './types';
+import type { OgPrefixesCompanyRecord, OgPrefixesCompanyUpsertUpsertPayload } from './types';
 
 export const useOgPrefixesCompany = () => {
   const [data, setData] = useState<OgPrefixesCompanyRecord[]>([]);
@@ -25,7 +25,7 @@ export const useOgPrefixesCompany = () => {
     }
   };
 
-  const createPrefixesCompany = async (formData: OgPrefixesCompanyUpsertPayload) => {
+  const createPrefixesCompany = async (formData: OgPrefixesCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await ogPrefixesCompanyAPI.createPrefixesCompany(formData);
@@ -36,7 +36,7 @@ export const useOgPrefixesCompany = () => {
     }
   };
 
-  const updatePrefixesCompany = async (id: number, formData: OgPrefixesCompanyUpsertPayload) => {
+  const updatePrefixesCompany = async (id: number, formData: OgPrefixesCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await ogPrefixesCompanyAPI.updatePrefixesCompany(id, formData);

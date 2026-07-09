@@ -1,15 +1,19 @@
-// RegionAPI: Type definitions
-// File: og\og_province\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-
 export interface OgProvinceRecord {
   province_id: number;
   province_name: string;
 }
 
-export interface OgProvinceListParams {
-  db?: 'intranet';
-  table?: 'province';
+export type OgProvince = OgProvinceRecord;
+
+export interface OgProvinceListQuery {
+  db?: string;
+  table?: string;
   wherework_id?: number;
   zone_id?: number;
 }
+
+export interface OgProvinceResponse {
+  province_id: number;
+  province_name: string;
+}
+

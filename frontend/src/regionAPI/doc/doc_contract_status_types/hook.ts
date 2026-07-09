@@ -1,6 +1,7 @@
+import { DocContractStatusTypeUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import { useEffect, useState } from 'react';
 import { docContractStatusTypeAPI } from './api';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
 
 export const useDocContractStatusType = () => {
   const [data, setData] = useState<DocContractStatusTypeRecord[]>([]);

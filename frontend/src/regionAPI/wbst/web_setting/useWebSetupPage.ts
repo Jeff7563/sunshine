@@ -37,10 +37,10 @@ export function useWebSetupPage(editId: number | null) {
 
   useEffect(() => {
     if (webSettings && webSettings.length > 0 && editId !== null) {
-      const record = webSettings.find((s) => s.id === editId);
+      const record = webSettings.find((s) => s.web_setting_id === editId);
       if (!record) return;
 
-      const cacheKey = `web_setting_local_cache_${record.id}`;
+      const cacheKey = `web_setting_local_cache_${record.web_setting_id}`;
       let cached: Record<string, string> = {};
       try {
         const raw = localStorage.getItem(cacheKey);
@@ -55,7 +55,7 @@ export function useWebSetupPage(editId: number | null) {
       const font_weight = cached.font_weight || 'font-normal';
       const copyright_text = cached.copyright_text || 'Copyright © 2026 Sunshine ERP. All rights reserved.';
       const text_color = cached.web_setting_text_color || '#ffffff';
-      const hover_color = record.web_setting_hover_color || cached.web_setting_hover_color || '';
+      const hover_color = record.web_setting_color || cached.web_setting_color || '';
       const login_image = cached.login_image_url || '';
 
       setFormData({

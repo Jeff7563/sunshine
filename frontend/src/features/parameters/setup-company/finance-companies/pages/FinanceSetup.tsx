@@ -1,3 +1,4 @@
+import { OgMainCompanyUpsertUpsertPayload } from '@/regionAPI/og/og_main_company/types';
 import { SectionTitle, BodyText } from '@/components';
 // cspell:disable
 import { useMemo, useState } from "react";
@@ -25,7 +26,7 @@ import {
 import { useVendorCompany } from "@/regionAPI/og/og_vendor_company/hook";
 import type {
   OgSetupFinanceCompanyRecord,
-  OgMainCompanyUpsertPayload,
+  OgCompanyUpsertUpsertPayload,
 } from "@/regionAPI";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
@@ -58,14 +59,14 @@ const FinanceSetup = () => {
   const prefixOptions = useMemo(
     () =>
       (prefixes || [])
-        .filter((p) => p.id != null)
-        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+        .filter((p) => p.og_prefixes_company_id != null)
+        .map((p) => ({ value: p.og_prefixes_company_id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
     [prefixes]
   );
 
   const [showDebtorLookup, setShowDebtorLookup] = useState(false);
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
-  const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertPayload>({
+  const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertUpsertPayload>({
     License_Key: "",
     company_name: "",
     address_line: "",
@@ -132,8 +133,8 @@ const FinanceSetup = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item, vendorList)}
-          {...(item.id !== undefined
-            ? { onDelete: () => handleDelete(item.id!) }
+          {...(item.og_financial_company_id !== undefined
+            ? { onDelete: () => handleDelete(item.og_financial_company_id!) }
             : {})}
         />
       ),
@@ -180,15 +181,15 @@ const FinanceSetup = () => {
                 placeholder="เช่น FIN001"
                 value={formData.company_code}
                 options={(companyList || []).map((item) => ({
-                  value: item.License_Key || "",
-                  label: `${item.License_Key || ""} - ${item.company_name}`,
+                  value: item.license_key || "",
+                  label: `${item.license_key || ""} - ${item.company_os_name}`,
                 }))}
                 onChange={(value) => {
                   const code = String(value || "");
-                  const selectedItem = companyList?.find((i) => i.License_Key === code);
+                  const selectedItem = companyList?.find((i) => i.license_key === code);
                   applyCompanySelection(
                     code,
-                    selectedItem ? selectedItem.company_name : formData.company_name,
+                    selectedItem ? selectedItem.company_os_name : formData.company_os_name,
                     formData,
                   );
                 }}

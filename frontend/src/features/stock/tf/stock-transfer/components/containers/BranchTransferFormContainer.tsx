@@ -27,7 +27,7 @@ import {
 } from '../../lib/transferVehicleMappers';
 import { BodyText } from '@/components/data-display/Typography';
 import { recallDocumentStatusLabel } from '@/features/stock/tf/stock-recall/lib/recallHistoryUtils';
-import type { StWarehouseRecord } from '@/regionAPI/st/st_warehouses/types';
+import type { WarehouseRecord } from '@/regionAPI/st/st_warehouses/types';
 
 const BRANCH_LOOKUP_COLUMNS = [
   { key: 'branch_code', label: 'รหัสสาขา' },
@@ -46,7 +46,7 @@ const RECALL_LOOKUP_COLUMNS = [
   { key: 'status', label: 'สถานะ' },
 ];
 
-const filterWarehousesByBranch = (warehouses: StWarehouseRecord[], branchId: number) =>
+const filterWarehousesByBranch = (warehouses: WarehouseRecord[], branchId: number) =>
   warehouses.filter((w) => w.is_active && (branchId === 0 || w.og_branch_id === branchId));
 
 const today = new Date().toISOString().split('T')[0] ?? '';

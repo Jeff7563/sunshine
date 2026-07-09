@@ -13,7 +13,7 @@ const InsuranceDetailModal = ({ item, onClose }: InsuranceDetailModalProps) => (
   <ModalFrame
     title="รายละเอียดข้อมูลประกันภัย"
     onClose={onClose}
-    subtitle={`${item.insurance_type_code ?? "-"} - ${item.insurance_type_name ?? "-"}`}
+    subtitle={`${item.ins_insurance_types_id ?? "-"} - ${item.ins_insurance_types_id ?? "-"}`}
   >
     <div className="space-y-6">
       <section>
@@ -22,10 +22,10 @@ const InsuranceDetailModal = ({ item, onClose }: InsuranceDetailModalProps) => (
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <DetailField label="รหัสประเภท">
-            {item.insurance_type_code ?? "-"}
+            {item.ins_insurance_types_id ?? "-"}
           </DetailField>
           <DetailField label="ชื่อประเภท">
-            {item.insurance_type_name ?? "-"}
+            {item.ins_insurance_types_id ?? "-"}
           </DetailField>
         </div>
       </section>
@@ -75,10 +75,10 @@ const InsuranceDetailModal = ({ item, onClose }: InsuranceDetailModalProps) => (
             {formatInsuranceDuration(item)}
           </DetailField>
           <DetailField label="วันเปิดใช้">
-            {formatDateDMY(item.insurance_activation_date)}
+            {formatDateDMY(item.activation_date)}
           </DetailField>
           <DetailField label="วันหมดอายุ">
-            {formatDateDMY(item.insurance_expiry_date)}
+            {formatDateDMY(item.expiry_date)}
           </DetailField>
           <DetailField label="สถานะ">
             <span

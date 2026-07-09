@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import type { StVehicleStockBalance } from './types';
+import type { VehicleStockBalance } from './types';
 
 interface ApiResponse<T> {
     success?: boolean;

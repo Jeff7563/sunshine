@@ -25,6 +25,16 @@ export interface TransferVehicle extends MotorcycleBase {
 export type TransferType = 'branch' | 'warehouse' | 'receiving' | 'approval';
 export type TransferStatus = 'pending' | 'approved' | 'received' | 'completed' | 'cancelled';
 
+export interface TransferVehicleItem {
+  st_warehouses_id?: number;
+  vehicle_master_id: number;
+  approval_no?: string; // เพิ่มใช้ใน 4D สำหรับหน้า review / batch preview / approval history
+  transfer_no: string;
+  transfer_date: string;
+  transfer_type: TransferType;
+  status: TransferStatus;
+}
+
 export interface StockTransferItem {
   id: number;
   approval_no?: string; // เพิ่มใช้ใน 4D สำหรับหน้า review / batch preview / approval history

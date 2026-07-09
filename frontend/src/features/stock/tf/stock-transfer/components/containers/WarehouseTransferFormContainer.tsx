@@ -76,7 +76,7 @@ const WarehouseTransferFormContainer = () => {
 
   const _fd = typeof formData !== 'undefined' ? formData : null;
   const _presenceDocId = _fd
-    ? (_fd.transfer_no || (_fd as { receive_id?: string }).receive_id || (_fd as { recall_no?: string }).recall_no || (_fd as { id?: string }).id || 'new-document')
+    ? (_fd.transfer_no || (_fd as { receive_id?: string }).receive_id || (_fd as { recall_no?: string }).recall_no || (_fd as { id?: string }).st_warehouses_id || 'new-document')
     : 'new-document';
 
   const { users: activeUsers, myId: presenceMyId } = usePresence(
@@ -100,9 +100,9 @@ const WarehouseTransferFormContainer = () => {
       const availableInWarehouse = stockBalances
         .filter(s => s.warehouse_id === formData.from_warehouse_id && s.quantity > 0)
         .map(s => {
-          const brand = brands.find(b => b.id === (s as { brand_id?: number }).brand_id);
-          const model = models.find(m => m.id === (s as { model_id?: number }).model_id);
-          const color = colors.find(c => c.id === (s as { color_id?: number }).color_id);
+          const brand = brands.find(b => b.st_warehouses_id === (s as { brand_id?: number }).brand_id);
+          const model = models.find(m => m.st_warehouses_id === (s as { model_id?: number }).model_id);
+          const color = colors.find(c => c.st_warehouses_id === (s as { color_id?: number }).color_id);
 
           return {
             id: s.st_vehicle_stock_balance_id,
@@ -184,8 +184,8 @@ const WarehouseTransferFormContainer = () => {
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.transfer_type === 'warehouse').map(item => ({
       ...item,
-      from_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.id === item.from_warehouse_id)?.warehouse_name || '-',
-      to_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.id === item.to_warehouse_id)?.warehouse_name || '-',
+      from_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.st_warehouses_id === item.from_warehouse_id)?.warehouse_name || '-',
+      to_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.st_warehouses_id === item.to_warehouse_id)?.warehouse_name || '-',
     }));
   }, [savedItems, warehouses]);
 
@@ -286,10 +286,10 @@ const WarehouseTransferFormContainer = () => {
                   moveItemToTarget={moveItemToTarget}
                   moveItemToSource={moveItemToSource}
                   warehouses={warehouses}
-                  fromWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id))?.warehouse_name}
-                  toWarehouseName={warehouses.find(w => Number(w.id) === Number(formData.to_warehouse_id))?.warehouse_name}
-                  fromBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
-                  toBranchName={(branches || []).find(b => Number(b.id) === Number(formData.from_branch_id))?.branch_name}
+                  fromWarehouseName={warehouses.find(w => Number(w.st_warehouses_id) === Number(formData.from_warehouse_id))?.warehouse_name}
+                  toWarehouseName={warehouses.find(w => Number(w.st_warehouses_id) === Number(formData.to_warehouse_id))?.warehouse_name}
+                  fromBranchName={(branches || []).find(b => Number(b.st_warehouses_id) === Number(formData.from_branch_id))?.branch_name}
+                  toBranchName={(branches || []).find(b => Number(b.st_warehouses_id) === Number(formData.from_branch_id))?.branch_name}
                   isReadOnly={false}
                 />
               </div>
@@ -302,9 +302,9 @@ const WarehouseTransferFormContainer = () => {
           createdDate={formatMetaDate(formData.created_date) || '-'} 
         />
 
-        <LookupModal open={!!modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
-        <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
-        <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
+        <LookupModal open={!!modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.st_warehouses_id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
+        <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.st_warehouses_id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
+        <LookupModal open={!!modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.st_warehouses_id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
         <ScrollToTop />
       </StepFormLayout>
     </div>

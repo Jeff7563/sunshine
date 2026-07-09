@@ -4,7 +4,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgSetupFinanceCompanyRecord, OgSetupFinanceCompanyUpsertPayload } from './types';
+import type { OgSetupFinanceCompanyRecord, OgSetupFinanceCompanyUpsertUpsertPayload } from './types';
 
 interface BackendOgSetupFinanceCompany {
   OgSetupFinanceCompanyId?: number;
@@ -26,7 +26,7 @@ interface BackendOgSetupFinanceCompany {
 const toOgSetupFinanceCompanyRecord = (
   item: BackendOgSetupFinanceCompany
 ): OgSetupFinanceCompanyRecord => ({
-  id: item.OgSetupFinanceCompanyId,
+  og_setup_finance_company_id: item.OgSetupFinanceCompanyId,
   company_code: item.OgCompanyCode ?? '',
   company_name: item.OgCompanyName ?? '',
   address_line1: item.OgAddressLine1 ?? '',
@@ -42,7 +42,7 @@ const toOgSetupFinanceCompanyRecord = (
   fix_term_years: item.Ogfix_term_years,
 });
 
-const toOgSetupFinanceCompanyBackendPayload = (payload: OgSetupFinanceCompanyUpsertPayload) => ({
+const toOgSetupFinanceCompanyBackendPayload = (payload: OgSetupFinanceCompanyUpsertUpsertPayload) => ({
   OgSetupFinanceCompanyId: payload.id ?? 0,
   OgCompanyCode: payload.company_code,
   OgCompanyName: payload.company_name,
@@ -69,7 +69,7 @@ export const financeCompanySetupAPI = {
   },
 
   createSetupFinanceCompany: async (
-    payload: OgSetupFinanceCompanyUpsertPayload
+    payload: OgSetupFinanceCompanyUpsertUpsertPayload
   ): Promise<OgSetupFinanceCompanyRecord> => {
     const res = await requestJson<
       ApiResponse<BackendOgSetupFinanceCompany> | BackendOgSetupFinanceCompany
@@ -89,7 +89,7 @@ export const financeCompanySetupAPI = {
 
   updateSetupFinanceCompany: async (
     id: number,
-    payload: OgSetupFinanceCompanyUpsertPayload
+    payload: OgSetupFinanceCompanyUpsertUpsertPayload
   ): Promise<OgSetupFinanceCompanyRecord> => {
     const res = await requestJson<
       ApiResponse<BackendOgSetupFinanceCompany> | BackendOgSetupFinanceCompany

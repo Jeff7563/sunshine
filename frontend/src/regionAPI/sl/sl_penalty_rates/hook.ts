@@ -1,9 +1,10 @@
+import { SlPenaltyRatesUpsertPayload } from '@/regionAPI/sl/sl_penalty_rates/types';
 // RegionAPI: Hook layer
 // File: sl\sl_penalty_rates\hook.ts
 
 import { useEffect, useState } from 'react';
 import { slPenaltyRateAPI } from './api';
-import type { SlPenaltyRateRecord, SlPenaltyRateUpsertPayload } from './types';
+import type { SlPenaltyRateRecord, CreatePenaltyRateUpsertPayload } from './types';
 
 export const useSlPenaltyRates = () => {
   const [data, setData] = useState<SlPenaltyRateRecord[]>([]);
@@ -24,13 +25,13 @@ export const useSlPenaltyRates = () => {
     }
   };
 
-  const createRate = async (payload: SlPenaltyRateUpsertPayload) => {
+  const createRate = async (payload: SlPenaltyRatesUpsertPayload) => {
     setError(null);
     await slPenaltyRateAPI.createRate(payload);
     await fetchRates();
   };
 
-  const updateRate = async (id: number, payload: SlPenaltyRateUpsertPayload) => {
+  const updateRate = async (id: number, payload: SlPenaltyRatesUpsertPayload) => {
     setError(null);
     await slPenaltyRateAPI.updateRate(id, payload);
     await fetchRates();

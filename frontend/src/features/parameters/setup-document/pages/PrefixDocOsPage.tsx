@@ -8,7 +8,7 @@ import { buildRunningPreview } from '@/regionAPI/doc/doc_number_setup/utils/numb
 import { normalizeDocumentCode } from '@/regionAPI/doc/doc_number_setup/utils/validation';
 import { FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '@/regionAPI/doc/doc_number_setup/constants';
 import { usePrefixDocOsPage } from '@/regionAPI/doc/doc_set_document_prefixes/usePrefixDocOsPage';
-import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
+import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
 import type { DocPurposeRecord, DocPurposePayload } from '@/regionAPI/doc/doc_purposes';
 
 // ── Purpose Modal ────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ interface ModalProps {
   initial?: DocSetDocumentPrefixRecord | null;
   groups: string[];
   purposes: { purpose_key: string; label: string }[];
-  onSave: (data: DocSetDocumentPrefixPayload) => Promise<void>;
+  onSave: (data: DocSetDocumentPrefixUpsertPayload) => Promise<void>;
   onClose: () => void;
 }
 
@@ -110,7 +110,7 @@ const DocumentModal = ({ initial, groups, purposes, onSave, onClose }: ModalProp
   const [description, setDescription] = useState(initial?.description ?? '');
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
   const [saving, setSaving] = useState(false);
-  const [confirmData, setConfirmData] = useState<DocSetDocumentPrefixPayload | null>(null);
+  const [confirmData, setConfirmData] = useState<DocSetDocumentPrefixUpsertPayload | null>(null);
 
   const isNewGroup = group === '__new__' || groups.length === 0;
   const resolvedGroup = isNewGroup ? customGroup.trim() : group;

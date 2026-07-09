@@ -1,22 +1,40 @@
-export interface PdMasterVehicle {
-    vehicle_id: number;
-    product_code: string;
-    brand_id: number;
-    model_id: number;
-    submodel_id?: number | null;
-    color_id: number;
-    status_id?: number | null;
-    price_id?: number | null;
-    created_at?: string | null;
-    updated_at?: string | null;
+export interface VehicleRecord {
+  vehicle_id: number;
+  product_code: string;
+  pd_product_brand_id: number;
+  pd_product_model_id: number;
+  pd_product_submodel_id?: number;
+  pd_product_color_id: number;
+  pd_product_status_id?: number;
+  price_id?: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface CreateVehicleRequest {
-    product_code: string;
-    brand_id: number;
-    model_id: number;
-    submodel_id?: number | null;
-    color_id: number;
-    status_id?: number | null;
-    price_id?: number | null;
+export type Vehicle = VehicleRecord;
+
+export interface VehicleUpsertUpsertPayload {
+  product_code: string;
+  pd_product_brand_id: number;
+  pd_product_model_id: number;
+  pd_product_submodel_id?: number;
+  pd_product_color_id: number;
+  pd_product_status_id?: number;
+  price_id?: number;
 }
+
+export type VehicleUpsertRequest = VehicleUpsertUpsertPayload;
+
+export interface VehicleResponse {
+  vehicle_id: number;
+  product_code: string;
+  pd_product_brand_id: number;
+  pd_product_model_id: number;
+  pd_product_submodel_id?: number;
+  pd_product_color_id: number;
+  pd_product_status_id?: number;
+  price_id?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
