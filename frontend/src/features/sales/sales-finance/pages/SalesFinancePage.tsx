@@ -10,6 +10,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
 import { useSalesFinanceForm } from '@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { SalesFinanceForm } from '../components/SalesFinance/SalesFinanceForm';
 import { FinanceLookupModals } from '../components/SalesFinance/FinanceLookupModals';
 
@@ -24,6 +25,10 @@ export const SalesFinancePage = () => {
 		modalStates, setModalOpen,
 		handleNew, isTransactionActive, setIsTransactionActive
 	} = useSalesFinanceForm();
+
+	const { items: branches } = useSetupBranch();
+	const activeBranches = branches.filter((b) => b.is_active);
+	const hasCustomer = !!(formData.customerId || (formData as any).customer_id);
 
 	useEffect(() => {
 		setViewMode('finance_form');
@@ -113,6 +118,7 @@ export const SalesFinancePage = () => {
 						<SalesFinanceForm
 							formData={formData} setField={setField} setModalOpen={setModalOpen}
 							newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
+							activeBranches={activeBranches} hasCustomer={hasCustomer} navigate={navigate}
 						/>
 					</div>
 				</div>
