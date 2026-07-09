@@ -3,6 +3,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRows, type ApiResponse } from '../../og/shared';
+import { normalizeIn, normalizeOut, pickUserId } from '../../rbac/normalize';
 import type {
   SystemUser,
   AssignUserRolesRequest,
@@ -10,6 +11,8 @@ import type {
   AssignUserCompaniesRequest,
   AssignUserBranchesRequest
 } from './types';
+
+const body = (payload: unknown) => JSON.stringify(normalizeIn(payload));
 
 export const systemUserAPI = {
   /**
@@ -21,7 +24,7 @@ export const systemUserAPI = {
       { method: 'GET' },
       'Failed to fetch system users'
     );
-    return unwrapRows(res);
+    return normalizeOut(unwrapRows(res));
   },
 
   /**
@@ -41,7 +44,7 @@ export const systemUserAPI = {
   assignRoles: async (payload: AssignUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>(
       '/api/rbac/users/assign-roles',
-      { method: 'POST', body: JSON.stringify(payload) },
+      { method: 'POST', body: body(payload) },
       'Failed to assign user roles'
     );
   },
@@ -52,7 +55,7 @@ export const systemUserAPI = {
   updateRoles: async (userId: number, payload: UpdateUserRolesRequest): Promise<unknown> => {
     return await requestJson<unknown>(
       `/api/rbac/users/${userId}/roles`,
-      { method: 'PUT', body: JSON.stringify(payload) },
+      { method: 'PUT', body: body(payload) },
       'Failed to update user roles'
     );
   },
@@ -62,8 +65,8 @@ export const systemUserAPI = {
    */
   assignCompanies: async (payload: AssignUserCompaniesRequest): Promise<unknown> => {
     return await requestJson<unknown>(
-      `/api/rbac/users/${payload.user_id}/companies`,
-      { method: 'POST', body: JSON.stringify(payload) },
+      `/api/rbac/users/${pickUserId(payload as any)}/companies`,
+      { method: 'POST', body: body(payload) },
       'Failed to assign user companies'
     );
   },
@@ -73,8 +76,8 @@ export const systemUserAPI = {
    */
   assignBranches: async (payload: AssignUserBranchesRequest): Promise<unknown> => {
     return await requestJson<unknown>(
-      `/api/rbac/users/${payload.user_id}/branches`,
-      { method: 'POST', body: JSON.stringify(payload) },
+      `/api/rbac/users/${pickUserId(payload as any)}/branches`,
+      { method: 'POST', body: body(payload) },
       'Failed to assign user branches'
     );
   }
