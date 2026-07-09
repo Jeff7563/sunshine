@@ -9,30 +9,36 @@ import type { OgMainCompanyRecord, OgMainCompanyUpsertUpsertPayload } from './ty
 interface BackendOgMainCompany {
 	company_os_id?: number;
 	company_os_name?: string;
+	company_name?: string;
 	address_line?: string;
 	phone_number?: string;
 	tax_id?: string;
 	email?: string;
 	license_key?: string;
+	License_Key?: string;
 }
 
 const toOgMainCompanyRecord = (item: BackendOgMainCompany): OgMainCompanyRecord => ({
+	id: item.company_os_id,
+	og_main_company_id: item.company_os_id,
 	company_os_id: item.company_os_id,
 	company_os_name: item.company_os_name ?? '',
+	company_name: item.company_os_name ?? item.company_name ?? '',
 	address_line: item.address_line ?? '',
 	phone_number: item.phone_number ?? '',
 	tax_id: item.tax_id ?? '',
 	email: item.email ?? '',
-	license_key: item.license_key ?? '',
+	license_key: item.license_key ?? item.License_Key ?? '',
+	License_Key: item.license_key ?? item.License_Key ?? '',
 });
 
 const toOgMainCompanyBackendPayload = (payload: OgMainCompanyUpsertUpsertPayload) => ({
-	company_os_name: payload.company_name,
+	company_os_name: payload.company_name ?? payload.company_os_name ?? '',
 	address_line: payload.address_line || '',
-	phone_number: payload.phone_number,
+	phone_number: payload.phone_number ?? '',
 	tax_id: payload.tax_id || '',
-	email: payload.email,
-	license_key: payload.License_Key || '',
+	email: payload.email ?? '',
+	license_key: payload.License_Key ?? payload.license_key ?? '',
 });
 
 export const companySetupAPI = {
