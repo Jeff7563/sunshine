@@ -33,7 +33,6 @@ export const PaymentDashboard = ({ formState }: { formState: PaymentFormState })
     handleNew,
     openEdit,
     handleDelete,
-    setViewMode,
   } = formState
 
   const [dateFilter, setDateFilter] = useState<DateFilterValue>({
@@ -76,27 +75,13 @@ export const PaymentDashboard = ({ formState }: { formState: PaymentFormState })
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="max-w-xl">
           <FeatureCard
             icon={MdOutlinePayment}
             title="บันทึกรับชำระ"
             description="บันทึกการรับชำระค่างวดและค่าใช้จ่ายจากลูกค้า"
             variant="accent"
             onClick={() => void handleNew()}
-          />
-          <FeatureCard
-            icon={TbCash}
-            title="บันทึกรับเงินมัดจำ"
-            description="บันทึกรับเงินมัดจำจากลูกหนี้"
-            variant="default"
-            onClick={() => setViewMode('deposit_form')}
-          />
-          <FeatureCard
-            icon={TbFolder}
-            title="บันทึกตั้งลูกหนี้อื่น"
-            description="บันทึกตั้งยอดค้างชำระลูกหนี้อื่น"
-            variant="premium"
-            onClick={() => setViewMode('other_debtor_form')}
           />
         </div>
 

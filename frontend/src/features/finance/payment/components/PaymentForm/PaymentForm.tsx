@@ -75,11 +75,14 @@ export const PaymentForm = ({ formState, onBack }: PaymentFormProps) => {
       <StepFormLayout
         tools={
           <PaymentToolsButtons
+            onOpenDeposit={() => setViewMode('deposit_form')}
+            onOpenOtherDebtor={() => setViewMode('other_debtor_form')}
             onOpenAd={openAdInquiry}
             onOpenPayment={openPaymentList}
             onOpenOutstanding={openOutstandingBalance}
             onOpenVat={openVatSchedule}
             onOpenTaxInvoice={openTaxInvoice}
+            activeTool="payment"
           />
         }
         header={

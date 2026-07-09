@@ -8,12 +8,16 @@ import { Alert } from '@/utils/alerts/sweetalert'
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import { MOCK_CUSTOMERS } from '../../constants'
 
+import type { PaymentViewMode } from '../../hooks/usePaymentForm'
+import { PaymentToolsButtons } from './PaymentToolsButtons'
+
 interface OtherDebtorFormProps {
   onBack: () => void
   onSave?: (data: any) => void
+  onNavigate?: (mode: PaymentViewMode) => void
 }
 
-export const OtherDebtorForm = ({ onBack, onSave }: OtherDebtorFormProps) => {
+export const OtherDebtorForm = ({ onBack, onSave, onNavigate }: OtherDebtorFormProps) => {
   const { items: branches } = useSetupBranch()
   
   // Form State
@@ -74,6 +78,20 @@ export const OtherDebtorForm = ({ onBack, onSave }: OtherDebtorFormProps) => {
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
+        tools={
+          onNavigate ? (
+            <PaymentToolsButtons
+              onOpenDeposit={() => onNavigate('deposit_form')}
+              onOpenOtherDebtor={() => onNavigate('other_debtor_form')}
+              onOpenAd={() => onNavigate('form')}
+              onOpenPayment={() => onNavigate('form')}
+              onOpenOutstanding={() => onNavigate('form')}
+              onOpenVat={() => onNavigate('form')}
+              onOpenTaxInvoice={() => onNavigate('form')}
+              activeTool="other_debtor"
+            />
+          ) : undefined
+        }
         header={
           <SalesStickyFormHeader
             title="บันทึกตั้งลูกหนี้อื่น"

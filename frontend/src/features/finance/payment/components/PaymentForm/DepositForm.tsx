@@ -18,12 +18,16 @@ interface SparePartItem {
   total: number
 }
 
+import type { PaymentViewMode } from '../../hooks/usePaymentForm'
+import { PaymentToolsButtons } from './PaymentToolsButtons'
+
 interface DepositFormProps {
   onBack: () => void
   onSave?: (data: any) => void
+  onNavigate?: (mode: PaymentViewMode) => void
 }
 
-export const DepositForm = ({ onBack, onSave }: DepositFormProps) => {
+export const DepositForm = ({ onBack, onSave, onNavigate }: DepositFormProps) => {
   const { items: branches } = useSetupBranch()
   
   // Form State
@@ -159,6 +163,20 @@ export const DepositForm = ({ onBack, onSave }: DepositFormProps) => {
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
+        tools={
+          onNavigate ? (
+            <PaymentToolsButtons
+              onOpenDeposit={() => onNavigate('deposit_form')}
+              onOpenOtherDebtor={() => onNavigate('other_debtor_form')}
+              onOpenAd={() => onNavigate('form')}
+              onOpenPayment={() => onNavigate('form')}
+              onOpenOutstanding={() => onNavigate('form')}
+              onOpenVat={() => onNavigate('form')}
+              onOpenTaxInvoice={() => onNavigate('form')}
+              activeTool="deposit"
+            />
+          ) : undefined
+        }
         header={
           <SalesStickyFormHeader
             title="บันทึกรับเงินมัดจำจากลูกหนี้"
