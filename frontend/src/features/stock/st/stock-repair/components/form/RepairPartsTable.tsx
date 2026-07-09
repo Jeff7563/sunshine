@@ -1,10 +1,14 @@
 import { useState, useMemo } from 'react';
 import { TbTrash, TbPlus, TbSearch, TbTools } from 'react-icons/tb';
 import { FaCheck } from 'react-icons/fa6';
-import { DataGrid, Button, ColumnVisibilitySelector } from '@/components';
-import type { DataGridColumn } from '@/components/data-display/DataGrid';
+import { DataGrid, Button } from '@/components';
 import type { RepairLineFormData } from '@/regionAPI/st/st_stock_repair/types';
 import { BodyText } from '@/components/data-display/Typography';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import type { StockTableColumnDef } from '@/features/stock/components/dashboard';
 
 export type RepairLineVehicleFields = {
   chassis_no?: string;
@@ -100,9 +104,7 @@ const RepairPartsTable = ({
     : 'flex flex-col lg:flex-row items-center justify-between gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 shadow-sm';
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [visibleColumns, setVisibleColumns] = useState<string[]>(
-    showVehicleColumns ? WITH_VEHICLE_VISIBLE : BASE_VISIBLE,
-  );
+  const allColumnKeys = showVehicleColumns ? WITH_VEHICLE_VISIBLE : BASE_VISIBLE;
 
   const getLineVehicleValue = (
     row: RepairLineUI,
@@ -204,7 +206,7 @@ const RepairPartsTable = ({
   };
 
   // 4. DataGrid Columns
-  const allColumns: DataGridColumn<RepairLineUI>[] = [
+  const allColumns: StockTableColumnDef<RepairLineUI>[] = [
     {
       key: 'select',
       header: 'เลือก',
@@ -296,7 +298,7 @@ const RepairPartsTable = ({
             width: '70px',
             render: (row: RepairLineUI) => renderVehicleCell(row, 'engine_size', 'CC', 'min-w-[60px]'),
           },
-        ] as DataGridColumn<RepairLineUI>[])
+        ])
       : []),
     {
       key: 'item_name',
@@ -407,7 +409,15 @@ const RepairPartsTable = ({
     }
   ];
 
-  const columns = allColumns.filter(c => visibleColumns.includes(c.key as string));
+  const { visibleColumns: columns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    allColumns,
+    {
+      allKeys: allColumnKeys,
+      defaultVisibleKeys: allColumnKeys,
+      pinnedKeys: ['actions'],
+      storageKey: 'stock.repair.parts.columns',
+    },
+  );
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -477,14 +487,7 @@ const RepairPartsTable = ({
             </button>
           </div>
 
-          <ColumnVisibilitySelector
-            columns={allColumns
-              .filter((c) => c.key && c.key !== 'actions')
-              .map((c) => ({ key: c.key as string, header: c.header || '' }))}
-            visibleKeys={visibleColumns.filter((k) => k !== 'actions')}
-            onChange={(keys) => setVisibleColumns([...keys, 'actions'])}
-            layout="triple"
-          />
+          <StockColumnPicker {...columnPickerProps} layout="triple" />
 
           {/* 5. Search Box */}
           <div className="relative">
@@ -504,6 +507,8 @@ const RepairPartsTable = ({
       <div className={tableWrapClass}>
         <DataGrid<RepairLineUI>
           columns={columns}
+          enableColumnReorder
+          onColumnOrderChange={handleColumnOrderChange}
           data={displayedLines}
           emptyMessage={
             <div className="py-16 flex flex-col items-center justify-center text-gray-400">

@@ -7,6 +7,13 @@ import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balanc
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const DASHBOARD_ALL_COLUMN_KEYS = ['chassis_no', 'branch_name', 'warehouse_name', 'brand', 'model_name', 'color', 'condition'];
+const DASHBOARD_DEFAULT_VISIBLE_KEYS = [...DASHBOARD_ALL_COLUMN_KEYS];
 
 const TransferDashboardTab = () => {
   const { items: branches } = useSetupBranch();
@@ -75,6 +82,40 @@ const TransferDashboardTab = () => {
 
     return filtered;
   }, [stockBalances, brands, models, colors, warehouses, branches, selectedBranchId, selectedWarehouseId, searchTerm]);
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง',
+        render: (row: (typeof dashboardData)[number]) => <span className="font-mono font-bold text-slate-800">{row.chassis_no}</span>,
+      },
+      { key: 'branch_name', header: 'สาขา', render: (row: (typeof dashboardData)[number]) => row.branch_name },
+      { key: 'warehouse_name', header: 'คลังสินค้า', render: (row: (typeof dashboardData)[number]) => row.warehouse_name },
+      { key: 'brand', header: 'ยี่ห้อ', render: (row: (typeof dashboardData)[number]) => row.brand },
+      { key: 'model_name', header: 'รุ่นสินค้าย่อย', render: (row: (typeof dashboardData)[number]) => row.model_name },
+      { key: 'color', header: 'สี', render: (row: (typeof dashboardData)[number]) => row.color },
+      {
+        key: 'condition',
+        header: 'สภาพ',
+        render: (row: (typeof dashboardData)[number]) => (
+          <span className={`px-2 py-1 rounded text-xs font-semibold ${row.condition === 'รถใหม่' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-600'}`}>
+            {row.condition}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: DASHBOARD_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: DASHBOARD_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.transfer.dashboardTab.columns',
+    },
+  );
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-transparent">
@@ -168,24 +209,13 @@ const TransferDashboardTab = () => {
 
           {/* Data Table */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="flex items-center justify-end px-4 py-2 border-b border-slate-100">
+              <StockColumnPicker {...columnPickerProps} />
+            </div>
             <DataGrid
-              columns={[
-                {
-                  key: 'chassis_no',
-                  header: 'เลขตัวถัง',
-                  render: (row) => <span className="font-mono font-bold text-slate-800">{row.chassis_no}</span>,
-                },
-                { key: 'branch_name', header: 'สาขา' },
-                { key: 'warehouse_name', header: 'คลังสินค้า' },
-                { key: 'brand', header: 'ยี่ห้อ' },
-                { key: 'model_name', header: 'รุ่นสินค้าย่อย' },
-                { key: 'color', header: 'สี' },
-                { key: 'condition', header: 'สภาพ', render: (row) => (
-                  <span className={`px-2 py-1 rounded text-xs font-semibold ${row.condition === 'รถใหม่' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-600'}`}>
-                    {row.condition}
-                  </span>
-                )},
-              ]}
+              columns={visibleColumns}
+              enableColumnReorder
+              onColumnOrderChange={handleColumnOrderChange}
               data={dashboardData}
               emptyMessage={
                 <div className="py-12 flex flex-col items-center justify-center text-slate-400">
