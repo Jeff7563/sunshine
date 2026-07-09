@@ -1,4 +1,3 @@
-import { ProductSetupSegmentRecord } from '@/regionAPI/pd/pd_product_setup_segment/types';
 import { FaCar } from "react-icons/fa6";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -36,7 +35,7 @@ const SegmentPage = ({
     error,
   } = useProductSegmentPage();
 
-  const columns: ColumnDefinition<ProductSetupSegmentRecord>[] = [
+  const columns: ColumnDefinition<PdProductsegmentRecord>[] = [
     {
       header: "รหัสระบบเกียร์",
       key: "code",
@@ -69,7 +68,7 @@ const SegmentPage = ({
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.id)}
+            onDelete={() => handleDelete(item.id!)}
           />
         </div>
       ),

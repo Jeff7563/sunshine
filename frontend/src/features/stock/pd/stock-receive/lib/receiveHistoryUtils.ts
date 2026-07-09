@@ -1,5 +1,5 @@
-import { ProductTypeVehicleRecord } from '@/regionAPI/pd/pd_product_type_vehicle/types';
-import { ProductVehicleSourceRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
+import { PdProductTypeVehicleItemRecord } from '@/regionAPI/pd/pd_product_type_vehicle/types';
+import { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
 import type { ReceiveVehicleItem, StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { PdProductBrandRecord } from '@/regionAPI/pd/pd_product_brand/types';
 import type { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
@@ -96,8 +96,8 @@ export function buildReceiveFilterOptions(
   items: StockReceiveItem[],
   master: {
     brands: PdProductBrandRecord[];
-    vehicleSources: ProductVehicleSourceRecord[];
-    productTypes: ProductTypeVehicleRecord[];
+    vehicleSources: PdVehicleSourceItemRecord[];
+    productTypes: PdProductTypeVehicleItemRecord[];
   },
 ) {
   const fromData = collectFilterOptions(items);

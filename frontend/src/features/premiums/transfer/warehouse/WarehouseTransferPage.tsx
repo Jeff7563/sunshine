@@ -35,6 +35,7 @@ import {
 import InquiryModal from './components/InquiryModal';
 
 interface TransferVehicleItem {
+  st_warehouses_id?: number;
     id: number;
     chassis_no: string;
     brand: string;

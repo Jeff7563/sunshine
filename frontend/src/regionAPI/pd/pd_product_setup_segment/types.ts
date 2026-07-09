@@ -1,4 +1,5 @@
 export interface PdProductsegmentRecord {
+  id?: number;
   pd_product_segment_id: number;
   pd_product_segment_code: string;
   pd_product_segment_name: string;
