@@ -34,13 +34,13 @@ export const useDocQuotations = () => {
 
   const updateStatus = async (id: number, payload: DocQuotationUpdateStatusPayload): Promise<DocQuotationRecord> => {
     const updated = await docQuotationAPI.updateStatus(id, payload);
-    setData(prev => prev.map(q => q.quotationId === id ? updated : q));
+    setData(prev => prev.map(q => q.quotation_id === id ? updated : q));
     return updated;
   };
 
   const remove = async (id: number): Promise<void> => {
     await docQuotationAPI.delete(id);
-    setData(prev => prev.filter(q => q.quotationId !== id));
+    setData(prev => prev.filter(q => q.quotation_id !== id));
   };
 
   useEffect(() => { fetch(); }, []);

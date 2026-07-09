@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { BkBankCompanyAPI } from './api';
-import type { BkBankCompanyRecord, BkBankCompanyUpsertPayload } from './types';
+import type { BkBankCompanyRecord, BkBankCompanyUpsertUpsertPayload } from './types';
 
 export const useBkBankCompany = () => {
   const [data, setData] = useState<BkBankCompanyRecord[]>([]);
@@ -25,7 +25,7 @@ export const useBkBankCompany = () => {
     }
   };
 
-  const createBkBankCompany = async (formData: BkBankCompanyUpsertPayload) => {
+  const createBkBankCompany = async (formData: BkBankCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await BkBankCompanyAPI.createBkBankCompany(formData);
@@ -36,7 +36,7 @@ export const useBkBankCompany = () => {
     }
   };
 
-  const updateBkBankCompany = async (id: number, formData: BkBankCompanyUpsertPayload) => {
+  const updateBkBankCompany = async (id: number, formData: BkBankCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await BkBankCompanyAPI.updateBkBankCompany(id, formData);

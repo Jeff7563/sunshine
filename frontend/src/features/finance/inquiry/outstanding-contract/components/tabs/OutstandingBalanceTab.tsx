@@ -2,7 +2,7 @@ import { TbPhone } from 'react-icons/tb'
 import { InputField, LookupInput } from '@/components/forms'
 import type { LookupColumn } from '@/components/forms/LookupModal'
 import { formatMoney, MOCK_CONTRACT_LOOKUP, MOCK_CUSTOMER_LOOKUP } from '../../constants'
-import type { UseOutstandingContractReturn } from '../../hooks/useOutstandingContract'
+import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
 import { SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
 import type { PurchaseRow, GuaranteeRow } from '../../types'
 

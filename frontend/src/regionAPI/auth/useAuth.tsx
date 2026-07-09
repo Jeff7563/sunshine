@@ -3,7 +3,7 @@ import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/typ
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver, setRoleCodesResolver } from '@/regionAPI/shared';
-import { clearForbiddenPaths } from '@/features/auth/utils/statusRedirect';
+import { clearForbiddenPaths } from '@/regionAPI/shared/forbiddenPaths';
 
 type PermissionAction = keyof UserModule['permissions'];
 

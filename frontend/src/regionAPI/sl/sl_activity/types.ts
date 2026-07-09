@@ -1,24 +1,33 @@
 export interface SlActivityRecord {
+  updated_at?: string;
+  updated_by?: string;
   id: number;
   code: string;
   name: string;
   score: number;
   remark?: string;
   is_active: boolean;
-  company_os_id?: number | null;
-  updated_at?: string;
-  updated_by?: string;
 }
 
+export type SlActivity = SlActivityRecord;
+
 export interface SlActivityUpsertPayload {
-  id?: number;
+  company_os_id?: number;
   code: string;
   name: string;
   score: number;
   remark?: string;
   is_active?: boolean;
-  company_os_id?: number | null;
 }
-export type ActivityFormData = SlActivityUpsertPayload;
-export type ActivityItem = SlActivityRecord;
-export type ActivityResult = SlActivityRecord;
+
+export type SlActivityRequest = SlActivityUpsertPayload;
+
+export interface SlActivityResponse {
+  id: number;
+  code: string;
+  name: string;
+  score: number;
+  remark?: string;
+  is_active: boolean;
+}
+

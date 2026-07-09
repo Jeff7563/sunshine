@@ -1,8 +1,29 @@
-// RegionAPI: Type definitions
-// File: pd\pd_product_style\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
+export interface PdProductStyleItemRecord {
+  pd_product_style_id: number;
+  pd_product_style_name: string;
+  remark?: string;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
 
-import type { PdLookupItem, PdNameCodeUpsertPayload } from '../pd_shared';
+export type PdProductStyleItem = PdProductStyleItemRecord;
 
-export type PdProductStyleRecord = PdLookupItem;
-export type PdProductStyleUpsertPayload = PdNameCodeUpsertPayload;
+export interface ProductStyleUpsertPayload {
+  style_name: string;
+  remark?: string;
+  is_active?: boolean;
+}
+
+export type ProductStyleRequest = ProductStyleUpsertPayload;
+
+export interface ProductStyleResponse {
+  pd_product_style_id: number;
+  pd_product_style_name: string;
+  remark?: string;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+

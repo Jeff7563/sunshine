@@ -1,23 +1,24 @@
+import { DocCreditUpsertPayload } from '@/regionAPI/doc/doc_credit_request/types';
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
-  DocCreditRequestRecord,
-  DocCreditRequestCreatePayload,
+  DocCreditRequest,
+  DocCreditRequestCollateral,
   DocCreditRequestUpdateStatusPayload,
 } from './types';
 
 const BASE = '/api/doc/credit-requests';
 
 export const docCreditRequestAPI = {
-  list: async (): Promise<DocCreditRequestRecord[]> => {
-    const res = await requestJson<ApiResponse<DocCreditRequestRecord[]> | DocCreditRequestRecord[]>(
+  list: async (): Promise<DocCreditUpsertPayload[]> => {
+    const res = await requestJson<ApiResponse<DocCreditUpsertPayload[]> | DocCreditUpsertPayload[]>(
       BASE, { method: 'GET' }, 'Failed to fetch credit requests'
     );
     return unwrapRows(res);
   },
 
-  getById: async (id: number): Promise<DocCreditRequestRecord | undefined> => {
-    const res = await requestJson<ApiResponse<DocCreditRequestRecord> | DocCreditRequestRecord>(
+  getById: async (id: number): Promise<DocCreditUpsertPayload | undefined> => {
+    const res = await requestJson<ApiResponse<DocCreditUpsertPayload> | DocCreditUpsertPayload>(
       `${BASE}/${id}`, { method: 'GET' }, 'Failed to fetch credit request'
     );
     return unwrapRow(res);

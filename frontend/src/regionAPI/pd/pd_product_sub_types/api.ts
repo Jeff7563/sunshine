@@ -1,12 +1,14 @@
+import { ProductSubTypesUpsertPayload } from '@/regionAPI/pd/pd_product_sub_types/types';
+import { ProductSubTypesRecord } from '@/regionAPI/pd/pd_product_sub_types/types';
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductSubTypesRecord, PdProductSubTypesUpsertPayload } from './types';
+import type { ProductSubTypeRecord, ProductSubTypeUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd/pd_product_setup_sub_type/sub-types';
 
 export const pdProductSubTypesAPI = {
-  listSubTypes: async (): Promise<PdProductSubTypesRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord[]> | PdProductSubTypesRecord[]>(
+  listSubTypes: async (): Promise<ProductSubTypesRecord[]> => {
+    const res = await requestJson<PdApiResponse<ProductSubTypesRecord[]> | ProductSubTypesRecord[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch sub type',
@@ -14,8 +16,8 @@ export const pdProductSubTypesAPI = {
     return unwrapPdRows(res);
   },
 
-  createSubType: async (payload: PdProductSubTypesUpsertPayload): Promise<PdProductSubTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord> | PdProductSubTypesRecord>(
+  createSubType: async (payload: ProductSubTypesUpsertPayload): Promise<ProductSubTypesRecord> => {
+    const res = await requestJson<PdApiResponse<ProductSubTypesRecord> | ProductSubTypesRecord>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create sub type',
@@ -25,8 +27,8 @@ export const pdProductSubTypesAPI = {
     return row;
   },
 
-  updateSubType: async (id: number, payload: PdProductSubTypesUpsertPayload): Promise<PdProductSubTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord> | PdProductSubTypesRecord>(
+  updateSubType: async (id: number, payload: ProductSubTypesUpsertPayload): Promise<ProductSubTypesRecord> => {
+    const res = await requestJson<PdApiResponse<ProductSubTypesRecord> | ProductSubTypesRecord>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update sub type',

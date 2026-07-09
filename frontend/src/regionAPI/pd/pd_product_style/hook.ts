@@ -1,9 +1,10 @@
+import { ProductStyleRecord } from '@/regionAPI/pd/pd_product_style/types';
 import { useEffect, useState } from 'react';
 import { pdProductStyleAPI } from './api';
-import type { PdProductStyleRecord, PdProductStyleUpsertPayload } from './types';
+import type { PdProductStyleItemRecord, ProductStyleUpsertPayload } from './types';
 
 export const usePdProductStyle = () => {
-  const [data, setData] = useState<PdProductStyleRecord[]>([]);
+  const [data, setData] = useState<ProductStyleRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +24,7 @@ export const usePdProductStyle = () => {
     }
   };
 
-  const createStyle = async (payload: PdProductStyleUpsertPayload) => {
+  const createStyle = async (payload: ProductStyleUpsertPayload) => {
     setError(null);
     try {
       const result = await pdProductStyleAPI.createStyle(payload);
@@ -36,7 +37,7 @@ export const usePdProductStyle = () => {
     }
   };
 
-  const updateStyle = async (id: number, payload: PdProductStyleUpsertPayload) => {
+  const updateStyle = async (id: number, payload: ProductStyleUpsertPayload) => {
     setError(null);
     try {
       await pdProductStyleAPI.updateStyle(id, payload);

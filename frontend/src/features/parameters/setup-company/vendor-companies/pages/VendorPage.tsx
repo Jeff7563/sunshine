@@ -28,7 +28,7 @@ import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import type {
   OgVendorCompanyRecord as VendorCompany,
-  OgVendorCompanyUpsertPayload as VendorCompanyFormData,
+  OgCompanyUpsertUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
 import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
@@ -96,8 +96,8 @@ const VendorPage = () => {
   const prefixOptions = useMemo(
     () =>
       (prefixes || [])
-        .filter((p) => p.id != null)
-        .map((p) => ({ value: p.id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
+        .filter((p) => p.og_prefixes_company_id != null)
+        .map((p) => ({ value: p.og_prefixes_company_id as number, label: `${p.code_prefix} - ${p.prefix_name}` })),
     [prefixes]
   );
   const { data: customers } = useCtmCustomers();
@@ -234,7 +234,7 @@ const VendorPage = () => {
   const handleCompanySelect = (company: OgMainCompanyRecord) => {
     setFormData({
       ...formData,
-      vendor_name: company.company_name || "",
+      vendor_name: company.company_os_name || "",
       phone_no: company.phone_number || "",
       tax_id: company.tax_id || "",
       address: company.address_line || "",
@@ -570,7 +570,7 @@ const VendorPage = () => {
                   value={
                     formData.bank_id
                       ? String(
-                          banks?.find((b) => b.id === formData.bank_id)
+                          banks?.find((b) => b.bk_bank_company_id === formData.bank_id)
                             ?.bank_company_name || formData.bank_id
                         )
                       : ""
@@ -578,7 +578,7 @@ const VendorPage = () => {
                   displayValue={
                     formData.bank_id
                       ? String(
-                          banks?.find((b) => b.id === formData.bank_id)
+                          banks?.find((b) => b.bk_bank_company_id === formData.bank_id)
                             ?.bank_company_name || formData.bank_id
                         )
                       : ""

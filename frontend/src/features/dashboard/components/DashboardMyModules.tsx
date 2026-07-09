@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, LayoutGrid, Plus, Settings2 } from 'lucide-react';
-import type { AccessibleMenuEntry } from '../hooks/useDashboardAccess';
+import type { AccessibleMenuEntry } from '../view/useDashboardAccess';
 import AccessibleMenuModal from './AccessibleMenuModal';
 import MenuCardSymbol from './MenuCardSymbol';
 import ModuleRotator from './ModuleRotator';

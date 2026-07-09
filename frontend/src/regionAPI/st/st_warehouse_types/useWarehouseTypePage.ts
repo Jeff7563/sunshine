@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { useStWarehouseTypes } from './hook';
-import type { StWarehouseTypeRecord, StWarehouseTypeUpsertPayload } from './types';
+import type { WarehouseTypeRecord, WarehouseTypeUpsertPayload } from './types';
 
 export interface WarehouseTypeFormState {
   type_code: string;
@@ -25,7 +25,7 @@ const INITIAL_FORM: WarehouseTypeFormState = {
 export function useWarehouseTypePage() {
   const { data, loading, createData, updateData, deleteData } = useStWarehouseTypes();
 
-  const crud = useSetupCrud<StWarehouseTypeRecord, WarehouseTypeFormState>({
+  const crud = useSetupCrud<WarehouseTypeRecord, WarehouseTypeFormState>({
     initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'id',
@@ -47,7 +47,7 @@ export function useWarehouseTypePage() {
     validate: (form) => getFirstValidationError(warehouseTypeFormSchema, form),
     entityLabel: 'ประเภทคลัง',
     onSave: async (form, id) => {
-      const payload: StWarehouseTypeUpsertPayload = {
+      const payload: WarehouseTypeUpsertPayload = {
         type_code: form.type_code.trim(),
         type_name: form.type_name.trim(),
         is_active: form.is_active,

@@ -1,9 +1,9 @@
 import { useMemo, useState, useCallback } from 'react';
-import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
+import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVendorCompany } from '@/regionAPI';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
+import { useNumberSetup } from '@/regionAPI/doc/doc_number_setup/useNumberSetup';
 import { useVatConfig } from '@/regionAPI/vat';
 
 export interface ReceiveFormData {

@@ -9,7 +9,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import FormInput from "@/components/setup/FormInput";
 import type { ColumnDefinition } from "@/components";
 import { useProductSegmentPage } from "@/regionAPI/pd/pd_product_setup_segment/useProductSegmentPage";
-import type { PdProductSegmentRecord } from "@/regionAPI/pd/pd_product_setup_segment/types";
+import type { PdProductsegmentRecord } from "@/regionAPI/pd/pd_product_setup_segment/types";
 
 interface SegmentPageProps {
   hideTable?: boolean;
@@ -35,7 +35,7 @@ const SegmentPage = ({
     error,
   } = useProductSegmentPage();
 
-  const columns: ColumnDefinition<PdProductSegmentRecord>[] = [
+  const columns: ColumnDefinition<PdProductsegmentRecord>[] = [
     {
       header: "รหัสระบบเกียร์",
       key: "code",
@@ -68,7 +68,7 @@ const SegmentPage = ({
         <div className="flex items-center justify-center gap-2">
           <ActionButtons
             onEdit={() => handleEdit(item)}
-            onDelete={() => handleDelete(item.id)}
+            onDelete={() => handleDelete(item.id!)}
           />
         </div>
       ),

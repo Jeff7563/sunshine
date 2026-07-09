@@ -90,7 +90,7 @@ const HttpStatusDetailPage = lazy(() => import('@/middleware').then(m => ({ defa
 const HttpStatusRuntimePage = lazy(() => import('@/middleware').then(m => ({ default: m.HttpStatusRuntimePage })));
 const IncomeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-income').then(m => ({ default: m.IncomeRangesPage })));
 const AgeRangesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-age-ranges').then(m => ({ default: m.AgeRangesPage })));
-const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage'));
+const MaritalStatusesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-marital-statuses/pages/MaritalStatusesPage'));
 const CollateralsPage = lazy(() => import('@/features/parameters/setup-scoring/setup-collateral').then(m => ({ default: m.CollateralsPage })));
 const ActivitiesPage = lazy(() => import('@/features/parameters/setup-scoring/setup-activity').then(m => ({ default: m.ActivitiesPage })));
 const CampaignsPage = lazy(() => import('@/features/parameters/setup-sell/setup-campaigns').then(m => ({ default: m.CampaignsPage })));

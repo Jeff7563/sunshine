@@ -65,7 +65,7 @@ export function useVehicleGiftSetupPage() {
       id,
       ...form,
       freebie_names: form.freebie_ids
-        .map((freebieId) => freebies.find((f) => f.freebie_id === freebieId)?.freebie_name || '')
+        .map((freebieId) => freebies.find((f) => f.pr_freebie_id === freebieId)?.freebie_name || '')
         .filter(Boolean)
         .join(', '),
     }),
@@ -177,7 +177,7 @@ export function useVehicleGiftSetupPage() {
   const getSelectedGiftsLabel = () => {
     if (crud.formData.freebie_ids.length === 0) return '-- เลือกของแถม (ติ้กได้หลายชิ้น) --';
     if (crud.formData.freebie_ids.length === 1) {
-      return freebies.find((f) => f.freebie_id === crud.formData.freebie_ids[0])?.freebie_name || 'เลือกแล้ว 1 ชิ้น';
+      return freebies.find((f) => f.pr_freebie_id === crud.formData.freebie_ids[0])?.freebie_name || 'เลือกแล้ว 1 ชิ้น';
     }
     return `เลือกแล้ว ${crud.formData.freebie_ids.length} ชิ้น`;
   };

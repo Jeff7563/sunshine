@@ -6,7 +6,7 @@ import { useDocSetDocumentPrefixes } from '@/regionAPI/doc/doc_set_document_pref
 import { useDocPurposes } from '@/regionAPI/doc/doc_purposes';
 import { FALLBACK_BRANCH_CODE, initialFormatConfig } from '@/regionAPI/doc/doc_number_setup/constants';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
-import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
+import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
 import type { DocPurposeRecord, DocPurposePayload } from '@/regionAPI/doc/doc_purposes';
 
 const documentPrefixFormSchema = z.object({
@@ -120,7 +120,7 @@ export function usePrefixDocOsPage() {
   );
 
   const saveDocument = useCallback(
-    async (payload: DocSetDocumentPrefixPayload) => {
+    async (payload: DocSetDocumentPrefixUpsertPayload) => {
       const validationError = getFirstValidationError(documentPrefixFormSchema, payload);
       if (validationError) {
         Swal.fire({ icon: 'warning', title: validationError, confirmButtonText: 'ตกลง' });

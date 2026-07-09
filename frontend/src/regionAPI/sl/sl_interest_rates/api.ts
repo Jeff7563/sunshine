@@ -1,9 +1,10 @@
+import { SlInterestRatesUpsertPayload } from '@/regionAPI/sl/sl_interest_rates/types';
 // RegionAPI: API layer
 // File: sl\sl_interest_rates\api.ts
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { SlInterestRateRecord, SlInterestRateUpsertPayload } from './types';
+import type { SlInterestRateRecord, CreateInterestRateUpsertPayload } from './types';
 
 export const slInterestRateAPI = {
   listRates: async (): Promise<SlInterestRateRecord[]> => {
@@ -24,7 +25,7 @@ export const slInterestRateAPI = {
     return unwrapRow(res);
   },
 
-  createRate: async (payload: SlInterestRateUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
+  createRate: async (payload: SlInterestRatesUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
     const res = await requestJson<ApiResponse<SlInterestRateRecord> | SlInterestRateRecord>(
       '/api/sl/interest-rates',
       { method: 'POST', body: JSON.stringify(payload) },
@@ -33,7 +34,7 @@ export const slInterestRateAPI = {
     return unwrapRow(res);
   },
 
-  updateRate: async (id: number, payload: SlInterestRateUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
+  updateRate: async (id: number, payload: SlInterestRatesUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
     const res = await requestJson<ApiResponse<SlInterestRateRecord> | SlInterestRateRecord>(
       `/api/sl/interest-rates/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

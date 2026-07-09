@@ -1,10 +1,10 @@
 import { requestJson } from '../../shared';
 import { type StApiResponse, unwrapStRow, unwrapStRows } from '../st_shared';
-import type { StWarehouseRecord, StWarehouseUpsertPayload } from './types';
+import type { WarehouseRecord, WarehouseUpsertPayload } from './types';
 
 export const stWarehousesAPI = {
-  list: async (): Promise<StWarehouseRecord[]> => {
-    const res = await requestJson<StApiResponse<StWarehouseRecord[]> | StWarehouseRecord[]>(
+  list: async (): Promise<WarehouseRecord[]> => {
+    const res = await requestJson<StApiResponse<WarehouseRecord[]> | WarehouseRecord[]>(
       '/api/st-warehouses',
       { method: 'GET' },
       'Failed to fetch warehouses'
@@ -12,8 +12,8 @@ export const stWarehousesAPI = {
     return unwrapStRows(res);
   },
 
-  create: async (payload: StWarehouseUpsertPayload): Promise<StWarehouseRecord> => {
-    const res = await requestJson<StApiResponse<StWarehouseRecord> | StWarehouseRecord>(
+  create: async (payload: WarehouseUpsertPayload): Promise<WarehouseRecord> => {
+    const res = await requestJson<StApiResponse<WarehouseRecord> | WarehouseRecord>(
       '/api/st-warehouses',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create warehouse'
@@ -23,8 +23,8 @@ export const stWarehousesAPI = {
     return row;
   },
 
-  update: async (id: number, payload: StWarehouseUpsertPayload): Promise<StWarehouseRecord> => {
-    const res = await requestJson<StApiResponse<StWarehouseRecord> | StWarehouseRecord>(
+  update: async (id: number, payload: WarehouseUpsertPayload): Promise<WarehouseRecord> => {
+    const res = await requestJson<StApiResponse<WarehouseRecord> | WarehouseRecord>(
       `/api/st-warehouses/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update warehouse'

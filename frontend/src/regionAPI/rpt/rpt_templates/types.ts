@@ -1,55 +1,111 @@
-import type { ReportWorkspaceSchema } from '@/regionAPI/report-builder/types/schema';
-
-// ── Folder ────────────────────────────────────────────────────────────────────
-
-export interface RptFolderRecord {
+export interface RptTemplateFolderRecord {
   id: number;
-  companyOsId: number | null;
-  parentId: number | null;
+  company_os_id?: number;
+  parent_id?: number;
   name: string;
-  createdBy: string | null;
-  createdAt: string;
-  updatedAt: string;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface RptFolderUpsertPayload {
-  name: string;
-  parentId?: number | null;
-}
+export type RptTemplateFolder = RptTemplateFolderRecord;
 
-// ── Template ──────────────────────────────────────────────────────────────────
-
-export interface RptTemplateSummary {
+export interface RptTemplateRecord {
   id: number;
-  companyOsId: number | null;
-  folderId: number | null;
+  company_os_id?: number;
+  folder_id?: number;
   name: string;
-  description: string | null;
-  thumbnailUrl: string | null;
-  isPublic: boolean;
-  pageCount: number;
+  description?: string;
+  thumbnail_url?: string;
+  is_public: boolean;
+  page_count: number;
+  workspace_schema: any;
   tags: string[];
-  createdBy: string | null;
-  updatedBy: string | null;
-  createdAt: string;
-  updatedAt: string;
+  created_by?: string;
+  updated_by?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface RptTemplateRecord extends RptTemplateSummary {
-  workspaceSchema: ReportWorkspaceSchema;
-}
+export type RptTemplate = RptTemplateRecord;
 
-export interface RptTemplateUpsertPayload {
+export interface RptTemplateSummaryRecord {
+  id: number;
+  company_os_id?: number;
+  folder_id?: number;
   name: string;
-  description?: string | null;
-  folderId?: number | null;
-  thumbnailUrl?: string | null;
-  isPublic?: boolean;
-  workspaceSchema: ReportWorkspaceSchema;
-  tags?: string[];
+  description?: string;
+  thumbnail_url?: string;
+  is_public: boolean;
+  page_count: number;
+  tags: string[];
+  created_by?: string;
+  updated_by?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface RptListQuery {
-  folderId?: number;
-  tag?: string;
+export type RptTemplateSummary = RptTemplateSummaryRecord;
+
+export interface UpsertFolderUpsertPayload {
+  name: string;
+  parent_id?: number;
 }
+
+export type UpsertFolderRequest = UpsertFolderUpsertPayload;
+
+export interface FolderResponse {
+  id: number;
+  company_os_id?: number;
+  parent_id?: number;
+  name: string;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TemplateSummaryResponse {
+  id: number;
+  company_os_id?: number;
+  folder_id?: number;
+  name: string;
+  description?: string;
+  thumbnail_url?: string;
+  is_public: boolean;
+  page_count: number;
+  tags: string[];
+  created_by?: string;
+  updated_by?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TemplateDetailResponse {
+  id: number;
+  company_os_id?: number;
+  folder_id?: number;
+  name: string;
+  description?: string;
+  thumbnail_url?: string;
+  is_public: boolean;
+  page_count: number;
+  workspace_schema: any;
+  tags: string[];
+  created_by?: string;
+  updated_by?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UpsertTemplateUpsertPayload {
+  name: string;
+  description?: string;
+  folder_id?: number;
+  thumbnail_url?: string;
+  is_public: boolean;
+  workspace_schema: any;
+  tags: string[];
+}
+
+export type UpsertTemplateRequest = UpsertTemplateUpsertPayload;
+

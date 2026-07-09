@@ -1,6 +1,7 @@
+import { DocContractStatusTypeUpsertUpsertPayload } from '@/regionAPI/doc/doc_contract_status_types/types';
 import { useEffect, useState } from 'react';
 import { docContractStatusTypeAPI } from './api';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
 
 export const useDocContractStatusType = () => {
   const [data, setData] = useState<DocContractStatusTypeRecord[]>([]);
@@ -20,7 +21,7 @@ export const useDocContractStatusType = () => {
     }
   };
 
-  const createItem = async (payload: DocContractStatusTypeUpsertPayload) => {
+  const createItem = async (payload: DocContractStatusTypeUpsertUpsertPayload) => {
     try {
       await docContractStatusTypeAPI.create(payload);
       await fetchItems();
@@ -30,7 +31,7 @@ export const useDocContractStatusType = () => {
     }
   };
 
-  const updateItem = async (id: number, payload: DocContractStatusTypeUpsertPayload) => {
+  const updateItem = async (id: number, payload: DocContractStatusTypeUpsertUpsertPayload) => {
     try {
       await docContractStatusTypeAPI.update(id, payload);
       await fetchItems();

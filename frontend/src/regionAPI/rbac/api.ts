@@ -5,15 +5,15 @@
 import { requestJson } from '../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../og/shared';
 import type {
-  RbacAssignMenuPermissionsRequest,
-  RbacAssignRolePermissionsRequest,
-  RbacAssignUserRolesRequest,
-  RbacBulkUserPermissionsRequest,
+  AssignMenuPermissionsRequest,
+  AssignPermissionRequest,
+  AssignUserRolesRequest,
+  BulkUserPermissionsRequest,
   RbacRole,
-  RbacSaveMatrixRequest,
-  RbacUpdateUserRolesRequest,
-  RbacUserPermissionModel,
-  RbacAssignUserCompaniesRequest,
+  SaveMatrixRequest,
+  UpdateUserRolesRequest,
+  UserPermissionModel,
+  AssignUserCompaniesRequest,
   RbacUser,
   RbacModule,
 } from './types';

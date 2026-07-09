@@ -5,7 +5,7 @@
 import { requestJson } from '../../shared';
 import type { ApiResponse } from '../../og/shared';
 import { unwrapRow, unwrapRows } from '../../og/shared';
-import type { PrFreebieRecord, PrFreebieUpsertPayload } from './types';
+import type { PrFreebieRecord, PrFreebieUpsertUpsertPayload } from './types';
 
 const buildListEndpoint = (includeInactive?: boolean): string => {
   if (includeInactive) {
@@ -35,7 +35,7 @@ export const prFreebieAPI = {
     return unwrapRows(res);
   },
 
-  createPrFreebie: async (payload: PrFreebieUpsertPayload): Promise<PrFreebieRecord> => {
+  createPrFreebie: async (payload: PrFreebieUpsertUpsertPayload): Promise<PrFreebieRecord> => {
     const res = await requestJson<ApiResponse<PrFreebieRecord> | PrFreebieRecord>(
       '/api/pr-freebie',
       {
@@ -50,7 +50,7 @@ export const prFreebieAPI = {
     return row;
   },
 
-  updatePrFreebie: async (id: number, payload: PrFreebieUpsertPayload): Promise<PrFreebieRecord> => {
+  updatePrFreebie: async (id: number, payload: PrFreebieUpsertUpsertPayload): Promise<PrFreebieRecord> => {
     const res = await requestJson<ApiResponse<PrFreebieRecord> | PrFreebieRecord>(
       `/api/pr-freebie/${id}`,
       {

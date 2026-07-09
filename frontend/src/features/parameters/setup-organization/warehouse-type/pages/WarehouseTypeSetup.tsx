@@ -12,7 +12,7 @@ import type { ColumnDefinition } from '@/components';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 
-import type { StWarehouseTypeRecord } from "@/regionAPI/st/st_warehouse_types/types";
+import type { WarehouseTypeRecord } from "@/regionAPI/st/st_warehouse_types/types";
 import { useWarehouseTypePage } from "@/regionAPI/st/st_warehouse_types/useWarehouseTypePage";
 
 const WarehouseTypeSetup = () => {
@@ -30,7 +30,7 @@ const WarehouseTypeSetup = () => {
     loading,
   } = useWarehouseTypePage();
 
-  const columns: ColumnDefinition<StWarehouseTypeRecord>[] = [
+  const columns: ColumnDefinition<WarehouseTypeRecord>[] = [
     { header: "รหัสประเภท", key: "type_code", width: "20%" },
     { header: "ชื่อประเภทคลัง", key: "type_name", width: "45%" },
     {
@@ -50,7 +50,7 @@ const WarehouseTypeSetup = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
+          onDelete={() => handleDelete(item.st_warehouses_id)}
         />
       ),
     },
@@ -99,7 +99,7 @@ const WarehouseTypeSetup = () => {
         />
       </FormSection>
 
-      <DashboardMainTable<StWarehouseTypeRecord>
+      <DashboardMainTable<WarehouseTypeRecord>
         title="รายการประเภทคลัง"
         subtitle="ข้อมูลประเภทคลังทั้งหมด"
         icon={FaWarehouse}

@@ -4,7 +4,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { VatConfigRecord, VatConfigUpsertPayload } from './types';
+import type { VatConfigRecord, VatConfigUpsertUpsertPayload } from './types';
 
 interface BackendVatConfig {
   id?: number;
@@ -13,7 +13,7 @@ interface BackendVatConfig {
 }
 
 const toVatConfigRecord = (item: BackendVatConfig): VatConfigRecord => ({
-  id: item.id ?? 0,
+  vat_config_id: item.vat_config_id ?? 0,
   rate: item.rate ?? 0,
   is_active: item.is_active ?? true,
 });
@@ -39,7 +39,7 @@ export const vatConfigAPI = {
     return unwrapRows(res).map(toVatConfigRecord);
   },
 
-  createVatConfig: async (payload: VatConfigUpsertPayload): Promise<VatConfigRecord> => {
+  createVatConfig: async (payload: VatConfigUpsertUpsertPayload): Promise<VatConfigRecord> => {
     const res = await requestJson<ApiResponse<BackendVatConfig> | BackendVatConfig>(
       '/api/vat-config',
       {
@@ -54,7 +54,7 @@ export const vatConfigAPI = {
     return toVatConfigRecord(row);
   },
 
-  updateVatConfig: async (id: number, payload: VatConfigUpsertPayload): Promise<VatConfigRecord> => {
+  updateVatConfig: async (id: number, payload: VatConfigUpsertUpsertPayload): Promise<VatConfigRecord> => {
     const res = await requestJson<ApiResponse<BackendVatConfig> | BackendVatConfig>(
       `/api/vat-config/${id}`,
       {

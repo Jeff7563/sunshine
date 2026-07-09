@@ -4,7 +4,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgCompanyRecord, OgCompanyUpsertPayload } from './types';
+import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
 
 interface BackendOgCompany {
 	OgCompanyId?: number;
@@ -18,7 +18,7 @@ interface BackendOgCompany {
 }
 
 const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
-	id: item.OgCompanyId,
+	company_os_id: item.OgCompanyId,
 	prefix_id: item.PrefixId ?? undefined,
 	company_name: item.OgCompanyName ?? '',
 	address_line: item.OgAddressLine ?? '',
@@ -28,7 +28,7 @@ const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
 	is_active: item.IsActive ?? true,
 });
 
-const toBackendPayload = (payload: OgCompanyUpsertPayload) => ({
+const toBackendPayload = (payload: OgCompanyUpsertUpsertPayload) => ({
 	PrefixId: payload.prefix_id || null,
 	OgCompanyName: payload.company_name,
 	OgAddressLine: payload.address_line || '',
@@ -48,7 +48,7 @@ export const ogCompanyAPI = {
 		return unwrapRows(res).map(toOgCompanyRecord);
 	},
 
-	create: async (payload: OgCompanyUpsertPayload): Promise<OgCompanyRecord> => {
+	create: async (payload: OgCompanyUpsertUpsertPayload): Promise<OgCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgCompany> | BackendOgCompany>(
 			'/api/og-company',
 			{
@@ -62,7 +62,7 @@ export const ogCompanyAPI = {
 		return toOgCompanyRecord(row);
 	},
 
-	update: async (id: number, payload: OgCompanyUpsertPayload): Promise<OgCompanyRecord> => {
+	update: async (id: number, payload: OgCompanyUpsertUpsertPayload): Promise<OgCompanyRecord> => {
 		const res = await requestJson<ApiResponse<BackendOgCompany> | BackendOgCompany>(
 			`/api/og-company/${id}`,
 			{

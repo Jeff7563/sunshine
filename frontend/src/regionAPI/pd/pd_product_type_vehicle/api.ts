@@ -1,16 +1,17 @@
+import { PdProductTypeVehicleItemRecord } from '@/regionAPI/pd/pd_product_type_vehicle/types';
 // RegionAPI: API layer
 // File: pd\pd_product_type_vehicle\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductTypeVehicleRecord, PdProductTypeVehicleUpsertPayload } from './types';
+import type { PdProductTypeVehicleItemRecord, PdProductTypeVehicleUpsertPayload } from './types';
 
 const BASE = '/api/pd/pd_product_type_vehicle/types';
 
 export const pdProductTypeVehicleAPI = {
-  list: async (): Promise<PdProductTypeVehicleRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdProductTypeVehicleRecord[]> | PdProductTypeVehicleRecord[]>(
+  list: async (): Promise<PdProductTypeVehicleItemRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdProductTypeVehicleItemRecord[]> | PdProductTypeVehicleItemRecord[]>(
       BASE,
       { method: 'GET' },
       'Failed to fetch product type vehicles'
@@ -18,8 +19,8 @@ export const pdProductTypeVehicleAPI = {
     return unwrapPdRows(res);
   },
 
-  create: async (payload: PdProductTypeVehicleUpsertPayload): Promise<PdProductTypeVehicleRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductTypeVehicleRecord> | PdProductTypeVehicleRecord>(
+  create: async (payload: PdProductTypeVehicleUpsertPayload): Promise<PdProductTypeVehicleItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductTypeVehicleItemRecord> | PdProductTypeVehicleItemRecord>(
       BASE,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create product type vehicle'
@@ -29,8 +30,8 @@ export const pdProductTypeVehicleAPI = {
     return row;
   },
 
-  update: async (id: number, payload: PdProductTypeVehicleUpsertPayload): Promise<PdProductTypeVehicleRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductTypeVehicleRecord> | PdProductTypeVehicleRecord>(
+  update: async (id: number, payload: PdProductTypeVehicleUpsertPayload): Promise<PdProductTypeVehicleItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductTypeVehicleItemRecord> | PdProductTypeVehicleItemRecord>(
       `${BASE}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update product type vehicle'

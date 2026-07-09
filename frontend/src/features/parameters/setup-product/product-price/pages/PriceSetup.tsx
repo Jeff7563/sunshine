@@ -144,7 +144,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     () =>
       insuranceTypes
         .filter((i) => i.insurance_is_active !== false)
-        .map((i) => ({ value: i.id, label: `${i.insurance_type_name} (${i.insurance_type_code})` })),
+        .map((i) => ({ value: i.ins_insurance_types_id, label: `${i.insurance_type_name} (${i.insurance_type_code})` })),
     [insuranceTypes],
   );
 
@@ -197,8 +197,8 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         insurance_type_name: name,
         insurance_is_active: true,
       });
-      if (res && res.id) {
-        updateInsuranceField("theft_pa_1y", res.id);
+      if (res && res.ins_insurance_types_id) {
+        updateInsuranceField("theft_pa_1y", res.ins_insurance_types_id);
       }
     } catch (err) {
       console.error("Failed to create insurance type:", err);

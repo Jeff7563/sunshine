@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import { DashboardMainTable } from '@/components';
-import type { StockTableColumnDef } from './useStockTableColumns';
+import type { StockTableColumnDef } from '@/regionAPI/hooks';
 import { STOCK_HISTORY_TABLE_HEADER_CLASS } from './stockTableConstants';
 
 type SortDirection = 'asc' | 'desc';
