@@ -489,7 +489,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                 onClick={() => setIsCustomerLookupOpen(true)}
                 readOnly={false}
                 onChange={(e) => handleChange('customer_code', e.target.value)}
-                customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                compact
               />
               <Input 
                 label="ชื่อ-นามสกุล" 
@@ -548,21 +548,21 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.brand} 
                   onClick={() => setIsBrandLookupOpen(true)}
                   disabled={!isFieldEnabled('brand')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <LookupField 
                   label="รุ่น" 
                   value={masterProduct.model} 
                   onClick={() => setIsModelLookupOpen(true)}
                   disabled={!isFieldEnabled('model')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <LookupField 
                   label="แบบ" 
                   value={masterProduct.type} 
                   onClick={() => setIsTypeLookupOpen(true)}
                   disabled={!isFieldEnabled('type')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <div className="relative">
                   <label className="block text-[13px] font-bold text-slate-700 mb-1.5">สี (เลือกได้หลายสี)</label>
@@ -607,7 +607,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.size} 
                   onClick={() => setIsSizeLookupOpen(true)}
                   disabled={!isFieldEnabled('size')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <Select 
                   label="สภาพสินค้า" 
