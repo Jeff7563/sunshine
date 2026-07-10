@@ -76,9 +76,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     if (isTransactionActive || item) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
         if (result.isConfirmed) {
-          fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
-            setFormData(prev => ({ ...prev, quotation_code: docNo ?? '' }));
-          });
           setFormData({
             quotation_code: '',
             quotation_date: new Date().toISOString().split('T')[0],
@@ -375,11 +372,11 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   };
 
   useEffect(() => {
-    if (item) return;
+    if (item || formData.quotation_code || !isTransactionActive) return;
     fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
       if (docNo) setFormData(prev => ({ ...prev, quotation_code: docNo }));
     });
-  }, [branch_code, item]);
+  }, [branch_code, item, isTransactionActive, formData.quotation_code]);
 
   useEffect(() => {
     const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);

@@ -99,10 +99,7 @@ const SalesInstallmentContractPage = () => {
             onBack={handleGoBack}
             onInquiry={() => navigate('/sales/installment/dashboard')}
             onCancel={handleGoBack}
-            onNew={() => {
-              formMethods.resetForm();
-              setActiveTab('customer');
-            }}
+            onNew={formMethods.openNew}
             newLabel="เพิ่มรายการใหม่"
             notifySave={{
               triggerId: 'btn-installment-contract-save',
