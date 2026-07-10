@@ -2,7 +2,7 @@
 // File: og\og_prefixes_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { ogPrefixesCompanyAPI } from './api';
-import type { OgPrefixesCompanyRecord, OgPrefixesCompanyUpsertUpsertPayload } from './types';
+import type { OgPrefixesCompanyUpsertUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useOgPrefixesCompany = () => {

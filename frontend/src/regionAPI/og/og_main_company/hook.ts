@@ -2,7 +2,7 @@
 // File: og\og_main_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { companySetupAPI } from './api';
-import type { OgMainCompanyRecord, OgMainCompanyUpsertUpsertPayload } from './types';
+import type { OgMainCompanyUpsertUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCompanySetup = () => {

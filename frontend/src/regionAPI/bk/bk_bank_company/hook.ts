@@ -2,7 +2,7 @@
 // File: bk\bk_bank_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { BkBankCompanyAPI } from './api';
-import type { BkBankCompanyRecord, BkBankCompanyUpsertUpsertPayload } from './types';
+import type { BkBankCompanyUpsertUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkBankCompany = () => {

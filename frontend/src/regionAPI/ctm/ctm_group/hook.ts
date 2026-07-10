@@ -1,5 +1,5 @@
 import { ctmGroupAPI } from './api';
-import type { CtmGroupRecord, CtmGroupUpsertPayload } from './types';
+import type { CtmGroupUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmGroup = () => {

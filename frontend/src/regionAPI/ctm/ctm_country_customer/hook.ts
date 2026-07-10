@@ -1,5 +1,5 @@
 import { ctmCountryAPI } from './api';
-import type { CtmCountryRecord, CtmCountryUpsertPayload } from './types';
+import type { CtmCountryUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmCountry = () => {

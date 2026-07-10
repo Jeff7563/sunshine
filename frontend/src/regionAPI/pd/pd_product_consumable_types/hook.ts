@@ -5,7 +5,7 @@
 //   @/features/parameters/setup-system/setup-office-supply-type/pages/OfficeSupplyTypePage.tsx
 //   (via useOfficeSupplyTypePage)
 import { pdProductConsumableTypesAPI } from './api';
-import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
+import type { PdProductConsumableTypesUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductConsumableTypes = () => {

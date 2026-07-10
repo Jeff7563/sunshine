@@ -1,5 +1,5 @@
 import { ctmCardCitizenTypeAPI } from './api';
-import type { CtmCardCitizenTypeRecord, CtmCardCitizenTypeUpsertPayload } from './types';
+import type { CtmCardCitizenTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmCardCitizenType = () => {

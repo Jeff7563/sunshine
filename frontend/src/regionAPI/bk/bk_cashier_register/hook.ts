@@ -1,5 +1,5 @@
 import { bkCashierRegisterAPI } from './api';
-import type { BkCashierRegisterFormData, BkCashierRegisterItem } from './types';
+import type { BkCashierRegisterFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkCashierRegister = () => {

@@ -1,5 +1,5 @@
 import { slDownPaymentAPI } from './api';
-import type { SlDownPaymentRecord, SlDownPaymentUpsertPayload } from './types';
+import type { SlDownPaymentUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlDownPayment = () => {

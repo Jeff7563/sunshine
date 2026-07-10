@@ -1,10 +1,8 @@
 import { stSparePartStockMovementAPI } from './api';
-import type { SparePartStockMovement } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 export const useStSparePartStockMovement = () => {
 
-      const queryClient = useQueryClient();
       const queryKey = ['stSparePartStockMovement'];
 
       const query = useQuery({

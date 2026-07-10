@@ -1,5 +1,5 @@
 import { slExpenseEntryAPI } from './api';
-import type { SlExpenseEntryRecord, SlExpenseEntryFormData } from './types';
+import type { SlExpenseEntryFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlExpenseEntry = () => {

@@ -1,5 +1,5 @@
 import { ctmAgeRangeAPI } from './api';
-import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from './types';
+import type { CtmAgeRangeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmAgeRange = () => {

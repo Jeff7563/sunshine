@@ -1,5 +1,5 @@
 import { ctmGradeAPI } from './api';
-import type { CtmGradeRecord, CtmGradeUpsertPayload } from './types';
+import type { CtmGradeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmGrade = () => {

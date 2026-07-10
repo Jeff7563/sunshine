@@ -1,5 +1,5 @@
 import { slCommissionAPI } from './api';
-import type { SlCommissionRecord, SlCommissionUpsertPayload } from './types';
+import type { SlCommissionUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlCommission = () => {

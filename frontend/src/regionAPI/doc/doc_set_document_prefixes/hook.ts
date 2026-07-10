@@ -1,6 +1,6 @@
 import { Alert } from '@/utils/alerts/sweetalert';
 import { docSetDocumentPrefixAPI, generateDocNo } from './api';
-import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from './types';
+import type { DocSetDocumentPrefixUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const fetchDocNoByPurpose = async (

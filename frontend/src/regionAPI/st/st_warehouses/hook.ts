@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { stWarehousesAPI } from './api';
-import type { WarehouseRecord, WarehouseUpsertPayload } from './types';
+import type { WarehouseUpsertPayload } from './types';
 
 export const useStWarehouses = () => {
   const queryClient = useQueryClient();

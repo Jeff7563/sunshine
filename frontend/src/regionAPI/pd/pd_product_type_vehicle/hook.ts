@@ -2,7 +2,7 @@
 // File: pd\pd_product_type_vehicle\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { pdProductTypeVehicleAPI } from './api';
-import type { PdProductTypeVehicleItemRecord, PdProductTypeVehicleUpsertPayload } from './types';
+import type { PdProductTypeVehicleUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductTypeVehicle = () => {

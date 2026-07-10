@@ -1,5 +1,5 @@
 import { pdProductSegmentAPI } from './api';
-import type { PdProductsegmentRecord, PdProductSegmentUpsertPayload } from './types';
+import type { PdProductSegmentUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSegment = () => {

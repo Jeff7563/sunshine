@@ -1,5 +1,5 @@
 import { pdMasterSparePartAPI } from './api';
-import type { PdMasterSparePart, CreateSparePartRequest } from './types';
+import type { CreateSparePartRequest } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdMasterSparePart = () => {

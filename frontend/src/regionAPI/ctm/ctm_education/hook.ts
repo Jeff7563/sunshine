@@ -1,5 +1,5 @@
 import { ctmEducationAPI } from './api';
-import type { CtmEducationRecord, CtmEducationUpsertPayload } from './types';
+import type { CtmEducationUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmEducation = () => {

@@ -1,5 +1,5 @@
 import { ctmCareerAPI } from './api';
-import type { CtmCareerRecord, CtmCareerUpsertPayload } from './types';
+import type { CtmCareerUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmCareer = () => {

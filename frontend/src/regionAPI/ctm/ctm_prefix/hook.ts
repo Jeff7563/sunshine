@@ -1,5 +1,5 @@
 import { ctmPrefixAPI } from './api';
-import type { CtmPrefixRecord, CtmPrefixUpsertPayload } from './types';
+import type { CtmPrefixUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmPrefix = () => {

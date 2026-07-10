@@ -1,5 +1,5 @@
 import { ctmComplimentaryItemAPI } from './api';
-import type { CtmComplimentaryItemRecord, CtmComplimentaryItemUpsertPayload } from './types';
+import type { CtmComplimentaryItemUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmComplimentaryItem = () => {

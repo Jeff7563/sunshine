@@ -1,5 +1,5 @@
 import { slDepositTypeAPI } from './api';
-import type { SlDepositTypeRecord, SlDepositTypeFormData } from './types';
+import type { SlDepositTypeFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlDepositType = () => {

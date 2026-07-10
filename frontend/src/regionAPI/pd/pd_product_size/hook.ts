@@ -1,5 +1,5 @@
 import { pdProductSizeAPI } from './api';
-import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from './types';
+import type { PdProductSizeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSize = () => {

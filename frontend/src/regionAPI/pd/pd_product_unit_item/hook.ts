@@ -1,4 +1,3 @@
-import { ProductUnitItemRecord } from '@/regionAPI/pd/pd_product_unit_item/types';
 // RegionAPI: Hook layer
 // File: pd\pd_product_unit_item\hook.ts
 import { pdProductUnitItemAPI } from './api';

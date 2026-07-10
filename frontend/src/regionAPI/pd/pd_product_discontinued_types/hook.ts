@@ -1,5 +1,5 @@
 import { pdProductDiscontinuedTypesAPI } from './api';
-import type { ProductDiscontinuedTypeRecord, ProductDiscontinuedTypeUpsertPayload } from './types';
+import type { ProductDiscontinuedTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductDiscontinuedTypes = () => {

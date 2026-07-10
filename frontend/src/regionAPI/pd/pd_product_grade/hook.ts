@@ -1,5 +1,5 @@
 import { pdProductGradeAPI } from './api';
-import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from './types';
+import type { PdProductGradeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductGrade = () => {

@@ -1,5 +1,5 @@
 import { bkPaymentAPI } from './api';
-import type { BkPaymentFormData, BkPaymentRecord } from './types';
+import type { BkPaymentFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkPayment = () => {

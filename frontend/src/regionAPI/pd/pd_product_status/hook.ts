@@ -1,5 +1,5 @@
 import { pdProductStatusAPI } from './api';
-import type { PdProductStatusRecord, PdProductStatusUpsertPayload } from './types';
+import type { PdProductStatusUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductStatus = () => {

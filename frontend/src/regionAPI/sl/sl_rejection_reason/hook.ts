@@ -1,5 +1,5 @@
 import { slRejectionReasonAPI } from './api';
-import type { SlRejectionReasonRecord, SlRejectionReasonFormData } from './types';
+import type { SlRejectionReasonFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlRejectionReason = () => {

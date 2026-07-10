@@ -1,5 +1,5 @@
 import { slOtherWorkAPI } from './api';
-import type { SlOtherWorkRecord, SlOtherWorkFormData } from './types';
+import type { SlOtherWorkFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlOtherWork = () => {

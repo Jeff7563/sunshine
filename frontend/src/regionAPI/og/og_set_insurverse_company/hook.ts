@@ -2,7 +2,7 @@
 // File: og\og_set_insurverse_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { insurverseCompanyAPI } from './api';
-import type { OgSetInsurverseCompanyRecord, OgSetInsurverseCompanyUpsertPayload } from './types';
+import type { OgSetInsurverseCompanyUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useInsurverseCompany = () => {

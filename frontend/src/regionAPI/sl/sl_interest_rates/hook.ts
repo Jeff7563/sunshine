@@ -1,7 +1,7 @@
 // RegionAPI: Hook layer
 // File: sl\sl_interest_rates\hook.ts
 import { slInterestRateAPI } from './api';
-import type { SlInterestRateRecord, CreateInterestRateUpsertPayload } from './types';
+import type { CreateInterestRateUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlInterestRates = () => {

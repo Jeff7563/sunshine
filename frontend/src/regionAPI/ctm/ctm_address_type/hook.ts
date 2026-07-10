@@ -1,5 +1,5 @@
 import { ctmAddressTypeAPI } from './api';
-import type { CtmAddressTypeRecord, CtmAddressTypeUpsertPayload } from './types';
+import type { CtmAddressTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmAddressType = () => {

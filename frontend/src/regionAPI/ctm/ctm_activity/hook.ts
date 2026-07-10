@@ -1,5 +1,5 @@
 import { ctmActivityAPI } from './api';
-import type { CtmActivityRecord, CtmActivityUpsertPayload } from './types';
+import type { CtmActivityUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmActivity = () => {

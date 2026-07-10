@@ -1,5 +1,5 @@
 import { ctmPartyTypeAPI } from './api';
-import type { CtmPartyTypeRecord, CtmPartyTypeUpsertPayload } from './types';
+import type { CtmPartyTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmPartyType = () => {

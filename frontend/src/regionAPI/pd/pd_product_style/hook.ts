@@ -1,5 +1,5 @@
 import { pdProductStyleAPI } from './api';
-import type { PdProductStyleItemRecord, ProductStyleUpsertPayload } from './types';
+import type { ProductStyleUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductStyle = () => {

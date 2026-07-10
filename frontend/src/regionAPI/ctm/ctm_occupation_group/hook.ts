@@ -1,5 +1,5 @@
 import { ctmOccupationGroupAPI } from './api';
-import type { CtmOccupationGroupRecord, CtmOccupationGroupUpsertPayload } from './types';
+import type { CtmOccupationGroupUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmOccupationGroup = () => {

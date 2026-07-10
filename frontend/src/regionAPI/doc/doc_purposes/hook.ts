@@ -1,5 +1,5 @@
 import { docPurposeAPI } from './api';
-import type { DocPurposeRecord, DocPurposePayload } from './types';
+import type { DocPurposePayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useDocPurposes = () => {

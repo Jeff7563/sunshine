@@ -1,5 +1,5 @@
 import { pdMasterVehicleAPI } from './api';
-import type { PdMasterVehicle, CreateVehicleRequest } from './types';
+import type { CreateVehicleRequest } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdMasterVehicle = () => {

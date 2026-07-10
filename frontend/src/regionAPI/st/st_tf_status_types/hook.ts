@@ -1,5 +1,5 @@
 import { stTfStatusTypesAPI } from './api';
-import type { StTfStatusTypesRecord, StTfStatusTypesUpsertPayload } from './types';
+import type { StTfStatusTypesUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useStTfStatusTypes = () => {

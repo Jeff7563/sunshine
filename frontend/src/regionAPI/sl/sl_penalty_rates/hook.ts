@@ -1,7 +1,7 @@
 // RegionAPI: Hook layer
 // File: sl\sl_penalty_rates\hook.ts
 import { slPenaltyRateAPI } from './api';
-import type { SlPenaltyRateRecord, CreatePenaltyRateUpsertPayload } from './types';
+import type { CreatePenaltyRateUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlPenaltyRates = () => {

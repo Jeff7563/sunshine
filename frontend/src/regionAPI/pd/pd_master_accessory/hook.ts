@@ -1,5 +1,5 @@
 import { pdMasterAccessoryAPI } from './api';
-import type { PdMasterAccessory, CreateAccessoryRequest } from './types';
+import type { CreateAccessoryRequest } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdMasterAccessory = () => {

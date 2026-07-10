@@ -1,5 +1,5 @@
 import { bkReturnedCheckReasonAPI } from './api';
-import type { BkReturnedCheckReason, BkReturnedCheckReasonFormData } from './types';
+import type { BkReturnedCheckReasonFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkReturnedCheckReason = () => {

@@ -2,10 +2,7 @@
 // File: pr\pr_promotion\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { prPromotionAPI } from './api';
-import type {
-  PrPromotionRecord,
-  PrPromotionUpsertPayload,
-} from './types';
+import type { PrPromotionUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePrPromotion = () => {

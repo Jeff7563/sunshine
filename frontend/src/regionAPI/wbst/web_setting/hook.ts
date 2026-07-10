@@ -2,12 +2,7 @@
 // File: wbst\web_setting\hook.ts
 // Purpose: Wrap API calls with React state and convenient cascade helpers.
 import { webSettingAPI } from './api';
-import type { 
-  WebSettingListParams, 
-  WebSettingRecord, 
-  CreateWebSettingRequest, 
-  UpdateWebSettingRequest 
-} from './types';
+import type { WebSettingListParams, CreateWebSettingRequest, UpdateWebSettingRequest } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useWebSetting = (initialParams?: WebSettingListParams) => {

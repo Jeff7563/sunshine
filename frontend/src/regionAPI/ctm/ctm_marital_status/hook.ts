@@ -1,5 +1,5 @@
 import { ctmMaritalStatusAPI } from './api';
-import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from './types';
+import type { CtmMaritalStatusUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmMaritalStatus = () => {

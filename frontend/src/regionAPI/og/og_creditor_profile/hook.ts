@@ -1,5 +1,5 @@
 import { ogCreditorProfileAPI } from './api';
-import type { CreditorProfile, CreditorProfileFormData } from './types';
+import type { CreditorProfileFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useOgCreditorProfile = () => {

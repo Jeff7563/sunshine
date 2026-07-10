@@ -2,7 +2,7 @@
 // File: pd\pd_product_price\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { pdProductPriceAPI } from './api';
-import type { PdProductPriceRecord, PdProductPriceUpsertPayload } from './types';
+import type { PdProductPriceUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductPrice = () => {

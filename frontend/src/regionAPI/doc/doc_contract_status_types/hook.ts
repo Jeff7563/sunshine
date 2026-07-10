@@ -1,5 +1,5 @@
 import { docContractStatusTypeAPI } from './api';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
+import type { DocContractStatusTypeUpsertUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useDocContractStatusType = () => {

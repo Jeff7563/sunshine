@@ -1,5 +1,5 @@
 import { pdProductColorAPI } from './api';
-import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
+import type { PdProductColorUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductColor = () => {

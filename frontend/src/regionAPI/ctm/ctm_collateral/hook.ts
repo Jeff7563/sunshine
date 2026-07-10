@@ -1,5 +1,5 @@
 import { ctmCollateralAPI } from './api';
-import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from './types';
+import type { CtmCollateralUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmCollateral = () => {

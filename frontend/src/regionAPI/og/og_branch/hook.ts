@@ -4,12 +4,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ogBranchAPI } from './api';
-import type { 
-  OgBranchListParams, 
-  OgBranchRecord, 
-  CreateOgBranchRequest, 
-  UpdateOgBranchRequest 
-} from './types';
+import type { OgBranchListParams, CreateOgBranchRequest, UpdateOgBranchRequest } from './types';
 
 export const useOgBranch = (initialParams?: OgBranchListParams) => {
   const queryClient = useQueryClient();

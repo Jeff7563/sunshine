@@ -1,5 +1,5 @@
 import { slTypesSellAPI } from './api';
-import type { SlTypesSellRecord, SlTypesSellUpsertPayload } from './types';
+import type { SlTypesSellUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlTypesSell = () => {

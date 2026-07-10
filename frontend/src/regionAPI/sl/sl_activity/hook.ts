@@ -1,5 +1,5 @@
 import { slActivityAPI } from './api';
-import type { SlActivityRecord, SlActivityUpsertPayload } from './types';
+import type { SlActivityUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlActivity = () => {

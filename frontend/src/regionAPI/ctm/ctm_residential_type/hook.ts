@@ -1,5 +1,5 @@
 import { ctmResidentialTypeAPI } from './api';
-import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from './types';
+import type { CtmResidentialTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmResidentialType = () => {

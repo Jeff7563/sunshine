@@ -1,5 +1,5 @@
 import { slDocumentAttachmentAPI } from './api';
-import type { SlDocumentAttachmentRecord, SlDocumentAttachmentFormData } from './types';
+import type { SlDocumentAttachmentFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlDocumentAttachment = () => {

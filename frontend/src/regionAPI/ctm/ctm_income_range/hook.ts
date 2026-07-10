@@ -1,5 +1,5 @@
 import { ctmIncomeRangeAPI } from './api';
-import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from './types';
+import type { CtmIncomeRangeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmIncomeRange = () => {

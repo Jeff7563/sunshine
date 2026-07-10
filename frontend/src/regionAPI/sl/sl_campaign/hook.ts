@@ -1,5 +1,5 @@
 import { slCampaignAPI } from './api';
-import type { SlCampaignRecord, SlCampaignFormData } from './types';
+import type { SlCampaignFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlCampaign = () => {

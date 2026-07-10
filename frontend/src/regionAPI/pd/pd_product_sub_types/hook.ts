@@ -1,5 +1,5 @@
 import { pdProductSubTypesAPI } from './api';
-import type { ProductSubTypeRecord, ProductSubTypeUpsertPayload } from './types';
+import type { ProductSubTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSubTypes = () => {

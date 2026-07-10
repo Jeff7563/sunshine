@@ -1,5 +1,5 @@
 import { slCollectionZoneAPI } from './api';
-import type { SlCollectionZoneRecord, SlCollectionZoneFormData } from './types';
+import type { SlCollectionZoneFormData } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlCollectionZone = () => {
