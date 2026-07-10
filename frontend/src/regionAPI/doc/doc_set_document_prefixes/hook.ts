@@ -7,10 +7,11 @@ export const fetchDocNoByPurpose = async (
   purpose: string,
   existingCodes: string[],
   branchCode: string,
+  dateOrder: 'ymd' | 'dmy' = 'ymd',
 ): Promise<string | null> => {
   try {
     const prefix = await docSetDocumentPrefixAPI.getByPurpose(purpose);
-    return generateDocNo(existingCodes, branchCode, prefix.doc_code);
+    return generateDocNo(existingCodes, branchCode, prefix.doc_code, dateOrder);
   } catch {
     Alert.error('ไม่พบ Prefix', `กรุณาตั้งค่า prefix สำหรับ "${purpose}" ใน Prefix Doc OS ก่อนสร้างเอกสาร`);
     return null;

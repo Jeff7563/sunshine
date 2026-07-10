@@ -114,10 +114,11 @@ export const toSlug = (text: string): string => {
 };
 
 /** วันที่ปัจจุบันตาม timezone Asia/Bangkok (ปี พ.ศ.) */
-export const getThaiNowParts = (): { buddhistYear: number; month: string; day: string } => {
+export const getThaiNowParts = (): { year: number; buddhistYear: number; month: string; day: string } => {
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
   return {
-    buddhistYear: now.getFullYear() + 543,
+    year: now.getFullYear(),          // ค.ศ.
+    buddhistYear: now.getFullYear() + 543, // พ.ศ. (คงไว้เผื่อที่อื่นใช้)
     month: String(now.getMonth() + 1).padStart(2, '0'),
     day: String(now.getDate()).padStart(2, '0'),
   };
@@ -152,4 +153,18 @@ export const formatDateISOToCE = (dateStr: string): string => {
   if (parts.length !== 3) return dateStr;
   const [year, month, day] = parts;
   return `${day}/${month}/${year}`;
+};
+
+/** วันที่ + เวลา แบบไทย แต่ปีเป็น ค.ศ. (gregory) เช่น 10 ก.ค. 2026 14:30 */
+export const formatDateTimeCE = (dateStr?: string | Date | null): string => {
+  if (!dateStr) return '-';
+  const date = dateStr instanceof Date ? dateStr : new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return String(dateStr);
+  return date.toLocaleString('th-TH-u-ca-gregory', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
