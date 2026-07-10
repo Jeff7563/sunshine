@@ -10,21 +10,24 @@ import type {
 } from './types';
 
 interface BackendPdProductSegment {
-  id: number;
+  id?: number;
   Segment_id?: number;
-  code: string;
+  pd_product_segment_id?: number;
+  code?: string;
   Segment_code?: string;
-  name: string;
+  pd_product_segment_code?: string;
+  name?: string;
   Segment_name?: string;
+  pd_product_segment_name?: string;
   is_active?: boolean;
 }
 
 const toPdProductSegmentRecord = (
   item: BackendPdProductSegment,
 ): PdProductsegmentRecord => ({
-  id: item.id ?? item.Segment_id ?? 0,
-  code: item.code ?? item.Segment_code ?? "",
-  name: item.name ?? item.Segment_name ?? "",
+  id: item.id ?? item.Segment_id ?? item.pd_product_segment_id ?? 0,
+  code: item.code ?? item.Segment_code ?? item.pd_product_segment_code ?? '',
+  name: item.name ?? item.Segment_name ?? item.pd_product_segment_name ?? '',
   is_active: item.is_active,
 });
 
