@@ -61,6 +61,7 @@ export default function CostFormContainer() {
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [modals, setModals] = useState<ModalsState>({
     branch: false,
     creditor: false,
@@ -81,6 +82,7 @@ export default function CostFormContainer() {
     setFormData(createCostFormWithUser(userName));
     setVehicleList([]);
     setEditingId(null);
+    setIsTransactionActive(false);
   };
 
   const handleLookupReceive = (code?: string | unknown) => {
@@ -164,6 +166,7 @@ export default function CostFormContainer() {
     });
     setVehicleList([...item.vehicles]);
     setIsFormOpen(true);
+    setIsTransactionActive(true);
   };
 
   const creditorOptions = Array.from(
@@ -260,7 +263,8 @@ export default function CostFormContainer() {
     if (editingId) {
       await updateItem(editingId, formData, activeVehicles);
     } else {
-      await addItem(formData, activeVehicles);
+      const finalFormData = { ...formData, cost_code: generateDocumentNumber('CST') };
+      await addItem(finalFormData, activeVehicles);
     }
 
     resetForm();
@@ -292,8 +296,6 @@ export default function CostFormContainer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isTransactionActive = isFormOpen && Boolean(formData.cost_code || editingId);
-
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive,
     onConfirmLeave: () => {
@@ -307,6 +309,7 @@ export default function CostFormContainer() {
     const startNew = () => {
       resetForm();
       setIsFormOpen(true);
+      setIsTransactionActive(true);
     };
 
     if (isTransactionActive || editingId) {
@@ -356,7 +359,7 @@ export default function CostFormContainer() {
   };
 
   useEffect(() => {
-    if (isFormOpen && !editingId && !formData.cost_code) {
+    if (isFormOpen && !editingId && !formData.cost_code && isTransactionActive) {
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
       const newCode = generateDocumentNumber('CST');
       setFormData((prev) => ({
@@ -374,6 +377,7 @@ export default function CostFormContainer() {
     generateDocumentNumber,
     setFormData,
     account?.branch_id,
+    isTransactionActive,
   ]);
 
   const savedItem = editingId ? items.find((i) => i.id === editingId) : null;

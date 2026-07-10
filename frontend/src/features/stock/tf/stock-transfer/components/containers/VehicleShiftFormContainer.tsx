@@ -226,7 +226,7 @@ const VehicleShiftFormContainer = () => {
             activeUsers={activeUsers}
             myPresenceId={presenceMyId}
             newLabel="เพิ่มรายการใหม่"
-            onNew={() => window.location.reload()}
+            onNew={handleNew}
             onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')}
             voidLabel="ยกเลิกเอกสาร"
             title="การโยกรถ"

@@ -72,7 +72,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   isCancelled,
   modals,
   setModal,
-  
+  handleNewRecall,
   handleSave,
   handleVoid,
   handleAddManualVehicle,
@@ -104,8 +104,8 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
           <StockStickyFormHeader topOffset="top-0" 
             onCancel={() => navigate('/stock/recall/history')} 
             activeUsers={activeUsers} myPresenceId={myPresenceId} 
-            newLabel="เพิ่มรายการใหม่" 
-            onNew={() => window.location.reload()}
+            newLabel="เพิ่มรายการใหม่"
+            onNew={handleNewRecall}
             title="เรียกเก็บรถเข้าสำนักงานใหญ่"
             icon={TbArrowBackUp}
             onBack={() => navigate('/stock/recall/history')} 

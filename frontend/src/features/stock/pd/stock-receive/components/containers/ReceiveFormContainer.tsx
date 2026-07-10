@@ -392,6 +392,9 @@ export default function ReceiveFormContainer() {
     }));
 
     const finalFormData = { ...formData };
+    if (!editingId) {
+      finalFormData.receive_id = generateDocumentNumber('SR');
+    }
     if (!finalFormData.invoice_no?.trim()) {
       const sampleVehicle = vehicleData.find((v) => v.tax_invoice_no || v.invoice_no);
       if (sampleVehicle) {
@@ -617,7 +620,7 @@ export default function ReceiveFormContainer() {
 
   const globalActive = useGlobalPresence();
 
-  const isLockedByOthers = formData?.receive_id
+  const isLockedByOthers = editingId !== null && formData?.receive_id
     ? activeUsers.some((u) => u.id !== myId && u.status === 'editing')
     : false;
 
@@ -985,14 +988,6 @@ export default function ReceiveFormContainer() {
               >
                 พิมพ์บาร์โค้ด
               </Button>
-            )}
-            {(editingId || formData.receive_id) && (
-              <BodyText
-                as="span"
-                className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap"
-              >
-                ข้อมูลใบรับ : {formData.receive_id}
-              </BodyText>
             )}
           </div>
         </div>

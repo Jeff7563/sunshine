@@ -102,7 +102,7 @@ export default function RecallFormContainer() {
       window.history.replaceState({}, document.title);
     } else {
       setForm({
-        recall_no: generateRecallNo(),
+        recall_no: '',
         recall_date: today,
         from_branch_id: account?.branch_id ? String(account.branch_id) : '',
         created_by: userName,
@@ -115,7 +115,7 @@ export default function RecallFormContainer() {
       setIsNew(true);
       setEditingId(null);
     }
-  }, [location.state, branches, generateRecallNo, account?.branch_id, userName]);
+  }, [location.state, branches, account?.branch_id, userName]);
 
   useEffect(() => {
     if (isNew && !location.state?.editItem) {
@@ -278,13 +278,14 @@ export default function RecallFormContainer() {
 
     const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.og_branch_name || 'สาขา';
     const selectedVehicles = vehicles.filter((v) => selectedIds.has(v.id));
+    const finalRecallNo = isNew ? generateRecallNo() : form.recall_no;
 
     try {
       setIsSaving(true);
       Alert.loading('กำลังบันทึกข้อมูล...');
 
       const data: Omit<RecallHistoryItem, 'id'> = {
-        recall_no: form.recall_no,
+        recall_no: finalRecallNo,
         recall_date: form.recall_date,
         from_branch_id: form.from_branch_id,
         from_branch_name: branchName,
@@ -301,7 +302,7 @@ export default function RecallFormContainer() {
       createAuditEntry({
         action_type: isNew ? 'CREATE' : 'UPDATE',
         module_name: 'stock-recall',
-        ref_no: form.recall_no,
+        ref_no: finalRecallNo,
         performed_by: userName,
         reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ',
       });

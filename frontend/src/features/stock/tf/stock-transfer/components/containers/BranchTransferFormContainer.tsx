@@ -98,7 +98,7 @@ const BranchTransferFormContainer = () => {
   }, [savedItems, branches]);
 
   const [viewMode, setViewMode] = useState<'form'>('form');
-  const { formData, modals, setModal, handleInputChange, resetForm, editingId, setEditingId, setFormData } = useTransferForm<BranchTransferFormData, Record<string, boolean>>(emptyForm, {
+  const { formData, modals, setModal, handleInputChange, resetForm, confirmReset, editingId, setEditingId, setFormData } = useTransferForm<BranchTransferFormData, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
     staff: false, approver: false, recall: false, carrier: false, void: false,
   });
@@ -422,6 +422,24 @@ const BranchTransferFormContainer = () => {
 
   const activeBranchesList = activeBranches;
 
+  const handleNew = () => {
+    const resetState = () => {
+      setViewMode('form');
+      setRecallVehicles([]);
+      setAddedVehicles([]);
+      setSelectedVehicleIds(new Set());
+    };
+    const isDirty = Boolean(
+      formData.from_branch_id || formData.to_branch_id || formData.recall_no || allVehicles.length > 0 || editingId,
+    );
+    if (!isDirty) {
+      resetForm({ ...emptyForm });
+      resetState();
+      return;
+    }
+    confirmReset(resetState);
+  };
+
   const handleLoadTransfer = (row: { id: number }) => {
     const item = savedItems.find((i) => i.id === row.id);
     if (!item) return;
@@ -511,7 +529,7 @@ const BranchTransferFormContainer = () => {
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="บันทึกใบโอนย้าย"
-          onNew={() => window.location.reload()}
+          onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
           leftActions={
             formData.transfer_type === 'warehouse' ? undefined : (

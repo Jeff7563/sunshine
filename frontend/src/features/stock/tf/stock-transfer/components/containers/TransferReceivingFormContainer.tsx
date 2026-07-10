@@ -133,7 +133,7 @@ const TransferReceivingFormContainer = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
   const {
-    formData, setFormData, modals, setModal, handleInputChange, resetForm,
+    formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset,
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     transferNo: false,
   });
@@ -551,6 +551,22 @@ const TransferReceivingFormContainer = () => {
     [],
   );
 
+  const handleNew = () => {
+    const resetState = () => {
+      setVehicles([]);
+      setSortKey(null);
+      setSortDirection('asc');
+      setCurrentPage(1);
+    };
+    const isDirty = Boolean(formData.transfer_no || vehicles.length > 0);
+    if (!isDirty) {
+      resetForm();
+      resetState();
+      return;
+    }
+    confirmReset(resetState);
+  };
+
   const { visibleColumns, handleColumnOrderChange, columnPickerProps } =
     useStockTableColumns(columnDefs, {
       allKeys: ALL_COLUMN_KEYS,
@@ -569,7 +585,7 @@ const TransferReceivingFormContainer = () => {
             activeUsers={activeUsers}
             myPresenceId={presenceMyId}
             newLabel="เพิ่มรายการใหม่"
-            onNew={() => window.location.reload()}
+            onNew={handleNew}
             onVoid={() => Alert.info('Coming Soon', 'ระบบยกเลิกกำลังพัฒนา')}
             voidLabel="ยกเลิกเอกสาร"
             title="บันทึกรับเข้าสินค้าจากการโอนย้ายระหว่างสาขา"

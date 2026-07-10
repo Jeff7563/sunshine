@@ -53,7 +53,7 @@ const WarehouseTransferFormContainer = () => {
   const { data: colors } = usePdProductColor();
 
   const {
-    formData, modals, setModal, handleInputChange, resetForm,
+    formData, modals, setModal, handleInputChange, resetForm, confirmReset,
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false,
   });
@@ -165,6 +165,16 @@ const WarehouseTransferFormContainer = () => {
     };
   };
 
+  const handleNew = () => {
+    const isDirty = Boolean(formData.from_warehouse_id || formData.to_warehouse_id || targetVehicles.length > 0);
+    if (!isDirty) {
+      resetForm();
+      resetSelection([]);
+      return;
+    }
+    confirmReset(() => resetSelection([]));
+  };
+
   const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
   const branchWarehouses = (warehouses || []).filter(
     (w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id),
@@ -204,7 +214,7 @@ const WarehouseTransferFormContainer = () => {
                   }
                 : undefined
             }
-            onNew={() => window.location.reload()}
+            onNew={handleNew}
             newLabel="เพิ่มรายการใหม่"
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
