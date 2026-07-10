@@ -48,7 +48,6 @@ export const usePrPromotion = () => {
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,
-    refetch: query.refetch,
     getPromotion: (id: number) => getPromotionMutation.mutateAsync(id),
     createPromotion: (payload: PrPromotionUpsertPayload) => createPromotionMutation.mutateAsync(payload),
     updatePromotion: (id: number, payload: PrPromotionUpsertPayload) => updatePromotionMutation.mutateAsync({ id, payload }),
