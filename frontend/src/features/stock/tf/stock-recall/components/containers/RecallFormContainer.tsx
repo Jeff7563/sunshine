@@ -1,8 +1,9 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import type { RecallFormData, RecallHistoryItem, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
@@ -19,16 +20,6 @@ import RecallFormView from '../form/RecallFormView';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  } catch {
-    return dateStr;
-  }
-};
 
 export default function RecallFormContainer() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,9 +54,7 @@ export default function RecallFormContainer() {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const _presenceDocId = form ? form.recall_no || 'new-document' : 'new-document';
 
   const { users: activeUsers, myId: presenceMyId } = usePresence(

@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { 
   PageHeader, ScrollToTop,
   Button, DatePicker, SelectField,
@@ -50,7 +50,7 @@ const ReportCancelLogPage = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   usePresence(
     _presenceUserName,
     'report-page',

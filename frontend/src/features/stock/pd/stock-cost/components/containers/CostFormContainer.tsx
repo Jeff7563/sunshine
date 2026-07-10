@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { usePresence } from '@/regionAPI/presence/hook';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
 import { useStStockCost } from '@/regionAPI/st/st_stock_cost';
@@ -26,22 +27,6 @@ import CostInformationForm from '../form/CostInformationForm';
 import CostVehicleForm from '../form/CostVehicleForm';
 import CostLookupModals from '../form/CostLookupModals';
 import { createCostFormWithUser, computeDueDate } from '../../lib/costFormDefaults';
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return dateStr;
-  }
-};
 
 interface ModalsState {
   branch: boolean;

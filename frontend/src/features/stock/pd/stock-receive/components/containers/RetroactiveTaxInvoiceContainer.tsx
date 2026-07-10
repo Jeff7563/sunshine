@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { LookupModal, StickyFormHeader, Button } from '@/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -294,11 +294,7 @@ export default function RetroactiveTaxInvoiceContainer() {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() ||
-      _presenceAccount.acc_user ||
-      'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const _presenceDocId = receiveDoc?.receive_id || 'retroactive-tax-invoice';
 
   const { users: activeUsers } = usePresence(

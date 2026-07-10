@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import React, { useState, useMemo } from 'react';
 import { 
   TbHistory,
@@ -102,7 +102,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   // Presence
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const _presenceDocId = 'new-document';
 
   const { users: activeUsers } = usePresence(

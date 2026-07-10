@@ -22,6 +22,7 @@ import type {
 } from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/form/RepairInfoForm';
 import RepairImportHeaderForm from '../components/form/RepairImportHeaderForm';
@@ -59,21 +60,6 @@ const emptyForm: StockRepairFormData = {
   created_date: '',
 };
 
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return dateStr;
-  }
-};
 
 const StockRepairPage = () => {
   const auth = useAuth();

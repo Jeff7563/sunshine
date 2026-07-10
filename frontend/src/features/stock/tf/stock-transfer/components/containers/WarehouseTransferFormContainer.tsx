@@ -1,10 +1,11 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useMemo, useEffect, useState } from 'react';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
@@ -34,17 +35,6 @@ const emptyForm: TransferWarehouseFormData = {
   created_by: '', created_date: '',
 };
 
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
-  } catch { return dateStr; }
-};
-
 const WarehouseTransferFormContainer = () => {
   const navigate = useNavigate();
   const auth = useAuth();
@@ -71,9 +61,7 @@ const WarehouseTransferFormContainer = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
 
   const _fd = typeof formData !== 'undefined' ? formData : null;
   const _presenceDocId = _fd

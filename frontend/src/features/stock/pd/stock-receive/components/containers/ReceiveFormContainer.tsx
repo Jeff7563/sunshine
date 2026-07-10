@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import type {
   StockReceiveFormData,
@@ -764,22 +765,6 @@ export default function ReceiveFormContainer() {
       product_type: vehicle.product_type ?? '',
     });
     setModalOpen('vehicle', true);
-  };
-
-  const formatMetaDate = (dateStr?: string) => {
-    if (!dateStr) return '-';
-    try {
-      const date = new Date(dateStr);
-      return date.toLocaleString('th-TH', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateStr;
-    }
   };
 
   const inquiryColumns = [

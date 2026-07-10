@@ -145,6 +145,23 @@ export const formatDateBuddhist = (dateStr: unknown): string => {
   return `${day}/${month}/${buddhistYear}`;
 };
 
+/** แปลงวันที่+เวลาเป็นข้อความไทยแบบย่อ เช่น "9 ก.ค. 2569 14:30" ใช้แสดง metadata (สร้าง/แก้ไขล่าสุด) */
+export const formatDateTimeThai = (dateStr?: string): string => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return dateStr;
+  }
+};
+
 /** แปลง YYYY-MM-DD → DD/MM/YYYY (ค.ศ.) */
 export const formatDateISOToCE = (dateStr: string): string => {
   if (!dateStr) return '';
