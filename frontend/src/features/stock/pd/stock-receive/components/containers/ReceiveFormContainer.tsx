@@ -76,7 +76,6 @@ export default function ReceiveFormContainer() {
   const { allItems, addItem, updateItem } = useStStockReceive();
   const { data: branches = [] } = useOgBranch();
   const { data: warehousesRaw = [] } = useStWarehouses();
-  console.log("==> warehousesRaw", warehousesRaw);
   const warehouses = warehousesRaw.map((w) => ({ ...w, id: w.st_warehouses_id }));
   const { data: brands = [] } = usePdProductBrand();
   const { data: models = [] } = usePdProductModel();
@@ -178,9 +177,7 @@ export default function ReceiveFormContainer() {
     if (isFormOpen && !editingId && account) {
       const branchFromCode = account.branch_code ? branches.find((b) => b.og_branch_code === account.branch_code) : null;
       const correctBranchId = branchFromCode ? branchFromCode.og_branch_id : account.branch_id;
-      
-      console.log('==> [DEBUG BRANCH] account.branch_code:', account.branch_code, 'found branch:', branchFromCode, 'correctBranchId:', correctBranchId, 'current formData.branch_id:', formData.branch_id);
-      
+
       if (correctBranchId && formData.branch_id !== correctBranchId) {
         setFormData((prev) => ({ ...prev, branch_id: correctBranchId }));
       }
@@ -771,16 +768,26 @@ export default function ReceiveFormContainer() {
         w.og_branch_id ??
         branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
       branch_code: w.branch_code,
+      branch_name: w.branch_name,
       is_active: w.is_active,
   }));
-  console.log("==> mappedWarehouses (before filter)", mappedWarehouses);
-  
-  const selectedBranchCode = branches.find((b: any) => String(b.og_branch_id) === String(formData.branch_id))?.og_branch_code;
 
-  const activeWarehouses = mappedWarehouses.filter(
-      (w: any) => w.is_active && (!formData.branch_id || Number(formData.branch_id) === 0 || Number(w.branch_id) === Number(formData.branch_id) || w.branch_code === selectedBranchCode)
-  );
-  console.log("==> activeWarehouses (filtered)", activeWarehouses, "formData.branch_id:", formData.branch_id, "selectedBranchCode:", selectedBranchCode);
+  const selectedBranch = branches.find((b: any) => String(b.og_branch_id) === String(formData.branch_id));
+  const selectedBranchCode = selectedBranch?.og_branch_code;
+  const selectedBranchName = selectedBranch?.og_branch_name;
+
+  // จับคู่คลังกับสาขาแบบยืดหยุ่น: ข้อมูลบางคลังมี og_branch_id/branch_code ไม่ครบ
+  // จึง match เพิ่มด้วย branch_name ด้วย เพื่อไม่ให้คลังของสาขาเดียวกันหายจาก dropdown
+  const activeWarehouses = mappedWarehouses.filter((w: any) => {
+    if (!w.is_active) return false;
+    // ยังไม่เลือกสาขา → แสดงทุกคลัง active
+    if (!formData.branch_id || Number(formData.branch_id) === 0) return true;
+    return (
+      Number(w.branch_id) === Number(formData.branch_id) ||
+      (!!w.branch_code && w.branch_code === selectedBranchCode) ||
+      (!!w.branch_name && !!selectedBranchName && w.branch_name === selectedBranchName)
+    );
+  });
 
   // usePdProductModel() คืน PdLookupItem = { id, name, code } (ไม่มี model_id/model_name/brand_id)
   // จึงต้อง map จาก id/name/code ให้ตรง แล้วคงชื่อคีย์เดิม (model_code/model_name) ไว้ให้ lookup modal ใช้ต่อได้
